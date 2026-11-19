@@ -111,7 +111,7 @@ describe('作业待办分页与办理入口', () => {
     ).toHaveLength(3);
     expect(screen.queryByText('2026-10-26T07:18:00Z')).not.toBeInTheDocument();
     expect(
-      screen.getByText('审核已锁定（禁止修改，符合条件可建账）'),
+      screen.getByText('订单已锁定（禁止修改，符合条件可建账）'),
     ).toBeInTheDocument();
     expect(
       screen.getByText('源费用更正待补审，暂不可建账'),

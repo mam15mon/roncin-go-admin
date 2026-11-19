@@ -37,7 +37,7 @@ function orderState(record: TodoOrder, fees: boolean) {
     <Space orientation="vertical" size={2}>
       {record.orderLocked ? (
         <Typography.Text type="secondary">
-          {fees ? '审核已锁定（禁止修改，符合条件可建账）' : '审核已锁定'}
+          {fees ? '订单已锁定（禁止修改，符合条件可建账）' : '订单已锁定'}
         </Typography.Text>
       ) : null}
       {record.terminationStatus && record.terminationStatus !== 'ACTIVE' ? (
