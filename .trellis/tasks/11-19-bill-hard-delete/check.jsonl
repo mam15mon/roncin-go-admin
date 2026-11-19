@@ -1,0 +1,5 @@
+{"file": ".trellis/spec/server/backend/finance-bill-currency.md", "reason": "账单占用、整账取消条件与 can_cancel 投影契约"}
+{"file": ".trellis/spec/server/backend/database-guidelines.md", "reason": "事务封装、锁序、迁移与并发回归要求"}
+{"file": ".trellis/spec/web/frontend/finance-ledger-snapshots.md", "reason": "账单管理页操作列与状态筛选契约"}
+{"file": ".trellis/spec/domain/error-catalog.md", "reason": "账单相关错误码文案"}
+{"file": ".trellis/spec/domain/glossary.md", "reason": "费用建账状态推导口径"}
