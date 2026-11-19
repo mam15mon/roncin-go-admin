@@ -11,6 +11,7 @@ type PageTableProps = {
     ) => React.ReactNode;
   }[];
   request: (params: { current: number; pageSize: number }) => Promise<unknown>;
+  toolBarRender?: () => React.ReactNode[];
 };
 type PageSearchProps = {
   items?: { name: string }[];
@@ -81,9 +82,10 @@ vi.mock('@ant-design/pro-components', () => ({
       {children}
     </>
   ),
+  // 主操作按钮位于表格卡右上的 toolBarRender，替身表格只渲染工具栏。
   ProTable: (props: PageTableProps) => {
     componentProps.proTable = props;
-    return null;
+    return <>{props.toolBarRender?.()}</>;
   },
 }));
 
