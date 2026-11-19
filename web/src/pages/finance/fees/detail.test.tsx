@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import FinanceFeeDetailPage from './detail';
 
 const get = vi.hoisted(() => vi.fn());
+const correctionRecords = vi.hoisted(() => ({ has: true }));
 vi.mock('@/services/roncin/settlementService', () => ({
   settlementServiceGetFeeLedgerOrderDetail: get,
 }));
@@ -11,9 +12,22 @@ vi.mock('react-router', async (original) => ({
   ...(await original<typeof import('react-router')>()),
   useParams: () => ({ orderId: 'order-id' }),
 }));
-vi.mock('@/features/orders/fee-correction', () => ({
-  FeeCorrectionSection: () => <div>真实订单费用更正入口</div>,
-}));
+vi.mock('@/features/orders/fee-correction', async () => {
+  const { useEffect } = await import('react');
+  return {
+    FeeCorrectionSection: ({
+      onRecordsLoaded,
+    }: {
+      onRecordsLoaded?: (hasRecords: boolean) => void;
+    }) => {
+      useEffect(
+        () => onRecordsLoaded?.(correctionRecords.has),
+        [onRecordsLoaded],
+      );
+      return <div>真实订单费用更正入口</div>;
+    },
+  };
+});
 const user: API.CurrentUser = {
   id: 'user',
   currentOrganization: { id: 'company', kind: 2 },
@@ -24,6 +38,7 @@ const user: API.CurrentUser = {
 afterEach(() => {
   cleanup();
   vi.resetAllMocks();
+  correctionRecords.has = true;
 });
 
 describe('四类财务费用详情的公司与目标读取', () => {
@@ -95,5 +110,22 @@ describe('四类财务费用详情的公司与目标读取', () => {
     ).toBeVisible();
     expect(screen.queryByText('不可显示的其他资料')).not.toBeInTheDocument();
     expect(screen.queryByText('真实订单费用更正入口')).not.toBeInTheDocument();
+  });
+
+  it('没有更正记录时隐藏更正记录与审核分节', async () => {
+    correctionRecords.has = false;
+    get.mockResolvedValue({
+      success: true,
+      data: {
+        orderId: 'order-id',
+        orderNo: 'NO-CORRECTION',
+        organizationId: 'company',
+        businessType: 'SE',
+      },
+    });
+    renderWithApp(<FinanceFeeDetailPage />, { user });
+    expect(await screen.findByText('NO-CORRECTION')).toBeVisible();
+    expect(screen.getByText('真实订单费用更正入口')).not.toBeVisible();
+    expect(screen.getByText('费用更正记录与审核')).not.toBeVisible();
   });
 });

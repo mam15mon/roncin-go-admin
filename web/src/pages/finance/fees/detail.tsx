@@ -1,7 +1,7 @@
 import { PageContainer } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Descriptions, type TableColumnsType, Tag } from 'antd';
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'react-router';
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
@@ -20,6 +20,10 @@ import { FeeCorrectionSection } from '@/features/orders/fee-correction';
 import { history } from '@/router/history';
 import { settlementServiceGetFeeLedgerOrderDetail } from '@/services/roncin/settlementService';
 import { formatAmount, formatDate } from '@/utils/format';
+
+const amountCellStyle: React.CSSProperties = {
+  fontVariantNumeric: 'tabular-nums',
+};
 
 export default function FinanceFeeDetailPage() {
   const { orderId = '' } = useParams<{ orderId: string }>();
@@ -45,31 +49,54 @@ export default function FinanceFeeDetailPage() {
   });
   const detail =
     access.canReadFinanceFees && organizationId ? query.data : undefined;
+  // 财务详情只读审核更正，没有发起入口；无记录时整节隐藏，组件保持挂载以便加载记录。
+  const [hasCorrections, setHasCorrections] = useState(false);
   const loading = query.isFetching;
 
   const feeColumns: TableColumnsType<API.FeeLedgerItem> = [
-    { title: '费用名称', dataIndex: 'feeName' },
+    { title: '费用名称', dataIndex: 'feeName', width: 180 },
     {
       title: '方向',
       dataIndex: 'direction',
-      render: (value) => (value === 'RECEIVABLE' ? '应收' : '应付'),
+      width: 80,
+      render: (value) => (
+        <Tag color={value === 'RECEIVABLE' ? 'green' : 'volcano'}>
+          {value === 'RECEIVABLE' ? '应收' : '应付'}
+        </Tag>
+      ),
     },
-    { title: '结算单位', dataIndex: 'settlementPartyName' },
+    {
+      title: '结算单位',
+      dataIndex: 'settlementPartyName',
+      width: 260,
+      ellipsis: true,
+    },
     {
       title: '原币金额',
       key: 'amount',
-      render: (_, row) =>
-        `${formatAmount(row.totalAmount)} ${row.currency || ''}`,
+      width: 160,
+      align: 'right',
+      render: (_, row) => (
+        <span style={amountCellStyle}>
+          {formatAmount(row.totalAmount)} {row.currency || ''}
+        </span>
+      ),
     },
     {
       title: '折本币',
       key: 'base',
-      render: (_, row) =>
-        `${formatAmount(row.baseCurrencyAmount)} ${row.baseCurrency || ''}`,
+      width: 160,
+      align: 'right',
+      render: (_, row) => (
+        <span style={amountCellStyle}>
+          {formatAmount(row.baseCurrencyAmount)} {row.baseCurrency || ''}
+        </span>
+      ),
     },
     {
       title: '录入日期',
       dataIndex: 'createdAt',
+      width: 160,
       render: (value?: string) => formatDate(value, 'minute'),
     },
   ];
@@ -86,7 +113,7 @@ export default function FinanceFeeDetailPage() {
       title={false}
       breadcrumbRender={false}
       header={{ title: false, style: { padding: 0 } }}
-      style={{ minHeight: '100vh', backgroundColor: '#f5f7fa' }}
+      style={{ backgroundColor: '#f5f7fa' }}
     >
       <PageHeaderShell
         title="费用台账详情"
@@ -99,7 +126,7 @@ export default function FinanceFeeDetailPage() {
       <SectionCard title="订单信息">
         <Descriptions
           size="small"
-          column={4}
+          column={{ xs: 1, md: 3 }}
           items={[
             {
               key: 'orderNo',
@@ -119,29 +146,54 @@ export default function FinanceFeeDetailPage() {
               label: '委托单位',
               children: detail?.customerName || '-',
             },
+            ...(detail?.amountsByBaseCurrency ?? []).flatMap((item) => {
+              const currency = item.baseCurrency || '-';
+              return [
+                {
+                  key: `receivable-${currency}`,
+                  label: `应收（${currency}）`,
+                  children: (
+                    <span style={amountCellStyle}>
+                      {formatAmount(item.receivableBaseAmount ?? '0')}
+                    </span>
+                  ),
+                },
+                {
+                  key: `payable-${currency}`,
+                  label: `应付（${currency}）`,
+                  children: (
+                    <span style={amountCellStyle}>
+                      {formatAmount(item.payableBaseAmount ?? '0')}
+                    </span>
+                  ),
+                },
+                {
+                  key: `profit-${currency}`,
+                  label: `毛利（${currency}）`,
+                  children: (
+                    <strong
+                      style={{
+                        ...amountCellStyle,
+                        color:
+                          Number(item.profitBaseAmount ?? 0) < 0
+                            ? '#cf1322'
+                            : '#1677ff',
+                      }}
+                    >
+                      {formatAmount(item.profitBaseAmount ?? '0')}
+                    </strong>
+                  ),
+                },
+              ];
+            }),
           ]}
         />
       </SectionCard>
-      <SectionCard title="按本位币汇总" style={{ marginTop: 16 }}>
-        {(detail?.amountsByBaseCurrency ?? []).map((item) => (
-          <Tag key={item.baseCurrency} color="blue">
-            {item.baseCurrency || '-'}：应收{' '}
-            {formatAmount(item.receivableBaseAmount ?? '0')} / 应付{' '}
-            {formatAmount(item.payableBaseAmount ?? '0')} / 毛利{' '}
-            {formatAmount(item.profitBaseAmount ?? '0')}
-          </Tag>
-        ))}
-      </SectionCard>
-      <SectionCard title="费用明细" style={{ marginTop: 16 }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            marginBottom: 8,
-          }}
-        >
-          {feeColumnSettings.entry}
-        </div>
+      <SectionCard
+        title={`费用明细${detail ? `（${detail.fees?.length ?? 0} 笔）` : ''}`}
+        extra={feeColumnSettings.entry}
+        className="roncin-section-card--flush"
+      >
         <Table<API.FeeLedgerItem>
           rowKey="id"
           loading={loading}
@@ -151,10 +203,14 @@ export default function FinanceFeeDetailPage() {
         />
       </SectionCard>
       {detail && (
-        <SectionCard title="费用更正记录与审核">
+        <SectionCard
+          title="费用更正记录与审核"
+          style={hasCorrections ? undefined : { display: 'none' }}
+        >
           <FeeCorrectionSection
             key={`${organizationId}:${orderId}`}
             orderId={orderId}
+            onRecordsLoaded={setHasCorrections}
           />
         </SectionCard>
       )}
