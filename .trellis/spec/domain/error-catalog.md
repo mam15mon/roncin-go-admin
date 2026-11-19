@@ -230,7 +230,7 @@
 | FINANCE_BILL_IDEMPOTENCY_CONFLICT | 409 Conflict | 账单请求幂等键已被其他请求使用 | finance_bill.go | — |
 | FINANCE_BILL_INVALID_ARGUMENT | 400 Bad Request | 账单字段不合法 | finance_bill.go | — |
 | FINANCE_BILL_INVALID_TRANSITION | 409 Conflict | 当前账单状态不允许执行该操作 | finance_bill.go | — |
-| FINANCE_BILL_LAST_FEE | 409 Conflict | 账单至少保留一条费用；如需释放全部费用，请取消账单 | finance_bill_fees.go | ERROR_REASON_FINANCE_BILL_LAST_FEE |
+| FINANCE_BILL_LAST_FEE | 409 Conflict | 账单至少保留一条费用；如需释放全部费用，请删除账单 | finance_bill_fees.go | ERROR_REASON_FINANCE_BILL_LAST_FEE |
 | FINANCE_BILL_NOT_FOUND | 404 Not Found | 账单不存在 | finance_bill.go | — |
 | FINANCE_BILL_PREVIEW_STALE | 409 Conflict | 费用或拆单结果已变化，请重新预览 | finance_bill.go | ERROR_REASON_FINANCE_BILL_PREVIEW_STALE |
 | FINANCE_BILL_PROTECTED_FIELDS | 409 Conflict | 账单已登记发票、核销或对冲，只能修改备注、对账标题和到期日；如需调整账户、账期或预计开票，请先撤销相关财务记录 | finance_bill.go | — |

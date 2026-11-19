@@ -70,3 +70,14 @@
 - 撤回记录删除后，被红冲/作废发票、已反核销单、已取消对冲在各自详情中不再列出该账单；
   核销分摊自身带 `bill_no` 快照，但随分摊删除一并消失。这是用户确认的取舍。
 - 迁移删除开发库数据，用户已授权；正式环境首次上线为空库，不受影响。
+
+## 实施记录（2026-11-19）
+
+- 迁移 `20261119100000_finance_bill_hard_delete.sql`：删列时 `cancellation_consistency` CHECK 与
+  `cancelled_by` 外键随列自动删除；开发库（Ent 自动迁移期）缺少 `finance_bills_status_check`，
+  仅该约束使用 `DROP CONSTRAINT IF EXISTS` 后重建为 `DRAFT / CONFIRMED`。开发库已应用，删除 1 张已取消账单。
+- 仓储签名 `Delete(ctx, orgIDs, id, actorID, expectedVersion, audit) (int, error)`；提成经济重算触发类型
+  `BILL_CANCEL` 改为 `BILL_DELETE`。
+- 错误原因 `FINANCE_BILL_CANCELLATION_BLOCKED` 改为 `FINANCE_BILL_DELETION_BLOCKED`；审计动作
+  `finance.bill.cancel` 改为 `finance.bill.delete`，审计明细带 `finance_bill.bill_no`。
+- 前端删除确认使用 `modal.confirm` 危险按钮，失败（含 409）抛错保持确认框，归属页面卸载时销毁。
