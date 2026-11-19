@@ -686,7 +686,7 @@ export default function FinanceCommissionsPage() {
           ]}
         />,
       ]}
-      style={{ minHeight: '100vh', backgroundColor: '#f5f7fa' }}
+      style={{ backgroundColor: '#f5f7fa' }}
     >
       {view === 'pending-decrease' ? (
         <PendingDecreasePanel

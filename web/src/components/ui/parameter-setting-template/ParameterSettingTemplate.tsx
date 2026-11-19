@@ -132,7 +132,6 @@ export const MultiTabCenterTemplate: React.FC<MultiTabCenterTemplateProps> = ({
       }}
       className={`roncin-multi-tab-center-template roncin-parameter-setting-template ${className || ''}`}
       style={{
-        minHeight: '100vh',
         backgroundColor: '#f5f7fa',
         ...style,
       }}

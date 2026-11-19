@@ -45,7 +45,7 @@ export default function MySupplementSourcePage() {
     <PageContainer
       title="我的提成调整来源"
       subTitle="费用变更或收付款变化产生的提成调整；发放、补付与扣回由财务执行"
-      style={{ minHeight: '100vh', backgroundColor: '#f5f7fa' }}
+      style={{ backgroundColor: '#f5f7fa' }}
     >
       {loading ? (
         <div style={{ textAlign: 'center', padding: '80px 0' }}>

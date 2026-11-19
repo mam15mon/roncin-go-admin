@@ -697,7 +697,7 @@ export function OrderListTemplate({
         title,
         subTitle,
       }}
-      style={{ minHeight: '100vh', backgroundColor: '#f5f7fa' }}
+      style={{ backgroundColor: '#f5f7fa' }}
     >
       {/* 展开/收起的专业多维筛选面板（默认收起） */}
       <div hidden={!filterVisible}>

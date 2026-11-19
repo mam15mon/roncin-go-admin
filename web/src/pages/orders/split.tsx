@@ -1116,7 +1116,7 @@ function SeaOrderSplitEditor() {
       title={false}
       breadcrumbRender={false}
       header={{ title: false, style: { padding: 0 } }}
-      style={{ minHeight: '100vh', backgroundColor: '#f5f7fa' }}
+      style={{ backgroundColor: '#f5f7fa' }}
     >
       <Spin spinning={loadingContext}>
         {/* 顶部 OrderPageHeader */}

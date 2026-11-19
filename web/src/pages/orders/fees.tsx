@@ -374,7 +374,7 @@ export default function OrderFeesPage() {
 
   if (!definition) {
     return (
-      <div style={{ padding: 48, background: '#f5f7fa', minHeight: '100vh' }}>
+      <div style={{ padding: 48, background: '#f5f7fa' }}>
         <Result
           status="404"
           title="业务类型不存在"
@@ -423,7 +423,7 @@ export default function OrderFeesPage() {
   // 后台刷新保留已加载的费用工作台，避免卸载补录中的预填表单。
   if (loading && !order) {
     return (
-      <div style={{ background: '#f5f7fa', minHeight: '100vh' }}>
+      <div style={{ background: '#f5f7fa' }}>
         <OrderPageHeader
           page="fees"
           orderKind={definition.kind}
@@ -444,7 +444,7 @@ export default function OrderFeesPage() {
 
   if (!order) {
     return (
-      <div style={{ background: '#f5f7fa', minHeight: '100vh' }}>
+      <div style={{ background: '#f5f7fa' }}>
         <OrderPageHeader
           page="fees"
           orderKind={definition.kind}
@@ -473,7 +473,7 @@ export default function OrderFeesPage() {
         breadcrumb: undefined,
         style: { padding: 0 },
       }}
-      style={{ minHeight: '100vh', backgroundColor: '#f5f7fa' }}
+      style={{ backgroundColor: '#f5f7fa' }}
     >
       <OrderPageHeader
         page="fees"

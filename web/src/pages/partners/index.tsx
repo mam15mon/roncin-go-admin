@@ -514,7 +514,7 @@ function PartnersContent() {
         breadcrumb: undefined,
         style: { padding: 0 },
       }}
-      style={{ minHeight: '100vh', backgroundColor: '#f5f7fa' }}
+      style={{ backgroundColor: '#f5f7fa' }}
     >
       <SearchFilterTemplate<PartnerSearchParams>
         key={listView}

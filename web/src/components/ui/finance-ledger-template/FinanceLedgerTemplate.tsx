@@ -168,7 +168,6 @@ export function FinanceLedgerTemplate<
         breadcrumb: undefined,
       }}
       style={{
-        minHeight: 'calc(100vh - var(--roncin-header-height))',
         backgroundColor: '#f5f7fa',
       }}
     >

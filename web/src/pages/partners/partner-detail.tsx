@@ -811,7 +811,7 @@ export default function PartnerDetailPage() {
           breadcrumb: undefined,
           style: { padding: 0 },
         }}
-        style={{ minHeight: '100vh', backgroundColor: '#f5f7fa' }}
+        style={{ backgroundColor: '#f5f7fa' }}
       >
         <div style={{ padding: 48, textAlign: 'center' }}>
           <Spin description="无效的档案标识，正在返回列表..." />
@@ -858,7 +858,7 @@ export default function PartnerDetailPage() {
         breadcrumb: undefined,
         style: { padding: 0 },
       }}
-      style={{ minHeight: '100vh', backgroundColor: '#f5f7fa' }}
+      style={{ backgroundColor: '#f5f7fa' }}
     >
       {/* 1. Page Header Shell */}
       <PageHeaderShell
