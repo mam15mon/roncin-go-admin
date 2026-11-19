@@ -706,26 +706,31 @@ export default function BillCreationWorkbench({
     />
   );
 
+  const modalTitle = mode === 'NETTING' ? '费用批量对冲建账' : '费用批量转账单';
+
   return (
     <Modal
       title={
-        // 步骤条并入标题行，只做进度提示，不再单独占据内容区一行
-        <Flex align="center" gap={24} style={{ paddingRight: 32 }}>
-          <span style={{ flex: 'none' }}>
-            {mode === 'NETTING' ? '费用批量对冲建账' : '费用批量转账单'}
-          </span>
-          <Steps
-            current={current}
-            size="small"
-            style={{ flex: 1, maxWidth: 560, marginLeft: 'auto' }}
-            items={[
-              { title: '选择费用' },
-              { title: '拆单策略' },
-              { title: '账单资料' },
-              { title: '生成完成' },
-            ]}
-          />
-        </Flex>
+        // 从台账/订单带入费用时直接进入账单资料，前两步不在弹窗内发生，不展示步骤条；
+        // 在弹窗内选费用时步骤条并入标题行，只做进度提示
+        fixedSelection ? (
+          modalTitle
+        ) : (
+          <Flex align="center" gap={24} style={{ paddingRight: 32 }}>
+            <span style={{ flex: 'none' }}>{modalTitle}</span>
+            <Steps
+              current={current}
+              size="small"
+              style={{ flex: 1, maxWidth: 560, marginLeft: 'auto' }}
+              items={[
+                { title: '选择费用' },
+                { title: '拆单策略' },
+                { title: '账单资料' },
+                { title: '生成完成' },
+              ]}
+            />
+          </Flex>
+        )
       }
       open={open}
       width={MODAL_SIZE.XL}
