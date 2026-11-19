@@ -72,7 +72,6 @@ type UserQuery struct {
 	withNotificationDeliveries                     *NotificationDeliveryQuery
 	withPartnerAssignments                         *PartnerAssignmentQuery
 	withConfirmedFinanceBills                      *FinanceBillQuery
-	withCancelledFinanceBills                      *FinanceBillQuery
 	withCreatedFinanceBillBatches                  *FinanceBillBatchQuery
 	withIssuedFinanceInvoices                      *FinanceInvoiceQuery
 	withCancelledFinanceInvoices                   *FinanceInvoiceQuery
@@ -313,28 +312,6 @@ func (_q *UserQuery) QueryConfirmedFinanceBills() *FinanceBillQuery {
 			sqlgraph.From(user.Table, user.FieldID, selector),
 			sqlgraph.To(financebill.Table, financebill.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, user.ConfirmedFinanceBillsTable, user.ConfirmedFinanceBillsColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryCancelledFinanceBills chains the current query on the "cancelled_finance_bills" edge.
-func (_q *UserQuery) QueryCancelledFinanceBills() *FinanceBillQuery {
-	query := (&FinanceBillClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, selector),
-			sqlgraph.To(financebill.Table, financebill.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.CancelledFinanceBillsTable, user.CancelledFinanceBillsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -1773,7 +1750,6 @@ func (_q *UserQuery) Clone() *UserQuery {
 		withNotificationDeliveries:                     _q.withNotificationDeliveries.Clone(),
 		withPartnerAssignments:                         _q.withPartnerAssignments.Clone(),
 		withConfirmedFinanceBills:                      _q.withConfirmedFinanceBills.Clone(),
-		withCancelledFinanceBills:                      _q.withCancelledFinanceBills.Clone(),
 		withCreatedFinanceBillBatches:                  _q.withCreatedFinanceBillBatches.Clone(),
 		withIssuedFinanceInvoices:                      _q.withIssuedFinanceInvoices.Clone(),
 		withCancelledFinanceInvoices:                   _q.withCancelledFinanceInvoices.Clone(),
@@ -1910,17 +1886,6 @@ func (_q *UserQuery) WithConfirmedFinanceBills(opts ...func(*FinanceBillQuery)) 
 		opt(query)
 	}
 	_q.withConfirmedFinanceBills = query
-	return _q
-}
-
-// WithCancelledFinanceBills tells the query-builder to eager-load the nodes that are connected to
-// the "cancelled_finance_bills" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *UserQuery) WithCancelledFinanceBills(opts ...func(*FinanceBillQuery)) *UserQuery {
-	query := (&FinanceBillClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withCancelledFinanceBills = query
 	return _q
 }
 
@@ -2618,7 +2583,7 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 	var (
 		nodes       = []*User{}
 		_spec       = _q.querySpec()
-		loadedTypes = [64]bool{
+		loadedTypes = [63]bool{
 			_q.withMemberships != nil,
 			_q.withSessions != nil,
 			_q.withPasskeyCredentials != nil,
@@ -2626,7 +2591,6 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 			_q.withNotificationDeliveries != nil,
 			_q.withPartnerAssignments != nil,
 			_q.withConfirmedFinanceBills != nil,
-			_q.withCancelledFinanceBills != nil,
 			_q.withCreatedFinanceBillBatches != nil,
 			_q.withIssuedFinanceInvoices != nil,
 			_q.withCancelledFinanceInvoices != nil,
@@ -2759,15 +2723,6 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 			func(n *User) { n.Edges.ConfirmedFinanceBills = []*FinanceBill{} },
 			func(n *User, e *FinanceBill) {
 				n.Edges.ConfirmedFinanceBills = append(n.Edges.ConfirmedFinanceBills, e)
-			}); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withCancelledFinanceBills; query != nil {
-		if err := _q.loadCancelledFinanceBills(ctx, query, nodes,
-			func(n *User) { n.Edges.CancelledFinanceBills = []*FinanceBill{} },
-			func(n *User, e *FinanceBill) {
-				n.Edges.CancelledFinanceBills = append(n.Edges.CancelledFinanceBills, e)
 			}); err != nil {
 			return nil, err
 		}
@@ -3484,39 +3439,6 @@ func (_q *UserQuery) loadConfirmedFinanceBills(ctx context.Context, query *Finan
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "confirmed_by" returned %v for node %v`, *fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *UserQuery) loadCancelledFinanceBills(ctx context.Context, query *FinanceBillQuery, nodes []*User, init func(*User), assign func(*User, *FinanceBill)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[uuid.UUID]*User)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(financebill.FieldCancelledBy)
-	}
-	query.Where(predicate.FinanceBill(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(user.CancelledFinanceBillsColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.CancelledBy
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "cancelled_by" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "cancelled_by" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}

@@ -69,7 +69,7 @@ func TestUnifiedFeeBillingAndCorrectionAdmissionPostgres(t *testing.T) {
 	if _, err = uc.Submit(f.ctx, f.approverPrincipal(), f.organizationID, o.ID, correctionTestInput(f, "REPLACE", "occupied", first, 150), false); err != biz.ErrOrderFeeBillOccupied {
 		t.Fatalf("已建账源费不可提交补审: %v", err)
 	}
-	if _, err = NewFinanceBillRepo(f.data).Cancel(f.ctx, []uuid.UUID{f.organizationID}, bill.ID, f.approverID, bill.Version, "回退至未建账", &biz.AuditEvent{OrganizationID: &f.organizationID, UserID: &f.approverID, Action: "finance.bill.cancel", Result: "success"}); err != nil {
+	if _, err = NewFinanceBillRepo(f.data).Delete(f.ctx, []uuid.UUID{f.organizationID}, bill.ID, f.approverID, bill.Version, &biz.AuditEvent{OrganizationID: &f.organizationID, UserID: &f.approverID, Action: "finance.bill.cancel", Result: "success"}); err != nil {
 		t.Fatal(err)
 	}
 	first, err = NewOrderFeeRepo(f.data).Get(f.ctx, f.organizationID, o.ID, first.ID)

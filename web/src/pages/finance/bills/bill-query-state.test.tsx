@@ -114,7 +114,7 @@ function Seed() {
       search: {
         keyword: '账单条件',
         businessStatuses: [1, 2],
-        status: FinanceBillStatus.FINANCE_BILL_STATUS_CANCELLED,
+        status: FinanceBillStatus.FINANCE_BILL_STATUS_DRAFT,
         settlementPartyId: 'party',
         billDateRange: [dayjs('2026-10-01'), dayjs('2026-10-12')],
         dueDateRange: [dayjs('2026-11-01'), dayjs('2026-11-12')],

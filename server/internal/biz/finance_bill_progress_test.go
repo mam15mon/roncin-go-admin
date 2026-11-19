@@ -35,7 +35,7 @@ func TestResolveFinanceBillProgress(t *testing.T) {
 		{"负数正向冲抵不算结清", FinanceBillConfirmed, "-100", "100", "0", false, FinanceBillSettlementPartial, FinanceBillInvoiceNone, false},
 		{"负数结清且按规则票齐完成", FinanceBillConfirmed, "-100", "-100", "-100", false, FinanceBillSettlementSettled, FinanceBillInvoiceFull, true},
 		{"负数结清且标记无需发票完成", FinanceBillConfirmed, "-100", "-100", "0", true, FinanceBillSettlementSettled, FinanceBillInvoiceNotRequired, true},
-		{"取消账单不算完成", FinanceBillCancelled, "0", "0", "0", false, FinanceBillSettlementSettled, FinanceBillInvoiceNotRequired, false},
+		{"草稿账单不算完成", FinanceBillDraft, "0", "0", "0", false, FinanceBillSettlementSettled, FinanceBillInvoiceNotRequired, false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -77,7 +77,7 @@ func TestResolveFinanceBillBusinessStatus(t *testing.T) {
 		{"免票部分核销", FinanceBillConfirmed, FinanceBillInvoiceNotRequired, FinanceBillSettlementPartial, false, "40", FinanceBillBusinessPartiallyVerified},
 		{"票齐且结清", FinanceBillConfirmed, FinanceBillInvoiceFull, FinanceBillSettlementSettled, true, "100", FinanceBillBusinessCompleted},
 		{"零额或免票已结清", FinanceBillConfirmed, FinanceBillInvoiceNotRequired, FinanceBillSettlementSettled, true, "0", FinanceBillBusinessCompleted},
-		{"取消不提供业务待办", FinanceBillCancelled, FinanceBillInvoiceNone, FinanceBillSettlementUnsettled, false, "0", ""},
+		{"草稿不提供业务待办", FinanceBillDraft, FinanceBillInvoiceNone, FinanceBillSettlementUnsettled, false, "0", ""},
 		{"未经投影不猜测", FinanceBillConfirmed, "", "", false, "0", ""},
 	}
 	for _, tc := range cases {

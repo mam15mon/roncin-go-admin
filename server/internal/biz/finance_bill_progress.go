@@ -126,7 +126,7 @@ func ValidFinanceBillInvoiceProgress(value FinanceBillInvoiceProgress) bool {
 //   - 零额账单：无需核销、无需开票，结算进度为已结清、开票进度为无需开票（读取时推导，不冻结）。
 //   - 负数账单：带符号净额等于账单总额即结清；开票仍按需票规则判定，不因负数自动免票。
 //   - invoiceExempt 表示当前存在未撤销的「无需发票」决定。
-//   - 只有已确认账单可以完成；取消账单的进度仍按事实投影，但不算完成。
+//   - 只有已确认账单可以完成；草稿账单的进度仍按事实投影，但不算完成。
 //
 // SQL 侧开票、结算及完成筛选谓词必须与本函数同源，修改时同步。
 func ResolveFinanceBillProgress(status FinanceBillStatus, total, settled, invoiced decimal.Decimal, invoiceExempt bool) (FinanceBillSettlementProgress, FinanceBillInvoiceProgress, bool) {

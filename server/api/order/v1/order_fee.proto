@@ -526,7 +526,7 @@ message OrderFeeSupplementRequestData {
   bool can_approve = 42;
   bool can_withdraw = 43;
   bool can_cancel = 44;
-  // can_cancel=false 时的稳定阻断原因（如「已建账需先取消账单」「存在更晚有效补录」「冲减已确认或已扣回」「生成费用已删除」）。
+  // can_cancel=false 时的稳定阻断原因（如「已建账需先删除账单」「存在更晚有效补录」「冲减已确认或已扣回」「生成费用已删除」）。
   optional string cancel_blocked_reason = 45;
   // APPROVED 申请生成的费用 ID；生成费用已专用撤销删除时为空，
   // 前端据此展示「生成费用已删除」。

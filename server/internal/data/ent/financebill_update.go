@@ -548,66 +548,6 @@ func (_u *FinanceBillUpdate) ClearConfirmedBy() *FinanceBillUpdate {
 	return _u
 }
 
-// SetCancelledAt sets the "cancelled_at" field.
-func (_u *FinanceBillUpdate) SetCancelledAt(v time.Time) *FinanceBillUpdate {
-	_u.mutation.SetCancelledAt(v)
-	return _u
-}
-
-// SetNillableCancelledAt sets the "cancelled_at" field if the given value is not nil.
-func (_u *FinanceBillUpdate) SetNillableCancelledAt(v *time.Time) *FinanceBillUpdate {
-	if v != nil {
-		_u.SetCancelledAt(*v)
-	}
-	return _u
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (_u *FinanceBillUpdate) ClearCancelledAt() *FinanceBillUpdate {
-	_u.mutation.ClearCancelledAt()
-	return _u
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (_u *FinanceBillUpdate) SetCancelledBy(v uuid.UUID) *FinanceBillUpdate {
-	_u.mutation.SetCancelledBy(v)
-	return _u
-}
-
-// SetNillableCancelledBy sets the "cancelled_by" field if the given value is not nil.
-func (_u *FinanceBillUpdate) SetNillableCancelledBy(v *uuid.UUID) *FinanceBillUpdate {
-	if v != nil {
-		_u.SetCancelledBy(*v)
-	}
-	return _u
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (_u *FinanceBillUpdate) ClearCancelledBy() *FinanceBillUpdate {
-	_u.mutation.ClearCancelledBy()
-	return _u
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (_u *FinanceBillUpdate) SetCancellationReason(v string) *FinanceBillUpdate {
-	_u.mutation.SetCancellationReason(v)
-	return _u
-}
-
-// SetNillableCancellationReason sets the "cancellation_reason" field if the given value is not nil.
-func (_u *FinanceBillUpdate) SetNillableCancellationReason(v *string) *FinanceBillUpdate {
-	if v != nil {
-		_u.SetCancellationReason(*v)
-	}
-	return _u
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (_u *FinanceBillUpdate) ClearCancellationReason() *FinanceBillUpdate {
-	_u.mutation.ClearCancellationReason()
-	return _u
-}
-
 // SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID.
 func (_u *FinanceBillUpdate) SetConfirmedByUserID(id uuid.UUID) *FinanceBillUpdate {
 	_u.mutation.SetConfirmedByUserID(id)
@@ -625,25 +565,6 @@ func (_u *FinanceBillUpdate) SetNillableConfirmedByUserID(id *uuid.UUID) *Financ
 // SetConfirmedByUser sets the "confirmed_by_user" edge to the User entity.
 func (_u *FinanceBillUpdate) SetConfirmedByUser(v *User) *FinanceBillUpdate {
 	return _u.SetConfirmedByUserID(v.ID)
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID.
-func (_u *FinanceBillUpdate) SetCancelledByUserID(id uuid.UUID) *FinanceBillUpdate {
-	_u.mutation.SetCancelledByUserID(id)
-	return _u
-}
-
-// SetNillableCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceBillUpdate) SetNillableCancelledByUserID(id *uuid.UUID) *FinanceBillUpdate {
-	if id != nil {
-		_u = _u.SetCancelledByUserID(*id)
-	}
-	return _u
-}
-
-// SetCancelledByUser sets the "cancelled_by_user" edge to the User entity.
-func (_u *FinanceBillUpdate) SetCancelledByUser(v *User) *FinanceBillUpdate {
-	return _u.SetCancelledByUserID(v.ID)
 }
 
 // AddLineIDs adds the "lines" edge to the FinanceBillLine entity by IDs.
@@ -729,12 +650,6 @@ func (_u *FinanceBillUpdate) Mutation() *FinanceBillMutation {
 // ClearConfirmedByUser clears the "confirmed_by_user" edge to the User entity.
 func (_u *FinanceBillUpdate) ClearConfirmedByUser() *FinanceBillUpdate {
 	_u.mutation.ClearConfirmedByUser()
-	return _u
-}
-
-// ClearCancelledByUser clears the "cancelled_by_user" edge to the User entity.
-func (_u *FinanceBillUpdate) ClearCancelledByUser() *FinanceBillUpdate {
-	_u.mutation.ClearCancelledByUser()
 	return _u
 }
 
@@ -972,11 +887,6 @@ func (_u *FinanceBillUpdate) check() error {
 			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.note": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.CancellationReason(); ok {
-		if err := financebill.CancellationReasonValidator(v); err != nil {
-			return &ValidationError{Name: "cancellation_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.cancellation_reason": %w`, err)}
-		}
-	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "FinanceBill.organization"`)
 	}
@@ -1127,18 +1037,6 @@ func (_u *FinanceBillUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if _u.mutation.ConfirmedAtCleared() {
 		_spec.ClearField(financebill.FieldConfirmedAt, field.TypeTime)
 	}
-	if value, ok := _u.mutation.CancelledAt(); ok {
-		_spec.SetField(financebill.FieldCancelledAt, field.TypeTime, value)
-	}
-	if _u.mutation.CancelledAtCleared() {
-		_spec.ClearField(financebill.FieldCancelledAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.CancellationReason(); ok {
-		_spec.SetField(financebill.FieldCancellationReason, field.TypeString, value)
-	}
-	if _u.mutation.CancellationReasonCleared() {
-		_spec.ClearField(financebill.FieldCancellationReason, field.TypeString)
-	}
 	if _u.mutation.ConfirmedByUserCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -1158,35 +1056,6 @@ func (_u *FinanceBillUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			Inverse: true,
 			Table:   financebill.ConfirmedByUserTable,
 			Columns: []string{financebill.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.CancelledByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financebill.CancelledByUserTable,
-			Columns: []string{financebill.CancelledByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CancelledByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financebill.CancelledByUserTable,
-			Columns: []string{financebill.CancelledByUserColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
@@ -1955,66 +1824,6 @@ func (_u *FinanceBillUpdateOne) ClearConfirmedBy() *FinanceBillUpdateOne {
 	return _u
 }
 
-// SetCancelledAt sets the "cancelled_at" field.
-func (_u *FinanceBillUpdateOne) SetCancelledAt(v time.Time) *FinanceBillUpdateOne {
-	_u.mutation.SetCancelledAt(v)
-	return _u
-}
-
-// SetNillableCancelledAt sets the "cancelled_at" field if the given value is not nil.
-func (_u *FinanceBillUpdateOne) SetNillableCancelledAt(v *time.Time) *FinanceBillUpdateOne {
-	if v != nil {
-		_u.SetCancelledAt(*v)
-	}
-	return _u
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (_u *FinanceBillUpdateOne) ClearCancelledAt() *FinanceBillUpdateOne {
-	_u.mutation.ClearCancelledAt()
-	return _u
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (_u *FinanceBillUpdateOne) SetCancelledBy(v uuid.UUID) *FinanceBillUpdateOne {
-	_u.mutation.SetCancelledBy(v)
-	return _u
-}
-
-// SetNillableCancelledBy sets the "cancelled_by" field if the given value is not nil.
-func (_u *FinanceBillUpdateOne) SetNillableCancelledBy(v *uuid.UUID) *FinanceBillUpdateOne {
-	if v != nil {
-		_u.SetCancelledBy(*v)
-	}
-	return _u
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (_u *FinanceBillUpdateOne) ClearCancelledBy() *FinanceBillUpdateOne {
-	_u.mutation.ClearCancelledBy()
-	return _u
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (_u *FinanceBillUpdateOne) SetCancellationReason(v string) *FinanceBillUpdateOne {
-	_u.mutation.SetCancellationReason(v)
-	return _u
-}
-
-// SetNillableCancellationReason sets the "cancellation_reason" field if the given value is not nil.
-func (_u *FinanceBillUpdateOne) SetNillableCancellationReason(v *string) *FinanceBillUpdateOne {
-	if v != nil {
-		_u.SetCancellationReason(*v)
-	}
-	return _u
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (_u *FinanceBillUpdateOne) ClearCancellationReason() *FinanceBillUpdateOne {
-	_u.mutation.ClearCancellationReason()
-	return _u
-}
-
 // SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID.
 func (_u *FinanceBillUpdateOne) SetConfirmedByUserID(id uuid.UUID) *FinanceBillUpdateOne {
 	_u.mutation.SetConfirmedByUserID(id)
@@ -2032,25 +1841,6 @@ func (_u *FinanceBillUpdateOne) SetNillableConfirmedByUserID(id *uuid.UUID) *Fin
 // SetConfirmedByUser sets the "confirmed_by_user" edge to the User entity.
 func (_u *FinanceBillUpdateOne) SetConfirmedByUser(v *User) *FinanceBillUpdateOne {
 	return _u.SetConfirmedByUserID(v.ID)
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID.
-func (_u *FinanceBillUpdateOne) SetCancelledByUserID(id uuid.UUID) *FinanceBillUpdateOne {
-	_u.mutation.SetCancelledByUserID(id)
-	return _u
-}
-
-// SetNillableCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceBillUpdateOne) SetNillableCancelledByUserID(id *uuid.UUID) *FinanceBillUpdateOne {
-	if id != nil {
-		_u = _u.SetCancelledByUserID(*id)
-	}
-	return _u
-}
-
-// SetCancelledByUser sets the "cancelled_by_user" edge to the User entity.
-func (_u *FinanceBillUpdateOne) SetCancelledByUser(v *User) *FinanceBillUpdateOne {
-	return _u.SetCancelledByUserID(v.ID)
 }
 
 // AddLineIDs adds the "lines" edge to the FinanceBillLine entity by IDs.
@@ -2136,12 +1926,6 @@ func (_u *FinanceBillUpdateOne) Mutation() *FinanceBillMutation {
 // ClearConfirmedByUser clears the "confirmed_by_user" edge to the User entity.
 func (_u *FinanceBillUpdateOne) ClearConfirmedByUser() *FinanceBillUpdateOne {
 	_u.mutation.ClearConfirmedByUser()
-	return _u
-}
-
-// ClearCancelledByUser clears the "cancelled_by_user" edge to the User entity.
-func (_u *FinanceBillUpdateOne) ClearCancelledByUser() *FinanceBillUpdateOne {
-	_u.mutation.ClearCancelledByUser()
 	return _u
 }
 
@@ -2392,11 +2176,6 @@ func (_u *FinanceBillUpdateOne) check() error {
 			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.note": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.CancellationReason(); ok {
-		if err := financebill.CancellationReasonValidator(v); err != nil {
-			return &ValidationError{Name: "cancellation_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.cancellation_reason": %w`, err)}
-		}
-	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "FinanceBill.organization"`)
 	}
@@ -2564,18 +2343,6 @@ func (_u *FinanceBillUpdateOne) sqlSave(ctx context.Context) (_node *FinanceBill
 	if _u.mutation.ConfirmedAtCleared() {
 		_spec.ClearField(financebill.FieldConfirmedAt, field.TypeTime)
 	}
-	if value, ok := _u.mutation.CancelledAt(); ok {
-		_spec.SetField(financebill.FieldCancelledAt, field.TypeTime, value)
-	}
-	if _u.mutation.CancelledAtCleared() {
-		_spec.ClearField(financebill.FieldCancelledAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.CancellationReason(); ok {
-		_spec.SetField(financebill.FieldCancellationReason, field.TypeString, value)
-	}
-	if _u.mutation.CancellationReasonCleared() {
-		_spec.ClearField(financebill.FieldCancellationReason, field.TypeString)
-	}
 	if _u.mutation.ConfirmedByUserCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -2595,35 +2362,6 @@ func (_u *FinanceBillUpdateOne) sqlSave(ctx context.Context) (_node *FinanceBill
 			Inverse: true,
 			Table:   financebill.ConfirmedByUserTable,
 			Columns: []string{financebill.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.CancelledByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financebill.CancelledByUserTable,
-			Columns: []string{financebill.CancelledByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CancelledByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financebill.CancelledByUserTable,
-			Columns: []string{financebill.CancelledByUserColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),

@@ -37,7 +37,7 @@ func correctedCommissionGateFixture(t *testing.T, operation string, billReplacem
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err = NewFinanceBillRepo(f.data).Cancel(ctx, []uuid.UUID{f.organizationID}, bill.ID, f.actorID, bill.Version, "回退成本账单后更正", &biz.AuditEvent{OrganizationID: &f.organizationID, UserID: &f.actorID, Action: "finance.bill.cancel", Result: "success"}); err != nil {
+		if _, err = NewFinanceBillRepo(f.data).Delete(ctx, []uuid.UUID{f.organizationID}, bill.ID, f.actorID, bill.Version, &biz.AuditEvent{OrganizationID: &f.organizationID, UserID: &f.actorID, Action: "finance.bill.cancel", Result: "success"}); err != nil {
 			t.Fatal(err)
 		}
 	}

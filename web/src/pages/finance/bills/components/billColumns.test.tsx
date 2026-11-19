@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -11,14 +11,14 @@ import { getFinanceBillColumns } from './billColumns';
 
 describe('getFinanceBillColumns', () => {
   afterEach(cleanup);
-  const onCancelBill = vi.fn();
+  const onDeleteBill = vi.fn();
   const columns = getFinanceBillColumns({
     access: {
       canOperateOrganization: (id) => id === 'company-a',
       canUpdateFinanceBills: true,
     },
     onOpenDetail: () => {},
-    onCancelBill,
+    onDeleteBill,
   });
 
   it.each(['company-b', undefined])(
@@ -30,77 +30,79 @@ describe('getFinanceBillColumns', () => {
         actions(undefined, {
           organizationId,
           status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
-          canCancel: true,
+          canDelete: true,
         }),
       );
       expect(screen.getByText('详情')).toBeInTheDocument();
       expect(screen.queryByText('编辑')).not.toBeInTheDocument();
-      expect(screen.queryByText('取消')).not.toBeInTheDocument();
+      expect(screen.queryByText('删除')).not.toBeInTheDocument();
     },
   );
 
-  it('当前公司的正常账单列表只保留详情与取消，编辑移入详情', () => {
+  it('当前公司的正常账单列表只保留详情与删除，编辑移入详情', () => {
     const actions = columns.find((col) => col.valueType === 'option')
       ?.render as any;
     const row = {
       organizationId: 'company-a',
       status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
-      canCancel: true,
+      canDelete: true,
     };
     render(actions(undefined, row));
     expect(screen.queryByText('编辑')).not.toBeInTheDocument();
-    screen.getByText('取消').click();
-    expect(onCancelBill).toHaveBeenCalledWith(row);
+    screen.getByText('删除').click();
+    expect(onDeleteBill).toHaveBeenCalledWith(row);
     expect(screen.queryByText('确认')).not.toBeInTheDocument();
   });
 
   it.each([false, undefined])(
-    '取消资格为 %s 的有效账单仅显示详情',
-    (canCancel) => {
+    '删除资格为 %s 时删除置灰、悬停提示原因且不可点击',
+    async (canDelete) => {
+      onDeleteBill.mockClear();
       const actions = columns.find((col) => col.valueType === 'option')
         ?.render as any;
       render(
         actions(undefined, {
           organizationId: 'company-a',
           status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
-          canCancel,
+          canDelete,
+          deleteBlockedReason:
+            canDelete === false
+              ? '请先红冲已开具发票 INV001、反核销 WO002，再删除账单'
+              : undefined,
         }),
       );
       expect(screen.getByText('详情')).toBeInTheDocument();
-      expect(screen.queryByText('取消')).not.toBeInTheDocument();
+      const disabled = screen.getByText('删除').closest('[aria-disabled]');
+      expect(disabled).toHaveAttribute('aria-disabled', 'true');
+      fireEvent.click(screen.getByText('删除'));
+      expect(onDeleteBill).not.toHaveBeenCalled();
+      fireEvent.mouseEnter(disabled as Element);
+      expect(
+        await screen.findByText(
+          canDelete === false
+            ? '请先红冲已开具发票 INV001、反核销 WO002，再删除账单'
+            : '账单当前不可删除',
+        ),
+      ).toBeInTheDocument();
     },
   );
 
-  it('只有查看权限时，即使账单可取消也仅显示详情', () => {
+  it('只有查看权限时，即使账单可删除也仅显示详情', () => {
     const readOnly = getFinanceBillColumns({
       access: {
         canOperateOrganization: () => true,
         canUpdateFinanceBills: false,
       },
       onOpenDetail: () => {},
-      onCancelBill,
+      onDeleteBill,
     });
     const actions = readOnly.find((col) => col.valueType === 'option')
       ?.render as any;
     render(
-      actions(undefined, { organizationId: 'company-a', canCancel: true }),
+      actions(undefined, { organizationId: 'company-a', canDelete: true }),
     );
     expect(screen.getByText('详情')).toBeInTheDocument();
-    expect(screen.queryByText('取消')).not.toBeInTheDocument();
-  });
-
-  it('已取消账单仅显示详情', () => {
-    const actions = columns.find((col) => col.valueType === 'option')
-      ?.render as any;
-    render(
-      actions(undefined, {
-        organizationId: 'company-a',
-        status: FinanceBillStatus.FINANCE_BILL_STATUS_CANCELLED,
-      }),
-    );
-    expect(screen.getByText('详情')).toBeInTheDocument();
-    expect(screen.queryByText('编辑')).not.toBeInTheDocument();
-    expect(screen.queryByText('取消')).not.toBeInTheDocument();
+    expect(screen.queryByText('删除')).not.toBeInTheDocument();
   });
 
   const dueDateCol = columns.find((col) => col.dataIndex === 'dueDate');
@@ -138,7 +140,7 @@ describe('账单进度列', () => {
   const columns = getFinanceBillColumns({
     access: { canOperateOrganization: () => true },
     onOpenDetail: () => {},
-    onCancelBill: () => {},
+    onDeleteBill: () => {},
   });
   const renderColumn = (title: string, row: API.FinanceBill) => {
     const column = columns.find((col) => col.title === title);

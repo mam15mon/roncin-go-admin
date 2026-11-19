@@ -95,7 +95,7 @@ export function FeeCorrectionComparison({ request }: { request: Correction }) {
           label: '账务影响',
           span: 2,
           children: request.beforeFee?.hasActiveBill
-            ? '原费用已建账，须先按权限撤销核销、发票等依赖并取消账单，回退至账单未建立后才能补录补审。'
+            ? '原费用已建账，须先按权限撤销核销、发票等依赖并删除账单，回退至账单未建立后才能补录补审。'
             : request.afterFee
               ? '批准后新费用进入待建账；原费用如未建账则保留历史，不重复建账。'
               : '原费用未建账，批准后保留作废记录，无须创建零金额账单。',

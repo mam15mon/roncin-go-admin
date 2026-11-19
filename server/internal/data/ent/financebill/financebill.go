@@ -99,12 +99,6 @@ const (
 	FieldConfirmedAt = "confirmed_at"
 	// FieldConfirmedBy holds the string denoting the confirmed_by field in the database.
 	FieldConfirmedBy = "confirmed_by"
-	// FieldCancelledAt holds the string denoting the cancelled_at field in the database.
-	FieldCancelledAt = "cancelled_at"
-	// FieldCancelledBy holds the string denoting the cancelled_by field in the database.
-	FieldCancelledBy = "cancelled_by"
-	// FieldCancellationReason holds the string denoting the cancellation_reason field in the database.
-	FieldCancellationReason = "cancellation_reason"
 	// EdgeOrganization holds the string denoting the organization edge name in mutations.
 	EdgeOrganization = "organization"
 	// EdgeBatch holds the string denoting the batch edge name in mutations.
@@ -113,8 +107,6 @@ const (
 	EdgeSettlementParty = "settlement_party"
 	// EdgeConfirmedByUser holds the string denoting the confirmed_by_user edge name in mutations.
 	EdgeConfirmedByUser = "confirmed_by_user"
-	// EdgeCancelledByUser holds the string denoting the cancelled_by_user edge name in mutations.
-	EdgeCancelledByUser = "cancelled_by_user"
 	// EdgeLines holds the string denoting the lines edge name in mutations.
 	EdgeLines = "lines"
 	// EdgeInvoiceLinks holds the string denoting the invoice_links edge name in mutations.
@@ -155,13 +147,6 @@ const (
 	ConfirmedByUserInverseTable = "users"
 	// ConfirmedByUserColumn is the table column denoting the confirmed_by_user relation/edge.
 	ConfirmedByUserColumn = "confirmed_by"
-	// CancelledByUserTable is the table that holds the cancelled_by_user relation/edge.
-	CancelledByUserTable = "finance_bills"
-	// CancelledByUserInverseTable is the table name for the User entity.
-	// It exists in this package in order to avoid circular dependency with the "user" package.
-	CancelledByUserInverseTable = "users"
-	// CancelledByUserColumn is the table column denoting the cancelled_by_user relation/edge.
-	CancelledByUserColumn = "cancelled_by"
 	// LinesTable is the table that holds the lines relation/edge.
 	LinesTable = "finance_bill_lines"
 	// LinesInverseTable is the table name for the FinanceBillLine entity.
@@ -243,9 +228,6 @@ var Columns = []string{
 	FieldVersion,
 	FieldConfirmedAt,
 	FieldConfirmedBy,
-	FieldCancelledAt,
-	FieldCancelledBy,
-	FieldCancellationReason,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -313,8 +295,6 @@ var (
 	NoteValidator func(string) error
 	// DefaultVersion holds the default value on creation for the "version" field.
 	DefaultVersion uint64
-	// CancellationReasonValidator is a validator for the "cancellation_reason" field. It is called by the builders before save.
-	CancellationReasonValidator func(string) error
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
@@ -378,7 +358,6 @@ const DefaultStatus = StatusDRAFT
 const (
 	StatusDRAFT     Status = "DRAFT"
 	StatusCONFIRMED Status = "CONFIRMED"
-	StatusCANCELLED Status = "CANCELLED"
 )
 
 func (s Status) String() string {
@@ -388,7 +367,7 @@ func (s Status) String() string {
 // StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
 func StatusValidator(s Status) error {
 	switch s {
-	case StatusDRAFT, StatusCONFIRMED, StatusCANCELLED:
+	case StatusDRAFT, StatusCONFIRMED:
 		return nil
 	default:
 		return fmt.Errorf("financebill: invalid enum value for status field: %q", s)
@@ -635,21 +614,6 @@ func ByConfirmedBy(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldConfirmedBy, opts...).ToFunc()
 }
 
-// ByCancelledAt orders the results by the cancelled_at field.
-func ByCancelledAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCancelledAt, opts...).ToFunc()
-}
-
-// ByCancelledBy orders the results by the cancelled_by field.
-func ByCancelledBy(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCancelledBy, opts...).ToFunc()
-}
-
-// ByCancellationReason orders the results by the cancellation_reason field.
-func ByCancellationReason(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCancellationReason, opts...).ToFunc()
-}
-
 // ByOrganizationField orders the results by organization field.
 func ByOrganizationField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -675,13 +639,6 @@ func BySettlementPartyField(field string, opts ...sql.OrderTermOption) OrderOpti
 func ByConfirmedByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newConfirmedByUserStep(), sql.OrderByField(field, opts...))
-	}
-}
-
-// ByCancelledByUserField orders the results by cancelled_by_user field.
-func ByCancelledByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCancelledByUserStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -780,13 +737,6 @@ func newConfirmedByUserStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ConfirmedByUserInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, ConfirmedByUserTable, ConfirmedByUserColumn),
-	)
-}
-func newCancelledByUserStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CancelledByUserInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, CancelledByUserTable, CancelledByUserColumn),
 	)
 }
 func newLinesStep() *sqlgraph.Step {

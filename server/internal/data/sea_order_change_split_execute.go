@@ -575,7 +575,7 @@ func (r *seaOrderChangeRepo) ExecuteSplit(ctx context.Context, organizationID, a
 			}
 			lockedFeesMap[f.ID] = f
 		}
-		// 门禁方向：存在有效账单关联（活动账单行且所属账单未取消）的费用即已建账，
+		// 门禁方向：存在有效账单关联（活动账单行）的费用即已建账，
 		// 拆票阻断；其余费用随拆票整行迁移并在锁内逐一核对乐观锁版本。
 		feeIDs := make([]uuid.UUID, 0, len(fees))
 		for _, f := range fees {

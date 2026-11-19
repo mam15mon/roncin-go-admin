@@ -467,8 +467,8 @@ const actionPresentations: Record<string, AuditActionPresentation> = {
     color: 'gold',
     objectType: '账单',
   },
-  'finance.bill.cancel': {
-    title: '取消账单',
+  'finance.bill.delete': {
+    title: '删除账单',
     category: '财务管理',
     color: 'volcano',
     objectType: '账单',

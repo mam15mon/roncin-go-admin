@@ -2708,10 +2708,6 @@ func init() {
 	financebillDescVersion := financebillFields[36].Descriptor()
 	// financebill.DefaultVersion holds the default value on creation for the version field.
 	financebill.DefaultVersion = financebillDescVersion.Default.(uint64)
-	// financebillDescCancellationReason is the schema descriptor for cancellation_reason field.
-	financebillDescCancellationReason := financebillFields[41].Descriptor()
-	// financebill.CancellationReasonValidator is a validator for the "cancellation_reason" field. It is called by the builders before save.
-	financebill.CancellationReasonValidator = financebillDescCancellationReason.Validators[0].(func(string) error)
 	// financebillDescID is the schema descriptor for id field.
 	financebillDescID := financebillMixinFields0[0].Descriptor()
 	// financebill.DefaultID holds the default value on creation for the id field.

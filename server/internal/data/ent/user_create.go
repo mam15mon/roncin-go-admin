@@ -448,21 +448,6 @@ func (_c *UserCreate) AddConfirmedFinanceBills(v ...*FinanceBill) *UserCreate {
 	return _c.AddConfirmedFinanceBillIDs(ids...)
 }
 
-// AddCancelledFinanceBillIDs adds the "cancelled_finance_bills" edge to the FinanceBill entity by IDs.
-func (_c *UserCreate) AddCancelledFinanceBillIDs(ids ...uuid.UUID) *UserCreate {
-	_c.mutation.AddCancelledFinanceBillIDs(ids...)
-	return _c
-}
-
-// AddCancelledFinanceBills adds the "cancelled_finance_bills" edges to the FinanceBill entity.
-func (_c *UserCreate) AddCancelledFinanceBills(v ...*FinanceBill) *UserCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddCancelledFinanceBillIDs(ids...)
-}
-
 // AddCreatedFinanceBillBatchIDs adds the "created_finance_bill_batches" edge to the FinanceBillBatch entity by IDs.
 func (_c *UserCreate) AddCreatedFinanceBillBatchIDs(ids ...uuid.UUID) *UserCreate {
 	_c.mutation.AddCreatedFinanceBillBatchIDs(ids...)
@@ -1657,22 +1642,6 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Inverse: false,
 			Table:   user.ConfirmedFinanceBillsTable,
 			Columns: []string{user.ConfirmedFinanceBillsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.CancelledFinanceBillsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.CancelledFinanceBillsTable,
-			Columns: []string{user.CancelledFinanceBillsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),

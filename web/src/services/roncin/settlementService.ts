@@ -134,26 +134,20 @@ export async function settlementServiceUpdateBill(
   });
 }
 
-/** 此处后端没有提供注释 POST /api/v1/finance/bills/${param0}/cancel */
-export async function settlementServiceCancelBill(
+/** DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。 DELETE /api/v1/finance/bills/${param0} */
+export async function settlementServiceDeleteBill(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceCancelBillParams,
-  body: API.CancelBillRequest,
+  params: API.SettlementServiceDeleteBillParams,
   options?: { [key: string]: any }
 ) {
   const { id: param0, ...queryParams } = params;
-  return request<API.CancelBillResponse>(
-    `/api/v1/finance/bills/${param0}/cancel`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      params: { ...queryParams },
-      data: body,
-      ...(options || {}),
-    }
-  );
+  return request<API.DeleteBillResponse>(`/api/v1/finance/bills/${param0}`, {
+    method: "DELETE",
+    params: {
+      ...queryParams,
+    },
+    ...(options || {}),
+  });
 }
 
 /** ListBillFeeCandidates 返回可加入指定账单的未建账费用：同公司、同收付方向、同币种与本币、同结算单位，
@@ -177,7 +171,7 @@ export async function settlementServiceListBillFeeCandidates(
 }
 
 /** UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
- 不允许移除最后一条费用（释放全部费用请取消账单）。 POST /api/v1/finance/bills/${param0}/fees:update */
+ 不允许移除最后一条费用（释放全部费用请删除账单）。 POST /api/v1/finance/bills/${param0}/fees:update */
 export async function settlementServiceUpdateBillFees(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
   params: API.SettlementServiceUpdateBillFeesParams,

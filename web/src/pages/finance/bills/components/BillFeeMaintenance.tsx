@@ -158,7 +158,7 @@ export default function BillFeeMaintenance({
   const removeBlockedReason = locked
     ? `账单已有${lockLabels.join('、')}，不能移除费用`
     : activeLines.length <= 1
-      ? '账单至少保留一条费用；如需释放全部费用，请取消账单'
+      ? '账单至少保留一条费用；如需释放全部费用，请删除账单'
       : undefined;
 
   const columns: TableColumnsType<API.FinanceBillLine> = editable

@@ -102,16 +102,6 @@ func createReplayBill(t *testing.T, data *Data, ctx context.Context, fixture *fi
 		SetFeeCount(1).
 		SetBillDate(financeBillIntegrationDate).
 		SetVersion(1)
-	if billStatus == financebillent.StatusCANCELLED {
-		actorID, actorErr := ensureReplayCancelActor(t, data, ctx)
-		if actorErr != nil {
-			t.Fatalf("准备迁移重放操作者: %v", actorErr)
-		}
-		billCreate = billCreate.
-			SetCancelledAt(time.Now().UTC()).
-			SetCancelledBy(actorID).
-			SetCancellationReason("迁移重放测试取消")
-	}
 	if _, err := withTestFinanceBillSettlementAccountSnapshot(billCreate, fixture.accountID, "CNY").Save(ctx); err != nil {
 		t.Fatalf("创建迁移重放账单: %v", err)
 	}
@@ -175,8 +165,8 @@ func TestOrderFeeStatusHardDeleteMigrationReplay(t *testing.T) {
 	keptFeeID := fixture.createUnbilledFee("hd-kept")
 	cancelledFeeID := fixture.createUnbilledFee("hd-cancelled")
 
-	// 已取消账单 + 非活动历史行：费用删除后历史行保留快照且来源置空。
-	historicalBillID := createReplayBill(t, data, ctx, fixture, cancelledFeeID, financebillent.StatusCANCELLED, false)
+	// 有效账单 + 非活动历史行（费用已从账单移除）：费用删除后历史行保留快照且来源置空。
+	historicalBillID := createReplayBill(t, data, ctx, fixture, cancelledFeeID, financebillent.StatusCONFIRMED, false)
 
 	restoreOrderFeeStatusColumns(t, data, ctx, []uuid.UUID{cancelledFeeID})
 	if _, err := data.sqlDB.ExecContext(ctx, readMigrationContent(t,
@@ -362,7 +352,6 @@ func createReplaySupplementChain(t *testing.T, data *Data, ctx context.Context, 
 		SetExchangeRateDate(financeBillIntegrationDate).
 		SetBaseCurrency("CNY").
 		SetBaseCurrencyAmount("100.00000000").
-
 		SetReason("迁移重放测试补录").
 		SetRequestedBy(actorID).
 		SetRequestedAt(decidedAt).
@@ -395,7 +384,6 @@ func createReplaySupplementChain(t *testing.T, data *Data, ctx context.Context, 
 		SetExchangeRateDate(financeBillIntegrationDate).
 		SetBaseCurrency("CNY").
 		SetBaseCurrencyAmount("100.00000000").
-
 		SetVersion(1).
 		Save(ctx)
 	if feeErr != nil {

@@ -1574,7 +1574,7 @@ var (
 		{Name: "bill_no", Type: field.TypeString, Size: 64},
 		{Name: "idempotency_key", Type: field.TypeString, Size: 128},
 		{Name: "direction", Type: field.TypeEnum, Enums: []string{"RECEIVABLE", "PAYABLE"}},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"DRAFT", "CONFIRMED", "CANCELLED"}, Default: "DRAFT"},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"DRAFT", "CONFIRMED"}, Default: "DRAFT"},
 		{Name: "settlement_party_name", Type: field.TypeString, Size: 200},
 		{Name: "settlement_account_id", Type: field.TypeUUID},
 		{Name: "settlement_account_name", Type: field.TypeString, Size: 200},
@@ -1604,13 +1604,10 @@ var (
 		{Name: "note", Type: field.TypeString, Nullable: true, Size: 500},
 		{Name: "version", Type: field.TypeUint64, Default: 1},
 		{Name: "confirmed_at", Type: field.TypeTime, Nullable: true},
-		{Name: "cancelled_at", Type: field.TypeTime, Nullable: true},
-		{Name: "cancellation_reason", Type: field.TypeString, Nullable: true, Size: 500},
 		{Name: "batch_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "organization_id", Type: field.TypeUUID},
 		{Name: "settlement_party_id", Type: field.TypeUUID},
 		{Name: "confirmed_by", Type: field.TypeUUID, Nullable: true},
-		{Name: "cancelled_by", Type: field.TypeUUID, Nullable: true},
 	}
 	// FinanceBillsTable holds the schema information for the "finance_bills" table.
 	FinanceBillsTable = &schema.Table{
@@ -1620,31 +1617,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "finance_bills_finance_bill_batches_bills",
-				Columns:    []*schema.Column{FinanceBillsColumns[40]},
+				Columns:    []*schema.Column{FinanceBillsColumns[38]},
 				RefColumns: []*schema.Column{FinanceBillBatchesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "finance_bills_organizations_finance_bills",
-				Columns:    []*schema.Column{FinanceBillsColumns[41]},
+				Columns:    []*schema.Column{FinanceBillsColumns[39]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_bills_partners_finance_bills",
-				Columns:    []*schema.Column{FinanceBillsColumns[42]},
+				Columns:    []*schema.Column{FinanceBillsColumns[40]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_bills_users_confirmed_finance_bills",
-				Columns:    []*schema.Column{FinanceBillsColumns[43]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "finance_bills_users_cancelled_finance_bills",
-				Columns:    []*schema.Column{FinanceBillsColumns[44]},
+				Columns:    []*schema.Column{FinanceBillsColumns[41]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1667,22 +1658,22 @@ var (
 			{
 				Name:    "financebill_organization_id_bill_no",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceBillsColumns[41], FinanceBillsColumns[5]},
+				Columns: []*schema.Column{FinanceBillsColumns[39], FinanceBillsColumns[5]},
 			},
 			{
 				Name:    "financebill_organization_id_idempotency_key",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceBillsColumns[41], FinanceBillsColumns[6]},
+				Columns: []*schema.Column{FinanceBillsColumns[39], FinanceBillsColumns[6]},
 			},
 			{
 				Name:    "financebill_organization_id_status_bill_date",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillsColumns[41], FinanceBillsColumns[8], FinanceBillsColumns[31]},
+				Columns: []*schema.Column{FinanceBillsColumns[39], FinanceBillsColumns[8], FinanceBillsColumns[31]},
 			},
 			{
 				Name:    "financebill_settlement_party_id_direction_currency",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillsColumns[42], FinanceBillsColumns[7], FinanceBillsColumns[20]},
+				Columns: []*schema.Column{FinanceBillsColumns[40], FinanceBillsColumns[7], FinanceBillsColumns[20]},
 			},
 			{
 				Name:    "financebill_settlement_account_id",
@@ -1692,7 +1683,7 @@ var (
 			{
 				Name:    "financebill_batch_id",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillsColumns[40]},
+				Columns: []*schema.Column{FinanceBillsColumns[38]},
 			},
 		},
 	}
@@ -8011,7 +8002,6 @@ func init() {
 	FinanceBillsTable.ForeignKeys[1].RefTable = OrganizationsTable
 	FinanceBillsTable.ForeignKeys[2].RefTable = PartnersTable
 	FinanceBillsTable.ForeignKeys[3].RefTable = UsersTable
-	FinanceBillsTable.ForeignKeys[4].RefTable = UsersTable
 	FinanceBillsTable.Annotation = &entsql.Annotation{}
 	FinanceBillsTable.Annotation.Checks = map[string]string{
 		"finance_bills_estimated_invoice_snapshot_check": "(estimated_invoice_currency IS NULL AND estimated_invoice_rate IS NULL AND estimated_invoice_amount IS NULL) OR (estimated_invoice_currency IS NOT NULL AND estimated_invoice_rate IS NOT NULL AND estimated_invoice_amount IS NOT NULL AND estimated_invoice_rate > 0 AND estimated_invoice_amount >= 0)",

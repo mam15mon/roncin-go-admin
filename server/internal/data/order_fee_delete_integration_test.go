@@ -148,7 +148,7 @@ func TestOrderFeeDeleteByBillOccupancyPostgres(t *testing.T) {
 		}
 	})
 
-	t.Run("取消账单后可删除且历史行快照保留、来源置空", func(t *testing.T) {
+	t.Run("删除账单后费用可删除，账单与账单行一并消失", func(t *testing.T) {
 		fixture = newFinanceBillPostgresFixture(t, data)
 		actor = fixture.actorID
 		orgIDs = []uuid.UUID{fixture.organizationID}
@@ -161,26 +161,18 @@ func TestOrderFeeDeleteByBillOccupancyPostgres(t *testing.T) {
 		if err != nil {
 			t.Fatalf("建立账单失败: %v", err)
 		}
-		if _, err := billUsecase.Cancel(context.Background(), orgIDs, actor, bill.ID, bill.Version, "删除前取消"); err != nil {
-			t.Fatalf("取消账单失败: %v", err)
+		if _, err := billUsecase.Delete(context.Background(), orgIDs, actor, bill.ID, bill.Version); err != nil {
+			t.Fatalf("删除账单失败: %v", err)
 		}
-
+		if data.db.FinanceBillLine.Query().Where(financebilllineent.BillIDEQ(bill.ID)).ExistX(context.Background()) {
+			t.Fatal("删除账单后账单行应一并删除")
+		}
 		if err := deleteFee(t, feeID, loadFeeVersion(t, feeID)); err != nil {
-			t.Fatalf("取消账单后删除费用被拒绝: %v", err)
-		}
-		line, err := data.db.FinanceBillLine.Query().Where(financebilllineent.BillIDEQ(bill.ID)).Only(context.Background())
-		if err != nil {
-			t.Fatalf("历史账单行应保留: %v", err)
-		}
-		if line.OrderFeeID != uuid.Nil {
-			t.Fatalf("删除后历史行来源应置空: order_fee_id=%s", line.OrderFeeID)
-		}
-		if line.FeeCode != "OCEAN_FREIGHT" || line.TotalAmount != "100.00000000" || line.Currency != "CNY" {
-			t.Fatalf("历史行快照缺失: %#v", line)
+			t.Fatalf("删除账单后删除费用被拒绝: %v", err)
 		}
 	})
 
-	t.Run("取消后重新建账则再次拒绝", func(t *testing.T) {
+	t.Run("删除账单后重新建账则再次拒绝", func(t *testing.T) {
 		fixture = newFinanceBillPostgresFixture(t, data)
 		actor = fixture.actorID
 		orgIDs = []uuid.UUID{fixture.organizationID}
@@ -193,8 +185,8 @@ func TestOrderFeeDeleteByBillOccupancyPostgres(t *testing.T) {
 		if err != nil {
 			t.Fatalf("首次建账失败: %v", err)
 		}
-		if _, err := billUsecase.Cancel(context.Background(), orgIDs, actor, first.ID, first.Version, "重建前取消"); err != nil {
-			t.Fatalf("取消首次账单失败: %v", err)
+		if _, err := billUsecase.Delete(context.Background(), orgIDs, actor, first.ID, first.Version); err != nil {
+			t.Fatalf("删除首次账单失败: %v", err)
 		}
 		second, err := billUsecase.Create(context.Background(), fixture.organizationID, actor, biz.CreateFinanceBillInput{
 			FeeIDs: []uuid.UUID{feeID}, BillDate: financeBillIntegrationDate,

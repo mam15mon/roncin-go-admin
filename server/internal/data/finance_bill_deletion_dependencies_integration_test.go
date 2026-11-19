@@ -13,33 +13,45 @@ import (
 	billent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	lineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	cashent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
+	invoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
+	invoicebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
+	invoiceexemptionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoiceexemption"
+	invoicefeeallocent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicefeeallocation"
+	nettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
+	nettingallocent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
+	verificationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
+	verificationallocent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	numberent "github.com/roncin/roncin-go-admin/server/internal/data/ent/numberrule"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 )
 
-func requireBillCancellationProjection(t *testing.T, data *Data, bill *ent.FinanceBill, want bool) {
+func requireBillDeletionProjection(t *testing.T, data *Data, bill *ent.FinanceBill, want bool) {
 	t.Helper()
 	ctx := context.Background()
 	scope := []uuid.UUID{bill.OrganizationID}
 	repo := NewFinanceBillRepo(data)
 	detail, err := repo.Get(ctx, scope, bill.ID)
-	if err != nil || detail.CanCancel != want {
-		t.Fatalf("账单详情取消资格应为 %t: %+v / %v", want, detail, err)
+	if err != nil || detail.CanDelete != want {
+		t.Fatalf("账单详情删除资格应为 %t: %+v / %v", want, detail, err)
 	}
 	result, err := repo.List(ctx, scope, biz.FinanceBillFilter{Page: 1, PageSize: 20, Keyword: bill.BillNo})
-	if err != nil || len(result.Items) != 1 || result.Items[0].ID != bill.ID || result.Items[0].CanCancel != want {
-		t.Fatalf("账单列表取消资格应为 %t: %+v / %v", want, result, err)
+	if err != nil || len(result.Items) != 1 || result.Items[0].ID != bill.ID || result.Items[0].CanDelete != want {
+		t.Fatalf("账单列表删除资格应为 %t: %+v / %v", want, result, err)
 	}
 }
 
-// requireBlockedBillCancellation 验证具体回退指引与失败零写入，而非只检查状态错误码。
-func requireBlockedBillCancellation(t *testing.T, data *Data, bill *ent.FinanceBill, actorID uuid.UUID, documentNo, action, permission string) {
+// requireBlockedBillDeletion 验证具体回退指引与失败零写入，而非只检查状态错误码。
+func requireBlockedBillDeletion(t *testing.T, data *Data, bill *ent.FinanceBill, actorID uuid.UUID, documentNo, action, permission string) {
 	t.Helper()
-	requireBillCancellationProjection(t, data, bill, false)
+	requireBillDeletionProjection(t, data, bill, false)
 	ctx := context.Background()
-	_, err := NewFinanceBillRepo(data).Cancel(ctx, []uuid.UUID{bill.OrganizationID}, bill.ID, actorID, bill.Version, "退回未建账", &biz.AuditEvent{Action: "finance.bill.cancel", Result: "success"})
+	detail, err := NewFinanceBillRepo(data).Get(ctx, []uuid.UUID{bill.OrganizationID}, bill.ID)
+	if err != nil || !strings.Contains(detail.DeleteBlockedReason, documentNo) || !strings.Contains(detail.DeleteBlockedReason, action) {
+		t.Fatalf("不可删除原因未指明需回退的单据: %q %v", detail.DeleteBlockedReason, err)
+	}
+	_, err = NewFinanceBillRepo(data).Delete(ctx, []uuid.UUID{bill.OrganizationID}, bill.ID, actorID, bill.Version, &biz.AuditEvent{Action: "finance.bill.delete", Result: "success"})
 	problem := kratoserrors.FromError(err)
-	if err == nil || problem.Reason != "FINANCE_BILL_CANCELLATION_BLOCKED" || !strings.Contains(problem.Message, documentNo) || !strings.Contains(problem.Message, action) || !strings.Contains(problem.Message, bill.BillNo) || !strings.Contains(problem.Message, "整张") {
+	if err == nil || problem.Reason != "FINANCE_BILL_DELETION_BLOCKED" || !strings.Contains(problem.Message, documentNo) || !strings.Contains(problem.Message, action) || !strings.Contains(problem.Message, bill.BillNo) || !strings.Contains(problem.Message, "整张") {
 		t.Fatalf("缺少实际依赖及回退指引: %v", err)
 	}
 	if problem.Metadata["rollback_scope"] != "WHOLE_BILL" || !strings.Contains(problem.Metadata["required_permissions"], permission) || problem.Metadata["dependencies"] == "" {
@@ -55,35 +67,70 @@ func requireBlockedBillCancellation(t *testing.T, data *Data, bill *ent.FinanceB
 	}
 }
 
-func cancelReleasedBillForTest(t *testing.T, data *Data, organizationID, billID, actorID uuid.UUID) {
+// deleteReleasedBillForTest 删除已回退全部依赖的账单：账单、账单行及指向它的已失效发票、
+// 免票、核销、对冲关联全部物理消失，发票、核销单、对冲单本身保留。
+func deleteReleasedBillForTest(t *testing.T, data *Data, organizationID, billID, actorID uuid.UUID) {
 	t.Helper()
-	bill, err := data.db.FinanceBill.Get(context.Background(), billID)
+	ctx := context.Background()
+	bill, err := data.db.FinanceBill.Get(ctx, billID)
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireBillCancellationProjection(t, data, bill, true)
-	result, err := NewFinanceBillRepo(data).Cancel(context.Background(), []uuid.UUID{organizationID}, billID, actorID, bill.Version, "依赖已回退，整张取消", &biz.AuditEvent{Action: "finance.bill.cancel", Result: "success"})
-	if err != nil || result.Status != biz.FinanceBillCancelled || result.CanCancel {
-		t.Fatalf("完成回退后整账取消失败: %+v %v", result, err)
+	requireBillDeletionProjection(t, data, bill, true)
+	if detail, err := NewFinanceBillRepo(data).Get(ctx, []uuid.UUID{organizationID}, billID); err != nil || detail.DeleteBlockedReason != "" {
+		t.Fatalf("可删除账单不应有阻断原因: %q %v", detail.DeleteBlockedReason, err)
 	}
-	count, err := data.db.FinanceBillLine.Query().Where(lineent.BillIDEQ(billID), lineent.ActiveEQ(true)).Count(context.Background())
-	if err != nil || count != 0 {
-		t.Fatalf("整账取消未释放全部费用: %d %v", count, err)
+	invoiceLinks := data.db.FinanceInvoiceBill.Query().Where(invoicebillent.BillIDEQ(billID)).AllX(ctx)
+	verificationLinks := data.db.FinanceVerificationAllocation.Query().Where(verificationallocent.BillIDEQ(billID)).AllX(ctx)
+	nettingLinks := data.db.FinanceNettingAllocation.Query().Where(nettingallocent.BillIDEQ(billID)).AllX(ctx)
+	lineIDs := data.db.FinanceBillLine.Query().Where(lineent.BillIDEQ(billID)).IDsX(ctx)
+
+	released, err := NewFinanceBillRepo(data).Delete(ctx, []uuid.UUID{organizationID}, billID, actorID, bill.Version, &biz.AuditEvent{Action: "finance.bill.delete", Result: "success"})
+	if err != nil || released != bill.FeeCount {
+		t.Fatalf("完成回退后删除账单失败: released=%d %v", released, err)
+	}
+	if data.db.FinanceBill.Query().Where(billent.IDEQ(billID)).ExistX(ctx) ||
+		data.db.FinanceBillLine.Query().Where(lineent.BillIDEQ(billID)).ExistX(ctx) ||
+		data.db.FinanceInvoiceBill.Query().Where(invoicebillent.BillIDEQ(billID)).ExistX(ctx) ||
+		data.db.FinanceInvoiceFeeAllocation.Query().Where(invoicefeeallocent.BillLineIDIn(lineIDs...)).ExistX(ctx) ||
+		data.db.FinanceInvoiceExemption.Query().Where(invoiceexemptionent.BillIDEQ(billID)).ExistX(ctx) ||
+		data.db.FinanceVerificationAllocation.Query().Where(verificationallocent.BillIDEQ(billID)).ExistX(ctx) ||
+		data.db.FinanceNettingAllocation.Query().Where(nettingallocent.BillIDEQ(billID)).ExistX(ctx) {
+		t.Fatal("删除后仍残留账单或指向账单的关联行")
+	}
+	for _, link := range invoiceLinks {
+		if !data.db.FinanceInvoice.Query().Where(invoiceent.IDEQ(link.InvoiceID)).ExistX(ctx) {
+			t.Fatalf("删除账单不得删除发票 %s", link.InvoiceID)
+		}
+	}
+	for _, link := range verificationLinks {
+		if !data.db.FinanceVerification.Query().Where(verificationent.IDEQ(link.VerificationID)).ExistX(ctx) {
+			t.Fatalf("删除账单不得删除核销单 %s", link.VerificationID)
+		}
+	}
+	for _, link := range nettingLinks {
+		if !data.db.FinanceNetting.Query().Where(nettingent.IDEQ(link.NettingID)).ExistX(ctx) {
+			t.Fatalf("删除账单不得删除对冲单 %s", link.NettingID)
+		}
 	}
 }
 
-func TestFinanceBillCancellationDependenciesPostgres(t *testing.T) {
+func TestFinanceBillDeletionDependenciesPostgres(t *testing.T) {
 	data, cleanup := getIntegrationData(t)
 	defer cleanup()
 	ctx := context.Background()
 
-	t.Run("已被更正替代的来源费用阻止取消", func(t *testing.T) {
+	t.Run("已被更正替代的来源费用阻止删除", func(t *testing.T) {
 		f := newFinanceInvoicePostgresFixture(t, data)
 		original := correctionFinanceFee(t, f, "original", "100", nil, nil, orderfee.EconomicEffectINCREASE)
 		bill := correctionFinanceBill(t, f, "protected-rollback", billent.PurposeNORMAL, original)
-		requireBillCancellationProjection(t, data, bill, true)
+		requireBillDeletionProjection(t, data, bill, true)
 		correctionFinanceApprove(t, f, original)
-		requireBillCancellationProjection(t, data, bill, false)
+		requireBillDeletionProjection(t, data, bill, false)
+		detail, err := NewFinanceBillRepo(data).Get(context.Background(), []uuid.UUID{bill.OrganizationID}, bill.ID)
+		if err != nil || detail.DeleteBlockedReason != "账单费用已被更正替代，不能删除" {
+			t.Fatalf("更正替代的不可删除原因 = %q %v", detail.DeleteBlockedReason, err)
+		}
 	})
 
 	// 草稿开票已退役：改为当前直登记的部分作废、足额红冲两个相邻回退路径。
@@ -100,7 +147,7 @@ func TestFinanceBillCancellationDependenciesPostgres(t *testing.T) {
 			}
 			invoice := invoices[0]
 			bill = data.db.FinanceBill.GetX(ctx, bill.ID)
-			requireBlockedBillCancellation(t, data, bill, f.actorID, invoice.RecordNo, "红冲", access.FinanceInvoiceUpdate)
+			requireBlockedBillDeletion(t, data, bill, f.actorID, invoice.RecordNo, "红冲", access.FinanceInvoiceUpdate)
 			repo := NewFinanceInvoiceRepo(data)
 			if tc.cancel {
 				_, err = repo.Cancel(ctx, f.organizationID, invoice.ID, f.actorID, invoice.Version, "作废关联登记", financeInvoiceTestAudit("finance.invoice.cancel", f.organizationID, f.actorID, invoice.ID))
@@ -118,7 +165,7 @@ func TestFinanceBillCancellationDependenciesPostgres(t *testing.T) {
 			if len(original.Links) != 1 || original.Links[0].Active || len(original.Links[0].Fees) != 1 || !original.TotalAmount.Equal(invoice.TotalAmount) || !original.Links[0].Amount.Equal(invoice.TotalAmount) {
 				t.Fatalf("反向操作不得删除或重算原始分配: %+v", original)
 			}
-			cancelReleasedBillForTest(t, data, f.organizationID, bill.ID, f.actorID)
+			deleteReleasedBillForTest(t, data, f.organizationID, bill.ID, f.actorID)
 		})
 	}
 
@@ -146,11 +193,11 @@ func TestFinanceBillCancellationDependenciesPostgres(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		requireBlockedBillCancellation(t, data, bill, f.actorID, verification.VerificationNo, "反核销", access.FinanceVerificationReverse)
+		requireBlockedBillDeletion(t, data, bill, f.actorID, verification.VerificationNo, "反核销", access.FinanceVerificationReverse)
 		if _, err = NewVerificationRepo(data).Reverse(ctx, f.organizationID, verification.ID, f.actorID, verification.Version, "反核销后改单", &biz.AuditEvent{Action: "finance.verification.reverse", Result: "success"}); err != nil {
 			t.Fatal(err)
 		}
-		cancelReleasedBillForTest(t, data, f.organizationID, bill.ID, f.actorID)
+		deleteReleasedBillForTest(t, data, f.organizationID, bill.ID, f.actorID)
 	})
 	for _, confirmed := range []bool{false, true} {
 		name := "草稿对冲"
@@ -183,7 +230,7 @@ func TestFinanceBillCancellationDependenciesPostgres(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			requireBlockedBillCancellation(t, data, bill, f.actorUserID, netting.NettingNo, action, access.FinanceNettingReverse)
+			requireBlockedBillDeletion(t, data, bill, f.actorUserID, netting.NettingNo, action, access.FinanceNettingReverse)
 			repo := NewFinanceNettingRepo(data)
 			audit := &biz.AuditEvent{Action: "finance.netting.reverse", Result: "success"}
 			if confirmed {
@@ -194,7 +241,7 @@ func TestFinanceBillCancellationDependenciesPostgres(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			cancelReleasedBillForTest(t, data, f.organizationID, bill.ID, billActor.ID)
+			deleteReleasedBillForTest(t, data, f.organizationID, bill.ID, billActor.ID)
 		})
 	}
 }

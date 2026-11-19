@@ -2,19 +2,15 @@ package data
 
 import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
 )
 
-// effectiveBillLinePredicate 是「有效账单关联」的统一谓词：活动账单行且所属账单
-// 未取消（含草稿账单）。费用是否已建账由该关联事实决定，不是一套独立状态机；
+// effectiveBillLinePredicate 是「有效账单关联」的统一谓词：活动账单行（含草稿账单；
+// 账单删除即物理消失）。费用是否已建账由该关联事实决定，不是一套独立状态机；
 // 占用复核、候选查询、统计与台账投影必须复用同一口径。
 func effectiveBillLinePredicate() predicate.FinanceBillLine {
-	return financebillline.And(
-		financebillline.ActiveEQ(true),
-		financebillline.HasBillWith(financebill.StatusNEQ(financebill.StatusCANCELLED)),
-	)
+	return financebillline.ActiveEQ(true)
 }
 
 // effectiveBillLineFilter 是费→账单行的预加载修饰：按有效账单关联口径批量装配

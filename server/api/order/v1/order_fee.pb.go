@@ -2588,7 +2588,7 @@ type OrderFeeSupplementRequestData struct {
 	CanApprove  bool `protobuf:"varint,42,opt,name=can_approve,json=canApprove,proto3" json:"can_approve,omitempty"`
 	CanWithdraw bool `protobuf:"varint,43,opt,name=can_withdraw,json=canWithdraw,proto3" json:"can_withdraw,omitempty"`
 	CanCancel   bool `protobuf:"varint,44,opt,name=can_cancel,json=canCancel,proto3" json:"can_cancel,omitempty"`
-	// can_cancel=false 时的稳定阻断原因（如「已建账需先取消账单」「存在更晚有效补录」「冲减已确认或已扣回」「生成费用已删除」）。
+	// can_cancel=false 时的稳定阻断原因（如「已建账需先删除账单」「存在更晚有效补录」「冲减已确认或已扣回」「生成费用已删除」）。
 	CancelBlockedReason *string `protobuf:"bytes,45,opt,name=cancel_blocked_reason,json=cancelBlockedReason,proto3,oneof" json:"cancel_blocked_reason,omitempty"`
 	// APPROVED 申请生成的费用 ID；生成费用已专用撤销删除时为空，
 	// 前端据此展示「生成费用已删除」。

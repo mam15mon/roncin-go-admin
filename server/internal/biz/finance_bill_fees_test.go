@@ -81,9 +81,9 @@ func TestListFeeCandidatesMarksScopeMismatchAndRejectsCancelledBill(t *testing.T
 	if !result.Items[0].CanBill || result.Items[1].CanBill || len(result.Items[1].BlockedReasons) != 1 {
 		t.Fatalf("候选须与提交同口径复核: %#v %#v", result.Items[0], result.Items[1])
 	}
-	bill.Status = FinanceBillCancelled
+	bill.Status = FinanceBillDraft
 	if _, err := usecase.ListFeeCandidates(context.Background(), []uuid.UUID{bill.OrganizationID}, bill.ID, FinanceBillFeeCandidateFilter{Page: 1, PageSize: 20}); !errors.Is(err, ErrFinanceBillInvalidTransition) {
-		t.Fatalf("已取消账单不应返回候选: %v", err)
+		t.Fatalf("非已确认账单不应返回候选: %v", err)
 	}
 }
 

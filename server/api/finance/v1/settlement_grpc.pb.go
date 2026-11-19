@@ -38,7 +38,7 @@ const (
 	SettlementService_RevokeBillInvoiceExemption_FullMethodName                = "/finance.v1.SettlementService/RevokeBillInvoiceExemption"
 	SettlementService_ListBillFeeCandidates_FullMethodName                     = "/finance.v1.SettlementService/ListBillFeeCandidates"
 	SettlementService_UpdateBillFees_FullMethodName                            = "/finance.v1.SettlementService/UpdateBillFees"
-	SettlementService_CancelBill_FullMethodName                                = "/finance.v1.SettlementService/CancelBill"
+	SettlementService_DeleteBill_FullMethodName                                = "/finance.v1.SettlementService/DeleteBill"
 	SettlementService_ListInvoices_FullMethodName                              = "/finance.v1.SettlementService/ListInvoices"
 	SettlementService_ListInvoiceCreationBills_FullMethodName                  = "/finance.v1.SettlementService/ListInvoiceCreationBills"
 	SettlementService_ListInvoiceProfilesForBill_FullMethodName                = "/finance.v1.SettlementService/ListInvoiceProfilesForBill"
@@ -130,9 +130,10 @@ type SettlementServiceClient interface {
 	// 服务端关键字（费用代码、费用名称、订单号）过滤并分页。
 	ListBillFeeCandidates(ctx context.Context, in *ListBillFeeCandidatesRequest, opts ...grpc.CallOption) (*ListBillFeeCandidatesResponse, error)
 	// UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
-	// 不允许移除最后一条费用（释放全部费用请取消账单）。
+	// 不允许移除最后一条费用（释放全部费用请删除账单）。
 	UpdateBillFees(ctx context.Context, in *UpdateBillFeesRequest, opts ...grpc.CallOption) (*UpdateBillFeesResponse, error)
-	CancelBill(ctx context.Context, in *CancelBillRequest, opts ...grpc.CallOption) (*CancelBillResponse, error)
+	// DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
+	DeleteBill(ctx context.Context, in *DeleteBillRequest, opts ...grpc.CallOption) (*DeleteBillResponse, error)
 	ListInvoices(ctx context.Context, in *ListInvoicesRequest, opts ...grpc.CallOption) (*ListInvoicesResponse, error)
 	ListInvoiceCreationBills(ctx context.Context, in *ListInvoiceCreationBillsRequest, opts ...grpc.CallOption) (*ListInvoiceCreationBillsResponse, error)
 	ListInvoiceProfilesForBill(ctx context.Context, in *ListInvoiceProfilesForBillRequest, opts ...grpc.CallOption) (*ListInvoiceProfilesForBillResponse, error)
@@ -413,10 +414,10 @@ func (c *settlementServiceClient) UpdateBillFees(ctx context.Context, in *Update
 	return out, nil
 }
 
-func (c *settlementServiceClient) CancelBill(ctx context.Context, in *CancelBillRequest, opts ...grpc.CallOption) (*CancelBillResponse, error) {
+func (c *settlementServiceClient) DeleteBill(ctx context.Context, in *DeleteBillRequest, opts ...grpc.CallOption) (*DeleteBillResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CancelBillResponse)
-	err := c.cc.Invoke(ctx, SettlementService_CancelBill_FullMethodName, in, out, cOpts...)
+	out := new(DeleteBillResponse)
+	err := c.cc.Invoke(ctx, SettlementService_DeleteBill_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1016,9 +1017,10 @@ type SettlementServiceServer interface {
 	// 服务端关键字（费用代码、费用名称、订单号）过滤并分页。
 	ListBillFeeCandidates(context.Context, *ListBillFeeCandidatesRequest) (*ListBillFeeCandidatesResponse, error)
 	// UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
-	// 不允许移除最后一条费用（释放全部费用请取消账单）。
+	// 不允许移除最后一条费用（释放全部费用请删除账单）。
 	UpdateBillFees(context.Context, *UpdateBillFeesRequest) (*UpdateBillFeesResponse, error)
-	CancelBill(context.Context, *CancelBillRequest) (*CancelBillResponse, error)
+	// DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
+	DeleteBill(context.Context, *DeleteBillRequest) (*DeleteBillResponse, error)
 	ListInvoices(context.Context, *ListInvoicesRequest) (*ListInvoicesResponse, error)
 	ListInvoiceCreationBills(context.Context, *ListInvoiceCreationBillsRequest) (*ListInvoiceCreationBillsResponse, error)
 	ListInvoiceProfilesForBill(context.Context, *ListInvoiceProfilesForBillRequest) (*ListInvoiceProfilesForBillResponse, error)
@@ -1166,8 +1168,8 @@ func (UnimplementedSettlementServiceServer) ListBillFeeCandidates(context.Contex
 func (UnimplementedSettlementServiceServer) UpdateBillFees(context.Context, *UpdateBillFeesRequest) (*UpdateBillFeesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateBillFees not implemented")
 }
-func (UnimplementedSettlementServiceServer) CancelBill(context.Context, *CancelBillRequest) (*CancelBillResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CancelBill not implemented")
+func (UnimplementedSettlementServiceServer) DeleteBill(context.Context, *DeleteBillRequest) (*DeleteBillResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteBill not implemented")
 }
 func (UnimplementedSettlementServiceServer) ListInvoices(context.Context, *ListInvoicesRequest) (*ListInvoicesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListInvoices not implemented")
@@ -1700,20 +1702,20 @@ func _SettlementService_UpdateBillFees_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SettlementService_CancelBill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CancelBillRequest)
+func _SettlementService_DeleteBill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteBillRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(SettlementServiceServer).CancelBill(ctx, in)
+		return srv.(SettlementServiceServer).DeleteBill(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: SettlementService_CancelBill_FullMethodName,
+		FullMethod: SettlementService_DeleteBill_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).CancelBill(ctx, req.(*CancelBillRequest))
+		return srv.(SettlementServiceServer).DeleteBill(ctx, req.(*DeleteBillRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2810,8 +2812,8 @@ var SettlementService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _SettlementService_UpdateBillFees_Handler,
 		},
 		{
-			MethodName: "CancelBill",
-			Handler:    _SettlementService_CancelBill_Handler,
+			MethodName: "DeleteBill",
+			Handler:    _SettlementService_DeleteBill_Handler,
 		},
 		{
 			MethodName: "ListInvoices",

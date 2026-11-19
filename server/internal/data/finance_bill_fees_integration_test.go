@@ -667,7 +667,7 @@ func TestFinanceBillFeeUpdatePostgres(t *testing.T) {
 		}
 	})
 
-	t.Run("增删与取消账单并发只有一方成功", func(t *testing.T) {
+	t.Run("增删与删除账单并发只有一方成功", func(t *testing.T) {
 		f := newBillFeeUpdateFixture(t, data)
 		base := f.fee(billFeeSpec{key: "base", total: "100"})
 		extra := f.fee(billFeeSpec{key: "extra", total: "10"})
@@ -682,7 +682,7 @@ func TestFinanceBillFeeUpdatePostgres(t *testing.T) {
 		}()
 		go func() {
 			<-start
-			_, err := f.usecase.Cancel(f.ctx, f.scope, f.actorID, bill.ID, 1, "并发取消")
+			_, err := f.usecase.Delete(f.ctx, f.scope, f.actorID, bill.ID, 1)
 			cancelDone <- err
 		}()
 		close(start)
@@ -690,23 +690,22 @@ func TestFinanceBillFeeUpdatePostgres(t *testing.T) {
 		if (updateErr == nil) == (cancelErr == nil) {
 			t.Fatalf("应只有一方成功: update=%v cancel=%v", updateErr, cancelErr)
 		}
-		loser := updateErr
-		if loser == nil {
-			loser = cancelErr
+		// 增删先成功时删除因版本冲突失败；删除先成功时账单已物理消失，增删返回版本冲突或账单不存在。
+		if updateErr == nil && !errors.Is(cancelErr, biz.ErrFinanceBillVersionConflict) {
+			t.Fatalf("删除失败应为版本冲突: %v", cancelErr)
 		}
-		if !errors.Is(loser, biz.ErrFinanceBillVersionConflict) {
-			t.Fatalf("失败方应为版本冲突: %v", loser)
+		if cancelErr == nil && !errors.Is(updateErr, biz.ErrFinanceBillVersionConflict) && !errors.Is(updateErr, biz.ErrFinanceBillNotFound) {
+			t.Fatalf("增删失败应为版本冲突或账单不存在: %v", updateErr)
 		}
-		current := f.entBill(bill.ID)
 		if updateErr == nil {
 			f.requireBillConsistent(bill.ID, base, extra)
-			if _, err := f.usecase.Cancel(f.ctx, f.scope, f.actorID, bill.ID, current.Version, "取消"); err != nil {
+			current := f.entBill(bill.ID)
+			if _, err := f.usecase.Delete(f.ctx, f.scope, f.actorID, bill.ID, current.Version); err != nil {
 				t.Fatal(err)
 			}
-			current = f.entBill(bill.ID)
 		}
-		if _, err := f.update(bill.ID, current.Version, []uuid.UUID{extra}, nil); !errors.Is(err, biz.ErrFinanceBillInvalidTransition) {
-			t.Fatalf("已取消账单增删应拒绝: %v", err)
+		if _, err := f.update(bill.ID, 1, []uuid.UUID{extra}, nil); !errors.Is(err, biz.ErrFinanceBillNotFound) {
+			t.Fatalf("已删除账单增删应返回不存在: %v", err)
 		}
 	})
 

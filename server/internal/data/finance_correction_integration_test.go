@@ -116,7 +116,7 @@ func TestFinanceCorrectionMergedSettlementPostgres(t *testing.T) {
 	reverseBill := correctionFinanceBill(t, f, "reverse", bill.PurposeCORRECTION_REVERSAL, rev)
 	newBill := correctionFinanceBill(t, f, "replacement", bill.PurposeNORMAL, replacement)
 	addTestBillInvoiceExemption(t, data, reverseBill, f.actorID)
-	if _, err := NewFinanceBillRepo(data).Cancel(ctx, []uuid.UUID{f.organizationID}, old.ID, f.actorID, old.Version, "取消", &biz.AuditEvent{Action: "test", Result: "success"}); err == nil {
+	if _, err := NewFinanceBillRepo(data).Delete(ctx, []uuid.UUID{f.organizationID}, old.ID, f.actorID, old.Version, &biz.AuditEvent{Action: "test", Result: "success"}); err == nil {
 		t.Fatal("受保护原账不可取消")
 	}
 	c2 := correctionFinanceCash(t, f, "先收B", "133.33333333", cash.DirectionRECEIVABLE)

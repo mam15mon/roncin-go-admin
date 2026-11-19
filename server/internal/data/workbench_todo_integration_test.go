@@ -103,12 +103,9 @@ func TestWorkbenchTodoFeeAccountingPostgres(t *testing.T) {
 	f.addPersonnel(employee, personnel.RoleOPERATOR)
 	scope := f.scope(employee, nil)
 	assertWorkbenchTodoCounts(t, f, scope, 1, 0)
-	// 有效草稿与已确认账单均占用费用；只有取消账单或非活动行才释放。
-	f.data.db.FinanceBill.UpdateOneID(f.receivableBillID).SetStatus(bill.StatusDRAFT).ClearConfirmedAt().ClearConfirmedBy().ClearCancelledAt().ClearCancelledBy().ClearCancellationReason().ExecX(ctx)
+	// 有效草稿与已确认账单均占用费用；只有非活动行（或账单删除）才释放。
+	f.data.db.FinanceBill.UpdateOneID(f.receivableBillID).SetStatus(bill.StatusDRAFT).ClearConfirmedAt().ClearConfirmedBy().ExecX(ctx)
 	assertWorkbenchTodoCounts(t, f, scope, 1, 0)
-	f.data.db.FinanceBill.UpdateOneID(f.receivableBillID).SetStatus(bill.StatusCANCELLED).SetCancelledAt(time.Now()).SetCancelledBy(f.actorID).SetCancellationReason("工作台测试取消").ExecX(ctx)
-	assertWorkbenchTodoCounts(t, f, scope, 2, 0)
-	f.data.db.FinanceBill.UpdateOneID(f.receivableBillID).SetStatus(bill.StatusDRAFT).ClearConfirmedAt().ClearConfirmedBy().ClearCancelledAt().ClearCancelledBy().ClearCancellationReason().ExecX(ctx)
 	f.data.db.FinanceBillLine.Update().Where(billline.BillIDEQ(f.receivableBillID)).SetActive(false).ExecX(ctx)
 	assertWorkbenchTodoCounts(t, f, scope, 2, 0)
 	f.data.db.FinanceBillLine.Update().Where(billline.BillIDEQ(f.receivableBillID)).SetActive(true).ExecX(ctx)

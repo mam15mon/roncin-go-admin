@@ -157,7 +157,7 @@ describe('账单详情外部变动检查', () => {
     expect(getBill).toHaveBeenCalledTimes(2);
   });
 
-  it('未启用（已取消账单）不发请求', async () => {
+  it('未启用时不发请求', async () => {
     const { result } = mount();
     cleanup();
     getBill.mockClear();

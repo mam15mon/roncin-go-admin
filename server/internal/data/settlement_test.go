@@ -45,12 +45,12 @@ func TestFeeLedgerFinancialProgressPredicate(t *testing.T) {
 		{
 			name:     "未票齐部分结清",
 			progress: biz.FeeLedgerPartiallyVerifiedUninvoiced,
-			query:    `SELECT COUNT.*FROM "order_fees".*fbl.active = TRUE AND fb.status <>.*NOT \(COALESCE\(\(SELECT SUM\(fib.amount\) FROM finance_invoice_bills AS fib JOIN finance_invoices AS fi ON fi.id=fib.invoice_id WHERE fib.bill_id=fb.id AND fib.active=TRUE AND fi.status=.*\),0\) >= fb.total_amount\) AND COALESCE.*\) > 0 AND \(COALESCE.*\+ COALESCE.*\) < fb.total_amount`,
+			query:    `SELECT COUNT.*FROM "order_fees".*fbl.active = TRUE AND NOT \(COALESCE\(\(SELECT SUM\(fib.amount\) FROM finance_invoice_bills AS fib JOIN finance_invoices AS fi ON fi.id=fib.invoice_id WHERE fib.bill_id=fb.id AND fib.active=TRUE AND fi.status=.*\),0\) >= fb.total_amount\) AND COALESCE.*\) > 0 AND \(COALESCE.*\+ COALESCE.*\) < fb.total_amount`,
 		},
 		{
 			name:     "已完成",
 			progress: biz.FeeLedgerCompleted,
-			query:    `SELECT COUNT.*FROM "order_fees".*fbl.active = TRUE AND fb.status <>.*AND \(COALESCE\(\(SELECT SUM\(fib.amount\) FROM finance_invoice_bills AS fib JOIN finance_invoices AS fi ON fi.id=fib.invoice_id WHERE fib.bill_id=fb.id AND fib.active=TRUE AND fi.status=.*\),0\) >= fb.total_amount\) AND COALESCE.*\+ COALESCE.*\) >= fb.total_amount`,
+			query:    `SELECT COUNT.*FROM "order_fees".*fbl.active = TRUE AND \(COALESCE\(\(SELECT SUM\(fib.amount\) FROM finance_invoice_bills AS fib JOIN finance_invoices AS fi ON fi.id=fib.invoice_id WHERE fib.bill_id=fb.id AND fib.active=TRUE AND fi.status=.*\),0\) >= fb.total_amount\) AND COALESCE.*\+ COALESCE.*\) >= fb.total_amount`,
 		},
 	}
 
@@ -326,8 +326,8 @@ func TestInvoiceProfilesForBillRequireEligibleScopedBill(t *testing.T) {
 func TestBillCreationCandidatesKeepOrganizationEligibilityAndPartnerSearchInSQL(t *testing.T) {
 	settlementRepo, mock := setupTestSettlementRepo(t)
 	repo := &financeBillRepo{data: settlementRepo.data}
-	mock.ExpectQuery(`SELECT COUNT.*FROM "order_fees".*orders.*organization_id.*NOT.*finance_bill_lines.*finance_bills.*partners.*partner_alias`).WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(0))
-	mock.ExpectQuery(`SELECT "order_fees".*FROM "order_fees".*orders.*organization_id.*NOT.*finance_bill_lines.*finance_bills.*partners.*partner_alias`).WillReturnRows(sqlmock.NewRows(orderfee.Columns))
+	mock.ExpectQuery(`SELECT COUNT.*FROM "order_fees".*orders.*organization_id.*NOT.*finance_bill_lines.*partners.*partner_alias`).WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(0))
+	mock.ExpectQuery(`SELECT "order_fees".*FROM "order_fees".*orders.*organization_id.*NOT.*finance_bill_lines.*partners.*partner_alias`).WillReturnRows(sqlmock.NewRows(orderfee.Columns))
 	result, err := repo.ListCreationCandidates(context.Background(), uuid.New(), biz.FinanceBillCreationCandidateFilter{Page: 1, PageSize: 20, Keyword: "客户"})
 	if err != nil {
 		t.Fatal(err)

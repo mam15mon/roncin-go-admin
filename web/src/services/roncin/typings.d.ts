@@ -1056,20 +1056,6 @@ declare namespace API {
     traceId?: string;
   };
 
-  type CancelBillRequest = {
-    id: string;
-    expectedVersion: string;
-    reason: string;
-  };
-
-  type CancelBillResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceBill;
-    traceId?: string;
-  };
-
   type CancelCashflowRequest = {
     id: string;
     expectedVersion: string;
@@ -2134,6 +2120,15 @@ declare namespace API {
     permissionCapabilities?: PermissionCapability[];
   };
 
+  type DeleteBillResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    /** 删除后释放、可重新建账的费用笔数。 */
+    releasedFeeCount?: number;
+    traceId?: string;
+  };
+
   type DeleteEnterpriseResourceResponse = {
     success?: boolean;
     code?: number;
@@ -3007,9 +3002,6 @@ declare namespace API {
     version?: string;
     confirmedAt?: string;
     confirmedBy?: string;
-    cancelledAt?: string;
-    cancelledBy?: string;
-    cancellationReason?: string;
     lines?: FinanceBillLine[];
     createdAt?: string;
     updatedAt?: string;
@@ -3053,8 +3045,11 @@ declare namespace API {
     /** 免票决定历史仅详情返回；有效决定 revoked_at 未设置。 */
     invoiceExemptions?: FinanceInvoiceExemption[];
     businessStatus?: number;
-    /** can_cancel 表示列表与详情读取时满足整账取消条件。操作者权限、版本及最新依赖在提交时复核。 */
-    canCancel?: boolean;
+    /** can_delete 表示列表与详情读取时满足整账删除条件。操作者权限、版本及最新依赖在提交时复核。 */
+    canDelete?: boolean;
+    /** delete_blocked_reason 为 can_delete=false 时的原因与回退指引（如「请先红冲已开具发票 INV001、反核销 WO002，再删除账单」），
+ 供列表与详情置灰提示；可删除时为空。 */
+    deleteBlockedReason?: string;
   };
 
   type FinanceBillBatch = {
@@ -6106,7 +6101,7 @@ declare namespace API {
     canApprove?: boolean;
     canWithdraw?: boolean;
     canCancel?: boolean;
-    /** can_cancel=false 时的稳定阻断原因（如「已建账需先取消账单」「存在更晚有效补录」「冲减已确认或已扣回」「生成费用已删除」）。 */
+    /** can_cancel=false 时的稳定阻断原因（如「已建账需先删除账单」「存在更晚有效补录」「冲减已确认或已扣回」「生成费用已删除」）。 */
     cancelBlockedReason?: string;
     /** APPROVED 申请生成的费用 ID；生成费用已专用撤销删除时为空，
  前端据此展示「生成费用已删除」。 */
@@ -8830,10 +8825,6 @@ declare namespace API {
     id: string;
   };
 
-  type SettlementServiceCancelBillParams = {
-    id: string;
-  };
-
   type SettlementServiceCancelCashflowParams = {
     id: string;
   };
@@ -8876,6 +8867,11 @@ declare namespace API {
 
   type SettlementServiceCreateCommissionAdjustmentParams = {
     commissionId: string;
+  };
+
+  type SettlementServiceDeleteBillParams = {
+    id: string;
+    expectedVersion?: string;
   };
 
   type SettlementServiceExportCommissionsParams = {

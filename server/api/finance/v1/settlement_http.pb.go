@@ -19,7 +19,6 @@ const _ = http.SupportPackageIsVersion3
 
 const OperationSettlementServiceApproveCommissionApplication = "/finance.v1.SettlementService/ApproveCommissionApplication"
 const OperationSettlementServiceAssignCommissionRuleEmployees = "/finance.v1.SettlementService/AssignCommissionRuleEmployees"
-const OperationSettlementServiceCancelBill = "/finance.v1.SettlementService/CancelBill"
 const OperationSettlementServiceCancelCashflow = "/finance.v1.SettlementService/CancelCashflow"
 const OperationSettlementServiceCancelCommission = "/finance.v1.SettlementService/CancelCommission"
 const OperationSettlementServiceCancelCommissionAdjustment = "/finance.v1.SettlementService/CancelCommissionAdjustment"
@@ -38,6 +37,7 @@ const OperationSettlementServiceCreateCommissionAdjustment = "/finance.v1.Settle
 const OperationSettlementServiceCreateCommissionRule = "/finance.v1.SettlementService/CreateCommissionRule"
 const OperationSettlementServiceCreateNetting = "/finance.v1.SettlementService/CreateNetting"
 const OperationSettlementServiceCreateVerification = "/finance.v1.SettlementService/CreateVerification"
+const OperationSettlementServiceDeleteBill = "/finance.v1.SettlementService/DeleteBill"
 const OperationSettlementServiceExportCommissions = "/finance.v1.SettlementService/ExportCommissions"
 const OperationSettlementServiceGetBill = "/finance.v1.SettlementService/GetBill"
 const OperationSettlementServiceGetBilledFeeEditPolicy = "/finance.v1.SettlementService/GetBilledFeeEditPolicy"
@@ -102,7 +102,6 @@ type SettlementServiceHTTPServer interface {
 	// 增删入口：expected_version 防并发覆盖；已生效方案只允许当天或未来的变更生效日，
 	// 不物理删除历史分配。按 commission.manage 可写组织过滤。
 	AssignCommissionRuleEmployees(context.Context, *AssignCommissionRuleEmployeesRequest) (*AssignCommissionRuleEmployeesResponse, error)
-	CancelBill(context.Context, *CancelBillRequest) (*CancelBillResponse, error)
 	CancelCashflow(context.Context, *CancelCashflowRequest) (*CancelCashflowResponse, error)
 	CancelCommission(context.Context, *CancelCommissionRequest) (*CancelCommissionResponse, error)
 	CancelCommissionAdjustment(context.Context, *CancelCommissionAdjustmentRequest) (*CancelCommissionAdjustmentResponse, error)
@@ -123,6 +122,8 @@ type SettlementServiceHTTPServer interface {
 	CreateCommissionRule(context.Context, *CreateCommissionRuleRequest) (*CreateCommissionRuleResponse, error)
 	CreateNetting(context.Context, *CreateNettingRequest) (*CreateNettingResponse, error)
 	CreateVerification(context.Context, *CreateVerificationRequest) (*CreateVerificationResponse, error)
+	// DeleteBill DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
+	DeleteBill(context.Context, *DeleteBillRequest) (*DeleteBillResponse, error)
 	ExportCommissions(context.Context, *ExportCommissionsRequest) (*ExportCommissionsResponse, error)
 	GetBill(context.Context, *GetBillRequest) (*GetBillResponse, error)
 	// GetBilledFeeEditPolicy GetBilledFeeEditPolicy 获取账单创建后的费用修改策略。
@@ -198,7 +199,7 @@ type SettlementServiceHTTPServer interface {
 	SetBillInvoiceExemption(context.Context, *SetBillInvoiceExemptionRequest) (*SetBillInvoiceExemptionResponse, error)
 	UpdateBill(context.Context, *UpdateBillRequest) (*UpdateBillResponse, error)
 	// UpdateBillFees UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
-	// 不允许移除最后一条费用（释放全部费用请取消账单）。
+	// 不允许移除最后一条费用（释放全部费用请删除账单）。
 	UpdateBillFees(context.Context, *UpdateBillFeesRequest) (*UpdateBillFeesResponse, error)
 	// UpdateBilledFeeEditPolicy UpdateBilledFeeEditPolicy 更新账单创建后的费用修改策略。
 	UpdateBilledFeeEditPolicy(context.Context, *UpdateBilledFeeEditPolicyRequest) (*UpdateBilledFeeEditPolicyResponse, error)
@@ -228,7 +229,7 @@ func RegisterSettlementServiceHTTPServer(s *http.Server, srv SettlementServiceHT
 	r.Handle("POST", "/api/v1/finance/bills/{id}/invoice-exemption/revoke", _SettlementService_RevokeBillInvoiceExemption0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/bills/{bill_id}/fee-candidates", _SettlementService_ListBillFeeCandidates0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/bills/{id}/fees:update", _SettlementService_UpdateBillFees0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/bills/{id}/cancel", _SettlementService_CancelBill0_HTTP_Handler(srv))
+	r.Handle("DELETE", "/api/v1/finance/bills/{id}", _SettlementService_DeleteBill0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/invoices", _SettlementService_ListInvoices0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/invoices/creation-bills", _SettlementService_ListInvoiceCreationBills0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/invoices/creation-profiles", _SettlementService_ListInvoiceProfilesForBill0_HTTP_Handler(srv))
@@ -669,24 +670,24 @@ func _SettlementService_UpdateBillFees0_HTTP_Handler(srv SettlementServiceHTTPSe
 	}
 }
 
-func _SettlementService_CancelBill0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
+func _SettlementService_DeleteBill0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in CancelBillRequest
-		if err := ctx.Bind(&in); err != nil {
+		var in DeleteBillRequest
+		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationSettlementServiceCancelBill)
+		http.SetOperation(ctx, OperationSettlementServiceDeleteBill)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CancelBill(ctx, req.(*CancelBillRequest))
+			return srv.DeleteBill(ctx, req.(*DeleteBillRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*CancelBillResponse)
+		reply := out.(*DeleteBillResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1847,7 +1848,6 @@ type SettlementServiceHTTPClient interface {
 	// 增删入口：expected_version 防并发覆盖；已生效方案只允许当天或未来的变更生效日，
 	// 不物理删除历史分配。按 commission.manage 可写组织过滤。
 	AssignCommissionRuleEmployees(ctx context.Context, req *AssignCommissionRuleEmployeesRequest, opts ...http.CallOption) (rsp *AssignCommissionRuleEmployeesResponse, err error)
-	CancelBill(ctx context.Context, req *CancelBillRequest, opts ...http.CallOption) (rsp *CancelBillResponse, err error)
 	CancelCashflow(ctx context.Context, req *CancelCashflowRequest, opts ...http.CallOption) (rsp *CancelCashflowResponse, err error)
 	CancelCommission(ctx context.Context, req *CancelCommissionRequest, opts ...http.CallOption) (rsp *CancelCommissionResponse, err error)
 	CancelCommissionAdjustment(ctx context.Context, req *CancelCommissionAdjustmentRequest, opts ...http.CallOption) (rsp *CancelCommissionAdjustmentResponse, err error)
@@ -1868,6 +1868,8 @@ type SettlementServiceHTTPClient interface {
 	CreateCommissionRule(ctx context.Context, req *CreateCommissionRuleRequest, opts ...http.CallOption) (rsp *CreateCommissionRuleResponse, err error)
 	CreateNetting(ctx context.Context, req *CreateNettingRequest, opts ...http.CallOption) (rsp *CreateNettingResponse, err error)
 	CreateVerification(ctx context.Context, req *CreateVerificationRequest, opts ...http.CallOption) (rsp *CreateVerificationResponse, err error)
+	// DeleteBill DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
+	DeleteBill(ctx context.Context, req *DeleteBillRequest, opts ...http.CallOption) (rsp *DeleteBillResponse, err error)
 	ExportCommissions(ctx context.Context, req *ExportCommissionsRequest, opts ...http.CallOption) (rsp *ExportCommissionsResponse, err error)
 	GetBill(ctx context.Context, req *GetBillRequest, opts ...http.CallOption) (rsp *GetBillResponse, err error)
 	// GetBilledFeeEditPolicy GetBilledFeeEditPolicy 获取账单创建后的费用修改策略。
@@ -1943,7 +1945,7 @@ type SettlementServiceHTTPClient interface {
 	SetBillInvoiceExemption(ctx context.Context, req *SetBillInvoiceExemptionRequest, opts ...http.CallOption) (rsp *SetBillInvoiceExemptionResponse, err error)
 	UpdateBill(ctx context.Context, req *UpdateBillRequest, opts ...http.CallOption) (rsp *UpdateBillResponse, err error)
 	// UpdateBillFees UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
-	// 不允许移除最后一条费用（释放全部费用请取消账单）。
+	// 不允许移除最后一条费用（释放全部费用请删除账单）。
 	UpdateBillFees(ctx context.Context, req *UpdateBillFeesRequest, opts ...http.CallOption) (rsp *UpdateBillFeesResponse, err error)
 	// UpdateBilledFeeEditPolicy UpdateBilledFeeEditPolicy 更新账单创建后的费用修改策略。
 	UpdateBilledFeeEditPolicy(ctx context.Context, req *UpdateBilledFeeEditPolicyRequest, opts ...http.CallOption) (rsp *UpdateBilledFeeEditPolicyResponse, err error)
@@ -1990,23 +1992,6 @@ func (c *SettlementServiceHTTPClientImpl) AssignCommissionRuleEmployees(ctx cont
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationSettlementServiceAssignCommissionRuleEmployees),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) CancelBill(ctx context.Context, in *CancelBillRequest, opts ...http.CallOption) (*CancelBillResponse, error) {
-	var out CancelBillResponse
-	pattern := "/api/v1/finance/bills/{id}/cancel"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceCancelBill),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -2318,6 +2303,23 @@ func (c *SettlementServiceHTTPClientImpl) CreateVerification(ctx context.Context
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteBill DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
+func (c *SettlementServiceHTTPClientImpl) DeleteBill(ctx context.Context, in *DeleteBillRequest, opts ...http.CallOption) (*DeleteBillResponse, error) {
+	var out DeleteBillResponse
+	pattern := "/api/v1/finance/bills/{id}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationSettlementServiceDeleteBill),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -3180,7 +3182,7 @@ func (c *SettlementServiceHTTPClientImpl) UpdateBill(ctx context.Context, in *Up
 }
 
 // UpdateBillFees UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
-// 不允许移除最后一条费用（释放全部费用请取消账单）。
+// 不允许移除最后一条费用（释放全部费用请删除账单）。
 func (c *SettlementServiceHTTPClientImpl) UpdateBillFees(ctx context.Context, in *UpdateBillFeesRequest, opts ...http.CallOption) (*UpdateBillFeesResponse, error) {
 	var out UpdateBillFeesResponse
 	pattern := "/api/v1/finance/bills/{id}/fees:update"

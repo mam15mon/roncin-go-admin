@@ -78,7 +78,7 @@ describe('日常账单业务状态', () => {
     const columns = getFinanceBillColumns({
       access: { canOperateOrganization: () => true },
       onOpenDetail: () => {},
-      onCancelBill: () => {},
+      onDeleteBill: () => {},
     });
     const column = columns.find((col) => col.dataIndex === 'status');
     const renderCell = column?.render as (

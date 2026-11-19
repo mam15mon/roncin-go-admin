@@ -21,7 +21,7 @@ import (
 )
 
 // feeHasProtectedFinanceFact 判断费用是否受后续财务事实保护（此时禁止按订单日期变化自动重取汇率）。
-// 判定是账单级的：费用所在有效账单（活动账单行且账单未取消）上只要存在下列任一有效事实即受保护，
+// 判定是账单级的：费用所在有效账单（活动账单行）上只要存在下列任一有效事实即受保护，
 // 不要求事实逐行落到该费用上：
 //
 //   - 发票：活动开票关联且发票状态为 DRAFT 或 ISSUED（CANCELLED、RED_FLUSHED 不算）；
@@ -43,7 +43,6 @@ import (
 func feeHasProtectedFinanceFact(ctx context.Context, client *ent.Client, feeID uuid.UUID) (bool, error) {
 	return client.FinanceBill.Query().
 		Where(
-			financebill.StatusNEQ(financebill.StatusCANCELLED),
 			financebill.HasLinesWith(
 				financebillline.OrderFeeIDEQ(feeID),
 				financebillline.ActiveEQ(true),
@@ -104,7 +103,7 @@ func billFeeLockFacts(ctx context.Context, client *ent.Client, billID uuid.UUID)
 //   - INVOICE：活动开票关联且发票为 DRAFT/ISSUED；同一查询累计登记额（开票进度的 invoiced）；
 //   - VERIFICATION：活动核销分摊且核销单 ACTIVE；
 //   - NETTING：活动对冲分摊且对冲单 CONFIRMED；
-//   - NETTING_DRAFT：对冲单为 DRAFT 的分摊（草稿分摊未激活，与取消账单的依赖口径一致）。
+//   - NETTING_DRAFT：对冲单为 DRAFT 的分摊（草稿分摊未激活，与删除账单的依赖口径一致）。
 //
 // 前三类与 protectedFinanceFactPredicate 同源；事实按 biz.FinanceBillFeeLockFactOrder 排序。
 func loadFinanceBillFeeLockFacts(ctx context.Context, client *ent.Client, billIDs []uuid.UUID) (map[uuid.UUID][]biz.FinanceBillFeeLockFact, map[uuid.UUID]decimal.Decimal, error) {

@@ -142,10 +142,8 @@ describe('账单费用维护', () => {
     expect(removeButtons()[0]).toBeDisabled();
   });
 
-  it('已取消账单不提供费用维护', () => {
-    mount(
-      wireBill({ status: FinanceBillStatus.FINANCE_BILL_STATUS_CANCELLED }),
-    );
+  it('非已确认账单不提供费用维护', () => {
+    mount(wireBill({ status: FinanceBillStatus.FINANCE_BILL_STATUS_DRAFT }));
     expect(removeButtons()).toHaveLength(0);
     expect(
       screen.queryByRole('button', { name: '添加费用' }),

@@ -105,15 +105,16 @@ service SettlementService {
   }
 
   // UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
-  // 不允许移除最后一条费用（释放全部费用请取消账单）。
+  // 不允许移除最后一条费用（释放全部费用请删除账单）。
   rpc UpdateBillFees(UpdateBillFeesRequest) returns (UpdateBillFeesResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.bill.update" scope: DATA_SCOPE_ORGANIZATION};
     option (google.api.http) = {post: "/api/v1/finance/bills/{id}/fees:update" body: "*"};
   }
 
-  rpc CancelBill(CancelBillRequest) returns (CancelBillResponse) {
+  // DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
+  rpc DeleteBill(DeleteBillRequest) returns (DeleteBillResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.bill.update" scope: DATA_SCOPE_ORGANIZATION};
-    option (google.api.http) = {post: "/api/v1/finance/bills/{id}/cancel" body: "*"};
+    option (google.api.http) = {delete: "/api/v1/finance/bills/{id}"};
   }
   rpc ListInvoices(ListInvoicesRequest) returns (ListInvoicesResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.invoice.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/invoices"}; }
   rpc ListInvoiceCreationBills(ListInvoiceCreationBillsRequest) returns (ListInvoiceCreationBillsResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.invoice.create" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/invoices/creation-bills"}; }
@@ -201,7 +202,9 @@ enum FinanceBillStatus {
   FINANCE_BILL_STATUS_UNSPECIFIED = 0;
   FINANCE_BILL_STATUS_DRAFT = 1;
   FINANCE_BILL_STATUS_CONFIRMED = 2;
-  FINANCE_BILL_STATUS_CANCELLED = 3;
+  // 3 曾为已取消；账单改为物理删除后退役。
+  reserved 3;
+  reserved "FINANCE_BILL_STATUS_CANCELLED";
 }
 
 // 账单当前业务待办：读取时按开票与实际核销进度推导，不持久化。
@@ -579,10 +582,9 @@ message UpdateBillFeesRequest {
 }
 message UpdateBillFeesResponse { bool success = 1; int32 code = 2; string message = 3; FinanceBill data = 4; string trace_id = 5; }
 
-message CancelBillRequest {
+message DeleteBillRequest {
   string id = 1 [(google.api.field_behavior) = REQUIRED];
   uint64 expected_version = 2 [(google.api.field_behavior) = REQUIRED];
-  string reason = 3 [(google.api.field_behavior) = REQUIRED];
 }
 
 message FinanceBillLine {
@@ -629,9 +631,9 @@ message FinanceBill {
   uint64 version = 17;
   optional string confirmed_at = 18;
   optional string confirmed_by = 19;
-  optional string cancelled_at = 20;
-  optional string cancelled_by = 21;
-  optional string cancellation_reason = 22;
+  // 20–22 曾为取消时间、取消人与取消原因，账单改为物理删除后退役。
+  reserved 20, 21, 22;
+  reserved "cancelled_at", "cancelled_by", "cancellation_reason";
   repeated FinanceBillLine lines = 23;
   string created_at = 24;
   string updated_at = 25;
@@ -677,8 +679,11 @@ message FinanceBill {
   // 免票决定历史仅详情返回；有效决定 revoked_at 未设置。
   repeated FinanceInvoiceExemption invoice_exemptions = 60;
   FinanceBillBusinessStatus business_status = 61;
-  // can_cancel 表示列表与详情读取时满足整账取消条件。操作者权限、版本及最新依赖在提交时复核。
-  bool can_cancel = 62;
+  // can_delete 表示列表与详情读取时满足整账删除条件。操作者权限、版本及最新依赖在提交时复核。
+  bool can_delete = 62;
+  // delete_blocked_reason 为 can_delete=false 时的原因与回退指引（如「请先红冲已开具发票 INV001、反核销 WO002，再删除账单」），
+  // 供列表与详情置灰提示；可删除时为空。
+  string delete_blocked_reason = 63;
 }
 
 message SetBillInvoiceExemptionRequest {
@@ -1002,11 +1007,12 @@ message UpdateBillResponse {
   string trace_id = 5;
 }
 
-message CancelBillResponse {
+message DeleteBillResponse {
   bool success = 1;
   int32 code = 2;
   string message = 3;
-  FinanceBill data = 4;
+  // 删除后释放、可重新建账的费用笔数。
+  int32 released_fee_count = 4;
   string trace_id = 5;
 }
 

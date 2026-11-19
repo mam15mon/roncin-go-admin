@@ -158,7 +158,7 @@ describe('账单无需发票决定', () => {
     expect(mocks.mark).not.toHaveBeenCalled();
   });
 
-  it('已有有效发票或账单已取消时不允许标记', async () => {
+  it('已有有效发票或账单非已确认时不允许标记', async () => {
     const view = mount({
       ...bill,
       feeLockFacts: [FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_INVOICE],
@@ -168,7 +168,7 @@ describe('账单无需发票决定', () => {
       <BillInvoiceExemptionSection
         bill={{
           ...bill,
-          status: FinanceBillStatus.FINANCE_BILL_STATUS_CANCELLED,
+          status: FinanceBillStatus.FINANCE_BILL_STATUS_DRAFT,
         }}
         actions={view.actions}
       />,

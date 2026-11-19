@@ -1,5 +1,5 @@
 import { renderWithApp } from '@root/tests/renderWithApp';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AxiosAdapter } from 'axios';
 import { beforeEach, expect, it, vi } from 'vitest';
 import FinanceBillsPage from './index';
@@ -41,16 +41,16 @@ vi.mock('@/features/master-data/currencies', () => ({
 }));
 vi.mock('./components/billColumns', () => ({
   getFinanceBillColumns: (props: {
-    onCancelBill: (bill: API.FinanceBill) => void;
+    onDeleteBill: (bill: API.FinanceBill) => void;
   }) => [
     {
       valueType: 'option',
       render: () => (
         <button
           type="button"
-          onClick={() => props.onCancelBill({ id: 'n-1', version: '2' })}
+          onClick={() => props.onDeleteBill({ id: 'n-1', version: '2' })}
         >
-          取消
+          删除
         </button>
       ),
     },
@@ -77,7 +77,7 @@ vi.mock('@/components/ui', async (original) => {
   };
 });
 beforeEach(() => vi.clearAllMocks());
-it('账单取消真实409后保留原因且不刷新；缺ID不能完成，重试成功才关闭', async () => {
+it('账单删除真实409后保持确认框且不刷新，重试成功才关闭', async () => {
   let attempts = 0;
   transport.mockImplementation(async (config) => {
     if (config.method !== 'get') {
@@ -92,7 +92,7 @@ it('账单取消真实409后保留原因且不刷新；缺ID不能完成，重�
         status: 200,
         statusText: 'OK',
         headers: {},
-        data: { success: true, data: attempts === 2 ? {} : { id: 'n-1' } },
+        data: { success: true, releasedFeeCount: 3 },
       };
     }
     return {
@@ -119,46 +119,40 @@ it('账单取消真实409后保留原因且不刷新；缺ID不能完成，重�
     };
   });
   renderWithApp(<FinanceBillsPage />);
-  fireEvent.click(screen.getByText('取消'));
-  const reason = await screen.findByPlaceholderText('请输入取消原因（必填）');
-  expect(screen.getByRole('dialog')).toHaveTextContent(
-    '涉及 2 个订单的 3 笔费用（SE-A、SE-B）',
-  );
-  expect(screen.getByRole('dialog')).toHaveTextContent(
-    '合并账单内所有关联费用会一并释放',
-  );
-  fireEvent.change(reason, { target: { value: '保留取消原因' } });
-  for (let n = 1; n <= 2; n++) {
-    fireEvent.click(screen.getByRole('button', { name: /确\s*认$/ }));
-    await waitFor(() => expect(attempts).toBe(n));
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: /确\s*认$/ })).not.toHaveClass(
-        'ant-btn-loading',
-      ),
-    );
-    expect(reason).toHaveValue('保留取消原因');
-    expect(reload).not.toHaveBeenCalled();
-    expect(
-      screen.queryByText('账单已取消，关联明细费用已释放并可重新建单'),
-    ).not.toBeInTheDocument();
-  }
-  fireEvent.click(screen.getByRole('button', { name: /确\s*认$/ }));
-  await waitFor(() => expect(reload).toHaveBeenCalledOnce());
+  fireEvent.click(screen.getByText('删除'));
+  const dialog = await screen.findByRole('dialog');
+  expect(dialog).toHaveTextContent('确认删除账单 B-001？');
+  expect(dialog).toHaveTextContent('涉及 2 个订单的 3 笔费用（SE-A、SE-B）');
+  const confirmButton = () =>
+    within(screen.getByRole('dialog')).getByRole('button', {
+      name: /删\s*除/,
+    });
+  fireEvent.click(confirmButton());
+  await waitFor(() => expect(attempts).toBe(1));
   await waitFor(() =>
-    expect(document.querySelector('.ant-modal')).toHaveClass('ant-zoom-leave'),
+    expect(confirmButton()).not.toHaveClass('ant-btn-loading'),
   );
+  expect(reload).not.toHaveBeenCalled();
+  expect(screen.queryByText(/账单已删除/)).not.toBeInTheDocument();
+  fireEvent.click(confirmButton());
+  await waitFor(() => expect(reload).toHaveBeenCalledOnce());
+  expect(
+    await screen.findByText('账单已删除，3 笔费用已释放，可重新建单'),
+  ).toBeInTheDocument();
   expect(notify).toHaveBeenCalledOnce();
-  const cancelRequests = transport.mock.calls
+  const deleteRequests = transport.mock.calls
     .map(([config]) => config)
     .filter((config) => config.method !== 'get');
+  expect(deleteRequests).toHaveLength(2);
   expect(
-    cancelRequests.every(
-      (config) => JSON.parse(config.data).expectedVersion === '3',
+    deleteRequests.every(
+      (config) =>
+        config.method === 'delete' && config.params?.expectedVersion === '3',
     ),
   ).toBe(true);
 });
 
-it('未完整读取账单影响范围时不打开取消确认，也不发起取消', async () => {
+it('未完整读取账单影响范围时不打开删除确认，也不发起删除', async () => {
   transport.mockImplementation(async (config) => ({
     config,
     status: 200,
@@ -167,19 +161,17 @@ it('未完整读取账单影响范围时不打开取消确认，也不发起取�
     data: { success: true, data: [] },
   }));
   renderWithApp(<FinanceBillsPage />);
-  fireEvent.click(screen.getByText('取消'));
+  fireEvent.click(screen.getByText('删除'));
   expect(
     await screen.findByText('账单明细未完整加载，请刷新后重试'),
   ).toBeInTheDocument();
-  expect(
-    screen.queryByPlaceholderText('请输入取消原因（必填）'),
-  ).not.toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(
     transport.mock.calls.every(([config]) => config.method === 'get'),
   ).toBe(true);
 });
 
-it('账单只有历史失效费用时不打开取消确认', async () => {
+it('账单只有历史失效费用时不打开删除确认', async () => {
   transport.mockImplementation(async (config) => ({
     config,
     status: 200,
@@ -197,13 +189,11 @@ it('账单只有历史失效费用时不打开取消确认', async () => {
     },
   }));
   renderWithApp(<FinanceBillsPage />);
-  fireEvent.click(screen.getByText('取消'));
+  fireEvent.click(screen.getByText('删除'));
   expect(
     await screen.findByText('账单没有可释放的有效费用，请刷新后重试'),
   ).toBeInTheDocument();
-  expect(
-    screen.queryByPlaceholderText('请输入取消原因（必填）'),
-  ).not.toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(
     transport.mock.calls.every(([config]) => config.method === 'get'),
   ).toBe(true);

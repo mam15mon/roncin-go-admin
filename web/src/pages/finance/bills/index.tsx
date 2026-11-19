@@ -39,7 +39,7 @@ import {
 import { fetchCurrencyOptions } from '@/features/master-data/currencies';
 import { searchPartnerOptions } from '@/features/partners';
 import {
-  settlementServiceCancelBill,
+  settlementServiceDeleteBill,
   settlementServiceGetBill,
   settlementServiceListBills,
   settlementServiceUpdateBill,
@@ -417,7 +417,7 @@ export default function FinanceBillsPage() {
     return undefined;
   };
 
-  const cancelBill = async (bill: API.FinanceBill) => {
+  const deleteBill = async (bill: API.FinanceBill) => {
     if (!bill.id) return;
     const signal = getModalOwnerSignal();
     let fullBill: API.FinanceBill;
@@ -438,7 +438,7 @@ export default function FinanceBillsPage() {
       fullBill = response.data;
     } catch (error) {
       if (!signal.aborted)
-        message.error(getErrorMessage(error, '加载账单取消影响范围失败'));
+        message.error(getErrorMessage(error, '加载账单删除影响范围失败'));
       return;
     }
     const activeLines = (fullBill.lines ?? []).filter(
@@ -452,27 +452,35 @@ export default function FinanceBillsPage() {
     const orderNos = [
       ...new Set(activeLines.map((line) => line.orderNo).filter(Boolean)),
     ];
-    billActions.confirm(
-      fullBill,
-      `确认取消整张账单 ${fullBill.billNo || ''}？将释放涉及 ${orderCount} 个订单的 ${activeLines.length} 笔费用${orderNos.length ? `（${orderNos.join('、')}）` : ''}。合并账单内所有关联费用会一并释放；如有发票、核销或对冲，须先按提示逐步回退。`,
-      async ({ id, expectedVersion }, reason): Promise<false | undefined> => {
-        const writeResponse2 = await settlementServiceCancelBill(
-          { id },
-          { id, expectedVersion, reason },
-        );
-        if (!isWriteResponse(writeResponse2, true)) return false;
-        message.success('账单已取消，关联明细费用已释放并可重新建单');
-        reload();
-
-        return undefined;
-      },
-      {
-        danger: true,
-        signal,
-        placeholder: '请输入取消原因（必填）',
-        requiredMessage: '请输入取消原因',
-      },
-    );
+    billActions.run(fullBill, async ({ id, expectedVersion }) => {
+      if (signal.aborted) return false;
+      const confirmation = modal.confirm({
+        title: `确认删除账单 ${fullBill.billNo || ''}？`,
+        content: `删除后账单不可恢复，涉及 ${orderCount} 个订单的 ${activeLines.length} 笔费用${orderNos.length ? `（${orderNos.join('、')}）` : ''}将释放，可重新建单。`,
+        okText: '删除',
+        okButtonProps: { danger: true },
+        onOk: async () => {
+          if (signal.aborted) return;
+          const response = await settlementServiceDeleteBill({
+            id,
+            expectedVersion: String(expectedVersion),
+          });
+          // 失败（含 409）保持确认框打开且不刷新，由统一请求层提示原因。
+          if (!isWriteResponse(response)) throw new Error('删除账单未成功');
+          message.success(
+            `账单已删除，${response?.releasedFeeCount ?? activeLines.length} 笔费用已释放，可重新建单`,
+          );
+          reload();
+        },
+      });
+      const destroyOnOwnerAbort = () => confirmation.destroy();
+      signal.addEventListener('abort', destroyOnOwnerAbort, { once: true });
+      // 订阅确认框结果即进入 antd 的 await 模式：onOk 失败只保持确认框打开，不再抛出未处理拒绝。
+      const cleanup = () =>
+        signal.removeEventListener('abort', destroyOnOwnerAbort);
+      void confirmation.then(cleanup, cleanup);
+      return true;
+    });
   };
 
   const metricCards: FinanceLedgerMetricCard[] = [
@@ -519,7 +527,7 @@ export default function FinanceBillsPage() {
   const columns = getFinanceBillColumns({
     access,
     onOpenDetail: openDetail,
-    onCancelBill: cancelBill,
+    onDeleteBill: deleteBill,
   });
 
   return (

@@ -152,7 +152,7 @@ func TestFinanceBillEconomicReconcilePostgres(t *testing.T) {
 				repo := NewFinanceBillRepo(f.data)
 				audit := &biz.AuditEvent{OrganizationID: &f.organizationID, UserID: &f.actorID, Action: "finance.bill.cancel", Result: "invalid", ResourceType: "finance_bill", ResourceID: payable.ID.String()}
 				// 让最后审计失败，验证已经计算出的差额也随账单一起回滚。
-				if _, err = repo.Cancel(ctx, []uuid.UUID{f.organizationID}, payable.ID, f.actorID, payable.Version, "失败回滚", audit); err == nil {
+				if _, err = repo.Delete(ctx, []uuid.UUID{f.organizationID}, payable.ID, f.actorID, payable.Version, audit); err == nil {
 					t.Fatal("非法审计必须失败")
 				}
 				requireBillEconomicNet(t, f, parent.ID, "35")
@@ -161,7 +161,7 @@ func TestFinanceBillEconomicReconcilePostgres(t *testing.T) {
 					t.Fatalf("账单未完整回滚:%v %v", unchanged, err)
 				}
 				audit.Result = "success"
-				if _, err = repo.Cancel(ctx, []uuid.UUID{f.organizationID}, payable.ID, f.actorID, payable.Version, "成本账单回退", audit); err != nil {
+				if _, err = repo.Delete(ctx, []uuid.UUID{f.organizationID}, payable.ID, f.actorID, payable.Version, audit); err != nil {
 					t.Fatal(err)
 				}
 				current := requireBillEconomicNet(t, f, parent.ID, "45")
@@ -219,7 +219,7 @@ func TestFinanceBillEconomicReconcilePostgres(t *testing.T) {
 				if _, err = billUC.Update(ctx, []uuid.UUID{f.organizationID}, f.actorID, biz.UpdateFinanceBillInput{ID: updated.ID, ExpectedVersion: rebuilt.Version, BillDate: "2026-09-01", SettlementAccountID: accountID}); !errors.Is(err, biz.ErrFinanceBillVersionConflict) {
 					t.Fatalf("旧版本更新错误=%v", err)
 				}
-				if _, err = repo.Cancel(ctx, []uuid.UUID{f.organizationID}, updated.ID, f.actorID, updated.Version, "二次回退", audit); err != nil {
+				if _, err = repo.Delete(ctx, []uuid.UUID{f.organizationID}, updated.ID, f.actorID, updated.Version, audit); err != nil {
 					t.Fatal(err)
 				}
 				current = requireBillEconomicNet(t, f, parent.ID, "45")
@@ -270,8 +270,7 @@ func TestFinanceBillCancelSerializesCommissionPaymentPostgres(t *testing.T) {
 	var once sync.Once
 	f.data.db.FinanceBill.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-			mutation := m.(*ent.FinanceBillMutation)
-			if state, ok := mutation.Status(); ok && state == billent.StatusCANCELLED {
+			if m.Op().Is(ent.OpDeleteOne) {
 				once.Do(func() { close(reached); <-release })
 			}
 			return next.Mutate(ctx, m)
@@ -279,13 +278,13 @@ func TestFinanceBillCancelSerializesCommissionPaymentPostgres(t *testing.T) {
 	})
 	doneCancel := make(chan error, 1)
 	go func() {
-		_, err := NewFinanceBillRepo(f.data).Cancel(ctx, []uuid.UUID{f.organizationID}, payable.ID, f.actorID, payable.Version, "取消成本账单与提成支付竞争", &biz.AuditEvent{OrganizationID: &f.organizationID, UserID: &f.actorID, Action: "finance.bill.cancel", Result: "success"})
+		_, err := NewFinanceBillRepo(f.data).Delete(ctx, []uuid.UUID{f.organizationID}, payable.ID, f.actorID, payable.Version, &biz.AuditEvent{OrganizationID: &f.organizationID, UserID: &f.actorID, Action: "finance.bill.cancel", Result: "success"})
 		doneCancel <- err
 	}()
 	select {
 	case <-reached:
 	case <-time.After(10 * time.Second):
-		t.Fatal("取消未进入持锁写入阶段")
+		t.Fatal("删除未进入持锁写入阶段")
 	}
 	var releaseOnce sync.Once
 	unblock := func() { releaseOnce.Do(func() { close(release) }) }

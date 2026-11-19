@@ -10,7 +10,6 @@ import (
 
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
-	financebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	financeinvoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	financeinvoicebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
 	financenettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
@@ -116,17 +115,13 @@ func TestFinanceBillBusinessStatusFilterPostgres(t *testing.T) {
 		exemptDone := newBill("exempt-done")
 		addTestBillInvoiceExemption(t, data, exemptDone, f.actorID)
 		verify("exempt-done", exemptDone, "100")
-		cancelled := newBill("cancelled")
-		if err := cancelled.Update().SetStatus(financebillent.StatusCANCELLED).SetCancelledAt(time.Now()).SetCancelledBy(f.actorID).SetCancellationReason("测试取消").Exec(ctx); err != nil {
-			t.Fatal(err)
-		}
 		other.createConfirmedBill("outside", "999", financeBillIntegrationDate)
 
 		wantByKey := map[string]biz.FinanceBillBusinessStatus{
 			"none": biz.FinanceBillBusinessUninvoiced, "historical-paid-uninvoiced": biz.FinanceBillBusinessUninvoiced,
 			"partial-invoice": biz.FinanceBillBusinessPartiallyInvoiced, "invoice-full": biz.FinanceBillBusinessUnverified,
 			"pure-netting": biz.FinanceBillBusinessUnverified, "partly-verified": biz.FinanceBillBusinessPartiallyVerified,
-			"done": biz.FinanceBillBusinessCompleted, "exempt": biz.FinanceBillBusinessUnverified, "exempt-done": biz.FinanceBillBusinessCompleted, "cancelled": "",
+			"done": biz.FinanceBillBusinessCompleted, "exempt": biz.FinanceBillBusinessUnverified, "exempt-done": biz.FinanceBillBusinessCompleted,
 		}
 		for key, bill := range bills {
 			got, err := repo.Get(ctx, []uuid.UUID{f.organizationID}, bill.ID)

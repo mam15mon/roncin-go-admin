@@ -1,6 +1,6 @@
-import { CloseCircleOutlined, EyeOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EyeOutlined } from '@ant-design/icons';
 import type { ProColumns } from '@ant-design/pro-components';
-import { Space, Tag } from 'antd';
+import { Space, Tag, Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import { statusTag } from '@/constants/statusMeta';
 import {
@@ -17,13 +17,13 @@ interface GetFinanceBillColumnsParams {
     canUpdateFinanceBills?: boolean;
   };
   onOpenDetail: (bill: API.FinanceBill) => void;
-  onCancelBill: (bill: API.FinanceBill) => void;
+  onDeleteBill: (bill: API.FinanceBill) => void;
 }
 
 export function getFinanceBillColumns({
   access,
   onOpenDetail,
-  onCancelBill,
+  onDeleteBill,
 }: GetFinanceBillColumnsParams): ProColumns<API.FinanceBill>[] {
   return [
     {
@@ -288,15 +288,29 @@ export function getFinanceBillColumns({
           <EyeOutlined /> 详情
         </a>,
         access.canUpdateFinanceBills &&
-        access.canOperateOrganization(row.organizationId) &&
-        row.canCancel === true ? (
-          <a
-            key="cancel"
-            style={{ color: '#ff4d4f' }}
-            onClick={() => onCancelBill(row)}
-          >
-            <CloseCircleOutlined /> 取消
-          </a>
+        access.canOperateOrganization(row.organizationId) ? (
+          row.canDelete === true ? (
+            <a
+              key="delete"
+              style={{ color: '#ff4d4f' }}
+              onClick={() => onDeleteBill(row)}
+            >
+              <DeleteOutlined /> 删除
+            </a>
+          ) : (
+            // 不可删除时置灰保留入口，悬停说明需先回退的单据。
+            <Tooltip
+              key="delete"
+              title={row.deleteBlockedReason || '账单当前不可删除'}
+            >
+              <span
+                aria-disabled="true"
+                style={{ color: 'rgba(0, 0, 0, 0.25)', cursor: 'not-allowed' }}
+              >
+                <DeleteOutlined /> 删除
+              </span>
+            </Tooltip>
+          )
         ) : null,
       ],
     },

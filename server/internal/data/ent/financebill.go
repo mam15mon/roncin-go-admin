@@ -104,12 +104,6 @@ type FinanceBill struct {
 	ConfirmedAt *time.Time `json:"confirmed_at,omitempty"`
 	// ConfirmedBy holds the value of the "confirmed_by" field.
 	ConfirmedBy *uuid.UUID `json:"confirmed_by,omitempty"`
-	// CancelledAt holds the value of the "cancelled_at" field.
-	CancelledAt *time.Time `json:"cancelled_at,omitempty"`
-	// CancelledBy holds the value of the "cancelled_by" field.
-	CancelledBy *uuid.UUID `json:"cancelled_by,omitempty"`
-	// CancellationReason holds the value of the "cancellation_reason" field.
-	CancellationReason *string `json:"cancellation_reason,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the FinanceBillQuery when eager-loading is set.
 	Edges        FinanceBillEdges `json:"edges"`
@@ -126,8 +120,6 @@ type FinanceBillEdges struct {
 	SettlementParty *Partner `json:"settlement_party,omitempty"`
 	// ConfirmedByUser holds the value of the confirmed_by_user edge.
 	ConfirmedByUser *User `json:"confirmed_by_user,omitempty"`
-	// CancelledByUser holds the value of the cancelled_by_user edge.
-	CancelledByUser *User `json:"cancelled_by_user,omitempty"`
 	// Lines holds the value of the lines edge.
 	Lines []*FinanceBillLine `json:"lines,omitempty"`
 	// InvoiceLinks holds the value of the invoice_links edge.
@@ -140,7 +132,7 @@ type FinanceBillEdges struct {
 	NettingAllocations []*FinanceNettingAllocation `json:"netting_allocations,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [10]bool
+	loadedTypes [9]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -187,21 +179,10 @@ func (e FinanceBillEdges) ConfirmedByUserOrErr() (*User, error) {
 	return nil, &NotLoadedError{edge: "confirmed_by_user"}
 }
 
-// CancelledByUserOrErr returns the CancelledByUser value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e FinanceBillEdges) CancelledByUserOrErr() (*User, error) {
-	if e.CancelledByUser != nil {
-		return e.CancelledByUser, nil
-	} else if e.loadedTypes[4] {
-		return nil, &NotFoundError{label: user.Label}
-	}
-	return nil, &NotLoadedError{edge: "cancelled_by_user"}
-}
-
 // LinesOrErr returns the Lines value or an error if the edge
 // was not loaded in eager-loading.
 func (e FinanceBillEdges) LinesOrErr() ([]*FinanceBillLine, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[4] {
 		return e.Lines, nil
 	}
 	return nil, &NotLoadedError{edge: "lines"}
@@ -210,7 +191,7 @@ func (e FinanceBillEdges) LinesOrErr() ([]*FinanceBillLine, error) {
 // InvoiceLinksOrErr returns the InvoiceLinks value or an error if the edge
 // was not loaded in eager-loading.
 func (e FinanceBillEdges) InvoiceLinksOrErr() ([]*FinanceInvoiceBill, error) {
-	if e.loadedTypes[6] {
+	if e.loadedTypes[5] {
 		return e.InvoiceLinks, nil
 	}
 	return nil, &NotLoadedError{edge: "invoice_links"}
@@ -219,7 +200,7 @@ func (e FinanceBillEdges) InvoiceLinksOrErr() ([]*FinanceInvoiceBill, error) {
 // InvoiceExemptionsOrErr returns the InvoiceExemptions value or an error if the edge
 // was not loaded in eager-loading.
 func (e FinanceBillEdges) InvoiceExemptionsOrErr() ([]*FinanceInvoiceExemption, error) {
-	if e.loadedTypes[7] {
+	if e.loadedTypes[6] {
 		return e.InvoiceExemptions, nil
 	}
 	return nil, &NotLoadedError{edge: "invoice_exemptions"}
@@ -228,7 +209,7 @@ func (e FinanceBillEdges) InvoiceExemptionsOrErr() ([]*FinanceInvoiceExemption, 
 // VerificationAllocationsOrErr returns the VerificationAllocations value or an error if the edge
 // was not loaded in eager-loading.
 func (e FinanceBillEdges) VerificationAllocationsOrErr() ([]*FinanceVerificationAllocation, error) {
-	if e.loadedTypes[8] {
+	if e.loadedTypes[7] {
 		return e.VerificationAllocations, nil
 	}
 	return nil, &NotLoadedError{edge: "verification_allocations"}
@@ -237,7 +218,7 @@ func (e FinanceBillEdges) VerificationAllocationsOrErr() ([]*FinanceVerification
 // NettingAllocationsOrErr returns the NettingAllocations value or an error if the edge
 // was not loaded in eager-loading.
 func (e FinanceBillEdges) NettingAllocationsOrErr() ([]*FinanceNettingAllocation, error) {
-	if e.loadedTypes[9] {
+	if e.loadedTypes[8] {
 		return e.NettingAllocations, nil
 	}
 	return nil, &NotLoadedError{edge: "netting_allocations"}
@@ -248,13 +229,13 @@ func (*FinanceBill) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case financebill.FieldBatchID, financebill.FieldExchangeRateSettingID, financebill.FieldConfirmedBy, financebill.FieldCancelledBy:
+		case financebill.FieldBatchID, financebill.FieldExchangeRateSettingID, financebill.FieldConfirmedBy:
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case financebill.FieldFeeCount, financebill.FieldPaymentTermsDays, financebill.FieldVersion:
 			values[i] = new(sql.NullInt64)
-		case financebill.FieldSearchKeywords, financebill.FieldPurpose, financebill.FieldBillNo, financebill.FieldIdempotencyKey, financebill.FieldDirection, financebill.FieldStatus, financebill.FieldSettlementPartyName, financebill.FieldSettlementAccountName, financebill.FieldSettlementAccountHolder, financebill.FieldSettlementBankName, financebill.FieldSettlementBankAccount, financebill.FieldSettlementAccountCurrency, financebill.FieldSettlementSwiftCode, financebill.FieldEstimatedInvoiceCurrency, financebill.FieldEstimatedInvoiceRate, financebill.FieldEstimatedInvoiceAmount, financebill.FieldCurrency, financebill.FieldBaseCurrency, financebill.FieldExchangeRate, financebill.FieldExchangeRateSource, financebill.FieldExchangeRateDate, financebill.FieldTotalAmount, financebill.FieldNetAmount, financebill.FieldTaxAmount, financebill.FieldBaseCurrencyAmount, financebill.FieldBillDate, financebill.FieldStatementTitle, financebill.FieldDueDate, financebill.FieldNote, financebill.FieldCancellationReason:
+		case financebill.FieldSearchKeywords, financebill.FieldPurpose, financebill.FieldBillNo, financebill.FieldIdempotencyKey, financebill.FieldDirection, financebill.FieldStatus, financebill.FieldSettlementPartyName, financebill.FieldSettlementAccountName, financebill.FieldSettlementAccountHolder, financebill.FieldSettlementBankName, financebill.FieldSettlementBankAccount, financebill.FieldSettlementAccountCurrency, financebill.FieldSettlementSwiftCode, financebill.FieldEstimatedInvoiceCurrency, financebill.FieldEstimatedInvoiceRate, financebill.FieldEstimatedInvoiceAmount, financebill.FieldCurrency, financebill.FieldBaseCurrency, financebill.FieldExchangeRate, financebill.FieldExchangeRateSource, financebill.FieldExchangeRateDate, financebill.FieldTotalAmount, financebill.FieldNetAmount, financebill.FieldTaxAmount, financebill.FieldBaseCurrencyAmount, financebill.FieldBillDate, financebill.FieldStatementTitle, financebill.FieldDueDate, financebill.FieldNote:
 			values[i] = new(sql.NullString)
-		case financebill.FieldCreatedAt, financebill.FieldUpdatedAt, financebill.FieldConfirmedAt, financebill.FieldCancelledAt:
+		case financebill.FieldCreatedAt, financebill.FieldUpdatedAt, financebill.FieldConfirmedAt:
 			values[i] = new(sql.NullTime)
 		case financebill.FieldID, financebill.FieldOrganizationID, financebill.FieldSettlementPartyID, financebill.FieldSettlementAccountID:
 			values[i] = new(uuid.UUID)
@@ -536,27 +517,6 @@ func (_m *FinanceBill) assignValues(columns []string, values []any) error {
 				_m.ConfirmedBy = new(uuid.UUID)
 				*_m.ConfirmedBy = *value.S.(*uuid.UUID)
 			}
-		case financebill.FieldCancelledAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field cancelled_at", values[i])
-			} else if value.Valid {
-				_m.CancelledAt = new(time.Time)
-				*_m.CancelledAt = value.Time
-			}
-		case financebill.FieldCancelledBy:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field cancelled_by", values[i])
-			} else if value.Valid {
-				_m.CancelledBy = new(uuid.UUID)
-				*_m.CancelledBy = *value.S.(*uuid.UUID)
-			}
-		case financebill.FieldCancellationReason:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field cancellation_reason", values[i])
-			} else if value.Valid {
-				_m.CancellationReason = new(string)
-				*_m.CancellationReason = value.String
-			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -588,11 +548,6 @@ func (_m *FinanceBill) QuerySettlementParty() *PartnerQuery {
 // QueryConfirmedByUser queries the "confirmed_by_user" edge of the FinanceBill entity.
 func (_m *FinanceBill) QueryConfirmedByUser() *UserQuery {
 	return NewFinanceBillClient(_m.config).QueryConfirmedByUser(_m)
-}
-
-// QueryCancelledByUser queries the "cancelled_by_user" edge of the FinanceBill entity.
-func (_m *FinanceBill) QueryCancelledByUser() *UserQuery {
-	return NewFinanceBillClient(_m.config).QueryCancelledByUser(_m)
 }
 
 // QueryLines queries the "lines" edge of the FinanceBill entity.
@@ -786,21 +741,6 @@ func (_m *FinanceBill) String() string {
 	if v := _m.ConfirmedBy; v != nil {
 		builder.WriteString("confirmed_by=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.CancelledAt; v != nil {
-		builder.WriteString("cancelled_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.CancelledBy; v != nil {
-		builder.WriteString("cancelled_by=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.CancellationReason; v != nil {
-		builder.WriteString("cancellation_reason=")
-		builder.WriteString(*v)
 	}
 	builder.WriteByte(')')
 	return builder.String()

@@ -34000,8 +34000,6 @@ type FinanceBillMutation struct {
 	version                         *uint64
 	addversion                      *int64
 	confirmed_at                    *time.Time
-	cancelled_at                    *time.Time
-	cancellation_reason             *string
 	clearedFields                   map[string]struct{}
 	organization                    *uuid.UUID
 	clearedorganization             bool
@@ -34011,8 +34009,6 @@ type FinanceBillMutation struct {
 	clearedsettlement_party         bool
 	confirmed_by_user               *uuid.UUID
 	clearedconfirmed_by_user        bool
-	cancelled_by_user               *uuid.UUID
-	clearedcancelled_by_user        bool
 	lines                           map[uuid.UUID]struct{}
 	removedlines                    map[uuid.UUID]struct{}
 	clearedlines                    bool
@@ -35830,153 +35826,6 @@ func (m *FinanceBillMutation) ResetConfirmedBy() {
 	delete(m.clearedFields, financebill.FieldConfirmedBy)
 }
 
-// SetCancelledAt sets the "cancelled_at" field.
-func (m *FinanceBillMutation) SetCancelledAt(t time.Time) {
-	m.cancelled_at = &t
-}
-
-// CancelledAt returns the value of the "cancelled_at" field in the mutation.
-func (m *FinanceBillMutation) CancelledAt() (r time.Time, exists bool) {
-	v := m.cancelled_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancelledAt returns the old "cancelled_at" field's value of the FinanceBill entity.
-// If the FinanceBill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceBillMutation) OldCancelledAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancelledAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancelledAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancelledAt: %w", err)
-	}
-	return oldValue.CancelledAt, nil
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (m *FinanceBillMutation) ClearCancelledAt() {
-	m.cancelled_at = nil
-	m.clearedFields[financebill.FieldCancelledAt] = struct{}{}
-}
-
-// CancelledAtCleared returns if the "cancelled_at" field was cleared in this mutation.
-func (m *FinanceBillMutation) CancelledAtCleared() bool {
-	_, ok := m.clearedFields[financebill.FieldCancelledAt]
-	return ok
-}
-
-// ResetCancelledAt resets all changes to the "cancelled_at" field.
-func (m *FinanceBillMutation) ResetCancelledAt() {
-	m.cancelled_at = nil
-	delete(m.clearedFields, financebill.FieldCancelledAt)
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (m *FinanceBillMutation) SetCancelledBy(u uuid.UUID) {
-	m.cancelled_by_user = &u
-}
-
-// CancelledBy returns the value of the "cancelled_by" field in the mutation.
-func (m *FinanceBillMutation) CancelledBy() (r uuid.UUID, exists bool) {
-	v := m.cancelled_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancelledBy returns the old "cancelled_by" field's value of the FinanceBill entity.
-// If the FinanceBill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceBillMutation) OldCancelledBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancelledBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancelledBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancelledBy: %w", err)
-	}
-	return oldValue.CancelledBy, nil
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (m *FinanceBillMutation) ClearCancelledBy() {
-	m.cancelled_by_user = nil
-	m.clearedFields[financebill.FieldCancelledBy] = struct{}{}
-}
-
-// CancelledByCleared returns if the "cancelled_by" field was cleared in this mutation.
-func (m *FinanceBillMutation) CancelledByCleared() bool {
-	_, ok := m.clearedFields[financebill.FieldCancelledBy]
-	return ok
-}
-
-// ResetCancelledBy resets all changes to the "cancelled_by" field.
-func (m *FinanceBillMutation) ResetCancelledBy() {
-	m.cancelled_by_user = nil
-	delete(m.clearedFields, financebill.FieldCancelledBy)
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (m *FinanceBillMutation) SetCancellationReason(s string) {
-	m.cancellation_reason = &s
-}
-
-// CancellationReason returns the value of the "cancellation_reason" field in the mutation.
-func (m *FinanceBillMutation) CancellationReason() (r string, exists bool) {
-	v := m.cancellation_reason
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancellationReason returns the old "cancellation_reason" field's value of the FinanceBill entity.
-// If the FinanceBill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceBillMutation) OldCancellationReason(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancellationReason is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancellationReason requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancellationReason: %w", err)
-	}
-	return oldValue.CancellationReason, nil
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (m *FinanceBillMutation) ClearCancellationReason() {
-	m.cancellation_reason = nil
-	m.clearedFields[financebill.FieldCancellationReason] = struct{}{}
-}
-
-// CancellationReasonCleared returns if the "cancellation_reason" field was cleared in this mutation.
-func (m *FinanceBillMutation) CancellationReasonCleared() bool {
-	_, ok := m.clearedFields[financebill.FieldCancellationReason]
-	return ok
-}
-
-// ResetCancellationReason resets all changes to the "cancellation_reason" field.
-func (m *FinanceBillMutation) ResetCancellationReason() {
-	m.cancellation_reason = nil
-	delete(m.clearedFields, financebill.FieldCancellationReason)
-}
-
 // ClearOrganization clears the "organization" edge to the Organization entity.
 func (m *FinanceBillMutation) ClearOrganization() {
 	m.clearedorganization = true
@@ -36096,46 +35945,6 @@ func (m *FinanceBillMutation) ConfirmedByUserIDs() (ids []uuid.UUID) {
 func (m *FinanceBillMutation) ResetConfirmedByUser() {
 	m.confirmed_by_user = nil
 	m.clearedconfirmed_by_user = false
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by id.
-func (m *FinanceBillMutation) SetCancelledByUserID(id uuid.UUID) {
-	m.cancelled_by_user = &id
-}
-
-// ClearCancelledByUser clears the "cancelled_by_user" edge to the User entity.
-func (m *FinanceBillMutation) ClearCancelledByUser() {
-	m.clearedcancelled_by_user = true
-	m.clearedFields[financebill.FieldCancelledBy] = struct{}{}
-}
-
-// CancelledByUserCleared reports if the "cancelled_by_user" edge to the User entity was cleared.
-func (m *FinanceBillMutation) CancelledByUserCleared() bool {
-	return m.CancelledByCleared() || m.clearedcancelled_by_user
-}
-
-// CancelledByUserID returns the "cancelled_by_user" edge ID in the mutation.
-func (m *FinanceBillMutation) CancelledByUserID() (id uuid.UUID, exists bool) {
-	if m.cancelled_by_user != nil {
-		return *m.cancelled_by_user, true
-	}
-	return
-}
-
-// CancelledByUserIDs returns the "cancelled_by_user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// CancelledByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceBillMutation) CancelledByUserIDs() (ids []uuid.UUID) {
-	if id := m.cancelled_by_user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetCancelledByUser resets all changes to the "cancelled_by_user" edge.
-func (m *FinanceBillMutation) ResetCancelledByUser() {
-	m.cancelled_by_user = nil
-	m.clearedcancelled_by_user = false
 }
 
 // AddLineIDs adds the "lines" edge to the FinanceBillLine entity by ids.
@@ -36442,7 +36251,7 @@ func (m *FinanceBillMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceBillMutation) Fields() []string {
-	fields := make([]string, 0, 44)
+	fields := make([]string, 0, 41)
 	if m.created_at != nil {
 		fields = append(fields, financebill.FieldCreatedAt)
 	}
@@ -36566,15 +36375,6 @@ func (m *FinanceBillMutation) Fields() []string {
 	if m.confirmed_by_user != nil {
 		fields = append(fields, financebill.FieldConfirmedBy)
 	}
-	if m.cancelled_at != nil {
-		fields = append(fields, financebill.FieldCancelledAt)
-	}
-	if m.cancelled_by_user != nil {
-		fields = append(fields, financebill.FieldCancelledBy)
-	}
-	if m.cancellation_reason != nil {
-		fields = append(fields, financebill.FieldCancellationReason)
-	}
 	return fields
 }
 
@@ -36665,12 +36465,6 @@ func (m *FinanceBillMutation) Field(name string) (ent.Value, bool) {
 		return m.ConfirmedAt()
 	case financebill.FieldConfirmedBy:
 		return m.ConfirmedBy()
-	case financebill.FieldCancelledAt:
-		return m.CancelledAt()
-	case financebill.FieldCancelledBy:
-		return m.CancelledBy()
-	case financebill.FieldCancellationReason:
-		return m.CancellationReason()
 	}
 	return nil, false
 }
@@ -36762,12 +36556,6 @@ func (m *FinanceBillMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldConfirmedAt(ctx)
 	case financebill.FieldConfirmedBy:
 		return m.OldConfirmedBy(ctx)
-	case financebill.FieldCancelledAt:
-		return m.OldCancelledAt(ctx)
-	case financebill.FieldCancelledBy:
-		return m.OldCancelledBy(ctx)
-	case financebill.FieldCancellationReason:
-		return m.OldCancellationReason(ctx)
 	}
 	return nil, fmt.Errorf("unknown FinanceBill field %s", name)
 }
@@ -37064,27 +36852,6 @@ func (m *FinanceBillMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetConfirmedBy(v)
 		return nil
-	case financebill.FieldCancelledAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancelledAt(v)
-		return nil
-	case financebill.FieldCancelledBy:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancelledBy(v)
-		return nil
-	case financebill.FieldCancellationReason:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancellationReason(v)
-		return nil
 	}
 	return fmt.Errorf("unknown FinanceBill field %s", name)
 }
@@ -37190,15 +36957,6 @@ func (m *FinanceBillMutation) ClearedFields() []string {
 	if m.FieldCleared(financebill.FieldConfirmedBy) {
 		fields = append(fields, financebill.FieldConfirmedBy)
 	}
-	if m.FieldCleared(financebill.FieldCancelledAt) {
-		fields = append(fields, financebill.FieldCancelledAt)
-	}
-	if m.FieldCleared(financebill.FieldCancelledBy) {
-		fields = append(fields, financebill.FieldCancelledBy)
-	}
-	if m.FieldCleared(financebill.FieldCancellationReason) {
-		fields = append(fields, financebill.FieldCancellationReason)
-	}
 	return fields
 }
 
@@ -37248,15 +37006,6 @@ func (m *FinanceBillMutation) ClearField(name string) error {
 		return nil
 	case financebill.FieldConfirmedBy:
 		m.ClearConfirmedBy()
-		return nil
-	case financebill.FieldCancelledAt:
-		m.ClearCancelledAt()
-		return nil
-	case financebill.FieldCancelledBy:
-		m.ClearCancelledBy()
-		return nil
-	case financebill.FieldCancellationReason:
-		m.ClearCancellationReason()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceBill nullable field %s", name)
@@ -37389,22 +37138,13 @@ func (m *FinanceBillMutation) ResetField(name string) error {
 	case financebill.FieldConfirmedBy:
 		m.ResetConfirmedBy()
 		return nil
-	case financebill.FieldCancelledAt:
-		m.ResetCancelledAt()
-		return nil
-	case financebill.FieldCancelledBy:
-		m.ResetCancelledBy()
-		return nil
-	case financebill.FieldCancellationReason:
-		m.ResetCancellationReason()
-		return nil
 	}
 	return fmt.Errorf("unknown FinanceBill field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *FinanceBillMutation) AddedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 9)
 	if m.organization != nil {
 		edges = append(edges, financebill.EdgeOrganization)
 	}
@@ -37416,9 +37156,6 @@ func (m *FinanceBillMutation) AddedEdges() []string {
 	}
 	if m.confirmed_by_user != nil {
 		edges = append(edges, financebill.EdgeConfirmedByUser)
-	}
-	if m.cancelled_by_user != nil {
-		edges = append(edges, financebill.EdgeCancelledByUser)
 	}
 	if m.lines != nil {
 		edges = append(edges, financebill.EdgeLines)
@@ -37458,10 +37195,6 @@ func (m *FinanceBillMutation) AddedIDs(name string) []ent.Value {
 		if id := m.confirmed_by_user; id != nil {
 			return []ent.Value{*id}
 		}
-	case financebill.EdgeCancelledByUser:
-		if id := m.cancelled_by_user; id != nil {
-			return []ent.Value{*id}
-		}
 	case financebill.EdgeLines:
 		ids := make([]ent.Value, 0, len(m.lines))
 		for id := range m.lines {
@@ -37498,7 +37231,7 @@ func (m *FinanceBillMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *FinanceBillMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 9)
 	if m.removedlines != nil {
 		edges = append(edges, financebill.EdgeLines)
 	}
@@ -37557,7 +37290,7 @@ func (m *FinanceBillMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *FinanceBillMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 9)
 	if m.clearedorganization {
 		edges = append(edges, financebill.EdgeOrganization)
 	}
@@ -37569,9 +37302,6 @@ func (m *FinanceBillMutation) ClearedEdges() []string {
 	}
 	if m.clearedconfirmed_by_user {
 		edges = append(edges, financebill.EdgeConfirmedByUser)
-	}
-	if m.clearedcancelled_by_user {
-		edges = append(edges, financebill.EdgeCancelledByUser)
 	}
 	if m.clearedlines {
 		edges = append(edges, financebill.EdgeLines)
@@ -37603,8 +37333,6 @@ func (m *FinanceBillMutation) EdgeCleared(name string) bool {
 		return m.clearedsettlement_party
 	case financebill.EdgeConfirmedByUser:
 		return m.clearedconfirmed_by_user
-	case financebill.EdgeCancelledByUser:
-		return m.clearedcancelled_by_user
 	case financebill.EdgeLines:
 		return m.clearedlines
 	case financebill.EdgeInvoiceLinks:
@@ -37635,9 +37363,6 @@ func (m *FinanceBillMutation) ClearEdge(name string) error {
 	case financebill.EdgeConfirmedByUser:
 		m.ClearConfirmedByUser()
 		return nil
-	case financebill.EdgeCancelledByUser:
-		m.ClearCancelledByUser()
-		return nil
 	}
 	return fmt.Errorf("unknown FinanceBill unique edge %s", name)
 }
@@ -37657,9 +37382,6 @@ func (m *FinanceBillMutation) ResetEdge(name string) error {
 		return nil
 	case financebill.EdgeConfirmedByUser:
 		m.ResetConfirmedByUser()
-		return nil
-	case financebill.EdgeCancelledByUser:
-		m.ResetCancelledByUser()
 		return nil
 	case financebill.EdgeLines:
 		m.ResetLines()
@@ -180324,9 +180046,6 @@ type UserMutation struct {
 	confirmed_finance_bills                               map[uuid.UUID]struct{}
 	removedconfirmed_finance_bills                        map[uuid.UUID]struct{}
 	clearedconfirmed_finance_bills                        bool
-	cancelled_finance_bills                               map[uuid.UUID]struct{}
-	removedcancelled_finance_bills                        map[uuid.UUID]struct{}
-	clearedcancelled_finance_bills                        bool
 	created_finance_bill_batches                          map[uuid.UUID]struct{}
 	removedcreated_finance_bill_batches                   map[uuid.UUID]struct{}
 	clearedcreated_finance_bill_batches                   bool
@@ -181884,60 +181603,6 @@ func (m *UserMutation) ResetConfirmedFinanceBills() {
 	m.confirmed_finance_bills = nil
 	m.clearedconfirmed_finance_bills = false
 	m.removedconfirmed_finance_bills = nil
-}
-
-// AddCancelledFinanceBillIDs adds the "cancelled_finance_bills" edge to the FinanceBill entity by ids.
-func (m *UserMutation) AddCancelledFinanceBillIDs(ids ...uuid.UUID) {
-	if m.cancelled_finance_bills == nil {
-		m.cancelled_finance_bills = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.cancelled_finance_bills[ids[i]] = struct{}{}
-	}
-}
-
-// ClearCancelledFinanceBills clears the "cancelled_finance_bills" edge to the FinanceBill entity.
-func (m *UserMutation) ClearCancelledFinanceBills() {
-	m.clearedcancelled_finance_bills = true
-}
-
-// CancelledFinanceBillsCleared reports if the "cancelled_finance_bills" edge to the FinanceBill entity was cleared.
-func (m *UserMutation) CancelledFinanceBillsCleared() bool {
-	return m.clearedcancelled_finance_bills
-}
-
-// RemoveCancelledFinanceBillIDs removes the "cancelled_finance_bills" edge to the FinanceBill entity by IDs.
-func (m *UserMutation) RemoveCancelledFinanceBillIDs(ids ...uuid.UUID) {
-	if m.removedcancelled_finance_bills == nil {
-		m.removedcancelled_finance_bills = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.cancelled_finance_bills, ids[i])
-		m.removedcancelled_finance_bills[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCancelledFinanceBills returns the removed IDs of the "cancelled_finance_bills" edge to the FinanceBill entity.
-func (m *UserMutation) RemovedCancelledFinanceBillsIDs() (ids []uuid.UUID) {
-	for id := range m.removedcancelled_finance_bills {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// CancelledFinanceBillsIDs returns the "cancelled_finance_bills" edge IDs in the mutation.
-func (m *UserMutation) CancelledFinanceBillsIDs() (ids []uuid.UUID) {
-	for id := range m.cancelled_finance_bills {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetCancelledFinanceBills resets all changes to the "cancelled_finance_bills" edge.
-func (m *UserMutation) ResetCancelledFinanceBills() {
-	m.cancelled_finance_bills = nil
-	m.clearedcancelled_finance_bills = false
-	m.removedcancelled_finance_bills = nil
 }
 
 // AddCreatedFinanceBillBatchIDs adds the "created_finance_bill_batches" edge to the FinanceBillBatch entity by ids.
@@ -185474,7 +185139,7 @@ func (m *UserMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 64)
+	edges := make([]string, 0, 63)
 	if m.memberships != nil {
 		edges = append(edges, user.EdgeMemberships)
 	}
@@ -185495,9 +185160,6 @@ func (m *UserMutation) AddedEdges() []string {
 	}
 	if m.confirmed_finance_bills != nil {
 		edges = append(edges, user.EdgeConfirmedFinanceBills)
-	}
-	if m.cancelled_finance_bills != nil {
-		edges = append(edges, user.EdgeCancelledFinanceBills)
 	}
 	if m.created_finance_bill_batches != nil {
 		edges = append(edges, user.EdgeCreatedFinanceBillBatches)
@@ -185713,12 +185375,6 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 	case user.EdgeConfirmedFinanceBills:
 		ids := make([]ent.Value, 0, len(m.confirmed_finance_bills))
 		for id := range m.confirmed_finance_bills {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeCancelledFinanceBills:
-		ids := make([]ent.Value, 0, len(m.cancelled_finance_bills))
-		for id := range m.cancelled_finance_bills {
 			ids = append(ids, id)
 		}
 		return ids
@@ -186062,7 +185718,7 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 64)
+	edges := make([]string, 0, 63)
 	if m.removedmemberships != nil {
 		edges = append(edges, user.EdgeMemberships)
 	}
@@ -186083,9 +185739,6 @@ func (m *UserMutation) RemovedEdges() []string {
 	}
 	if m.removedconfirmed_finance_bills != nil {
 		edges = append(edges, user.EdgeConfirmedFinanceBills)
-	}
-	if m.removedcancelled_finance_bills != nil {
-		edges = append(edges, user.EdgeCancelledFinanceBills)
 	}
 	if m.removedcreated_finance_bill_batches != nil {
 		edges = append(edges, user.EdgeCreatedFinanceBillBatches)
@@ -186298,12 +185951,6 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 	case user.EdgeConfirmedFinanceBills:
 		ids := make([]ent.Value, 0, len(m.removedconfirmed_finance_bills))
 		for id := range m.removedconfirmed_finance_bills {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeCancelledFinanceBills:
-		ids := make([]ent.Value, 0, len(m.removedcancelled_finance_bills))
-		for id := range m.removedcancelled_finance_bills {
 			ids = append(ids, id)
 		}
 		return ids
@@ -186643,7 +186290,7 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 64)
+	edges := make([]string, 0, 63)
 	if m.clearedmemberships {
 		edges = append(edges, user.EdgeMemberships)
 	}
@@ -186664,9 +186311,6 @@ func (m *UserMutation) ClearedEdges() []string {
 	}
 	if m.clearedconfirmed_finance_bills {
 		edges = append(edges, user.EdgeConfirmedFinanceBills)
-	}
-	if m.clearedcancelled_finance_bills {
-		edges = append(edges, user.EdgeCancelledFinanceBills)
 	}
 	if m.clearedcreated_finance_bill_batches {
 		edges = append(edges, user.EdgeCreatedFinanceBillBatches)
@@ -186857,8 +186501,6 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 		return m.clearedpartner_assignments
 	case user.EdgeConfirmedFinanceBills:
 		return m.clearedconfirmed_finance_bills
-	case user.EdgeCancelledFinanceBills:
-		return m.clearedcancelled_finance_bills
 	case user.EdgeCreatedFinanceBillBatches:
 		return m.clearedcreated_finance_bill_batches
 	case user.EdgeIssuedFinanceInvoices:
@@ -187010,9 +186652,6 @@ func (m *UserMutation) ResetEdge(name string) error {
 		return nil
 	case user.EdgeConfirmedFinanceBills:
 		m.ResetConfirmedFinanceBills()
-		return nil
-	case user.EdgeCancelledFinanceBills:
-		m.ResetCancelledFinanceBills()
 		return nil
 	case user.EdgeCreatedFinanceBillBatches:
 		m.ResetCreatedFinanceBillBatches()

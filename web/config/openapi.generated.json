@@ -3366,14 +3366,13 @@
             }
           }
         }
-      }
-    },
-    "/api/v1/finance/bills/{id}/cancel": {
-      "post": {
+      },
+      "delete": {
         "tags": [
           "SettlementService"
         ],
-        "operationId": "SettlementService_CancelBill",
+        "description": "DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。",
+        "operationId": "SettlementService_DeleteBill",
         "parameters": [
           {
             "name": "id",
@@ -3382,25 +3381,22 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "expectedVersion",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/finance.v1.CancelBillRequest"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/finance.v1.CancelBillResponse"
+                  "$ref": "#/components/schemas/finance.v1.DeleteBillResponse"
                 }
               }
             }
@@ -3413,7 +3409,7 @@
         "tags": [
           "SettlementService"
         ],
-        "description": "UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，\n 不允许移除最后一条费用（释放全部费用请取消账单）。",
+        "description": "UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，\n 不允许移除最后一条费用（释放全部费用请删除账单）。",
         "operationId": "SettlementService_UpdateBillFees",
         "parameters": [
           {
@@ -18710,46 +18706,6 @@
           }
         }
       },
-      "finance.v1.CancelBillRequest": {
-        "required": [
-          "id",
-          "expectedVersion",
-          "reason"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "expectedVersion": {
-            "type": "string"
-          },
-          "reason": {
-            "type": "string"
-          }
-        }
-      },
-      "finance.v1.CancelBillResponse": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/finance.v1.FinanceBill"
-          },
-          "traceId": {
-            "type": "string"
-          }
-        }
-      },
       "finance.v1.CancelCashflowRequest": {
         "required": [
           "id",
@@ -20412,6 +20368,29 @@
         },
         "description": "CreditLimitControlPolicy 是组织级信用额度管控策略：\n allow_selection_when_credit_exceeded=true（默认）为仅提醒模式，超额往来单位仍可选择与录单；\n false 为直接干预模式，超额客户在选择器中禁用且服务端在订单、应收费用写入时拦截。"
       },
+      "finance.v1.DeleteBillResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "releasedFeeCount": {
+            "type": "integer",
+            "description": "删除后释放、可重新建账的费用笔数。",
+            "format": "int32"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
       "finance.v1.DisableExchangeRateSettingRequest": {
         "required": [
           "id"
@@ -21294,15 +21273,6 @@
           "confirmedBy": {
             "type": "string"
           },
-          "cancelledAt": {
-            "type": "string"
-          },
-          "cancelledBy": {
-            "type": "string"
-          },
-          "cancellationReason": {
-            "type": "string"
-          },
           "lines": {
             "type": "array",
             "items": {
@@ -21437,9 +21407,13 @@
             "type": "integer",
             "format": "enum"
           },
-          "canCancel": {
+          "canDelete": {
             "type": "boolean",
-            "description": "can_cancel 表示列表与详情读取时满足整账取消条件。操作者权限、版本及最新依赖在提交时复核。"
+            "description": "can_delete 表示列表与详情读取时满足整账删除条件。操作者权限、版本及最新依赖在提交时复核。"
+          },
+          "deleteBlockedReason": {
+            "type": "string",
+            "description": "delete_blocked_reason 为 can_delete=false 时的原因与回退指引（如「请先红冲已开具发票 INV001、反核销 WO002，再删除账单」），\n 供列表与详情置灰提示；可删除时为空。"
           }
         }
       },
@@ -32856,7 +32830,7 @@
           },
           "cancelBlockedReason": {
             "type": "string",
-            "description": "can_cancel=false 时的稳定阻断原因（如「已建账需先取消账单」「存在更晚有效补录」「冲减已确认或已扣回」「生成费用已删除」）。"
+            "description": "can_cancel=false 时的稳定阻断原因（如「已建账需先删除账单」「存在更晚有效补录」「冲减已确认或已扣回」「生成费用已删除」）。"
           },
           "feeId": {
             "type": "string",

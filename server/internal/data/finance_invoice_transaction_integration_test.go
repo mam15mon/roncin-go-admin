@@ -401,15 +401,18 @@ func TestFinanceInvoiceTerminalReleasePostgres(t *testing.T) {
 		if _, err := invoiceRepo.Cancel(ctx, fixture.organizationID, invoice.ID, fixture.actorID, invoice.Version, "取消原因", financeInvoiceTestAudit("finance.invoice.cancel", fixture.organizationID, fixture.actorID, invoice.ID)); err != nil {
 			t.Fatalf("取消发票失败: %v", err)
 		}
-		if _, err := billRepo.Cancel(ctx, []uuid.UUID{fixture.organizationID}, bill.ID, fixture.actorID, bill.Version, "旧版本取消", financeInvoiceTestAudit("finance.bill.cancel", fixture.organizationID, fixture.actorID, bill.ID)); !errors.Is(err, biz.ErrFinanceBillVersionConflict) {
+		if _, err := billRepo.Delete(ctx, []uuid.UUID{fixture.organizationID}, bill.ID, fixture.actorID, bill.Version, financeInvoiceTestAudit("finance.bill.delete", fixture.organizationID, fixture.actorID, bill.ID)); !errors.Is(err, biz.ErrFinanceBillVersionConflict) {
 			t.Fatalf("旧版本取消账单错误 = %v，期望 %v", err, biz.ErrFinanceBillVersionConflict)
 		}
-		cancelled, err := billRepo.Cancel(ctx, []uuid.UUID{fixture.organizationID}, bill.ID, fixture.actorID, bill.Version+1, "释放后取消", financeInvoiceTestAudit("finance.bill.cancel", fixture.organizationID, fixture.actorID, bill.ID))
+		released, err := billRepo.Delete(ctx, []uuid.UUID{fixture.organizationID}, bill.ID, fixture.actorID, bill.Version+1, financeInvoiceTestAudit("finance.bill.delete", fixture.organizationID, fixture.actorID, bill.ID))
 		if err != nil {
-			t.Fatalf("释放后取消账单失败: %v", err)
+			t.Fatalf("释放后删除账单失败: %v", err)
 		}
-		if cancelled.Status != biz.FinanceBillCancelled {
-			t.Fatalf("释放后账单状态 = %s，期望 CANCELLED", cancelled.Status)
+		if released != bill.FeeCount {
+			t.Fatalf("删除账单释放费用 = %d，期望 %d", released, bill.FeeCount)
+		}
+		if _, err := billRepo.Get(ctx, []uuid.UUID{fixture.organizationID}, bill.ID); !errors.Is(err, biz.ErrFinanceBillNotFound) {
+			t.Fatalf("删除后账单仍可读取: %v", err)
 		}
 	})
 }
@@ -551,7 +554,7 @@ func TestFinanceInvoiceTerminalConcurrencyPostgres(t *testing.T) {
 				return err
 			},
 			func(ctx context.Context) error {
-				_, err := billRepo.Cancel(ctx, []uuid.UUID{fixture.organizationID}, bill.ID, fixture.actorID, bill.Version, "并发取消账单", financeInvoiceTestAudit("finance.bill.cancel", fixture.organizationID, fixture.actorID, bill.ID))
+				_, err := billRepo.Delete(ctx, []uuid.UUID{fixture.organizationID}, bill.ID, fixture.actorID, bill.Version, financeInvoiceTestAudit("finance.bill.delete", fixture.organizationID, fixture.actorID, bill.ID))
 				return err
 			},
 		)
@@ -565,7 +568,7 @@ func TestFinanceInvoiceTerminalConcurrencyPostgres(t *testing.T) {
 		if !errors.Is(billErr, biz.ErrFinanceBillVersionConflict) {
 			// 发票先释放关联时账单版本过期；账单先取得锁时返回具体依赖与整单回退指引。
 			problem := kratoserrors.FromError(billErr)
-			if problem.Reason != "FINANCE_BILL_CANCELLATION_BLOCKED" ||
+			if problem.Reason != "FINANCE_BILL_DELETION_BLOCKED" ||
 				!strings.Contains(problem.Message, invoice.RecordNo) || !strings.Contains(problem.Message, bill.BillNo) ||
 				problem.Metadata["bill_id"] != bill.ID.String() || problem.Metadata["dependencies"] != "invoice:"+invoice.ID.String() ||
 				problem.Metadata["required_permissions"] != access.FinanceInvoiceUpdate || problem.Metadata["rollback_scope"] != "WHOLE_BILL" {

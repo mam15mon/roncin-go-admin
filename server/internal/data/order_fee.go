@@ -587,7 +587,7 @@ func newOrderFeeUpdate(tx *ent.Tx, item *ent.OrderFee, input *biz.OrderFee) *ent
 }
 
 // Remove 在事务内按账单占用关系物理删除费用：锁定订单与费用行并核对版本后，
-// 复核存在未取消账单的活动关联行则拒绝（须先取消对应账单）；通过后删除费用
+// 复核存在活动账单关联行则拒绝（须先删除对应账单）；通过后删除费用
 // 主记录。历史账单行的来源引用由外键置空，金额与科目快照保留在账单行上。
 // reason 仅写入审计明细。
 func (r *orderFeeRepo) Remove(ctx context.Context, organizationID, orderID, id, actorID uuid.UUID, expectedVersion uint64, reason string, audit *biz.AuditEvent) error {
@@ -606,15 +606,14 @@ func (r *orderFeeRepo) Remove(ctx context.Context, organizationID, orderID, id, 
 		if item.SupersededByRequestID != nil || item.EconomicEffect == orderfeeent.EconomicEffectDECREASE {
 			return biz.ErrFeeCorrectionProtected
 		}
-		// 占用复核以事务内事实为准：存在活动账单行且所属账单未取消即占用。
-		// 草稿账单同样视为已建立；已取消账单的历史行 active=false，不再阻断。
+		// 占用复核以事务内事实为准：存在活动账单行即占用。
+		// 草稿账单同样视为已建立；从账单移除费用留下的历史行 active=false，不再阻断。
 		// 与建账事务在费用行锁上串行：建账先提交则此处命中新活动行而拒绝；
 		// 删除先提交则建账的费用存在性校验失败，二者互斥不产生悬挂引用。
 		occupied, occupiedErr := tx.FinanceBillLine.Query().
 			Where(
 				financebilllineent.OrderFeeIDEQ(id),
 				financebilllineent.ActiveEQ(true),
-				financebilllineent.HasBillWith(financebillent.StatusNEQ(financebillent.StatusCANCELLED)),
 			).
 			Exist(ctx)
 		if occupiedErr != nil {
@@ -698,8 +697,8 @@ func lockOrderFeesForBulk(ctx context.Context, tx *ent.Tx, orderID uuid.UUID, ta
 	return items, nil
 }
 
-// feeOccupiedSet 一次批量查询返回给定费用中存在有效账单关联的集合（活动账单行
-// 且所属账单未取消），供批量操作逐行准入复核，避免逐费用 N+1 查询。
+// feeOccupiedSet 一次批量查询返回给定费用中存在有效账单关联（活动账单行）的集合，
+// 供批量操作逐行准入复核，避免逐费用 N+1 查询。
 func feeOccupiedSet(ctx context.Context, tx *ent.Tx, feeIDs []uuid.UUID) (map[uuid.UUID]struct{}, error) {
 	lines, err := tx.FinanceBillLine.Query().
 		Where(financebilllineent.OrderFeeIDIn(feeIDs...), effectiveBillLinePredicate()).
@@ -789,14 +788,13 @@ func (r *orderFeeRepo) BulkRemove(ctx context.Context, organizationID, orderID u
 		if lockErr != nil {
 			return lockErr
 		}
-		// 占用复核以事务内事实为准（与单条删除同款谓词）：存在活动账单行且所属
-		// 账单未取消即占用；与建账事务在费用行锁上串行，二者互斥不产生悬挂引用。
+		// 占用复核以事务内事实为准（与单条删除同款谓词）：存在活动账单行即占用；
+		// 与建账事务在费用行锁上串行，二者互斥不产生悬挂引用。
 		for _, item := range items {
 			line, lineErr := tx.FinanceBillLine.Query().
 				Where(
 					financebilllineent.OrderFeeIDEQ(item.ID),
 					financebilllineent.ActiveEQ(true),
-					financebilllineent.HasBillWith(financebillent.StatusNEQ(financebillent.StatusCANCELLED)),
 				).
 				WithBill().
 				First(ctx)
@@ -808,7 +806,7 @@ func (r *orderFeeRepo) BulkRemove(ctx context.Context, organizationID, orderID u
 				if billErr != nil {
 					return billErr
 				}
-				return biz.BulkOrderFeeError(biz.ErrOrderFeeBillOccupied, item.ID, fmt.Sprintf("已进入未取消的账单 %s，请先取消对应账单后再删除", bill.BillNo))
+				return biz.BulkOrderFeeError(biz.ErrOrderFeeBillOccupied, item.ID, fmt.Sprintf("已进入账单 %s，请先删除对应账单后再删除", bill.BillNo))
 			}
 			if item.SupersededByRequestID != nil || item.EconomicEffect == orderfeeent.EconomicEffectDECREASE {
 				return biz.ErrFeeCorrectionProtected

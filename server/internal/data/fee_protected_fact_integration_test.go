@@ -9,7 +9,6 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
-	financebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	financeinvoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	financeinvoicebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
 	financenettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
@@ -158,9 +157,5 @@ func TestFeeHasProtectedFinanceFactPostgres(t *testing.T) {
 		expect("同账单费用 A", feeA, true)
 		expect("同账单费用 B", feeB, true)
 
-		feeC, billC := newBilledFee("cancelled-bill")
-		addInvoice("cancelled-bill", billC, financeinvoiceent.StatusDRAFT, true)
-		billC.Update().SetStatus(financebillent.StatusCANCELLED).SetCancelledAt(time.Now()).SetCancelledBy(f.actorID).SetCancellationReason("测试").ExecX(ctx)
-		expect("已取消账单", feeC, false)
 	})
 }

@@ -39,21 +39,6 @@ describe('BillDetailModal 账单详情', () => {
         open
         loading={false}
         onClose={onClose}
-        detail={{
-          ...detail,
-          status: FinanceBillStatus.FINANCE_BILL_STATUS_CANCELLED,
-        }}
-      />,
-    );
-    expect(screen.getByText('已取消', { exact: true })).toBeInTheDocument();
-    expect(
-      screen.queryByText('部分开票', { exact: true }),
-    ).not.toBeInTheDocument();
-    view.rerender(
-      <BillDetailModal
-        open
-        loading={false}
-        onClose={onClose}
         detail={{ ...detail, businessStatus: undefined }}
       />,
     );

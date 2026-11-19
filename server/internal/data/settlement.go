@@ -69,15 +69,13 @@ func feeLedgerFinancialProgressPredicate(progress biz.FeeLedgerFinancialProgress
 			if progress == biz.FeeLedgerUnbilled {
 				builder.WriteString("NOT EXISTS (SELECT 1 FROM finance_bill_lines AS fbl JOIN finance_bills AS fb ON fb.id = fbl.bill_id WHERE fbl.order_fee_id = ")
 				builder.Ident(feeID)
-				builder.WriteString(" AND fbl.active = TRUE AND fb.status <> ").Arg(financebill.StatusCANCELLED)
-				builder.WriteString(")")
+				builder.WriteString(" AND fbl.active = TRUE)")
 				return
 			}
 
 			builder.WriteString("EXISTS (SELECT 1 FROM finance_bill_lines AS fbl JOIN finance_bills AS fb ON fb.id = fbl.bill_id WHERE fbl.order_fee_id = ")
 			builder.Ident(feeID)
-			builder.WriteString(" AND fbl.active = TRUE AND fb.status <> ").Arg(financebill.StatusCANCELLED)
-			builder.WriteString(" AND ")
+			builder.WriteString(" AND fbl.active = TRUE AND ")
 			if progress != biz.FeeLedgerInvoicedUnverified && progress != biz.FeeLedgerInvoicedPartiallyVerified && progress != biz.FeeLedgerCompleted {
 				builder.WriteString("NOT ")
 			}
@@ -120,14 +118,13 @@ type feeLedgerSummaryRow struct {
 	BaseAmount   string `json:"base_amount"`
 }
 
-// feeLedgerBillLineQuery 是费用台账活动账单关系的统一加载条件：活动行、非取消账单、
+// feeLedgerBillLineQuery 是费用台账活动账单关系的统一加载条件：活动行、
 // 有效开票链接、有效核销分摊与有效对冲分摊。列表与订单详情必须共用同一加载条件，
 // 保证 bill_no 与 financial_progress 不产生两套口径。
 func feeLedgerBillLineQuery(lineQuery *ent.FinanceBillLineQuery) {
 	lineQuery.
 		Where(
 			financebillline.ActiveEQ(true),
-			financebillline.HasBillWith(financebill.StatusNEQ(financebill.StatusCANCELLED)),
 		).
 		WithBill(func(billQuery *ent.FinanceBillQuery) {
 			billQuery.
@@ -432,7 +429,6 @@ func (r *settlementRepo) listFeeLedger(ctx context.Context, organizationIDs []uu
 			orderfee.HasFinanceBillLinesWith(
 				financebillline.ActiveEQ(true),
 				financebillline.HasBillWith(
-					financebill.StatusNEQ(financebill.StatusCANCELLED),
 					financebill.BillNoContainsFold(filter.Keyword),
 				),
 			),
@@ -460,7 +456,6 @@ func (r *settlementRepo) listFeeLedger(ctx context.Context, organizationIDs []uu
 		predicates = append(predicates, orderfee.HasFinanceBillLinesWith(
 			financebillline.ActiveEQ(true),
 			financebillline.HasBillWith(
-				financebill.StatusNEQ(financebill.StatusCANCELLED),
 				financebill.BillNoContainsFold(filter.BillNo),
 			),
 		))

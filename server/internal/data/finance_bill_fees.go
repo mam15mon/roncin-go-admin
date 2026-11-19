@@ -110,7 +110,7 @@ func financeBillableFeeFromEnt(item *ent.OrderFee) (*biz.FinanceBillableFee, err
 //  6. 逐项复核后写入：停用移除行、插入新行、按账单汇率重算头与行、fee_count、预计开票金额、账单与费用 version+1；
 //  7. 提成经济重算与审计。
 //
-// 与发票、核销、对冲确认、取消账单、费用汇率联动等写路径一样先锁订单再锁账单，不引入反向等待。
+// 与发票、核销、对冲确认、删除账单、费用汇率联动等写路径一样先锁订单再锁账单，不引入反向等待。
 func (r *financeBillRepo) UpdateFees(ctx context.Context, organizationIDs []uuid.UUID, input biz.UpdateFinanceBillFeesInput, audit *biz.AuditEvent) error {
 	return r.data.WithTx(ctx, func(tx *ent.Tx) error {
 		client := tx.Client()

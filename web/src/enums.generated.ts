@@ -128,7 +128,6 @@ export const FinanceBillStatus = {
   FINANCE_BILL_STATUS_UNSPECIFIED: 0,
   FINANCE_BILL_STATUS_DRAFT: 1,
   FINANCE_BILL_STATUS_CONFIRMED: 2,
-  FINANCE_BILL_STATUS_CANCELLED: 3,
 } as const;
 
 export type FinanceBillStatus = (typeof FinanceBillStatus)[keyof typeof FinanceBillStatus];

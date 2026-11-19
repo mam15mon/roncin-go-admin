@@ -70,8 +70,6 @@ const (
 	EdgePartnerAssignments = "partner_assignments"
 	// EdgeConfirmedFinanceBills holds the string denoting the confirmed_finance_bills edge name in mutations.
 	EdgeConfirmedFinanceBills = "confirmed_finance_bills"
-	// EdgeCancelledFinanceBills holds the string denoting the cancelled_finance_bills edge name in mutations.
-	EdgeCancelledFinanceBills = "cancelled_finance_bills"
 	// EdgeCreatedFinanceBillBatches holds the string denoting the created_finance_bill_batches edge name in mutations.
 	EdgeCreatedFinanceBillBatches = "created_finance_bill_batches"
 	// EdgeIssuedFinanceInvoices holds the string denoting the issued_finance_invoices edge name in mutations.
@@ -235,13 +233,6 @@ const (
 	ConfirmedFinanceBillsInverseTable = "finance_bills"
 	// ConfirmedFinanceBillsColumn is the table column denoting the confirmed_finance_bills relation/edge.
 	ConfirmedFinanceBillsColumn = "confirmed_by"
-	// CancelledFinanceBillsTable is the table that holds the cancelled_finance_bills relation/edge.
-	CancelledFinanceBillsTable = "finance_bills"
-	// CancelledFinanceBillsInverseTable is the table name for the FinanceBill entity.
-	// It exists in this package in order to avoid circular dependency with the "financebill" package.
-	CancelledFinanceBillsInverseTable = "finance_bills"
-	// CancelledFinanceBillsColumn is the table column denoting the cancelled_finance_bills relation/edge.
-	CancelledFinanceBillsColumn = "cancelled_by"
 	// CreatedFinanceBillBatchesTable is the table that holds the created_finance_bill_batches relation/edge.
 	CreatedFinanceBillBatchesTable = "finance_bill_batches"
 	// CreatedFinanceBillBatchesInverseTable is the table name for the FinanceBillBatch entity.
@@ -914,20 +905,6 @@ func ByConfirmedFinanceBillsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByConfirmedFinanceBills(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newConfirmedFinanceBillsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByCancelledFinanceBillsCount orders the results by cancelled_finance_bills count.
-func ByCancelledFinanceBillsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCancelledFinanceBillsStep(), opts...)
-	}
-}
-
-// ByCancelledFinanceBills orders the results by cancelled_finance_bills terms.
-func ByCancelledFinanceBills(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCancelledFinanceBillsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -1754,13 +1731,6 @@ func newConfirmedFinanceBillsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ConfirmedFinanceBillsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, ConfirmedFinanceBillsTable, ConfirmedFinanceBillsColumn),
-	)
-}
-func newCancelledFinanceBillsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CancelledFinanceBillsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CancelledFinanceBillsTable, CancelledFinanceBillsColumn),
 	)
 }
 func newCreatedFinanceBillBatchesStep() *sqlgraph.Step {

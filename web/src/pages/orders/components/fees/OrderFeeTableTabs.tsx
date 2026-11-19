@@ -2465,7 +2465,7 @@ export default function OrderFeeTableTabs({
               : selectedPayableFeeIds
             ).length
           } 笔${bulkActionContext?.direction === RECEIVABLE ? '应收' : '应付'}费用`}
-          description="删除为物理删除且整批原子执行，任一笔失败则全部回滚；已进入账单的费用需先取消对应账单。"
+          description="删除为物理删除且整批原子执行，任一笔失败则全部回滚；已进入账单的费用需先删除对应账单。"
         />
         <ProFormTextArea
           name="reason"

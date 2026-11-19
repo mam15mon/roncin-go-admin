@@ -40,7 +40,7 @@ func TestFinanceNettingLoadPreviewRejectsTooManyBills(t *testing.T) {
 		nil, nil, nil,
 		"CNY", "CNY", "1", "BASE_CURRENCY", "2026-09-10", nil,
 		"100", "100", "0", "100", 1, "2026-09-10",
-		nil, nil, nil, nil, 1, nil, nil, nil, nil, nil,
+		nil, nil, nil, nil, 1, nil, nil,
 	}
 	if len(row) != len(financebillent.Columns) {
 		t.Fatalf("账单 fixture 列数=%d，期望=%d", len(row), len(financebillent.Columns))

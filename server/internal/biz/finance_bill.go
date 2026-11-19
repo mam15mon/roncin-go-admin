@@ -66,7 +66,7 @@ func (uc *FinanceBillUsecase) List(ctx context.Context, organizationIDs []uuid.U
 	if filter.Direction != "" && filter.Direction != OrderFeeReceivable && filter.Direction != OrderFeePayable {
 		return nil, ErrFinanceBillInvalidArgument
 	}
-	if filter.Status != "" && filter.Status != FinanceBillDraft && filter.Status != FinanceBillConfirmed && filter.Status != FinanceBillCancelled {
+	if filter.Status != "" && filter.Status != FinanceBillDraft && filter.Status != FinanceBillConfirmed {
 		return nil, ErrFinanceBillInvalidArgument
 	}
 	if filter.Currency != "" && !financeBillCurrencyPattern.MatchString(filter.Currency) {
@@ -458,16 +458,18 @@ func financeBillProtectedFieldsUnchanged(current *FinanceBill, input UpdateFinan
 	return currency == *current.EstimatedInvoiceCurrency && rate.Equal(*current.EstimatedInvoiceRate)
 }
 
-func (uc *FinanceBillUsecase) Cancel(ctx context.Context, organizationIDs []uuid.UUID, actorID, id uuid.UUID, expectedVersion uint64, reason string) (*FinanceBill, error) {
-	reason = strings.TrimSpace(reason)
-	if !validFinanceBillOrganizationIDs(organizationIDs) || actorID == uuid.Nil || id == uuid.Nil || expectedVersion == 0 || reason == "" || utf8.RuneCountInString(reason) > 500 {
-		return nil, ErrFinanceBillInvalidArgument
+// Delete 物理删除账单并释放全部费用，返回释放的费用笔数。前置条件与并发校验由仓储在锁内复核。
+func (uc *FinanceBillUsecase) Delete(ctx context.Context, organizationIDs []uuid.UUID, actorID, id uuid.UUID, expectedVersion uint64) (int, error) {
+	if !validFinanceBillOrganizationIDs(organizationIDs) || actorID == uuid.Nil || id == uuid.Nil || expectedVersion == 0 {
+		return 0, ErrFinanceBillInvalidArgument
 	}
 	existing, err := uc.repo.Get(ctx, organizationIDs, id)
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
-	return uc.repo.Cancel(ctx, organizationIDs, id, actorID, expectedVersion, reason, financeBillAudit(existing.OrganizationID, actorID, id, "finance.bill.cancel"))
+	audit := financeBillAudit(existing.OrganizationID, actorID, id, "finance.bill.delete")
+	audit.Details["finance_bill.bill_no"] = existing.BillNo
+	return uc.repo.Delete(ctx, organizationIDs, id, actorID, expectedVersion, audit)
 }
 
 func normalizeCreateFinanceBill(input CreateFinanceBillInput) (CreateFinanceBillInput, error) {

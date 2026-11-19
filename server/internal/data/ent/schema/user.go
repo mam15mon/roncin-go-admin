@@ -66,7 +66,6 @@ func (User) Edges() []ent.Edge {
 		edge.To("notification_deliveries", NotificationDelivery.Type),
 		edge.To("partner_assignments", PartnerAssignment.Type),
 		edge.To("confirmed_finance_bills", FinanceBill.Type),
-		edge.To("cancelled_finance_bills", FinanceBill.Type),
 		edge.To("created_finance_bill_batches", FinanceBillBatch.Type),
 		edge.To("issued_finance_invoices", FinanceInvoice.Type),
 		edge.To("cancelled_finance_invoices", FinanceInvoice.Type),

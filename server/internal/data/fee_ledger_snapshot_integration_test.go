@@ -38,7 +38,7 @@ func TestFeeLedgerCancellationReadSnapshotPostgres(t *testing.T) {
 						if fee.ID != feeID || len(fee.Edges.FinanceBillLines) == 0 || !cancelled.CompareAndSwap(false, true) {
 							continue
 						}
-						_, err = NewFinanceBillRepo(d).Cancel(context.Background(), orgs, bill.ID, f.actorID, bill.Version, "验证读取期间取消账单", &biz.AuditEvent{Action: "finance.bill.cancel", Result: "success"})
+						_, err = NewFinanceBillRepo(d).Delete(context.Background(), orgs, bill.ID, f.actorID, bill.Version, &biz.AuditEvent{Action: "finance.bill.cancel", Result: "success"})
 						if err != nil {
 							return nil, err
 						}

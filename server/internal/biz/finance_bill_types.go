@@ -13,7 +13,6 @@ type FinanceBillStatus string
 const (
 	FinanceBillDraft     FinanceBillStatus = "DRAFT"
 	FinanceBillConfirmed FinanceBillStatus = "CONFIRMED"
-	FinanceBillCancelled FinanceBillStatus = "CANCELLED"
 )
 
 type FinanceBillPurpose string
@@ -75,9 +74,6 @@ type FinanceBill struct {
 	Version                                                       uint64
 	ConfirmedAt                                                   *time.Time
 	ConfirmedBy                                                   *uuid.UUID
-	CancelledAt                                                   *time.Time
-	CancelledBy                                                   *uuid.UUID
-	CancellationReason                                            *string
 	Lines                                                         []*FinanceBillLine
 	CreatedAt                                                     time.Time
 	UpdatedAt                                                     time.Time
@@ -89,7 +85,9 @@ type FinanceBill struct {
 	InvoiceProgress    FinanceBillInvoiceProgress
 	Completed          bool
 	BusinessStatus     FinanceBillBusinessStatus
-	CanCancel          bool
+	CanDelete          bool
+	// DeleteBlockedReason 为不可删除时的原因与回退指引，可删除时为空。
+	DeleteBlockedReason string
 	// FeeLockFacts 为阻止增删费用的有效财务事实类型，按固定顺序去重；非空即费用锁定。
 	FeeLockFacts []FinanceBillFeeLockFact
 	// InvoiceExemptions 仅详情提供免票决定历史，列表根据 FeeLockFacts 判断当前事实。
@@ -387,7 +385,8 @@ type FinanceBillRepo interface {
 	Update(ctx context.Context, organizationIDs []uuid.UUID, input UpdateFinanceBillInput, audit *AuditEvent) (*FinanceBill, error)
 	// HasProtectedFinanceFact 在已锁定账单的事务内判断是否存在有效发票、核销或已确认对冲。
 	HasProtectedFinanceFact(ctx context.Context, billID uuid.UUID) (bool, error)
-	Cancel(ctx context.Context, organizationIDs []uuid.UUID, id, actorID uuid.UUID, expectedVersion uint64, reason string, audit *AuditEvent) (*FinanceBill, error)
+	// Delete 在单事务内物理删除账单及其行与已失效关联，返回释放的费用笔数。
+	Delete(ctx context.Context, organizationIDs []uuid.UUID, id, actorID uuid.UUID, expectedVersion uint64, audit *AuditEvent) (int, error)
 	// ListBillFeeCandidates 返回可加入账单的未建账费用（同公司、同方向、同结算单位、同币种与本币），服务端关键字过滤分页。
 	ListBillFeeCandidates(ctx context.Context, bill *FinanceBill, filter FinanceBillFeeCandidateFilter) (*FinanceBillCreationCandidateResult, error)
 	// UpdateFees 须在共享事务内调用：按「订单闭包升序 → 账单 → 费用升序 → 账单行」加锁，锁内复核费用锁定事实、

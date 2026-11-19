@@ -6275,22 +6275,6 @@ func (c *FinanceBillClient) QueryConfirmedByUser(_m *FinanceBill) *UserQuery {
 	return query
 }
 
-// QueryCancelledByUser queries the cancelled_by_user edge of a FinanceBill.
-func (c *FinanceBillClient) QueryCancelledByUser(_m *FinanceBill) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financebill.Table, financebill.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financebill.CancelledByUserTable, financebill.CancelledByUserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryLines queries the lines edge of a FinanceBill.
 func (c *FinanceBillClient) QueryLines(_m *FinanceBill) *FinanceBillLineQuery {
 	query := (&FinanceBillLineClient{config: c.config}).Query()
@@ -25866,22 +25850,6 @@ func (c *UserClient) QueryConfirmedFinanceBills(_m *User) *FinanceBillQuery {
 			sqlgraph.From(user.Table, user.FieldID, id),
 			sqlgraph.To(financebill.Table, financebill.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, user.ConfirmedFinanceBillsTable, user.ConfirmedFinanceBillsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCancelledFinanceBills queries the cancelled_finance_bills edge of a User.
-func (c *UserClient) QueryCancelledFinanceBills(_m *User) *FinanceBillQuery {
-	query := (&FinanceBillClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financebill.Table, financebill.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.CancelledFinanceBillsTable, user.CancelledFinanceBillsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

@@ -44,7 +44,7 @@ const (
 	ErrorReason_ERROR_REASON_FINANCE_COMMISSION_ADJUSTMENT_CANCEL_NOT_ALLOWED ErrorReason = 14
 	// 账单存在有效发票、核销、对冲（含草稿对冲）等财务事实时禁止增删费用。
 	ErrorReason_ERROR_REASON_FINANCE_BILL_FEES_LOCKED ErrorReason = 15
-	// 增删费用后账单不得没有有效费用；释放全部费用须取消账单。
+	// 增删费用后账单不得没有有效费用；释放全部费用须删除账单。
 	ErrorReason_ERROR_REASON_FINANCE_BILL_LAST_FEE ErrorReason = 16
 	// 完全未开票且未免票的账单不能新增核销。
 	ErrorReason_ERROR_REASON_FINANCE_VERIFICATION_INVOICE_REQUIRED ErrorReason = 17

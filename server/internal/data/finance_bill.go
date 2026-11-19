@@ -347,7 +347,7 @@ func (r *financeBillRepo) enrichVerificationAmounts(ctx context.Context, bills [
 	return nil
 }
 
-// enrichFinanceBillProjection 补齐列表与详情的余额、进度、费用锁定事实及取消资格。
+// enrichFinanceBillProjection 补齐列表与详情的余额、进度、费用锁定事实及删除资格。
 // 全部按账单 ID 批量聚合，查询次数与账单数量无关；口径与 SQL 筛选
 // （billSettlementProgressPredicate 等）及 biz.ResolveFinanceBillProgress 同源。
 func (r *financeBillRepo) enrichFinanceBillProjection(ctx context.Context, bills []*biz.FinanceBill, currentBusinessDate string) error {
@@ -369,16 +369,13 @@ func (r *financeBillRepo) enrichFinanceBillProjection(ctx context.Context, bills
 	if err != nil {
 		return err
 	}
-	cancellableIDs, err := loadCancellableBillIDs(ctx, client, ids)
+	blockers, err := loadBillDeletionBlockers(ctx, client, ids)
 	if err != nil {
 		return err
 	}
-	cancellable := make(map[uuid.UUID]bool, len(cancellableIDs))
-	for _, id := range cancellableIDs {
-		cancellable[id] = true
-	}
 	for _, bill := range bills {
-		bill.CanCancel = cancellable[bill.ID]
+		bill.CanDelete = blockers[bill.ID].deletable()
+		bill.DeleteBlockedReason = blockers[bill.ID].reason()
 		settled := bill.VerifiedAmount.Add(bill.NettedAmount)
 		bill.FeeLockFacts = facts[bill.ID]
 		exempt := false
@@ -588,7 +585,7 @@ func (r *financeBillRepo) ListCreationCandidates(ctx context.Context, organizati
 	if err != nil {
 		return nil, err
 	}
-	// 候选口径 = 未被有效账单关联占用（活动账单行且所属账单未取消，含草稿账单）。
+	// 候选口径 = 未被有效账单关联占用（活动账单行，含草稿账单）。
 	predicates := []predicate.OrderFee{orderfeeent.AccountingRequiredEQ(true), orderfeeent.SupersededByRequestIDIsNil(), orderfeeent.HasOrderWith(orderent.OrganizationIDEQ(organizationID)), orderfeeent.Not(orderfeeent.HasFinanceBillLinesWith(effectiveBillLinePredicate()))}
 	if filter.Keyword != "" {
 		predicates = append(predicates, orderfeeent.Or(financeBillFeeKeywordPredicate(organizationID, filter.Keyword), orderfeeent.HasSettlementPartyWith(partnerent.Or(partnerent.CodeContainsFold(filter.Keyword), partnerent.LegalNameContainsFold(filter.Keyword), partnerent.SearchKeywordsContainsFold(filter.Keyword), partnerent.HasAliasesWith(partneraliasent.Or(partneraliasent.AliasNameContainsFold(filter.Keyword), partneraliasent.SearchKeywordsContainsFold(filter.Keyword)))))))

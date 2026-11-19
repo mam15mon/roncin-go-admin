@@ -273,7 +273,7 @@ func TestOrderFeeBulkMaintenancePostgres(t *testing.T) {
 		if !errors.Is(removeErr, biz.ErrOrderFeeBillOccupied) {
 			t.Fatalf("占用行删除错误 = %v，期望账单占用阻断", removeErr)
 		}
-		if _, err := billUsecase.Cancel(context.Background(), []uuid.UUID{organizationID}, actor, bill.ID, bill.Version, "恢复批量维护夹具"); err != nil {
+		if _, err := billUsecase.Delete(context.Background(), []uuid.UUID{organizationID}, actor, bill.ID, bill.Version); err != nil {
 			t.Fatal(err)
 		}
 		exists, existErr := data.db.OrderFee.Query().Where(orderfeeent.IDIn(billed, free)).Count(context.Background())

@@ -446,7 +446,8 @@ func (s *SettlementService) UpdateBill(ctx context.Context, request *v1.UpdateBi
 	return ok(ctx, &v1.UpdateBillResponse{Data: financeBillToAPI(item)}), nil
 }
 
-func (s *SettlementService) CancelBill(ctx context.Context, request *v1.CancelBillRequest) (*v1.CancelBillResponse, error) {
+// DeleteBill 物理删除账单并释放全部费用。
+func (s *SettlementService) DeleteBill(ctx context.Context, request *v1.DeleteBillRequest) (*v1.DeleteBillResponse, error) {
 	principal, id, err := financePrincipalAndID(ctx, request.GetId())
 	if err != nil {
 		return nil, err
@@ -455,11 +456,11 @@ func (s *SettlementService) CancelBill(ctx context.Context, request *v1.CancelBi
 	if err != nil {
 		return nil, err
 	}
-	item, err := s.billUsecase.Cancel(ctx, organizationIDs, principal.UserID, id, request.GetExpectedVersion(), request.GetReason())
+	released, err := s.billUsecase.Delete(ctx, organizationIDs, principal.UserID, id, request.GetExpectedVersion())
 	if err != nil {
 		return nil, err
 	}
-	return ok(ctx, &v1.CancelBillResponse{Data: financeBillToAPI(item)}), nil
+	return ok(ctx, &v1.DeleteBillResponse{ReleasedFeeCount: int32(released)}), nil
 }
 
 // ListBillFeeCandidates 返回可加入账单的费用候选；账单范围按 bill.update 写权限解析。
@@ -536,8 +537,8 @@ func financeBillToAPI(item *biz.FinanceBill) *v1.FinanceBill {
 		Currency: item.Currency, BaseCurrency: item.BaseCurrency, TotalAmount: item.TotalAmount.StringFixed(8), NetAmount: item.NetAmount.StringFixed(8),
 		TaxAmount: item.TaxAmount.StringFixed(8), BaseCurrencyAmount: item.BaseCurrencyAmount.StringFixed(8), FeeCount: int32(item.FeeCount),
 		BillDate: item.BillDate, DueDate: item.DueDate, Note: item.Note, Version: item.Version,
-		ConfirmedAt: financeTime(item.ConfirmedAt), ConfirmedBy: uuidStringPtr(item.ConfirmedBy), CancelledAt: financeTime(item.CancelledAt),
-		CancelledBy: uuidStringPtr(item.CancelledBy), CancellationReason: item.CancellationReason, Lines: lines,
+		ConfirmedAt: financeTime(item.ConfirmedAt), ConfirmedBy: uuidStringPtr(item.ConfirmedBy),
+		Lines:     lines,
 		CreatedAt: item.CreatedAt.UTC().Format(time.RFC3339), UpdatedAt: item.UpdatedAt.UTC().Format(time.RFC3339),
 		VerifiedAmount: item.VerifiedAmount.StringFixed(8), UnverifiedAmount: item.UnverifiedAmount.StringFixed(8), NettedAmount: item.NettedAmount.StringFixed(8),
 		BatchId: uuidStringPtr(item.BatchID), BatchNo: financeOptionalValue(item.BatchNo), StatementTitle: item.StatementTitle, PaymentTermsDays: financeIntPointerToInt32(item.PaymentTermsDays),
@@ -546,9 +547,10 @@ func financeBillToAPI(item *biz.FinanceBill) *v1.FinanceBill {
 		Purpose: string(item.Purpose), InvoiceableAmount: financeDecimalPointer(item.InvoiceableAmount, 8), InvoiceableNetAmount: financeDecimalPointer(item.InvoiceableNetAmount, 8), InvoiceableTaxAmount: financeDecimalPointer(item.InvoiceableTaxAmount, 8), OverdueDays: item.OverdueDays,
 		SettlementProgress: financeBillSettlementProgressToAPI(item.SettlementProgress), InvoiceProgress: financeBillInvoiceProgressToAPI(item.InvoiceProgress),
 		Completed: item.Completed, FeesLocked: item.FeesLocked(), FeeLockFacts: financeBillFeeLockFactsToAPI(item.FeeLockFacts),
-		InvoiceExemptions: financeInvoiceExemptionsToAPI(item.InvoiceExemptions),
-		BusinessStatus:    financeBillBusinessStatusToAPI(item.BusinessStatus),
-		CanCancel:         item.CanCancel,
+		InvoiceExemptions:   financeInvoiceExemptionsToAPI(item.InvoiceExemptions),
+		BusinessStatus:      financeBillBusinessStatusToAPI(item.BusinessStatus),
+		CanDelete:           item.CanDelete,
+		DeleteBlockedReason: item.DeleteBlockedReason,
 	}
 }
 

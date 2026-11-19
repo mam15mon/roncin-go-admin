@@ -78,9 +78,9 @@ func TestBillBusinessStatusProjectionWire(t *testing.T) {
 	}
 }
 
-func TestBillCanCancelProjectionWire(t *testing.T) {
-	for _, canCancel := range []bool{true, false} {
-		item := financeBillToAPI(&biz.FinanceBill{ID: uuid.New(), CanCancel: canCancel})
+func TestBillCanDeleteProjectionWire(t *testing.T) {
+	for _, canDelete := range []bool{true, false} {
+		item := financeBillToAPI(&biz.FinanceBill{ID: uuid.New(), CanDelete: canDelete})
 		wire, err := protojson.Marshal(item)
 		if err != nil {
 			t.Fatal(err)
@@ -89,9 +89,9 @@ func TestBillCanCancelProjectionWire(t *testing.T) {
 		if err := json.Unmarshal(wire, &body); err != nil {
 			t.Fatal(err)
 		}
-		value, exists := body["canCancel"]
-		if exists != canCancel || (exists && string(value) != "true") {
-			t.Fatalf("取消资格为 %t 时 wire 不符: %s", canCancel, wire)
+		value, exists := body["canDelete"]
+		if exists != canDelete || (exists && string(value) != "true") {
+			t.Fatalf("删除资格为 %t 时 wire 不符: %s", canDelete, wire)
 		}
 	}
 }

@@ -496,21 +496,6 @@ func (_u *UserUpdate) AddConfirmedFinanceBills(v ...*FinanceBill) *UserUpdate {
 	return _u.AddConfirmedFinanceBillIDs(ids...)
 }
 
-// AddCancelledFinanceBillIDs adds the "cancelled_finance_bills" edge to the FinanceBill entity by IDs.
-func (_u *UserUpdate) AddCancelledFinanceBillIDs(ids ...uuid.UUID) *UserUpdate {
-	_u.mutation.AddCancelledFinanceBillIDs(ids...)
-	return _u
-}
-
-// AddCancelledFinanceBills adds the "cancelled_finance_bills" edges to the FinanceBill entity.
-func (_u *UserUpdate) AddCancelledFinanceBills(v ...*FinanceBill) *UserUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddCancelledFinanceBillIDs(ids...)
-}
-
 // AddCreatedFinanceBillBatchIDs adds the "created_finance_bill_batches" edge to the FinanceBillBatch entity by IDs.
 func (_u *UserUpdate) AddCreatedFinanceBillBatchIDs(ids ...uuid.UUID) *UserUpdate {
 	_u.mutation.AddCreatedFinanceBillBatchIDs(ids...)
@@ -1491,27 +1476,6 @@ func (_u *UserUpdate) RemoveConfirmedFinanceBills(v ...*FinanceBill) *UserUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConfirmedFinanceBillIDs(ids...)
-}
-
-// ClearCancelledFinanceBills clears all "cancelled_finance_bills" edges to the FinanceBill entity.
-func (_u *UserUpdate) ClearCancelledFinanceBills() *UserUpdate {
-	_u.mutation.ClearCancelledFinanceBills()
-	return _u
-}
-
-// RemoveCancelledFinanceBillIDs removes the "cancelled_finance_bills" edge to FinanceBill entities by IDs.
-func (_u *UserUpdate) RemoveCancelledFinanceBillIDs(ids ...uuid.UUID) *UserUpdate {
-	_u.mutation.RemoveCancelledFinanceBillIDs(ids...)
-	return _u
-}
-
-// RemoveCancelledFinanceBills removes "cancelled_finance_bills" edges to FinanceBill entities.
-func (_u *UserUpdate) RemoveCancelledFinanceBills(v ...*FinanceBill) *UserUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveCancelledFinanceBillIDs(ids...)
 }
 
 // ClearCreatedFinanceBillBatches clears all "created_finance_bill_batches" edges to the FinanceBillBatch entity.
@@ -3181,51 +3145,6 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Inverse: false,
 			Table:   user.ConfirmedFinanceBillsTable,
 			Columns: []string{user.ConfirmedFinanceBillsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.CancelledFinanceBillsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.CancelledFinanceBillsTable,
-			Columns: []string{user.CancelledFinanceBillsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedCancelledFinanceBillsIDs(); len(nodes) > 0 && !_u.mutation.CancelledFinanceBillsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.CancelledFinanceBillsTable,
-			Columns: []string{user.CancelledFinanceBillsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CancelledFinanceBillsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.CancelledFinanceBillsTable,
-			Columns: []string{user.CancelledFinanceBillsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),
@@ -6185,21 +6104,6 @@ func (_u *UserUpdateOne) AddConfirmedFinanceBills(v ...*FinanceBill) *UserUpdate
 	return _u.AddConfirmedFinanceBillIDs(ids...)
 }
 
-// AddCancelledFinanceBillIDs adds the "cancelled_finance_bills" edge to the FinanceBill entity by IDs.
-func (_u *UserUpdateOne) AddCancelledFinanceBillIDs(ids ...uuid.UUID) *UserUpdateOne {
-	_u.mutation.AddCancelledFinanceBillIDs(ids...)
-	return _u
-}
-
-// AddCancelledFinanceBills adds the "cancelled_finance_bills" edges to the FinanceBill entity.
-func (_u *UserUpdateOne) AddCancelledFinanceBills(v ...*FinanceBill) *UserUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddCancelledFinanceBillIDs(ids...)
-}
-
 // AddCreatedFinanceBillBatchIDs adds the "created_finance_bill_batches" edge to the FinanceBillBatch entity by IDs.
 func (_u *UserUpdateOne) AddCreatedFinanceBillBatchIDs(ids ...uuid.UUID) *UserUpdateOne {
 	_u.mutation.AddCreatedFinanceBillBatchIDs(ids...)
@@ -7180,27 +7084,6 @@ func (_u *UserUpdateOne) RemoveConfirmedFinanceBills(v ...*FinanceBill) *UserUpd
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConfirmedFinanceBillIDs(ids...)
-}
-
-// ClearCancelledFinanceBills clears all "cancelled_finance_bills" edges to the FinanceBill entity.
-func (_u *UserUpdateOne) ClearCancelledFinanceBills() *UserUpdateOne {
-	_u.mutation.ClearCancelledFinanceBills()
-	return _u
-}
-
-// RemoveCancelledFinanceBillIDs removes the "cancelled_finance_bills" edge to FinanceBill entities by IDs.
-func (_u *UserUpdateOne) RemoveCancelledFinanceBillIDs(ids ...uuid.UUID) *UserUpdateOne {
-	_u.mutation.RemoveCancelledFinanceBillIDs(ids...)
-	return _u
-}
-
-// RemoveCancelledFinanceBills removes "cancelled_finance_bills" edges to FinanceBill entities.
-func (_u *UserUpdateOne) RemoveCancelledFinanceBills(v ...*FinanceBill) *UserUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveCancelledFinanceBillIDs(ids...)
 }
 
 // ClearCreatedFinanceBillBatches clears all "created_finance_bill_batches" edges to the FinanceBillBatch entity.
@@ -8900,51 +8783,6 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Inverse: false,
 			Table:   user.ConfirmedFinanceBillsTable,
 			Columns: []string{user.ConfirmedFinanceBillsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.CancelledFinanceBillsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.CancelledFinanceBillsTable,
-			Columns: []string{user.CancelledFinanceBillsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedCancelledFinanceBillsIDs(); len(nodes) > 0 && !_u.mutation.CancelledFinanceBillsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.CancelledFinanceBillsTable,
-			Columns: []string{user.CancelledFinanceBillsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CancelledFinanceBillsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.CancelledFinanceBillsTable,
-			Columns: []string{user.CancelledFinanceBillsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),

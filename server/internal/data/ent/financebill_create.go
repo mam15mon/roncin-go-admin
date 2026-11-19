@@ -423,48 +423,6 @@ func (_c *FinanceBillCreate) SetNillableConfirmedBy(v *uuid.UUID) *FinanceBillCr
 	return _c
 }
 
-// SetCancelledAt sets the "cancelled_at" field.
-func (_c *FinanceBillCreate) SetCancelledAt(v time.Time) *FinanceBillCreate {
-	_c.mutation.SetCancelledAt(v)
-	return _c
-}
-
-// SetNillableCancelledAt sets the "cancelled_at" field if the given value is not nil.
-func (_c *FinanceBillCreate) SetNillableCancelledAt(v *time.Time) *FinanceBillCreate {
-	if v != nil {
-		_c.SetCancelledAt(*v)
-	}
-	return _c
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (_c *FinanceBillCreate) SetCancelledBy(v uuid.UUID) *FinanceBillCreate {
-	_c.mutation.SetCancelledBy(v)
-	return _c
-}
-
-// SetNillableCancelledBy sets the "cancelled_by" field if the given value is not nil.
-func (_c *FinanceBillCreate) SetNillableCancelledBy(v *uuid.UUID) *FinanceBillCreate {
-	if v != nil {
-		_c.SetCancelledBy(*v)
-	}
-	return _c
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (_c *FinanceBillCreate) SetCancellationReason(v string) *FinanceBillCreate {
-	_c.mutation.SetCancellationReason(v)
-	return _c
-}
-
-// SetNillableCancellationReason sets the "cancellation_reason" field if the given value is not nil.
-func (_c *FinanceBillCreate) SetNillableCancellationReason(v *string) *FinanceBillCreate {
-	if v != nil {
-		_c.SetCancellationReason(*v)
-	}
-	return _c
-}
-
 // SetID sets the "id" field.
 func (_c *FinanceBillCreate) SetID(v uuid.UUID) *FinanceBillCreate {
 	_c.mutation.SetID(v)
@@ -511,25 +469,6 @@ func (_c *FinanceBillCreate) SetNillableConfirmedByUserID(id *uuid.UUID) *Financ
 // SetConfirmedByUser sets the "confirmed_by_user" edge to the User entity.
 func (_c *FinanceBillCreate) SetConfirmedByUser(v *User) *FinanceBillCreate {
 	return _c.SetConfirmedByUserID(v.ID)
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID.
-func (_c *FinanceBillCreate) SetCancelledByUserID(id uuid.UUID) *FinanceBillCreate {
-	_c.mutation.SetCancelledByUserID(id)
-	return _c
-}
-
-// SetNillableCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID if the given value is not nil.
-func (_c *FinanceBillCreate) SetNillableCancelledByUserID(id *uuid.UUID) *FinanceBillCreate {
-	if id != nil {
-		_c = _c.SetCancelledByUserID(*id)
-	}
-	return _c
-}
-
-// SetCancelledByUser sets the "cancelled_by_user" edge to the User entity.
-func (_c *FinanceBillCreate) SetCancelledByUser(v *User) *FinanceBillCreate {
-	return _c.SetCancelledByUserID(v.ID)
 }
 
 // AddLineIDs adds the "lines" edge to the FinanceBillLine entity by IDs.
@@ -888,11 +827,6 @@ func (_c *FinanceBillCreate) check() error {
 	if _, ok := _c.mutation.Version(); !ok {
 		return &ValidationError{Name: "version", err: errors.New(`ent: missing required field "FinanceBill.version"`)}
 	}
-	if v, ok := _c.mutation.CancellationReason(); ok {
-		if err := financebill.CancellationReasonValidator(v); err != nil {
-			return &ValidationError{Name: "cancellation_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.cancellation_reason": %w`, err)}
-		}
-	}
 	if len(_c.mutation.OrganizationIDs()) == 0 {
 		return &ValidationError{Name: "organization", err: errors.New(`ent: missing required edge "FinanceBill.organization"`)}
 	}
@@ -1083,14 +1017,6 @@ func (_c *FinanceBillCreate) createSpec() (*FinanceBill, *sqlgraph.CreateSpec) {
 		_spec.SetField(financebill.FieldConfirmedAt, field.TypeTime, value)
 		_node.ConfirmedAt = &value
 	}
-	if value, ok := _c.mutation.CancelledAt(); ok {
-		_spec.SetField(financebill.FieldCancelledAt, field.TypeTime, value)
-		_node.CancelledAt = &value
-	}
-	if value, ok := _c.mutation.CancellationReason(); ok {
-		_spec.SetField(financebill.FieldCancellationReason, field.TypeString, value)
-		_node.CancellationReason = &value
-	}
 	if nodes := _c.mutation.OrganizationIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -1157,23 +1083,6 @@ func (_c *FinanceBillCreate) createSpec() (*FinanceBill, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.ConfirmedBy = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.CancelledByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financebill.CancelledByUserTable,
-			Columns: []string{financebill.CancelledByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.CancelledBy = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.LinesIDs(); len(nodes) > 0 {
@@ -1761,60 +1670,6 @@ func (u *FinanceBillUpsert) UpdateConfirmedBy() *FinanceBillUpsert {
 // ClearConfirmedBy clears the value of the "confirmed_by" field.
 func (u *FinanceBillUpsert) ClearConfirmedBy() *FinanceBillUpsert {
 	u.SetNull(financebill.FieldConfirmedBy)
-	return u
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (u *FinanceBillUpsert) SetCancelledAt(v time.Time) *FinanceBillUpsert {
-	u.Set(financebill.FieldCancelledAt, v)
-	return u
-}
-
-// UpdateCancelledAt sets the "cancelled_at" field to the value that was provided on create.
-func (u *FinanceBillUpsert) UpdateCancelledAt() *FinanceBillUpsert {
-	u.SetExcluded(financebill.FieldCancelledAt)
-	return u
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (u *FinanceBillUpsert) ClearCancelledAt() *FinanceBillUpsert {
-	u.SetNull(financebill.FieldCancelledAt)
-	return u
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (u *FinanceBillUpsert) SetCancelledBy(v uuid.UUID) *FinanceBillUpsert {
-	u.Set(financebill.FieldCancelledBy, v)
-	return u
-}
-
-// UpdateCancelledBy sets the "cancelled_by" field to the value that was provided on create.
-func (u *FinanceBillUpsert) UpdateCancelledBy() *FinanceBillUpsert {
-	u.SetExcluded(financebill.FieldCancelledBy)
-	return u
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (u *FinanceBillUpsert) ClearCancelledBy() *FinanceBillUpsert {
-	u.SetNull(financebill.FieldCancelledBy)
-	return u
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (u *FinanceBillUpsert) SetCancellationReason(v string) *FinanceBillUpsert {
-	u.Set(financebill.FieldCancellationReason, v)
-	return u
-}
-
-// UpdateCancellationReason sets the "cancellation_reason" field to the value that was provided on create.
-func (u *FinanceBillUpsert) UpdateCancellationReason() *FinanceBillUpsert {
-	u.SetExcluded(financebill.FieldCancellationReason)
-	return u
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (u *FinanceBillUpsert) ClearCancellationReason() *FinanceBillUpsert {
-	u.SetNull(financebill.FieldCancellationReason)
 	return u
 }
 
@@ -2425,69 +2280,6 @@ func (u *FinanceBillUpsertOne) UpdateConfirmedBy() *FinanceBillUpsertOne {
 func (u *FinanceBillUpsertOne) ClearConfirmedBy() *FinanceBillUpsertOne {
 	return u.Update(func(s *FinanceBillUpsert) {
 		s.ClearConfirmedBy()
-	})
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (u *FinanceBillUpsertOne) SetCancelledAt(v time.Time) *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.SetCancelledAt(v)
-	})
-}
-
-// UpdateCancelledAt sets the "cancelled_at" field to the value that was provided on create.
-func (u *FinanceBillUpsertOne) UpdateCancelledAt() *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.UpdateCancelledAt()
-	})
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (u *FinanceBillUpsertOne) ClearCancelledAt() *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.ClearCancelledAt()
-	})
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (u *FinanceBillUpsertOne) SetCancelledBy(v uuid.UUID) *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.SetCancelledBy(v)
-	})
-}
-
-// UpdateCancelledBy sets the "cancelled_by" field to the value that was provided on create.
-func (u *FinanceBillUpsertOne) UpdateCancelledBy() *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.UpdateCancelledBy()
-	})
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (u *FinanceBillUpsertOne) ClearCancelledBy() *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.ClearCancelledBy()
-	})
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (u *FinanceBillUpsertOne) SetCancellationReason(v string) *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.SetCancellationReason(v)
-	})
-}
-
-// UpdateCancellationReason sets the "cancellation_reason" field to the value that was provided on create.
-func (u *FinanceBillUpsertOne) UpdateCancellationReason() *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.UpdateCancellationReason()
-	})
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (u *FinanceBillUpsertOne) ClearCancellationReason() *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.ClearCancellationReason()
 	})
 }
 
@@ -3265,69 +3057,6 @@ func (u *FinanceBillUpsertBulk) UpdateConfirmedBy() *FinanceBillUpsertBulk {
 func (u *FinanceBillUpsertBulk) ClearConfirmedBy() *FinanceBillUpsertBulk {
 	return u.Update(func(s *FinanceBillUpsert) {
 		s.ClearConfirmedBy()
-	})
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (u *FinanceBillUpsertBulk) SetCancelledAt(v time.Time) *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.SetCancelledAt(v)
-	})
-}
-
-// UpdateCancelledAt sets the "cancelled_at" field to the value that was provided on create.
-func (u *FinanceBillUpsertBulk) UpdateCancelledAt() *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.UpdateCancelledAt()
-	})
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (u *FinanceBillUpsertBulk) ClearCancelledAt() *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.ClearCancelledAt()
-	})
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (u *FinanceBillUpsertBulk) SetCancelledBy(v uuid.UUID) *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.SetCancelledBy(v)
-	})
-}
-
-// UpdateCancelledBy sets the "cancelled_by" field to the value that was provided on create.
-func (u *FinanceBillUpsertBulk) UpdateCancelledBy() *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.UpdateCancelledBy()
-	})
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (u *FinanceBillUpsertBulk) ClearCancelledBy() *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.ClearCancelledBy()
-	})
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (u *FinanceBillUpsertBulk) SetCancellationReason(v string) *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.SetCancellationReason(v)
-	})
-}
-
-// UpdateCancellationReason sets the "cancellation_reason" field to the value that was provided on create.
-func (u *FinanceBillUpsertBulk) UpdateCancellationReason() *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.UpdateCancellationReason()
-	})
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (u *FinanceBillUpsertBulk) ClearCancellationReason() *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.ClearCancellationReason()
 	})
 }
 

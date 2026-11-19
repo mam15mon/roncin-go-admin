@@ -59,8 +59,8 @@ type OrderFee struct {
 	OrderID               uuid.UUID
 	IdempotencyKey        string
 	Direction             OrderFeeDirection
-	// HasActiveBill 只读关联事实：费用是否被有效账单关联占用（活动账单行且所属
-	// 账单未取消，含草稿账单）。由 data 层批量投影，未加载关联时不允许默认为未建账。
+	// HasActiveBill 只读关联事实：费用是否被有效账单关联占用（活动账单行，含草稿
+	// 账单）。由 data 层批量投影，未加载关联时不允许默认为未建账。
 	HasActiveBill         bool
 	CanCorrect            bool
 	CanEdit               bool
@@ -626,8 +626,8 @@ func (uc *OrderFeeUsecase) resolveExchangeRateWithSets(ctx context.Context, orga
 	return nil
 }
 
-// Remove 按账单占用关系物理删除费用：费用未被有效账单关联（活动账单行且所属
-// 账单未取消，含草稿账单）占用时可删除；被占用时仓储在事务内以事实复核并返回
+// Remove 按账单占用关系物理删除费用：费用未被有效账单关联（活动账单行，含草稿
+// 账单）占用时可删除；被占用时仓储在事务内以事实复核并返回
 // ErrOrderFeeBillOccupied，补录生成的费用一律拒绝并提示走专用撤销。历史账单与
 // 金额快照不受影响，来源引用由外键置空。reason 选填，仅写入审计明细。
 func (uc *OrderFeeUsecase) Remove(ctx context.Context, organizationID, actorID, orderID, id uuid.UUID, expectedVersion uint64, reason string) error {

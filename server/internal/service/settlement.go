@@ -151,8 +151,6 @@ func financeBillStatusToAPI(value biz.FinanceBillStatus) v1.FinanceBillStatus {
 		return v1.FinanceBillStatus_FINANCE_BILL_STATUS_DRAFT
 	case biz.FinanceBillConfirmed:
 		return v1.FinanceBillStatus_FINANCE_BILL_STATUS_CONFIRMED
-	case biz.FinanceBillCancelled:
-		return v1.FinanceBillStatus_FINANCE_BILL_STATUS_CANCELLED
 	default:
 		return v1.FinanceBillStatus_FINANCE_BILL_STATUS_UNSPECIFIED
 	}

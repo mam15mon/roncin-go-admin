@@ -46,7 +46,7 @@ func TestClosedOrderManualReviewPostgres(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := NewFinanceBillRepo(f.data).Cancel(f.ctx, []uuid.UUID{f.organizationID}, bill.ID, f.approverID, bill.Version, "按权限回退至未建账", &biz.AuditEvent{OrganizationID: &f.organizationID, UserID: &f.approverID, Action: "finance.bill.cancel", Result: "success"}); err != nil {
+			if _, err := NewFinanceBillRepo(f.data).Delete(f.ctx, []uuid.UUID{f.organizationID}, bill.ID, f.approverID, bill.Version, &biz.AuditEvent{OrganizationID: &f.organizationID, UserID: &f.approverID, Action: "finance.bill.cancel", Result: "success"}); err != nil {
 				t.Fatal(err)
 			}
 			fee, err = NewOrderFeeRepo(f.data).Get(f.ctx, f.organizationID, o.ID, fee.ID)

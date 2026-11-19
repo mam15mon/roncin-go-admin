@@ -20,10 +20,6 @@ export const billStatusMeta: Record<number, StatusMeta> = {
     text: '正常',
     color: 'blue',
   },
-  [FinanceBillStatus.FINANCE_BILL_STATUS_CANCELLED]: {
-    text: '已取消',
-    color: 'red',
-  },
 };
 
 /** 当前业务待办由服务端投影，筛选、列表与导出共用文案。 */
