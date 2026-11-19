@@ -49,6 +49,13 @@ export default function BillVerificationFields({
     form,
     preserve: true,
   }) as BillInvoiceDraft[] | undefined;
+  const verifications = Form.useWatch(['groups', groupKey, 'verifications'], {
+    form,
+    preserve: true,
+  });
+  const verificationCount = Array.isArray(verifications)
+    ? verifications.length
+    : 0;
   const hasInvoice = Boolean(
     access.canCreateFinanceInvoices && hasBillGroupInvoiceDraft(invoices),
   );
@@ -110,7 +117,11 @@ export default function BillVerificationFields({
   }, [chosenCashflows, query.data, group.currency]);
   if (!canUse) return null;
   return (
-    <SectionCard title="同次核销（可选）" collapsible defaultCollapsed>
+    <SectionCard
+      title={`同次核销（可选）${verificationCount ? `· 已填 ${verificationCount} 笔` : ''}`}
+      collapsible
+      defaultCollapsed
+    >
       <div style={{ textAlign: 'right', marginBottom: 8 }}>
         <Tooltip
           placement="topRight"

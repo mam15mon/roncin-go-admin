@@ -109,7 +109,7 @@ function renderFields(onFinish = vi.fn(), onEdit = vi.fn()) {
 }
 
 function verificationSection() {
-  return screen.getByRole('button', { name: '同次核销（可选）' });
+  return screen.getByRole('button', { name: /^同次核销（可选）/ });
 }
 
 async function selectExistingCashflow() {
@@ -213,6 +213,7 @@ describe('建账附带多笔核销输入', () => {
     fireEvent.change(screen.getByLabelText('本次金额（CNY）'), {
       target: { value: '35' },
     });
+    expect(verificationSection()).toHaveTextContent('· 已填 1 笔');
     fireEvent.click(screen.getByRole('button', { name: '移除全部发票' }));
     expect(screen.getByLabelText('本次金额（CNY）')).toHaveValue('35');
     await waitFor(() =>

@@ -113,11 +113,26 @@ export const selectionFeeColumns: ProColumns<API.FeeLedgerItem>[] = [
   ...baseFeeColumns,
 ];
 
+/** 账单卡片标题已展示方向与结算单位，明细表不再重复这两列。 */
+const hiddenPreviewColumns = new Set(['direction', 'settlementPartyName']);
+/** 预览明细只显示单个状态标签，收窄宽度以适配账单卡片，减少横向滚动。 */
+const previewColumnWidths: Record<string, number> = {
+  orderLocked: 90,
+  blockedReasons: 120,
+  taxRate: 64,
+  totalAmount: 130,
+};
+
 export function getPreviewFeeColumns(
   onRemoveFee?: (id?: string) => void,
 ): ProColumns<API.FeeLedgerItem>[] {
   return [
-    ...baseFeeColumns.filter((col) => col.dataIndex !== 'direction'),
+    ...baseFeeColumns
+      .filter((col) => !hiddenPreviewColumns.has(String(col.dataIndex)))
+      .map((col) => {
+        const width = previewColumnWidths[String(col.key ?? col.dataIndex)];
+        return width ? { ...col, width } : col;
+      }),
     ...(onRemoveFee
       ? [
           {

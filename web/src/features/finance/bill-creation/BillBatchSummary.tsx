@@ -26,36 +26,21 @@ export default function BillBatchSummary({
   );
   const incomplete = incompleteCount > 0;
   return (
-    <Flex
-      wrap
-      align="center"
-      gap={16}
-      style={{
-        marginBottom: 12,
-        padding: '8px 12px',
-        border: '1px solid #f0f0f0',
-        borderRadius: 6,
-        background: '#fff',
-      }}
-    >
+    <Flex wrap align="center" gap={12}>
       <Text>
         共 <Text strong>{groups.length}</Text> 张账单
       </Text>
-      <Text type={incomplete ? undefined : 'secondary'}>
-        {incomplete ? (
-          <Text style={{ color: '#d46b08' }}>
-            {incompleteCount} 张待补全资料
-          </Text>
-        ) : (
-          '资料已全部补全'
-        )}
-      </Text>
-      <Text type="secondary">金额合计：</Text>
+      {incomplete ? (
+        <Text style={{ color: '#d46b08' }}>{incompleteCount} 张待补全资料</Text>
+      ) : (
+        <Text type="secondary">资料已全部补全</Text>
+      )}
+      <Text type="secondary">合计</Text>
       {Object.entries(totalsByCurrency).map(([currency, amount]) => (
         <Text
           key={currency}
           strong
-          style={{ fontVariantNumeric: 'tabular-nums' }}
+          style={{ color: '#1677ff', fontVariantNumeric: 'tabular-nums' }}
         >
           {formatAmount(amount.toFixed(2))} {currency}
         </Text>

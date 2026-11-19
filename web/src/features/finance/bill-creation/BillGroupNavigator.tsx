@@ -1,7 +1,6 @@
 import { WarningOutlined } from '@ant-design/icons';
-import { Card, Flex, Tag, Tooltip, Tree, Typography } from 'antd';
-import type { DataNode } from 'antd/es/tree';
-import React, { useMemo, useState } from 'react';
+import { Flex, Tag, Tooltip, Typography } from 'antd';
+import React, { useMemo } from 'react';
 import { formatAmount, trimDecimal } from '@/utils/format';
 
 const { Text } = Typography;
@@ -15,55 +14,19 @@ type BillGroupNavigatorProps = {
   onSelect: (groupKey: string) => void;
 };
 
-type NavigatorBranch = DataNode & { children?: NavigatorBranch[] };
+type PartySection = {
+  key: string;
+  name: string;
+  groups: API.BillBatchPreviewGroup[];
+};
 
-function groupLeafTitle(
-  group: API.BillBatchPreviewGroup,
-  invalid: boolean,
-  splitByTaxRate: boolean,
-  splitByOrder: boolean,
-) {
-  const amount =
-    `${formatAmount(group.totalAmount)} ${group.currency || ''}`.trim();
-  const fullTitle = `${group.settlementPartyName || group.settlementPartyId || '未命名结算单位'} · ${amount}`;
+function partyName(group: API.BillBatchPreviewGroup) {
   return (
-    <Flex
-      align="center"
-      wrap
-      gap={8}
-      style={{ width: '100%' }}
-      title={fullTitle}
-    >
-      {invalid && (
-        <Tooltip title="必填配置未完成，点击后在下方补全">
-          <WarningOutlined style={{ color: '#d46b08' }} />
-        </Tooltip>
-      )}
-      {splitByOrder && (
-        <Tag style={{ margin: 0 }}>
-          订单 {group.orderNo || group.orderId || '未配置'}
-        </Tag>
-      )}
-      {splitByTaxRate && (
-        <Tag style={{ margin: 0 }}>
-          税率 {group.taxRate ? `${trimDecimal(group.taxRate)}%` : '未配置'}
-        </Tag>
-      )}
-      {!splitByOrder && !splitByTaxRate && <Text>全部费用</Text>}
-      <Text
-        strong
-        style={{
-          marginLeft: 'auto',
-          fontVariantNumeric: 'tabular-nums',
-        }}
-      >
-        {amount}
-      </Text>
-    </Flex>
+    group.settlementPartyName || group.settlementPartyId || '未命名结算单位'
   );
 }
 
-/** 层级仅是服务端扁平叶子的导航投影，不参与任何金额或分组判断。 */
+/** 按结算单位分节的账单列表；分节仅是服务端扁平叶子的导航投影，不参与金额或分组判断。 */
 export default function BillGroupNavigator({
   groups,
   splitByTaxRate,
@@ -72,68 +35,124 @@ export default function BillGroupNavigator({
   invalidGroupKeys,
   onSelect,
 }: BillGroupNavigatorProps) {
-  // 记录用户主动收起的节点；新出现的节点默认展开。
-  const [collapsedKeys, setCollapsedKeys] = useState<Set<React.Key>>(new Set());
-  const { treeData, allKeys } = useMemo(() => {
-    const root: NavigatorBranch[] = [];
-    const expanded = new Set<React.Key>();
+  const sections = useMemo(() => {
+    const byParty = new Map<string, PartySection>();
     for (const group of groups) {
-      const groupKey = group.groupKey;
-      if (!groupKey) continue;
-      const levels = [
-        group.settlementPartyName ||
-          group.settlementPartyId ||
-          '未命名结算单位',
-        group.currency || '币种未配置',
-      ];
-      let children = root;
-      let path = '';
-      for (const level of levels) {
-        path = `${path}/${level}`;
-        expanded.add(path);
-        let branch = children.find((item) => item.key === path);
-        if (!branch) {
-          branch = {
-            key: path,
-            title: <Text strong={children === root}>{level}</Text>,
-            children: [],
-          };
-          children.push(branch);
-        }
-        if (!branch.children) branch.children = [];
-        children = branch.children;
+      if (!group.groupKey) continue;
+      const name = partyName(group);
+      const key = group.settlementPartyId || name;
+      let section = byParty.get(key);
+      if (!section) {
+        section = { key, name, groups: [] };
+        byParty.set(key, section);
       }
-      children.push({
-        key: groupKey,
-        title: groupLeafTitle(
-          group,
-          invalidGroupKeys.has(groupKey),
-          splitByTaxRate,
-          splitByOrder,
-        ),
-        isLeaf: true,
-      });
+      section.groups.push(group);
     }
-    return { treeData: root, allKeys: [...expanded] };
-  }, [groups, invalidGroupKeys, splitByOrder, splitByTaxRate]);
+    return [...byParty.values()];
+  }, [groups]);
 
   return (
-    <Card size="small" title="账单列表" style={{ marginBottom: 12 }}>
-      <Tree
-        blockNode
-        expandedKeys={allKeys.filter((key) => !collapsedKeys.has(key))}
-        onExpand={(keys) => {
-          const open = new Set(keys);
-          setCollapsedKeys(new Set(allKeys.filter((key) => !open.has(key))));
+    <nav
+      aria-label="账单列表"
+      data-bill-navigator
+      style={{
+        border: '1px solid #f0f0f0',
+        borderRadius: 8,
+        background: '#fff',
+        maxHeight: '58vh',
+        overflowY: 'auto',
+      }}
+    >
+      <div
+        style={{
+          padding: '8px 12px',
+          borderBottom: '1px solid #f0f0f0',
+          position: 'sticky',
+          top: 0,
+          background: '#fff',
+          zIndex: 1,
         }}
-        selectedKeys={activeGroupKey ? [activeGroupKey] : []}
-        treeData={treeData}
-        onSelect={(keys, info) => {
-          if (!info.node.isLeaf) return;
-          const groupKey = String(keys[0] || '');
-          if (groupKey) onSelect(groupKey);
-        }}
-      />
-    </Card>
+      >
+        <Text strong>账单列表</Text>
+        <Text type="secondary" style={{ marginLeft: 8, fontSize: 12 }}>
+          {groups.length} 张
+        </Text>
+      </div>
+      {sections.map((section) => (
+        <section key={section.key} style={{ padding: '8px 8px 4px' }}>
+          <Text
+            strong
+            ellipsis={{ tooltip: section.name }}
+            style={{ display: 'block', padding: '0 4px 4px', fontSize: 13 }}
+          >
+            {section.name}
+          </Text>
+          {section.groups.map((group) => {
+            const groupKey = group.groupKey || '';
+            const active = groupKey === activeGroupKey;
+            const invalid = invalidGroupKeys.has(groupKey);
+            const amount =
+              `${formatAmount(group.totalAmount)} ${group.currency || ''}`.trim();
+            return (
+              <button
+                key={groupKey}
+                type="button"
+                title={`${section.name} · ${amount}`}
+                aria-current={active ? 'true' : undefined}
+                onClick={() => onSelect(groupKey)}
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  marginBottom: 4,
+                  padding: '6px 8px',
+                  border: 0,
+                  borderLeft: `3px solid ${active ? '#1677ff' : 'transparent'}`,
+                  borderRadius: 4,
+                  background: active ? '#e6f4ff' : 'transparent',
+                  font: 'inherit',
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                }}
+              >
+                <Flex align="center" gap={6} wrap>
+                  {invalid && (
+                    <Tooltip title="必填资料未补全">
+                      <WarningOutlined style={{ color: '#d46b08' }} />
+                    </Tooltip>
+                  )}
+                  {splitByOrder && (
+                    <Tag style={{ margin: 0 }}>
+                      订单 {group.orderNo || group.orderId || '未配置'}
+                    </Tag>
+                  )}
+                  {splitByTaxRate && (
+                    <Tag style={{ margin: 0 }}>
+                      税率{' '}
+                      {group.taxRate
+                        ? `${trimDecimal(group.taxRate)}%`
+                        : '未配置'}
+                    </Tag>
+                  )}
+                  {!splitByOrder && !splitByTaxRate && (
+                    <Text type="secondary" style={{ fontSize: 12 }}>
+                      全部费用
+                    </Text>
+                  )}
+                  <Text
+                    strong={active}
+                    style={{
+                      marginLeft: 'auto',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    {amount}
+                  </Text>
+                </Flex>
+              </button>
+            );
+          })}
+        </section>
+      ))}
+    </nav>
   );
 }

@@ -1,16 +1,6 @@
-import { ReloadOutlined, SettingOutlined } from '@ant-design/icons';
+import { ReloadOutlined } from '@ant-design/icons';
 import type { FormInstance } from 'antd';
-import {
-  Button,
-  Card,
-  Col,
-  Form,
-  Row,
-  Space,
-  Switch,
-  Tag,
-  Typography,
-} from 'antd';
+import { Button, Flex, Form, Space, Switch, Tag, Typography } from 'antd';
 import React from 'react';
 import BillBatchSummary from './BillBatchSummary';
 import BillGroupCard from './BillGroupCard';
@@ -55,7 +45,7 @@ type BillGroupConfigurationStepProps = {
   onUserEdit?: () => void;
 };
 
-/** 建账工作台第 3 步：拆分方式、汇总、对冲配对，左侧账单列表、右侧当前账单资料 */
+/** 建账工作台第 3 步：拆分方式与批次汇总工具条、对冲配对，多张账单时左侧列表、右侧当前账单资料 */
 export default function BillGroupConfigurationStep({
   mode,
   form,
@@ -79,6 +69,8 @@ export default function BillGroupConfigurationStep({
   onUserEdit,
 }: BillGroupConfigurationStepProps) {
   const groups = preview.data ?? [];
+  // 只有一张账单时无需导航，详情占满宽度。
+  const showNavigator = groups.length > 1;
 
   return (
     <Form
@@ -103,84 +95,93 @@ export default function BillGroupConfigurationStep({
         }
       }}
     >
-      <Card
-        size="small"
+      <Flex
+        wrap
+        align="center"
+        justify="space-between"
+        gap={12}
         style={{
-          marginBottom: 16,
-          background: '#fafafa',
+          marginBottom: 12,
+          padding: '8px 12px',
           border: '1px solid #f0f0f0',
+          borderRadius: 8,
+          background: '#fafafa',
         }}
       >
-        <Row justify="space-between" align="middle" gutter={[16, 8]}>
-          <Col xs={24} md={16}>
-            <Space size="large" wrap>
-              <Space>
-                <SettingOutlined style={{ color: '#1677ff' }} />
-                <Text strong>拆分方式：</Text>
-              </Space>
-              <Space>
-                <Text type="secondary">按币种：</Text>
-                <Tag color="blue">固定启用</Tag>
-              </Space>
-              <Space>
-                <Text type="secondary">按订单：</Text>
-                <Switch
-                  size="small"
-                  checked={splitByOrder}
-                  onChange={async (checked) => {
-                    onSplitByOrderChange(checked);
-                    invalidatePreview();
-                    await loadPreview(undefined, {
-                      mode: groupingMode,
-                      splitByOrder: checked,
-                      splitByTaxRate,
-                    });
-                  }}
-                />
-              </Space>
-              <Space>
-                <Text type="secondary">按税率：</Text>
-                <Switch
-                  size="small"
-                  checked={splitByTaxRate}
-                  onChange={async (checked) => {
-                    onSplitByTaxRateChange(checked);
-                    invalidatePreview();
-                    await loadPreview(undefined, {
-                      mode: groupingMode,
-                      splitByOrder,
-                      splitByTaxRate: checked,
-                    });
-                  }}
-                />
-              </Space>
-            </Space>
-          </Col>
-          <Col xs={24} md={8} style={{ textAlign: 'right' }}>
-            <Space>
-              <Tag color="blue">共 {groups.length} 张账单</Tag>
-              <Button
-                size="small"
-                icon={<ReloadOutlined />}
-                loading={loading}
-                disabled={frozen}
-                onClick={() => void loadPreview()}
-              >
-                刷新账单
-              </Button>
-            </Space>
-          </Col>
-        </Row>
-      </Card>
-      <BillBatchSummary
-        groups={groups}
-        incompleteCount={invalidGroupKeys.size}
-      />
+        <Space size="middle" wrap>
+          <Text strong>拆分方式</Text>
+          <Space size={4}>
+            <Text type="secondary">按币种</Text>
+            <Tag color="blue" style={{ margin: 0 }}>
+              固定启用
+            </Tag>
+          </Space>
+          <Space size={4}>
+            <Text type="secondary">按订单</Text>
+            <Switch
+              size="small"
+              aria-label="按订单拆分"
+              checked={splitByOrder}
+              onChange={async (checked) => {
+                onSplitByOrderChange(checked);
+                invalidatePreview();
+                await loadPreview(undefined, {
+                  mode: groupingMode,
+                  splitByOrder: checked,
+                  splitByTaxRate,
+                });
+              }}
+            />
+          </Space>
+          <Space size={4}>
+            <Text type="secondary">按税率</Text>
+            <Switch
+              size="small"
+              aria-label="按税率拆分"
+              checked={splitByTaxRate}
+              onChange={async (checked) => {
+                onSplitByTaxRateChange(checked);
+                invalidatePreview();
+                await loadPreview(undefined, {
+                  mode: groupingMode,
+                  splitByOrder,
+                  splitByTaxRate: checked,
+                });
+              }}
+            />
+          </Space>
+        </Space>
+        <Space size="middle" wrap>
+          <BillBatchSummary
+            groups={groups}
+            incompleteCount={invalidGroupKeys.size}
+          />
+          <Button
+            size="small"
+            icon={<ReloadOutlined />}
+            loading={loading}
+            disabled={frozen}
+            onClick={() => void loadPreview()}
+          >
+            刷新账单
+          </Button>
+        </Space>
+      </Flex>
       {mode === 'NETTING' && (
         <NettingPairsCard pairs={preview.nettingPairs || []} />
       )}
-      <Row gutter={16} align="top">
-        <Col xs={24} lg={8} xl={7}>
+      {/* 不使用 Row gutter：其负外边距会撑出弹窗滚动容器，产生横向滚动条 */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: showNavigator
+            ? 'minmax(220px, 260px) minmax(0, 1fr)'
+            : 'minmax(0, 1fr)',
+          gap: 12,
+          alignItems: 'start',
+        }}
+      >
+        {showNavigator && (
           <div style={{ position: 'sticky', top: 0 }}>
             <BillGroupNavigator
               groups={groups}
@@ -191,8 +192,8 @@ export default function BillGroupConfigurationStep({
               onSelect={onActiveGroupKeyChange}
             />
           </div>
-        </Col>
-        <Col xs={24} lg={16} xl={17}>
+        )}
+        <div style={{ minWidth: 0 }}>
           {groups.map((group) => {
             const isCurrent = group.groupKey === activeGroupKey;
             return (
@@ -213,8 +214,8 @@ export default function BillGroupConfigurationStep({
               </div>
             );
           })}
-        </Col>
-      </Row>
+        </div>
+      </div>
     </Form>
   );
 }

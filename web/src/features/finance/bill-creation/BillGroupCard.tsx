@@ -28,6 +28,13 @@ import SettlementAccountSelect from './SettlementAccountSelect';
 
 const { Text } = Typography;
 
+/** 只读字段与输入框同高，保证同一行标签和值对齐。 */
+const readonlyValueStyle: React.CSSProperties = {
+  display: 'block',
+  lineHeight: '32px',
+  fontVariantNumeric: 'tabular-nums',
+};
+
 type BillGroupCardProps = {
   group: API.BillBatchPreviewGroup;
   organizationId: string;
@@ -65,6 +72,11 @@ export default function BillGroupCard({
     form,
     preserve: true,
   });
+  const invoices = Form.useWatch(['groups', groupKey, 'invoices'], {
+    form,
+    preserve: true,
+  });
+  const invoiceCount = Array.isArray(invoices) ? invoices.length : 0;
   const { effectiveDueDate } = billDueResult(group.billDate, {
     dueMode,
     paymentTermsDays,
@@ -121,7 +133,7 @@ export default function BillGroupCard({
         billAmount={group.totalAmount}
         billCurrency={group.currency}
       />
-      <Row gutter={16} style={{ marginBottom: 8 }}>
+      <Row gutter={16}>
         <Col xs={24} md={12}>
           <Form.Item
             name={['groups', groupKey, 'statementTitle'] as NamePath}
@@ -134,23 +146,6 @@ export default function BillGroupCard({
             <Input placeholder="默认使用结算单位名称，可编辑" />
           </Form.Item>
         </Col>
-        <Col xs={24} md={6}>
-          <Form.Item label="创建日期" tooltip="建账时由系统记录，之后不再变化">
-            <Text>{group.billDate || '-'}</Text>
-          </Form.Item>
-        </Col>
-        <Col xs={24} md={6}>
-          <Form.Item label="账单币种">
-            <Input disabled value={group.currency || '-'} />
-          </Form.Item>
-        </Col>
-        <Col xs={24} md={12}>
-          <BillDueSettings
-            billDate={group.billDate}
-            namePrefix={['groups', groupKey]}
-            termsRequired={group.defaultPaymentTermsDays != null}
-          />
-        </Col>
         <Col xs={24} md={12}>
           <SettlementAccountSelect
             group={group}
@@ -160,6 +155,23 @@ export default function BillGroupCard({
           />
         </Col>
         <Col xs={24} md={12}>
+          <BillDueSettings
+            billDate={group.billDate}
+            namePrefix={['groups', groupKey]}
+            termsRequired={group.defaultPaymentTermsDays != null}
+          />
+        </Col>
+        <Col xs={12} md={6}>
+          <Form.Item label="创建日期" tooltip="建账时由系统记录，之后不再变化">
+            <Text style={readonlyValueStyle}>{group.billDate || '-'}</Text>
+          </Form.Item>
+        </Col>
+        <Col xs={12} md={6}>
+          <Form.Item label="账单币种">
+            <Text style={readonlyValueStyle}>{group.currency || '-'}</Text>
+          </Form.Item>
+        </Col>
+        <Col span={24}>
           <Form.Item
             name={['groups', groupKey, 'note'] as NamePath}
             label="备注"
@@ -169,6 +181,22 @@ export default function BillGroupCard({
           </Form.Item>
         </Col>
       </Row>
+      <SectionCard
+        title={`费用明细（${group.fees?.length || 0} 笔）`}
+        extra={feeColumnSettings.entry}
+      >
+        <ProTable<API.FeeLedgerItem>
+          rowKey="id"
+          size="small"
+          search={false}
+          options={false}
+          toolBarRender={false}
+          cardProps={false}
+          pagination={false}
+          columns={feeColumnSettings.columns}
+          dataSource={group.fees || []}
+        />
+      </SectionCard>
       <SectionCard title="预计开票（可选）" collapsible defaultCollapsed>
         <Row gutter={16}>
           <Col xs={24} md={8}>
@@ -255,7 +283,7 @@ export default function BillGroupCard({
       {access.canCreateFinanceInvoices &&
         access.canOperateOrganization(organizationId) && (
           <SectionCard
-            title="同次登记发票（可选）"
+            title={`同次登记发票（可选）${invoiceCount ? `· 已填 ${invoiceCount} 张` : ''}`}
             collapsible
             defaultCollapsed
           >
@@ -283,17 +311,6 @@ export default function BillGroupCard({
           </SectionCard>
         )}
       <BillVerificationFields group={group} organizationId={organizationId} />
-      <ProTable<API.FeeLedgerItem>
-        rowKey="id"
-        size="small"
-        bordered
-        search={false}
-        options={{ reload: true, density: true, setting: false }}
-        toolBarRender={() => [feeColumnSettings.entry]}
-        pagination={false}
-        columns={feeColumnSettings.columns}
-        dataSource={group.fees || []}
-      />
     </Card>
   );
 }

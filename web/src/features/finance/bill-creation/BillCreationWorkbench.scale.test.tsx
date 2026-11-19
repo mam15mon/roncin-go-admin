@@ -274,11 +274,11 @@ describe('BillCreationWorkbench 规模压测与异常阻断', () => {
       );
     expect(feeTagSum).toBe(40);
 
-    // 层级导航：结算单位 → 币种 → 订单 定位第 11 家单位的 USD 叶子。
+    // 账单列表按结算单位分节，定位第 11 家单位的 USD 叶子。
     fireEvent.click(screen.getByTitle('第十一单位 · 200.00 USD'));
     const usdCard = screen
       .getAllByText('订单 SE1102')
-      .find((node) => !node.closest('.ant-tree'))
+      .find((node) => !node.closest('[data-bill-navigator]'))
       ?.closest('.ant-card') as HTMLElement;
     await waitFor(() =>
       expectShown(within(usdCard).getByDisplayValue('第十一单位')),
