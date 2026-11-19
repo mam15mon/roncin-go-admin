@@ -11,6 +11,7 @@ import {
   searchPartnerOptions,
 } from '@/features/partners';
 import { TemplateControlGroup } from '../FieldGroup';
+import { SeaCollapsibleNotesField } from './SeaCollapsibleNotesField';
 import { seaMasterBillIdentity } from './sea-shared-voyage';
 import type { SeaHouseNumberCheck } from './useSeaMasterBillCandidate';
 
@@ -197,13 +198,12 @@ export function HouseBillIdentityFields({
         </Col>
       )}
       <Col xs={24} md={showHouseNo ? 16 : 24}>
-        <ProFormText
+        <SeaCollapsibleNotesField
           name={[fieldKey, 'note']}
           label="分单备注"
           placeholder="请输入分单备注"
-          disabled={disabled || undefined}
-          layout="vertical"
-          fieldProps={{ maxLength: 500 }}
+          disabled={disabled}
+          maxLength={500}
         />
       </Col>
       <Col xs={24}>

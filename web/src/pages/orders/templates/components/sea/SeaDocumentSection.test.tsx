@@ -31,7 +31,9 @@ describe('SeaDocumentSectionComponent', () => {
 
     // 新建号码在主单旁独立注册，无需切换 HBL 页签。
     expect(screen.getByPlaceholderText('请输入分单号')).toBeInTheDocument();
-    expect(screen.queryByText(/添加分单/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /添加分单/ }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText('删除分单')).not.toBeInTheDocument();
     expect(screen.queryByText('箱货分配')).not.toBeInTheDocument();
 

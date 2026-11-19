@@ -5,6 +5,7 @@ import React, { useRef, useState } from 'react';
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import {
+  CollapsibleNotesField,
   GuardedModalForm,
   MODAL_SIZE,
   ProFormSearchableSelect,
@@ -120,10 +121,11 @@ export default function CommissionAdjustmentModal({
         fieldProps={{ maxLength: 500, showCount: true }}
         rules={[{ required: true, message: '请输入调整原因' }]}
       />
-      <ProFormTextArea
+      <CollapsibleNotesField
         name="note"
         label="补充备注"
-        fieldProps={{ maxLength: 500, showCount: true }}
+        placeholder="请输入补充备注"
+        maxLength={500}
       />
     </GuardedModalForm>
   );

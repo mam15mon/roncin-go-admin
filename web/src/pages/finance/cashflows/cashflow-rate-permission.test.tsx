@@ -34,6 +34,7 @@ vi.mock('@/app/access', () => ({
     }),
 }));
 vi.mock('@/components/ui', () => ({
+  CollapsibleNotesField: () => null,
   SearchFilterTemplate: () => null,
   GuardedModalForm: ({
     open,

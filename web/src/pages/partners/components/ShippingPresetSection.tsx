@@ -33,7 +33,11 @@ import {
   Typography,
 } from 'antd';
 import React, { useMemo, useState } from 'react';
-import { AsyncPopconfirm, GuardedModalForm } from '@/components/ui';
+import {
+  AsyncPopconfirm,
+  CollapsibleNotesField,
+  GuardedModalForm,
+} from '@/components/ui';
 import { PartnerShippingPresetType } from '@/enums.generated';
 import {
   partnerServiceCreatePartnerShippingPreset,
@@ -690,11 +694,10 @@ export default function ShippingPresetSection({
           />
         </Col>
         <Col span={24}>
-          <ProFormTextArea
+          <CollapsibleNotesField
             name="remark"
             label="操作备注"
             placeholder="特殊操作要求或单证注意事项"
-            fieldProps={{ rows: 2 }}
           />
         </Col>
       </GuardedModalForm>

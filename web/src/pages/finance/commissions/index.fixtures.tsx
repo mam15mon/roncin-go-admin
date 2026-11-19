@@ -88,6 +88,9 @@ vi.mock('@ant-design/pro-components', () => ({
 }));
 
 vi.mock('@/components/ui', async () => ({
+  CollapsibleNotesField: (
+    await import('@/components/ui/collapsible-notes-field')
+  ).CollapsibleNotesField,
   GuardedModalForm: (await import('@/components/ui/GuardedModalForm'))
     .GuardedModalForm,
   ResponsiveProTable: (await import('@ant-design/pro-components')).ProTable,

@@ -1,4 +1,5 @@
 export * from './async-popconfirm';
+export * from './collapsible-notes-field';
 export * from './column-settings';
 export * from './currency-amount-input';
 export * from './date-presets';

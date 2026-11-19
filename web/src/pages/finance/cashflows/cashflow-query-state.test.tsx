@@ -53,6 +53,9 @@ vi.mock('@/app/access', () => ({
   }),
 }));
 vi.mock('@/components/ui', async () => ({
+  CollapsibleNotesField: (
+    await import('@/components/ui/collapsible-notes-field')
+  ).CollapsibleNotesField,
   SearchFilterTemplate: () => null,
   GuardedModalForm: (await import('@/components/ui/GuardedModalForm'))
     .GuardedModalForm,

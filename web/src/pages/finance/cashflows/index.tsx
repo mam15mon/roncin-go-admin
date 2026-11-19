@@ -4,11 +4,7 @@ import {
   PlusOutlined,
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import {
-  ProFormDatePicker,
-  ProFormText,
-  ProFormTextArea,
-} from '@ant-design/pro-components';
+import { ProFormDatePicker, ProFormText } from '@ant-design/pro-components';
 import { App, Form, Space, Tag } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import React, { useRef, useState } from 'react';
@@ -17,6 +13,7 @@ import { useAccess } from '@/app/access';
 import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
 import {
   AsyncPopconfirm,
+  CollapsibleNotesField,
   type FinanceLedgerMetricCard,
   FinanceLedgerTemplate,
   GuardedModalForm,
@@ -67,7 +64,6 @@ import { getErrorMessage } from '@/utils/errorMessage';
 import { formatAmount, trimDecimal } from '@/utils/format';
 import { generateUUID } from '@/utils/uuid';
 import { makeVersionActions } from '@/utils/versionActions';
-
 import { buildCashflowCreateIntent } from './cashflowCreateIntent';
 import {
   cashflowExportColumns,
@@ -775,10 +771,11 @@ export default function FinanceCashflowsPage() {
           options={paymentMethodOptions}
         />
         <ProFormText name="bankReferenceNo" label="银行水单号" />
-        <ProFormTextArea
+        <CollapsibleNotesField
           name="note"
           label="备注"
-          fieldProps={{ maxLength: 500 }}
+          placeholder="请输入备注"
+          maxLength={500}
         />
       </GuardedModalForm>
     </>

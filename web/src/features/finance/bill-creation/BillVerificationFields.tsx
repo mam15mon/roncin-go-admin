@@ -21,7 +21,7 @@ import {
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 import { useAccess } from '@/app/access';
-import { SectionCard } from '@/components/ui';
+import { CollapsibleNotesField, SectionCard } from '@/components/ui';
 import { paymentMethodOptions } from '@/features/finance/cashflow-entry';
 import { settlementServiceListVerificationCashflowCandidates } from '@/services/roncin/settlementService';
 import { formatAmount } from '@/utils/format';
@@ -187,13 +187,13 @@ export default function BillVerificationFields({
                     </Form.Item>
                   </Col>
                   <Col xs={24} md={16}>
-                    <Form.Item
+                    <CollapsibleNotesField
                       name={[field.name, 'note']}
                       label="核销备注"
+                      placeholder="请输入核销备注"
+                      maxLength={500}
                       rules={[{ max: 500 }]}
-                    >
-                      <Input />
-                    </Form.Item>
+                    />
                   </Col>
                 </Row>
                 <Form.List name={[field.name, 'allocations']}>

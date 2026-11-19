@@ -18,7 +18,10 @@ import Decimal from 'decimal.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAccess } from '@/app/access';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
-import { QuickCreateSelectFooter } from '@/components/ui';
+import {
+  CollapsibleNotesField,
+  QuickCreateSelectFooter,
+} from '@/components/ui';
 import { FinanceBillStatus, PartnerRoleType } from '@/enums.generated';
 import {
   BillDueSettings,
@@ -509,9 +512,12 @@ export default function BillEditModal({
             </Form.Item>
           </Col>
           <Col xs={24}>
-            <Form.Item name="note" label="备注">
-              <Input.TextArea rows={2} maxLength={500} showCount />
-            </Form.Item>
+            <CollapsibleNotesField
+              name="note"
+              label="备注"
+              placeholder="请输入备注"
+              maxLength={500}
+            />
           </Col>
         </Row>
       </Form>

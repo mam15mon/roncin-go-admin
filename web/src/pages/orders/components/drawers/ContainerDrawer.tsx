@@ -1,13 +1,12 @@
 import { ShareAltOutlined } from '@ant-design/icons';
 import type { ProColumns } from '@ant-design/pro-components';
-import {
-  ProFormDigit,
-  ProFormText,
-  ProFormTextArea,
-} from '@ant-design/pro-components';
+import { ProFormDigit, ProFormText } from '@ant-design/pro-components';
 import { App, Button, Typography } from 'antd';
 import React, { forwardRef, useState } from 'react';
-import { ProFormSearchableSelect } from '@/components/ui';
+import {
+  CollapsibleNotesField,
+  ProFormSearchableSelect,
+} from '@/components/ui';
 import {
   type SubEntityDrawerRef,
   SubEntityDrawerTemplate,
@@ -265,11 +264,11 @@ const ContainerDrawer = forwardRef<ContainerDrawerRef, ContainerDrawerProps>(
                 placeholder="请输入体积"
                 rules={[{ required: true, message: '请输入体积' }]}
               />
-              <ProFormTextArea
+              <CollapsibleNotesField
                 name="note"
                 label="备注说明"
                 placeholder="请输入备注 (可选)"
-                fieldProps={{ maxLength: 500, showCount: true }}
+                maxLength={500}
               />
             </>
           )}

@@ -2,6 +2,7 @@ import type { FormInstance } from 'antd';
 import { Col, Form, Input, InputNumber, Modal, Row, Select } from 'antd';
 import React from 'react';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
+import { CollapsibleNotesField } from '@/components/ui';
 
 /** 新建共享物理箱表单值（必填项由表单校验保证）。 */
 export type SeaSharedContainerFormValues = {
@@ -118,9 +119,11 @@ export default function SeaSharedContainerCreateModal({
           </Col>
         </Row>
 
-        <Form.Item name="note" label="备注说明">
-          <Input.TextArea rows={2} placeholder="拼箱注意事项或客户说明" />
-        </Form.Item>
+        <CollapsibleNotesField
+          name="note"
+          label="备注说明"
+          placeholder="拼箱注意事项或客户说明"
+        />
       </Form>
     </Modal>
   );

@@ -17,6 +17,7 @@ import {
 import Decimal from 'decimal.js';
 import { useEffect, useRef } from 'react';
 import { useAccess } from '@/app/access';
+import { CollapsibleNotesField } from '@/components/ui';
 import { settlementServiceListInvoiceProfilesForParty } from '@/services/roncin/settlementService';
 import { formatAmount } from '@/utils/format';
 import {
@@ -359,14 +360,15 @@ export default function InvoiceRegistrationEditor({
                     </>
                   )}
                 </Form.List>
-                <Form.Item
-                  name={[field.name, 'note']}
-                  label="备注"
-                  rules={[{ max: 500 }]}
-                  style={{ marginTop: 12 }}
-                >
-                  <Input />
-                </Form.Item>
+                <div style={{ marginTop: 12 }}>
+                  <CollapsibleNotesField
+                    name={[field.name, 'note']}
+                    label="备注"
+                    placeholder="请输入备注"
+                    maxLength={500}
+                    rules={[{ max: 500 }]}
+                  />
+                </div>
               </Card>
             ))}
             <Form.ErrorList errors={errors.errors} />

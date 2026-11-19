@@ -28,6 +28,7 @@ import dayjs, { type Dayjs } from 'dayjs';
 import React, { useState } from 'react';
 import {
   AsyncPopconfirm,
+  CollapsibleNotesField,
   GuardedModalForm,
   ProFormSearchableSelect,
 } from '@/components/ui';
@@ -489,11 +490,10 @@ export default function ContractCardList({
           />
         </Col>
         <Col span={24}>
-          <ProFormTextArea
+          <CollapsibleNotesField
             name="otherNotes"
             label="其他备注说明"
             placeholder="合同附件及附加说明"
-            fieldProps={{ rows: 2 }}
           />
         </Col>
       </GuardedModalForm>

@@ -15,7 +15,11 @@ import {
 import type { NamePath } from 'antd/es/form/interface';
 import React from 'react';
 import { useAccess } from '@/app/access';
-import { ResponsiveProTable as ProTable, SectionCard } from '@/components/ui';
+import {
+  CollapsibleNotesField,
+  ResponsiveProTable as ProTable,
+  SectionCard,
+} from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { InvoiceRegistrationEditor } from '@/features/finance/invoice-registration';
 import { currencyOptionsQueryOptions } from '@/features/master-data/currencies';
@@ -172,13 +176,13 @@ export default function BillGroupCard({
           </Form.Item>
         </Col>
         <Col span={24}>
-          <Form.Item
+          <CollapsibleNotesField
             name={['groups', groupKey, 'note'] as NamePath}
             label="备注"
+            placeholder="请输入备注"
+            maxLength={500}
             rules={[{ max: 500, message: '备注不能超过 500 字' }]}
-          >
-            <Input maxLength={500} placeholder="选填" />
-          </Form.Item>
+          />
         </Col>
       </Row>
       <SectionCard

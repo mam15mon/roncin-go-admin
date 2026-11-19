@@ -2,7 +2,6 @@ import {
   ProFormDateTimePicker,
   ProFormDigit,
   ProFormText,
-  ProFormTextArea,
 } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -300,11 +299,11 @@ export function AirMasterFields({
       />
       <AirMasterScheduleFields props={props} prefix={prefix} />
       <AirMasterDeclarationFields props={props} prefix={prefix} />
-      <ProFormTextArea
+      <SeaCollapsibleNotesField
         name={[...prefix, 'notes']}
         label="主单备注"
+        placeholder="请输入主单备注"
         disabled={props.readonly}
-        fieldProps={{ maxLength: 1000 }}
       />
     </>
   );

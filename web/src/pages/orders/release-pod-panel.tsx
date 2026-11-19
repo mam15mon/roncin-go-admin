@@ -4,7 +4,7 @@ import type {
   ProColumns,
   ProFormInstance,
 } from '@ant-design/pro-components';
-import { ProFormText, ProFormTextArea } from '@ant-design/pro-components';
+import { ProFormText } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, App, Button, Drawer, Space, Typography } from 'antd';
 import {
@@ -16,6 +16,7 @@ import {
 } from 'react';
 import {
   AsyncPopconfirm,
+  CollapsibleNotesField,
   GuardedModalForm,
   ProFormSearchableSelect,
   ResponsiveProTable as ProTable,
@@ -520,11 +521,11 @@ const ReleasePodPanel = forwardRef<ReleasePodPanelRef, ReleasePodPanelProps>(
             placeholder="请选择关联提单 (可选)"
             disabled={Boolean(documentsError)}
           />
-          <ProFormTextArea
+          <CollapsibleNotesField
             name="note"
             label="备注说明"
             placeholder="请输入备注说明 (可选)"
-            fieldProps={{ maxLength: 500, showCount: true }}
+            maxLength={500}
           />
         </GuardedModalForm>
       </>

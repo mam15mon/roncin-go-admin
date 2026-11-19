@@ -4,11 +4,12 @@ import type {
   ProColumns,
   ProFormInstance,
 } from '@ant-design/pro-components';
-import { ProFormText, ProFormTextArea } from '@ant-design/pro-components';
+import { ProFormText } from '@ant-design/pro-components';
 import { Alert, App, Button, Drawer, Space, Tag } from 'antd';
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import {
   AsyncPopconfirm,
+  CollapsibleNotesField,
   DRAWER_SIZE,
   GuardedModalForm,
   MODAL_SIZE,
@@ -423,11 +424,11 @@ const ShippingDocumentDrawer = forwardRef<
             placeholder="请输入签放方式"
           />
         )}
-        <ProFormTextArea
+        <CollapsibleNotesField
           name="note"
           label="备注"
           placeholder="请输入备注"
-          fieldProps={{ rows: 3, maxLength: 500 }}
+          maxLength={500}
         />
       </GuardedModalForm>
     </>

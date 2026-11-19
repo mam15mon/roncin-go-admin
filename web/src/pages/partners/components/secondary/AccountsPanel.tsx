@@ -4,14 +4,11 @@ import type {
   ProColumns,
   ProFormInstance,
 } from '@ant-design/pro-components';
-import {
-  ProFormSwitch,
-  ProFormText,
-  ProFormTextArea,
-} from '@ant-design/pro-components';
+import { ProFormSwitch, ProFormText } from '@ant-design/pro-components';
 import { App, Button, Space, Tag, Typography } from 'antd';
 import React, { useRef, useState } from 'react';
 import {
+  CollapsibleNotesField,
   GuardedModalForm,
   ProFormSearchableSelect,
   ResponsiveProTable as ProTable,
@@ -314,10 +311,11 @@ export default function AccountsPanel({
           <ProFormSwitch name="isDefaultPayable" label="设为应付默认账户" />
           <ProFormSwitch name="enabled" label="启用账户" />
         </Space>
-        <ProFormTextArea
+        <CollapsibleNotesField
           name="remark"
           label="备注说明"
-          fieldProps={{ rows: 3, maxLength: 500, showCount: true }}
+          placeholder="请输入备注说明"
+          maxLength={500}
         />
       </GuardedModalForm>
     </>

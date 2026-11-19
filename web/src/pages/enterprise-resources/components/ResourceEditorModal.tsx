@@ -15,7 +15,7 @@ import type { MessageInstance } from 'antd/es/message/interface';
 import type { RcFile } from 'antd/es/upload';
 import type { Dispatch, SetStateAction } from 'react';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
-import { MODAL_SIZE } from '@/components/ui';
+import { CollapsibleNotesField, MODAL_SIZE } from '@/components/ui';
 import { PartnerQuickCreateSelect } from '@/features/partners';
 import { isRequestTimeoutError } from '@/requestErrorConfig';
 import { enterpriseResourceServicePrepareEnterpriseResourceImageUpload } from '@/services/roncin/enterpriseResourceService';
@@ -203,9 +203,12 @@ export default function ResourceEditorModal({
                 placeholder="搜索当前组织人员"
               />
             </Form.Item>
-            <Form.Item name="addressRemark" label="备注">
-              <Input.TextArea rows={2} maxLength={500} />
-            </Form.Item>
+            <CollapsibleNotesField
+              name="addressRemark"
+              label="备注"
+              placeholder="请输入备注"
+              maxLength={500}
+            />
           </>
         )}
         {active.type === 2 && (
@@ -290,9 +293,11 @@ export default function ResourceEditorModal({
                 )
               }
             </Form.Item>
-            <Form.Item name="partyRemark" label="内部备注">
-              <Input.TextArea rows={2} />
-            </Form.Item>
+            <CollapsibleNotesField
+              name="partyRemark"
+              label="内部备注"
+              placeholder="请输入内部备注"
+            />
           </>
         )}
         {active.type === 3 && (

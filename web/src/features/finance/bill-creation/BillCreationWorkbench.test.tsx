@@ -340,7 +340,7 @@ describe('BillCreationWorkbench 预览触发边界', () => {
     fireEvent.change(screen.getByDisplayValue('结算单位甲'), {
       target: { value: '新对账抬头' },
     });
-    fireEvent.change(screen.getByPlaceholderText('选填'), {
+    fireEvent.change(screen.getByPlaceholderText('请输入备注'), {
       target: { value: '备注内容' },
     });
     await sleepInAct(700);

@@ -1,5 +1,5 @@
 import type { ProFormInstance } from '@ant-design/pro-components';
-import { ProFormDependency, ProFormTextArea } from '@ant-design/pro-components';
+import { ProFormDependency } from '@ant-design/pro-components';
 import {
   keepPreviousData,
   useMutation,
@@ -23,6 +23,7 @@ import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
 import {
+  CollapsibleNotesField,
   GuardedModalForm,
   MODAL_SIZE,
   ProFormSearchableSelect,
@@ -589,10 +590,11 @@ export default function CommissionCreateModal({
           );
         }}
       </ProFormDependency>
-      <ProFormTextArea
+      <CollapsibleNotesField
         name="note"
         label="备注"
-        fieldProps={{ maxLength: 500 }}
+        placeholder="请输入备注"
+        maxLength={500}
       />
       <ProFormDependency name={['verificationId', 'nettingId', 'candidateKey']}>
         {(values: Partial<CreateValues>) => {

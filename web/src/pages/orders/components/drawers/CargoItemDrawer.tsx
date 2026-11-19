@@ -1,12 +1,9 @@
 import type { ProColumns } from '@ant-design/pro-components';
-import {
-  ProFormDigit,
-  ProFormText,
-  ProFormTextArea,
-} from '@ant-design/pro-components';
+import { ProFormDigit, ProFormText } from '@ant-design/pro-components';
 import { useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 import React, { forwardRef } from 'react';
+import { CollapsibleNotesField } from '@/components/ui';
 import {
   type SubEntityDrawerRef,
   SubEntityDrawerTemplate,
@@ -256,11 +253,11 @@ const CargoItemDrawer = forwardRef<CargoItemDrawerRef, CargoItemDrawerProps>(
               min={0.001}
               placeholder="请输入净重 (可选)"
             />
-            <ProFormTextArea
+            <CollapsibleNotesField
               name="note"
               label="备注说明"
               placeholder="请输入备注 (可选)"
-              fieldProps={{ maxLength: 500, showCount: true }}
+              maxLength={500}
             />
           </>
         )}

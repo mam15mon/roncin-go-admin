@@ -10,6 +10,7 @@ import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
 import {
+  CollapsibleNotesField,
   ExchangeRatePreviewCard,
   GuardedModalForm,
   ProFormSearchableSelect,
@@ -521,11 +522,11 @@ export default function FeeSupplementModal({
           </Col>
 
           <Col span={24}>
-            <ProFormTextArea
+            <CollapsibleNotesField
               name="note"
               label="备注说明"
               placeholder="请输入费用相关备注（可选）"
-              fieldProps={{ rows: 2, maxLength: 500, showCount: true }}
+              maxLength={500}
             />
           </Col>
         </Row>
