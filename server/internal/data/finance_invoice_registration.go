@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"sort"
+	"strings"
 	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
@@ -192,6 +193,65 @@ func assertInvoiceBillsHaveNoSettlement(ctx context.Context, client *ent.Client,
 	}
 	if exists {
 		return biz.ErrFinanceInvoiceSettlementDependency
+	}
+	return nil
+}
+
+// enrichInvoiceReverseBlockers 批量投影已开具发票不能作废/红冲的原因：关联有效账单存在有效核销
+// 或已确认对冲时列出需先回退的单据。口径与 assertInvoiceBillsHaveNoSettlement 一致，查询次数与发票数无关。
+func enrichInvoiceReverseBlockers(ctx context.Context, client *ent.Client, invoices []*biz.FinanceInvoice) error {
+	billIDs := []uuid.UUID{}
+	seenBill := map[uuid.UUID]bool{}
+	for _, item := range invoices {
+		item.ReverseBlockedReason = ""
+		if item.Status != biz.FinanceInvoiceIssued {
+			continue
+		}
+		for _, link := range item.Links {
+			if link.Active && !seenBill[link.BillID] {
+				seenBill[link.BillID] = true
+				billIDs = append(billIDs, link.BillID)
+			}
+		}
+	}
+	if len(billIDs) == 0 {
+		return nil
+	}
+	actions := map[uuid.UUID][]string{}
+	verifications, err := client.FinanceVerificationAllocation.Query().Where(verificationallocent.BillIDIn(billIDs...), verificationallocent.ActiveEQ(true), verificationallocent.HasVerificationWith(verificationent.StatusEQ(verificationent.StatusACTIVE))).WithVerification().Order(verificationallocent.ByID()).All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, link := range verifications {
+		actions[link.BillID] = append(actions[link.BillID], "反核销 "+link.Edges.Verification.VerificationNo)
+	}
+	nettings, err := client.FinanceNettingAllocation.Query().Where(nettingallocent.BillIDIn(billIDs...), nettingallocent.ActiveEQ(true), nettingallocent.HasNettingWith(nettingent.StatusEQ(nettingent.StatusCONFIRMED))).WithNetting().Order(nettingallocent.ByID()).All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, link := range nettings {
+		actions[link.BillID] = append(actions[link.BillID], "反对冲 "+link.Edges.Netting.NettingNo)
+	}
+	for _, item := range invoices {
+		if item.Status != biz.FinanceInvoiceIssued {
+			continue
+		}
+		seen := map[string]bool{}
+		steps := []string{}
+		for _, link := range item.Links {
+			if !link.Active {
+				continue
+			}
+			for _, action := range actions[link.BillID] {
+				if !seen[action] {
+					seen[action] = true
+					steps = append(steps, action)
+				}
+			}
+		}
+		if len(steps) > 0 {
+			item.ReverseBlockedReason = "请先" + strings.Join(steps, "、") + "，再作废或红冲"
+		}
 	}
 	return nil
 }

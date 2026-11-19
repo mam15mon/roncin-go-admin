@@ -1,12 +1,13 @@
 import {
   CloseCircleOutlined,
+  DownOutlined,
   EyeOutlined,
   PlusOutlined,
   SwapOutlined,
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
-import { App, Form, Space, Tag } from 'antd';
+import { App, Dropdown, Form, Space, Tag, Tooltip } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import React, { useRef, useState } from 'react';
 import { useInitialState } from '@/app/AppProvider';
@@ -65,6 +66,11 @@ type InvoiceLedgerFilterParams = {
   keyword?: string;
   direction?: string;
   status?: string;
+};
+
+const disabledActionStyle: React.CSSProperties = {
+  color: 'rgba(0, 0, 0, 0.25)',
+  cursor: 'not-allowed',
 };
 
 const invoiceFilterFields: FilterSettingsField[] = [
@@ -309,6 +315,20 @@ export default function FinanceInvoicesPage() {
       },
     },
     {
+      title: '税务发票号',
+      dataIndex: 'taxInvoiceNo',
+      width: 160,
+      search: false,
+      renderText: (v) => v || '-',
+    },
+    {
+      title: '开票日期',
+      dataIndex: 'invoiceDate',
+      width: 110,
+      search: false,
+      renderText: (v) => v || '-',
+    },
+    {
       title: '结算单位',
       dataIndex: 'settlementPartyName',
       width: 220,
@@ -333,6 +353,33 @@ export default function FinanceInvoicesPage() {
           {formatAmount(r.totalAmount)} {r.currency}
         </strong>
       ),
+    },
+    {
+      title: '税额',
+      dataIndex: 'taxAmount',
+      width: 120,
+      align: 'right',
+      search: false,
+      render: (_, r) => formatAmount(r.taxAmount),
+    },
+    {
+      title: '折本币金额',
+      dataIndex: 'baseCurrencyAmount',
+      width: 145,
+      align: 'right',
+      search: false,
+      render: (_, r) =>
+        r.baseCurrencyAmount ? (
+          <strong
+            style={{
+              color: r.direction === 'RECEIVABLE' ? '#1677ff' : '#fa8c16',
+            }}
+          >
+            {formatAmount(r.baseCurrencyAmount)} {r.baseCurrency}
+          </strong>
+        ) : (
+          '-'
+        ),
     },
     {
       title: '开票汇率',
@@ -368,95 +415,89 @@ export default function FinanceInvoicesPage() {
       },
     },
     {
-      title: '折本币金额',
-      dataIndex: 'baseCurrencyAmount',
-      width: 145,
-      align: 'right',
-      search: false,
-      render: (_, r) =>
-        r.baseCurrencyAmount ? (
-          <strong
-            style={{
-              color: r.direction === 'RECEIVABLE' ? '#1677ff' : '#fa8c16',
-            }}
-          >
-            {formatAmount(r.baseCurrencyAmount)} {r.baseCurrency}
-          </strong>
-        ) : (
-          '-'
-        ),
-    },
-    {
-      title: '税额',
-      dataIndex: 'taxAmount',
-      width: 120,
-      align: 'right',
-      search: false,
-      render: (_, r) => formatAmount(r.taxAmount),
-    },
-    {
-      title: '税务发票号',
-      dataIndex: 'taxInvoiceNo',
-      width: 160,
-      search: false,
-      renderText: (v) => v || '-',
-    },
-    {
-      title: '开票日期',
-      dataIndex: 'invoiceDate',
-      width: 110,
-      search: false,
-      renderText: (v) => v || '-',
-    },
-    {
       title: '操作',
       valueType: 'option',
       fixed: 'right',
-      width: 210,
-      render: (_, r) => [
-        <a key="detail" onClick={() => void showDetail(r)}>
-          <EyeOutlined /> 详情
-        </a>,
-        access.canUpdateFinanceInvoices &&
-        access.canOperateOrganization(r.organizationId) &&
-        r.status === FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED ? (
-          <a key="revise" onClick={() => setReviseTarget(r)}>
-            修订 / 影响检查
-          </a>
-        ) : null,
-        access.canUpdateFinanceInvoices &&
-        access.canOperateOrganization(r.organizationId) &&
-        (r.status === FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_DRAFT ||
-          r.status === FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED) ? (
-          <a
-            key="cancel"
-            style={{ color: '#ff4d4f' }}
-            onClick={() => {
-              cancelForm.resetFields();
-              setCancelTarget(r);
-            }}
-          >
-            <CloseCircleOutlined />{' '}
-            {r.status === FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED
-              ? '作废'
-              : '取消'}
-          </a>
-        ) : null,
-        access.canUpdateFinanceInvoices &&
-        access.canOperateOrganization(r.organizationId) &&
-        r.status === FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED ? (
-          <a
-            key="red-flush"
-            style={{ color: '#cf1322' }}
-            onClick={() => {
-              setRedFlushTarget(r);
-              redFlushForm.setFieldsValue({ redInvoiceDate: dayjs() });
-            }}
-          >
-            <SwapOutlined /> 红冲
-          </a>
-        ) : null,
-      ],
+      width: 150,
+      render: (_, r) => {
+        const canWrite =
+          access.canUpdateFinanceInvoices &&
+          access.canOperateOrganization(r.organizationId);
+        const issued =
+          r.status === FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED;
+        const statusBlocked = issued
+          ? undefined
+          : `发票${invoiceStateText(r.status, r.direction)}，不能操作`;
+        // 不可操作时置灰保留入口，悬停说明原因；已结算依赖由服务端给出需先回退的单据。
+        const reverseBlocked =
+          statusBlocked || r.reverseBlockedReason || undefined;
+        const disabledLabel = (label: React.ReactNode, reason: string) => (
+          <Tooltip title={reason} placement="left">
+            <span aria-disabled="true" style={{ display: 'block' }}>
+              {label}
+            </span>
+          </Tooltip>
+        );
+        return [
+          <a key="detail" onClick={() => void showDetail(r)}>
+            <EyeOutlined /> 详情
+          </a>,
+          canWrite ? (
+            issued ? (
+              <a key="revise" onClick={() => setReviseTarget(r)}>
+                修订
+              </a>
+            ) : (
+              <Tooltip key="revise" title={statusBlocked}>
+                <span aria-disabled="true" style={disabledActionStyle}>
+                  修订
+                </span>
+              </Tooltip>
+            )
+          ) : null,
+          canWrite ? (
+            <Dropdown
+              key="more"
+              trigger={['click']}
+              menu={{
+                items: [
+                  {
+                    key: 'cancel',
+                    danger: !reverseBlocked,
+                    disabled: Boolean(reverseBlocked),
+                    icon: <CloseCircleOutlined />,
+                    label: reverseBlocked
+                      ? disabledLabel('作废', reverseBlocked)
+                      : '作废',
+                  },
+                  {
+                    key: 'red-flush',
+                    danger: !reverseBlocked,
+                    disabled: Boolean(reverseBlocked),
+                    icon: <SwapOutlined />,
+                    label: reverseBlocked
+                      ? disabledLabel('红冲', reverseBlocked)
+                      : '红冲',
+                  },
+                ],
+                onClick: ({ key }) => {
+                  if (key === 'cancel') {
+                    cancelForm.resetFields();
+                    setCancelTarget(r);
+                  } else {
+                    setRedFlushTarget(r);
+                    redFlushForm.setFieldsValue({ redInvoiceDate: dayjs() });
+                  }
+                },
+              }}
+            >
+              <a onClick={(event) => event.preventDefault()}>
+                更多 <DownOutlined />
+              </a>
+            </Dropdown>
+          ) : null,
+        ];
+      },
     },
   ];
 
@@ -480,11 +521,12 @@ export default function FinanceInvoicesPage() {
       valueColor: '#fa8c16',
     },
     {
-      key: 'issued-count',
-      title: '已开具 / 已收票',
-      value: metricStats.issuedCount,
+      // 草稿已退役，筛选结果中非已开具/已收票的即为已作废或已红冲。
+      key: 'reversed-count',
+      title: '已作废 / 已红冲',
+      value: Math.max(metricStats.totalCount - metricStats.issuedCount, 0),
       suffix: '笔',
-      valueColor: '#52c41a',
+      valueColor: '#cf1322',
     },
   ];
 

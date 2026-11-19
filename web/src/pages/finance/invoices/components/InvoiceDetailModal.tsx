@@ -1,14 +1,15 @@
 import {
   Descriptions,
+  Flex,
   Space,
   type TableColumnsType,
   Tag,
-  Typography,
 } from 'antd';
 import React from 'react';
 import {
   DescriptionsDetailModal,
   DItem,
+  SectionCard,
   ResponsiveTable as Table,
 } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
@@ -219,35 +220,40 @@ export default function InvoiceDetailModal({
       )}
     >
       {(detail) => (
-        <>
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            {lineColumnSettings.entry}
-          </div>
-          <Table<API.FinanceInvoiceLine>
-            rowKey="id"
-            size="small"
-            bordered
-            pagination={false}
-            style={{ marginTop: 16 }}
-            dataSource={detail.lines || []}
-            columns={lineColumnSettings.columns}
-          />
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            {billLinkColumnSettings.entry}
-          </div>
-          <Table
-            rowKey="id"
-            size="small"
-            pagination={false}
-            style={{ marginTop: 16 }}
-            dataSource={detail.billLinks || []}
-            columns={billLinkColumnSettings.columns}
-          />
-          <Typography.Title level={5}>逐账单与费用分配追溯</Typography.Title>
-          <InvoiceAllocationDetails links={detail.billLinks} />
-          <Typography.Title level={5}>修订历史</Typography.Title>
-          <InvoiceRevisionHistory revisions={detail.revisions} />
-        </>
+        <Flex vertical gap={12} style={{ marginTop: 16 }}>
+          <SectionCard
+            title={`开票明细（${detail.lines?.length ?? 0} 行）`}
+            extra={lineColumnSettings.entry}
+            className="roncin-section-card--flush"
+          >
+            <Table<API.FinanceInvoiceLine>
+              rowKey="id"
+              size="small"
+              pagination={false}
+              dataSource={detail.lines || []}
+              columns={lineColumnSettings.columns}
+            />
+          </SectionCard>
+          <SectionCard
+            title={`关联账单（${detail.billLinks?.length ?? 0} 张）`}
+            extra={billLinkColumnSettings.entry}
+            className="roncin-section-card--flush"
+          >
+            <Table
+              rowKey="id"
+              size="small"
+              pagination={false}
+              dataSource={detail.billLinks || []}
+              columns={billLinkColumnSettings.columns}
+            />
+          </SectionCard>
+          <SectionCard title="逐账单与费用分配追溯" collapsible>
+            <InvoiceAllocationDetails links={detail.billLinks} />
+          </SectionCard>
+          <SectionCard title="修订历史" collapsible>
+            <InvoiceRevisionHistory revisions={detail.revisions} />
+          </SectionCard>
+        </Flex>
       )}
     </DescriptionsDetailModal>
   );

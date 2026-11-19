@@ -91,7 +91,9 @@ type FinanceInvoice struct {
 	Links                                  []*FinanceInvoiceBill
 	Lines                                  []*FinanceInvoiceLine
 	Revisions                              []*FinanceInvoiceRevision
-	CreatedAt, UpdatedAt                   time.Time
+	// ReverseBlockedReason 为已开具发票不能作废/红冲时的原因与回退指引，可操作时为空。
+	ReverseBlockedReason string
+	CreatedAt, UpdatedAt time.Time
 }
 
 type FinanceInvoiceLine struct {

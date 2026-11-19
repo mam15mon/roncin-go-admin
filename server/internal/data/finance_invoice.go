@@ -117,6 +117,9 @@ func (r *financeInvoiceRepo) listScopedSnapshot(ctx context.Context, organizatio
 		}
 		result.Items = append(result.Items, converted)
 	}
+	if err := enrichInvoiceReverseBlockers(ctx, client, result.Items); err != nil {
+		return nil, err
+	}
 	return result, nil
 }
 
@@ -143,6 +146,9 @@ func (r *financeInvoiceRepo) GetScoped(ctx context.Context, organizationIDs []uu
 		}
 		result, err = financeInvoiceToBiz(item)
 		if err != nil {
+			return err
+		}
+		if err := enrichInvoiceReverseBlockers(readCtx, client, []*biz.FinanceInvoice{result}); err != nil {
 			return err
 		}
 		return r.enrichInvoiceRevisionNames(readCtx, client, result)

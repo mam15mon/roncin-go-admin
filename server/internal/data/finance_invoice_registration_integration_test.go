@@ -15,6 +15,8 @@ import (
 	invoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	commandent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicecommand"
 	allocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicefeeallocation"
+	verificationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
+	verificationallocent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	number "github.com/roncin/roncin-go-admin/server/internal/data/ent/numberrule"
 	"github.com/shopspring/decimal"
 )
@@ -257,5 +259,15 @@ func TestFinanceInvoiceRegistrationCrossBillAndSettlementPostgres(t *testing.T) 
 	}
 	if d.db.FinanceInvoice.GetX(ctx, inv.ID).Status != invoiceent.StatusISSUED {
 		t.Fatal("阻断后原发票事实不变")
+	}
+	// 列表与详情投影同一阻断原因，并指明需先反核销的单据。
+	verificationNo := d.db.FinanceVerification.Query().Where(verificationent.HasAllocationsWith(verificationallocent.BillIDEQ(a.ID))).OnlyX(ctx).VerificationNo
+	detail, err := NewFinanceInvoiceRepo(d).Get(ctx, f.organizationID, inv.ID)
+	if err != nil || detail.ReverseBlockedReason != "请先反核销 "+verificationNo+"，再作废或红冲" {
+		t.Fatalf("详情不能作废原因 = %q %v", detail.ReverseBlockedReason, err)
+	}
+	listed, err := NewFinanceInvoiceRepo(d).List(ctx, f.organizationID, biz.FinanceInvoiceFilter{Page: 1, PageSize: 20, Keyword: inv.RecordNo})
+	if err != nil || len(listed.Items) != 1 || listed.Items[0].ReverseBlockedReason != detail.ReverseBlockedReason {
+		t.Fatalf("列表不能作废原因不一致: %+v %v", listed, err)
 	}
 }

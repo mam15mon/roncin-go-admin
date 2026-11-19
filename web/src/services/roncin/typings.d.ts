@@ -3373,6 +3373,9 @@ declare namespace API {
     organizationId?: string;
     organizationName?: string;
     revisions?: FinanceInvoiceRevision[];
+    /** reverse_blocked_reason 为已开具发票当前不能作废或红冲的原因与需先回退的单据（如「请先反核销 WO001，再作废或红冲」）；
+ 可作废/红冲或非已开具状态时为空。列表与详情投影，提交时服务端仍在锁内复核。 */
+    reverseBlockedReason?: string;
   };
 
   type FinanceInvoiceBill = {

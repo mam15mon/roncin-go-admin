@@ -16,7 +16,7 @@ import {
 } from '@/services/roncin/settlementService';
 import { toTableRequest } from '@/utils/api';
 import { getErrorMessage } from '@/utils/errorMessage';
-import { formatAmount } from '@/utils/format';
+import { formatAmount, trimDecimal } from '@/utils/format';
 import { generateUUID } from '@/utils/uuid';
 import { newInvoiceRecord, rebuildUntouchedRecords } from './autofill';
 import InvoiceRegistrationEditor from './InvoiceRegistrationEditor';
@@ -40,6 +40,11 @@ type Values = {
 };
 
 /** 每次打开重建会话；关闭和切公司后旧写响应不能影响新表单。 */
+/** 回填金额去掉后端 8 位小数的尾零，提交仍为原始十进制字符串。 */
+function amountInput(value?: string): string {
+  return value ? trimDecimal(value) : '';
+}
+
 export default function InvoiceRegistrationModal(props: Props) {
   const { initialState } = useInitialState();
   const org = initialState?.currentUser?.currentOrganization?.id;
@@ -128,19 +133,19 @@ function RegistrationSession({
           invoiceType: invoice.invoiceType ?? '',
           taxInvoiceNo: invoice.taxInvoiceNo ?? '',
           invoiceDate: dayjs(invoice.invoiceDate),
-          totalAmount: invoice.totalAmount ?? '',
+          totalAmount: amountInput(invoice.totalAmount),
           totalSource: 'manual',
           note: invoice.note,
           allocations: (invoice.billLinks ?? [])
             .filter((link) => link.active === true)
             .map((link) => ({
               billId: link.billId ?? '',
-              amount: link.amount ?? '',
+              amount: amountInput(link.amount),
               amountSource: 'manual',
               fees: (link.fees ?? []).map((fee) => ({
                 orderFeeId: fee.orderFeeId ?? '',
-                amount: fee.amount ?? '',
-                taxAmount: fee.taxAmount ?? '0',
+                amount: amountInput(fee.amount),
+                taxAmount: amountInput(fee.taxAmount) || '0',
                 amountSource: 'manual',
                 taxSource: 'manual',
               })),
@@ -443,16 +448,6 @@ function RegistrationSession({
               bills={sources}
             />
           )}
-          <Form.Item
-            name="reason"
-            label="修订原因"
-            rules={[
-              { required: true, whitespace: true, message: '请填写修订原因' },
-              { max: 500 },
-            ]}
-          >
-            <Input.TextArea />
-          </Form.Item>
         </>
       )}
       {!reviseInvoice && !initialBills && (
@@ -534,6 +529,25 @@ function RegistrationSession({
               : undefined
           }
         />
+      )}
+      {baseline && (
+        // 修订原因放在发票内容之后、提交按钮之前，先改内容再说明原因。
+        <Form.Item
+          name="reason"
+          label="修订原因"
+          rules={[
+            { required: true, whitespace: true, message: '请填写修订原因' },
+            { max: 500 },
+          ]}
+          style={{ marginTop: 12 }}
+        >
+          <Input.TextArea
+            autoSize={{ minRows: 2, maxRows: 4 }}
+            maxLength={500}
+            showCount
+            placeholder="说明本次修订的原因"
+          />
+        </Form.Item>
       )}
     </GuardedModalForm>
   );

@@ -7766,8 +7766,11 @@ type FinanceInvoice struct {
 	OrganizationId           string                    `protobuf:"bytes,41,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
 	OrganizationName         string                    `protobuf:"bytes,42,opt,name=organization_name,json=organizationName,proto3" json:"organization_name,omitempty"`
 	Revisions                []*FinanceInvoiceRevision `protobuf:"bytes,43,rep,name=revisions,proto3" json:"revisions,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	// reverse_blocked_reason 为已开具发票当前不能作废或红冲的原因与需先回退的单据（如「请先反核销 WO001，再作废或红冲」）；
+	// 可作废/红冲或非已开具状态时为空。列表与详情投影，提交时服务端仍在锁内复核。
+	ReverseBlockedReason string `protobuf:"bytes,44,opt,name=reverse_blocked_reason,json=reverseBlockedReason,proto3" json:"reverse_blocked_reason,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *FinanceInvoice) Reset() {
@@ -8099,6 +8102,13 @@ func (x *FinanceInvoice) GetRevisions() []*FinanceInvoiceRevision {
 		return x.Revisions
 	}
 	return nil
+}
+
+func (x *FinanceInvoice) GetReverseBlockedReason() string {
+	if x != nil {
+		return x.ReverseBlockedReason
+	}
+	return ""
 }
 
 type ListInvoicesResponse struct {
@@ -22630,7 +22640,7 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\bcurrency\x18\t \x01(\tR\bcurrency\x12*\n" +
 	"\x11source_line_count\x18\n" +
 	" \x01(\x05R\x0fsourceLineCountB\v\n" +
-	"\t_tax_rate\"\xf8\x11\n" +
+	"\t_tax_rate\"\xae\x12\n" +
 	"\x0eFinanceInvoice\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\trecord_no\x18\x02 \x01(\tR\brecordNo\x12\x1c\n" +
@@ -22682,7 +22692,8 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\x14base_currency_amount\x18( \x01(\tH\x15R\x12baseCurrencyAmount\x88\x01\x01\x12'\n" +
 	"\x0forganization_id\x18) \x01(\tR\x0eorganizationId\x12+\n" +
 	"\x11organization_name\x18* \x01(\tR\x10organizationName\x12@\n" +
-	"\trevisions\x18+ \x03(\v2\".finance.v1.FinanceInvoiceRevisionR\trevisionsB\x11\n" +
+	"\trevisions\x18+ \x03(\v2\".finance.v1.FinanceInvoiceRevisionR\trevisions\x124\n" +
+	"\x16reverse_blocked_reason\x18, \x01(\tR\x14reverseBlockedReasonB\x11\n" +
 	"\x0f_tax_invoice_noB\x0f\n" +
 	"\r_invoice_dateB\a\n" +
 	"\x05_noteB\f\n" +
