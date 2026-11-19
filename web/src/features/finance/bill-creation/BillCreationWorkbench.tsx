@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, App, Form, Modal, Steps } from 'antd';
+import { Alert, App, Flex, Form, Modal, Steps } from 'antd';
 import React, {
   useCallback,
   useEffect,
@@ -708,27 +708,40 @@ export default function BillCreationWorkbench({
 
   return (
     <Modal
-      title={mode === 'NETTING' ? '费用批量对冲建账' : '费用批量转账单'}
+      title={
+        // 步骤条并入标题行，只做进度提示，不再单独占据内容区一行
+        <Flex align="center" gap={24} style={{ paddingRight: 32 }}>
+          <span style={{ flex: 'none' }}>
+            {mode === 'NETTING' ? '费用批量对冲建账' : '费用批量转账单'}
+          </span>
+          <Steps
+            current={current}
+            size="small"
+            style={{ flex: 1, maxWidth: 560, marginLeft: 'auto' }}
+            items={[
+              { title: '选择费用' },
+              { title: '拆单策略' },
+              { title: '账单资料' },
+              { title: '生成完成' },
+            ]}
+          />
+        </Flex>
+      }
       open={open}
       width={MODAL_SIZE.XL}
       destroyOnHidden
       mask={{ closable: false }}
-      styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}
+      styles={{
+        // 预留滚动条槽位：内容超出出现滚动条时不挤压宽度、不触发重排
+        body: {
+          maxHeight: '70vh',
+          overflowY: 'auto',
+          scrollbarGutter: 'stable',
+        },
+      }}
       footer={footer}
       onCancel={onClose}
     >
-      <Steps
-        current={current}
-        size="small"
-        style={{ marginBottom: 24 }}
-        items={[
-          { title: '选择费用' },
-          { title: '拆单策略' },
-          { title: '账单资料' },
-          { title: '生成完成' },
-        ]}
-      />
-
       {current === 0 && (
         <BillCandidateSelectionStep
           fixedSelection={fixedSelection}

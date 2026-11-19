@@ -61,6 +61,7 @@ export default function BillGroupNavigator({
         background: '#fff',
         maxHeight: '58vh',
         overflowY: 'auto',
+        scrollbarGutter: 'stable',
       }}
     >
       <div
