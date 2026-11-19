@@ -18,7 +18,7 @@ import {
   confirmOrderTermination,
 } from './order-detail-transitions';
 
-// 请求层吞错时会返回空值，结案 mock 显式覆盖这一运行时契约。
+// 请求层吞错时会返回空值，完结 mock 显式覆盖这一运行时契约。
 const transitionClosure = vi.hoisted(() =>
   vi.fn<
     (
@@ -176,7 +176,7 @@ describe('订单详情状态确认函数', () => {
       onCompleted,
     );
     render(getConfig().content);
-    expect(screen.getByText(/完结后再审批锁单、建立账单/)).toBeInTheDocument();
+    expect(screen.getByText(/完结后再锁定订单、建立账单/)).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     await getConfig().onOk();
 
@@ -193,7 +193,7 @@ describe('订单详情状态确认函数', () => {
     expect(onCompleted).toHaveBeenCalledOnce();
   });
 
-  it('反结案不提供备注输入，直接确认提交', async () => {
+  it('重开不提供备注输入，直接确认提交', async () => {
     const { app, getConfig } = createApp();
     const onCompleted = vi.fn();
     transitionClosure.mockResolvedValueOnce({ data: { id: 'order-1' } });
@@ -205,9 +205,9 @@ describe('订单详情状态确认函数', () => {
     );
     render(getConfig().content);
     expect(
-      screen.queryByText(/完结后再审批锁单、建立账单/),
+      screen.queryByText(/完结后再锁定订单、建立账单/),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('确认反结案并重新激活订单？')).toBeInTheDocument();
+    expect(screen.getByText('确认重开订单？')).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     await getConfig().onOk();
     expect(transitionClosure).toHaveBeenCalledWith(
@@ -223,7 +223,7 @@ describe('订单详情状态确认函数', () => {
   });
 
   it.each(['empty', 'rejected'] as const)(
-    '后台新增待审导致结案%s失败时不报成功、不刷新',
+    '后台新增待审导致完结%s失败时不报成功、不刷新',
     async (failure) => {
       const { app, getConfig } = createApp();
       const onCompleted = vi.fn();
@@ -231,7 +231,7 @@ describe('订单详情状态确认函数', () => {
         transitionClosure.mockResolvedValueOnce(undefined);
       else
         transitionClosure.mockRejectedValueOnce(
-          new Error('存在待审核补录，请先处理后再结案'),
+          new Error('存在待审核补录，请先处理后再完结'),
         );
       confirmOrderClosure(
         app,

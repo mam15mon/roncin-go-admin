@@ -86,7 +86,7 @@ it.each([
     required: true,
   },
   {
-    name: '结案',
+    name: '完结',
     confirm: confirmOrderClosure,
     api: orderServiceTransitionOrderClosure,
     target: OrderClosureStatus.ORDER_CLOSURE_STATUS_CLOSED,

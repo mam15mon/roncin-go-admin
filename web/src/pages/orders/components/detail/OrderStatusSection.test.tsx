@@ -320,7 +320,7 @@ describe('OrderStatusSection', () => {
         {section.content}
       </App>,
     );
-    fireEvent.click(screen.getByRole('button', { name: '反结案' }));
+    fireEvent.click(screen.getByRole('button', { name: '重开订单' }));
     expect(reopen).toHaveBeenCalledOnce();
   });
 });

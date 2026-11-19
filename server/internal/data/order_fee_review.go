@@ -534,7 +534,7 @@ func attachFeeCapabilities(ctx context.Context, client *ent.Client, o *ent.Order
 			f.BlockedReasons = append(f.BlockedReasons, "费用已建立账单，请先逐步回退至账单未建立")
 		}
 		if f.HasPendingChange {
-			f.BlockedReasons = append(f.BlockedReasons, "原费用存在待补审申请，暂不能建账")
+			f.BlockedReasons = append(f.BlockedReasons, "原费用存在待审更正，暂不能建账")
 		}
 	}
 	return nil

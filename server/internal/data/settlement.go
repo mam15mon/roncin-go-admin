@@ -616,7 +616,7 @@ func (r *settlementRepo) listFeeLedger(ctx context.Context, organizationIDs []uu
 		ledgerItem.HasPendingFeeCorrection = pendingCorrections[businessOrder.ID]
 		ledgerItem.CanBill = biz.RequiresAccounting(fee) && !fee.HasActiveBill && !pendingSources[fee.ID]
 		if pendingSources[fee.ID] {
-			ledgerItem.BlockedReasons = append(ledgerItem.BlockedReasons, "原费用存在待补审申请，暂不能建账")
+			ledgerItem.BlockedReasons = append(ledgerItem.BlockedReasons, "原费用存在待审更正，暂不能建账")
 		}
 		if fee.HasActiveBill {
 			ledgerItem.BlockedReasons = append(ledgerItem.BlockedReasons, "费用已进入有效账单")

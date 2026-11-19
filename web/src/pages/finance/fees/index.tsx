@@ -273,7 +273,7 @@ export default function FinanceFeeLedgerPage() {
           const invalidRows = rows.filter((row) => !canCreateBill(row));
           if (invalidRows.length > 0) {
             message.warning(
-              '请选择可建账的未建账费用；待审补录仅限制对应原费用，具体原因见建账限制列',
+              '请选择可建账的未建账费用；待审更正仅限制对应原费用，具体原因见建账限制列',
             );
             return;
           }
@@ -308,7 +308,7 @@ export default function FinanceFeeLedgerPage() {
                     );
                     if (invalidRows.length > 0) {
                       message.warning(
-                        '请选择可建账的未建账费用；待审补录仅限制对应原费用，具体原因见建账限制列',
+                        '请选择可建账的未建账费用；待审更正仅限制对应原费用，具体原因见建账限制列',
                       );
                       return;
                     }

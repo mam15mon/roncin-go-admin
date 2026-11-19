@@ -327,7 +327,7 @@ export function FeeCorrectionSection({
       <Alert
         type="info"
         showIcon
-        title="批准后保留原费用与审批记录，财务按更正结果处理账单、票据和收付款。业务结案状态不受影响。"
+        title="批准后保留原费用与审批记录，财务按更正结果处理账单、票据和收付款。业务完结状态不受影响。"
         style={{ marginBottom: 12 }}
       />
       <ResponsiveProTable<Correction>

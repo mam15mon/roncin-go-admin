@@ -241,7 +241,7 @@ export function confirmOrderTermination(
   return true;
 }
 
-/** 结案与反结案仅确认操作，不收集备注。 */
+/** 完结与重开仅确认操作，不收集备注。 */
 export function confirmOrderClosure(
   app: TransitionApp,
   order: API.Order,
@@ -258,13 +258,13 @@ export function confirmOrderClosure(
   const isReopen =
     targetStatus === OrderClosureStatus.ORDER_CLOSURE_STATUS_OPEN;
   showTransitionConfirm(app, options, () => ({
-    title: isReopen ? '反结案/重新激活订单' : '完结订单',
+    title: isReopen ? '重开订单' : '完结订单',
 
     content: (
       <div style={{ marginTop: 12 }}>
         {isReopen
-          ? '确认反结案并重新激活订单？'
-          : '请确认订单资料与费用已录入完成，完结后再审批锁单、建立账单。未处理的订单异常或待审批费用变更会阻止完结；尚未完成的主流程节点将自动补齐。'}
+          ? '确认重开订单？'
+          : '请确认订单资料与费用已录入完成，完结后再锁定订单、建立账单。未处理的订单异常或待审费用变更会阻止完结；尚未完成的主流程节点将自动补齐。'}
       </div>
     ),
     async onOk(): Promise<false | undefined> {
@@ -279,7 +279,7 @@ export function confirmOrderClosure(
       );
       if (!isWriteResponse(response, true)) return Promise.reject();
       if (!response?.data) return Promise.reject();
-      app.message.success(isReopen ? '反结案成功' : '完结订单成功');
+      app.message.success(isReopen ? '重开成功' : '完结订单成功');
       await onCompleted(response.data);
 
       return undefined;

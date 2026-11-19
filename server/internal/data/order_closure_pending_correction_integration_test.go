@@ -48,13 +48,13 @@ func transitionClosureForTest(ctx context.Context, f *feeSupplementPostgresFixtu
 func requireClosureBlocked(t *testing.T, err error) {
 	t.Helper()
 	if err == nil {
-		t.Fatal("结案必须被阻断")
+		t.Fatal("完结必须被阻断")
 	}
 	detail := errors.FromError(err)
 	if detail.Code != 409 || detail.Reason != "ORDER_CLOSURE_BLOCKED" {
-		t.Fatalf("结案错误不符: %v", err)
+		t.Fatalf("完结错误不符: %v", err)
 	}
-	if detail.Message != "存在待审费用变更，请先处理后再结案" {
+	if detail.Message != "存在待审费用变更，请先处理后再完结" {
 		t.Fatalf("缺少待审具体原因: %v", err)
 	}
 }
@@ -85,7 +85,7 @@ func TestOrderClosurePendingCorrectionReadinessPostgres(t *testing.T) {
 	}
 	events, err := f.data.db.OrderLifecycleEvent.Query().Where(eventent.OrderIDEQ(o.ID)).Count(f.ctx)
 	if err != nil || events != 0 {
-		t.Fatalf("拒绝不得创建结案事件: %d err=%v", events, err)
+		t.Fatalf("拒绝不得创建完结事件: %d err=%v", events, err)
 	}
 	auditAfter, err := f.data.db.AuditLog.Query().Where(auditent.OrganizationIDEQ(f.organizationID)).Count(f.ctx)
 	if err != nil || auditAfter != auditBefore {
@@ -104,7 +104,7 @@ func TestOrderClosurePendingCorrectionReadinessPostgres(t *testing.T) {
 	}
 	closed, err := transitionClosureForTest(f.ctx, f, o, biz.OrderClosureClosed)
 	if err != nil || closed.ClosureStatus != biz.OrderClosureClosed {
-		t.Fatalf("待补审结束后应可结案: %v", err)
+		t.Fatalf("待补审结束后应可完结: %v", err)
 	}
 }
 
@@ -118,23 +118,23 @@ func TestOrderClosurePendingCorrectionClosedWorkflowPostgres(t *testing.T) {
 	r := submitClosureCorrection(t, f, uc, o, "closed-approve")
 	approved := approveCorrectionForTest(t, f, uc, o, r)
 	if approved.ApprovalResult == nil {
-		t.Fatalf("结案后批准应生成正式费用: %+v", approved)
+		t.Fatalf("完结后批准应生成正式费用: %+v", approved)
 	}
 	generatedFee, err := f.data.db.OrderFee.Query().Where(feeent.CorrectionRequestIDEQ(r.ID)).Only(f.ctx)
 	if err != nil {
-		t.Fatalf("结案后批准应生成正式费用: %v", err)
+		t.Fatalf("完结后批准应生成正式费用: %v", err)
 	}
 	after, err := f.data.db.Order.Get(f.ctx, o.ID)
 	if err != nil || after.ClosureStatus != orderent.ClosureStatusCLOSED {
-		t.Fatalf("补审不得自动反结案: %+v err=%v", after, err)
+		t.Fatalf("补审不得自动重开: %+v err=%v", after, err)
 	}
 	_, err = NewOrderFeeRepo(f.data).Update(f.ctx, f.organizationID, o.ID, generatedFee.ID, &biz.OrderFee{}, nil, &biz.AuditEvent{Action: "test.fee.update", Result: "success"})
 	if err == nil {
-		t.Fatal("结案后不得普通修改费用")
+		t.Fatal("完结后不得普通修改费用")
 	}
 	pending := submitClosureCorrection(t, f, uc, o, "closed-reopen")
 	if _, err := transitionClosureForTest(f.ctx, f, after, biz.OrderClosureOpen); errors.FromError(err).Reason != "ORDER_BUSINESS_LOCKED" {
-		t.Fatalf("有待补审且锁定时反结案仍须拒绝: %v", err)
+		t.Fatalf("有待补审且锁定时重开仍须拒绝: %v", err)
 	}
 	if _, err := uc.Decide(f.ctx, f.approverPrincipal(), f.organizationID, o.ID, pending.ID, pending.Version, "WITHDRAWN", "撤回申请"); err != nil {
 		t.Fatal(err)
@@ -148,17 +148,17 @@ func TestOrderClosurePendingCorrectionClosedWorkflowPostgres(t *testing.T) {
 	}
 	after = f.data.db.Order.GetX(f.ctx, o.ID)
 	if _, err = transitionClosureForTest(f.ctx, f, after, biz.OrderClosureOpen); err != nil {
-		t.Fatalf("解锁后应可反结案: %v", err)
+		t.Fatalf("解锁后应可重开: %v", err)
 	}
 	after = f.data.db.Order.GetX(f.ctx, o.ID)
 	if _, err := transitionClosureForTest(f.ctx, f, after, biz.OrderClosureClosed); err != nil {
-		t.Fatalf("补审费用尚未建账也应可结案: %v", err)
+		t.Fatalf("补审费用尚未建账也应可完结: %v", err)
 	}
 }
 
 type closureOrderProbeKey struct{}
 
-// 首操作持有真实订单行锁，次操作查询开始后才提交，验证结案与补审写入顺序。
+// 首操作持有真实订单行锁，次操作查询开始后才提交，验证完结与补审写入顺序。
 func runClosureOperationsInOrder(t *testing.T, f *feeSupplementPostgresFixture, first, second func(context.Context) error) (error, error) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -202,7 +202,7 @@ func runClosureOperationsInOrder(t *testing.T, f *feeSupplementPostgresFixture, 
 }
 
 func TestOrderClosurePendingCorrectionOrderedConcurrencyPostgres(t *testing.T) {
-	for _, sequence := range []string{"补审申请先", "结案先", "补审批准先"} {
+	for _, sequence := range []string{"补审申请先", "完结先", "补审批准先"} {
 		t.Run(sequence, func(t *testing.T) {
 			f := newFeeSupplementFixture(t)
 			uc := newCorrectionTestUsecase(t, f)
@@ -216,7 +216,7 @@ func TestOrderClosurePendingCorrectionOrderedConcurrencyPostgres(t *testing.T) {
 				return err
 			}
 			first, second := create, closeOrder
-			if sequence == "结案先" {
+			if sequence == "完结先" {
 				first, second = closeOrder, create
 			}
 			if sequence == "补审批准先" {
@@ -236,7 +236,7 @@ func TestOrderClosurePendingCorrectionOrderedConcurrencyPostgres(t *testing.T) {
 			}
 			if sequence != "补审申请先" {
 				if secondErr != nil {
-					t.Fatalf("结案后允许补审申请，补审批准后允许未建账结案: %v", secondErr)
+					t.Fatalf("完结后允许补审申请，补审批准后允许未建账完结: %v", secondErr)
 				}
 			} else {
 				requireClosureBlocked(t, secondErr)

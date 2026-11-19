@@ -374,14 +374,14 @@ export default function OrderDetailPage() {
     order,
   });
   const businessWritesDisabled = lockWritePolicy.disabled;
-  // 反结案只检查审核锁，不套用终止维度的内容写入门禁。
+  // 重开只检查审核锁，不套用终止维度的内容写入门禁。
   const reopenBlockedReason =
     lockStateLoading || synchronizingLockChange
       ? '正在同步订单锁定状态，请稍候'
       : lockStateError || !lockState
         ? '订单锁定状态加载失败，请刷新后重试'
         : lockState.isLocked
-          ? '订单已锁定，请先解锁后再反结案'
+          ? '订单已锁定，请先解锁再重开订单'
           : undefined;
   const reopenBlockedReasonRef = useRef(reopenBlockedReason);
   reopenBlockedReasonRef.current = reopenBlockedReason;
@@ -929,7 +929,7 @@ export default function OrderDetailPage() {
 
   if (!definition) {
     return (
-      <div style={{ padding: 48, background: '#f5f7fa', minHeight: '100vh' }}>
+      <div style={{ padding: 48, background: '#f5f7fa' }}>
         <Result
           status="404"
           title="业务类型不存在"
@@ -960,7 +960,7 @@ export default function OrderDetailPage() {
     // 加载态保持页面结构骨架（与 OrderFormTemplate 内置骨架一致），避免刷新时
     // 整页坍缩成孤立 spinner；页头未取到订单号时兜底「订单详情」，不暴露原始 UUID。
     return (
-      <div style={{ background: '#f5f7fa', minHeight: '100vh' }}>
+      <div style={{ background: '#f5f7fa' }}>
         <OrderPageHeader
           page="detail"
           orderKind={definition.kind}
@@ -981,7 +981,7 @@ export default function OrderDetailPage() {
 
   if (error && !loading && !order) {
     return (
-      <div style={{ background: '#f5f7fa', minHeight: '100vh' }}>
+      <div style={{ background: '#f5f7fa' }}>
         <OrderPageHeader
           page="detail"
           orderKind={definition.kind}
@@ -1024,7 +1024,7 @@ export default function OrderDetailPage() {
 
   if (!order) {
     return (
-      <div style={{ background: '#f5f7fa', minHeight: '100vh' }}>
+      <div style={{ background: '#f5f7fa' }}>
         <OrderPageHeader
           page="detail"
           orderKind={definition.kind}
@@ -1068,7 +1068,7 @@ export default function OrderDetailPage() {
       action === OrderAllowedAction.ORDER_ALLOWED_ACTION_CLOSE &&
       currentOrder.feeReview?.hasPendingChange === true
     ) {
-      message.warning('存在待审批费用变更，请先处理后再结案');
+      message.warning('存在待审费用变更，请先处理后再完结');
       return false;
     }
     if (
@@ -1270,13 +1270,13 @@ export default function OrderDetailPage() {
             disabled: order.feeReview?.hasPendingChange === true,
             disabledReason:
               order.feeReview?.hasPendingChange === true
-                ? '存在待审批费用变更，请先处理后再结案'
+                ? '存在待审费用变更，请先处理后再完结'
                 : undefined,
           }
         : undefined,
       closureDisabledReason: canOperateOrderWorkspace
         ? order.feeReview?.hasPendingChange === true
-          ? '存在待审批费用变更，请先处理后再结案'
+          ? '存在待审费用变更，请先处理后再完结'
           : '当前订单暂不可完结'
         : '请切换至订单所属分公司工作台办理',
       reopenDisabledReason: reopenBlockedReason,

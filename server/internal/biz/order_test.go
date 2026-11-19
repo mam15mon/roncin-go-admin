@@ -522,17 +522,17 @@ func TestOrderClosureRequiresTerminalBusinessAndNoBlockers(t *testing.T) {
 		readiness *OrderClosureReadiness
 		message   string
 	}{
-		{name: "存在活动异常", readiness: &OrderClosureReadiness{FlowStatus: OrderFlowDocumentReleased, TerminationStatus: OrderTerminationActive, ClosureStatus: OrderClosureOpen, HasActiveException: true}, message: "存在未处理的订单异常，请先处理异常后再结案"},
-		{name: "草稿存在活动异常", readiness: &OrderClosureReadiness{FlowStatus: OrderFlowDraft, TerminationStatus: OrderTerminationActive, ClosureStatus: OrderClosureOpen, HasActiveException: true}, message: "存在未处理的订单异常，请先处理异常后再结案"},
+		{name: "存在活动异常", readiness: &OrderClosureReadiness{FlowStatus: OrderFlowDocumentReleased, TerminationStatus: OrderTerminationActive, ClosureStatus: OrderClosureOpen, HasActiveException: true}, message: "存在未处理的订单异常，请先处理异常后再完结"},
+		{name: "草稿存在活动异常", readiness: &OrderClosureReadiness{FlowStatus: OrderFlowDraft, TerminationStatus: OrderTerminationActive, ClosureStatus: OrderClosureOpen, HasActiveException: true}, message: "存在未处理的订单异常，请先处理异常后再完结"},
 	}
 	for _, testCase := range blockedCases {
 		t.Run(testCase.name, func(t *testing.T) {
 			repo := &orderRepoStub{closureReadiness: testCase.readiness}
 			usecase := NewOrderUsecase(repo, &seaMasterBillRepoStub{}, nil, newReminderModeCreditControl(), nil)
-			_, err := usecase.TransitionClosure(context.Background(), organizationID, actorID, id, 8, OrderClosureClosed, "确认结案")
+			_, err := usecase.TransitionClosure(context.Background(), organizationID, actorID, id, 8, OrderClosureClosed, "确认完结")
 			detail := errors.FromError(err)
 			if detail.Code != 409 || detail.Reason != ErrOrderClosureBlocked.Reason || detail.Message != testCase.message || repo.closureEvent != nil {
-				t.Fatalf("结案应返回具体原因且不写入: err=%v event=%v", err, repo.closureEvent)
+				t.Fatalf("完结应返回具体原因且不写入: err=%v event=%v", err, repo.closureEvent)
 			}
 		})
 	}
@@ -560,10 +560,10 @@ func TestOrderClosureReasonOptional(t *testing.T) {
 	}{
 		{"完结可不填原因", OrderClosureClosed, "", false},
 		{"完结纯空格视为未填", OrderClosureClosed, "  ", false},
-		{"反结案可不填原因", OrderClosureOpen, "", false},
-		{"反结案纯空格视为未填", OrderClosureOpen, "  ", false},
+		{"重开可不填原因", OrderClosureOpen, "", false},
+		{"重开纯空格视为未填", OrderClosureOpen, "  ", false},
 		{"完结原因不得超过五百字", OrderClosureClosed, strings.Repeat("原", 501), true},
-		{"反结案原因不得超过五百字", OrderClosureOpen, strings.Repeat("原", 501), true},
+		{"重开原因不得超过五百字", OrderClosureOpen, strings.Repeat("原", 501), true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			current := OrderClosureOpen
@@ -578,7 +578,7 @@ func TestOrderClosureReasonOptional(t *testing.T) {
 					t.Fatalf("原因不合法必须拒绝写入: err=%v event=%v", err, repo.closureEvent)
 				}
 			} else if err != nil || repo.closureEvent == nil || repo.closureReason != "" {
-				t.Fatalf("空原因结案或反结案应成功并记录事件: err=%v repo=%#v", err, repo)
+				t.Fatalf("空原因完结或重开应成功并记录事件: err=%v repo=%#v", err, repo)
 			}
 		})
 	}
@@ -589,22 +589,22 @@ func TestOrderClosurePendingSupplement(t *testing.T) {
 	repo := &orderRepoStub{closureReadiness: readiness}
 	usecase := NewOrderUsecase(repo, &seaMasterBillRepoStub{}, nil, newReminderModeCreditControl(), nil)
 	organizationID, actorID, id := uuid.New(), uuid.New(), uuid.New()
-	_, err := usecase.TransitionClosure(context.Background(), organizationID, actorID, id, 8, OrderClosureClosed, "确认结案")
+	_, err := usecase.TransitionClosure(context.Background(), organizationID, actorID, id, 8, OrderClosureClosed, "确认完结")
 	detail := errors.FromError(err)
-	if detail.Code != 409 || detail.Reason != "ORDER_CLOSURE_BLOCKED" || detail.Message != "存在待审费用变更，请先处理后再结案" || repo.closureEvent != nil {
-		t.Fatalf("待审补录必须拒绝结案且不调用写入: err=%v event=%v", err, repo.closureEvent)
+	if detail.Code != 409 || detail.Reason != "ORDER_CLOSURE_BLOCKED" || detail.Message != "存在待审费用变更，请先处理后再完结" || repo.closureEvent != nil {
+		t.Fatalf("待审补录必须拒绝完结且不调用写入: err=%v event=%v", err, repo.closureEvent)
 	}
-	if ErrOrderClosureBlocked.Message != "订单尚未满足结案条件" {
+	if ErrOrderClosureBlocked.Message != "订单尚未满足完结条件" {
 		t.Fatal("具体原因不得修改共享错误")
 	}
 	readiness.HasPendingFeeSupplement = false
 	if _, err := usecase.TransitionClosure(context.Background(), organizationID, actorID, id, 8, OrderClosureClosed, "补录已处理"); err != nil {
-		t.Fatalf("清理待审后应可结案: %v", err)
+		t.Fatalf("清理待审后应可完结: %v", err)
 	}
 	readiness.ClosureStatus = OrderClosureClosed
 	readiness.HasPendingFeeSupplement = true
 	if _, err := usecase.TransitionClosure(context.Background(), organizationID, actorID, id, 9, OrderClosureOpen, "重新办理业务"); err != nil {
-		t.Fatalf("反结案不检查待审: %v", err)
+		t.Fatalf("重开不检查待审: %v", err)
 	}
 }
 

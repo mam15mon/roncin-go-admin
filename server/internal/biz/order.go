@@ -71,8 +71,8 @@ var (
 	ErrOrderStatusConflict      = errors.Conflict("ORDER_STATUS_CONFLICT", "订单状态已被其他操作修改")
 	ErrOrderBusinessUnsupported = errors.BadRequest("ORDER_BUSINESS_UNSUPPORTED", "当前仅支持海运出口和空运出口订单")
 	ErrOrderTerminationInvalid  = errors.BadRequest("ORDER_TERMINATION_INVALID", "订单终止状态流转不合法")
-	ErrOrderClosureInvalid      = errors.BadRequest("ORDER_CLOSURE_INVALID", "订单结案状态流转不合法")
-	ErrOrderClosureBlocked      = errors.Conflict("ORDER_CLOSURE_BLOCKED", "订单尚未满足结案条件")
+	ErrOrderClosureInvalid      = errors.BadRequest("ORDER_CLOSURE_INVALID", "订单完结状态流转不合法")
+	ErrOrderClosureBlocked      = errors.Conflict("ORDER_CLOSURE_BLOCKED", "订单尚未满足完结条件")
 	// 文案口径对齐建账幂等冲突（ErrFinanceBillIdempotencyConflict）。
 	ErrOrderIdempotencyConflict = errors.Conflict("ORDER_IDEMPOTENCY_CONFLICT", "订单请求幂等键已被其他请求使用")
 	// 内容写门禁专用：订单业务资料可编辑要求 termination_status=ACTIVE

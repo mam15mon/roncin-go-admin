@@ -21,7 +21,7 @@ var (
 	ErrAirWaybillNotFound = errors.NotFound("AIR_WAYBILL_NOT_FOUND", "空运主单不存在")
 	ErrAirWaybillConflict = errors.Conflict("AIR_WAYBILL_CONFLICT", "已被更新，请刷新后重试")
 	ErrAirWaybillExists   = errors.Conflict("AIR_WAYBILL_EXISTS", "主单号已存在，请明确选择已有主单；分单号同主单内不可重复")
-	ErrAirWaybillBlocked  = errors.Conflict("AIR_WAYBILL_BLOCKED", "主单成员存在无权、锁定、终止或结案订单，不能修改共享资料")
+	ErrAirWaybillBlocked  = errors.Conflict("AIR_WAYBILL_BLOCKED", "主单成员存在无权、锁定、终止或完结订单，不能修改共享资料")
 )
 
 type AirMasterWaybillInput struct {

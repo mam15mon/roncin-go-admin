@@ -331,7 +331,7 @@ describe('订单详情状态卡流转编排', () => {
     expect(close).toBeDisabled();
     fireEvent.mouseOver(close.parentElement as HTMLElement);
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
-      '存在待审批费用变更，请先处理后再结案',
+      '存在待审费用变更，请先处理后再完结',
     );
     fireEvent.click(close);
     expect(mockConfirmClosure).not.toHaveBeenCalled();
@@ -350,7 +350,7 @@ describe('订单详情状态卡流转编排', () => {
     await act(async () => {});
   });
 
-  it('结案确认打开后投影变为待审，提交前重新检查阻断', async () => {
+  it('完结确认打开后投影变为待审，提交前重新检查阻断', async () => {
     testState.order = {
       ...testState.order,
       allowedActions: [OrderAllowedAction.ORDER_ALLOWED_ACTION_CLOSE],
@@ -377,12 +377,12 @@ describe('订单详情状态卡流转编排', () => {
       expect(options?.canSubmit?.()).toBe(false);
     });
     expect(
-      await screen.findByText('存在待审批费用变更，请先处理后再结案'),
+      await screen.findByText('存在待审费用变更，请先处理后再完结'),
     ).toBeInTheDocument();
     expect(testState.loadData).not.toHaveBeenCalled();
   });
 
-  it('已结案有待审补录仍显示反结案动作', () => {
+  it('已完结有待审补录仍显示重开动作', () => {
     testState.order = {
       ...testState.order,
       closureStatus: OrderClosureStatus.ORDER_CLOSURE_STATUS_CLOSED,
@@ -394,7 +394,7 @@ describe('订单详情状态卡流转编排', () => {
         <OrderDetailPage />
       </App>,
     );
-    fireEvent.click(screen.getByRole('button', { name: '反结案' }));
+    fireEvent.click(screen.getByRole('button', { name: '重开订单' }));
     expect(mockConfirmClosure).toHaveBeenCalledWith(
       expect.anything(),
       testState.order,
@@ -405,7 +405,7 @@ describe('订单详情状态卡流转编排', () => {
     expect(mockConfirmClosure.mock.calls[0][4]?.canSubmit?.()).toBe(true);
   });
 
-  it('已锁定订单不开放反结案，陈旧服务端动作也不能绕过', () => {
+  it('已锁定订单不开放重开，陈旧服务端动作也不能绕过', () => {
     testState.lockState = { isLocked: true };
     testState.order = {
       ...testState.order,
@@ -417,13 +417,13 @@ describe('订单详情状态卡流转编排', () => {
         <OrderDetailPage />
       </App>,
     );
-    expect(screen.getByRole('button', { name: '反结案' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: '反结案' }));
+    expect(screen.getByRole('button', { name: '重开订单' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: '重开订单' }));
     expect(mockConfirmClosure).not.toHaveBeenCalled();
   });
 
   it.each([true, null])(
-    '反结案确认打开后审核锁改变或丢失会阻止提交：%s',
+    '重开确认打开后审核锁改变或丢失会阻止提交：%s',
     async (isLocked) => {
       testState.order = {
         ...testState.order,
@@ -435,7 +435,7 @@ describe('订单详情状态卡流转编排', () => {
           <OrderDetailPage />
         </App>,
       );
-      fireEvent.click(screen.getByRole('button', { name: '反结案' }));
+      fireEvent.click(screen.getByRole('button', { name: '重开订单' }));
       const options = mockConfirmClosure.mock.calls[0][4];
       expect(options?.canSubmit?.()).toBe(true);
       testState.lockState = isLocked === null ? null : { isLocked };
@@ -449,13 +449,13 @@ describe('订单详情状态卡流转编排', () => {
         await screen.findByText(
           isLocked === null
             ? '订单锁定状态加载失败，请刷新后重试'
-            : '订单已锁定，请先解锁后再反结案',
+            : '订单已锁定，请先解锁再重开订单',
         ),
       ).toBeInTheDocument();
     },
   );
 
-  it('未提供费用投影时提交结案，由服务端复核准入', () => {
+  it('未提供费用投影时提交完结，由服务端复核准入', () => {
     testState.order = {
       ...testState.order,
       allowedActions: [OrderAllowedAction.ORDER_ALLOWED_ACTION_CLOSE],
@@ -468,7 +468,7 @@ describe('订单详情状态卡流转编排', () => {
     fireEvent.click(screen.getByRole('button', { name: '完结订单' }));
     expect(mockConfirmClosure).toHaveBeenCalledOnce();
   });
-  it('只有待审批更正也阻止结案，不依赖补录标志', async () => {
+  it('只有待审批更正也阻止完结，不依赖补录标志', async () => {
     testState.order = {
       ...testState.order,
       allowedActions: [OrderAllowedAction.ORDER_ALLOWED_ACTION_CLOSE],

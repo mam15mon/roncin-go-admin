@@ -86,7 +86,7 @@ describe('作业待办分页与办理入口', () => {
           currency: 'CNY',
           totalAmount: '-80.00000000',
           hasPendingChange: true,
-          blockedReasons: ['源费用更正待补审，暂不可建账'],
+          blockedReasons: ['原费用存在待审更正，暂不能建账'],
           terminationStatus: 'TERMINATED',
           closureStatus: 'CLOSED',
         },
@@ -114,9 +114,9 @@ describe('作业待办分页与办理入口', () => {
       screen.getByText('订单已锁定（禁止修改，符合条件可建账）'),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('源费用更正待补审，暂不可建账'),
+      screen.getByText('原费用存在待审更正，暂不能建账'),
     ).toBeInTheDocument();
-    expect(screen.getByText('已结案')).toBeInTheDocument();
+    expect(screen.getByText('已完结')).toBeInTheDocument();
     const links = screen.getAllByRole('button', { name: '进入费用页' });
     expect(links[0]).toBeEnabled();
     fireEvent.click(links[0]);

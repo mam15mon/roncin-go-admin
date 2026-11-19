@@ -45,7 +45,7 @@ function orderState(record: TodoOrder, fees: boolean) {
           {orderTerminationStatusText(record.terminationStatus)}
         </Tag>
       ) : null}
-      {record.closureStatus === 'CLOSED' ? <Tag>已结案</Tag> : null}
+      {record.closureStatus === 'CLOSED' ? <Tag>已完结</Tag> : null}
       {!record.orderLocked &&
       (!record.terminationStatus || record.terminationStatus === 'ACTIVE') &&
       record.closureStatus !== 'CLOSED'
@@ -113,7 +113,7 @@ const feeColumns: ProColumns<API.WorkbenchUnbilledFee>[] = [
     render: (_, record) => (
       <Space orientation="vertical" size={4}>
         {orderState(record, true)}
-        {record.hasPendingChange ? <Tag color="warning">费用待补审</Tag> : null}
+        {record.hasPendingChange ? <Tag color="warning">待审更正</Tag> : null}
         {record.blockedReasons?.map((reason) => (
           <Typography.Text key={reason} type="warning">
             {reason}

@@ -20,7 +20,7 @@ type OrderStatusChangedEvent struct {
 	OccurredAt     time.Time
 }
 
-// OrderLifecycleChangedEvent 订单终止或结案维度变更领域事件。
+// OrderLifecycleChangedEvent 订单终止或完结维度变更领域事件。
 type OrderLifecycleChangedEvent struct {
 	OrganizationID uuid.UUID
 	OrderID        uuid.UUID
@@ -31,7 +31,7 @@ type OrderLifecycleChangedEvent struct {
 	OccurredAt     time.Time
 }
 
-// OrderClosureReadiness 是结案前从持久化层读取的业务事实。
+// OrderClosureReadiness 是完结前从持久化层读取的业务事实。
 type OrderClosureReadiness struct {
 	FlowStatus              OrderFlowStatus
 	TerminationStatus       OrderTerminationStatus
@@ -40,14 +40,14 @@ type OrderClosureReadiness struct {
 	HasPendingFeeSupplement bool
 }
 
-// OrderClosurePendingSupplementError 保持结案错误码，返回当前请求的具体阻断原因。
+// OrderClosurePendingSupplementError 保持完结错误码，返回当前请求的具体阻断原因。
 func OrderClosurePendingSupplementError() *errors.Error {
-	return errors.Conflict(ErrOrderClosureBlocked.Reason, "存在待审费用变更，请先处理后再结案")
+	return errors.Conflict(ErrOrderClosureBlocked.Reason, "存在待审费用变更，请先处理后再完结")
 }
 
-// OrderClosureActiveExceptionError 保持结案错误码，明确待处理异常的阻断原因。
+// OrderClosureActiveExceptionError 保持完结错误码，明确待处理异常的阻断原因。
 func OrderClosureActiveExceptionError() *errors.Error {
-	return errors.Conflict(ErrOrderClosureBlocked.Reason, "存在未处理的订单异常，请先处理异常后再结案")
+	return errors.Conflict(ErrOrderClosureBlocked.Reason, "存在未处理的订单异常，请先处理异常后再完结")
 }
 
 // seFlowStatusOrder 主流程状态的严格推进顺序（下标即推进序）。
@@ -115,7 +115,7 @@ func validTerminationTransition(from, to OrderTerminationStatus) bool {
 
 // TransitionStatus 校验并执行 SE 订单主流程流转。
 //
-// 主流程推进属于业务写入：仅允许终止维度 ACTIVE、结案维度 OPEN 且未业务锁定
+// 主流程推进属于业务写入：仅允许终止维度 ACTIVE、完结维度 OPEN 且未业务锁定
 // 的订单流转；该约束由生命周期专属校验表达，仓储层在 Order FOR UPDATE 后独立
 // 复验，不复用内容写门禁。
 func (uc *OrderUsecase) TransitionStatus(ctx context.Context, organizationID, actorID, id uuid.UUID, expectedVersion uint64, targetStatus OrderFlowStatus, reason string) (*Order, error) {
@@ -165,14 +165,14 @@ func (uc *OrderUsecase) TransitionTermination(ctx context.Context, organizationI
 	return uc.transitionSnapshot(ctx, organizationID, updated, err)
 }
 
-// TransitionClosure 校验并执行订单结案或反结案。
+// TransitionClosure 校验并执行订单完结或重开。
 //
-// 结案与反结案是生命周期命令，不经过内容写门禁；反结案须在仓储事务内校验未锁定。
-// 已业务锁定的 DOCUMENT_RELEASED 订单允许结案；结案 readiness（无活动异常、无待审核补录）
-// 由仓储层在事务内重验。完结先于审批锁单和建账，不检查费用建账、开票或核销进度。
-// 主流程未完成的订单直接结案时，仓储层
+// 完结与重开是生命周期命令，不经过内容写门禁；重开须在仓储事务内校验未锁定。
+// 已业务锁定的 DOCUMENT_RELEASED 订单允许完结；完结 readiness（无活动异常、无待审核补录）
+// 由仓储层在事务内重验。完结先于订单锁定和建账，不检查费用建账、开票或核销进度。
+// 主流程未完成的订单直接完结时，仓储层
 // 在同一事务内自动补齐全部主流程节点（含已放单，时间均为操作时刻）。
-// 结案与反结案原因均选填。
+// 完结与重开原因均选填。
 func (uc *OrderUsecase) TransitionClosure(ctx context.Context, organizationID, actorID, id uuid.UUID, expectedVersion uint64, target OrderClosureStatus, reason string) (*Order, error) {
 	reason = strings.TrimSpace(reason)
 	if organizationID == uuid.Nil || actorID == uuid.Nil || id == uuid.Nil || expectedVersion == 0 || !target.Valid() || utf8.RuneCountInString(reason) > 500 {

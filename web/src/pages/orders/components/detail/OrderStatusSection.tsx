@@ -327,7 +327,7 @@ function buildClosureBadge(
     return (
       <ActionBadge
         label="已完结"
-        ariaLabel="反结案"
+        ariaLabel="重开订单"
         action={actions.reopen}
         disabledReason={actions.reopenDisabledReason}
         tone="success"

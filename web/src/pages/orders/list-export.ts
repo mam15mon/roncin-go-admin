@@ -170,7 +170,7 @@ export function orderExportColumns(access: {
         ]
       : []),
     {
-      header: '锁定状态',
+      header: '订单锁定',
       value: (row) => (row.isLocked ? '已锁定' : '未锁定'),
     },
     { header: '锁定时间', value: (row) => dateValue(row.lockedAt) },

@@ -230,6 +230,7 @@ describe('订单列表锁定入口', () => {
           orderNo: 'SE-LOCKED',
           businessType: 1,
           lockedAt: '2026-11-13T02:00:00Z',
+          feeReview: { hasPendingSupplement: true },
         },
       ],
       total: 2,
@@ -244,14 +245,17 @@ describe('订单列表锁定入口', () => {
     );
     const orderNumber = await screen.findByText('SE-REVIEW');
     expect(
-      screen.getByRole('columnheader', { name: '锁定状态' }),
+      screen.getByRole('columnheader', { name: '订单锁定' }),
     ).toBeInTheDocument();
     const row = within(orderNumber.closest('tr') as HTMLTableRowElement);
-    expect(row.getByText('有补录待补审')).toBeInTheDocument();
+    expect(row.getByText('待审更正')).toBeInTheDocument();
     const lockedRow = within(
       screen.getByText('SE-LOCKED').closest('tr') as HTMLTableRowElement,
     );
     expect(lockedRow.getByText('已锁定')).toBeInTheDocument();
+    expect(lockedRow.getByText('待审补录')).toBeInTheDocument();
+    expect(lockedRow.queryByText('待审更正')).not.toBeInTheDocument();
+    expect(row.queryByText('待审补录')).not.toBeInTheDocument();
     expect(row.queryByText('详情')).not.toBeInTheDocument();
     fireEvent.click(orderNumber);
     expect(history.push).toHaveBeenCalledWith(

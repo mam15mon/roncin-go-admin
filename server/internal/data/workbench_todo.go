@@ -104,7 +104,7 @@ func (r *workbenchRepo) ListMyUnbilledFees(ctx context.Context, scope biz.Workbe
 			HasPendingChange:    pending[row.ID],
 		}
 		if item.HasPendingChange {
-			item.BlockedReasons = []string{"原费用存在待补审申请，暂不能建账"}
+			item.BlockedReasons = []string{"原费用存在待审更正，暂不能建账"}
 		}
 		return item, nil
 	})

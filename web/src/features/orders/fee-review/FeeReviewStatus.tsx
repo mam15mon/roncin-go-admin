@@ -24,9 +24,8 @@ export function FeeReviewStatus({
         {feeReviewStatusOptions.find((item) => item.value === status)?.label ??
           '未锁定'}
       </Tag>
-      {(pendingSupplement || pendingCorrection) && (
-        <Tag color="warning">有补录待补审</Tag>
-      )}
+      {pendingSupplement && <Tag color="warning">待审补录</Tag>}
+      {pendingCorrection && <Tag color="warning">待审更正</Tag>}
     </>
   );
 }

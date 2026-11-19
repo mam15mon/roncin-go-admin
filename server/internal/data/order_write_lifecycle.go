@@ -41,7 +41,7 @@ func (r *orderRepo) TransitionStatus(ctx context.Context, organizationID, id uui
 		if existing.Version != expectedVersion || biz.OrderFlowStatus(existing.FlowStatus) != event.FromStatus {
 			return biz.ErrOrderStatusConflict
 		}
-		// 主流程推进属于业务写入：生命周期专属校验要求终止维度 ACTIVE、结案维度
+		// 主流程推进属于业务写入：生命周期专属校验要求终止维度 ACTIVE、完结维度
 		// OPEN；业务锁规则保持现状，锁定后不得推进主流程。
 		if existing.TerminationStatus != orderent.TerminationStatusACTIVE || existing.ClosureStatus != orderent.ClosureStatusOPEN {
 			return biz.ErrOrderStatusConflict
@@ -94,7 +94,7 @@ func (r *orderRepo) TransitionTermination(ctx context.Context, organizationID, i
 		if existing.Version != expectedVersion || string(existing.TerminationStatus) != event.FromStatus {
 			return biz.ErrOrderStatusConflict
 		}
-		// 终止维度是生命周期命令：不复用内容写门禁。专属校验只要求结案维度
+		// 终止维度是生命周期命令：不复用内容写门禁。专属校验只要求完结维度
 		// 保持 OPEN；完成、取消不因业务锁误封。SE恢复重建关联，须额外通过共享成员与审核锁检查。
 		if existing.ClosureStatus != orderent.ClosureStatusOPEN {
 			return biz.ErrOrderTerminationInvalid
@@ -232,7 +232,7 @@ func (r *orderRepo) TransitionClosure(ctx context.Context, organizationID, id uu
 		if queryErr != nil {
 			return mapEntError(queryErr, biz.ErrOrderNotFound, nil)
 		}
-		// 结案与反结案不复用内容写门禁；锁定订单仍可结案，反结案必须先解锁。
+		// 完结与重开不复用内容写门禁；锁定订单仍可完结，重开必须先解锁。
 		// 版本、来源状态与审核锁均在同一订单行锁内复核。
 		if existing.Version != expectedVersion || string(existing.ClosureStatus) != event.FromStatus {
 			return biz.ErrOrderStatusConflict
@@ -258,7 +258,7 @@ func (r *orderRepo) TransitionClosure(ctx context.Context, organizationID, id uu
 		}
 		update := existing.Update().SetClosureStatus(orderent.ClosureStatus(target)).SetVersion(existing.Version + 1)
 		if target == biz.OrderClosureClosed {
-			// 未完结订单直接结案：主流程未完成的先在同一事务补齐全部节点
+			// 未完结订单直接完结：主流程未完成的先在同一事务补齐全部节点
 			// （含已放单，时间均为操作时刻）；已退关（TERMINATED）订单不补主流程。
 			currentFlow := biz.OrderFlowStatus(existing.FlowStatus)
 			if biz.OrderBusinessType(existing.BusinessType).IsImport() {
@@ -272,7 +272,7 @@ func (r *orderRepo) TransitionClosure(ctx context.Context, organizationID, id uu
 				}
 			}
 			if !biz.OrderBusinessType(existing.BusinessType).IsImport() && existing.TerminationStatus != orderent.TerminationStatusTERMINATED && currentFlow != biz.OrderFlowDocumentReleased {
-				if flowErr := appendFlowTransitionEvents(ctx, tx, id, actorID, currentFlow, biz.OrderFlowDocumentReleased, event.OccurredAt, "结案自动补齐主流程"); flowErr != nil {
+				if flowErr := appendFlowTransitionEvents(ctx, tx, id, actorID, currentFlow, biz.OrderFlowDocumentReleased, event.OccurredAt, "完结自动补齐主流程"); flowErr != nil {
 					return flowErr
 				}
 				update.SetFlowStatus(orderent.FlowStatus(biz.OrderFlowDocumentReleased))

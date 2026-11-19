@@ -87,7 +87,7 @@ export default function OrderListPage() {
   }, [workspaceId]);
   const reviewColumns: ProColumns<OrderListItem>[] = [
     {
-      title: '锁定状态',
+      title: '订单锁定',
       key: 'feeReview',
       width: 128,
       render: (_, row) => (
@@ -122,8 +122,11 @@ export default function OrderListPage() {
             <Tag color={row.rawRecord?.lockedAt ? 'success' : undefined}>
               {row.rawRecord?.lockedAt ? '已锁定' : '未锁定'}
             </Tag>
+            {row.rawRecord?.feeReview?.hasPendingSupplement && (
+              <Tag color="warning">待审补录</Tag>
+            )}
             {row.rawRecord?.feeReview?.hasPendingCorrection && (
-              <Tag color="warning">有补录待补审</Tag>
+              <Tag color="warning">待审更正</Tag>
             )}
           </Button>
         </Popover>
