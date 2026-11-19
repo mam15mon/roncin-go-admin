@@ -407,7 +407,7 @@ export default function CommissionDetailDrawer({
             type="info"
             showIcon
             title="逐订单计算快照"
-            description="下列数据是生成提成时固化的计算证据。费用是否可修改由订单审核锁及逐费建账状态决定；可展开查看每笔订单的费用明细构成。"
+            description="下列数据是生成提成时固化的计算证据。费用是否可修改由订单锁定及逐费建账状态决定；可展开查看每笔订单的费用明细构成。"
           />
           <Table<API.FinanceCommissionLine>
             size="small"

@@ -103,10 +103,10 @@ describe('拆票基线刷新与编辑保护', () => {
     expect(splitServices.execute).not.toHaveBeenCalled();
   });
 
-  it('订单审核锁定时实际货物录入与拆票均不可执行', async () => {
+  it('订单锁定定时实际货物录入与拆票均不可执行', async () => {
     splitState.locked = true;
     renderSplit();
-    await screen.findByText('海运出口订单已审核，如需修改请先撤销审核');
+    await screen.findByText('海运出口订单已锁定，如需修改请先解锁');
     expect(
       (await screen.findByText('录入实际货物')).closest('button'),
     ).toBeDisabled();

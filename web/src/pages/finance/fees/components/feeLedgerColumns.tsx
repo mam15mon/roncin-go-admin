@@ -216,7 +216,7 @@ export function getBaseFeeLedgerColumns(): ProColumns<API.FeeLedgerItem>[] {
       render: (val) => val || '-',
     },
     {
-      title: '订单审核',
+      title: '订单锁定',
       key: 'orderLocked',
       dataIndex: 'orderLocked',
       width: 190,

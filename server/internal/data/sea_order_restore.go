@@ -53,7 +53,7 @@ func lockSeaOrderRestore(ctx context.Context, tx *ent.Tx, org, orderID uuid.UUID
 			return nil, nil, biz.ErrSeaDocumentStructureConflict
 		}
 		if order.LockedAt != nil {
-			return nil, nil, seaRestoreConflict("原主单关联订单已审核锁定，请先解锁后恢复")
+			return nil, nil, seaRestoreConflict("原主单关联订单已锁定，请先解锁后恢复")
 		}
 		if order.ID != orderID && order.TerminationStatus != orderent.TerminationStatusACTIVE {
 			return nil, nil, seaRestoreConflict("原主单存在不可加入的成员状态，请先处理后恢复")

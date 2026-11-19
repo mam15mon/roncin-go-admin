@@ -10,8 +10,8 @@ vi.mock('@/app/access', () => ({
 vi.mock('./UnlockRequestHistoryDrawer', () => ({
   default: ({ open }: { open: boolean }) =>
     open ? (
-      <div role="dialog" aria-label="撤销审核记录">
-        撤销审核历史
+      <div role="dialog" aria-label="解锁记录">
+        解锁历史
       </div>
     ) : null,
 }));
@@ -130,7 +130,7 @@ describe('订单详情页头操作层级', () => {
     expect(onReset).toHaveBeenCalledOnce();
   });
 
-  it('锁定时保存、导出和重置保持禁用，异常查看及撤销审核记录可用', () => {
+  it('锁定时保存、导出和重置保持禁用，异常查看及解锁记录可用', () => {
     const openAttachments = vi.fn();
     renderHeader(true, {
       hasAction: () => true,
@@ -152,9 +152,9 @@ describe('订单详情页头操作层级', () => {
       'aria-disabled',
       'true',
     );
-    fireEvent.click(screen.getByRole('menuitem', { name: /撤销审核记录/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /解锁记录/ }));
     expect(
-      screen.getByRole('dialog', { name: '撤销审核记录' }),
+      screen.getByRole('dialog', { name: '解锁记录' }),
     ).toBeInTheDocument();
   });
 
@@ -196,7 +196,7 @@ describe('订单详情页头操作层级', () => {
     expect(openHouse).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /更多操作/ }));
     const moreMenu = screen
-      .getByRole('menuitem', { name: /撤销审核记录/ })
+      .getByRole('menuitem', { name: /解锁记录/ })
       .closest('[role="menu"]') as HTMLElement;
     expect(
       within(moreMenu).queryByRole('menuitem', { name: 'HAWB 制作' }),

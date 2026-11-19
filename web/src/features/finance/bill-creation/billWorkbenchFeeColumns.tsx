@@ -35,13 +35,13 @@ export const baseFeeColumns: ProColumns<API.FeeLedgerItem>[] = [
     search: false,
   },
   {
-    title: '订单审核',
+    title: '订单锁定',
     key: 'orderLocked',
     width: 190,
     search: false,
     render: (_, row) => (
       <Tag color={row.orderLocked ? 'blue' : 'default'}>
-        {row.orderLocked ? '已审核' : '未审核'}
+        {row.orderLocked ? '已锁定' : '未锁定'}
       </Tag>
     ),
   },

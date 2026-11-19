@@ -281,7 +281,7 @@ export default function OrderFeesPage() {
     if (feeWritePolicyRef.current.disabled) {
       message.warning(
         lockState?.isLocked
-          ? '订单已审核，费用变更请申请补录并补审'
+          ? '订单已锁定，费用变更请申请补录并补审'
           : feeWritePolicyRef.current.reason || '订单费用当前不可编辑',
       );
       return false;

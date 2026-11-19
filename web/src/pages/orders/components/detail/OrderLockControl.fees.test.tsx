@@ -54,7 +54,7 @@ function reviewResponse(data: Partial<API.OrderFeeReviewData> = {}) {
   };
 }
 
-describe('订单审核费用明细', () => {
+describe('订单锁定费用明细', () => {
   beforeEach(() => {
     vi.resetAllMocks();
   });
@@ -141,7 +141,7 @@ describe('订单审核费用明细', () => {
     expect(within(payable).getByText('8,100.00 CNY')).toBeInTheDocument();
     expect(within(payable).getByText('完整供应商名称')).toBeInTheDocument();
     expect(within(payable).getByText('供应商应付明细')).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: '审核意见' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: '锁定备注' })).toBeNull();
     expect(screen.queryByRole('button', { name: /列设置/ })).toBeNull();
     expect(getReview).toHaveBeenCalledExactlyOnceWith({
       orderId: 'review-order',

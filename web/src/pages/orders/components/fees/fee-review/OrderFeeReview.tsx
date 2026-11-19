@@ -27,7 +27,7 @@ export function OrderFeeReviewSection({
         <Alert
           type="error"
           showIcon
-          title="订单审核状态加载失败"
+          title="订单锁定状态加载失败"
           action={<Button onClick={() => void lock.refresh()}>重试</Button>}
         />
       )}
@@ -98,7 +98,7 @@ export function OrderFeeReviewDrawer({
   return (
     <Drawer
       open={Boolean(orderId)}
-      title="订单审核"
+      title="订单锁定"
       size="min(1280px, 100vw)"
       destroyOnHidden
       onClose={onClose}

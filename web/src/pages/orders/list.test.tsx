@@ -210,7 +210,7 @@ describe('订单列表费用入口', () => {
   );
 });
 
-describe('订单列表审核入口', () => {
+describe('订单列表锁定入口', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     locationState.pathname = '/orders/sea-export';
@@ -236,7 +236,7 @@ describe('订单列表审核入口', () => {
     });
   });
 
-  it('锁定状态区分已锁定和未锁定，保留补审提示与审核入口', async () => {
+  it('锁定状态区分已锁定和未锁定，保留补审提示与锁定入口', async () => {
     renderWithClient(
       <App>
         <OrderListPage />
@@ -252,8 +252,6 @@ describe('订单列表审核入口', () => {
       screen.getByText('SE-LOCKED').closest('tr') as HTMLTableRowElement,
     );
     expect(lockedRow.getByText('已锁定')).toBeInTheDocument();
-    expect(screen.queryByText('未审核')).not.toBeInTheDocument();
-    expect(screen.queryByText('已审核')).not.toBeInTheDocument();
     expect(row.queryByText('详情')).not.toBeInTheDocument();
     fireEvent.click(orderNumber);
     expect(history.push).toHaveBeenCalledWith(
@@ -267,7 +265,7 @@ describe('订单列表审核入口', () => {
     expect(await screen.findByText('锁定订单：review-order')).toBeVisible();
   });
 
-  it('无审核及费用读取权限时，审核状态入口不可打开审核', async () => {
+  it('无锁定及费用读取权限时，锁定状态入口不可打开锁定面板', async () => {
     accessControl.canLock = false;
     accessControl.canReadFees = false;
     renderWithClient(

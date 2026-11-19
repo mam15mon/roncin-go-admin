@@ -117,7 +117,7 @@ describe('OrderListTemplate', () => {
       orderNumberCell?.querySelector('.roncin-order-number-lock'),
     ).toHaveAttribute('aria-hidden', 'true');
     expect(row.getByText('ORD202608260001')).toHaveAccessibleName(
-      'ORD202608260001，已审核',
+      'ORD202608260001，已锁定',
     );
     expect(
       screen

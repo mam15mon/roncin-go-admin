@@ -19,7 +19,7 @@ var (
 	ErrFeeSupplementApproverUnavailable = errors.Conflict("FEE_SUPPLEMENT_APPROVER_UNAVAILABLE", "当前没有具备费用审核权限且组织范围匹配的审批人，请先配置审批资格")
 	ErrFeeSupplementTransition          = errors.Conflict("FEE_SUPPLEMENT_TRANSITION", "当前补录申请状态不允许该操作")
 	// ErrFeeSupplementNotApplicable 当前整票费用无有效批准，不能提交受控成本补录。
-	ErrFeeSupplementNotApplicable = errors.Conflict("FEE_SUPPLEMENT_NOT_APPLICABLE", "订单需先审核锁定，费用变更统一通过补审处理")
+	ErrFeeSupplementNotApplicable = errors.Conflict("FEE_SUPPLEMENT_NOT_APPLICABLE", "订单需先锁定，费用变更统一通过补审处理")
 	// ErrFeeSupplementCancelBlocked 专用撤销被下游事实阻断；消息由仓储按具体
 	// 阻断原因动态构造，稳定 reason 便于前端识别。
 	ErrFeeSupplementCancelBlocked = errors.Conflict("FEE_SUPPLEMENT_CANCEL_BLOCKED", "当前补录费用不满足专用撤销条件")

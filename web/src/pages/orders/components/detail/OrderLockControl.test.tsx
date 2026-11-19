@@ -105,7 +105,7 @@ describe('OrderLockControl', () => {
       </App>,
     );
 
-    expect(screen.queryByRole('button', { name: '撤销审核' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '解锁' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /锁定订单/ }));
     expect(
       (await screen.findAllByText('锁定空运进口订单')).length,
@@ -147,17 +147,17 @@ describe('OrderLockControl', () => {
       </App>,
     );
 
-    expect(screen.queryByRole('button', { name: '撤销审核' })).toBeNull();
-    expect(screen.queryByRole('button', { name: '紧急撤销审核' })).toBeNull();
-    expect(screen.getByRole('button', { name: /申请撤销审核/ })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: '解锁' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '紧急解锁' })).toBeNull();
+    expect(screen.getByRole('button', { name: /申请解锁/ })).toBeDisabled();
     expect(requestUnlock).not.toHaveBeenCalled();
   });
 
-  it('审核来源只展示实际审核人', () => {
+  it('审核来源只展示实际锁定人', () => {
     expect(
       getOrderLockSourceDisplay({ lockedBy: 'user-1', lockedByName: '张三' }),
     ).toEqual({ actorText: '张三' });
-    expect(getOrderLockSourceDisplay({}).actorText).toBe('审核人待确认');
+    expect(getOrderLockSourceDisplay({}).actorText).toBe('锁定人待确认');
   });
 
   it('亏损时无需意见，失败保留审核快照及幂等键供重试', async () => {
@@ -192,7 +192,7 @@ describe('OrderLockControl', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /确.*认/ })).toBeEnabled(),
     );
-    expect(screen.queryByRole('textbox', { name: '审核意见' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: '锁定备注' })).toBeNull();
     expect(screen.getByText(/该订单亏损，请核对每笔/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /确.*认/ }));
     await waitFor(() => expect(lockOrder).toHaveBeenCalledOnce());

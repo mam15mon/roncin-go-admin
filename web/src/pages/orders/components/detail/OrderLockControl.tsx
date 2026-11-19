@@ -69,18 +69,18 @@ export function getOrderLockConfirmationDescription(
   return '确认锁定后将自动锁定订单业务资料和费用。后续费用变更须申请补录并补审，已建账费用须先完成账务回退。';
 }
 
-/** 审核锁仅展示服务端记录的人工审核人。 */
+/** 订单锁定信息仅展示服务端记录的实际操作人。 */
 export function getOrderLockSourceDisplay(
   state: Pick<API.OrderLockStateData, 'lockedBy' | 'lockedByName'>,
 ) {
-  return { actorText: state.lockedByName || state.lockedBy || '审核人待确认' };
+  return { actorText: state.lockedByName || state.lockedBy || '锁定人待确认' };
 }
 
 function getUnlockTitle(route: UnlockRoute, businessType?: number): string {
   const businessTypeLabel = getOrderBusinessTypeLabel(businessType);
-  if (route === 'ROLE_DIRECT') return `撤销${businessTypeLabel}订单审核`;
-  if (route === 'ADMIN_EMERGENCY') return '系统管理员紧急撤销审核';
-  return `申请撤销${businessTypeLabel}订单审核`;
+  if (route === 'ROLE_DIRECT') return `解锁${businessTypeLabel}订单`;
+  if (route === 'ADMIN_EMERGENCY') return '系统管理员紧急解锁';
+  return `申请解锁${businessTypeLabel}订单`;
 }
 
 export function OrderLockStatusTag({
@@ -104,18 +104,20 @@ export function OrderLockStatusTag({
       title={
         <div style={{ fontSize: 12 }}>
           <div>业务类型：{businessTypeLabel}</div>
-          <div>审核轮次：第 {state.lockGeneration} 轮</div>
-          <div>审核人：{sourceDisplay.actorText}</div>
-          {timeText && <div>审核时间：{timeText}</div>}
+          <div>锁定轮次：第 {state.lockGeneration} 轮</div>
+          <div>锁定人：{sourceDisplay.actorText}</div>
+          {timeText && <div>锁定时间：{timeText}</div>}
           {state.currentLockRecord?.reviewComment && (
-            <div>审核意见：{state.currentLockRecord.reviewComment}</div>
+            <div>锁定备注：{state.currentLockRecord.reviewComment}</div>
           )}
           {state.currentLockRecord?.feeContentVersion && (
-            <div>审核费用版本：{state.currentLockRecord.feeContentVersion}</div>
+            <div>
+              锁定时费用版本：{state.currentLockRecord.feeContentVersion}
+            </div>
           )}
           {state.activeUnlockRequest && (
             <div style={{ marginTop: 4, color: '#faad14' }}>
-              当前撤销审核申请：{state.activeUnlockRequest.status}（
+              当前解锁申请：{state.activeUnlockRequest.status}（
               {state.activeUnlockRequest.route}）
             </div>
           )}
@@ -202,7 +204,7 @@ export default function OrderLockControl({
       !state.feeContentFingerprint ||
       reviewSnapshotMissing
     ) {
-      message.warning('订单审核快照或版本已变化，请刷新后重试');
+      message.warning('订单锁定快照或版本已变化，请刷新后重试');
       return;
     }
     setLockKey(generateIdempotencyKey());
@@ -211,7 +213,7 @@ export default function OrderLockControl({
 
   const openUnlockModal = (route: UnlockRoute) => {
     if (!state?.isLocked || !expectedOrderVersion) {
-      message.warning('订单审核状态或版本已变化，请刷新后重试');
+      message.warning('订单锁定状态或版本已变化，请刷新后重试');
       return;
     }
     setUnlockRoute(route);
@@ -223,7 +225,7 @@ export default function OrderLockControl({
     reason?: string;
   }): Promise<false | undefined> => {
     if (!state?.isLocked || !state.orderVersion) {
-      message.warning('订单审核状态或版本已变化，请刷新后重试');
+      message.warning('订单锁定状态或版本已变化，请刷新后重试');
       setUnlockModalVisible(false);
       return;
     }
@@ -250,18 +252,18 @@ export default function OrderLockControl({
         ) {
           message.error(
             response.data?.request?.failureMessage ||
-              '撤销审核审批暂时无法发起，请联系管理员',
+              '解锁审批暂时无法发起，请联系管理员',
           );
         } else if (
           actualRoute === 'DINGTALK_APPROVAL' &&
           (actualStatus === 'PENDING_DISPATCH' ||
             actualStatus === 'PENDING_APPROVAL')
         ) {
-          message.success('撤销审核申请已提交，等待业务角色成员审批');
+          message.success('解锁申请已提交，等待业务角色成员审批');
         } else if (actualStatus === 'APPROVED') {
-          message.success('订单审核已撤销，业务资料和费用已解除锁定');
+          message.success('订单已解锁，业务资料和费用已解除锁定');
         } else {
-          message.success('撤销审核请求已处理');
+          message.success('解锁请求已处理');
         }
         setUnlockModalVisible(false);
         unlockForm.resetFields();
@@ -272,7 +274,7 @@ export default function OrderLockControl({
       }
     } catch (requestError: unknown) {
       message.error(
-        requestError instanceof Error ? requestError.message : '撤销审核失败',
+        requestError instanceof Error ? requestError.message : '解锁失败',
       );
     } finally {
       setUnlocking(false);
@@ -282,7 +284,7 @@ export default function OrderLockControl({
   };
 
   const lockBlockedTip = reviewSnapshotMissing
-    ? '订单、单证或费用审核快照缺失，请刷新后重试'
+    ? '订单、单证或费用快照缺失，请刷新后重试'
     : state?.lockBlockedReasons?.join('；');
   const unlockBlockedTip = versionMissing
     ? '订单版本信息缺失，请刷新后重试'
@@ -317,7 +319,7 @@ export default function OrderLockControl({
           disabled={versionMissing || loading}
           onClick={() => openUnlockModal('ROLE_DIRECT')}
         >
-          撤销审核
+          解锁
         </Button>
       )}
       {state?.isLocked && state.canAdminEmergencyUnlock && (
@@ -327,7 +329,7 @@ export default function OrderLockControl({
           disabled={versionMissing || loading}
           onClick={() => openUnlockModal('ADMIN_EMERGENCY')}
         >
-          紧急撤销审核
+          紧急解锁
         </Button>
       )}
       {state?.isLocked && state.canRequestUnlock && (
@@ -338,7 +340,7 @@ export default function OrderLockControl({
               disabled={versionMissing || loading}
               onClick={() => openUnlockModal('DINGTALK_APPROVAL')}
             >
-              申请撤销审核
+              申请解锁
             </Button>
           </span>
         </Tooltip>
@@ -354,7 +356,7 @@ export default function OrderLockControl({
       ) : (
         <>
           <Button icon={<HistoryOutlined />} onClick={openHistory}>
-            撤销审核记录
+            解锁记录
           </Button>
           {primaryActions}
         </>
@@ -483,18 +485,16 @@ export default function OrderLockControl({
         }}
         onOk={() => unlockForm.submit()}
         confirmLoading={unlocking}
-        okText={
-          unlockRoute === 'DINGTALK_APPROVAL' ? '提交申请' : '确认撤销审核'
-        }
+        okText={unlockRoute === 'DINGTALK_APPROVAL' ? '提交申请' : '确认解锁'}
         okButtonProps={{ danger: unlockRoute === 'ADMIN_EMERGENCY' }}
       >
         <div style={{ marginBottom: 16, color: '#64748b' }}>
           {unlockRoute === 'ROLE_DIRECT' &&
-            `您具备${businessTypeLabel}订单审核业务角色权限，可以直接撤销审核。撤销后将解除锁定，订单恢复可编辑。`}
+            `您具备${businessTypeLabel}订单锁定业务角色权限，可以直接解锁。解锁后订单恢复可编辑。`}
           {unlockRoute === 'ADMIN_EMERGENCY' &&
-            '您正在以系统管理员身份紧急撤销审核。该操作将解除锁定，并记录安全审计追踪。'}
+            '您正在以系统管理员身份紧急解锁订单。该操作将留下审计记录。'}
           {unlockRoute === 'DINGTALK_APPROVAL' &&
-            '提交后将发起撤销审核审批，指派给具备对应业务类型审核权限的角色成员；审批通过后解除锁定。'}
+            '提交后将发起解锁审批，指派给具备对应业务类型锁定权限的角色成员；审批通过后解除锁定。'}
         </div>
         <Form
           form={unlockForm}
@@ -504,13 +504,10 @@ export default function OrderLockControl({
         >
           <Form.Item
             name="reason"
-            label="撤销审核原因"
-            rules={[{ max: 500, message: '撤销审核原因不能超过 500 个字符' }]}
+            label="解锁原因"
+            rules={[{ max: 500, message: '解锁原因不能超过 500 个字符' }]}
           >
-            <Input.TextArea
-              rows={3}
-              placeholder="请输入撤销审核原因（选填）..."
-            />
+            <Input.TextArea rows={3} placeholder="请输入解锁原因（选填）..." />
           </Form.Item>
         </Form>
       </Modal>

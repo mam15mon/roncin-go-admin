@@ -193,7 +193,7 @@ export function OrderListTemplate({
         sorter: true,
         fixed: 'left',
         render: (_, record) => (
-          <Tooltip title={record.isLocked ? '已审核，订单已锁定' : undefined}>
+          <Tooltip title={record.isLocked ? '订单已锁定' : undefined}>
             <span className="roncin-order-number">
               {record.isLocked && (
                 <LockFilled
@@ -206,7 +206,7 @@ export function OrderListTemplate({
                 tabIndex={0}
                 className="roncin-order-number-link"
                 aria-label={
-                  record.isLocked ? `${record.orderNo}，已审核` : undefined
+                  record.isLocked ? `${record.orderNo}，已锁定` : undefined
                 }
                 onClick={() => onViewDetail?.(record)}
                 onKeyDown={(event) => {

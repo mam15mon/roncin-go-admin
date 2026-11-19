@@ -2,8 +2,8 @@ import { Tag } from 'antd';
 import React from 'react';
 
 export const feeReviewStatusOptions = [
-  { label: '未审核', value: 'UNSUBMITTED' },
-  { label: '已审核', value: 'APPROVED' },
+  { label: '未锁定', value: 'UNSUBMITTED' },
+  { label: '已锁定', value: 'APPROVED' },
 ];
 
 const colors: Record<string, string> = { APPROVED: 'success' };
@@ -22,7 +22,7 @@ export function FeeReviewStatus({
     <>
       <Tag color={colors[status ?? '']}>
         {feeReviewStatusOptions.find((item) => item.value === status)?.label ??
-          '未审核'}
+          '未锁定'}
       </Tag>
       {(pendingSupplement || pendingCorrection) && (
         <Tag color="warning">有补录待补审</Tag>

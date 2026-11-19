@@ -13,7 +13,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   list.mockReset();
 });
-describe('撤销审核历史查询', () => {
+describe('解锁历史查询', () => {
   it('只在前台轮询，隐藏停止，恢复立即检查并在关闭后停止', async () => {
     vi.useFakeTimers();
     let visible = true;
@@ -88,7 +88,7 @@ describe('撤销审核历史查询', () => {
     view.rerender(
       <UnlockRequestHistoryDrawer open orderId="order-1" onClose={() => {}} />,
     );
-    expect(await screen.findByText('暂无撤销审核申请')).toBeInTheDocument();
+    expect(await screen.findByText('暂无解锁申请')).toBeInTheDocument();
     expect(list).toHaveBeenCalledTimes(2);
     await act(async () =>
       old.resolve({
@@ -105,7 +105,7 @@ describe('撤销审核历史查询', () => {
       }),
     );
     expect(screen.queryByText('过期审批原因')).not.toBeInTheDocument();
-    expect(screen.getByText('暂无撤销审核申请')).toBeInTheDocument();
+    expect(screen.getByText('暂无解锁申请')).toBeInTheDocument();
   });
 
   it('undefined 响应保留失败展示，不当成无申请', async () => {
@@ -114,8 +114,8 @@ describe('撤销审核历史查询', () => {
       <UnlockRequestHistoryDrawer open orderId="order-1" onClose={() => {}} />,
     );
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      '加载撤销审核审批记录失败',
+      '加载解锁审批记录失败',
     );
-    expect(screen.queryByText('暂无撤销审核申请')).not.toBeInTheDocument();
+    expect(screen.queryByText('暂无解锁申请')).not.toBeInTheDocument();
   });
 });

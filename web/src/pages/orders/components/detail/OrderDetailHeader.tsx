@@ -113,7 +113,7 @@ export default function OrderDetailHeader({
             {
               key: 'unlock-history',
               icon: <HistoryOutlined />,
-              label: '撤销审核记录',
+              label: '解锁记录',
               onClick: onOpenHistory,
             },
           ]

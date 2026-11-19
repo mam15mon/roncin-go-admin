@@ -589,7 +589,7 @@ export default function HblEditor({
                 <Typography.Text type="secondary">
                   {isArchive
                     ? `${house?.issuerPartnerName ?? ''} · 外部提单登记资料（归档），保存和输出不代表本公司签发或办理放货。`
-                    : `${house?.issuerOrganizationName ?? ''} · 四种版本可直接选择，输出不会改变订单审核或放单状态。`}
+                    : `${house?.issuerOrganizationName ?? ''} · 四种版本可直接选择，输出不会改变订单锁定或放单状态。`}
                 </Typography.Text>
                 {(notice.changed || outputInvalid) && (
                   <Alert
@@ -631,7 +631,7 @@ export default function HblEditor({
                     action={
                       lock.error ? (
                         <Button onClick={() => void lock.refresh()}>
-                          重试审核状态
+                          重试锁定状态
                         </Button>
                       ) : undefined
                     }

@@ -173,13 +173,13 @@ describe('订单内修改共同航空运输资料', () => {
     view.unmount();
     preview.mockResolvedValue({
       inputFingerprint: 'blocked',
-      blockedReasons: ['关联订单已审核'],
+      blockedReasons: ['关联订单已锁定'],
     });
     mount();
     await openEditor();
     fireEvent.click(screen.getByRole('button', { name: '预览影响' }));
     expect(await screen.findByText('共享修改被阻止')).toBeVisible();
-    expect(screen.getByText('关联订单已审核')).toBeVisible();
+    expect(screen.getByText('关联订单已锁定')).toBeVisible();
     expect(update).not.toHaveBeenCalled();
   });
 });

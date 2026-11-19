@@ -15,9 +15,9 @@ export function useOrderFeeReview(orderId?: string, enabled = true) {
       const response = await orderFeeServiceGetOrderFeeReview({
         orderId: orderId as string,
       });
-      if (!response.data) throw new Error('订单审核信息为空，请刷新后重试');
+      if (!response.data) throw new Error('订单锁定信息为空，请刷新后重试');
       return response.data;
     },
-    meta: { errorMessage: '订单审核信息加载失败' },
+    meta: { errorMessage: '订单锁定信息加载失败' },
   });
 }

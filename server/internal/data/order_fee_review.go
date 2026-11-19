@@ -202,7 +202,7 @@ func buildOrderFeeReview(ctx context.Context, client *ent.Client, p *biz.Princip
 	}
 	result.CanEdit = canSubmit && o.LockedAt == nil && o.TerminationStatus == orderent.TerminationStatusACTIVE
 	if o.LockedAt != nil {
-		result.BlockedReasons = append(result.BlockedReasons, "订单已审核锁定，费用变更需补审")
+		result.BlockedReasons = append(result.BlockedReasons, "订单已锁定，费用变更需补审")
 	}
 	billPermission, err := hasRealtimeFeePermission(ctx, client, o.OrganizationID, p.UserID, access.FinanceBillCreate, false)
 	if err != nil {
@@ -528,7 +528,7 @@ func attachFeeCapabilities(ctx context.Context, client *ent.Client, o *ent.Order
 		f.CanEdit = editable && o.LockedAt == nil && o.TerminationStatus == orderent.TerminationStatusACTIVE && !f.HasActiveBill && biz.IsCurrentFee(f)
 		f.CanBill = billable && biz.RequiresAccounting(f) && !f.HasActiveBill && !f.HasPendingChange
 		if o.LockedAt != nil {
-			f.BlockedReasons = append(f.BlockedReasons, "订单已审核锁定，费用变更需补审")
+			f.BlockedReasons = append(f.BlockedReasons, "订单已锁定，费用变更需补审")
 		}
 		if f.HasActiveBill {
 			f.BlockedReasons = append(f.BlockedReasons, "费用已建立账单，请先逐步回退至账单未建立")

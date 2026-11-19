@@ -406,7 +406,7 @@ export default function access(
     canCreateAnyOrders: [1, 2, 3, 4].some((businessType) =>
       canOrder(businessType, 'create'),
     ),
-    // 费用页承载录入与订单审核，具体操作资格仍由服务端实时复核。
+    // 费用页承载录入与订单锁定，具体操作资格仍由服务端实时复核。
     canAccessAnyOrderFees: [1, 2, 3, 4].some(
       (businessType) =>
         canOrder(businessType, 'fee.read') || canOrder(businessType, 'lock'),

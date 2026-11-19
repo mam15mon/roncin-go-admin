@@ -38,17 +38,17 @@ const STATUS_META: Record<
   APPROVED_PENDING_APPLY: {
     color: 'gold',
     label: '已同意待本地生效',
-    description: '钉钉已同意，系统正在复验资格并撤销订单审核。',
+    description: '钉钉已同意，系统正在复验资格并解锁订单。',
   },
   APPROVED: {
     color: 'success',
-    label: '已撤销审核',
-    description: '审批已通过，订单审核已撤销并解除锁定。',
+    label: '已解锁',
+    description: '审批已通过，订单已解锁。',
   },
   REJECTED: {
     color: 'error',
     label: '已拒绝',
-    description: '钉钉审批已拒绝，订单继续保持已审核状态。',
+    description: '钉钉审批已拒绝，订单仍处于锁定状态。',
   },
   CONFIGURATION_FAILED: {
     color: 'error',
@@ -68,7 +68,7 @@ const STATUS_META: Record<
   STALE: {
     color: 'default',
     label: '已过期',
-    description: '审核轮次、订单版本或撤销路径已变化，本申请不会再生效。',
+    description: '锁定轮次、订单版本或解锁方式已变化，本申请不会再生效。',
   },
 };
 
@@ -119,7 +119,7 @@ export default function UnlockRequestHistoryDrawer({
         (response.data?.items !== undefined &&
           !Array.isArray(response.data.items))
       )
-        throw new Error('加载撤销审核审批记录失败');
+        throw new Error('加载解锁审批记录失败');
       return response.data?.items ?? [];
     },
   });
@@ -132,7 +132,7 @@ export default function UnlockRequestHistoryDrawer({
 
   return (
     <Drawer
-      title="撤销审核审批记录"
+      title="解锁记录"
       size={600}
       open={open}
       onClose={onClose}
@@ -153,7 +153,7 @@ export default function UnlockRequestHistoryDrawer({
       )}
       <Spin spinning={loading && items.length === 0}>
         {query.isSuccess && items.length === 0 && !loading ? (
-          <Empty description="暂无撤销审核申请" />
+          <Empty description="暂无解锁申请" />
         ) : (
           <Listy
             items={items}
@@ -169,7 +169,7 @@ export default function UnlockRequestHistoryDrawer({
                   <Space wrap>
                     <Tag color={meta.color}>{meta.label}</Tag>
                     <Typography.Text strong>
-                      第 {item.lockGeneration || '-'} 轮审核
+                      第 {item.lockGeneration || '-'} 轮锁定
                     </Typography.Text>
                     <Typography.Text type="secondary">
                       {item.requestedAt
@@ -221,7 +221,7 @@ export default function UnlockRequestHistoryDrawer({
                       </Descriptions.Item>
                     )}
                     {item.unlockedAt && (
-                      <Descriptions.Item label="撤销审核时间">
+                      <Descriptions.Item label="解锁时间">
                         {dayjs(item.unlockedAt).format('YYYY-MM-DD HH:mm:ss')}
                       </Descriptions.Item>
                     )}

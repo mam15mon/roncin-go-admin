@@ -125,14 +125,14 @@ describe('订单费用页统一补录入口', () => {
     feeTestState.hasPendingSupplement = false;
     vi.clearAllMocks();
   });
-  it('仅审核人读取补审列表，不显示订单审核区或加载普通费用候选', async () => {
+  it('仅审核人读取补审列表，不显示订单锁定区或加载普通费用候选', async () => {
     feeTestState.canReadFee = false;
     renderFeesPage();
     await waitFor(() =>
       expect(feeTestState.listCorrections).toHaveBeenCalled(),
     );
     expect(feeTestState.feeOptions).toHaveBeenCalledWith(undefined);
-    expect(screen.queryByText('订单审核')).not.toBeInTheDocument();
+    expect(screen.queryByText('订单锁定')).not.toBeInTheDocument();
     expect(screen.getByText('费用补录补审')).toBeInTheDocument();
     expect(
       screen.queryByTestId('finance-summary-board'),
@@ -149,7 +149,7 @@ describe('订单费用页统一补录入口', () => {
     feeTestState.lockState = { isLocked: true };
     feeTestState.hasPendingSupplement = true;
     renderFeesPage();
-    expect(screen.queryByText('订单审核')).not.toBeInTheDocument();
+    expect(screen.queryByText('订单锁定')).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: '锁定订单' }),
     ).not.toBeInTheDocument();

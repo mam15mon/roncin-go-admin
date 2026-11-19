@@ -140,12 +140,12 @@ function buildFeeLedgerFilterItems(enabled: boolean): SearchFilterFieldItem[] {
 
     {
       name: 'orderLocked',
-      label: '订单审核',
+      label: '订单锁定',
       type: 'select',
       placeholder: '全部审核状态',
       options: [
-        { label: '未审核', value: 'UNLOCKED' },
-        { label: '已审核', value: 'LOCKED' },
+        { label: '未锁定', value: 'UNLOCKED' },
+        { label: '已锁定', value: 'LOCKED' },
       ],
     },
     {

@@ -91,7 +91,7 @@ it('打开抽屉即完整展示全部应收应付及业务明细，无需再点�
 
   const receivable = await screen.findByRole('region', { name: '应收费用' });
   const payable = screen.getByRole('region', { name: '应付费用' });
-  expect(screen.getByText('订单审核')).toBeInTheDocument();
+  expect(screen.getByText('订单锁定')).toBeInTheDocument();
   expect(getReview).toHaveBeenCalledExactlyOnceWith({ orderId: 'order-1' });
   expect(within(receivable).getByText('应收费用（21笔）')).toBeInTheDocument();
   for (let index = 0; index < 21; index++) {
