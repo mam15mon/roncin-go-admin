@@ -499,12 +499,12 @@ export function OrderListSearchFilter({
 
           <Row gutter={[12, 0]}>
             <Col xs={24} sm={12} lg={4}>
-              <Form.Item name="isLocked" label="是否锁定">
+              <Form.Item name="isLocked" label="订单锁定">
                 <Select
                   options={[
-                    { label: '全部', value: 'all' },
-                    { label: '是', value: 'locked' },
-                    { label: '否', value: 'unlocked' },
+                    { label: '全部锁定状态', value: 'all' },
+                    { label: '已锁定', value: 'locked' },
+                    { label: '未锁定', value: 'unlocked' },
                   ]}
                 />
               </Form.Item>

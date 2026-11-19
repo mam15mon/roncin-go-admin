@@ -89,6 +89,7 @@ describe('FeeLedgerSearchFilter', () => {
     expect(screen.getByText('订单编号')).not.toBeNull();
     expect(screen.getByText('主提单号')).not.toBeNull();
     expect(screen.queryByText('提成保护')).toBeNull();
+    expect(screen.getByText('全部锁定状态')).toBeInTheDocument();
     fireEvent.mouseDown(screen.getByLabelText('订单锁定'));
     expect(screen.getByText('已锁定')).not.toBeNull();
     expect(screen.getByText('未锁定')).not.toBeNull();
