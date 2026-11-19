@@ -959,6 +959,16 @@ body,
   }
 }
 
+// 分节内整表展示：表格贴满卡片内容区，由分节边框统一包边，不再叠加内边距与表格外框
+.ant-card.roncin-section-card--flush > .ant-card-body {
+  padding: 0 !important;
+
+  .ant-table-wrapper .ant-table {
+    border: 0 !important;
+    border-radius: 0 0 8px 8px !important;
+  }
+}
+
 // ProTable 紧凑高密度覆盖
 .ant-pro-table {
   // 搜索卡片

@@ -184,6 +184,7 @@ export default function BillGroupCard({
       <SectionCard
         title={`费用明细（${group.fees?.length || 0} 笔）`}
         extra={feeColumnSettings.entry}
+        className="roncin-section-card--flush"
       >
         <ProTable<API.FeeLedgerItem>
           rowKey="id"

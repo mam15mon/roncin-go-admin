@@ -113,12 +113,18 @@ export const selectionFeeColumns: ProColumns<API.FeeLedgerItem>[] = [
   ...baseFeeColumns,
 ];
 
-/** 账单卡片标题已展示方向与结算单位，明细表不再重复这两列。 */
-const hiddenPreviewColumns = new Set(['direction', 'settlementPartyName']);
-/** 预览明细只显示单个状态标签，收窄宽度以适配账单卡片，减少横向滚动。 */
+/**
+ * 账单卡片标题已展示方向与结算单位；服务端预览拒绝任何不可建账费用，
+ * 预览阶段「建账限制」恒为可建账。三列均不在明细表重复。
+ */
+const hiddenPreviewColumns = new Set([
+  'direction',
+  'settlementPartyName',
+  'blockedReasons',
+]);
+/** 预览明细只显示单个状态标签，收窄宽度以适配账单卡片，避免横向滚动。 */
 const previewColumnWidths: Record<string, number> = {
   orderLocked: 90,
-  blockedReasons: 120,
   taxRate: 64,
   totalAmount: 130,
 };
@@ -128,7 +134,9 @@ export function getPreviewFeeColumns(
 ): ProColumns<API.FeeLedgerItem>[] {
   return [
     ...baseFeeColumns
-      .filter((col) => !hiddenPreviewColumns.has(String(col.dataIndex)))
+      .filter(
+        (col) => !hiddenPreviewColumns.has(String(col.key ?? col.dataIndex)),
+      )
       .map((col) => {
         const width = previewColumnWidths[String(col.key ?? col.dataIndex)];
         return width ? { ...col, width } : col;
