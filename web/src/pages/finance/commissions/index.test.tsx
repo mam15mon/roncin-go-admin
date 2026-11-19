@@ -232,7 +232,7 @@ describe('提成台账动作', () => {
         })}
       </div>,
     );
-    fireEvent.click(screen.getByText('明细'));
+    fireEvent.click(screen.getByText('详情'));
     await screen.findByRole('button', { name: '确认内嵌调整' });
     return adjustment;
   };

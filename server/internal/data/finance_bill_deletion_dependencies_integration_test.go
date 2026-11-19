@@ -194,8 +194,15 @@ func TestFinanceBillDeletionDependenciesPostgres(t *testing.T) {
 			t.Fatal(err)
 		}
 		requireBlockedBillDeletion(t, data, bill, f.actorID, verification.VerificationNo, "反核销", access.FinanceVerificationReverse)
+		cashRepo := NewFinanceCashflowRepo(data)
+		if flow, err := cashRepo.Get(ctx, f.organizationID, cash.ID); err != nil || flow.CancelBlockedReason != "请先反核销 "+verification.VerificationNo+"，再取消流水" {
+			t.Fatalf("流水不能取消原因 = %q %v", flow.CancelBlockedReason, err)
+		}
 		if _, err = NewVerificationRepo(data).Reverse(ctx, f.organizationID, verification.ID, f.actorID, verification.Version, "反核销后改单", &biz.AuditEvent{Action: "finance.verification.reverse", Result: "success"}); err != nil {
 			t.Fatal(err)
+		}
+		if flow, err := cashRepo.Get(ctx, f.organizationID, cash.ID); err != nil || flow.CancelBlockedReason != "" {
+			t.Fatalf("反核销后流水应可取消: %q %v", flow.CancelBlockedReason, err)
 		}
 		deleteReleasedBillForTest(t, data, f.organizationID, bill.ID, f.actorID)
 	})

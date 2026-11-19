@@ -45,6 +45,9 @@ vi.mock('@/components/ui', async () => {
   const React = await import('react');
   return {
     ResponsiveTable: (await import('antd')).Table,
+    RowAction: (await import('@/components/ui/row-action')).RowAction,
+    SectionCard: (await import('@/components/ui/page-shell/SectionCard'))
+      .SectionCard,
     SearchFilterTemplate: () => null,
     FinanceLedgerTemplate: (props: Record<string, any>) => {
       templateProps.columns = props.columns;

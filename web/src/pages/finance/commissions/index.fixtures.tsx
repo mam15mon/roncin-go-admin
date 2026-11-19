@@ -95,6 +95,7 @@ vi.mock('@/components/ui', async () => ({
   ).CollapsibleNotesField,
   GuardedModalForm: (await import('@/components/ui/GuardedModalForm'))
     .GuardedModalForm,
+  RowAction: (await import('@/components/ui/row-action')).RowAction,
   ResponsiveProTable: (await import('@ant-design/pro-components')).ProTable,
   SearchFilterTemplate: (props: PageSearchProps) => {
     componentProps.searchFilter = props;

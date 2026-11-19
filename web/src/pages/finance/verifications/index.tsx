@@ -1,4 +1,4 @@
-import { PlusOutlined, RollbackOutlined } from '@ant-design/icons';
+import { EyeOutlined, PlusOutlined, RollbackOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { App, Descriptions, Drawer, type TableColumnsType, Tag } from 'antd';
 import { useRef, useState } from 'react';
@@ -8,8 +8,10 @@ import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
 import {
   type FinanceLedgerMetricCard,
   FinanceLedgerTemplate,
+  RowAction,
   type SearchFilterFieldItem,
   SearchFilterTemplate,
+  SectionCard,
   ResponsiveTable as Table,
 } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
@@ -331,20 +333,29 @@ export default function FinanceVerificationsPage() {
       fixed: 'right',
       width: 140,
       render: (_, r) => [
-        <a key="view" onClick={() => setDetail(r)}>
+        <RowAction
+          key="view"
+          icon={<EyeOutlined />}
+          onClick={() => setDetail(r)}
+        >
           详情
-        </a>,
+        </RowAction>,
         access.canReverseFinanceVerifications &&
-        access.canOperateOrganization(r.organizationId) &&
-        r.status ===
-          FinanceVerificationStatus.FINANCE_VERIFICATION_STATUS_ACTIVE ? (
-          <a
+        access.canOperateOrganization(r.organizationId) ? (
+          <RowAction
             key="reverse"
+            danger
+            icon={<RollbackOutlined />}
             onClick={() => reverse(r)}
-            style={{ color: '#ff4d4f' }}
+            disabledReason={
+              r.status ===
+              FinanceVerificationStatus.FINANCE_VERIFICATION_STATUS_ACTIVE
+                ? undefined
+                : '核销已反核销'
+            }
           >
-            <RollbackOutlined /> 反核销
-          </a>
+            反核销
+          </RowAction>
         ) : null,
       ],
     },
@@ -570,26 +581,20 @@ export default function FinanceVerificationsPage() {
               )}
             </Descriptions>
 
-            <div style={{ fontWeight: 600, marginBottom: 8, fontSize: 13 }}>
-              核销分摊明细
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'flex-end',
-                marginBottom: 8,
-              }}
+            <SectionCard
+              title={`核销分摊明细（${detail.allocations?.length ?? 0} 笔）`}
+              extra={allocationColumnSettings.entry}
+              className="roncin-section-card--flush"
+              style={{ marginTop: 16 }}
             >
-              {allocationColumnSettings.entry}
-            </div>
-            <Table<API.FinanceVerificationAllocation>
-              rowKey="id"
-              size="small"
-              bordered
-              pagination={false}
-              dataSource={detail.allocations || []}
-              columns={allocationColumnSettings.columns}
-            />
+              <Table<API.FinanceVerificationAllocation>
+                rowKey="id"
+                size="small"
+                pagination={false}
+                dataSource={detail.allocations || []}
+                columns={allocationColumnSettings.columns}
+              />
+            </SectionCard>
           </>
         )}
       </Drawer>

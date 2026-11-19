@@ -13626,6 +13626,9 @@ components:
                     type: string
                 organizationName:
                     type: string
+                cancelBlockedReason:
+                    type: string
+                    description: cancel_blocked_reason 为流水已被有效核销占用、不能取消时需先反核销的单据（如「请先反核销 WO001，再取消流水」）；可取消或已取消时为空。
         finance.v1.FinanceCashflowSummary:
             type: object
             properties:

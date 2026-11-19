@@ -9323,8 +9323,10 @@ type FinanceCashflow struct {
 	ExchangeRateSettingId *string                `protobuf:"bytes,28,opt,name=exchange_rate_setting_id,json=exchangeRateSettingId,proto3,oneof" json:"exchange_rate_setting_id,omitempty"`
 	OrganizationId        string                 `protobuf:"bytes,29,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
 	OrganizationName      string                 `protobuf:"bytes,30,opt,name=organization_name,json=organizationName,proto3" json:"organization_name,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// cancel_blocked_reason 为流水已被有效核销占用、不能取消时需先反核销的单据（如「请先反核销 WO001，再取消流水」）；可取消或已取消时为空。
+	CancelBlockedReason string `protobuf:"bytes,31,opt,name=cancel_blocked_reason,json=cancelBlockedReason,proto3" json:"cancel_blocked_reason,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *FinanceCashflow) Reset() {
@@ -9563,6 +9565,13 @@ func (x *FinanceCashflow) GetOrganizationId() string {
 func (x *FinanceCashflow) GetOrganizationName() string {
 	if x != nil {
 		return x.OrganizationName
+	}
+	return ""
+}
+
+func (x *FinanceCashflow) GetCancelBlockedReason() string {
+	if x != nil {
+		return x.CancelBlockedReason
 	}
 	return ""
 }
@@ -22835,7 +22844,7 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\x15CancelCashflowRequest\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x02R\x02id\x12.\n" +
 	"\x10expected_version\x18\x02 \x01(\x04B\x03\xe0A\x02R\x0fexpectedVersion\x12\x1b\n" +
-	"\x06reason\x18\x03 \x01(\tB\x03\xe0A\x02R\x06reason\"\xc2\n" +
+	"\x06reason\x18\x03 \x01(\tB\x03\xe0A\x02R\x06reason\"\xf6\n" +
 	"\n" +
 	"\x0fFinanceCashflow\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
@@ -22872,7 +22881,8 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\x12exchange_rate_date\x18\x1b \x01(\tR\x10exchangeRateDate\x12<\n" +
 	"\x18exchange_rate_setting_id\x18\x1c \x01(\tH\x06R\x15exchangeRateSettingId\x88\x01\x01\x12'\n" +
 	"\x0forganization_id\x18\x1d \x01(\tR\x0eorganizationId\x12+\n" +
-	"\x11organization_name\x18\x1e \x01(\tR\x10organizationNameB\x17\n" +
+	"\x11organization_name\x18\x1e \x01(\tR\x10organizationName\x122\n" +
+	"\x15cancel_blocked_reason\x18\x1f \x01(\tR\x13cancelBlockedReasonB\x17\n" +
 	"\x15_counterparty_accountB\x14\n" +
 	"\x12_bank_reference_noB\a\n" +
 	"\x05_noteB\x0f\n" +

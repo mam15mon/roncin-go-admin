@@ -18,6 +18,7 @@ import {
   FinanceLedgerTemplate,
   GuardedModalForm,
   ProFormSearchableSelect,
+  RowAction,
   type SearchFilterFieldItem,
   SearchFilterTemplate,
 } from '@/components/ui';
@@ -455,15 +456,21 @@ export default function FinanceCashflowsPage() {
           </AsyncPopconfirm>
         ) : null,
         access.canUpdateFinanceCashflows &&
-        access.canOperateOrganization(r.organizationId) &&
-        r.status !== FinanceCashflowStatus.FINANCE_CASHFLOW_STATUS_CANCELLED ? (
-          <a
+        access.canOperateOrganization(r.organizationId) ? (
+          <RowAction
             key="cancel"
-            style={{ color: '#ff4d4f' }}
+            danger
+            icon={<CloseCircleOutlined />}
             onClick={() => cancel(r)}
+            disabledReason={
+              r.status ===
+              FinanceCashflowStatus.FINANCE_CASHFLOW_STATUS_CANCELLED
+                ? '流水已取消'
+                : r.cancelBlockedReason || undefined
+            }
           >
-            <CloseCircleOutlined /> 取消
-          </a>
+            取消
+          </RowAction>
         ) : null,
       ],
     },

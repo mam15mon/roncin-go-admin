@@ -1,13 +1,18 @@
-import { CheckOutlined, RollbackOutlined } from '@ant-design/icons';
+import {
+  CheckOutlined,
+  CloseCircleOutlined,
+  EyeOutlined,
+  RollbackOutlined,
+} from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
 import {
   App,
   Descriptions,
   Drawer,
-  Space,
   type TableColumnsType,
   Tag,
+  Typography,
 } from 'antd';
 import { useRef, useState } from 'react';
 import { useInitialState } from '@/app/AppProvider';
@@ -16,8 +21,10 @@ import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
 import {
   type FinanceLedgerMetricCard,
   FinanceLedgerTemplate,
+  RowAction,
   type SearchFilterFieldItem,
   SearchFilterTemplate,
+  SectionCard,
   ResponsiveTable as Table,
 } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
@@ -312,7 +319,7 @@ export default function FinanceNettingsPage() {
       align: 'right',
       search: false,
       render: (_, record) => (
-        <strong style={{ color: '#52c41a' }}>
+        <strong style={{ color: '#1677ff' }}>
           {formatAmount(record.baseCurrencyAmount)} {record.baseCurrency}
         </strong>
       ),
@@ -384,34 +391,55 @@ export default function FinanceNettingsPage() {
       fixed: 'right',
       width: 170,
       render: (_, record) => [
-        <a key="view" onClick={() => setDetail(record)}>
+        <RowAction
+          key="view"
+          icon={<EyeOutlined />}
+          onClick={() => setDetail(record)}
+        >
           详情
-        </a>,
+        </RowAction>,
         access.canConfirmFinanceNettings &&
         access.canOperateOrganization(record.organizationId) &&
         record.status === FinanceNettingStatus.FINANCE_NETTING_STATUS_DRAFT ? (
-          <a key="confirm" onClick={() => confirmNetting(record)}>
-            <CheckOutlined /> 确认
-          </a>
-        ) : null,
-        access.canReverseFinanceNettings &&
-        access.canOperateOrganization(record.organizationId) &&
-        record.status === FinanceNettingStatus.FINANCE_NETTING_STATUS_DRAFT ? (
-          <a key="cancel" onClick={() => cancelNetting(record)}>
-            取消
-          </a>
-        ) : null,
-        access.canReverseFinanceNettings &&
-        access.canOperateOrganization(record.organizationId) &&
-        record.status ===
-          FinanceNettingStatus.FINANCE_NETTING_STATUS_CONFIRMED ? (
-          <a
-            key="reverse"
-            onClick={() => reverseNetting(record)}
-            style={{ color: '#ff4d4f' }}
+          <RowAction
+            key="confirm"
+            icon={<CheckOutlined />}
+            onClick={() => confirmNetting(record)}
           >
-            <RollbackOutlined /> 反转
-          </a>
+            确认
+          </RowAction>
+        ) : null,
+        access.canReverseFinanceNettings &&
+        access.canOperateOrganization(record.organizationId) ? (
+          record.status ===
+          FinanceNettingStatus.FINANCE_NETTING_STATUS_DRAFT ? (
+            <RowAction
+              key="cancel"
+              danger
+              icon={<CloseCircleOutlined />}
+              onClick={() => cancelNetting(record)}
+            >
+              取消
+            </RowAction>
+          ) : (
+            <RowAction
+              key="reverse"
+              danger
+              icon={<RollbackOutlined />}
+              onClick={() => reverseNetting(record)}
+              disabledReason={
+                record.status ===
+                FinanceNettingStatus.FINANCE_NETTING_STATUS_CONFIRMED
+                  ? undefined
+                  : record.status ===
+                      FinanceNettingStatus.FINANCE_NETTING_STATUS_CANCELLED
+                    ? '对冲单已取消'
+                    : '对冲单已反转'
+              }
+            >
+              反转
+            </RowAction>
+          )
         ) : null,
       ],
     },
@@ -578,7 +606,7 @@ export default function FinanceNettingsPage() {
                 {detail.baseCurrency}
               </Descriptions.Item>
               <Descriptions.Item label="应收本币抵销额">
-                <strong style={{ color: '#52c41a' }}>
+                <strong style={{ color: '#1677ff' }}>
                   {formatAmount(detail.baseCurrencyAmount)}{' '}
                   {detail.baseCurrency}
                 </strong>
@@ -630,43 +658,31 @@ export default function FinanceNettingsPage() {
               ) : null}
             </Descriptions>
 
-            <div
-              style={{
-                fontWeight: 600,
-                marginBottom: 8,
-                marginTop: 16,
-                fontSize: 13,
-              }}
+            <SectionCard
+              title={`对冲分摊明细（${detail.allocations?.length ?? 0} 笔${
+                detail.status ===
+                FinanceNettingStatus.FINANCE_NETTING_STATUS_DRAFT
+                  ? '，草稿确认后生效'
+                  : ''
+              }）`}
+              extra={allocationColumnSettings.entry}
+              className="roncin-section-card--flush"
+              style={{ marginTop: 16 }}
             >
-              对冲分摊明细（{nettingStatusText(detail.status)}
-              {detail.status ===
-              FinanceNettingStatus.FINANCE_NETTING_STATUS_DRAFT
-                ? '，确认后生效'
-                : ''}
-              ）
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'flex-end',
-                marginBottom: 8,
-              }}
+              <Table<API.FinanceNettingAllocation>
+                rowKey="id"
+                size="small"
+                pagination={false}
+                dataSource={detail.allocations || []}
+                columns={allocationColumnSettings.columns}
+              />
+            </SectionCard>
+            <Typography.Text
+              type="secondary"
+              style={{ display: 'block', marginTop: 8, fontSize: 12 }}
             >
-              {allocationColumnSettings.entry}
-            </div>
-            <Table<API.FinanceNettingAllocation>
-              rowKey="id"
-              size="small"
-              bordered
-              pagination={false}
-              dataSource={detail.allocations || []}
-              columns={allocationColumnSettings.columns}
-            />
-            <Space style={{ marginTop: 8 }}>
-              <span style={{ color: '#8c8c8c', fontSize: 12 }}>
-                只有有效分摊参与账单可用余额；反转后分摊失效并保留审计。
-              </span>
-            </Space>
+              只有有效分摊参与账单可用余额；反转后分摊失效并保留审计。
+            </Typography.Text>
           </>
         )}
       </Drawer>

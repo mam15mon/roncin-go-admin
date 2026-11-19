@@ -2,6 +2,8 @@ package data
 
 import (
 	"context"
+	"slices"
+	"strings"
 	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
@@ -163,10 +165,11 @@ func (r *financeCashflowRepo) enrichVerificationAmounts(ctx context.Context, cas
 	if clientErr != nil {
 		return clientErr
 	}
-	allocations, err := client.FinanceVerificationAllocation.Query().Where(allocation.CashflowIDIn(ids...), allocation.ActiveEQ(true)).All(ctx)
+	allocations, err := client.FinanceVerificationAllocation.Query().Where(allocation.CashflowIDIn(ids...), allocation.ActiveEQ(true)).WithVerification().Order(allocation.ByID()).All(ctx)
 	if err != nil {
 		return err
 	}
+	blocked := map[uuid.UUID][]string{}
 	for _, item := range allocations {
 		amount, err := decimalOf(item.Amount)
 		if err != nil {
@@ -174,8 +177,19 @@ func (r *financeCashflowRepo) enrichVerificationAmounts(ctx context.Context, cas
 		}
 		cashflow := byID[item.CashflowID]
 		cashflow.VerifiedAmount = cashflow.VerifiedAmount.Add(amount)
+		// 取消与服务端拦截同口径：存在有效核销分摊即不能取消，列出需先反核销的单据。
+		if item.Edges.Verification != nil {
+			step := "反核销 " + item.Edges.Verification.VerificationNo
+			if !slices.Contains(blocked[item.CashflowID], step) {
+				blocked[item.CashflowID] = append(blocked[item.CashflowID], step)
+			}
+		}
 	}
 	for _, cashflow := range cashflows {
+		cashflow.CancelBlockedReason = ""
+		if steps := blocked[cashflow.ID]; len(steps) > 0 {
+			cashflow.CancelBlockedReason = "请先" + strings.Join(steps, "、") + "，再取消流水"
+		}
 		cashflow.VerifiedAmount = cashflow.VerifiedAmount.Round(8)
 		cashflow.UnverifiedAmount = cashflow.Amount.Sub(cashflow.VerifiedAmount).Round(8)
 		if cashflow.UnverifiedAmount.IsNegative() {

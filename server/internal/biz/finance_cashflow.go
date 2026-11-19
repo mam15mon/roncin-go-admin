@@ -29,16 +29,18 @@ const (
 )
 
 type FinanceCashflow struct {
-	ID, OrganizationID, SettlementPartyID                    uuid.UUID
-	FlowNo, IdempotencyKey                                   string
-	OrganizationName                                         string
-	Direction                                                OrderFeeDirection
-	Status                                                   FinanceCashflowStatus
-	SettlementPartyName, Currency                            string
-	Amount, ExchangeRate, BaseAmount                         decimal.Decimal
-	ExchangeRateSource, ExchangeRateDate                     string
-	ExchangeRateSettingID                                    *uuid.UUID
-	VerifiedAmount, UnverifiedAmount                         decimal.Decimal
+	ID, OrganizationID, SettlementPartyID uuid.UUID
+	FlowNo, IdempotencyKey                string
+	OrganizationName                      string
+	Direction                             OrderFeeDirection
+	Status                                FinanceCashflowStatus
+	SettlementPartyName, Currency         string
+	Amount, ExchangeRate, BaseAmount      decimal.Decimal
+	ExchangeRateSource, ExchangeRateDate  string
+	ExchangeRateSettingID                 *uuid.UUID
+	VerifiedAmount, UnverifiedAmount      decimal.Decimal
+	// CancelBlockedReason 为被有效核销占用、不能取消时需先反核销的单据，可取消时为空。
+	CancelBlockedReason                                      string
 	BaseCurrency, TransactionDate, OurAccount, PaymentMethod string
 	CounterpartyAccount, BankReferenceNo, Note               *string
 	Version                                                  uint64

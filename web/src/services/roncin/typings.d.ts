@@ -3132,6 +3132,8 @@ declare namespace API {
     exchangeRateSettingId?: string;
     organizationId?: string;
     organizationName?: string;
+    /** cancel_blocked_reason 为流水已被有效核销占用、不能取消时需先反核销的单据（如「请先反核销 WO001，再取消流水」）；可取消或已取消时为空。 */
+    cancelBlockedReason?: string;
   };
 
   type FinanceCashflowSummary = {

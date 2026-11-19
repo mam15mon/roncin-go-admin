@@ -25,6 +25,7 @@ import { useAccess } from '@/app/access';
 import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
 import {
   ResponsiveProTable as ProTable,
+  RowAction,
   SearchFilterTemplate,
 } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
@@ -79,8 +80,8 @@ const { RangePicker } = DatePicker;
 
 /** 筛选设置可选字段：默认全部可见，与改造前显示集合一致。 */
 const commissionFilterFields: FilterSettingsField[] = [
-  { name: 'keyword', label: '关键词', defaultVisible: true },
-  { name: 'status', label: '状态', defaultVisible: true },
+  { name: 'keyword', label: '综合搜索', defaultVisible: true },
+  { name: 'status', label: '提成状态', defaultVisible: true },
   { name: 'commissionMonth', label: '归属月份', defaultVisible: true },
 ];
 
@@ -445,6 +446,13 @@ export default function FinanceCommissionsPage() {
 
   const columns: ProColumns<API.FinanceCommission>[] = [
     {
+      title: '序号',
+      dataIndex: 'index',
+      valueType: 'index',
+      width: 55,
+      fixed: 'left',
+    },
+    {
       title: '关键词',
       dataIndex: 'keyword',
       hideInTable: true,
@@ -453,12 +461,9 @@ export default function FinanceCommissionsPage() {
     {
       title: '提成编号',
       dataIndex: 'commissionNo',
-      width: 240,
+      width: 170,
       copyable: true,
       search: false,
-      render: (_, record) => (
-        <a onClick={() => openDetail(record)}>{record.commissionNo}</a>
-      ),
     },
     {
       title: '状态',
@@ -628,36 +633,57 @@ export default function FinanceCommissionsPage() {
       fixed: 'right',
       width: 190,
       render: (_, record) => {
+        const canManage =
+          access.canManageFinanceCommissions &&
+          access.canOperateOrganization(record.organizationId);
         return [
-          <a key="detail" onClick={() => openDetail(record)}>
-            <EyeOutlined /> 明细
-          </a>,
+          <RowAction
+            key="detail"
+            icon={<EyeOutlined />}
+            onClick={() => openDetail(record)}
+          >
+            详情
+          </RowAction>,
+          canManage &&
           record.status ===
-          FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_DRAFT ? (
-            access.canManageFinanceCommissions &&
-            access.canOperateOrganization(record.organizationId) ? (
-              <a key="confirm" onClick={() => transition(record, 'CONFIRMED')}>
-                <CheckOutlined /> 确认
-              </a>
-            ) : null
+            FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_DRAFT ? (
+            <RowAction
+              key="confirm"
+              icon={<CheckOutlined />}
+              onClick={() => transition(record, 'CONFIRMED')}
+            >
+              确认
+            </RowAction>
           ) : null,
+          canManage &&
           record.status ===
-            FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_CONFIRMED &&
-          access.canManageFinanceCommissions &&
-          access.canOperateOrganization(record.organizationId) ? (
-            <a key="paid" onClick={() => transition(record, 'PAID')}>
-              <DollarOutlined /> 已发放
-            </a>
+            FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_CONFIRMED ? (
+            <RowAction
+              key="paid"
+              icon={<DollarOutlined />}
+              onClick={() => transition(record, 'PAID')}
+            >
+              标记发放
+            </RowAction>
           ) : null,
-          (record.status ===
-            FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_DRAFT ||
-            record.status ===
-              FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_CONFIRMED) &&
-          access.canManageFinanceCommissions &&
-          access.canOperateOrganization(record.organizationId) ? (
-            <a key="cancel" onClick={() => cancel(record)}>
-              <CloseCircleOutlined /> 取消
-            </a>
+          canManage ? (
+            <RowAction
+              key="cancel"
+              danger
+              icon={<CloseCircleOutlined />}
+              onClick={() => cancel(record)}
+              disabledReason={
+                record.status ===
+                FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_PAID
+                  ? '提成已发放，不能取消'
+                  : record.status ===
+                      FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_CANCELLED
+                    ? '提成已取消'
+                    : undefined
+              }
+            >
+              取消
+            </RowAction>
           ) : null,
         ].filter(Boolean);
       },
@@ -706,13 +732,13 @@ export default function FinanceCommissionsPage() {
             items={[
               {
                 name: 'keyword',
-                label: '关键词',
+                label: '综合搜索',
                 placeholder: '提成单号、员工名称或业务单号',
                 span: 6,
               },
               {
                 name: 'status',
-                label: '状态',
+                label: '提成状态',
                 type: 'select',
                 placeholder: '全部状态',
                 span: 4,
