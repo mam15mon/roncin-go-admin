@@ -10,7 +10,6 @@ import (
 	billingunitent "github.com/roncin/roncin-go-admin/server/internal/data/ent/billingunit"
 	currencyent "github.com/roncin/roncin-go-admin/server/internal/data/ent/currency"
 	feesettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/feesetting"
-	financebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	financebilllineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	orderabnormalcaseent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderabnormalcase"
@@ -102,24 +101,6 @@ func (r *orderFeeRepo) Get(ctx context.Context, organizationID, orderID, id uuid
 		return nil, err
 	}
 	return fee, nil
-}
-
-func (r *orderFeeRepo) BilledBillContext(ctx context.Context, organizationID, orderID, id uuid.UUID) (*biz.BilledFeeBillContext, error) {
-	client, err := r.data.client(ctx)
-	if err != nil {
-		return nil, err
-	}
-	line, err := client.FinanceBillLine.Query().Where(financebilllineent.OrderFeeIDEQ(id), financebilllineent.ActiveEQ(true), financebilllineent.OrderIDEQ(orderID)).WithBill(func(query *ent.FinanceBillQuery) {
-		query.Where(financebillent.OrganizationIDEQ(organizationID))
-	}).Only(ctx)
-	if err != nil {
-		return nil, mapEntError(err, biz.ErrBilledFeeBillLocked, nil)
-	}
-	bill, err := line.Edges.BillOrErr()
-	if err != nil {
-		return nil, err
-	}
-	return &biz.BilledFeeBillContext{BillID: bill.ID, Status: biz.FinanceBillStatus(bill.Status), BillDate: bill.BillDate, Currency: bill.Currency, FeeCount: bill.FeeCount}, nil
 }
 
 func (r *orderFeeRepo) GetByIdempotencyKey(ctx context.Context, organizationID, orderID uuid.UUID, idempotencyKey string) (*biz.OrderFee, error) {

@@ -36,104 +36,6 @@ func (_u *FinanceCustomSettingUpdate) SetUpdatedAt(v time.Time) *FinanceCustomSe
 	return _u
 }
 
-// SetBilledFeeEditEnabled sets the "billed_fee_edit_enabled" field.
-func (_u *FinanceCustomSettingUpdate) SetBilledFeeEditEnabled(v bool) *FinanceCustomSettingUpdate {
-	_u.mutation.SetBilledFeeEditEnabled(v)
-	return _u
-}
-
-// SetNillableBilledFeeEditEnabled sets the "billed_fee_edit_enabled" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdate) SetNillableBilledFeeEditEnabled(v *bool) *FinanceCustomSettingUpdate {
-	if v != nil {
-		_u.SetBilledFeeEditEnabled(*v)
-	}
-	return _u
-}
-
-// SetBilledFeeNameEditable sets the "billed_fee_name_editable" field.
-func (_u *FinanceCustomSettingUpdate) SetBilledFeeNameEditable(v bool) *FinanceCustomSettingUpdate {
-	_u.mutation.SetBilledFeeNameEditable(v)
-	return _u
-}
-
-// SetNillableBilledFeeNameEditable sets the "billed_fee_name_editable" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdate) SetNillableBilledFeeNameEditable(v *bool) *FinanceCustomSettingUpdate {
-	if v != nil {
-		_u.SetBilledFeeNameEditable(*v)
-	}
-	return _u
-}
-
-// SetBilledFeeCurrencyEditable sets the "billed_fee_currency_editable" field.
-func (_u *FinanceCustomSettingUpdate) SetBilledFeeCurrencyEditable(v bool) *FinanceCustomSettingUpdate {
-	_u.mutation.SetBilledFeeCurrencyEditable(v)
-	return _u
-}
-
-// SetNillableBilledFeeCurrencyEditable sets the "billed_fee_currency_editable" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdate) SetNillableBilledFeeCurrencyEditable(v *bool) *FinanceCustomSettingUpdate {
-	if v != nil {
-		_u.SetBilledFeeCurrencyEditable(*v)
-	}
-	return _u
-}
-
-// SetBilledFeeExchangeRateEditable sets the "billed_fee_exchange_rate_editable" field.
-func (_u *FinanceCustomSettingUpdate) SetBilledFeeExchangeRateEditable(v bool) *FinanceCustomSettingUpdate {
-	_u.mutation.SetBilledFeeExchangeRateEditable(v)
-	return _u
-}
-
-// SetNillableBilledFeeExchangeRateEditable sets the "billed_fee_exchange_rate_editable" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdate) SetNillableBilledFeeExchangeRateEditable(v *bool) *FinanceCustomSettingUpdate {
-	if v != nil {
-		_u.SetBilledFeeExchangeRateEditable(*v)
-	}
-	return _u
-}
-
-// SetBilledFeeQuantityEditable sets the "billed_fee_quantity_editable" field.
-func (_u *FinanceCustomSettingUpdate) SetBilledFeeQuantityEditable(v bool) *FinanceCustomSettingUpdate {
-	_u.mutation.SetBilledFeeQuantityEditable(v)
-	return _u
-}
-
-// SetNillableBilledFeeQuantityEditable sets the "billed_fee_quantity_editable" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdate) SetNillableBilledFeeQuantityEditable(v *bool) *FinanceCustomSettingUpdate {
-	if v != nil {
-		_u.SetBilledFeeQuantityEditable(*v)
-	}
-	return _u
-}
-
-// SetBilledFeeUnitPriceEditable sets the "billed_fee_unit_price_editable" field.
-func (_u *FinanceCustomSettingUpdate) SetBilledFeeUnitPriceEditable(v bool) *FinanceCustomSettingUpdate {
-	_u.mutation.SetBilledFeeUnitPriceEditable(v)
-	return _u
-}
-
-// SetNillableBilledFeeUnitPriceEditable sets the "billed_fee_unit_price_editable" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdate) SetNillableBilledFeeUnitPriceEditable(v *bool) *FinanceCustomSettingUpdate {
-	if v != nil {
-		_u.SetBilledFeeUnitPriceEditable(*v)
-	}
-	return _u
-}
-
-// SetBilledFeeTaxRateEditable sets the "billed_fee_tax_rate_editable" field.
-func (_u *FinanceCustomSettingUpdate) SetBilledFeeTaxRateEditable(v bool) *FinanceCustomSettingUpdate {
-	_u.mutation.SetBilledFeeTaxRateEditable(v)
-	return _u
-}
-
-// SetNillableBilledFeeTaxRateEditable sets the "billed_fee_tax_rate_editable" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdate) SetNillableBilledFeeTaxRateEditable(v *bool) *FinanceCustomSettingUpdate {
-	if v != nil {
-		_u.SetBilledFeeTaxRateEditable(*v)
-	}
-	return _u
-}
-
 // SetCreditLimitSelectionAllowed sets the "credit_limit_selection_allowed" field.
 func (_u *FinanceCustomSettingUpdate) SetCreditLimitSelectionAllowed(v bool) *FinanceCustomSettingUpdate {
 	_u.mutation.SetCreditLimitSelectionAllowed(v)
@@ -267,27 +169,6 @@ func (_u *FinanceCustomSettingUpdate) sqlSave(ctx context.Context) (_node int, e
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(financecustomsetting.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.BilledFeeEditEnabled(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeEditEnabled, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.BilledFeeNameEditable(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeNameEditable, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.BilledFeeCurrencyEditable(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeCurrencyEditable, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.BilledFeeExchangeRateEditable(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeExchangeRateEditable, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.BilledFeeQuantityEditable(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeQuantityEditable, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.BilledFeeUnitPriceEditable(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeUnitPriceEditable, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.BilledFeeTaxRateEditable(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeTaxRateEditable, field.TypeBool, value)
-	}
 	if value, ok := _u.mutation.CreditLimitSelectionAllowed(); ok {
 		_spec.SetField(financecustomsetting.FieldCreditLimitSelectionAllowed, field.TypeBool, value)
 	}
@@ -349,104 +230,6 @@ type FinanceCustomSettingUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *FinanceCustomSettingUpdateOne) SetUpdatedAt(v time.Time) *FinanceCustomSettingUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetBilledFeeEditEnabled sets the "billed_fee_edit_enabled" field.
-func (_u *FinanceCustomSettingUpdateOne) SetBilledFeeEditEnabled(v bool) *FinanceCustomSettingUpdateOne {
-	_u.mutation.SetBilledFeeEditEnabled(v)
-	return _u
-}
-
-// SetNillableBilledFeeEditEnabled sets the "billed_fee_edit_enabled" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdateOne) SetNillableBilledFeeEditEnabled(v *bool) *FinanceCustomSettingUpdateOne {
-	if v != nil {
-		_u.SetBilledFeeEditEnabled(*v)
-	}
-	return _u
-}
-
-// SetBilledFeeNameEditable sets the "billed_fee_name_editable" field.
-func (_u *FinanceCustomSettingUpdateOne) SetBilledFeeNameEditable(v bool) *FinanceCustomSettingUpdateOne {
-	_u.mutation.SetBilledFeeNameEditable(v)
-	return _u
-}
-
-// SetNillableBilledFeeNameEditable sets the "billed_fee_name_editable" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdateOne) SetNillableBilledFeeNameEditable(v *bool) *FinanceCustomSettingUpdateOne {
-	if v != nil {
-		_u.SetBilledFeeNameEditable(*v)
-	}
-	return _u
-}
-
-// SetBilledFeeCurrencyEditable sets the "billed_fee_currency_editable" field.
-func (_u *FinanceCustomSettingUpdateOne) SetBilledFeeCurrencyEditable(v bool) *FinanceCustomSettingUpdateOne {
-	_u.mutation.SetBilledFeeCurrencyEditable(v)
-	return _u
-}
-
-// SetNillableBilledFeeCurrencyEditable sets the "billed_fee_currency_editable" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdateOne) SetNillableBilledFeeCurrencyEditable(v *bool) *FinanceCustomSettingUpdateOne {
-	if v != nil {
-		_u.SetBilledFeeCurrencyEditable(*v)
-	}
-	return _u
-}
-
-// SetBilledFeeExchangeRateEditable sets the "billed_fee_exchange_rate_editable" field.
-func (_u *FinanceCustomSettingUpdateOne) SetBilledFeeExchangeRateEditable(v bool) *FinanceCustomSettingUpdateOne {
-	_u.mutation.SetBilledFeeExchangeRateEditable(v)
-	return _u
-}
-
-// SetNillableBilledFeeExchangeRateEditable sets the "billed_fee_exchange_rate_editable" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdateOne) SetNillableBilledFeeExchangeRateEditable(v *bool) *FinanceCustomSettingUpdateOne {
-	if v != nil {
-		_u.SetBilledFeeExchangeRateEditable(*v)
-	}
-	return _u
-}
-
-// SetBilledFeeQuantityEditable sets the "billed_fee_quantity_editable" field.
-func (_u *FinanceCustomSettingUpdateOne) SetBilledFeeQuantityEditable(v bool) *FinanceCustomSettingUpdateOne {
-	_u.mutation.SetBilledFeeQuantityEditable(v)
-	return _u
-}
-
-// SetNillableBilledFeeQuantityEditable sets the "billed_fee_quantity_editable" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdateOne) SetNillableBilledFeeQuantityEditable(v *bool) *FinanceCustomSettingUpdateOne {
-	if v != nil {
-		_u.SetBilledFeeQuantityEditable(*v)
-	}
-	return _u
-}
-
-// SetBilledFeeUnitPriceEditable sets the "billed_fee_unit_price_editable" field.
-func (_u *FinanceCustomSettingUpdateOne) SetBilledFeeUnitPriceEditable(v bool) *FinanceCustomSettingUpdateOne {
-	_u.mutation.SetBilledFeeUnitPriceEditable(v)
-	return _u
-}
-
-// SetNillableBilledFeeUnitPriceEditable sets the "billed_fee_unit_price_editable" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdateOne) SetNillableBilledFeeUnitPriceEditable(v *bool) *FinanceCustomSettingUpdateOne {
-	if v != nil {
-		_u.SetBilledFeeUnitPriceEditable(*v)
-	}
-	return _u
-}
-
-// SetBilledFeeTaxRateEditable sets the "billed_fee_tax_rate_editable" field.
-func (_u *FinanceCustomSettingUpdateOne) SetBilledFeeTaxRateEditable(v bool) *FinanceCustomSettingUpdateOne {
-	_u.mutation.SetBilledFeeTaxRateEditable(v)
-	return _u
-}
-
-// SetNillableBilledFeeTaxRateEditable sets the "billed_fee_tax_rate_editable" field if the given value is not nil.
-func (_u *FinanceCustomSettingUpdateOne) SetNillableBilledFeeTaxRateEditable(v *bool) *FinanceCustomSettingUpdateOne {
-	if v != nil {
-		_u.SetBilledFeeTaxRateEditable(*v)
-	}
 	return _u
 }
 
@@ -612,27 +395,6 @@ func (_u *FinanceCustomSettingUpdateOne) sqlSave(ctx context.Context) (_node *Fi
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(financecustomsetting.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.BilledFeeEditEnabled(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeEditEnabled, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.BilledFeeNameEditable(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeNameEditable, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.BilledFeeCurrencyEditable(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeCurrencyEditable, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.BilledFeeExchangeRateEditable(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeExchangeRateEditable, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.BilledFeeQuantityEditable(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeQuantityEditable, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.BilledFeeUnitPriceEditable(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeUnitPriceEditable, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.BilledFeeTaxRateEditable(); ok {
-		_spec.SetField(financecustomsetting.FieldBilledFeeTaxRateEditable, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.CreditLimitSelectionAllowed(); ok {
 		_spec.SetField(financecustomsetting.FieldCreditLimitSelectionAllowed, field.TypeBool, value)

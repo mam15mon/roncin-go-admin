@@ -21,20 +21,6 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldOrganizationID holds the string denoting the organization_id field in the database.
 	FieldOrganizationID = "organization_id"
-	// FieldBilledFeeEditEnabled holds the string denoting the billed_fee_edit_enabled field in the database.
-	FieldBilledFeeEditEnabled = "billed_fee_edit_enabled"
-	// FieldBilledFeeNameEditable holds the string denoting the billed_fee_name_editable field in the database.
-	FieldBilledFeeNameEditable = "billed_fee_name_editable"
-	// FieldBilledFeeCurrencyEditable holds the string denoting the billed_fee_currency_editable field in the database.
-	FieldBilledFeeCurrencyEditable = "billed_fee_currency_editable"
-	// FieldBilledFeeExchangeRateEditable holds the string denoting the billed_fee_exchange_rate_editable field in the database.
-	FieldBilledFeeExchangeRateEditable = "billed_fee_exchange_rate_editable"
-	// FieldBilledFeeQuantityEditable holds the string denoting the billed_fee_quantity_editable field in the database.
-	FieldBilledFeeQuantityEditable = "billed_fee_quantity_editable"
-	// FieldBilledFeeUnitPriceEditable holds the string denoting the billed_fee_unit_price_editable field in the database.
-	FieldBilledFeeUnitPriceEditable = "billed_fee_unit_price_editable"
-	// FieldBilledFeeTaxRateEditable holds the string denoting the billed_fee_tax_rate_editable field in the database.
-	FieldBilledFeeTaxRateEditable = "billed_fee_tax_rate_editable"
 	// FieldCreditLimitSelectionAllowed holds the string denoting the credit_limit_selection_allowed field in the database.
 	FieldCreditLimitSelectionAllowed = "credit_limit_selection_allowed"
 	// FieldVersion holds the string denoting the version field in the database.
@@ -69,13 +55,6 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedAt,
 	FieldOrganizationID,
-	FieldBilledFeeEditEnabled,
-	FieldBilledFeeNameEditable,
-	FieldBilledFeeCurrencyEditable,
-	FieldBilledFeeExchangeRateEditable,
-	FieldBilledFeeQuantityEditable,
-	FieldBilledFeeUnitPriceEditable,
-	FieldBilledFeeTaxRateEditable,
 	FieldCreditLimitSelectionAllowed,
 	FieldVersion,
 	FieldUpdatedBy,
@@ -98,20 +77,6 @@ var (
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
-	// DefaultBilledFeeEditEnabled holds the default value on creation for the "billed_fee_edit_enabled" field.
-	DefaultBilledFeeEditEnabled bool
-	// DefaultBilledFeeNameEditable holds the default value on creation for the "billed_fee_name_editable" field.
-	DefaultBilledFeeNameEditable bool
-	// DefaultBilledFeeCurrencyEditable holds the default value on creation for the "billed_fee_currency_editable" field.
-	DefaultBilledFeeCurrencyEditable bool
-	// DefaultBilledFeeExchangeRateEditable holds the default value on creation for the "billed_fee_exchange_rate_editable" field.
-	DefaultBilledFeeExchangeRateEditable bool
-	// DefaultBilledFeeQuantityEditable holds the default value on creation for the "billed_fee_quantity_editable" field.
-	DefaultBilledFeeQuantityEditable bool
-	// DefaultBilledFeeUnitPriceEditable holds the default value on creation for the "billed_fee_unit_price_editable" field.
-	DefaultBilledFeeUnitPriceEditable bool
-	// DefaultBilledFeeTaxRateEditable holds the default value on creation for the "billed_fee_tax_rate_editable" field.
-	DefaultBilledFeeTaxRateEditable bool
 	// DefaultCreditLimitSelectionAllowed holds the default value on creation for the "credit_limit_selection_allowed" field.
 	DefaultCreditLimitSelectionAllowed bool
 	// DefaultVersion holds the default value on creation for the "version" field.
@@ -141,41 +106,6 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByOrganizationID orders the results by the organization_id field.
 func ByOrganizationID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOrganizationID, opts...).ToFunc()
-}
-
-// ByBilledFeeEditEnabled orders the results by the billed_fee_edit_enabled field.
-func ByBilledFeeEditEnabled(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldBilledFeeEditEnabled, opts...).ToFunc()
-}
-
-// ByBilledFeeNameEditable orders the results by the billed_fee_name_editable field.
-func ByBilledFeeNameEditable(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldBilledFeeNameEditable, opts...).ToFunc()
-}
-
-// ByBilledFeeCurrencyEditable orders the results by the billed_fee_currency_editable field.
-func ByBilledFeeCurrencyEditable(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldBilledFeeCurrencyEditable, opts...).ToFunc()
-}
-
-// ByBilledFeeExchangeRateEditable orders the results by the billed_fee_exchange_rate_editable field.
-func ByBilledFeeExchangeRateEditable(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldBilledFeeExchangeRateEditable, opts...).ToFunc()
-}
-
-// ByBilledFeeQuantityEditable orders the results by the billed_fee_quantity_editable field.
-func ByBilledFeeQuantityEditable(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldBilledFeeQuantityEditable, opts...).ToFunc()
-}
-
-// ByBilledFeeUnitPriceEditable orders the results by the billed_fee_unit_price_editable field.
-func ByBilledFeeUnitPriceEditable(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldBilledFeeUnitPriceEditable, opts...).ToFunc()
-}
-
-// ByBilledFeeTaxRateEditable orders the results by the billed_fee_tax_rate_editable field.
-func ByBilledFeeTaxRateEditable(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldBilledFeeTaxRateEditable, opts...).ToFunc()
 }
 
 // ByCreditLimitSelectionAllowed orders the results by the credit_limit_selection_allowed field.

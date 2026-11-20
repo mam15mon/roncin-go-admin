@@ -638,37 +638,6 @@ export async function settlementServiceListCommissionEmployees(
   );
 }
 
-/** GetBilledFeeEditPolicy 获取账单创建后的费用修改策略。 GET /api/v1/finance/custom-settings/billed-fee-edit-policy */
-export async function settlementServiceGetBilledFeeEditPolicy(options?: {
-  [key: string]: any;
-}) {
-  return request<API.GetBilledFeeEditPolicyResponse>(
-    "/api/v1/finance/custom-settings/billed-fee-edit-policy",
-    {
-      method: "GET",
-      ...(options || {}),
-    }
-  );
-}
-
-/** UpdateBilledFeeEditPolicy 更新账单创建后的费用修改策略。 PUT /api/v1/finance/custom-settings/billed-fee-edit-policy */
-export async function settlementServiceUpdateBilledFeeEditPolicy(
-  body: API.UpdateBilledFeeEditPolicyRequest,
-  options?: { [key: string]: any }
-) {
-  return request<API.UpdateBilledFeeEditPolicyResponse>(
-    "/api/v1/finance/custom-settings/billed-fee-edit-policy",
-    {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
 /** GetCreditLimitControlPolicy 获取往来单位信用额度管控策略。 GET /api/v1/finance/custom-settings/credit-limit-control-policy */
 export async function settlementServiceGetCreditLimitControlPolicy(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)

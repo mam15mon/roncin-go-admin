@@ -629,12 +629,6 @@ const actionPresentations: Record<string, AuditActionPresentation> = {
     color: 'purple',
     objectType: '汇率',
   },
-  'finance.custom_setting.billed_fee_edit.update': {
-    title: '修改已开票费用设置',
-    category: '财务设置',
-    color: 'purple',
-    objectType: '财务设置',
-  },
 
   'enterprise_resource.create': {
     title: '新增企业资源',

@@ -993,18 +993,6 @@ declare namespace API {
     shortfallCashflow?: BillBatchCashflowInput;
   };
 
-  type BilledFeeEditPolicy = {
-    organizationId?: string;
-    enabled?: boolean;
-    editableFields?: number[];
-    /** 未保存过策略时为 0；首次保存需携带 expected_version=0。 */
-    version?: string;
-    updatedAt?: string;
-    updatedBy?: string;
-    /** 操作人显示名，按 updated_by 解析；用户不可考时为空。 */
-    updatedByName?: string;
-  };
-
   type BillGroupingPolicy = {
     splitByOrder?: boolean;
     splitByTaxRate?: boolean;
@@ -3477,16 +3465,6 @@ declare namespace API {
     message?: string;
     data?: BackgroundTask;
     traceId?: string;
-  };
-
-  type GetBilledFeeEditPolicyResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: BilledFeeEditPolicy;
-    traceId?: string;
-    /** can_update 表示当前主体是否可在当前组织更新本策略，由 bill.configure 权限及其组织范围计算。 */
-    canUpdate?: boolean;
   };
 
   type GetBillResponse = {
@@ -8886,20 +8864,6 @@ declare namespace API {
     code?: number;
     message?: string;
     data?: Airport;
-    traceId?: string;
-  };
-
-  type UpdateBilledFeeEditPolicyRequest = {
-    enabled?: boolean;
-    editableFields?: number[];
-    expectedVersion: string;
-  };
-
-  type UpdateBilledFeeEditPolicyResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: BilledFeeEditPolicy;
     traceId?: string;
   };
 

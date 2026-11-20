@@ -21,18 +21,6 @@ service SettlementService {
     option (google.api.http) = {get: "/api/v1/finance/fees/orders/{order_id}"};
   }
 
-  // GetBilledFeeEditPolicy 获取账单创建后的费用修改策略。
-  rpc GetBilledFeeEditPolicy(GetBilledFeeEditPolicyRequest) returns (GetBilledFeeEditPolicyResponse) {
-    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.bill.read" scope: DATA_SCOPE_ORGANIZATION};
-    option (google.api.http) = {get: "/api/v1/finance/custom-settings/billed-fee-edit-policy"};
-  }
-
-  // UpdateBilledFeeEditPolicy 更新账单创建后的费用修改策略。
-  rpc UpdateBilledFeeEditPolicy(UpdateBilledFeeEditPolicyRequest) returns (UpdateBilledFeeEditPolicyResponse) {
-    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.bill.configure" scope: DATA_SCOPE_ORGANIZATION};
-    option (google.api.http) = {put: "/api/v1/finance/custom-settings/billed-fee-edit-policy" body: "*"};
-  }
-
   // GetCreditLimitControlPolicy 获取往来单位信用额度管控策略。
   rpc GetCreditLimitControlPolicy(GetCreditLimitControlPolicyRequest) returns (GetCreditLimitControlPolicyResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.bill.read" scope: DATA_SCOPE_ORGANIZATION};
@@ -361,54 +349,6 @@ message ListFeeLedgerResponse {
 message GetFeeLedgerOrderDetailRequest { string order_id = 1 [(google.api.field_behavior) = REQUIRED]; }
 message FeeLedgerOrderDetail { string order_id = 1; string order_no = 2; string business_type = 3; string customer_name = 4; string organization_id = 5; string organization_name = 6; repeated FeeLedgerItem fees = 7; repeated FeeLedgerBaseCurrencyAmount amounts_by_base_currency = 8; }
 message GetFeeLedgerOrderDetailResponse { bool success = 1; int32 code = 2; string message = 3; FeeLedgerOrderDetail data = 4; string trace_id = 5; }
-
-enum BilledFeeEditableField {
-  BILLED_FEE_EDITABLE_FIELD_UNSPECIFIED = 0;
-  BILLED_FEE_EDITABLE_FIELD_FEE_NAME = 1;
-  BILLED_FEE_EDITABLE_FIELD_CURRENCY = 2;
-  BILLED_FEE_EDITABLE_FIELD_EXCHANGE_RATE = 3;
-  BILLED_FEE_EDITABLE_FIELD_QUANTITY = 4;
-  BILLED_FEE_EDITABLE_FIELD_UNIT_PRICE = 5;
-  BILLED_FEE_EDITABLE_FIELD_TAX_RATE = 6;
-}
-
-message BilledFeeEditPolicy {
-  string organization_id = 1;
-  bool enabled = 2;
-  repeated BilledFeeEditableField editable_fields = 3;
-  // 未保存过策略时为 0；首次保存需携带 expected_version=0。
-  uint64 version = 4;
-  optional string updated_at = 5;
-  optional string updated_by = 6;
-  // 操作人显示名，按 updated_by 解析；用户不可考时为空。
-  optional string updated_by_name = 7;
-}
-
-message GetBilledFeeEditPolicyRequest {}
-
-message GetBilledFeeEditPolicyResponse {
-  bool success = 1;
-  int32 code = 2;
-  string message = 3;
-  BilledFeeEditPolicy data = 4;
-  string trace_id = 5;
-  // can_update 表示当前主体是否可在当前组织更新本策略，由 bill.configure 权限及其组织范围计算。
-  bool can_update = 6;
-}
-
-message UpdateBilledFeeEditPolicyRequest {
-  bool enabled = 1;
-  repeated BilledFeeEditableField editable_fields = 2;
-  google.protobuf.UInt64Value expected_version = 3 [(google.api.field_behavior) = REQUIRED];
-}
-
-message UpdateBilledFeeEditPolicyResponse {
-  bool success = 1;
-  int32 code = 2;
-  string message = 3;
-  BilledFeeEditPolicy data = 4;
-  string trace_id = 5;
-}
 
 // CreditLimitControlPolicy 是组织级信用额度管控策略：
 // allow_selection_when_credit_exceeded=true（默认）为仅提醒模式，超额往来单位仍可选择与录单；

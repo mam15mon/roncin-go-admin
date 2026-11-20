@@ -35,7 +35,6 @@ const OperationSettlementServiceDeleteNetting = "/finance.v1.SettlementService/D
 const OperationSettlementServiceDeleteVerification = "/finance.v1.SettlementService/DeleteVerification"
 const OperationSettlementServiceExportCommissionApplications = "/finance.v1.SettlementService/ExportCommissionApplications"
 const OperationSettlementServiceGetBill = "/finance.v1.SettlementService/GetBill"
-const OperationSettlementServiceGetBilledFeeEditPolicy = "/finance.v1.SettlementService/GetBilledFeeEditPolicy"
 const OperationSettlementServiceGetCommissionApplication = "/finance.v1.SettlementService/GetCommissionApplication"
 const OperationSettlementServiceGetCreditLimitControlPolicy = "/finance.v1.SettlementService/GetCreditLimitControlPolicy"
 const OperationSettlementServiceGetEmployeeCommissionEstimate = "/finance.v1.SettlementService/GetEmployeeCommissionEstimate"
@@ -75,7 +74,6 @@ const OperationSettlementServiceRevokeBillInvoiceExemption = "/finance.v1.Settle
 const OperationSettlementServiceSetBillInvoiceExemption = "/finance.v1.SettlementService/SetBillInvoiceExemption"
 const OperationSettlementServiceUpdateBill = "/finance.v1.SettlementService/UpdateBill"
 const OperationSettlementServiceUpdateBillFees = "/finance.v1.SettlementService/UpdateBillFees"
-const OperationSettlementServiceUpdateBilledFeeEditPolicy = "/finance.v1.SettlementService/UpdateBilledFeeEditPolicy"
 const OperationSettlementServiceUpdateCommissionRule = "/finance.v1.SettlementService/UpdateCommissionRule"
 const OperationSettlementServiceUpdateCreditLimitControlPolicy = "/finance.v1.SettlementService/UpdateCreditLimitControlPolicy"
 
@@ -106,8 +104,6 @@ type SettlementServiceHTTPServer interface {
 	DeleteVerification(context.Context, *DeleteVerificationRequest) (*DeleteVerificationResponse, error)
 	ExportCommissionApplications(context.Context, *ExportCommissionApplicationsRequest) (*ExportCommissionApplicationsResponse, error)
 	GetBill(context.Context, *GetBillRequest) (*GetBillResponse, error)
-	// GetBilledFeeEditPolicy GetBilledFeeEditPolicy 获取账单创建后的费用修改策略。
-	GetBilledFeeEditPolicy(context.Context, *GetBilledFeeEditPolicyRequest) (*GetBilledFeeEditPolicyResponse, error)
 	// GetCommissionApplication GetCommissionApplication 单张申请详情：申请头审计字段与明细快照下钻。
 	GetCommissionApplication(context.Context, *GetCommissionApplicationRequest) (*GetCommissionApplicationResponse, error)
 	// GetCreditLimitControlPolicy GetCreditLimitControlPolicy 获取往来单位信用额度管控策略。
@@ -158,8 +154,6 @@ type SettlementServiceHTTPServer interface {
 	// UpdateBillFees UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
 	// 不允许移除最后一条费用（释放全部费用请删除账单）。
 	UpdateBillFees(context.Context, *UpdateBillFeesRequest) (*UpdateBillFeesResponse, error)
-	// UpdateBilledFeeEditPolicy UpdateBilledFeeEditPolicy 更新账单创建后的费用修改策略。
-	UpdateBilledFeeEditPolicy(context.Context, *UpdateBilledFeeEditPolicyRequest) (*UpdateBilledFeeEditPolicyResponse, error)
 	UpdateCommissionRule(context.Context, *UpdateCommissionRuleRequest) (*UpdateCommissionRuleResponse, error)
 	// UpdateCreditLimitControlPolicy UpdateCreditLimitControlPolicy 更新往来单位信用额度管控策略。
 	UpdateCreditLimitControlPolicy(context.Context, *UpdateCreditLimitControlPolicyRequest) (*UpdateCreditLimitControlPolicyResponse, error)
@@ -169,8 +163,6 @@ func RegisterSettlementServiceHTTPServer(s *http.Server, srv SettlementServiceHT
 	r := s.Route("/")
 	r.Handle("GET", "/api/v1/finance/fees", _SettlementService_ListFeeLedger0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/fees/orders/{order_id}", _SettlementService_GetFeeLedgerOrderDetail0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/custom-settings/billed-fee-edit-policy", _SettlementService_GetBilledFeeEditPolicy0_HTTP_Handler(srv))
-	r.Handle("PUT", "/api/v1/finance/custom-settings/billed-fee-edit-policy", _SettlementService_UpdateBilledFeeEditPolicy0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/custom-settings/credit-limit-control-policy", _SettlementService_GetCreditLimitControlPolicy0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/finance/custom-settings/credit-limit-control-policy", _SettlementService_UpdateCreditLimitControlPolicy0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/bills", _SettlementService_ListBills0_HTTP_Handler(srv))
@@ -267,44 +259,6 @@ func _SettlementService_GetFeeLedgerOrderDetail0_HTTP_Handler(srv SettlementServ
 			return err
 		}
 		reply := out.(*GetFeeLedgerOrderDetailResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_GetBilledFeeEditPolicy0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetBilledFeeEditPolicyRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceGetBilledFeeEditPolicy)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetBilledFeeEditPolicy(ctx, req.(*GetBilledFeeEditPolicyRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetBilledFeeEditPolicyResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_UpdateBilledFeeEditPolicy0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in UpdateBilledFeeEditPolicyRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceUpdateBilledFeeEditPolicy)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateBilledFeeEditPolicy(ctx, req.(*UpdateBilledFeeEditPolicyRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*UpdateBilledFeeEditPolicyResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1488,8 +1442,6 @@ type SettlementServiceHTTPClient interface {
 	DeleteVerification(ctx context.Context, req *DeleteVerificationRequest, opts ...http.CallOption) (rsp *DeleteVerificationResponse, err error)
 	ExportCommissionApplications(ctx context.Context, req *ExportCommissionApplicationsRequest, opts ...http.CallOption) (rsp *ExportCommissionApplicationsResponse, err error)
 	GetBill(ctx context.Context, req *GetBillRequest, opts ...http.CallOption) (rsp *GetBillResponse, err error)
-	// GetBilledFeeEditPolicy GetBilledFeeEditPolicy 获取账单创建后的费用修改策略。
-	GetBilledFeeEditPolicy(ctx context.Context, req *GetBilledFeeEditPolicyRequest, opts ...http.CallOption) (rsp *GetBilledFeeEditPolicyResponse, err error)
 	// GetCommissionApplication GetCommissionApplication 单张申请详情：申请头审计字段与明细快照下钻。
 	GetCommissionApplication(ctx context.Context, req *GetCommissionApplicationRequest, opts ...http.CallOption) (rsp *GetCommissionApplicationResponse, err error)
 	// GetCreditLimitControlPolicy GetCreditLimitControlPolicy 获取往来单位信用额度管控策略。
@@ -1540,8 +1492,6 @@ type SettlementServiceHTTPClient interface {
 	// UpdateBillFees UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
 	// 不允许移除最后一条费用（释放全部费用请删除账单）。
 	UpdateBillFees(ctx context.Context, req *UpdateBillFeesRequest, opts ...http.CallOption) (rsp *UpdateBillFeesResponse, err error)
-	// UpdateBilledFeeEditPolicy UpdateBilledFeeEditPolicy 更新账单创建后的费用修改策略。
-	UpdateBilledFeeEditPolicy(ctx context.Context, req *UpdateBilledFeeEditPolicyRequest, opts ...http.CallOption) (rsp *UpdateBilledFeeEditPolicyResponse, err error)
 	UpdateCommissionRule(ctx context.Context, req *UpdateCommissionRuleRequest, opts ...http.CallOption) (rsp *UpdateCommissionRuleResponse, err error)
 	// UpdateCreditLimitControlPolicy UpdateCreditLimitControlPolicy 更新往来单位信用额度管控策略。
 	UpdateCreditLimitControlPolicy(ctx context.Context, req *UpdateCreditLimitControlPolicyRequest, opts ...http.CallOption) (rsp *UpdateCreditLimitControlPolicyResponse, err error)
@@ -1853,23 +1803,6 @@ func (c *SettlementServiceHTTPClientImpl) GetBill(ctx context.Context, in *GetBi
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationSettlementServiceGetBill),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetBilledFeeEditPolicy GetBilledFeeEditPolicy 获取账单创建后的费用修改策略。
-func (c *SettlementServiceHTTPClientImpl) GetBilledFeeEditPolicy(ctx context.Context, in *GetBilledFeeEditPolicyRequest, opts ...http.CallOption) (*GetBilledFeeEditPolicyResponse, error) {
-	var out GetBilledFeeEditPolicyResponse
-	pattern := "/api/v1/finance/custom-settings/billed-fee-edit-policy"
-	path := http.BuildPath(pattern, in, http.WithQueryParams())
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.Operation(OperationSettlementServiceGetBilledFeeEditPolicy),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
@@ -2520,24 +2453,6 @@ func (c *SettlementServiceHTTPClientImpl) UpdateBillFees(ctx context.Context, in
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// UpdateBilledFeeEditPolicy UpdateBilledFeeEditPolicy 更新账单创建后的费用修改策略。
-func (c *SettlementServiceHTTPClientImpl) UpdateBilledFeeEditPolicy(ctx context.Context, in *UpdateBilledFeeEditPolicyRequest, opts ...http.CallOption) (*UpdateBilledFeeEditPolicyResponse, error) {
-	var out UpdateBilledFeeEditPolicyResponse
-	pattern := "/api/v1/finance/custom-settings/billed-fee-edit-policy"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceUpdateBilledFeeEditPolicy),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

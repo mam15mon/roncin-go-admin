@@ -48942,29 +48942,22 @@ func (m *FinanceCommissionRuleAssignmentMutation) ResetEdge(name string) error {
 // FinanceCustomSettingMutation represents an operation that mutates the FinanceCustomSetting nodes in the graph.
 type FinanceCustomSettingMutation struct {
 	config
-	op                                Op
-	typ                               string
-	id                                *uuid.UUID
-	created_at                        *time.Time
-	updated_at                        *time.Time
-	billed_fee_edit_enabled           *bool
-	billed_fee_name_editable          *bool
-	billed_fee_currency_editable      *bool
-	billed_fee_exchange_rate_editable *bool
-	billed_fee_quantity_editable      *bool
-	billed_fee_unit_price_editable    *bool
-	billed_fee_tax_rate_editable      *bool
-	credit_limit_selection_allowed    *bool
-	version                           *uint64
-	addversion                        *int64
-	clearedFields                     map[string]struct{}
-	organization                      *uuid.UUID
-	clearedorganization               bool
-	updated_by_user                   *uuid.UUID
-	clearedupdated_by_user            bool
-	done                              bool
-	oldValue                          func(context.Context) (*FinanceCustomSetting, error)
-	predicates                        []predicate.FinanceCustomSetting
+	op                             Op
+	typ                            string
+	id                             *uuid.UUID
+	created_at                     *time.Time
+	updated_at                     *time.Time
+	credit_limit_selection_allowed *bool
+	version                        *uint64
+	addversion                     *int64
+	clearedFields                  map[string]struct{}
+	organization                   *uuid.UUID
+	clearedorganization            bool
+	updated_by_user                *uuid.UUID
+	clearedupdated_by_user         bool
+	done                           bool
+	oldValue                       func(context.Context) (*FinanceCustomSetting, error)
+	predicates                     []predicate.FinanceCustomSetting
 }
 
 var _ ent.Mutation = (*FinanceCustomSettingMutation)(nil)
@@ -49177,258 +49170,6 @@ func (m *FinanceCustomSettingMutation) OldOrganizationID(ctx context.Context) (v
 // ResetOrganizationID resets all changes to the "organization_id" field.
 func (m *FinanceCustomSettingMutation) ResetOrganizationID() {
 	m.organization = nil
-}
-
-// SetBilledFeeEditEnabled sets the "billed_fee_edit_enabled" field.
-func (m *FinanceCustomSettingMutation) SetBilledFeeEditEnabled(b bool) {
-	m.billed_fee_edit_enabled = &b
-}
-
-// BilledFeeEditEnabled returns the value of the "billed_fee_edit_enabled" field in the mutation.
-func (m *FinanceCustomSettingMutation) BilledFeeEditEnabled() (r bool, exists bool) {
-	v := m.billed_fee_edit_enabled
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldBilledFeeEditEnabled returns the old "billed_fee_edit_enabled" field's value of the FinanceCustomSetting entity.
-// If the FinanceCustomSetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCustomSettingMutation) OldBilledFeeEditEnabled(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldBilledFeeEditEnabled is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldBilledFeeEditEnabled requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBilledFeeEditEnabled: %w", err)
-	}
-	return oldValue.BilledFeeEditEnabled, nil
-}
-
-// ResetBilledFeeEditEnabled resets all changes to the "billed_fee_edit_enabled" field.
-func (m *FinanceCustomSettingMutation) ResetBilledFeeEditEnabled() {
-	m.billed_fee_edit_enabled = nil
-}
-
-// SetBilledFeeNameEditable sets the "billed_fee_name_editable" field.
-func (m *FinanceCustomSettingMutation) SetBilledFeeNameEditable(b bool) {
-	m.billed_fee_name_editable = &b
-}
-
-// BilledFeeNameEditable returns the value of the "billed_fee_name_editable" field in the mutation.
-func (m *FinanceCustomSettingMutation) BilledFeeNameEditable() (r bool, exists bool) {
-	v := m.billed_fee_name_editable
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldBilledFeeNameEditable returns the old "billed_fee_name_editable" field's value of the FinanceCustomSetting entity.
-// If the FinanceCustomSetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCustomSettingMutation) OldBilledFeeNameEditable(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldBilledFeeNameEditable is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldBilledFeeNameEditable requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBilledFeeNameEditable: %w", err)
-	}
-	return oldValue.BilledFeeNameEditable, nil
-}
-
-// ResetBilledFeeNameEditable resets all changes to the "billed_fee_name_editable" field.
-func (m *FinanceCustomSettingMutation) ResetBilledFeeNameEditable() {
-	m.billed_fee_name_editable = nil
-}
-
-// SetBilledFeeCurrencyEditable sets the "billed_fee_currency_editable" field.
-func (m *FinanceCustomSettingMutation) SetBilledFeeCurrencyEditable(b bool) {
-	m.billed_fee_currency_editable = &b
-}
-
-// BilledFeeCurrencyEditable returns the value of the "billed_fee_currency_editable" field in the mutation.
-func (m *FinanceCustomSettingMutation) BilledFeeCurrencyEditable() (r bool, exists bool) {
-	v := m.billed_fee_currency_editable
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldBilledFeeCurrencyEditable returns the old "billed_fee_currency_editable" field's value of the FinanceCustomSetting entity.
-// If the FinanceCustomSetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCustomSettingMutation) OldBilledFeeCurrencyEditable(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldBilledFeeCurrencyEditable is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldBilledFeeCurrencyEditable requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBilledFeeCurrencyEditable: %w", err)
-	}
-	return oldValue.BilledFeeCurrencyEditable, nil
-}
-
-// ResetBilledFeeCurrencyEditable resets all changes to the "billed_fee_currency_editable" field.
-func (m *FinanceCustomSettingMutation) ResetBilledFeeCurrencyEditable() {
-	m.billed_fee_currency_editable = nil
-}
-
-// SetBilledFeeExchangeRateEditable sets the "billed_fee_exchange_rate_editable" field.
-func (m *FinanceCustomSettingMutation) SetBilledFeeExchangeRateEditable(b bool) {
-	m.billed_fee_exchange_rate_editable = &b
-}
-
-// BilledFeeExchangeRateEditable returns the value of the "billed_fee_exchange_rate_editable" field in the mutation.
-func (m *FinanceCustomSettingMutation) BilledFeeExchangeRateEditable() (r bool, exists bool) {
-	v := m.billed_fee_exchange_rate_editable
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldBilledFeeExchangeRateEditable returns the old "billed_fee_exchange_rate_editable" field's value of the FinanceCustomSetting entity.
-// If the FinanceCustomSetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCustomSettingMutation) OldBilledFeeExchangeRateEditable(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldBilledFeeExchangeRateEditable is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldBilledFeeExchangeRateEditable requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBilledFeeExchangeRateEditable: %w", err)
-	}
-	return oldValue.BilledFeeExchangeRateEditable, nil
-}
-
-// ResetBilledFeeExchangeRateEditable resets all changes to the "billed_fee_exchange_rate_editable" field.
-func (m *FinanceCustomSettingMutation) ResetBilledFeeExchangeRateEditable() {
-	m.billed_fee_exchange_rate_editable = nil
-}
-
-// SetBilledFeeQuantityEditable sets the "billed_fee_quantity_editable" field.
-func (m *FinanceCustomSettingMutation) SetBilledFeeQuantityEditable(b bool) {
-	m.billed_fee_quantity_editable = &b
-}
-
-// BilledFeeQuantityEditable returns the value of the "billed_fee_quantity_editable" field in the mutation.
-func (m *FinanceCustomSettingMutation) BilledFeeQuantityEditable() (r bool, exists bool) {
-	v := m.billed_fee_quantity_editable
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldBilledFeeQuantityEditable returns the old "billed_fee_quantity_editable" field's value of the FinanceCustomSetting entity.
-// If the FinanceCustomSetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCustomSettingMutation) OldBilledFeeQuantityEditable(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldBilledFeeQuantityEditable is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldBilledFeeQuantityEditable requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBilledFeeQuantityEditable: %w", err)
-	}
-	return oldValue.BilledFeeQuantityEditable, nil
-}
-
-// ResetBilledFeeQuantityEditable resets all changes to the "billed_fee_quantity_editable" field.
-func (m *FinanceCustomSettingMutation) ResetBilledFeeQuantityEditable() {
-	m.billed_fee_quantity_editable = nil
-}
-
-// SetBilledFeeUnitPriceEditable sets the "billed_fee_unit_price_editable" field.
-func (m *FinanceCustomSettingMutation) SetBilledFeeUnitPriceEditable(b bool) {
-	m.billed_fee_unit_price_editable = &b
-}
-
-// BilledFeeUnitPriceEditable returns the value of the "billed_fee_unit_price_editable" field in the mutation.
-func (m *FinanceCustomSettingMutation) BilledFeeUnitPriceEditable() (r bool, exists bool) {
-	v := m.billed_fee_unit_price_editable
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldBilledFeeUnitPriceEditable returns the old "billed_fee_unit_price_editable" field's value of the FinanceCustomSetting entity.
-// If the FinanceCustomSetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCustomSettingMutation) OldBilledFeeUnitPriceEditable(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldBilledFeeUnitPriceEditable is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldBilledFeeUnitPriceEditable requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBilledFeeUnitPriceEditable: %w", err)
-	}
-	return oldValue.BilledFeeUnitPriceEditable, nil
-}
-
-// ResetBilledFeeUnitPriceEditable resets all changes to the "billed_fee_unit_price_editable" field.
-func (m *FinanceCustomSettingMutation) ResetBilledFeeUnitPriceEditable() {
-	m.billed_fee_unit_price_editable = nil
-}
-
-// SetBilledFeeTaxRateEditable sets the "billed_fee_tax_rate_editable" field.
-func (m *FinanceCustomSettingMutation) SetBilledFeeTaxRateEditable(b bool) {
-	m.billed_fee_tax_rate_editable = &b
-}
-
-// BilledFeeTaxRateEditable returns the value of the "billed_fee_tax_rate_editable" field in the mutation.
-func (m *FinanceCustomSettingMutation) BilledFeeTaxRateEditable() (r bool, exists bool) {
-	v := m.billed_fee_tax_rate_editable
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldBilledFeeTaxRateEditable returns the old "billed_fee_tax_rate_editable" field's value of the FinanceCustomSetting entity.
-// If the FinanceCustomSetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCustomSettingMutation) OldBilledFeeTaxRateEditable(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldBilledFeeTaxRateEditable is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldBilledFeeTaxRateEditable requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBilledFeeTaxRateEditable: %w", err)
-	}
-	return oldValue.BilledFeeTaxRateEditable, nil
-}
-
-// ResetBilledFeeTaxRateEditable resets all changes to the "billed_fee_tax_rate_editable" field.
-func (m *FinanceCustomSettingMutation) ResetBilledFeeTaxRateEditable() {
-	m.billed_fee_tax_rate_editable = nil
 }
 
 // SetCreditLimitSelectionAllowed sets the "credit_limit_selection_allowed" field.
@@ -49660,7 +49401,7 @@ func (m *FinanceCustomSettingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceCustomSettingMutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 6)
 	if m.created_at != nil {
 		fields = append(fields, financecustomsetting.FieldCreatedAt)
 	}
@@ -49669,27 +49410,6 @@ func (m *FinanceCustomSettingMutation) Fields() []string {
 	}
 	if m.organization != nil {
 		fields = append(fields, financecustomsetting.FieldOrganizationID)
-	}
-	if m.billed_fee_edit_enabled != nil {
-		fields = append(fields, financecustomsetting.FieldBilledFeeEditEnabled)
-	}
-	if m.billed_fee_name_editable != nil {
-		fields = append(fields, financecustomsetting.FieldBilledFeeNameEditable)
-	}
-	if m.billed_fee_currency_editable != nil {
-		fields = append(fields, financecustomsetting.FieldBilledFeeCurrencyEditable)
-	}
-	if m.billed_fee_exchange_rate_editable != nil {
-		fields = append(fields, financecustomsetting.FieldBilledFeeExchangeRateEditable)
-	}
-	if m.billed_fee_quantity_editable != nil {
-		fields = append(fields, financecustomsetting.FieldBilledFeeQuantityEditable)
-	}
-	if m.billed_fee_unit_price_editable != nil {
-		fields = append(fields, financecustomsetting.FieldBilledFeeUnitPriceEditable)
-	}
-	if m.billed_fee_tax_rate_editable != nil {
-		fields = append(fields, financecustomsetting.FieldBilledFeeTaxRateEditable)
 	}
 	if m.credit_limit_selection_allowed != nil {
 		fields = append(fields, financecustomsetting.FieldCreditLimitSelectionAllowed)
@@ -49714,20 +49434,6 @@ func (m *FinanceCustomSettingMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case financecustomsetting.FieldOrganizationID:
 		return m.OrganizationID()
-	case financecustomsetting.FieldBilledFeeEditEnabled:
-		return m.BilledFeeEditEnabled()
-	case financecustomsetting.FieldBilledFeeNameEditable:
-		return m.BilledFeeNameEditable()
-	case financecustomsetting.FieldBilledFeeCurrencyEditable:
-		return m.BilledFeeCurrencyEditable()
-	case financecustomsetting.FieldBilledFeeExchangeRateEditable:
-		return m.BilledFeeExchangeRateEditable()
-	case financecustomsetting.FieldBilledFeeQuantityEditable:
-		return m.BilledFeeQuantityEditable()
-	case financecustomsetting.FieldBilledFeeUnitPriceEditable:
-		return m.BilledFeeUnitPriceEditable()
-	case financecustomsetting.FieldBilledFeeTaxRateEditable:
-		return m.BilledFeeTaxRateEditable()
 	case financecustomsetting.FieldCreditLimitSelectionAllowed:
 		return m.CreditLimitSelectionAllowed()
 	case financecustomsetting.FieldVersion:
@@ -49749,20 +49455,6 @@ func (m *FinanceCustomSettingMutation) OldField(ctx context.Context, name string
 		return m.OldUpdatedAt(ctx)
 	case financecustomsetting.FieldOrganizationID:
 		return m.OldOrganizationID(ctx)
-	case financecustomsetting.FieldBilledFeeEditEnabled:
-		return m.OldBilledFeeEditEnabled(ctx)
-	case financecustomsetting.FieldBilledFeeNameEditable:
-		return m.OldBilledFeeNameEditable(ctx)
-	case financecustomsetting.FieldBilledFeeCurrencyEditable:
-		return m.OldBilledFeeCurrencyEditable(ctx)
-	case financecustomsetting.FieldBilledFeeExchangeRateEditable:
-		return m.OldBilledFeeExchangeRateEditable(ctx)
-	case financecustomsetting.FieldBilledFeeQuantityEditable:
-		return m.OldBilledFeeQuantityEditable(ctx)
-	case financecustomsetting.FieldBilledFeeUnitPriceEditable:
-		return m.OldBilledFeeUnitPriceEditable(ctx)
-	case financecustomsetting.FieldBilledFeeTaxRateEditable:
-		return m.OldBilledFeeTaxRateEditable(ctx)
 	case financecustomsetting.FieldCreditLimitSelectionAllowed:
 		return m.OldCreditLimitSelectionAllowed(ctx)
 	case financecustomsetting.FieldVersion:
@@ -49798,55 +49490,6 @@ func (m *FinanceCustomSettingMutation) SetField(name string, value ent.Value) er
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOrganizationID(v)
-		return nil
-	case financecustomsetting.FieldBilledFeeEditEnabled:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBilledFeeEditEnabled(v)
-		return nil
-	case financecustomsetting.FieldBilledFeeNameEditable:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBilledFeeNameEditable(v)
-		return nil
-	case financecustomsetting.FieldBilledFeeCurrencyEditable:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBilledFeeCurrencyEditable(v)
-		return nil
-	case financecustomsetting.FieldBilledFeeExchangeRateEditable:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBilledFeeExchangeRateEditable(v)
-		return nil
-	case financecustomsetting.FieldBilledFeeQuantityEditable:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBilledFeeQuantityEditable(v)
-		return nil
-	case financecustomsetting.FieldBilledFeeUnitPriceEditable:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBilledFeeUnitPriceEditable(v)
-		return nil
-	case financecustomsetting.FieldBilledFeeTaxRateEditable:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBilledFeeTaxRateEditable(v)
 		return nil
 	case financecustomsetting.FieldCreditLimitSelectionAllowed:
 		v, ok := value.(bool)
@@ -49941,27 +49584,6 @@ func (m *FinanceCustomSettingMutation) ResetField(name string) error {
 		return nil
 	case financecustomsetting.FieldOrganizationID:
 		m.ResetOrganizationID()
-		return nil
-	case financecustomsetting.FieldBilledFeeEditEnabled:
-		m.ResetBilledFeeEditEnabled()
-		return nil
-	case financecustomsetting.FieldBilledFeeNameEditable:
-		m.ResetBilledFeeNameEditable()
-		return nil
-	case financecustomsetting.FieldBilledFeeCurrencyEditable:
-		m.ResetBilledFeeCurrencyEditable()
-		return nil
-	case financecustomsetting.FieldBilledFeeExchangeRateEditable:
-		m.ResetBilledFeeExchangeRateEditable()
-		return nil
-	case financecustomsetting.FieldBilledFeeQuantityEditable:
-		m.ResetBilledFeeQuantityEditable()
-		return nil
-	case financecustomsetting.FieldBilledFeeUnitPriceEditable:
-		m.ResetBilledFeeUnitPriceEditable()
-		return nil
-	case financecustomsetting.FieldBilledFeeTaxRateEditable:
-		m.ResetBilledFeeTaxRateEditable()
 		return nil
 	case financecustomsetting.FieldCreditLimitSelectionAllowed:
 		m.ResetCreditLimitSelectionAllowed()

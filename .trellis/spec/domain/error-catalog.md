@@ -189,9 +189,6 @@
 
 | 错误码 | 语义（HTTP 类别） | 中文消息 | 定义位置 | 关联 proto ErrorReason |
 | --- | --- | --- | --- | --- |
-| BILLED_FEE_BILL_LOCKED | 409 Conflict | 仅草稿账单中的费用允许修改 | finance_custom_setting.go | — |
-| BILLED_FEE_CURRENCY_CONFLICT | 409 Conflict | 多费用账单不允许单独修改其中一条费用的币种 | finance_custom_setting.go | — |
-| BILLED_FEE_EDIT_DISABLED | 409 Conflict | 账单创建后不允许修改费用 | finance_custom_setting.go | — |
 | BILLED_FEE_FIELD_FORBIDDEN | 403 Forbidden | 当前字段不允许在账单创建后修改 | finance_custom_setting.go | — |
 | BILLING_UNIT_CODE_EXISTS | 409 Conflict | 计费单位代码已存在 | fee_catalog.go | — |
 | BILLING_UNIT_NOT_FOUND | 404 Not Found | 计费单位不存在 | fee_catalog.go | — |

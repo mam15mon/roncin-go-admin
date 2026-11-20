@@ -195,18 +195,6 @@ export const FeeLedgerFinancialProgress = {
 
 export type FeeLedgerFinancialProgress = (typeof FeeLedgerFinancialProgress)[keyof typeof FeeLedgerFinancialProgress];
 
-export const BilledFeeEditableField = {
-  BILLED_FEE_EDITABLE_FIELD_UNSPECIFIED: 0,
-  BILLED_FEE_EDITABLE_FIELD_FEE_NAME: 1,
-  BILLED_FEE_EDITABLE_FIELD_CURRENCY: 2,
-  BILLED_FEE_EDITABLE_FIELD_EXCHANGE_RATE: 3,
-  BILLED_FEE_EDITABLE_FIELD_QUANTITY: 4,
-  BILLED_FEE_EDITABLE_FIELD_UNIT_PRICE: 5,
-  BILLED_FEE_EDITABLE_FIELD_TAX_RATE: 6,
-} as const;
-
-export type BilledFeeEditableField = (typeof BilledFeeEditableField)[keyof typeof BilledFeeEditableField];
-
 export const BillGroupingMode = {
   BILL_GROUPING_MODE_UNSPECIFIED: 0,
   BILL_GROUPING_MODE_NORMAL: 1,

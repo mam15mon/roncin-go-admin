@@ -2255,13 +2255,6 @@ var (
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "billed_fee_edit_enabled", Type: field.TypeBool, Default: false},
-		{Name: "billed_fee_name_editable", Type: field.TypeBool, Default: false},
-		{Name: "billed_fee_currency_editable", Type: field.TypeBool, Default: false},
-		{Name: "billed_fee_exchange_rate_editable", Type: field.TypeBool, Default: false},
-		{Name: "billed_fee_quantity_editable", Type: field.TypeBool, Default: false},
-		{Name: "billed_fee_unit_price_editable", Type: field.TypeBool, Default: false},
-		{Name: "billed_fee_tax_rate_editable", Type: field.TypeBool, Default: false},
 		{Name: "credit_limit_selection_allowed", Type: field.TypeBool, Default: true},
 		{Name: "version", Type: field.TypeUint64, Default: 1},
 		{Name: "organization_id", Type: field.TypeUUID},
@@ -2275,13 +2268,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "finance_custom_settings_organizations_finance_custom_setting",
-				Columns:    []*schema.Column{FinanceCustomSettingsColumns[12]},
+				Columns:    []*schema.Column{FinanceCustomSettingsColumns[5]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_custom_settings_users_updated_finance_custom_settings",
-				Columns:    []*schema.Column{FinanceCustomSettingsColumns[13]},
+				Columns:    []*schema.Column{FinanceCustomSettingsColumns[6]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2295,7 +2288,7 @@ var (
 			{
 				Name:    "finance_custom_setting_organization_unique",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceCustomSettingsColumns[12]},
+				Columns: []*schema.Column{FinanceCustomSettingsColumns[5]},
 			},
 		},
 	}

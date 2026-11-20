@@ -2654,37 +2654,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.ListCommissionEmployeesResponse'
-    /api/v1/finance/custom-settings/billed-fee-edit-policy:
-        get:
-            tags:
-                - SettlementService
-            description: GetBilledFeeEditPolicy 获取账单创建后的费用修改策略。
-            operationId: SettlementService_GetBilledFeeEditPolicy
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.GetBilledFeeEditPolicyResponse'
-        put:
-            tags:
-                - SettlementService
-            description: UpdateBilledFeeEditPolicy 更新账单创建后的费用修改策略。
-            operationId: SettlementService_UpdateBilledFeeEditPolicy
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.UpdateBilledFeeEditPolicyRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.UpdateBilledFeeEditPolicyResponse'
     /api/v1/finance/custom-settings/credit-limit-control-policy:
         get:
             tags:
@@ -11082,28 +11051,6 @@ components:
                 mode:
                     type: integer
                     format: enum
-        finance.v1.BilledFeeEditPolicy:
-            type: object
-            properties:
-                organizationId:
-                    type: string
-                enabled:
-                    type: boolean
-                editableFields:
-                    type: array
-                    items:
-                        type: integer
-                        format: enum
-                version:
-                    type: string
-                    description: 未保存过策略时为 0；首次保存需携带 expected_version=0。
-                updatedAt:
-                    type: string
-                updatedBy:
-                    type: string
-                updatedByName:
-                    type: string
-                    description: 操作人显示名，按 updated_by 解析；用户不可考时为空。
         finance.v1.BillingUnit:
             type: object
             properties:
@@ -13513,23 +13460,6 @@ components:
                     $ref: '#/components/schemas/finance.v1.FinanceBill'
                 traceId:
                     type: string
-        finance.v1.GetBilledFeeEditPolicyResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.BilledFeeEditPolicy'
-                traceId:
-                    type: string
-                canUpdate:
-                    type: boolean
-                    description: can_update 表示当前主体是否可在当前组织更新本策略，由 bill.configure 权限及其组织范围计算。
         finance.v1.GetCommissionApplicationResponse:
             type: object
             properties:
@@ -14975,34 +14905,6 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/finance.v1.FinanceBill'
-                traceId:
-                    type: string
-        finance.v1.UpdateBilledFeeEditPolicyRequest:
-            required:
-                - expectedVersion
-            type: object
-            properties:
-                enabled:
-                    type: boolean
-                editableFields:
-                    type: array
-                    items:
-                        type: integer
-                        format: enum
-                expectedVersion:
-                    type: string
-        finance.v1.UpdateBilledFeeEditPolicyResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.BilledFeeEditPolicy'
                 traceId:
                     type: string
         finance.v1.UpdateBillingUnitRequest:

@@ -106,14 +106,6 @@ func (f *OrderFee) BaseCurrencyNetAmount() decimal.Decimal {
 	return CommissionNetBase(f.BaseCurrencyAmount, f.NetAmount, f.TotalAmount)
 }
 
-type BilledFeeBillContext struct {
-	BillID   uuid.UUID
-	Status   FinanceBillStatus
-	BillDate string
-	Currency string
-	FeeCount int
-}
-
 type OrderFeeSettlementPartyOption struct {
 	ID   uuid.UUID
 	Code string
@@ -177,7 +169,6 @@ type OrderFeeRepo interface {
 	ResolveCatalog(ctx context.Context, organizationID, orderID, feeSettingID, billingUnitID uuid.UUID, allowDisabledUnit bool) (*OrderFeeCatalogSnapshot, error)
 	List(ctx context.Context, organizationID, orderID uuid.UUID) ([]*OrderFee, error)
 	Get(ctx context.Context, organizationID, orderID, id uuid.UUID) (*OrderFee, error)
-	BilledBillContext(ctx context.Context, organizationID, orderID, id uuid.UUID) (*BilledFeeBillContext, error)
 	GetByIdempotencyKey(ctx context.Context, organizationID, orderID uuid.UUID, idempotencyKey string) (*OrderFee, error)
 	Add(ctx context.Context, organizationID, orderID uuid.UUID, input *OrderFee, audit *AuditEvent) (*OrderFee, error)
 	Update(ctx context.Context, organizationID, orderID, id uuid.UUID, input *OrderFee, billExchangeRate *ResolvedRate, audit *AuditEvent) (*OrderFee, error)
@@ -395,44 +386,6 @@ func (uc *OrderFeeUsecase) Update(ctx context.Context, organizationID, actorID, 
 		updateAudit.Details["fee.tax_rate_after"] = decimalPointerAuditText(normalized.TaxRate)
 	}
 	return uc.repo.Update(ctx, organizationID, orderID, id, normalized, nil, updateAudit)
-}
-
-// ValidateBilledFeeUpdate 校验已建账单费用的字段级修改范围；数据层会在事务锁内再次调用。
-func ValidateBilledFeeUpdate(current, requested *OrderFee, policy *BilledFeeEditPolicy) error {
-	if current == nil || requested == nil {
-		return ErrOrderFeeInvalidArgument
-	}
-	if policy == nil || !policy.Enabled {
-		return ErrBilledFeeEditDisabled
-	}
-	if current.Direction != requested.Direction || current.SettlementPartyID != requested.SettlementPartyID || !stringPointersEqual(current.Note, requested.Note) || current.TaxInclusive != requested.TaxInclusive {
-		return ErrBilledFeeFieldForbidden
-	}
-	if !uuidPointersEqual(current.FeeSettingID, requested.FeeSettingID) || current.FeeCode != requested.FeeCode || !stringPointersEqual(current.FeeNameEN, requested.FeeNameEN) || !uuidPointersEqual(current.BillingUnitID, requested.BillingUnitID) || current.BillingUnit != requested.BillingUnit || !stringPointersEqual(current.TaxableServiceName, requested.TaxableServiceName) {
-		return ErrBilledFeeFieldForbidden
-	}
-	nameChanged := current.FeeName != requested.FeeName
-	if nameChanged && !policy.Allows(BilledFeeFieldFeeName) {
-		return ErrBilledFeeFieldForbidden
-	}
-	currencyChanged := current.Currency != requested.Currency
-	if currencyChanged && !policy.Allows(BilledFeeFieldCurrency) {
-		return ErrBilledFeeFieldForbidden
-	}
-	// 修改币种时系统必然会重新解析汇率；仅手工覆盖汇率时才额外要求“汇率”权限。
-	if (!currencyChanged && !current.ExchangeRate.Equal(requested.ExchangeRate) || currencyChanged && requested.ExchangeRateOverride != nil) && !policy.Allows(BilledFeeFieldExchangeRate) {
-		return ErrBilledFeeFieldForbidden
-	}
-	if (!current.Quantity.Equal(requested.Quantity) || !FeeQuantitySelectionsEqual(current.QuantitySource, requested.QuantitySource)) && !policy.Allows(BilledFeeFieldQuantity) {
-		return ErrBilledFeeFieldForbidden
-	}
-	if !current.UnitPrice.Equal(requested.UnitPrice) && !policy.Allows(BilledFeeFieldUnitPrice) {
-		return ErrBilledFeeFieldForbidden
-	}
-	if !decimalPointersEqual(current.TaxRate, requested.TaxRate) && !policy.Allows(BilledFeeFieldTaxRate) {
-		return ErrBilledFeeFieldForbidden
-	}
-	return nil
 }
 
 func decimalPointerAuditText(value *decimal.Decimal) string {

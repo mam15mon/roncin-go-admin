@@ -97,35 +97,16 @@ func TestProtoJSONCodecKeepsExplicitZeroExpectedVersionPresence(t *testing.T) {
 		t.Fatal("JSON 编解码器未注册")
 	}
 
-	tests := []struct {
-		name    string
-		payload []byte
-		request proto.Message
-	}{
-		{
-			name:    "账单费用修改策略",
-			payload: []byte(`{"enabled":true,"editableFields":[],"expectedVersion":"0"}`),
-			request: &financev1.UpdateBilledFeeEditPolicyRequest{},
-		},
+	request := &financev1.UpdateCreditLimitControlPolicyRequest{}
+	payload := []byte(`{"allowSelectionWhenCreditExceeded":true,"expectedVersion":"0"}`)
+	if err := codec.Unmarshal(payload, request); err != nil {
+		t.Fatalf("首次保存请求解码失败: %v", err)
 	}
-
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			if err := codec.Unmarshal(test.payload, test.request); err != nil {
-				t.Fatalf("首次保存请求解码失败: %v", err)
-			}
-			if err := fieldbehavior.ValidateRequiredFields(test.request); err != nil {
-				t.Fatalf("明确提交版本 0 的首次保存请求不应被通用校验拒绝: %v", err)
-			}
-			switch request := test.request.(type) {
-			case *financev1.UpdateBilledFeeEditPolicyRequest:
-				if request.ExpectedVersion == nil || request.GetExpectedVersion().GetValue() != 0 {
-					t.Fatalf("expected_version=0 的存在性丢失: %#v", request.ExpectedVersion)
-				}
-			default:
-				t.Fatalf("未覆盖的请求类型 %T", request)
-			}
-		})
+	if err := fieldbehavior.ValidateRequiredFields(request); err != nil {
+		t.Fatalf("明确提交版本 0 的首次保存请求被拒绝: %v", err)
+	}
+	if request.ExpectedVersion == nil || request.GetExpectedVersion().GetValue() != 0 {
+		t.Fatalf("expected_version=0 的存在性丢失: %#v", request.ExpectedVersion)
 	}
 }
 

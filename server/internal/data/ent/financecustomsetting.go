@@ -26,20 +26,6 @@ type FinanceCustomSetting struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// OrganizationID holds the value of the "organization_id" field.
 	OrganizationID uuid.UUID `json:"organization_id,omitempty"`
-	// BilledFeeEditEnabled holds the value of the "billed_fee_edit_enabled" field.
-	BilledFeeEditEnabled bool `json:"billed_fee_edit_enabled,omitempty"`
-	// BilledFeeNameEditable holds the value of the "billed_fee_name_editable" field.
-	BilledFeeNameEditable bool `json:"billed_fee_name_editable,omitempty"`
-	// BilledFeeCurrencyEditable holds the value of the "billed_fee_currency_editable" field.
-	BilledFeeCurrencyEditable bool `json:"billed_fee_currency_editable,omitempty"`
-	// BilledFeeExchangeRateEditable holds the value of the "billed_fee_exchange_rate_editable" field.
-	BilledFeeExchangeRateEditable bool `json:"billed_fee_exchange_rate_editable,omitempty"`
-	// BilledFeeQuantityEditable holds the value of the "billed_fee_quantity_editable" field.
-	BilledFeeQuantityEditable bool `json:"billed_fee_quantity_editable,omitempty"`
-	// BilledFeeUnitPriceEditable holds the value of the "billed_fee_unit_price_editable" field.
-	BilledFeeUnitPriceEditable bool `json:"billed_fee_unit_price_editable,omitempty"`
-	// BilledFeeTaxRateEditable holds the value of the "billed_fee_tax_rate_editable" field.
-	BilledFeeTaxRateEditable bool `json:"billed_fee_tax_rate_editable,omitempty"`
 	// 超信用额度后是否仍允许选择往来单位
 	CreditLimitSelectionAllowed bool `json:"credit_limit_selection_allowed,omitempty"`
 	// Version holds the value of the "version" field.
@@ -90,7 +76,7 @@ func (*FinanceCustomSetting) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case financecustomsetting.FieldBilledFeeEditEnabled, financecustomsetting.FieldBilledFeeNameEditable, financecustomsetting.FieldBilledFeeCurrencyEditable, financecustomsetting.FieldBilledFeeExchangeRateEditable, financecustomsetting.FieldBilledFeeQuantityEditable, financecustomsetting.FieldBilledFeeUnitPriceEditable, financecustomsetting.FieldBilledFeeTaxRateEditable, financecustomsetting.FieldCreditLimitSelectionAllowed:
+		case financecustomsetting.FieldCreditLimitSelectionAllowed:
 			values[i] = new(sql.NullBool)
 		case financecustomsetting.FieldVersion:
 			values[i] = new(sql.NullInt64)
@@ -136,48 +122,6 @@ func (_m *FinanceCustomSetting) assignValues(columns []string, values []any) err
 				return fmt.Errorf("unexpected type %T for field organization_id", values[i])
 			} else if value != nil {
 				_m.OrganizationID = *value
-			}
-		case financecustomsetting.FieldBilledFeeEditEnabled:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field billed_fee_edit_enabled", values[i])
-			} else if value.Valid {
-				_m.BilledFeeEditEnabled = value.Bool
-			}
-		case financecustomsetting.FieldBilledFeeNameEditable:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field billed_fee_name_editable", values[i])
-			} else if value.Valid {
-				_m.BilledFeeNameEditable = value.Bool
-			}
-		case financecustomsetting.FieldBilledFeeCurrencyEditable:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field billed_fee_currency_editable", values[i])
-			} else if value.Valid {
-				_m.BilledFeeCurrencyEditable = value.Bool
-			}
-		case financecustomsetting.FieldBilledFeeExchangeRateEditable:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field billed_fee_exchange_rate_editable", values[i])
-			} else if value.Valid {
-				_m.BilledFeeExchangeRateEditable = value.Bool
-			}
-		case financecustomsetting.FieldBilledFeeQuantityEditable:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field billed_fee_quantity_editable", values[i])
-			} else if value.Valid {
-				_m.BilledFeeQuantityEditable = value.Bool
-			}
-		case financecustomsetting.FieldBilledFeeUnitPriceEditable:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field billed_fee_unit_price_editable", values[i])
-			} else if value.Valid {
-				_m.BilledFeeUnitPriceEditable = value.Bool
-			}
-		case financecustomsetting.FieldBilledFeeTaxRateEditable:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field billed_fee_tax_rate_editable", values[i])
-			} else if value.Valid {
-				_m.BilledFeeTaxRateEditable = value.Bool
 			}
 		case financecustomsetting.FieldCreditLimitSelectionAllowed:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -251,27 +195,6 @@ func (_m *FinanceCustomSetting) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("organization_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.OrganizationID))
-	builder.WriteString(", ")
-	builder.WriteString("billed_fee_edit_enabled=")
-	builder.WriteString(fmt.Sprintf("%v", _m.BilledFeeEditEnabled))
-	builder.WriteString(", ")
-	builder.WriteString("billed_fee_name_editable=")
-	builder.WriteString(fmt.Sprintf("%v", _m.BilledFeeNameEditable))
-	builder.WriteString(", ")
-	builder.WriteString("billed_fee_currency_editable=")
-	builder.WriteString(fmt.Sprintf("%v", _m.BilledFeeCurrencyEditable))
-	builder.WriteString(", ")
-	builder.WriteString("billed_fee_exchange_rate_editable=")
-	builder.WriteString(fmt.Sprintf("%v", _m.BilledFeeExchangeRateEditable))
-	builder.WriteString(", ")
-	builder.WriteString("billed_fee_quantity_editable=")
-	builder.WriteString(fmt.Sprintf("%v", _m.BilledFeeQuantityEditable))
-	builder.WriteString(", ")
-	builder.WriteString("billed_fee_unit_price_editable=")
-	builder.WriteString(fmt.Sprintf("%v", _m.BilledFeeUnitPriceEditable))
-	builder.WriteString(", ")
-	builder.WriteString("billed_fee_tax_rate_editable=")
-	builder.WriteString(fmt.Sprintf("%v", _m.BilledFeeTaxRateEditable))
 	builder.WriteString(", ")
 	builder.WriteString("credit_limit_selection_allowed=")
 	builder.WriteString(fmt.Sprintf("%v", _m.CreditLimitSelectionAllowed))

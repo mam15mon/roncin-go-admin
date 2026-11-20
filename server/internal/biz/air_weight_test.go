@@ -71,15 +71,3 @@ func TestFeeQuantitySelectionModes(t *testing.T) {
 		t.Fatal(err)
 	}
 }
-
-func TestBilledFeeQuantitySourceRequiresQuantityPermission(t *testing.T) {
-	current := billedOrderFeeForTest()
-	requested := *current
-	requested.QuantitySource = &FeeQuantitySelection{Mode: "DIRECT", ConfirmationID: uuid.New(), ConfirmationVersion: 1}
-	if err := ValidateBilledFeeUpdate(current, &requested, &BilledFeeEditPolicy{Enabled: true}); err != ErrBilledFeeFieldForbidden {
-		t.Fatalf("来源变化属于数量变更: %v", err)
-	}
-	if err := ValidateBilledFeeUpdate(current, &requested, &BilledFeeEditPolicy{Enabled: true, EditableFields: []BilledFeeEditableField{BilledFeeFieldQuantity}}); err != nil {
-		t.Fatal(err)
-	}
-}

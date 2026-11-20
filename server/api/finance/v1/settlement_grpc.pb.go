@@ -21,8 +21,6 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	SettlementService_ListFeeLedger_FullMethodName                             = "/finance.v1.SettlementService/ListFeeLedger"
 	SettlementService_GetFeeLedgerOrderDetail_FullMethodName                   = "/finance.v1.SettlementService/GetFeeLedgerOrderDetail"
-	SettlementService_GetBilledFeeEditPolicy_FullMethodName                    = "/finance.v1.SettlementService/GetBilledFeeEditPolicy"
-	SettlementService_UpdateBilledFeeEditPolicy_FullMethodName                 = "/finance.v1.SettlementService/UpdateBilledFeeEditPolicy"
 	SettlementService_GetCreditLimitControlPolicy_FullMethodName               = "/finance.v1.SettlementService/GetCreditLimitControlPolicy"
 	SettlementService_UpdateCreditLimitControlPolicy_FullMethodName            = "/finance.v1.SettlementService/UpdateCreditLimitControlPolicy"
 	SettlementService_ListBills_FullMethodName                                 = "/finance.v1.SettlementService/ListBills"
@@ -91,10 +89,6 @@ type SettlementServiceClient interface {
 	// ListFeeLedger 获取当前组织全部业务线的应收应付费用总台账。
 	ListFeeLedger(ctx context.Context, in *ListFeeLedgerRequest, opts ...grpc.CallOption) (*ListFeeLedgerResponse, error)
 	GetFeeLedgerOrderDetail(ctx context.Context, in *GetFeeLedgerOrderDetailRequest, opts ...grpc.CallOption) (*GetFeeLedgerOrderDetailResponse, error)
-	// GetBilledFeeEditPolicy 获取账单创建后的费用修改策略。
-	GetBilledFeeEditPolicy(ctx context.Context, in *GetBilledFeeEditPolicyRequest, opts ...grpc.CallOption) (*GetBilledFeeEditPolicyResponse, error)
-	// UpdateBilledFeeEditPolicy 更新账单创建后的费用修改策略。
-	UpdateBilledFeeEditPolicy(ctx context.Context, in *UpdateBilledFeeEditPolicyRequest, opts ...grpc.CallOption) (*UpdateBilledFeeEditPolicyResponse, error)
 	// GetCreditLimitControlPolicy 获取往来单位信用额度管控策略。
 	GetCreditLimitControlPolicy(ctx context.Context, in *GetCreditLimitControlPolicyRequest, opts ...grpc.CallOption) (*GetCreditLimitControlPolicyResponse, error)
 	// UpdateCreditLimitControlPolicy 更新往来单位信用额度管控策略。
@@ -195,26 +189,6 @@ func (c *settlementServiceClient) GetFeeLedgerOrderDetail(ctx context.Context, i
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetFeeLedgerOrderDetailResponse)
 	err := c.cc.Invoke(ctx, SettlementService_GetFeeLedgerOrderDetail_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) GetBilledFeeEditPolicy(ctx context.Context, in *GetBilledFeeEditPolicyRequest, opts ...grpc.CallOption) (*GetBilledFeeEditPolicyResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetBilledFeeEditPolicyResponse)
-	err := c.cc.Invoke(ctx, SettlementService_GetBilledFeeEditPolicy_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) UpdateBilledFeeEditPolicy(ctx context.Context, in *UpdateBilledFeeEditPolicyRequest, opts ...grpc.CallOption) (*UpdateBilledFeeEditPolicyResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateBilledFeeEditPolicyResponse)
-	err := c.cc.Invoke(ctx, SettlementService_UpdateBilledFeeEditPolicy_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -800,10 +774,6 @@ type SettlementServiceServer interface {
 	// ListFeeLedger 获取当前组织全部业务线的应收应付费用总台账。
 	ListFeeLedger(context.Context, *ListFeeLedgerRequest) (*ListFeeLedgerResponse, error)
 	GetFeeLedgerOrderDetail(context.Context, *GetFeeLedgerOrderDetailRequest) (*GetFeeLedgerOrderDetailResponse, error)
-	// GetBilledFeeEditPolicy 获取账单创建后的费用修改策略。
-	GetBilledFeeEditPolicy(context.Context, *GetBilledFeeEditPolicyRequest) (*GetBilledFeeEditPolicyResponse, error)
-	// UpdateBilledFeeEditPolicy 更新账单创建后的费用修改策略。
-	UpdateBilledFeeEditPolicy(context.Context, *UpdateBilledFeeEditPolicyRequest) (*UpdateBilledFeeEditPolicyResponse, error)
 	// GetCreditLimitControlPolicy 获取往来单位信用额度管控策略。
 	GetCreditLimitControlPolicy(context.Context, *GetCreditLimitControlPolicyRequest) (*GetCreditLimitControlPolicyResponse, error)
 	// UpdateCreditLimitControlPolicy 更新往来单位信用额度管控策略。
@@ -895,12 +865,6 @@ func (UnimplementedSettlementServiceServer) ListFeeLedger(context.Context, *List
 }
 func (UnimplementedSettlementServiceServer) GetFeeLedgerOrderDetail(context.Context, *GetFeeLedgerOrderDetailRequest) (*GetFeeLedgerOrderDetailResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetFeeLedgerOrderDetail not implemented")
-}
-func (UnimplementedSettlementServiceServer) GetBilledFeeEditPolicy(context.Context, *GetBilledFeeEditPolicyRequest) (*GetBilledFeeEditPolicyResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetBilledFeeEditPolicy not implemented")
-}
-func (UnimplementedSettlementServiceServer) UpdateBilledFeeEditPolicy(context.Context, *UpdateBilledFeeEditPolicyRequest) (*UpdateBilledFeeEditPolicyResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateBilledFeeEditPolicy not implemented")
 }
 func (UnimplementedSettlementServiceServer) GetCreditLimitControlPolicy(context.Context, *GetCreditLimitControlPolicyRequest) (*GetCreditLimitControlPolicyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetCreditLimitControlPolicy not implemented")
@@ -1126,42 +1090,6 @@ func _SettlementService_GetFeeLedgerOrderDetail_Handler(srv interface{}, ctx con
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(SettlementServiceServer).GetFeeLedgerOrderDetail(ctx, req.(*GetFeeLedgerOrderDetailRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_GetBilledFeeEditPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetBilledFeeEditPolicyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).GetBilledFeeEditPolicy(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_GetBilledFeeEditPolicy_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).GetBilledFeeEditPolicy(ctx, req.(*GetBilledFeeEditPolicyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_UpdateBilledFeeEditPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateBilledFeeEditPolicyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).UpdateBilledFeeEditPolicy(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_UpdateBilledFeeEditPolicy_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).UpdateBilledFeeEditPolicy(ctx, req.(*UpdateBilledFeeEditPolicyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2206,14 +2134,6 @@ var SettlementService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetFeeLedgerOrderDetail",
 			Handler:    _SettlementService_GetFeeLedgerOrderDetail_Handler,
-		},
-		{
-			MethodName: "GetBilledFeeEditPolicy",
-			Handler:    _SettlementService_GetBilledFeeEditPolicy_Handler,
-		},
-		{
-			MethodName: "UpdateBilledFeeEditPolicy",
-			Handler:    _SettlementService_UpdateBilledFeeEditPolicy_Handler,
 		},
 		{
 			MethodName: "GetCreditLimitControlPolicy",

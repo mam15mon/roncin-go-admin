@@ -71,41 +71,6 @@ func OrganizationID(v uuid.UUID) predicate.FinanceCustomSetting {
 	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldOrganizationID, v))
 }
 
-// BilledFeeEditEnabled applies equality check predicate on the "billed_fee_edit_enabled" field. It's identical to BilledFeeEditEnabledEQ.
-func BilledFeeEditEnabled(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeEditEnabled, v))
-}
-
-// BilledFeeNameEditable applies equality check predicate on the "billed_fee_name_editable" field. It's identical to BilledFeeNameEditableEQ.
-func BilledFeeNameEditable(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeNameEditable, v))
-}
-
-// BilledFeeCurrencyEditable applies equality check predicate on the "billed_fee_currency_editable" field. It's identical to BilledFeeCurrencyEditableEQ.
-func BilledFeeCurrencyEditable(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeCurrencyEditable, v))
-}
-
-// BilledFeeExchangeRateEditable applies equality check predicate on the "billed_fee_exchange_rate_editable" field. It's identical to BilledFeeExchangeRateEditableEQ.
-func BilledFeeExchangeRateEditable(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeExchangeRateEditable, v))
-}
-
-// BilledFeeQuantityEditable applies equality check predicate on the "billed_fee_quantity_editable" field. It's identical to BilledFeeQuantityEditableEQ.
-func BilledFeeQuantityEditable(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeQuantityEditable, v))
-}
-
-// BilledFeeUnitPriceEditable applies equality check predicate on the "billed_fee_unit_price_editable" field. It's identical to BilledFeeUnitPriceEditableEQ.
-func BilledFeeUnitPriceEditable(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeUnitPriceEditable, v))
-}
-
-// BilledFeeTaxRateEditable applies equality check predicate on the "billed_fee_tax_rate_editable" field. It's identical to BilledFeeTaxRateEditableEQ.
-func BilledFeeTaxRateEditable(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeTaxRateEditable, v))
-}
-
 // CreditLimitSelectionAllowed applies equality check predicate on the "credit_limit_selection_allowed" field. It's identical to CreditLimitSelectionAllowedEQ.
 func CreditLimitSelectionAllowed(v bool) predicate.FinanceCustomSetting {
 	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldCreditLimitSelectionAllowed, v))
@@ -219,76 +184,6 @@ func OrganizationIDIn(vs ...uuid.UUID) predicate.FinanceCustomSetting {
 // OrganizationIDNotIn applies the NotIn predicate on the "organization_id" field.
 func OrganizationIDNotIn(vs ...uuid.UUID) predicate.FinanceCustomSetting {
 	return predicate.FinanceCustomSetting(sql.FieldNotIn(FieldOrganizationID, vs...))
-}
-
-// BilledFeeEditEnabledEQ applies the EQ predicate on the "billed_fee_edit_enabled" field.
-func BilledFeeEditEnabledEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeEditEnabled, v))
-}
-
-// BilledFeeEditEnabledNEQ applies the NEQ predicate on the "billed_fee_edit_enabled" field.
-func BilledFeeEditEnabledNEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldNEQ(FieldBilledFeeEditEnabled, v))
-}
-
-// BilledFeeNameEditableEQ applies the EQ predicate on the "billed_fee_name_editable" field.
-func BilledFeeNameEditableEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeNameEditable, v))
-}
-
-// BilledFeeNameEditableNEQ applies the NEQ predicate on the "billed_fee_name_editable" field.
-func BilledFeeNameEditableNEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldNEQ(FieldBilledFeeNameEditable, v))
-}
-
-// BilledFeeCurrencyEditableEQ applies the EQ predicate on the "billed_fee_currency_editable" field.
-func BilledFeeCurrencyEditableEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeCurrencyEditable, v))
-}
-
-// BilledFeeCurrencyEditableNEQ applies the NEQ predicate on the "billed_fee_currency_editable" field.
-func BilledFeeCurrencyEditableNEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldNEQ(FieldBilledFeeCurrencyEditable, v))
-}
-
-// BilledFeeExchangeRateEditableEQ applies the EQ predicate on the "billed_fee_exchange_rate_editable" field.
-func BilledFeeExchangeRateEditableEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeExchangeRateEditable, v))
-}
-
-// BilledFeeExchangeRateEditableNEQ applies the NEQ predicate on the "billed_fee_exchange_rate_editable" field.
-func BilledFeeExchangeRateEditableNEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldNEQ(FieldBilledFeeExchangeRateEditable, v))
-}
-
-// BilledFeeQuantityEditableEQ applies the EQ predicate on the "billed_fee_quantity_editable" field.
-func BilledFeeQuantityEditableEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeQuantityEditable, v))
-}
-
-// BilledFeeQuantityEditableNEQ applies the NEQ predicate on the "billed_fee_quantity_editable" field.
-func BilledFeeQuantityEditableNEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldNEQ(FieldBilledFeeQuantityEditable, v))
-}
-
-// BilledFeeUnitPriceEditableEQ applies the EQ predicate on the "billed_fee_unit_price_editable" field.
-func BilledFeeUnitPriceEditableEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeUnitPriceEditable, v))
-}
-
-// BilledFeeUnitPriceEditableNEQ applies the NEQ predicate on the "billed_fee_unit_price_editable" field.
-func BilledFeeUnitPriceEditableNEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldNEQ(FieldBilledFeeUnitPriceEditable, v))
-}
-
-// BilledFeeTaxRateEditableEQ applies the EQ predicate on the "billed_fee_tax_rate_editable" field.
-func BilledFeeTaxRateEditableEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldEQ(FieldBilledFeeTaxRateEditable, v))
-}
-
-// BilledFeeTaxRateEditableNEQ applies the NEQ predicate on the "billed_fee_tax_rate_editable" field.
-func BilledFeeTaxRateEditableNEQ(v bool) predicate.FinanceCustomSetting {
-	return predicate.FinanceCustomSetting(sql.FieldNEQ(FieldBilledFeeTaxRateEditable, v))
 }
 
 // CreditLimitSelectionAllowedEQ applies the EQ predicate on the "credit_limit_selection_allowed" field.

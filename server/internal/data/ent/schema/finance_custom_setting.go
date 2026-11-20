@@ -16,13 +16,6 @@ func (FinanceCustomSetting) Mixin() []ent.Mixin { return []ent.Mixin{IDMixin{}, 
 func (FinanceCustomSetting) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("organization_id", uuid.Nil).Immutable(),
-		field.Bool("billed_fee_edit_enabled").Default(false),
-		field.Bool("billed_fee_name_editable").Default(false),
-		field.Bool("billed_fee_currency_editable").Default(false),
-		field.Bool("billed_fee_exchange_rate_editable").Default(false),
-		field.Bool("billed_fee_quantity_editable").Default(false),
-		field.Bool("billed_fee_unit_price_editable").Default(false),
-		field.Bool("billed_fee_tax_rate_editable").Default(false),
 		// 超信用额度后是否仍允许选择往来单位：true 仅提醒（默认），false 直接干预拦截。
 		field.Bool("credit_limit_selection_allowed").Default(true).Comment("超信用额度后是否仍允许选择往来单位"),
 		field.Uint64("version").Default(1),

@@ -3516,40 +3516,12 @@ func init() {
 	financecustomsetting.DefaultUpdatedAt = financecustomsettingDescUpdatedAt.Default.(func() time.Time)
 	// financecustomsetting.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	financecustomsetting.UpdateDefaultUpdatedAt = financecustomsettingDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// financecustomsettingDescBilledFeeEditEnabled is the schema descriptor for billed_fee_edit_enabled field.
-	financecustomsettingDescBilledFeeEditEnabled := financecustomsettingFields[1].Descriptor()
-	// financecustomsetting.DefaultBilledFeeEditEnabled holds the default value on creation for the billed_fee_edit_enabled field.
-	financecustomsetting.DefaultBilledFeeEditEnabled = financecustomsettingDescBilledFeeEditEnabled.Default.(bool)
-	// financecustomsettingDescBilledFeeNameEditable is the schema descriptor for billed_fee_name_editable field.
-	financecustomsettingDescBilledFeeNameEditable := financecustomsettingFields[2].Descriptor()
-	// financecustomsetting.DefaultBilledFeeNameEditable holds the default value on creation for the billed_fee_name_editable field.
-	financecustomsetting.DefaultBilledFeeNameEditable = financecustomsettingDescBilledFeeNameEditable.Default.(bool)
-	// financecustomsettingDescBilledFeeCurrencyEditable is the schema descriptor for billed_fee_currency_editable field.
-	financecustomsettingDescBilledFeeCurrencyEditable := financecustomsettingFields[3].Descriptor()
-	// financecustomsetting.DefaultBilledFeeCurrencyEditable holds the default value on creation for the billed_fee_currency_editable field.
-	financecustomsetting.DefaultBilledFeeCurrencyEditable = financecustomsettingDescBilledFeeCurrencyEditable.Default.(bool)
-	// financecustomsettingDescBilledFeeExchangeRateEditable is the schema descriptor for billed_fee_exchange_rate_editable field.
-	financecustomsettingDescBilledFeeExchangeRateEditable := financecustomsettingFields[4].Descriptor()
-	// financecustomsetting.DefaultBilledFeeExchangeRateEditable holds the default value on creation for the billed_fee_exchange_rate_editable field.
-	financecustomsetting.DefaultBilledFeeExchangeRateEditable = financecustomsettingDescBilledFeeExchangeRateEditable.Default.(bool)
-	// financecustomsettingDescBilledFeeQuantityEditable is the schema descriptor for billed_fee_quantity_editable field.
-	financecustomsettingDescBilledFeeQuantityEditable := financecustomsettingFields[5].Descriptor()
-	// financecustomsetting.DefaultBilledFeeQuantityEditable holds the default value on creation for the billed_fee_quantity_editable field.
-	financecustomsetting.DefaultBilledFeeQuantityEditable = financecustomsettingDescBilledFeeQuantityEditable.Default.(bool)
-	// financecustomsettingDescBilledFeeUnitPriceEditable is the schema descriptor for billed_fee_unit_price_editable field.
-	financecustomsettingDescBilledFeeUnitPriceEditable := financecustomsettingFields[6].Descriptor()
-	// financecustomsetting.DefaultBilledFeeUnitPriceEditable holds the default value on creation for the billed_fee_unit_price_editable field.
-	financecustomsetting.DefaultBilledFeeUnitPriceEditable = financecustomsettingDescBilledFeeUnitPriceEditable.Default.(bool)
-	// financecustomsettingDescBilledFeeTaxRateEditable is the schema descriptor for billed_fee_tax_rate_editable field.
-	financecustomsettingDescBilledFeeTaxRateEditable := financecustomsettingFields[7].Descriptor()
-	// financecustomsetting.DefaultBilledFeeTaxRateEditable holds the default value on creation for the billed_fee_tax_rate_editable field.
-	financecustomsetting.DefaultBilledFeeTaxRateEditable = financecustomsettingDescBilledFeeTaxRateEditable.Default.(bool)
 	// financecustomsettingDescCreditLimitSelectionAllowed is the schema descriptor for credit_limit_selection_allowed field.
-	financecustomsettingDescCreditLimitSelectionAllowed := financecustomsettingFields[8].Descriptor()
+	financecustomsettingDescCreditLimitSelectionAllowed := financecustomsettingFields[1].Descriptor()
 	// financecustomsetting.DefaultCreditLimitSelectionAllowed holds the default value on creation for the credit_limit_selection_allowed field.
 	financecustomsetting.DefaultCreditLimitSelectionAllowed = financecustomsettingDescCreditLimitSelectionAllowed.Default.(bool)
 	// financecustomsettingDescVersion is the schema descriptor for version field.
-	financecustomsettingDescVersion := financecustomsettingFields[9].Descriptor()
+	financecustomsettingDescVersion := financecustomsettingFields[2].Descriptor()
 	// financecustomsetting.DefaultVersion holds the default value on creation for the version field.
 	financecustomsetting.DefaultVersion = financecustomsettingDescVersion.Default.(uint64)
 	// financecustomsettingDescID is the schema descriptor for id field.
