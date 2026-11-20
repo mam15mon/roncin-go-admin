@@ -141,7 +141,7 @@ describe('登记抬头下拉快速创建', () => {
     expect(
       form.getFieldValue(['records', 0, 'invoiceProfileId']),
     ).toBeUndefined();
-    fireEvent.click(scope.getByRole('button', { name: '保存并选用' }));
+    fireEvent.click(await scope.findByRole('button', { name: '保存并选用' }));
     await waitFor(() =>
       expect(form.getFieldValue(['records', 0, 'invoiceProfileId'])).toBe(
         'new-profile',
