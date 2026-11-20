@@ -73,11 +73,22 @@
 
 ## 验收标准
 
-- [ ] 一笔 REPLACE 改单批准后，替代费用可与同客户同币种普通费用建在同一张账单，
+- [x] 一笔 REPLACE 改单批准后，替代费用可与同客户同币种普通费用建在同一张账单，
       可正常核销、对冲、开票。
-- [ ] 替代费用的回款计入月度提成（与普通费用一致）。
-- [ ] 待审改单的原费用仍不可建账；原费用有账单时改单仍被拒绝。
-- [ ] 源码与 proto 中不再出现 `CORRECTION_REVERSAL`、`FinanceBillCorrectionReversal`、
+- [x] 替代费用的回款计入月度提成（与普通费用一致）。
+- [x] 待审改单的原费用仍不可建账；原费用有账单时改单仍被拒绝。
+- [x] 源码与 proto 中不再出现 `CORRECTION_REVERSAL`、`FinanceBillCorrectionReversal`、
       `ErrFinanceCorrectionSettlementRequired`、`IsCorrectionSettlement`、
       `checkCorrectionInvoiceAncestors`、`correctionReversalCashCoverage`，以及 8 个 RPC。
-- [ ] 迁移在开发库执行成功；`pnpm run check:fast` 通过。
+- [x] 迁移在开发库执行成功；`pnpm run check:fast` 通过。
+
+## 实施结果（2026-11-20）
+
+- 组 A `5a2ab91e`：删除 8 个前端未调用的财务 RPC；对冲只剩批量对冲建账一条写入路径。
+- 组 B `26d52c90`：退役旧更正账务链，迁移 `20261120170000_retire_legacy_correction_finance.sql`
+  已在开发库执行；替代费用按普通费用处理（集成测试 `TestFinanceBillReplacementFeeIsOrdinaryPostgres`）。
+- 验证：`pnpm run check:fast` 通过；财务相关 PostgreSQL 集成测试通过；REA 浏览器实测账单列表/详情、
+  对冲管理、费用明细正常。
+- 已知与本任务无关的既有失败（在改动前提交上同样失败）：`TestOrderClosurePendingCorrection*` 三个、
+  `TestBillingUnitCatalogColdStartPostgres`。
+- 后续：`FinanceBillUsecase.Create` 单张建账用例仍作测试夹具入口，待改造夹具后删除。
