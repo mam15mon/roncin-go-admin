@@ -528,186 +528,6 @@ func (*ListTaxableServicesRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{5}
 }
 
-type SearchFeeSettingsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Keyword       string                 `protobuf:"bytes,1,opt,name=keyword,proto3" json:"keyword,omitempty"`
-	Page          int32                  `protobuf:"varint,2,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SearchFeeSettingsRequest) Reset() {
-	*x = SearchFeeSettingsRequest{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SearchFeeSettingsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SearchFeeSettingsRequest) ProtoMessage() {}
-
-func (x *SearchFeeSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SearchFeeSettingsRequest.ProtoReflect.Descriptor instead.
-func (*SearchFeeSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *SearchFeeSettingsRequest) GetKeyword() string {
-	if x != nil {
-		return x.Keyword
-	}
-	return ""
-}
-
-func (x *SearchFeeSettingsRequest) GetPage() int32 {
-	if x != nil {
-		return x.Page
-	}
-	return 0
-}
-
-func (x *SearchFeeSettingsRequest) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
-type SearchBillingUnitsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Keyword       string                 `protobuf:"bytes,1,opt,name=keyword,proto3" json:"keyword,omitempty"`
-	Page          int32                  `protobuf:"varint,2,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SearchBillingUnitsRequest) Reset() {
-	*x = SearchBillingUnitsRequest{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SearchBillingUnitsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SearchBillingUnitsRequest) ProtoMessage() {}
-
-func (x *SearchBillingUnitsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SearchBillingUnitsRequest.ProtoReflect.Descriptor instead.
-func (*SearchBillingUnitsRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *SearchBillingUnitsRequest) GetKeyword() string {
-	if x != nil {
-		return x.Keyword
-	}
-	return ""
-}
-
-func (x *SearchBillingUnitsRequest) GetPage() int32 {
-	if x != nil {
-		return x.Page
-	}
-	return 0
-}
-
-func (x *SearchBillingUnitsRequest) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
-type SearchTaxableServicesRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Keyword       string                 `protobuf:"bytes,1,opt,name=keyword,proto3" json:"keyword,omitempty"`
-	Page          int32                  `protobuf:"varint,2,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SearchTaxableServicesRequest) Reset() {
-	*x = SearchTaxableServicesRequest{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[8]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SearchTaxableServicesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SearchTaxableServicesRequest) ProtoMessage() {}
-
-func (x *SearchTaxableServicesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[8]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SearchTaxableServicesRequest.ProtoReflect.Descriptor instead.
-func (*SearchTaxableServicesRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *SearchTaxableServicesRequest) GetKeyword() string {
-	if x != nil {
-		return x.Keyword
-	}
-	return ""
-}
-
-func (x *SearchTaxableServicesRequest) GetPage() int32 {
-	if x != nil {
-		return x.Page
-	}
-	return 0
-}
-
-func (x *SearchTaxableServicesRequest) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
 type CreateFeeSettingRequest struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	FeeCode          string                 `protobuf:"bytes,1,opt,name=fee_code,json=feeCode,proto3" json:"fee_code,omitempty"`
@@ -726,7 +546,7 @@ type CreateFeeSettingRequest struct {
 
 func (x *CreateFeeSettingRequest) Reset() {
 	*x = CreateFeeSettingRequest{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[9]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -738,7 +558,7 @@ func (x *CreateFeeSettingRequest) String() string {
 func (*CreateFeeSettingRequest) ProtoMessage() {}
 
 func (x *CreateFeeSettingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[9]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -751,7 +571,7 @@ func (x *CreateFeeSettingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateFeeSettingRequest.ProtoReflect.Descriptor instead.
 func (*CreateFeeSettingRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{9}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CreateFeeSettingRequest) GetFeeCode() string {
@@ -844,7 +664,7 @@ type UpdateFeeSettingRequest struct {
 
 func (x *UpdateFeeSettingRequest) Reset() {
 	*x = UpdateFeeSettingRequest{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[10]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -856,7 +676,7 @@ func (x *UpdateFeeSettingRequest) String() string {
 func (*UpdateFeeSettingRequest) ProtoMessage() {}
 
 func (x *UpdateFeeSettingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[10]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -869,7 +689,7 @@ func (x *UpdateFeeSettingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateFeeSettingRequest.ProtoReflect.Descriptor instead.
 func (*UpdateFeeSettingRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{10}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *UpdateFeeSettingRequest) GetId() string {
@@ -969,7 +789,7 @@ type CreateBillingUnitRequest struct {
 
 func (x *CreateBillingUnitRequest) Reset() {
 	*x = CreateBillingUnitRequest{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[11]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -981,7 +801,7 @@ func (x *CreateBillingUnitRequest) String() string {
 func (*CreateBillingUnitRequest) ProtoMessage() {}
 
 func (x *CreateBillingUnitRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[11]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -994,7 +814,7 @@ func (x *CreateBillingUnitRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateBillingUnitRequest.ProtoReflect.Descriptor instead.
 func (*CreateBillingUnitRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{11}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CreateBillingUnitRequest) GetCode() string {
@@ -1047,7 +867,7 @@ type UpdateBillingUnitRequest struct {
 
 func (x *UpdateBillingUnitRequest) Reset() {
 	*x = UpdateBillingUnitRequest{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[12]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1059,7 +879,7 @@ func (x *UpdateBillingUnitRequest) String() string {
 func (*UpdateBillingUnitRequest) ProtoMessage() {}
 
 func (x *UpdateBillingUnitRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[12]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1072,7 +892,7 @@ func (x *UpdateBillingUnitRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateBillingUnitRequest.ProtoReflect.Descriptor instead.
 func (*UpdateBillingUnitRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{12}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *UpdateBillingUnitRequest) GetId() string {
@@ -1136,7 +956,7 @@ type CreateTaxableServiceRequest struct {
 
 func (x *CreateTaxableServiceRequest) Reset() {
 	*x = CreateTaxableServiceRequest{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[13]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1148,7 +968,7 @@ func (x *CreateTaxableServiceRequest) String() string {
 func (*CreateTaxableServiceRequest) ProtoMessage() {}
 
 func (x *CreateTaxableServiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[13]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1161,7 +981,7 @@ func (x *CreateTaxableServiceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTaxableServiceRequest.ProtoReflect.Descriptor instead.
 func (*CreateTaxableServiceRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{13}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CreateTaxableServiceRequest) GetName() string {
@@ -1206,7 +1026,7 @@ type UpdateTaxableServiceRequest struct {
 
 func (x *UpdateTaxableServiceRequest) Reset() {
 	*x = UpdateTaxableServiceRequest{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[14]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1218,7 +1038,7 @@ func (x *UpdateTaxableServiceRequest) String() string {
 func (*UpdateTaxableServiceRequest) ProtoMessage() {}
 
 func (x *UpdateTaxableServiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[14]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1231,7 +1051,7 @@ func (x *UpdateTaxableServiceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTaxableServiceRequest.ProtoReflect.Descriptor instead.
 func (*UpdateTaxableServiceRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{14}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *UpdateTaxableServiceRequest) GetId() string {
@@ -1292,7 +1112,7 @@ type ListFeeSettingsResponse struct {
 
 func (x *ListFeeSettingsResponse) Reset() {
 	*x = ListFeeSettingsResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[15]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1304,7 +1124,7 @@ func (x *ListFeeSettingsResponse) String() string {
 func (*ListFeeSettingsResponse) ProtoMessage() {}
 
 func (x *ListFeeSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[15]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1317,7 +1137,7 @@ func (x *ListFeeSettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFeeSettingsResponse.ProtoReflect.Descriptor instead.
 func (*ListFeeSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{15}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListFeeSettingsResponse) GetSuccess() bool {
@@ -1376,106 +1196,6 @@ func (x *ListFeeSettingsResponse) GetPageSize() int32 {
 	return 0
 }
 
-type SearchFeeSettingsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
-	Code          int32                  `protobuf:"varint,2,opt,name=code,proto3" json:"code,omitempty"`
-	Message       string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
-	Data          []*FeeSetting          `protobuf:"bytes,4,rep,name=data,proto3" json:"data,omitempty"`
-	TraceId       string                 `protobuf:"bytes,5,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
-	Total         int32                  `protobuf:"varint,6,opt,name=total,proto3" json:"total,omitempty"`
-	Page          int32                  `protobuf:"varint,7,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                  `protobuf:"varint,8,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SearchFeeSettingsResponse) Reset() {
-	*x = SearchFeeSettingsResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[16]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SearchFeeSettingsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SearchFeeSettingsResponse) ProtoMessage() {}
-
-func (x *SearchFeeSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[16]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SearchFeeSettingsResponse.ProtoReflect.Descriptor instead.
-func (*SearchFeeSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{16}
-}
-
-func (x *SearchFeeSettingsResponse) GetSuccess() bool {
-	if x != nil {
-		return x.Success
-	}
-	return false
-}
-
-func (x *SearchFeeSettingsResponse) GetCode() int32 {
-	if x != nil {
-		return x.Code
-	}
-	return 0
-}
-
-func (x *SearchFeeSettingsResponse) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-func (x *SearchFeeSettingsResponse) GetData() []*FeeSetting {
-	if x != nil {
-		return x.Data
-	}
-	return nil
-}
-
-func (x *SearchFeeSettingsResponse) GetTraceId() string {
-	if x != nil {
-		return x.TraceId
-	}
-	return ""
-}
-
-func (x *SearchFeeSettingsResponse) GetTotal() int32 {
-	if x != nil {
-		return x.Total
-	}
-	return 0
-}
-
-func (x *SearchFeeSettingsResponse) GetPage() int32 {
-	if x != nil {
-		return x.Page
-	}
-	return 0
-}
-
-func (x *SearchFeeSettingsResponse) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
 type ListBillingUnitsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
@@ -1492,7 +1212,7 @@ type ListBillingUnitsResponse struct {
 
 func (x *ListBillingUnitsResponse) Reset() {
 	*x = ListBillingUnitsResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[17]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1504,7 +1224,7 @@ func (x *ListBillingUnitsResponse) String() string {
 func (*ListBillingUnitsResponse) ProtoMessage() {}
 
 func (x *ListBillingUnitsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[17]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1517,7 +1237,7 @@ func (x *ListBillingUnitsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBillingUnitsResponse.ProtoReflect.Descriptor instead.
 func (*ListBillingUnitsResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{17}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListBillingUnitsResponse) GetSuccess() bool {
@@ -1576,106 +1296,6 @@ func (x *ListBillingUnitsResponse) GetPageSize() int32 {
 	return 0
 }
 
-type SearchBillingUnitsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
-	Code          int32                  `protobuf:"varint,2,opt,name=code,proto3" json:"code,omitempty"`
-	Message       string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
-	Data          []*BillingUnit         `protobuf:"bytes,4,rep,name=data,proto3" json:"data,omitempty"`
-	TraceId       string                 `protobuf:"bytes,5,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
-	Total         int32                  `protobuf:"varint,6,opt,name=total,proto3" json:"total,omitempty"`
-	Page          int32                  `protobuf:"varint,7,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                  `protobuf:"varint,8,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SearchBillingUnitsResponse) Reset() {
-	*x = SearchBillingUnitsResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[18]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SearchBillingUnitsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SearchBillingUnitsResponse) ProtoMessage() {}
-
-func (x *SearchBillingUnitsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[18]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SearchBillingUnitsResponse.ProtoReflect.Descriptor instead.
-func (*SearchBillingUnitsResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{18}
-}
-
-func (x *SearchBillingUnitsResponse) GetSuccess() bool {
-	if x != nil {
-		return x.Success
-	}
-	return false
-}
-
-func (x *SearchBillingUnitsResponse) GetCode() int32 {
-	if x != nil {
-		return x.Code
-	}
-	return 0
-}
-
-func (x *SearchBillingUnitsResponse) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-func (x *SearchBillingUnitsResponse) GetData() []*BillingUnit {
-	if x != nil {
-		return x.Data
-	}
-	return nil
-}
-
-func (x *SearchBillingUnitsResponse) GetTraceId() string {
-	if x != nil {
-		return x.TraceId
-	}
-	return ""
-}
-
-func (x *SearchBillingUnitsResponse) GetTotal() int32 {
-	if x != nil {
-		return x.Total
-	}
-	return 0
-}
-
-func (x *SearchBillingUnitsResponse) GetPage() int32 {
-	if x != nil {
-		return x.Page
-	}
-	return 0
-}
-
-func (x *SearchBillingUnitsResponse) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
 type ListTaxableServicesResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
@@ -1692,7 +1312,7 @@ type ListTaxableServicesResponse struct {
 
 func (x *ListTaxableServicesResponse) Reset() {
 	*x = ListTaxableServicesResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[19]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1704,7 +1324,7 @@ func (x *ListTaxableServicesResponse) String() string {
 func (*ListTaxableServicesResponse) ProtoMessage() {}
 
 func (x *ListTaxableServicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[19]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1717,7 +1337,7 @@ func (x *ListTaxableServicesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTaxableServicesResponse.ProtoReflect.Descriptor instead.
 func (*ListTaxableServicesResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{19}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListTaxableServicesResponse) GetSuccess() bool {
@@ -1776,106 +1396,6 @@ func (x *ListTaxableServicesResponse) GetPageSize() int32 {
 	return 0
 }
 
-type SearchTaxableServicesResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
-	Code          int32                  `protobuf:"varint,2,opt,name=code,proto3" json:"code,omitempty"`
-	Message       string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
-	Data          []*TaxableService      `protobuf:"bytes,4,rep,name=data,proto3" json:"data,omitempty"`
-	TraceId       string                 `protobuf:"bytes,5,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
-	Total         int32                  `protobuf:"varint,6,opt,name=total,proto3" json:"total,omitempty"`
-	Page          int32                  `protobuf:"varint,7,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                  `protobuf:"varint,8,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SearchTaxableServicesResponse) Reset() {
-	*x = SearchTaxableServicesResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[20]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SearchTaxableServicesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SearchTaxableServicesResponse) ProtoMessage() {}
-
-func (x *SearchTaxableServicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[20]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SearchTaxableServicesResponse.ProtoReflect.Descriptor instead.
-func (*SearchTaxableServicesResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{20}
-}
-
-func (x *SearchTaxableServicesResponse) GetSuccess() bool {
-	if x != nil {
-		return x.Success
-	}
-	return false
-}
-
-func (x *SearchTaxableServicesResponse) GetCode() int32 {
-	if x != nil {
-		return x.Code
-	}
-	return 0
-}
-
-func (x *SearchTaxableServicesResponse) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-func (x *SearchTaxableServicesResponse) GetData() []*TaxableService {
-	if x != nil {
-		return x.Data
-	}
-	return nil
-}
-
-func (x *SearchTaxableServicesResponse) GetTraceId() string {
-	if x != nil {
-		return x.TraceId
-	}
-	return ""
-}
-
-func (x *SearchTaxableServicesResponse) GetTotal() int32 {
-	if x != nil {
-		return x.Total
-	}
-	return 0
-}
-
-func (x *SearchTaxableServicesResponse) GetPage() int32 {
-	if x != nil {
-		return x.Page
-	}
-	return 0
-}
-
-func (x *SearchTaxableServicesResponse) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
 type CreateFeeSettingResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
@@ -1889,7 +1409,7 @@ type CreateFeeSettingResponse struct {
 
 func (x *CreateFeeSettingResponse) Reset() {
 	*x = CreateFeeSettingResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[21]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1901,7 +1421,7 @@ func (x *CreateFeeSettingResponse) String() string {
 func (*CreateFeeSettingResponse) ProtoMessage() {}
 
 func (x *CreateFeeSettingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[21]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1914,7 +1434,7 @@ func (x *CreateFeeSettingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateFeeSettingResponse.ProtoReflect.Descriptor instead.
 func (*CreateFeeSettingResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{21}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CreateFeeSettingResponse) GetSuccess() bool {
@@ -1965,7 +1485,7 @@ type UpdateFeeSettingResponse struct {
 
 func (x *UpdateFeeSettingResponse) Reset() {
 	*x = UpdateFeeSettingResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[22]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1977,7 +1497,7 @@ func (x *UpdateFeeSettingResponse) String() string {
 func (*UpdateFeeSettingResponse) ProtoMessage() {}
 
 func (x *UpdateFeeSettingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[22]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1990,7 +1510,7 @@ func (x *UpdateFeeSettingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateFeeSettingResponse.ProtoReflect.Descriptor instead.
 func (*UpdateFeeSettingResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{22}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *UpdateFeeSettingResponse) GetSuccess() bool {
@@ -2041,7 +1561,7 @@ type CreateBillingUnitResponse struct {
 
 func (x *CreateBillingUnitResponse) Reset() {
 	*x = CreateBillingUnitResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[23]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2053,7 +1573,7 @@ func (x *CreateBillingUnitResponse) String() string {
 func (*CreateBillingUnitResponse) ProtoMessage() {}
 
 func (x *CreateBillingUnitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[23]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2066,7 +1586,7 @@ func (x *CreateBillingUnitResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateBillingUnitResponse.ProtoReflect.Descriptor instead.
 func (*CreateBillingUnitResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{23}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *CreateBillingUnitResponse) GetSuccess() bool {
@@ -2117,7 +1637,7 @@ type UpdateBillingUnitResponse struct {
 
 func (x *UpdateBillingUnitResponse) Reset() {
 	*x = UpdateBillingUnitResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[24]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2129,7 +1649,7 @@ func (x *UpdateBillingUnitResponse) String() string {
 func (*UpdateBillingUnitResponse) ProtoMessage() {}
 
 func (x *UpdateBillingUnitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[24]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2142,7 +1662,7 @@ func (x *UpdateBillingUnitResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateBillingUnitResponse.ProtoReflect.Descriptor instead.
 func (*UpdateBillingUnitResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{24}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *UpdateBillingUnitResponse) GetSuccess() bool {
@@ -2193,7 +1713,7 @@ type CreateTaxableServiceResponse struct {
 
 func (x *CreateTaxableServiceResponse) Reset() {
 	*x = CreateTaxableServiceResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[25]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2205,7 +1725,7 @@ func (x *CreateTaxableServiceResponse) String() string {
 func (*CreateTaxableServiceResponse) ProtoMessage() {}
 
 func (x *CreateTaxableServiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[25]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2218,7 +1738,7 @@ func (x *CreateTaxableServiceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTaxableServiceResponse.ProtoReflect.Descriptor instead.
 func (*CreateTaxableServiceResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{25}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CreateTaxableServiceResponse) GetSuccess() bool {
@@ -2269,7 +1789,7 @@ type UpdateTaxableServiceResponse struct {
 
 func (x *UpdateTaxableServiceResponse) Reset() {
 	*x = UpdateTaxableServiceResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[26]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2281,7 +1801,7 @@ func (x *UpdateTaxableServiceResponse) String() string {
 func (*UpdateTaxableServiceResponse) ProtoMessage() {}
 
 func (x *UpdateTaxableServiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[26]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2294,7 +1814,7 @@ func (x *UpdateTaxableServiceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTaxableServiceResponse.ProtoReflect.Descriptor instead.
 func (*UpdateTaxableServiceResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{26}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *UpdateTaxableServiceResponse) GetSuccess() bool {
@@ -2355,7 +1875,7 @@ type FeeSettingTemplateInput struct {
 
 func (x *FeeSettingTemplateInput) Reset() {
 	*x = FeeSettingTemplateInput{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[27]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2367,7 +1887,7 @@ func (x *FeeSettingTemplateInput) String() string {
 func (*FeeSettingTemplateInput) ProtoMessage() {}
 
 func (x *FeeSettingTemplateInput) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[27]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2380,7 +1900,7 @@ func (x *FeeSettingTemplateInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeeSettingTemplateInput.ProtoReflect.Descriptor instead.
 func (*FeeSettingTemplateInput) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{27}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *FeeSettingTemplateInput) GetFeeCode() string {
@@ -2493,7 +2013,7 @@ type FeeSettingTemplate struct {
 
 func (x *FeeSettingTemplate) Reset() {
 	*x = FeeSettingTemplate{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[28]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2505,7 +2025,7 @@ func (x *FeeSettingTemplate) String() string {
 func (*FeeSettingTemplate) ProtoMessage() {}
 
 func (x *FeeSettingTemplate) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[28]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2518,7 +2038,7 @@ func (x *FeeSettingTemplate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeeSettingTemplate.ProtoReflect.Descriptor instead.
 func (*FeeSettingTemplate) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{28}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *FeeSettingTemplate) GetId() string {
@@ -2560,7 +2080,7 @@ type ListFeeSettingTemplatesRequest struct {
 
 func (x *ListFeeSettingTemplatesRequest) Reset() {
 	*x = ListFeeSettingTemplatesRequest{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[29]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2572,7 +2092,7 @@ func (x *ListFeeSettingTemplatesRequest) String() string {
 func (*ListFeeSettingTemplatesRequest) ProtoMessage() {}
 
 func (x *ListFeeSettingTemplatesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[29]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2585,7 +2105,7 @@ func (x *ListFeeSettingTemplatesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFeeSettingTemplatesRequest.ProtoReflect.Descriptor instead.
 func (*ListFeeSettingTemplatesRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{29}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListFeeSettingTemplatesRequest) GetKeyword() string {
@@ -2625,7 +2145,7 @@ type ListFeeSettingTemplatesResponse struct {
 
 func (x *ListFeeSettingTemplatesResponse) Reset() {
 	*x = ListFeeSettingTemplatesResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[30]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2637,7 +2157,7 @@ func (x *ListFeeSettingTemplatesResponse) String() string {
 func (*ListFeeSettingTemplatesResponse) ProtoMessage() {}
 
 func (x *ListFeeSettingTemplatesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[30]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2650,7 +2170,7 @@ func (x *ListFeeSettingTemplatesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFeeSettingTemplatesResponse.ProtoReflect.Descriptor instead.
 func (*ListFeeSettingTemplatesResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{30}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListFeeSettingTemplatesResponse) GetSuccess() bool {
@@ -2718,7 +2238,7 @@ type CreateFeeSettingTemplateRequest struct {
 
 func (x *CreateFeeSettingTemplateRequest) Reset() {
 	*x = CreateFeeSettingTemplateRequest{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[31]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2730,7 +2250,7 @@ func (x *CreateFeeSettingTemplateRequest) String() string {
 func (*CreateFeeSettingTemplateRequest) ProtoMessage() {}
 
 func (x *CreateFeeSettingTemplateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[31]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2743,7 +2263,7 @@ func (x *CreateFeeSettingTemplateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateFeeSettingTemplateRequest.ProtoReflect.Descriptor instead.
 func (*CreateFeeSettingTemplateRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{31}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *CreateFeeSettingTemplateRequest) GetInput() *FeeSettingTemplateInput {
@@ -2766,7 +2286,7 @@ type CreateFeeSettingTemplateResponse struct {
 
 func (x *CreateFeeSettingTemplateResponse) Reset() {
 	*x = CreateFeeSettingTemplateResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[32]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2778,7 +2298,7 @@ func (x *CreateFeeSettingTemplateResponse) String() string {
 func (*CreateFeeSettingTemplateResponse) ProtoMessage() {}
 
 func (x *CreateFeeSettingTemplateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[32]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2791,7 +2311,7 @@ func (x *CreateFeeSettingTemplateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateFeeSettingTemplateResponse.ProtoReflect.Descriptor instead.
 func (*CreateFeeSettingTemplateResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{32}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CreateFeeSettingTemplateResponse) GetSuccess() bool {
@@ -2839,7 +2359,7 @@ type UpdateFeeSettingTemplateRequest struct {
 
 func (x *UpdateFeeSettingTemplateRequest) Reset() {
 	*x = UpdateFeeSettingTemplateRequest{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[33]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2851,7 +2371,7 @@ func (x *UpdateFeeSettingTemplateRequest) String() string {
 func (*UpdateFeeSettingTemplateRequest) ProtoMessage() {}
 
 func (x *UpdateFeeSettingTemplateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[33]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2864,7 +2384,7 @@ func (x *UpdateFeeSettingTemplateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateFeeSettingTemplateRequest.ProtoReflect.Descriptor instead.
 func (*UpdateFeeSettingTemplateRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{33}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *UpdateFeeSettingTemplateRequest) GetId() string {
@@ -2894,7 +2414,7 @@ type UpdateFeeSettingTemplateResponse struct {
 
 func (x *UpdateFeeSettingTemplateResponse) Reset() {
 	*x = UpdateFeeSettingTemplateResponse{}
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[34]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2906,7 +2426,7 @@ func (x *UpdateFeeSettingTemplateResponse) String() string {
 func (*UpdateFeeSettingTemplateResponse) ProtoMessage() {}
 
 func (x *UpdateFeeSettingTemplateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_fee_catalog_proto_msgTypes[34]
+	mi := &file_finance_v1_fee_catalog_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2919,7 +2439,7 @@ func (x *UpdateFeeSettingTemplateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateFeeSettingTemplateResponse.ProtoReflect.Descriptor instead.
 func (*UpdateFeeSettingTemplateResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{34}
+	return file_finance_v1_fee_catalog_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *UpdateFeeSettingTemplateResponse) GetSuccess() bool {
@@ -3025,19 +2545,7 @@ const file_finance_v1_fee_catalog_proto_rawDesc = "" +
 	"\x13_abnormal_case_nameJ\x04\b\a\x10\bJ\x04\b\b\x10\tR\x12charge_category_idR\x14charge_category_name\"\x18\n" +
 	"\x16ListFeeSettingsRequest\"\x19\n" +
 	"\x17ListBillingUnitsRequest\"\x1c\n" +
-	"\x1aListTaxableServicesRequest\"e\n" +
-	"\x18SearchFeeSettingsRequest\x12\x18\n" +
-	"\akeyword\x18\x01 \x01(\tR\akeyword\x12\x12\n" +
-	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\"f\n" +
-	"\x19SearchBillingUnitsRequest\x12\x18\n" +
-	"\akeyword\x18\x01 \x01(\tR\akeyword\x12\x12\n" +
-	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\"i\n" +
-	"\x1cSearchTaxableServicesRequest\x12\x18\n" +
-	"\akeyword\x18\x01 \x01(\tR\akeyword\x12\x12\n" +
-	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\"\xe1\x03\n" +
+	"\x1aListTaxableServicesRequest\"\xe1\x03\n" +
 	"\x17CreateFeeSettingRequest\x12\x1e\n" +
 	"\bfee_code\x18\x01 \x01(\tB\x03\xe0A\x02R\afeeCode\x12\x1c\n" +
 	"\aname_zh\x18\x02 \x01(\tB\x03\xe0A\x02R\x06nameZh\x12\x1c\n" +
@@ -3121,25 +2629,7 @@ const file_finance_v1_fee_catalog_proto_rawDesc = "" +
 	"\x05total\x18\x06 \x01(\x05R\x05total\x12\x12\n" +
 	"\x04page\x18\a \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\b \x01(\x05R\bpageSize\"\xf1\x01\n" +
-	"\x19SearchFeeSettingsResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
-	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\x12*\n" +
-	"\x04data\x18\x04 \x03(\v2\x16.finance.v1.FeeSettingR\x04data\x12\x19\n" +
-	"\btrace_id\x18\x05 \x01(\tR\atraceId\x12\x14\n" +
-	"\x05total\x18\x06 \x01(\x05R\x05total\x12\x12\n" +
-	"\x04page\x18\a \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\b \x01(\x05R\bpageSize\"\xf1\x01\n" +
 	"\x18ListBillingUnitsResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
-	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\x12+\n" +
-	"\x04data\x18\x04 \x03(\v2\x17.finance.v1.BillingUnitR\x04data\x12\x19\n" +
-	"\btrace_id\x18\x05 \x01(\tR\atraceId\x12\x14\n" +
-	"\x05total\x18\x06 \x01(\x05R\x05total\x12\x12\n" +
-	"\x04page\x18\a \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\b \x01(\x05R\bpageSize\"\xf3\x01\n" +
-	"\x1aSearchBillingUnitsResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x12+\n" +
@@ -3149,15 +2639,6 @@ const file_finance_v1_fee_catalog_proto_rawDesc = "" +
 	"\x04page\x18\a \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\b \x01(\x05R\bpageSize\"\xf7\x01\n" +
 	"\x1bListTaxableServicesResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
-	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\x12.\n" +
-	"\x04data\x18\x04 \x03(\v2\x1a.finance.v1.TaxableServiceR\x04data\x12\x19\n" +
-	"\btrace_id\x18\x05 \x01(\tR\atraceId\x12\x14\n" +
-	"\x05total\x18\x06 \x01(\x05R\x05total\x12\x12\n" +
-	"\x04page\x18\a \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\b \x01(\x05R\bpageSize\"\xf9\x01\n" +
-	"\x1dSearchTaxableServicesResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x12.\n" +
@@ -3262,21 +2743,18 @@ const file_finance_v1_fee_catalog_proto_rawDesc = "" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x122\n" +
 	"\x04data\x18\x04 \x01(\v2\x1e.finance.v1.FeeSettingTemplateR\x04data\x12\x19\n" +
-	"\btrace_id\x18\x05 \x01(\tR\atraceId2\xd5\x16\n" +
+	"\btrace_id\x18\x05 \x01(\tR\atraceId2\x96\x12\n" +
 	"\x11FeeCatalogService\x12\xca\x01\n" +
 	"\x17ListFeeSettingTemplates\x12*.finance.v1.ListFeeSettingTemplatesRequest\x1a+.finance.v1.ListFeeSettingTemplatesResponse\"V\x82\xb5\x18%\b\x03\x12\x1fsystem.finance.fee_setting.read \x02\x82\xd3\xe4\x93\x02'\x12%/api/v1/finance/fee-setting-templates\x12\xd2\x01\n" +
 	"\x18CreateFeeSettingTemplate\x12+.finance.v1.CreateFeeSettingTemplateRequest\x1a,.finance.v1.CreateFeeSettingTemplateResponse\"[\x82\xb5\x18'\b\x03\x12!system.finance.fee_setting.create \x02\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/finance/fee-setting-templates\x12\xd7\x01\n" +
 	"\x18UpdateFeeSettingTemplate\x12+.finance.v1.UpdateFeeSettingTemplateRequest\x1a,.finance.v1.UpdateFeeSettingTemplateResponse\"`\x82\xb5\x18'\b\x03\x12!system.finance.fee_setting.update \x02\x82\xd3\xe4\x93\x02/:\x01*\x1a*/api/v1/finance/fee-setting-templates/{id}\x12\xa9\x01\n" +
-	"\x0fListFeeSettings\x12\".finance.v1.ListFeeSettingsRequest\x1a#.finance.v1.ListFeeSettingsResponse\"M\x82\xb5\x18%\b\x03\x12\x1fsystem.finance.fee_setting.read \x02\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/v1/finance/fee-settings\x12\xb6\x01\n" +
-	"\x11SearchFeeSettings\x12$.finance.v1.SearchFeeSettingsRequest\x1a%.finance.v1.SearchFeeSettingsResponse\"T\x82\xb5\x18%\b\x03\x12\x1fsystem.finance.fee_setting.read \x02\x82\xd3\xe4\x93\x02%\x12#/api/v1/finance/fee-settings/search\x12\xb1\x01\n" +
+	"\x0fListFeeSettings\x12\".finance.v1.ListFeeSettingsRequest\x1a#.finance.v1.ListFeeSettingsResponse\"M\x82\xb5\x18%\b\x03\x12\x1fsystem.finance.fee_setting.read \x02\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/v1/finance/fee-settings\x12\xb1\x01\n" +
 	"\x10CreateFeeSetting\x12#.finance.v1.CreateFeeSettingRequest\x1a$.finance.v1.CreateFeeSettingResponse\"R\x82\xb5\x18'\b\x03\x12!system.finance.fee_setting.create \x02\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/finance/fee-settings\x12\xb6\x01\n" +
 	"\x10UpdateFeeSetting\x12#.finance.v1.UpdateFeeSettingRequest\x1a$.finance.v1.UpdateFeeSettingResponse\"W\x82\xb5\x18'\b\x03\x12!system.finance.fee_setting.update \x02\x82\xd3\xe4\x93\x02&:\x01*\x1a!/api/v1/finance/fee-settings/{id}\x12\xad\x01\n" +
-	"\x10ListBillingUnits\x12#.finance.v1.ListBillingUnitsRequest\x1a$.finance.v1.ListBillingUnitsResponse\"N\x82\xb5\x18%\b\x03\x12\x1fsystem.finance.fee_setting.read \x02\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/finance/billing-units\x12\xba\x01\n" +
-	"\x12SearchBillingUnits\x12%.finance.v1.SearchBillingUnitsRequest\x1a&.finance.v1.SearchBillingUnitsResponse\"U\x82\xb5\x18%\b\x03\x12\x1fsystem.finance.fee_setting.read \x02\x82\xd3\xe4\x93\x02&\x12$/api/v1/finance/billing-units/search\x12\xb5\x01\n" +
+	"\x10ListBillingUnits\x12#.finance.v1.ListBillingUnitsRequest\x1a$.finance.v1.ListBillingUnitsResponse\"N\x82\xb5\x18%\b\x03\x12\x1fsystem.finance.fee_setting.read \x02\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/finance/billing-units\x12\xb5\x01\n" +
 	"\x11CreateBillingUnit\x12$.finance.v1.CreateBillingUnitRequest\x1a%.finance.v1.CreateBillingUnitResponse\"S\x82\xb5\x18'\b\x03\x12!system.finance.fee_setting.create \x02\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/finance/billing-units\x12\xba\x01\n" +
 	"\x11UpdateBillingUnit\x12$.finance.v1.UpdateBillingUnitRequest\x1a%.finance.v1.UpdateBillingUnitResponse\"X\x82\xb5\x18'\b\x03\x12!system.finance.fee_setting.update \x02\x82\xd3\xe4\x93\x02':\x01*\x1a\"/api/v1/finance/billing-units/{id}\x12\xb9\x01\n" +
-	"\x13ListTaxableServices\x12&.finance.v1.ListTaxableServicesRequest\x1a'.finance.v1.ListTaxableServicesResponse\"Q\x82\xb5\x18%\b\x03\x12\x1fsystem.finance.fee_setting.read \x02\x82\xd3\xe4\x93\x02\"\x12 /api/v1/finance/taxable-services\x12\xc6\x01\n" +
-	"\x15SearchTaxableServices\x12(.finance.v1.SearchTaxableServicesRequest\x1a).finance.v1.SearchTaxableServicesResponse\"X\x82\xb5\x18%\b\x03\x12\x1fsystem.finance.fee_setting.read \x02\x82\xd3\xe4\x93\x02)\x12'/api/v1/finance/taxable-services/search\x12\xc1\x01\n" +
+	"\x13ListTaxableServices\x12&.finance.v1.ListTaxableServicesRequest\x1a'.finance.v1.ListTaxableServicesResponse\"Q\x82\xb5\x18%\b\x03\x12\x1fsystem.finance.fee_setting.read \x02\x82\xd3\xe4\x93\x02\"\x12 /api/v1/finance/taxable-services\x12\xc1\x01\n" +
 	"\x14CreateTaxableService\x12'.finance.v1.CreateTaxableServiceRequest\x1a(.finance.v1.CreateTaxableServiceResponse\"V\x82\xb5\x18'\b\x03\x12!system.finance.fee_setting.create \x02\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/finance/taxable-services\x12\xc6\x01\n" +
 	"\x14UpdateTaxableService\x12'.finance.v1.UpdateTaxableServiceRequest\x1a(.finance.v1.UpdateTaxableServiceResponse\"[\x82\xb5\x18'\b\x03\x12!system.finance.fee_setting.update \x02\x82\xd3\xe4\x93\x02*:\x01*\x1a%/api/v1/finance/taxable-services/{id}B<Z:github.com/roncin/roncin-go-admin/server/api/finance/v1;v1b\x06proto3"
 
@@ -3292,7 +2770,7 @@ func file_finance_v1_fee_catalog_proto_rawDescGZIP() []byte {
 	return file_finance_v1_fee_catalog_proto_rawDescData
 }
 
-var file_finance_v1_fee_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
+var file_finance_v1_fee_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_finance_v1_fee_catalog_proto_goTypes = []any{
 	(*BillingUnit)(nil),                      // 0: finance.v1.BillingUnit
 	(*TaxableService)(nil),                   // 1: finance.v1.TaxableService
@@ -3300,90 +2778,75 @@ var file_finance_v1_fee_catalog_proto_goTypes = []any{
 	(*ListFeeSettingsRequest)(nil),           // 3: finance.v1.ListFeeSettingsRequest
 	(*ListBillingUnitsRequest)(nil),          // 4: finance.v1.ListBillingUnitsRequest
 	(*ListTaxableServicesRequest)(nil),       // 5: finance.v1.ListTaxableServicesRequest
-	(*SearchFeeSettingsRequest)(nil),         // 6: finance.v1.SearchFeeSettingsRequest
-	(*SearchBillingUnitsRequest)(nil),        // 7: finance.v1.SearchBillingUnitsRequest
-	(*SearchTaxableServicesRequest)(nil),     // 8: finance.v1.SearchTaxableServicesRequest
-	(*CreateFeeSettingRequest)(nil),          // 9: finance.v1.CreateFeeSettingRequest
-	(*UpdateFeeSettingRequest)(nil),          // 10: finance.v1.UpdateFeeSettingRequest
-	(*CreateBillingUnitRequest)(nil),         // 11: finance.v1.CreateBillingUnitRequest
-	(*UpdateBillingUnitRequest)(nil),         // 12: finance.v1.UpdateBillingUnitRequest
-	(*CreateTaxableServiceRequest)(nil),      // 13: finance.v1.CreateTaxableServiceRequest
-	(*UpdateTaxableServiceRequest)(nil),      // 14: finance.v1.UpdateTaxableServiceRequest
-	(*ListFeeSettingsResponse)(nil),          // 15: finance.v1.ListFeeSettingsResponse
-	(*SearchFeeSettingsResponse)(nil),        // 16: finance.v1.SearchFeeSettingsResponse
-	(*ListBillingUnitsResponse)(nil),         // 17: finance.v1.ListBillingUnitsResponse
-	(*SearchBillingUnitsResponse)(nil),       // 18: finance.v1.SearchBillingUnitsResponse
-	(*ListTaxableServicesResponse)(nil),      // 19: finance.v1.ListTaxableServicesResponse
-	(*SearchTaxableServicesResponse)(nil),    // 20: finance.v1.SearchTaxableServicesResponse
-	(*CreateFeeSettingResponse)(nil),         // 21: finance.v1.CreateFeeSettingResponse
-	(*UpdateFeeSettingResponse)(nil),         // 22: finance.v1.UpdateFeeSettingResponse
-	(*CreateBillingUnitResponse)(nil),        // 23: finance.v1.CreateBillingUnitResponse
-	(*UpdateBillingUnitResponse)(nil),        // 24: finance.v1.UpdateBillingUnitResponse
-	(*CreateTaxableServiceResponse)(nil),     // 25: finance.v1.CreateTaxableServiceResponse
-	(*UpdateTaxableServiceResponse)(nil),     // 26: finance.v1.UpdateTaxableServiceResponse
-	(*FeeSettingTemplateInput)(nil),          // 27: finance.v1.FeeSettingTemplateInput
-	(*FeeSettingTemplate)(nil),               // 28: finance.v1.FeeSettingTemplate
-	(*ListFeeSettingTemplatesRequest)(nil),   // 29: finance.v1.ListFeeSettingTemplatesRequest
-	(*ListFeeSettingTemplatesResponse)(nil),  // 30: finance.v1.ListFeeSettingTemplatesResponse
-	(*CreateFeeSettingTemplateRequest)(nil),  // 31: finance.v1.CreateFeeSettingTemplateRequest
-	(*CreateFeeSettingTemplateResponse)(nil), // 32: finance.v1.CreateFeeSettingTemplateResponse
-	(*UpdateFeeSettingTemplateRequest)(nil),  // 33: finance.v1.UpdateFeeSettingTemplateRequest
-	(*UpdateFeeSettingTemplateResponse)(nil), // 34: finance.v1.UpdateFeeSettingTemplateResponse
+	(*CreateFeeSettingRequest)(nil),          // 6: finance.v1.CreateFeeSettingRequest
+	(*UpdateFeeSettingRequest)(nil),          // 7: finance.v1.UpdateFeeSettingRequest
+	(*CreateBillingUnitRequest)(nil),         // 8: finance.v1.CreateBillingUnitRequest
+	(*UpdateBillingUnitRequest)(nil),         // 9: finance.v1.UpdateBillingUnitRequest
+	(*CreateTaxableServiceRequest)(nil),      // 10: finance.v1.CreateTaxableServiceRequest
+	(*UpdateTaxableServiceRequest)(nil),      // 11: finance.v1.UpdateTaxableServiceRequest
+	(*ListFeeSettingsResponse)(nil),          // 12: finance.v1.ListFeeSettingsResponse
+	(*ListBillingUnitsResponse)(nil),         // 13: finance.v1.ListBillingUnitsResponse
+	(*ListTaxableServicesResponse)(nil),      // 14: finance.v1.ListTaxableServicesResponse
+	(*CreateFeeSettingResponse)(nil),         // 15: finance.v1.CreateFeeSettingResponse
+	(*UpdateFeeSettingResponse)(nil),         // 16: finance.v1.UpdateFeeSettingResponse
+	(*CreateBillingUnitResponse)(nil),        // 17: finance.v1.CreateBillingUnitResponse
+	(*UpdateBillingUnitResponse)(nil),        // 18: finance.v1.UpdateBillingUnitResponse
+	(*CreateTaxableServiceResponse)(nil),     // 19: finance.v1.CreateTaxableServiceResponse
+	(*UpdateTaxableServiceResponse)(nil),     // 20: finance.v1.UpdateTaxableServiceResponse
+	(*FeeSettingTemplateInput)(nil),          // 21: finance.v1.FeeSettingTemplateInput
+	(*FeeSettingTemplate)(nil),               // 22: finance.v1.FeeSettingTemplate
+	(*ListFeeSettingTemplatesRequest)(nil),   // 23: finance.v1.ListFeeSettingTemplatesRequest
+	(*ListFeeSettingTemplatesResponse)(nil),  // 24: finance.v1.ListFeeSettingTemplatesResponse
+	(*CreateFeeSettingTemplateRequest)(nil),  // 25: finance.v1.CreateFeeSettingTemplateRequest
+	(*CreateFeeSettingTemplateResponse)(nil), // 26: finance.v1.CreateFeeSettingTemplateResponse
+	(*UpdateFeeSettingTemplateRequest)(nil),  // 27: finance.v1.UpdateFeeSettingTemplateRequest
+	(*UpdateFeeSettingTemplateResponse)(nil), // 28: finance.v1.UpdateFeeSettingTemplateResponse
 }
 var file_finance_v1_fee_catalog_proto_depIdxs = []int32{
 	2,  // 0: finance.v1.ListFeeSettingsResponse.data:type_name -> finance.v1.FeeSetting
-	2,  // 1: finance.v1.SearchFeeSettingsResponse.data:type_name -> finance.v1.FeeSetting
-	0,  // 2: finance.v1.ListBillingUnitsResponse.data:type_name -> finance.v1.BillingUnit
-	0,  // 3: finance.v1.SearchBillingUnitsResponse.data:type_name -> finance.v1.BillingUnit
-	1,  // 4: finance.v1.ListTaxableServicesResponse.data:type_name -> finance.v1.TaxableService
-	1,  // 5: finance.v1.SearchTaxableServicesResponse.data:type_name -> finance.v1.TaxableService
-	2,  // 6: finance.v1.CreateFeeSettingResponse.data:type_name -> finance.v1.FeeSetting
-	2,  // 7: finance.v1.UpdateFeeSettingResponse.data:type_name -> finance.v1.FeeSetting
-	0,  // 8: finance.v1.CreateBillingUnitResponse.data:type_name -> finance.v1.BillingUnit
-	0,  // 9: finance.v1.UpdateBillingUnitResponse.data:type_name -> finance.v1.BillingUnit
-	1,  // 10: finance.v1.CreateTaxableServiceResponse.data:type_name -> finance.v1.TaxableService
-	1,  // 11: finance.v1.UpdateTaxableServiceResponse.data:type_name -> finance.v1.TaxableService
-	27, // 12: finance.v1.FeeSettingTemplate.input:type_name -> finance.v1.FeeSettingTemplateInput
-	28, // 13: finance.v1.ListFeeSettingTemplatesResponse.data:type_name -> finance.v1.FeeSettingTemplate
-	27, // 14: finance.v1.CreateFeeSettingTemplateRequest.input:type_name -> finance.v1.FeeSettingTemplateInput
-	28, // 15: finance.v1.CreateFeeSettingTemplateResponse.data:type_name -> finance.v1.FeeSettingTemplate
-	27, // 16: finance.v1.UpdateFeeSettingTemplateRequest.input:type_name -> finance.v1.FeeSettingTemplateInput
-	28, // 17: finance.v1.UpdateFeeSettingTemplateResponse.data:type_name -> finance.v1.FeeSettingTemplate
-	29, // 18: finance.v1.FeeCatalogService.ListFeeSettingTemplates:input_type -> finance.v1.ListFeeSettingTemplatesRequest
-	31, // 19: finance.v1.FeeCatalogService.CreateFeeSettingTemplate:input_type -> finance.v1.CreateFeeSettingTemplateRequest
-	33, // 20: finance.v1.FeeCatalogService.UpdateFeeSettingTemplate:input_type -> finance.v1.UpdateFeeSettingTemplateRequest
-	3,  // 21: finance.v1.FeeCatalogService.ListFeeSettings:input_type -> finance.v1.ListFeeSettingsRequest
-	6,  // 22: finance.v1.FeeCatalogService.SearchFeeSettings:input_type -> finance.v1.SearchFeeSettingsRequest
-	9,  // 23: finance.v1.FeeCatalogService.CreateFeeSetting:input_type -> finance.v1.CreateFeeSettingRequest
-	10, // 24: finance.v1.FeeCatalogService.UpdateFeeSetting:input_type -> finance.v1.UpdateFeeSettingRequest
-	4,  // 25: finance.v1.FeeCatalogService.ListBillingUnits:input_type -> finance.v1.ListBillingUnitsRequest
-	7,  // 26: finance.v1.FeeCatalogService.SearchBillingUnits:input_type -> finance.v1.SearchBillingUnitsRequest
-	11, // 27: finance.v1.FeeCatalogService.CreateBillingUnit:input_type -> finance.v1.CreateBillingUnitRequest
-	12, // 28: finance.v1.FeeCatalogService.UpdateBillingUnit:input_type -> finance.v1.UpdateBillingUnitRequest
-	5,  // 29: finance.v1.FeeCatalogService.ListTaxableServices:input_type -> finance.v1.ListTaxableServicesRequest
-	8,  // 30: finance.v1.FeeCatalogService.SearchTaxableServices:input_type -> finance.v1.SearchTaxableServicesRequest
-	13, // 31: finance.v1.FeeCatalogService.CreateTaxableService:input_type -> finance.v1.CreateTaxableServiceRequest
-	14, // 32: finance.v1.FeeCatalogService.UpdateTaxableService:input_type -> finance.v1.UpdateTaxableServiceRequest
-	30, // 33: finance.v1.FeeCatalogService.ListFeeSettingTemplates:output_type -> finance.v1.ListFeeSettingTemplatesResponse
-	32, // 34: finance.v1.FeeCatalogService.CreateFeeSettingTemplate:output_type -> finance.v1.CreateFeeSettingTemplateResponse
-	34, // 35: finance.v1.FeeCatalogService.UpdateFeeSettingTemplate:output_type -> finance.v1.UpdateFeeSettingTemplateResponse
-	15, // 36: finance.v1.FeeCatalogService.ListFeeSettings:output_type -> finance.v1.ListFeeSettingsResponse
-	16, // 37: finance.v1.FeeCatalogService.SearchFeeSettings:output_type -> finance.v1.SearchFeeSettingsResponse
-	21, // 38: finance.v1.FeeCatalogService.CreateFeeSetting:output_type -> finance.v1.CreateFeeSettingResponse
-	22, // 39: finance.v1.FeeCatalogService.UpdateFeeSetting:output_type -> finance.v1.UpdateFeeSettingResponse
-	17, // 40: finance.v1.FeeCatalogService.ListBillingUnits:output_type -> finance.v1.ListBillingUnitsResponse
-	18, // 41: finance.v1.FeeCatalogService.SearchBillingUnits:output_type -> finance.v1.SearchBillingUnitsResponse
-	23, // 42: finance.v1.FeeCatalogService.CreateBillingUnit:output_type -> finance.v1.CreateBillingUnitResponse
-	24, // 43: finance.v1.FeeCatalogService.UpdateBillingUnit:output_type -> finance.v1.UpdateBillingUnitResponse
-	19, // 44: finance.v1.FeeCatalogService.ListTaxableServices:output_type -> finance.v1.ListTaxableServicesResponse
-	20, // 45: finance.v1.FeeCatalogService.SearchTaxableServices:output_type -> finance.v1.SearchTaxableServicesResponse
-	25, // 46: finance.v1.FeeCatalogService.CreateTaxableService:output_type -> finance.v1.CreateTaxableServiceResponse
-	26, // 47: finance.v1.FeeCatalogService.UpdateTaxableService:output_type -> finance.v1.UpdateTaxableServiceResponse
-	33, // [33:48] is the sub-list for method output_type
-	18, // [18:33] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	0,  // 1: finance.v1.ListBillingUnitsResponse.data:type_name -> finance.v1.BillingUnit
+	1,  // 2: finance.v1.ListTaxableServicesResponse.data:type_name -> finance.v1.TaxableService
+	2,  // 3: finance.v1.CreateFeeSettingResponse.data:type_name -> finance.v1.FeeSetting
+	2,  // 4: finance.v1.UpdateFeeSettingResponse.data:type_name -> finance.v1.FeeSetting
+	0,  // 5: finance.v1.CreateBillingUnitResponse.data:type_name -> finance.v1.BillingUnit
+	0,  // 6: finance.v1.UpdateBillingUnitResponse.data:type_name -> finance.v1.BillingUnit
+	1,  // 7: finance.v1.CreateTaxableServiceResponse.data:type_name -> finance.v1.TaxableService
+	1,  // 8: finance.v1.UpdateTaxableServiceResponse.data:type_name -> finance.v1.TaxableService
+	21, // 9: finance.v1.FeeSettingTemplate.input:type_name -> finance.v1.FeeSettingTemplateInput
+	22, // 10: finance.v1.ListFeeSettingTemplatesResponse.data:type_name -> finance.v1.FeeSettingTemplate
+	21, // 11: finance.v1.CreateFeeSettingTemplateRequest.input:type_name -> finance.v1.FeeSettingTemplateInput
+	22, // 12: finance.v1.CreateFeeSettingTemplateResponse.data:type_name -> finance.v1.FeeSettingTemplate
+	21, // 13: finance.v1.UpdateFeeSettingTemplateRequest.input:type_name -> finance.v1.FeeSettingTemplateInput
+	22, // 14: finance.v1.UpdateFeeSettingTemplateResponse.data:type_name -> finance.v1.FeeSettingTemplate
+	23, // 15: finance.v1.FeeCatalogService.ListFeeSettingTemplates:input_type -> finance.v1.ListFeeSettingTemplatesRequest
+	25, // 16: finance.v1.FeeCatalogService.CreateFeeSettingTemplate:input_type -> finance.v1.CreateFeeSettingTemplateRequest
+	27, // 17: finance.v1.FeeCatalogService.UpdateFeeSettingTemplate:input_type -> finance.v1.UpdateFeeSettingTemplateRequest
+	3,  // 18: finance.v1.FeeCatalogService.ListFeeSettings:input_type -> finance.v1.ListFeeSettingsRequest
+	6,  // 19: finance.v1.FeeCatalogService.CreateFeeSetting:input_type -> finance.v1.CreateFeeSettingRequest
+	7,  // 20: finance.v1.FeeCatalogService.UpdateFeeSetting:input_type -> finance.v1.UpdateFeeSettingRequest
+	4,  // 21: finance.v1.FeeCatalogService.ListBillingUnits:input_type -> finance.v1.ListBillingUnitsRequest
+	8,  // 22: finance.v1.FeeCatalogService.CreateBillingUnit:input_type -> finance.v1.CreateBillingUnitRequest
+	9,  // 23: finance.v1.FeeCatalogService.UpdateBillingUnit:input_type -> finance.v1.UpdateBillingUnitRequest
+	5,  // 24: finance.v1.FeeCatalogService.ListTaxableServices:input_type -> finance.v1.ListTaxableServicesRequest
+	10, // 25: finance.v1.FeeCatalogService.CreateTaxableService:input_type -> finance.v1.CreateTaxableServiceRequest
+	11, // 26: finance.v1.FeeCatalogService.UpdateTaxableService:input_type -> finance.v1.UpdateTaxableServiceRequest
+	24, // 27: finance.v1.FeeCatalogService.ListFeeSettingTemplates:output_type -> finance.v1.ListFeeSettingTemplatesResponse
+	26, // 28: finance.v1.FeeCatalogService.CreateFeeSettingTemplate:output_type -> finance.v1.CreateFeeSettingTemplateResponse
+	28, // 29: finance.v1.FeeCatalogService.UpdateFeeSettingTemplate:output_type -> finance.v1.UpdateFeeSettingTemplateResponse
+	12, // 30: finance.v1.FeeCatalogService.ListFeeSettings:output_type -> finance.v1.ListFeeSettingsResponse
+	15, // 31: finance.v1.FeeCatalogService.CreateFeeSetting:output_type -> finance.v1.CreateFeeSettingResponse
+	16, // 32: finance.v1.FeeCatalogService.UpdateFeeSetting:output_type -> finance.v1.UpdateFeeSettingResponse
+	13, // 33: finance.v1.FeeCatalogService.ListBillingUnits:output_type -> finance.v1.ListBillingUnitsResponse
+	17, // 34: finance.v1.FeeCatalogService.CreateBillingUnit:output_type -> finance.v1.CreateBillingUnitResponse
+	18, // 35: finance.v1.FeeCatalogService.UpdateBillingUnit:output_type -> finance.v1.UpdateBillingUnitResponse
+	14, // 36: finance.v1.FeeCatalogService.ListTaxableServices:output_type -> finance.v1.ListTaxableServicesResponse
+	19, // 37: finance.v1.FeeCatalogService.CreateTaxableService:output_type -> finance.v1.CreateTaxableServiceResponse
+	20, // 38: finance.v1.FeeCatalogService.UpdateTaxableService:output_type -> finance.v1.UpdateTaxableServiceResponse
+	27, // [27:39] is the sub-list for method output_type
+	15, // [15:27] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_finance_v1_fee_catalog_proto_init() }
@@ -3393,18 +2856,18 @@ func file_finance_v1_fee_catalog_proto_init() {
 	}
 	file_finance_v1_fee_catalog_proto_msgTypes[1].OneofWrappers = []any{}
 	file_finance_v1_fee_catalog_proto_msgTypes[2].OneofWrappers = []any{}
-	file_finance_v1_fee_catalog_proto_msgTypes[9].OneofWrappers = []any{}
+	file_finance_v1_fee_catalog_proto_msgTypes[6].OneofWrappers = []any{}
+	file_finance_v1_fee_catalog_proto_msgTypes[7].OneofWrappers = []any{}
 	file_finance_v1_fee_catalog_proto_msgTypes[10].OneofWrappers = []any{}
-	file_finance_v1_fee_catalog_proto_msgTypes[13].OneofWrappers = []any{}
-	file_finance_v1_fee_catalog_proto_msgTypes[14].OneofWrappers = []any{}
-	file_finance_v1_fee_catalog_proto_msgTypes[27].OneofWrappers = []any{}
+	file_finance_v1_fee_catalog_proto_msgTypes[11].OneofWrappers = []any{}
+	file_finance_v1_fee_catalog_proto_msgTypes[21].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finance_v1_fee_catalog_proto_rawDesc), len(file_finance_v1_fee_catalog_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   35,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

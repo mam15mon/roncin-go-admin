@@ -206,39 +206,6 @@ func (s *SettlementService) GetBill(ctx context.Context, request *v1.GetBillRequ
 	return ok(ctx, &v1.GetBillResponse{Data: converted}), nil
 }
 
-func (s *SettlementService) CreateBill(ctx context.Context, request *v1.CreateBillRequest) (*v1.CreateBillResponse, error) {
-	principal, principalErr := biz.RequirePrincipal(ctx)
-	if principalErr != nil {
-		return nil, principalErr
-	}
-	feeIDs := make([]uuid.UUID, 0, len(request.GetFeeIds()))
-	for _, rawID := range request.GetFeeIds() {
-		id, err := uuid.Parse(strings.TrimSpace(rawID))
-		if err != nil {
-			return nil, biz.ErrFinanceBillInvalidArgument
-		}
-		feeIDs = append(feeIDs, id)
-	}
-	organizationIDs, scopeErr := organizationIDsForPermission(principal, access.FinanceBillCreate, true)
-	if scopeErr != nil {
-		return nil, scopeErr
-	}
-	organizationID, scopeErr := s.billUsecase.ResolveBillableFeeOrganization(ctx, organizationIDs, feeIDs)
-	if scopeErr != nil {
-		return nil, scopeErr
-	}
-	accountID, err := uuid.Parse(strings.TrimSpace(request.GetSettlementAccountId()))
-	if err != nil {
-		return nil, biz.ErrFinanceBillSettlementAccountInvalid
-	}
-	input := biz.CreateFinanceBillInput{FeeIDs: feeIDs, DueDate: request.DueDate, Note: request.Note, StatementTitle: request.StatementTitle, PaymentTermsDays: financeInt32Pointer(request.PaymentTermsDays), IdempotencyKey: request.GetIdempotencyKey(), SettlementAccountID: accountID}
-	item, err := s.billUsecase.Create(ctx, organizationID, principal.UserID, input)
-	if err != nil {
-		return nil, err
-	}
-	return ok(ctx, &v1.CreateBillResponse{Data: financeBillToAPI(item)}), nil
-}
-
 func (s *SettlementService) PreviewBillBatch(ctx context.Context, request *v1.PreviewBillBatchRequest) (*v1.PreviewBillBatchResponse, error) {
 	principal, principalErr := biz.RequirePrincipal(ctx)
 	if principalErr != nil {

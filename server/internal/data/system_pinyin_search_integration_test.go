@@ -94,10 +94,7 @@ func TestSystemPinyinFinanceSnapshotsPostgres(t *testing.T) {
 	})
 	t.Run("对冲列表及计提候选", func(t *testing.T) {
 		f := newNettingPostgresFixture(t, d)
-		created, err := f.newUsecase().Create(ctx, f.organizationID, f.actorID, f.input("pinyin"))
-		if err != nil {
-			t.Fatal(err)
-		}
+		created := f.createNetting(t, "pinyin")
 		result, err := NewFinanceNettingRepo(d).List(ctx, []uuid.UUID{f.organizationID}, biz.FinanceNettingFilter{Page: 1, PageSize: 20, Keyword: "zdswcskh"})
 		if err != nil || result.Total != 1 || result.Items[0].ID != created.ID {
 			t.Fatalf("对冲拼音: %+v %v", result, err)

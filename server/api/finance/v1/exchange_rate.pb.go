@@ -1053,50 +1053,6 @@ func (x *ConfirmExchangeRateImportRequest) GetIdempotencyKey() string {
 	return ""
 }
 
-type GetExchangeRateImportRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetExchangeRateImportRequest) Reset() {
-	*x = GetExchangeRateImportRequest{}
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[13]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetExchangeRateImportRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetExchangeRateImportRequest) ProtoMessage() {}
-
-func (x *GetExchangeRateImportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[13]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetExchangeRateImportRequest.ProtoReflect.Descriptor instead.
-func (*GetExchangeRateImportRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{13}
-}
-
-func (x *GetExchangeRateImportRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
 type ExchangeRateImportRow struct {
 	state        protoimpl.MessageState `protogen:"open.v1"`
 	RowNumber    int32                  `protobuf:"varint,1,opt,name=row_number,json=rowNumber,proto3" json:"row_number,omitempty"`
@@ -1118,7 +1074,7 @@ type ExchangeRateImportRow struct {
 
 func (x *ExchangeRateImportRow) Reset() {
 	*x = ExchangeRateImportRow{}
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[14]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1130,7 +1086,7 @@ func (x *ExchangeRateImportRow) String() string {
 func (*ExchangeRateImportRow) ProtoMessage() {}
 
 func (x *ExchangeRateImportRow) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[14]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1143,7 +1099,7 @@ func (x *ExchangeRateImportRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExchangeRateImportRow.ProtoReflect.Descriptor instead.
 func (*ExchangeRateImportRow) Descriptor() ([]byte, []int) {
-	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{14}
+	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ExchangeRateImportRow) GetRowNumber() int32 {
@@ -1238,7 +1194,7 @@ type ExchangeRateImportBatch struct {
 
 func (x *ExchangeRateImportBatch) Reset() {
 	*x = ExchangeRateImportBatch{}
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[15]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1250,7 +1206,7 @@ func (x *ExchangeRateImportBatch) String() string {
 func (*ExchangeRateImportBatch) ProtoMessage() {}
 
 func (x *ExchangeRateImportBatch) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[15]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1263,7 +1219,7 @@ func (x *ExchangeRateImportBatch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExchangeRateImportBatch.ProtoReflect.Descriptor instead.
 func (*ExchangeRateImportBatch) Descriptor() ([]byte, []int) {
-	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{15}
+	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ExchangeRateImportBatch) GetId() string {
@@ -1378,7 +1334,7 @@ type PreviewExchangeRateImportResponse struct {
 
 func (x *PreviewExchangeRateImportResponse) Reset() {
 	*x = PreviewExchangeRateImportResponse{}
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[16]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1390,7 +1346,7 @@ func (x *PreviewExchangeRateImportResponse) String() string {
 func (*PreviewExchangeRateImportResponse) ProtoMessage() {}
 
 func (x *PreviewExchangeRateImportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[16]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1403,7 +1359,7 @@ func (x *PreviewExchangeRateImportResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use PreviewExchangeRateImportResponse.ProtoReflect.Descriptor instead.
 func (*PreviewExchangeRateImportResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{16}
+	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *PreviewExchangeRateImportResponse) GetSuccess() bool {
@@ -1461,7 +1417,7 @@ type ConfirmExchangeRateImportResponse struct {
 
 func (x *ConfirmExchangeRateImportResponse) Reset() {
 	*x = ConfirmExchangeRateImportResponse{}
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[17]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1473,7 +1429,7 @@ func (x *ConfirmExchangeRateImportResponse) String() string {
 func (*ConfirmExchangeRateImportResponse) ProtoMessage() {}
 
 func (x *ConfirmExchangeRateImportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[17]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1486,7 +1442,7 @@ func (x *ConfirmExchangeRateImportResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ConfirmExchangeRateImportResponse.ProtoReflect.Descriptor instead.
 func (*ConfirmExchangeRateImportResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{17}
+	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ConfirmExchangeRateImportResponse) GetSuccess() bool {
@@ -1524,82 +1480,6 @@ func (x *ConfirmExchangeRateImportResponse) GetTraceId() string {
 	return ""
 }
 
-type GetExchangeRateImportResponse struct {
-	state         protoimpl.MessageState   `protogen:"open.v1"`
-	Success       bool                     `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
-	Code          int32                    `protobuf:"varint,2,opt,name=code,proto3" json:"code,omitempty"`
-	Message       string                   `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
-	Data          *ExchangeRateImportBatch `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
-	TraceId       string                   `protobuf:"bytes,5,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetExchangeRateImportResponse) Reset() {
-	*x = GetExchangeRateImportResponse{}
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[18]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetExchangeRateImportResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetExchangeRateImportResponse) ProtoMessage() {}
-
-func (x *GetExchangeRateImportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[18]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetExchangeRateImportResponse.ProtoReflect.Descriptor instead.
-func (*GetExchangeRateImportResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{18}
-}
-
-func (x *GetExchangeRateImportResponse) GetSuccess() bool {
-	if x != nil {
-		return x.Success
-	}
-	return false
-}
-
-func (x *GetExchangeRateImportResponse) GetCode() int32 {
-	if x != nil {
-		return x.Code
-	}
-	return 0
-}
-
-func (x *GetExchangeRateImportResponse) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-func (x *GetExchangeRateImportResponse) GetData() *ExchangeRateImportBatch {
-	if x != nil {
-		return x.Data
-	}
-	return nil
-}
-
-func (x *GetExchangeRateImportResponse) GetTraceId() string {
-	if x != nil {
-		return x.TraceId
-	}
-	return ""
-}
-
 type FetchExchangeRatesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// target 为目标自然周（本周/预设下周）。
@@ -1610,7 +1490,7 @@ type FetchExchangeRatesRequest struct {
 
 func (x *FetchExchangeRatesRequest) Reset() {
 	*x = FetchExchangeRatesRequest{}
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[19]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1622,7 +1502,7 @@ func (x *FetchExchangeRatesRequest) String() string {
 func (*FetchExchangeRatesRequest) ProtoMessage() {}
 
 func (x *FetchExchangeRatesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[19]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1635,7 +1515,7 @@ func (x *FetchExchangeRatesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchExchangeRatesRequest.ProtoReflect.Descriptor instead.
 func (*FetchExchangeRatesRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{19}
+	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *FetchExchangeRatesRequest) GetTarget() ExchangeRateSyncTarget {
@@ -1663,7 +1543,7 @@ type ExchangeRateSyncPreviewRow struct {
 
 func (x *ExchangeRateSyncPreviewRow) Reset() {
 	*x = ExchangeRateSyncPreviewRow{}
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[20]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1675,7 +1555,7 @@ func (x *ExchangeRateSyncPreviewRow) String() string {
 func (*ExchangeRateSyncPreviewRow) ProtoMessage() {}
 
 func (x *ExchangeRateSyncPreviewRow) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[20]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1688,7 +1568,7 @@ func (x *ExchangeRateSyncPreviewRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExchangeRateSyncPreviewRow.ProtoReflect.Descriptor instead.
 func (*ExchangeRateSyncPreviewRow) Descriptor() ([]byte, []int) {
-	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{20}
+	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ExchangeRateSyncPreviewRow) GetFromCurrency() string {
@@ -1744,7 +1624,7 @@ type ExchangeRateSyncPreview struct {
 
 func (x *ExchangeRateSyncPreview) Reset() {
 	*x = ExchangeRateSyncPreview{}
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[21]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1756,7 +1636,7 @@ func (x *ExchangeRateSyncPreview) String() string {
 func (*ExchangeRateSyncPreview) ProtoMessage() {}
 
 func (x *ExchangeRateSyncPreview) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[21]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1769,7 +1649,7 @@ func (x *ExchangeRateSyncPreview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExchangeRateSyncPreview.ProtoReflect.Descriptor instead.
 func (*ExchangeRateSyncPreview) Descriptor() ([]byte, []int) {
-	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{21}
+	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ExchangeRateSyncPreview) GetTarget() ExchangeRateSyncTarget {
@@ -1834,7 +1714,7 @@ type FetchExchangeRatesResponse struct {
 
 func (x *FetchExchangeRatesResponse) Reset() {
 	*x = FetchExchangeRatesResponse{}
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[22]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1846,7 +1726,7 @@ func (x *FetchExchangeRatesResponse) String() string {
 func (*FetchExchangeRatesResponse) ProtoMessage() {}
 
 func (x *FetchExchangeRatesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[22]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1859,7 +1739,7 @@ func (x *FetchExchangeRatesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchExchangeRatesResponse.ProtoReflect.Descriptor instead.
 func (*FetchExchangeRatesResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{22}
+	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *FetchExchangeRatesResponse) GetSuccess() bool {
@@ -1908,7 +1788,7 @@ type SyncExchangeRatesRequest struct {
 
 func (x *SyncExchangeRatesRequest) Reset() {
 	*x = SyncExchangeRatesRequest{}
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[23]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1920,7 +1800,7 @@ func (x *SyncExchangeRatesRequest) String() string {
 func (*SyncExchangeRatesRequest) ProtoMessage() {}
 
 func (x *SyncExchangeRatesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[23]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1933,7 +1813,7 @@ func (x *SyncExchangeRatesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncExchangeRatesRequest.ProtoReflect.Descriptor instead.
 func (*SyncExchangeRatesRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{23}
+	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *SyncExchangeRatesRequest) GetTarget() ExchangeRateSyncTarget {
@@ -1962,7 +1842,7 @@ type SyncExchangeRateRow struct {
 
 func (x *SyncExchangeRateRow) Reset() {
 	*x = SyncExchangeRateRow{}
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[24]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1974,7 +1854,7 @@ func (x *SyncExchangeRateRow) String() string {
 func (*SyncExchangeRateRow) ProtoMessage() {}
 
 func (x *SyncExchangeRateRow) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[24]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1987,7 +1867,7 @@ func (x *SyncExchangeRateRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncExchangeRateRow.ProtoReflect.Descriptor instead.
 func (*SyncExchangeRateRow) Descriptor() ([]byte, []int) {
-	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{24}
+	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *SyncExchangeRateRow) GetFromCurrency() string {
@@ -2034,7 +1914,7 @@ type SyncExchangeRatesResponse struct {
 
 func (x *SyncExchangeRatesResponse) Reset() {
 	*x = SyncExchangeRatesResponse{}
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[25]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2046,7 +1926,7 @@ func (x *SyncExchangeRatesResponse) String() string {
 func (*SyncExchangeRatesResponse) ProtoMessage() {}
 
 func (x *SyncExchangeRatesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_exchange_rate_proto_msgTypes[25]
+	mi := &file_finance_v1_exchange_rate_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2059,7 +1939,7 @@ func (x *SyncExchangeRatesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncExchangeRatesResponse.ProtoReflect.Descriptor instead.
 func (*SyncExchangeRatesResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{25}
+	return file_finance_v1_exchange_rate_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SyncExchangeRatesResponse) GetSuccess() bool {
@@ -2199,9 +2079,7 @@ const file_finance_v1_exchange_rate_proto_rawDesc = "" +
 	"\ffile_content\x18\x02 \x01(\fB\x03\xe0A\x02R\vfileContent\"z\n" +
 	" ConfirmExchangeRateImportRequest\x12(\n" +
 	"\rpreview_token\x18\x01 \x01(\tB\x03\xe0A\x02R\fpreviewToken\x12,\n" +
-	"\x0fidempotency_key\x18\x02 \x01(\tB\x03\xe0A\x02R\x0eidempotencyKey\"3\n" +
-	"\x1cGetExchangeRateImportRequest\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x02R\x02id\"\xe3\x02\n" +
+	"\x0fidempotency_key\x18\x02 \x01(\tB\x03\xe0A\x02R\x0eidempotencyKey\"\xe3\x02\n" +
 	"\x15ExchangeRateImportRow\x12\x1d\n" +
 	"\n" +
 	"row_number\x18\x01 \x01(\x05R\trowNumber\x12#\n" +
@@ -2252,12 +2130,6 @@ const file_finance_v1_exchange_rate_proto_rawDesc = "" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x127\n" +
 	"\x04data\x18\x04 \x01(\v2#.finance.v1.ExchangeRateImportBatchR\x04data\x12\x19\n" +
-	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\xbb\x01\n" +
-	"\x1dGetExchangeRateImportResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
-	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\x127\n" +
-	"\x04data\x18\x04 \x01(\v2#.finance.v1.ExchangeRateImportBatchR\x04data\x12\x19\n" +
 	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\\\n" +
 	"\x19FetchExchangeRatesRequest\x12?\n" +
 	"\x06target\x18\x01 \x01(\x0e2\".finance.v1.ExchangeRateSyncTargetB\x03\xe0A\x02R\x06target\"\xb0\x01\n" +
@@ -2300,7 +2172,7 @@ const file_finance_v1_exchange_rate_proto_rawDesc = "" +
 	"\x16ExchangeRateSyncTarget\x12)\n" +
 	"%EXCHANGE_RATE_SYNC_TARGET_UNSPECIFIED\x10\x00\x12*\n" +
 	"&EXCHANGE_RATE_SYNC_TARGET_CURRENT_WEEK\x10\x01\x12'\n" +
-	"#EXCHANGE_RATE_SYNC_TARGET_NEXT_WEEK\x10\x022\xfa\x10\n" +
+	"#EXCHANGE_RATE_SYNC_TARGET_NEXT_WEEK\x10\x022\xac\x0f\n" +
 	"\x13ExchangeRateService\x12\xc8\x01\n" +
 	"\x18ListExchangeRateSettings\x12+.finance.v1.ListExchangeRateSettingsRequest\x1a,.finance.v1.ListExchangeRateSettingsResponse\"Q\x82\xb5\x18'\b\x03\x12!system.finance.exchange_rate.read \x02\x82\xd3\xe4\x93\x02 \x12\x1e/api/v1/finance/exchange-rates\x12\xd0\x01\n" +
 	"\x19CreateExchangeRateSetting\x12,.finance.v1.CreateExchangeRateSettingRequest\x1a-.finance.v1.CreateExchangeRateSettingResponse\"V\x82\xb5\x18)\b\x03\x12#system.finance.exchange_rate.create \x02\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/finance/exchange-rates\x12\xd5\x01\n" +
@@ -2308,8 +2180,7 @@ const file_finance_v1_exchange_rate_proto_rawDesc = "" +
 	"\x1aDisableExchangeRateSetting\x12-.finance.v1.DisableExchangeRateSettingRequest\x1a..finance.v1.DisableExchangeRateSettingResponse\"d\x82\xb5\x18*\b\x03\x12$system.finance.exchange_rate.disable \x02\x82\xd3\xe4\x93\x020:\x01*\"+/api/v1/finance/exchange-rates/{id}/disable\x12\xf5\x01\n" +
 	"\"DownloadExchangeRateImportTemplate\x125.finance.v1.DownloadExchangeRateImportTemplateRequest\x1a6.finance.v1.DownloadExchangeRateImportTemplateResponse\"`\x82\xb5\x18'\b\x03\x12!system.finance.exchange_rate.read \x02\x82\xd3\xe4\x93\x02/\x12-/api/v1/finance/exchange-rate-import-template\x12\xdf\x01\n" +
 	"\x19PreviewExchangeRateImport\x12,.finance.v1.PreviewExchangeRateImportRequest\x1a-.finance.v1.PreviewExchangeRateImportResponse\"e\x82\xb5\x18)\b\x03\x12#system.finance.exchange_rate.create \x02\x82\xd3\xe4\x93\x022:\x01*\"-/api/v1/finance/exchange-rate-imports/preview\x12\xd7\x01\n" +
-	"\x19ConfirmExchangeRateImport\x12,.finance.v1.ConfirmExchangeRateImportRequest\x1a-.finance.v1.ConfirmExchangeRateImportResponse\"]\x82\xb5\x18)\b\x03\x12#system.finance.exchange_rate.create \x02\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/finance/exchange-rate-imports\x12\xcb\x01\n" +
-	"\x15GetExchangeRateImport\x12(.finance.v1.GetExchangeRateImportRequest\x1a).finance.v1.GetExchangeRateImportResponse\"]\x82\xb5\x18'\b\x03\x12!system.finance.exchange_rate.read \x02\x82\xd3\xe4\x93\x02,\x12*/api/v1/finance/exchange-rate-imports/{id}\x12\xc6\x01\n" +
+	"\x19ConfirmExchangeRateImport\x12,.finance.v1.ConfirmExchangeRateImportRequest\x1a-.finance.v1.ConfirmExchangeRateImportResponse\"]\x82\xb5\x18)\b\x03\x12#system.finance.exchange_rate.create \x02\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/finance/exchange-rate-imports\x12\xc6\x01\n" +
 	"\x12FetchExchangeRates\x12%.finance.v1.FetchExchangeRatesRequest\x1a&.finance.v1.FetchExchangeRatesResponse\"a\x82\xb5\x18)\b\x03\x12#system.finance.exchange_rate.create \x02\x82\xd3\xe4\x93\x02.:\x01*\")/api/v1/finance/exchange-rate-syncs/fetch\x12\xbd\x01\n" +
 	"\x11SyncExchangeRates\x12$.finance.v1.SyncExchangeRatesRequest\x1a%.finance.v1.SyncExchangeRatesResponse\"[\x82\xb5\x18)\b\x03\x12#system.finance.exchange_rate.create \x02\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/finance/exchange-rate-syncsB<Z:github.com/roncin/roncin-go-admin/server/api/finance/v1;v1b\x06proto3"
 
@@ -2326,7 +2197,7 @@ func file_finance_v1_exchange_rate_proto_rawDescGZIP() []byte {
 }
 
 var file_finance_v1_exchange_rate_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_finance_v1_exchange_rate_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_finance_v1_exchange_rate_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_finance_v1_exchange_rate_proto_goTypes = []any{
 	(ExchangeRateSyncTarget)(0),                        // 0: finance.v1.ExchangeRateSyncTarget
 	(*ExchangeRateSetting)(nil),                        // 1: finance.v1.ExchangeRateSetting
@@ -2342,59 +2213,54 @@ var file_finance_v1_exchange_rate_proto_goTypes = []any{
 	(*DownloadExchangeRateImportTemplateResponse)(nil), // 11: finance.v1.DownloadExchangeRateImportTemplateResponse
 	(*PreviewExchangeRateImportRequest)(nil),           // 12: finance.v1.PreviewExchangeRateImportRequest
 	(*ConfirmExchangeRateImportRequest)(nil),           // 13: finance.v1.ConfirmExchangeRateImportRequest
-	(*GetExchangeRateImportRequest)(nil),               // 14: finance.v1.GetExchangeRateImportRequest
-	(*ExchangeRateImportRow)(nil),                      // 15: finance.v1.ExchangeRateImportRow
-	(*ExchangeRateImportBatch)(nil),                    // 16: finance.v1.ExchangeRateImportBatch
-	(*PreviewExchangeRateImportResponse)(nil),          // 17: finance.v1.PreviewExchangeRateImportResponse
-	(*ConfirmExchangeRateImportResponse)(nil),          // 18: finance.v1.ConfirmExchangeRateImportResponse
-	(*GetExchangeRateImportResponse)(nil),              // 19: finance.v1.GetExchangeRateImportResponse
-	(*FetchExchangeRatesRequest)(nil),                  // 20: finance.v1.FetchExchangeRatesRequest
-	(*ExchangeRateSyncPreviewRow)(nil),                 // 21: finance.v1.ExchangeRateSyncPreviewRow
-	(*ExchangeRateSyncPreview)(nil),                    // 22: finance.v1.ExchangeRateSyncPreview
-	(*FetchExchangeRatesResponse)(nil),                 // 23: finance.v1.FetchExchangeRatesResponse
-	(*SyncExchangeRatesRequest)(nil),                   // 24: finance.v1.SyncExchangeRatesRequest
-	(*SyncExchangeRateRow)(nil),                        // 25: finance.v1.SyncExchangeRateRow
-	(*SyncExchangeRatesResponse)(nil),                  // 26: finance.v1.SyncExchangeRatesResponse
+	(*ExchangeRateImportRow)(nil),                      // 14: finance.v1.ExchangeRateImportRow
+	(*ExchangeRateImportBatch)(nil),                    // 15: finance.v1.ExchangeRateImportBatch
+	(*PreviewExchangeRateImportResponse)(nil),          // 16: finance.v1.PreviewExchangeRateImportResponse
+	(*ConfirmExchangeRateImportResponse)(nil),          // 17: finance.v1.ConfirmExchangeRateImportResponse
+	(*FetchExchangeRatesRequest)(nil),                  // 18: finance.v1.FetchExchangeRatesRequest
+	(*ExchangeRateSyncPreviewRow)(nil),                 // 19: finance.v1.ExchangeRateSyncPreviewRow
+	(*ExchangeRateSyncPreview)(nil),                    // 20: finance.v1.ExchangeRateSyncPreview
+	(*FetchExchangeRatesResponse)(nil),                 // 21: finance.v1.FetchExchangeRatesResponse
+	(*SyncExchangeRatesRequest)(nil),                   // 22: finance.v1.SyncExchangeRatesRequest
+	(*SyncExchangeRateRow)(nil),                        // 23: finance.v1.SyncExchangeRateRow
+	(*SyncExchangeRatesResponse)(nil),                  // 24: finance.v1.SyncExchangeRatesResponse
 }
 var file_finance_v1_exchange_rate_proto_depIdxs = []int32{
 	1,  // 0: finance.v1.ListExchangeRateSettingsResponse.data:type_name -> finance.v1.ExchangeRateSetting
 	1,  // 1: finance.v1.CreateExchangeRateSettingResponse.data:type_name -> finance.v1.ExchangeRateSetting
 	1,  // 2: finance.v1.UpdateExchangeRateSettingResponse.data:type_name -> finance.v1.ExchangeRateSetting
-	15, // 3: finance.v1.ExchangeRateImportBatch.rows:type_name -> finance.v1.ExchangeRateImportRow
-	16, // 4: finance.v1.PreviewExchangeRateImportResponse.data:type_name -> finance.v1.ExchangeRateImportBatch
-	16, // 5: finance.v1.ConfirmExchangeRateImportResponse.data:type_name -> finance.v1.ExchangeRateImportBatch
-	16, // 6: finance.v1.GetExchangeRateImportResponse.data:type_name -> finance.v1.ExchangeRateImportBatch
-	0,  // 7: finance.v1.FetchExchangeRatesRequest.target:type_name -> finance.v1.ExchangeRateSyncTarget
-	0,  // 8: finance.v1.ExchangeRateSyncPreview.target:type_name -> finance.v1.ExchangeRateSyncTarget
-	21, // 9: finance.v1.ExchangeRateSyncPreview.rows:type_name -> finance.v1.ExchangeRateSyncPreviewRow
-	22, // 10: finance.v1.FetchExchangeRatesResponse.data:type_name -> finance.v1.ExchangeRateSyncPreview
-	0,  // 11: finance.v1.SyncExchangeRatesRequest.target:type_name -> finance.v1.ExchangeRateSyncTarget
-	25, // 12: finance.v1.SyncExchangeRatesRequest.rows:type_name -> finance.v1.SyncExchangeRateRow
-	2,  // 13: finance.v1.ExchangeRateService.ListExchangeRateSettings:input_type -> finance.v1.ListExchangeRateSettingsRequest
-	4,  // 14: finance.v1.ExchangeRateService.CreateExchangeRateSetting:input_type -> finance.v1.CreateExchangeRateSettingRequest
-	5,  // 15: finance.v1.ExchangeRateService.UpdateExchangeRateSetting:input_type -> finance.v1.UpdateExchangeRateSettingRequest
-	6,  // 16: finance.v1.ExchangeRateService.DisableExchangeRateSetting:input_type -> finance.v1.DisableExchangeRateSettingRequest
-	10, // 17: finance.v1.ExchangeRateService.DownloadExchangeRateImportTemplate:input_type -> finance.v1.DownloadExchangeRateImportTemplateRequest
-	12, // 18: finance.v1.ExchangeRateService.PreviewExchangeRateImport:input_type -> finance.v1.PreviewExchangeRateImportRequest
-	13, // 19: finance.v1.ExchangeRateService.ConfirmExchangeRateImport:input_type -> finance.v1.ConfirmExchangeRateImportRequest
-	14, // 20: finance.v1.ExchangeRateService.GetExchangeRateImport:input_type -> finance.v1.GetExchangeRateImportRequest
-	20, // 21: finance.v1.ExchangeRateService.FetchExchangeRates:input_type -> finance.v1.FetchExchangeRatesRequest
-	24, // 22: finance.v1.ExchangeRateService.SyncExchangeRates:input_type -> finance.v1.SyncExchangeRatesRequest
-	3,  // 23: finance.v1.ExchangeRateService.ListExchangeRateSettings:output_type -> finance.v1.ListExchangeRateSettingsResponse
-	7,  // 24: finance.v1.ExchangeRateService.CreateExchangeRateSetting:output_type -> finance.v1.CreateExchangeRateSettingResponse
-	8,  // 25: finance.v1.ExchangeRateService.UpdateExchangeRateSetting:output_type -> finance.v1.UpdateExchangeRateSettingResponse
-	9,  // 26: finance.v1.ExchangeRateService.DisableExchangeRateSetting:output_type -> finance.v1.DisableExchangeRateSettingResponse
-	11, // 27: finance.v1.ExchangeRateService.DownloadExchangeRateImportTemplate:output_type -> finance.v1.DownloadExchangeRateImportTemplateResponse
-	17, // 28: finance.v1.ExchangeRateService.PreviewExchangeRateImport:output_type -> finance.v1.PreviewExchangeRateImportResponse
-	18, // 29: finance.v1.ExchangeRateService.ConfirmExchangeRateImport:output_type -> finance.v1.ConfirmExchangeRateImportResponse
-	19, // 30: finance.v1.ExchangeRateService.GetExchangeRateImport:output_type -> finance.v1.GetExchangeRateImportResponse
-	23, // 31: finance.v1.ExchangeRateService.FetchExchangeRates:output_type -> finance.v1.FetchExchangeRatesResponse
-	26, // 32: finance.v1.ExchangeRateService.SyncExchangeRates:output_type -> finance.v1.SyncExchangeRatesResponse
-	23, // [23:33] is the sub-list for method output_type
-	13, // [13:23] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	14, // 3: finance.v1.ExchangeRateImportBatch.rows:type_name -> finance.v1.ExchangeRateImportRow
+	15, // 4: finance.v1.PreviewExchangeRateImportResponse.data:type_name -> finance.v1.ExchangeRateImportBatch
+	15, // 5: finance.v1.ConfirmExchangeRateImportResponse.data:type_name -> finance.v1.ExchangeRateImportBatch
+	0,  // 6: finance.v1.FetchExchangeRatesRequest.target:type_name -> finance.v1.ExchangeRateSyncTarget
+	0,  // 7: finance.v1.ExchangeRateSyncPreview.target:type_name -> finance.v1.ExchangeRateSyncTarget
+	19, // 8: finance.v1.ExchangeRateSyncPreview.rows:type_name -> finance.v1.ExchangeRateSyncPreviewRow
+	20, // 9: finance.v1.FetchExchangeRatesResponse.data:type_name -> finance.v1.ExchangeRateSyncPreview
+	0,  // 10: finance.v1.SyncExchangeRatesRequest.target:type_name -> finance.v1.ExchangeRateSyncTarget
+	23, // 11: finance.v1.SyncExchangeRatesRequest.rows:type_name -> finance.v1.SyncExchangeRateRow
+	2,  // 12: finance.v1.ExchangeRateService.ListExchangeRateSettings:input_type -> finance.v1.ListExchangeRateSettingsRequest
+	4,  // 13: finance.v1.ExchangeRateService.CreateExchangeRateSetting:input_type -> finance.v1.CreateExchangeRateSettingRequest
+	5,  // 14: finance.v1.ExchangeRateService.UpdateExchangeRateSetting:input_type -> finance.v1.UpdateExchangeRateSettingRequest
+	6,  // 15: finance.v1.ExchangeRateService.DisableExchangeRateSetting:input_type -> finance.v1.DisableExchangeRateSettingRequest
+	10, // 16: finance.v1.ExchangeRateService.DownloadExchangeRateImportTemplate:input_type -> finance.v1.DownloadExchangeRateImportTemplateRequest
+	12, // 17: finance.v1.ExchangeRateService.PreviewExchangeRateImport:input_type -> finance.v1.PreviewExchangeRateImportRequest
+	13, // 18: finance.v1.ExchangeRateService.ConfirmExchangeRateImport:input_type -> finance.v1.ConfirmExchangeRateImportRequest
+	18, // 19: finance.v1.ExchangeRateService.FetchExchangeRates:input_type -> finance.v1.FetchExchangeRatesRequest
+	22, // 20: finance.v1.ExchangeRateService.SyncExchangeRates:input_type -> finance.v1.SyncExchangeRatesRequest
+	3,  // 21: finance.v1.ExchangeRateService.ListExchangeRateSettings:output_type -> finance.v1.ListExchangeRateSettingsResponse
+	7,  // 22: finance.v1.ExchangeRateService.CreateExchangeRateSetting:output_type -> finance.v1.CreateExchangeRateSettingResponse
+	8,  // 23: finance.v1.ExchangeRateService.UpdateExchangeRateSetting:output_type -> finance.v1.UpdateExchangeRateSettingResponse
+	9,  // 24: finance.v1.ExchangeRateService.DisableExchangeRateSetting:output_type -> finance.v1.DisableExchangeRateSettingResponse
+	11, // 25: finance.v1.ExchangeRateService.DownloadExchangeRateImportTemplate:output_type -> finance.v1.DownloadExchangeRateImportTemplateResponse
+	16, // 26: finance.v1.ExchangeRateService.PreviewExchangeRateImport:output_type -> finance.v1.PreviewExchangeRateImportResponse
+	17, // 27: finance.v1.ExchangeRateService.ConfirmExchangeRateImport:output_type -> finance.v1.ConfirmExchangeRateImportResponse
+	21, // 28: finance.v1.ExchangeRateService.FetchExchangeRates:output_type -> finance.v1.FetchExchangeRatesResponse
+	24, // 29: finance.v1.ExchangeRateService.SyncExchangeRates:output_type -> finance.v1.SyncExchangeRatesResponse
+	21, // [21:30] is the sub-list for method output_type
+	12, // [12:21] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_finance_v1_exchange_rate_proto_init() }
@@ -2403,15 +2269,15 @@ func file_finance_v1_exchange_rate_proto_init() {
 		return
 	}
 	file_finance_v1_exchange_rate_proto_msgTypes[0].OneofWrappers = []any{}
+	file_finance_v1_exchange_rate_proto_msgTypes[13].OneofWrappers = []any{}
 	file_finance_v1_exchange_rate_proto_msgTypes[14].OneofWrappers = []any{}
-	file_finance_v1_exchange_rate_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finance_v1_exchange_rate_proto_rawDesc), len(file_finance_v1_exchange_rate_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   26,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

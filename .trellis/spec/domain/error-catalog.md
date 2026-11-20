@@ -259,14 +259,11 @@
 | FINANCE_INVOICE_VERSION_CONFLICT | 409 Conflict | 开票记录已被其他操作人修改，请刷新后重试 | finance_invoice.go | — |
 | FINANCE_LEDGER_INVALID_ARGUMENT | 400 Bad Request | 费用台账查询条件不合法 | settlement.go | — |
 | FINANCE_NETTING_BALANCE | 409 Conflict | 账单可用余额不足以完成本次对冲 | finance_netting.go | — |
-| FINANCE_NETTING_BILL_VERSION_CONFLICT | 409 Conflict | 来源账单已被其他操作人修改，请刷新后重试 | finance_netting.go | — |
-| FINANCE_NETTING_DIRECTION | 400 Bad Request | 对冲需至少包含一张应收账单和一张应付账单 | finance_netting.go | — |
 | FINANCE_NETTING_IDEMPOTENCY | 409 Conflict | 对冲请求幂等键已被其他请求使用 | finance_netting.go | — |
 | FINANCE_NETTING_INVALID | 400 Bad Request | 对冲参数不合法 | finance_netting.go | — |
 | FINANCE_NETTING_MISMATCH | 400 Bad Request | 对冲账单必须属于同一组织、同一结算单位并具有相同账单币种，或不在当前权限范围内 | finance_netting.go | — |
 | FINANCE_NETTING_NOT_FOUND | 404 Not Found | 对冲单不存在 | finance_netting.go | — |
 | FINANCE_NETTING_SINGLE_DIRECTION | 400 Bad Request | 对冲建账需在同一结算单位、同一账单币种下同时包含应收和应付费用，单方向费用请使用普通账单 | finance_netting.go | — |
-| FINANCE_NETTING_TOO_MANY_BILLS | 400 Bad Request | 同一结算单位与账单币种下的候选账单数量超过上限，请缩小范围后重试 | finance_netting.go | — |
 | FINANCE_NETTING_TRANSITION | 409 Conflict | 当前对冲状态不允许执行该操作 | finance_netting.go | — |
 | FINANCE_NETTING_DELETE_BLOCKED | 409 Conflict | 先删除账单上更晚的结算 | finance_netting.go | — |
 | FINANCE_NETTING_VERSION_CONFLICT | 409 Conflict | 对冲单已被其他操作人修改，请刷新后重试 | finance_netting.go | — |

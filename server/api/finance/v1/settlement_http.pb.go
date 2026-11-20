@@ -21,12 +21,10 @@ const OperationSettlementServiceApproveCommissionApplication = "/finance.v1.Sett
 const OperationSettlementServiceAssignCommissionRuleEmployees = "/finance.v1.SettlementService/AssignCommissionRuleEmployees"
 const OperationSettlementServiceCancelInvoice = "/finance.v1.SettlementService/CancelInvoice"
 const OperationSettlementServiceCopyCommissionRule = "/finance.v1.SettlementService/CopyCommissionRule"
-const OperationSettlementServiceCreateBill = "/finance.v1.SettlementService/CreateBill"
 const OperationSettlementServiceCreateBillBatch = "/finance.v1.SettlementService/CreateBillBatch"
 const OperationSettlementServiceCreateCashflow = "/finance.v1.SettlementService/CreateCashflow"
 const OperationSettlementServiceCreateCommissionManualAdjustment = "/finance.v1.SettlementService/CreateCommissionManualAdjustment"
 const OperationSettlementServiceCreateCommissionRule = "/finance.v1.SettlementService/CreateCommissionRule"
-const OperationSettlementServiceCreateNetting = "/finance.v1.SettlementService/CreateNetting"
 const OperationSettlementServiceCreateVerification = "/finance.v1.SettlementService/CreateVerification"
 const OperationSettlementServiceDeleteBill = "/finance.v1.SettlementService/DeleteBill"
 const OperationSettlementServiceDeleteCashflow = "/finance.v1.SettlementService/DeleteCashflow"
@@ -41,7 +39,6 @@ const OperationSettlementServiceGetEmployeeCommissionEstimate = "/finance.v1.Set
 const OperationSettlementServiceGetFeeLedgerOrderDetail = "/finance.v1.SettlementService/GetFeeLedgerOrderDetail"
 const OperationSettlementServiceGetInvoice = "/finance.v1.SettlementService/GetInvoice"
 const OperationSettlementServiceGetInvoiceRevisionImpact = "/finance.v1.SettlementService/GetInvoiceRevisionImpact"
-const OperationSettlementServiceGetNetting = "/finance.v1.SettlementService/GetNetting"
 const OperationSettlementServiceListBillCreationCandidates = "/finance.v1.SettlementService/ListBillCreationCandidates"
 const OperationSettlementServiceListBillFeeCandidates = "/finance.v1.SettlementService/ListBillFeeCandidates"
 const OperationSettlementServiceListBillSettlementAccountCandidates = "/finance.v1.SettlementService/ListBillSettlementAccountCandidates"
@@ -64,7 +61,6 @@ const OperationSettlementServiceListVerificationCashflowCandidates = "/finance.v
 const OperationSettlementServiceListVerifications = "/finance.v1.SettlementService/ListVerifications"
 const OperationSettlementServiceMarkCommissionApplicationsPaid = "/finance.v1.SettlementService/MarkCommissionApplicationsPaid"
 const OperationSettlementServicePreviewBillBatch = "/finance.v1.SettlementService/PreviewBillBatch"
-const OperationSettlementServicePreviewNetting = "/finance.v1.SettlementService/PreviewNetting"
 const OperationSettlementServiceRedFlushInvoice = "/finance.v1.SettlementService/RedFlushInvoice"
 const OperationSettlementServiceRegisterInvoices = "/finance.v1.SettlementService/RegisterInvoices"
 const OperationSettlementServiceRejectCommissionApplication = "/finance.v1.SettlementService/RejectCommissionApplication"
@@ -89,12 +85,10 @@ type SettlementServiceHTTPServer interface {
 	// CopyCommissionRule CopyCommissionRule 实现【复制为新方案】：新方案以当天或未来日期生效，源方案
 	// 终止日衔接为新方案生效日前一日。按 commission.manage 可写组织过滤。
 	CopyCommissionRule(context.Context, *CopyCommissionRuleRequest) (*CopyCommissionRuleResponse, error)
-	CreateBill(context.Context, *CreateBillRequest) (*CreateBillResponse, error)
 	CreateBillBatch(context.Context, *CreateBillBatchRequest) (*CreateBillBatchResponse, error)
 	CreateCashflow(context.Context, *CreateCashflowRequest) (*CreateCashflowResponse, error)
 	CreateCommissionManualAdjustment(context.Context, *CreateCommissionManualAdjustmentRequest) (*CreateCommissionManualAdjustmentResponse, error)
 	CreateCommissionRule(context.Context, *CreateCommissionRuleRequest) (*CreateCommissionRuleResponse, error)
-	CreateNetting(context.Context, *CreateNettingRequest) (*CreateNettingResponse, error)
 	CreateVerification(context.Context, *CreateVerificationRequest) (*CreateVerificationResponse, error)
 	// DeleteBill DeleteBill 在账单无有效下游依赖时物理删除账单并释放费用。
 	DeleteBill(context.Context, *DeleteBillRequest) (*DeleteBillResponse, error)
@@ -112,7 +106,6 @@ type SettlementServiceHTTPServer interface {
 	GetFeeLedgerOrderDetail(context.Context, *GetFeeLedgerOrderDetailRequest) (*GetFeeLedgerOrderDetailResponse, error)
 	GetInvoice(context.Context, *GetInvoiceRequest) (*GetInvoiceResponse, error)
 	GetInvoiceRevisionImpact(context.Context, *GetInvoiceRevisionImpactRequest) (*GetInvoiceRevisionImpactResponse, error)
-	GetNetting(context.Context, *GetNettingRequest) (*GetNettingResponse, error)
 	ListBillCreationCandidates(context.Context, *ListBillCreationCandidatesRequest) (*ListBillCreationCandidatesResponse, error)
 	// ListBillFeeCandidates ListBillFeeCandidates 返回可加入指定账单的未建账费用：同公司、同收付方向、同币种与本币、同结算单位，
 	// 服务端关键字（费用代码、费用名称、订单号）过滤并分页。
@@ -140,7 +133,6 @@ type SettlementServiceHTTPServer interface {
 	ListVerifications(context.Context, *ListVerificationsRequest) (*ListVerificationsResponse, error)
 	MarkCommissionApplicationsPaid(context.Context, *MarkCommissionApplicationsPaidRequest) (*MarkCommissionApplicationsPaidResponse, error)
 	PreviewBillBatch(context.Context, *PreviewBillBatchRequest) (*PreviewBillBatchResponse, error)
-	PreviewNetting(context.Context, *PreviewNettingRequest) (*PreviewNettingResponse, error)
 	RedFlushInvoice(context.Context, *RedFlushInvoiceRequest) (*RedFlushInvoiceResponse, error)
 	RegisterInvoices(context.Context, *RegisterInvoicesRequest) (*RegisterInvoicesResponse, error)
 	// RejectCommissionApplication RejectCommissionApplication 整单驳回：原因必填；员工可删除申请或按原提交月重新计算。
@@ -170,7 +162,6 @@ func RegisterSettlementServiceHTTPServer(s *http.Server, srv SettlementServiceHT
 	r.Handle("GET", "/api/v1/finance/bill-settlement-account-candidates", _SettlementService_ListBillSettlementAccountCandidates0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/bill-settlement-account-update-candidates", _SettlementService_ListBillSettlementAccountUpdateCandidates0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/bills/{id}", _SettlementService_GetBill0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/bills", _SettlementService_CreateBill0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/bill-batches/preview", _SettlementService_PreviewBillBatch0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/bill-batches", _SettlementService_CreateBillBatch0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/finance/bills/{id}", _SettlementService_UpdateBill0_HTTP_Handler(srv))
@@ -199,9 +190,6 @@ func RegisterSettlementServiceHTTPServer(s *http.Server, srv SettlementServiceHT
 	r.Handle("POST", "/api/v1/finance/verifications", _SettlementService_CreateVerification0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/api/v1/finance/verifications/{id}", _SettlementService_DeleteVerification0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/nettings", _SettlementService_ListNettings0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/nettings/preview", _SettlementService_PreviewNetting0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/nettings", _SettlementService_CreateNetting0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/nettings/{id}", _SettlementService_GetNetting0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/api/v1/finance/nettings/{id}", _SettlementService_DeleteNetting0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/commissions/employees", _SettlementService_ListCommissionEmployees0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/commission-rules", _SettlementService_ListCommissionRules0_HTTP_Handler(srv))
@@ -395,25 +383,6 @@ func _SettlementService_GetBill0_HTTP_Handler(srv SettlementServiceHTTPServer) f
 			return err
 		}
 		reply := out.(*GetBillResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_CreateBill0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CreateBillRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceCreateBill)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateBill(ctx, req.(*CreateBillRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CreateBillResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -986,66 +955,6 @@ func _SettlementService_ListNettings0_HTTP_Handler(srv SettlementServiceHTTPServ
 	}
 }
 
-func _SettlementService_PreviewNetting0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PreviewNettingRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServicePreviewNetting)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.PreviewNetting(ctx, req.(*PreviewNettingRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*PreviewNettingResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_CreateNetting0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CreateNettingRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceCreateNetting)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateNetting(ctx, req.(*CreateNettingRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CreateNettingResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_GetNetting0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetNettingRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceGetNetting)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetNetting(ctx, req.(*GetNettingRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetNettingResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
 func _SettlementService_DeleteNetting0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in DeleteNettingRequest
@@ -1427,12 +1336,10 @@ type SettlementServiceHTTPClient interface {
 	// CopyCommissionRule CopyCommissionRule 实现【复制为新方案】：新方案以当天或未来日期生效，源方案
 	// 终止日衔接为新方案生效日前一日。按 commission.manage 可写组织过滤。
 	CopyCommissionRule(ctx context.Context, req *CopyCommissionRuleRequest, opts ...http.CallOption) (rsp *CopyCommissionRuleResponse, err error)
-	CreateBill(ctx context.Context, req *CreateBillRequest, opts ...http.CallOption) (rsp *CreateBillResponse, err error)
 	CreateBillBatch(ctx context.Context, req *CreateBillBatchRequest, opts ...http.CallOption) (rsp *CreateBillBatchResponse, err error)
 	CreateCashflow(ctx context.Context, req *CreateCashflowRequest, opts ...http.CallOption) (rsp *CreateCashflowResponse, err error)
 	CreateCommissionManualAdjustment(ctx context.Context, req *CreateCommissionManualAdjustmentRequest, opts ...http.CallOption) (rsp *CreateCommissionManualAdjustmentResponse, err error)
 	CreateCommissionRule(ctx context.Context, req *CreateCommissionRuleRequest, opts ...http.CallOption) (rsp *CreateCommissionRuleResponse, err error)
-	CreateNetting(ctx context.Context, req *CreateNettingRequest, opts ...http.CallOption) (rsp *CreateNettingResponse, err error)
 	CreateVerification(ctx context.Context, req *CreateVerificationRequest, opts ...http.CallOption) (rsp *CreateVerificationResponse, err error)
 	// DeleteBill DeleteBill 在账单无有效下游依赖时物理删除账单并释放费用。
 	DeleteBill(ctx context.Context, req *DeleteBillRequest, opts ...http.CallOption) (rsp *DeleteBillResponse, err error)
@@ -1450,7 +1357,6 @@ type SettlementServiceHTTPClient interface {
 	GetFeeLedgerOrderDetail(ctx context.Context, req *GetFeeLedgerOrderDetailRequest, opts ...http.CallOption) (rsp *GetFeeLedgerOrderDetailResponse, err error)
 	GetInvoice(ctx context.Context, req *GetInvoiceRequest, opts ...http.CallOption) (rsp *GetInvoiceResponse, err error)
 	GetInvoiceRevisionImpact(ctx context.Context, req *GetInvoiceRevisionImpactRequest, opts ...http.CallOption) (rsp *GetInvoiceRevisionImpactResponse, err error)
-	GetNetting(ctx context.Context, req *GetNettingRequest, opts ...http.CallOption) (rsp *GetNettingResponse, err error)
 	ListBillCreationCandidates(ctx context.Context, req *ListBillCreationCandidatesRequest, opts ...http.CallOption) (rsp *ListBillCreationCandidatesResponse, err error)
 	// ListBillFeeCandidates ListBillFeeCandidates 返回可加入指定账单的未建账费用：同公司、同收付方向、同币种与本币、同结算单位，
 	// 服务端关键字（费用代码、费用名称、订单号）过滤并分页。
@@ -1478,7 +1384,6 @@ type SettlementServiceHTTPClient interface {
 	ListVerifications(ctx context.Context, req *ListVerificationsRequest, opts ...http.CallOption) (rsp *ListVerificationsResponse, err error)
 	MarkCommissionApplicationsPaid(ctx context.Context, req *MarkCommissionApplicationsPaidRequest, opts ...http.CallOption) (rsp *MarkCommissionApplicationsPaidResponse, err error)
 	PreviewBillBatch(ctx context.Context, req *PreviewBillBatchRequest, opts ...http.CallOption) (rsp *PreviewBillBatchResponse, err error)
-	PreviewNetting(ctx context.Context, req *PreviewNettingRequest, opts ...http.CallOption) (rsp *PreviewNettingResponse, err error)
 	RedFlushInvoice(ctx context.Context, req *RedFlushInvoiceRequest, opts ...http.CallOption) (rsp *RedFlushInvoiceResponse, err error)
 	RegisterInvoices(ctx context.Context, req *RegisterInvoicesRequest, opts ...http.CallOption) (rsp *RegisterInvoicesResponse, err error)
 	// RejectCommissionApplication RejectCommissionApplication 整单驳回：原因必填；员工可删除申请或按原提交月重新计算。
@@ -1580,23 +1485,6 @@ func (c *SettlementServiceHTTPClientImpl) CopyCommissionRule(ctx context.Context
 	return &out, nil
 }
 
-func (c *SettlementServiceHTTPClientImpl) CreateBill(ctx context.Context, in *CreateBillRequest, opts ...http.CallOption) (*CreateBillResponse, error) {
-	var out CreateBillResponse
-	pattern := "/api/v1/finance/bills"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceCreateBill),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 func (c *SettlementServiceHTTPClientImpl) CreateBillBatch(ctx context.Context, in *CreateBillBatchRequest, opts ...http.CallOption) (*CreateBillBatchResponse, error) {
 	var out CreateBillBatchResponse
 	pattern := "/api/v1/finance/bill-batches"
@@ -1656,23 +1544,6 @@ func (c *SettlementServiceHTTPClientImpl) CreateCommissionRule(ctx context.Conte
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationSettlementServiceCreateCommissionRule),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) CreateNetting(ctx context.Context, in *CreateNettingRequest, opts ...http.CallOption) (*CreateNettingResponse, error) {
-	var out CreateNettingResponse
-	pattern := "/api/v1/finance/nettings"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceCreateNetting),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -1901,22 +1772,6 @@ func (c *SettlementServiceHTTPClientImpl) GetInvoiceRevisionImpact(ctx context.C
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationSettlementServiceGetInvoiceRevisionImpact),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) GetNetting(ctx context.Context, in *GetNettingRequest, opts ...http.CallOption) (*GetNettingResponse, error) {
-	var out GetNettingResponse
-	pattern := "/api/v1/finance/nettings/{id}"
-	path := http.BuildPath(pattern, in, http.WithQueryParams())
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.Operation(OperationSettlementServiceGetNetting),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
@@ -2276,23 +2131,6 @@ func (c *SettlementServiceHTTPClientImpl) PreviewBillBatch(ctx context.Context, 
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationSettlementServicePreviewBillBatch),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) PreviewNetting(ctx context.Context, in *PreviewNettingRequest, opts ...http.CallOption) (*PreviewNettingResponse, error) {
-	var out PreviewNettingResponse
-	pattern := "/api/v1/finance/nettings/preview"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServicePreviewNetting),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)

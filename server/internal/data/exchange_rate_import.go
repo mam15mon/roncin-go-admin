@@ -68,18 +68,6 @@ func (r *exchangeRateRepo) CreateImportPreview(ctx context.Context, batch *biz.E
 	return exchangeRateImportBatchToBiz(item)
 }
 
-func (r *exchangeRateRepo) GetImport(ctx context.Context, organizationID, id uuid.UUID) (*biz.ExchangeRateImportBatch, error) {
-	client, err := r.data.client(ctx)
-	if err != nil {
-		return nil, err
-	}
-	item, err := client.ExchangeRateImportBatch.Query().Where(importent.IDEQ(id), importent.OrganizationIDEQ(organizationID)).Only(ctx)
-	if err != nil {
-		return nil, mapEntError(err, biz.ErrExchangeRateImportNotFound, nil)
-	}
-	return exchangeRateImportBatchToBiz(item)
-}
-
 func (r *exchangeRateRepo) ConfirmImport(ctx context.Context, organizationID, ownerOrganizationID, actorID uuid.UUID, previewTokenHash, idempotencyKey string, now time.Time, audit *biz.AuditEvent) (*biz.ExchangeRateImportBatch, error) {
 	client, err := r.data.client(ctx)
 	if err != nil {

@@ -150,20 +150,6 @@ func (uc *ExchangeRateUsecase) ConfirmImport(ctx context.Context, organizationID
 	return uc.repo.ConfirmImport(ctx, rateContext.OwnerOrganizationID, rateContext.OwnerOrganizationID, actorID, tokenHash, idempotencyKey, time.Now().UTC(), audit)
 }
 
-func (uc *ExchangeRateUsecase) GetImport(ctx context.Context, organizationID, id uuid.UUID) (*ExchangeRateImportBatch, error) {
-	if organizationID == uuid.Nil || id == uuid.Nil {
-		return nil, ErrExchangeRateInvalidArgument
-	}
-	rateContext, err := uc.repo.ResolveContext(ctx, organizationID)
-	if err != nil {
-		return nil, err
-	}
-	if !requireExchangeRatePermission(ctx, access.FinanceExchangeRateRead) {
-		return nil, ErrExchangeRatePermissionDenied
-	}
-	return uc.repo.GetImport(ctx, rateContext.OwnerOrganizationID, id)
-}
-
 func normalizeExchangeRateImportRows(input []*ExchangeRateImportRow, baseCurrency string) []*ExchangeRateImportRow {
 	rows := make([]*ExchangeRateImportRow, 0, len(input))
 	for _, source := range input {

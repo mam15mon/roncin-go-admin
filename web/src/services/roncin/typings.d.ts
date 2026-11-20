@@ -1315,24 +1315,6 @@ declare namespace API {
     traceId?: string;
   };
 
-  type CreateBillRequest = {
-    feeIds: string[];
-    dueDate?: string;
-    note?: string;
-    idempotencyKey: string;
-    statementTitle?: string;
-    paymentTermsDays?: number;
-    settlementAccountId: string;
-  };
-
-  type CreateBillResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceBill;
-    traceId?: string;
-  };
-
   type CreateCashflowRequest = {
     direction: string;
     settlementPartyId: string;
@@ -1471,21 +1453,6 @@ declare namespace API {
     code?: number;
     message?: string;
     data?: MasterDataItem;
-    traceId?: string;
-  };
-
-  type CreateNettingRequest = {
-    organizationId: string;
-    bills: NettingBillExpectedVersion[];
-    note?: string;
-    idempotencyKey: string;
-  };
-
-  type CreateNettingResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceNetting;
     traceId?: string;
   };
 
@@ -2272,10 +2239,6 @@ declare namespace API {
     id: string;
   };
 
-  type ExchangeRateServiceGetExchangeRateImportParams = {
-    id: string;
-  };
-
   type ExchangeRateServiceListExchangeRateSettingsParams = {
     page?: number;
     pageSize?: number;
@@ -2540,24 +2503,6 @@ declare namespace API {
   };
 
   type FeeCatalogServiceListFeeSettingTemplatesParams = {
-    keyword?: string;
-    page?: number;
-    pageSize?: number;
-  };
-
-  type FeeCatalogServiceSearchBillingUnitsParams = {
-    keyword?: string;
-    page?: number;
-    pageSize?: number;
-  };
-
-  type FeeCatalogServiceSearchFeeSettingsParams = {
-    keyword?: string;
-    page?: number;
-    pageSize?: number;
-  };
-
-  type FeeCatalogServiceSearchTaxableServicesParams = {
     keyword?: string;
     page?: number;
     pageSize?: number;
@@ -3213,32 +3158,6 @@ declare namespace API {
     nettingBaseAmount?: string;
   };
 
-  type FinanceNettingBillBalance = {
-    billId?: string;
-    billNo?: string;
-    billDate?: string;
-    totalAmount?: string;
-    verifiedAmount?: string;
-    nettedAmount?: string;
-    availableAmount?: string;
-    version?: string;
-  };
-
-  type FinanceNettingPreview = {
-    organizationId?: string;
-    organizationName?: string;
-    settlementPartyId?: string;
-    settlementPartyName?: string;
-    currency?: string;
-    receivableBills?: FinanceNettingBillBalance[];
-    payableBills?: FinanceNettingBillBalance[];
-    receivableAvailableAmount?: string;
-    payableAvailableAmount?: string;
-    offsetAmount?: string;
-    netReceivableAmount?: string;
-    netPayableAmount?: string;
-  };
-
   type FinanceNettingSummary = {
     amountsByBaseCurrency?: FinanceNettingBaseCurrencyAmount[];
   };
@@ -3550,14 +3469,6 @@ declare namespace API {
     traceId?: string;
   };
 
-  type GetExchangeRateImportResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: ExchangeRateImportBatch;
-    traceId?: string;
-  };
-
   type GetFeeLedgerOrderDetailResponse = {
     success?: boolean;
     code?: number;
@@ -3612,14 +3523,6 @@ declare namespace API {
     message?: string;
     traceId?: string;
     data?: FinanceCommissionEstimate;
-  };
-
-  type GetNettingResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceNetting;
-    traceId?: string;
   };
 
   type GetOrderFeeCorrectionRequestResponse = {
@@ -4985,11 +4888,6 @@ declare namespace API {
     message?: string;
     data?: CurrentUser;
     traceId?: string;
-  };
-
-  type NettingBillExpectedVersion = {
-    billId: string;
-    expectedVersion: string;
   };
 
   type NotificationTestAcceptance = {
@@ -6739,20 +6637,6 @@ declare namespace API {
     data?: FinanceCommissionEstimate;
   };
 
-  type PreviewNettingRequest = {
-    organizationId: string;
-    settlementPartyId: string;
-    currency: string;
-  };
-
-  type PreviewNettingResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceNettingPreview;
-    traceId?: string;
-  };
-
   type PreviewNotificationTestResponse = {
     success?: boolean;
     code?: number;
@@ -7997,17 +7881,6 @@ declare namespace API {
     diffValue?: string;
   };
 
-  type SearchBillingUnitsResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: BillingUnit[];
-    traceId?: string;
-    total?: number;
-    page?: number;
-    pageSize?: number;
-  };
-
   type SearchCurrenciesResponse = {
     success?: boolean;
     code?: number;
@@ -8041,17 +7914,6 @@ declare namespace API {
     traceId?: string;
   };
 
-  type SearchFeeSettingsResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FeeSetting[];
-    traceId?: string;
-    total?: number;
-    page?: number;
-    pageSize?: number;
-  };
-
   type SearchOptionsResponse = {
     success?: boolean;
     code?: number;
@@ -8068,17 +7930,6 @@ declare namespace API {
     code?: number;
     message?: string;
     data?: PartnerAssignmentOption[];
-    traceId?: string;
-    total?: number;
-    page?: number;
-    pageSize?: number;
-  };
-
-  type SearchTaxableServicesResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: TaxableService[];
     traceId?: string;
     total?: number;
     page?: number;
@@ -8404,10 +8255,6 @@ declare namespace API {
   };
 
   type SettlementServiceGetInvoiceRevisionImpactParams = {
-    id: string;
-  };
-
-  type SettlementServiceGetNettingParams = {
     id: string;
   };
 

@@ -55,11 +55,6 @@ service SettlementService {
     option (google.api.http) = {get: "/api/v1/finance/bills/{id}"};
   }
 
-  rpc CreateBill(CreateBillRequest) returns (CreateBillResponse) {
-    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.bill.create" scope: DATA_SCOPE_ORGANIZATION};
-    option (google.api.http) = {post: "/api/v1/finance/bills" body: "*"};
-  }
-
   rpc PreviewBillBatch(PreviewBillBatchRequest) returns (PreviewBillBatchResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.bill.create" scope: DATA_SCOPE_ORGANIZATION};
     option (google.api.http) = {post: "/api/v1/finance/bill-batches/preview" body: "*"};
@@ -125,9 +120,6 @@ service SettlementService {
   rpc DeleteVerification(DeleteVerificationRequest) returns (DeleteVerificationResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.verification.delete" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {delete: "/api/v1/finance/verifications/{id}"}; }
   // 对冲单：按组织、结算单位和账单币种预览双方未结余额，提交即生效，按同账单结算顺序删除。
   rpc ListNettings(ListNettingsRequest) returns (ListNettingsResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.netting.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/nettings"}; }
-  rpc PreviewNetting(PreviewNettingRequest) returns (PreviewNettingResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.netting.create" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/nettings/preview" body: "*"}; }
-  rpc CreateNetting(CreateNettingRequest) returns (CreateNettingResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.netting.create" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/nettings" body: "*"}; }
-  rpc GetNetting(GetNettingRequest) returns (GetNettingResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.netting.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/nettings/{id}"}; }
   rpc DeleteNetting(DeleteNettingRequest) returns (DeleteNettingResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.netting.delete" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {delete: "/api/v1/finance/nettings/{id}"}; }
   rpc ListCommissionEmployees(ListCommissionEmployeesRequest) returns (ListCommissionEmployeesResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commissions/employees"}; }
   rpc ListCommissionRules(ListCommissionRulesRequest) returns (ListCommissionRulesResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commission-rules"}; }
@@ -413,18 +405,6 @@ message ListBillCreationCandidatesResponse { bool success = 1; int32 code = 2; s
 
 message GetBillRequest {
   string id = 1 [(google.api.field_behavior) = REQUIRED];
-}
-
-message CreateBillRequest {
-  repeated string fee_ids = 1 [(google.api.field_behavior) = REQUIRED];
-  reserved 2;
-  reserved "bill_date";
-  optional string due_date = 3;
-  optional string note = 4;
-  string idempotency_key = 5 [(google.api.field_behavior) = REQUIRED];
-  optional string statement_title = 6;
-  optional int32 payment_terms_days = 7;
-  string settlement_account_id = 8 [(google.api.field_behavior) = REQUIRED];
 }
 
 message UpdateBillRequest {
@@ -868,14 +848,6 @@ message GetBillResponse {
   string trace_id = 5;
 }
 
-message CreateBillResponse {
-  bool success = 1;
-  int32 code = 2;
-  string message = 3;
-  FinanceBill data = 4;
-  string trace_id = 5;
-}
-
 message UpdateBillResponse {
   bool success = 1;
   int32 code = 2;
@@ -987,13 +959,6 @@ message DeleteVerificationResponse { bool success=1; int32 code=2; string messag
 message FinanceNettingAllocation { string id=1; string bill_id=2; string bill_no=3; string direction=4; string amount=5; string base_currency_amount=6; reserved 7; reserved "active"; optional string source_fee_id=8; }
 // FinanceNetting 只保存双方共同账单币种的抵销金额，不产生混合币种总额。
 message FinanceNetting { string id=1; string netting_no=2; reserved 3, 16 to 19; string settlement_party_id=4; string settlement_party_name=5; string currency=6; string amount=7; string base_currency=8; string base_currency_amount=9; optional string note=10; uint64 version=11; repeated FinanceNettingAllocation allocations=12; string created_at=13; string updated_at=14; string effective_at=15; string organization_id=20; string organization_name=21; optional string batch_id=22; optional string batch_no=23; string payable_base_amount=24; string exchange_gain_loss=25; optional string correction_request_id=26; bool can_delete=27; string delete_blocked_reason=28; }
-message FinanceNettingBillBalance { string bill_id=1; string bill_no=2; string bill_date=3; string total_amount=4; string verified_amount=5; string netted_amount=6; string available_amount=7; uint64 version=8; }
-message FinanceNettingPreview { string organization_id=1; string organization_name=2; string settlement_party_id=3; string settlement_party_name=4; string currency=5; repeated FinanceNettingBillBalance receivable_bills=6; repeated FinanceNettingBillBalance payable_bills=7; string receivable_available_amount=8; string payable_available_amount=9; string offset_amount=10; string net_receivable_amount=11; string net_payable_amount=12; }
-message PreviewNettingRequest { string organization_id=1 [(google.api.field_behavior)=REQUIRED]; string settlement_party_id=2 [(google.api.field_behavior)=REQUIRED]; string currency=3 [(google.api.field_behavior)=REQUIRED]; }
-message PreviewNettingResponse { bool success=1; int32 code=2; string message=3; FinanceNettingPreview data=4; string trace_id=5; }
-message NettingBillExpectedVersion { string bill_id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
-message CreateNettingRequest { string organization_id=1 [(google.api.field_behavior)=REQUIRED]; repeated NettingBillExpectedVersion bills=2 [(google.api.field_behavior)=REQUIRED]; optional string note=3; string idempotency_key=4 [(google.api.field_behavior)=REQUIRED]; }
-message CreateNettingResponse { bool success=1; int32 code=2; string message=3; FinanceNetting data=4; string trace_id=5; }
 message DeleteNettingRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
 message DeleteNettingResponse { bool success=1; int32 code=2; string message=3; string trace_id=4; }
 message ListNettingsRequest { int32 page=1; int32 page_size=2; optional string keyword=3; reserved 4; optional string settlement_party_id=5; optional string currency=6; optional string organization_id=7; }
@@ -1002,8 +967,6 @@ message FinanceNettingSummary { repeated FinanceNettingBaseCurrencyAmount amount
 message ListNettingsResponse { bool success=1; int32 code=2; string message=3; repeated FinanceNetting data=4; int64 total=5; string trace_id=6; FinanceNettingSummary summary=7;
   FinanceLedgerMatchedSummary matched_summary = 8;
 }
-message GetNettingRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; }
-message GetNettingResponse { bool success=1; int32 code=2; string message=3; FinanceNetting data=4; string trace_id=5; }
 message ListCommissionEmployeesRequest { int32 page=1; int32 page_size=2; optional string keyword=3; optional string organization_id=4; }
 message CommissionEmployeeOption { string id=1; string display_name=2; }
 message ListCommissionEmployeesResponse { bool success=1; int32 code=2; string message=3; repeated CommissionEmployeeOption data=4; string trace_id=5; int64 total=6; int32 page=7; int32 page_size=8; }

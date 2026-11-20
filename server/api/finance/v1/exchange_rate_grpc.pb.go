@@ -26,7 +26,6 @@ const (
 	ExchangeRateService_DownloadExchangeRateImportTemplate_FullMethodName = "/finance.v1.ExchangeRateService/DownloadExchangeRateImportTemplate"
 	ExchangeRateService_PreviewExchangeRateImport_FullMethodName          = "/finance.v1.ExchangeRateService/PreviewExchangeRateImport"
 	ExchangeRateService_ConfirmExchangeRateImport_FullMethodName          = "/finance.v1.ExchangeRateService/ConfirmExchangeRateImport"
-	ExchangeRateService_GetExchangeRateImport_FullMethodName              = "/finance.v1.ExchangeRateService/GetExchangeRateImport"
 	ExchangeRateService_FetchExchangeRates_FullMethodName                 = "/finance.v1.ExchangeRateService/FetchExchangeRates"
 	ExchangeRateService_SyncExchangeRates_FullMethodName                  = "/finance.v1.ExchangeRateService/SyncExchangeRates"
 )
@@ -47,7 +46,6 @@ type ExchangeRateServiceClient interface {
 	PreviewExchangeRateImport(ctx context.Context, in *PreviewExchangeRateImportRequest, opts ...grpc.CallOption) (*PreviewExchangeRateImportResponse, error)
 	// ConfirmExchangeRateImport 使用预检令牌确认整批导入。
 	ConfirmExchangeRateImport(ctx context.Context, in *ConfirmExchangeRateImportRequest, opts ...grpc.CallOption) (*ConfirmExchangeRateImportResponse, error)
-	GetExchangeRateImport(ctx context.Context, in *GetExchangeRateImportRequest, opts ...grpc.CallOption) (*GetExchangeRateImportResponse, error)
 	// FetchExchangeRates 按当前组织本币与目标周抓取官方/市场牌价，返回结构化预览，
 	// 不落库；数据来源与换算路径在预览中明示，抓取失败返回业务错误。
 	FetchExchangeRates(ctx context.Context, in *FetchExchangeRatesRequest, opts ...grpc.CallOption) (*FetchExchangeRatesResponse, error)
@@ -133,16 +131,6 @@ func (c *exchangeRateServiceClient) ConfirmExchangeRateImport(ctx context.Contex
 	return out, nil
 }
 
-func (c *exchangeRateServiceClient) GetExchangeRateImport(ctx context.Context, in *GetExchangeRateImportRequest, opts ...grpc.CallOption) (*GetExchangeRateImportResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetExchangeRateImportResponse)
-	err := c.cc.Invoke(ctx, ExchangeRateService_GetExchangeRateImport_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *exchangeRateServiceClient) FetchExchangeRates(ctx context.Context, in *FetchExchangeRatesRequest, opts ...grpc.CallOption) (*FetchExchangeRatesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(FetchExchangeRatesResponse)
@@ -179,7 +167,6 @@ type ExchangeRateServiceServer interface {
 	PreviewExchangeRateImport(context.Context, *PreviewExchangeRateImportRequest) (*PreviewExchangeRateImportResponse, error)
 	// ConfirmExchangeRateImport 使用预检令牌确认整批导入。
 	ConfirmExchangeRateImport(context.Context, *ConfirmExchangeRateImportRequest) (*ConfirmExchangeRateImportResponse, error)
-	GetExchangeRateImport(context.Context, *GetExchangeRateImportRequest) (*GetExchangeRateImportResponse, error)
 	// FetchExchangeRates 按当前组织本币与目标周抓取官方/市场牌价，返回结构化预览，
 	// 不落库；数据来源与换算路径在预览中明示，抓取失败返回业务错误。
 	FetchExchangeRates(context.Context, *FetchExchangeRatesRequest) (*FetchExchangeRatesResponse, error)
@@ -215,9 +202,6 @@ func (UnimplementedExchangeRateServiceServer) PreviewExchangeRateImport(context.
 }
 func (UnimplementedExchangeRateServiceServer) ConfirmExchangeRateImport(context.Context, *ConfirmExchangeRateImportRequest) (*ConfirmExchangeRateImportResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ConfirmExchangeRateImport not implemented")
-}
-func (UnimplementedExchangeRateServiceServer) GetExchangeRateImport(context.Context, *GetExchangeRateImportRequest) (*GetExchangeRateImportResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetExchangeRateImport not implemented")
 }
 func (UnimplementedExchangeRateServiceServer) FetchExchangeRates(context.Context, *FetchExchangeRatesRequest) (*FetchExchangeRatesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method FetchExchangeRates not implemented")
@@ -372,24 +356,6 @@ func _ExchangeRateService_ConfirmExchangeRateImport_Handler(srv interface{}, ctx
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ExchangeRateService_GetExchangeRateImport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetExchangeRateImportRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ExchangeRateServiceServer).GetExchangeRateImport(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ExchangeRateService_GetExchangeRateImport_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ExchangeRateServiceServer).GetExchangeRateImport(ctx, req.(*GetExchangeRateImportRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _ExchangeRateService_FetchExchangeRates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(FetchExchangeRatesRequest)
 	if err := dec(in); err != nil {
@@ -460,10 +426,6 @@ var ExchangeRateService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ConfirmExchangeRateImport",
 			Handler:    _ExchangeRateService_ConfirmExchangeRateImport_Handler,
-		},
-		{
-			MethodName: "GetExchangeRateImport",
-			Handler:    _ExchangeRateService_GetExchangeRateImport_Handler,
 		},
 		{
 			MethodName: "FetchExchangeRates",

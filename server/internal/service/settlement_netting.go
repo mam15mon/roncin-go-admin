@@ -55,80 +55,6 @@ func (s *SettlementService) ListNettings(ctx context.Context, request *v1.ListNe
 	}), nil
 }
 
-func (s *SettlementService) PreviewNetting(ctx context.Context, request *v1.PreviewNettingRequest) (*v1.PreviewNettingResponse, error) {
-	principal, principalErr := biz.RequirePrincipal(ctx)
-	if principalErr != nil {
-		return nil, principalErr
-	}
-	rawOrganizationID := strings.TrimSpace(request.GetOrganizationId())
-	settlementPartyID, partyErr := uuid.Parse(strings.TrimSpace(request.GetSettlementPartyId()))
-	if rawOrganizationID == "" || partyErr != nil {
-		return nil, biz.ErrFinanceNettingInvalid
-	}
-	organizationIDs, scopeErr := organizationIDsForRequestedOrganization(principal, access.FinanceNettingCreate, true, &rawOrganizationID)
-	if scopeErr != nil {
-		return nil, scopeErr
-	}
-	if len(organizationIDs) != 1 {
-		return nil, biz.ErrFinanceNettingInvalid
-	}
-	preview, err := s.nettingUsecase.Preview(ctx, organizationIDs[0], settlementPartyID, request.GetCurrency())
-	if err != nil {
-		return nil, err
-	}
-	return ok(ctx, &v1.PreviewNettingResponse{Data: financeNettingPreviewToAPI(preview)}), nil
-}
-
-func (s *SettlementService) CreateNetting(ctx context.Context, request *v1.CreateNettingRequest) (*v1.CreateNettingResponse, error) {
-	principal, principalErr := biz.RequirePrincipal(ctx)
-	if principalErr != nil {
-		return nil, principalErr
-	}
-	rawOrganizationID := strings.TrimSpace(request.GetOrganizationId())
-	if rawOrganizationID == "" {
-		return nil, biz.ErrFinanceNettingInvalid
-	}
-	organizationIDs, scopeErr := organizationIDsForRequestedOrganization(principal, access.FinanceNettingCreate, true, &rawOrganizationID)
-	if scopeErr != nil {
-		return nil, scopeErr
-	}
-	if len(organizationIDs) != 1 {
-		return nil, biz.ErrFinanceNettingInvalid
-	}
-	bills := make([]biz.FinanceNettingBillVersion, 0, len(request.GetBills()))
-	for _, item := range request.GetBills() {
-		if item == nil {
-			return nil, biz.ErrFinanceNettingInvalid
-		}
-		billID, parseErr := uuid.Parse(strings.TrimSpace(item.GetBillId()))
-		if parseErr != nil {
-			return nil, biz.ErrFinanceNettingInvalid
-		}
-		bills = append(bills, biz.FinanceNettingBillVersion{BillID: billID, ExpectedVersion: item.GetExpectedVersion()})
-	}
-	item, err := s.nettingUsecase.Create(ctx, organizationIDs[0], principal.UserID, biz.CreateFinanceNettingInput{Bills: bills, Note: request.Note, IdempotencyKey: request.GetIdempotencyKey()})
-	if err != nil {
-		return nil, err
-	}
-	return ok(ctx, &v1.CreateNettingResponse{Data: financeNettingToAPI(item)}), nil
-}
-
-func (s *SettlementService) GetNetting(ctx context.Context, request *v1.GetNettingRequest) (*v1.GetNettingResponse, error) {
-	principal, id, err := financePrincipalAndID(ctx, request.GetId())
-	if err != nil {
-		return nil, err
-	}
-	organizationIDs, scopeErr := organizationIDsForPermission(principal, access.FinanceNettingRead, false)
-	if scopeErr != nil {
-		return nil, scopeErr
-	}
-	item, err := s.nettingUsecase.Get(ctx, organizationIDs, id)
-	if err != nil {
-		return nil, err
-	}
-	return ok(ctx, &v1.GetNettingResponse{Data: financeNettingToAPI(item)}), nil
-}
-
 func (s *SettlementService) DeleteNetting(ctx context.Context, request *v1.DeleteNettingRequest) (*v1.DeleteNettingResponse, error) {
 	principal, id, err := financePrincipalAndID(ctx, request.GetId())
 	if err != nil {
@@ -167,31 +93,6 @@ func financeNettingToAPI(item *biz.FinanceNetting) *v1.FinanceNetting {
 		CreatedAt:   item.CreatedAt.UTC().Format(time.RFC3339), UpdatedAt: item.UpdatedAt.UTC().Format(time.RFC3339),
 		EffectiveAt: item.EffectiveAt.UTC().Format(time.RFC3339), CanDelete: item.CanDelete, DeleteBlockedReason: item.DeleteBlockedReason,
 		BatchId: uuidStringPtr(item.BatchID), BatchNo: financeOptionalValue(item.BatchNo),
-	}
-}
-
-func financeNettingPreviewToAPI(preview *biz.FinanceNettingPreview) *v1.FinanceNettingPreview {
-	if preview == nil {
-		return nil
-	}
-	toBalances := func(items []*biz.FinanceNettingBillBalance) []*v1.FinanceNettingBillBalance {
-		result := make([]*v1.FinanceNettingBillBalance, 0, len(items))
-		for _, item := range items {
-			result = append(result, &v1.FinanceNettingBillBalance{
-				BillId: item.BillID.String(), BillNo: item.BillNo, BillDate: item.BillDate,
-				TotalAmount: item.TotalAmount.StringFixed(8), VerifiedAmount: item.VerifiedAmount.StringFixed(8),
-				NettedAmount: item.NettedAmount.StringFixed(8), AvailableAmount: item.AvailableAmount.StringFixed(8),
-				Version: item.Version,
-			})
-		}
-		return result
-	}
-	return &v1.FinanceNettingPreview{
-		OrganizationId: preview.OrganizationID.String(), OrganizationName: preview.OrganizationName,
-		SettlementPartyId: preview.SettlementPartyID.String(), SettlementPartyName: preview.SettlementPartyName,
-		Currency: preview.Currency, ReceivableBills: toBalances(preview.ReceivableBills), PayableBills: toBalances(preview.PayableBills),
-		ReceivableAvailableAmount: preview.ReceivableAvailableAmount.StringFixed(8), PayableAvailableAmount: preview.PayableAvailableAmount.StringFixed(8),
-		OffsetAmount: preview.OffsetAmount.StringFixed(8), NetReceivableAmount: preview.NetReceivableAmount.StringFixed(8), NetPayableAmount: preview.NetPayableAmount.StringFixed(8),
 	}
 }
 

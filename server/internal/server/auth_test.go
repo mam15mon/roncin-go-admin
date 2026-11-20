@@ -198,7 +198,7 @@ func TestFinanceNettingPermissionResolvesAttachedOrganizationScope(t *testing.T)
 	// netting read 的读取范围不得进入任一 netting 写命令的可写目标组织（Service 层按此范围执行写入）。
 	for _, permission := range []string{access.FinanceNettingCreate, access.FinanceNettingDelete} {
 		writeRule := accessRule{permission: permission, scope: biz.DataScopeOrganization}
-		if !hasPermission(&financev1.CreateNettingRequest{}, principal, writeRule) {
+		if !hasPermission(&financev1.DeleteNettingRequest{}, principal, writeRule) {
 			t.Fatalf("netting 写命令应通过 %s 的网关粗门", permission)
 		}
 		writeIDs := organizationIDsForPermission(principal, permission, true)
@@ -801,7 +801,7 @@ func TestDisabledSelfCannotPassResourcePermissionGates(t *testing.T) {
 		operation  access.OrderOperation
 	}{
 		{"账单查询", &financev1.ListBillsRequest{}, access.FinanceBillRead, ""},
-		{"账单写入", &financev1.CreateBillRequest{}, access.FinanceBillCreate, ""},
+		{"账单写入", &financev1.CreateBillBatchRequest{}, access.FinanceBillCreate, ""},
 		{"往来单位查询", &partnerv1.ListPartnersRequest{}, access.PartnerRead, ""},
 		{"往来单位写入", &partnerv1.CreatePartnerRequest{}, access.PartnerCreate, ""},
 		{"订单查询", &orderv1.ListOrdersRequest{}, access.OrderPermission(access.OrderBusinessSE, access.OrderRead), access.OrderRead},

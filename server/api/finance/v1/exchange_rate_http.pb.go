@@ -22,7 +22,6 @@ const OperationExchangeRateServiceCreateExchangeRateSetting = "/finance.v1.Excha
 const OperationExchangeRateServiceDisableExchangeRateSetting = "/finance.v1.ExchangeRateService/DisableExchangeRateSetting"
 const OperationExchangeRateServiceDownloadExchangeRateImportTemplate = "/finance.v1.ExchangeRateService/DownloadExchangeRateImportTemplate"
 const OperationExchangeRateServiceFetchExchangeRates = "/finance.v1.ExchangeRateService/FetchExchangeRates"
-const OperationExchangeRateServiceGetExchangeRateImport = "/finance.v1.ExchangeRateService/GetExchangeRateImport"
 const OperationExchangeRateServiceListExchangeRateSettings = "/finance.v1.ExchangeRateService/ListExchangeRateSettings"
 const OperationExchangeRateServicePreviewExchangeRateImport = "/finance.v1.ExchangeRateService/PreviewExchangeRateImport"
 const OperationExchangeRateServiceSyncExchangeRates = "/finance.v1.ExchangeRateService/SyncExchangeRates"
@@ -38,7 +37,6 @@ type ExchangeRateServiceHTTPServer interface {
 	// FetchExchangeRates FetchExchangeRates 按当前组织本币与目标周抓取官方/市场牌价，返回结构化预览，
 	// 不落库；数据来源与换算路径在预览中明示，抓取失败返回业务错误。
 	FetchExchangeRates(context.Context, *FetchExchangeRatesRequest) (*FetchExchangeRatesResponse, error)
-	GetExchangeRateImport(context.Context, *GetExchangeRateImportRequest) (*GetExchangeRateImportResponse, error)
 	ListExchangeRateSettings(context.Context, *ListExchangeRateSettingsRequest) (*ListExchangeRateSettingsResponse, error)
 	// PreviewExchangeRateImport PreviewExchangeRateImport 解析并严格预检 Excel，不写入汇率设置。
 	PreviewExchangeRateImport(context.Context, *PreviewExchangeRateImportRequest) (*PreviewExchangeRateImportResponse, error)
@@ -56,7 +54,6 @@ func RegisterExchangeRateServiceHTTPServer(s *http.Server, srv ExchangeRateServi
 	r.Handle("GET", "/api/v1/finance/exchange-rate-import-template", _ExchangeRateService_DownloadExchangeRateImportTemplate0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/exchange-rate-imports/preview", _ExchangeRateService_PreviewExchangeRateImport0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/exchange-rate-imports", _ExchangeRateService_ConfirmExchangeRateImport0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/exchange-rate-imports/{id}", _ExchangeRateService_GetExchangeRateImport0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/exchange-rate-syncs/fetch", _ExchangeRateService_FetchExchangeRates0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/exchange-rate-syncs", _ExchangeRateService_SyncExchangeRates0_HTTP_Handler(srv))
 }
@@ -200,28 +197,6 @@ func _ExchangeRateService_ConfirmExchangeRateImport0_HTTP_Handler(srv ExchangeRa
 	}
 }
 
-func _ExchangeRateService_GetExchangeRateImport0_HTTP_Handler(srv ExchangeRateServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetExchangeRateImportRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationExchangeRateServiceGetExchangeRateImport)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetExchangeRateImport(ctx, req.(*GetExchangeRateImportRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetExchangeRateImportResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
 func _ExchangeRateService_FetchExchangeRates0_HTTP_Handler(srv ExchangeRateServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in FetchExchangeRatesRequest
@@ -270,7 +245,6 @@ type ExchangeRateServiceHTTPClient interface {
 	// FetchExchangeRates FetchExchangeRates 按当前组织本币与目标周抓取官方/市场牌价，返回结构化预览，
 	// 不落库；数据来源与换算路径在预览中明示，抓取失败返回业务错误。
 	FetchExchangeRates(ctx context.Context, req *FetchExchangeRatesRequest, opts ...http.CallOption) (rsp *FetchExchangeRatesResponse, err error)
-	GetExchangeRateImport(ctx context.Context, req *GetExchangeRateImportRequest, opts ...http.CallOption) (rsp *GetExchangeRateImportResponse, err error)
 	ListExchangeRateSettings(ctx context.Context, req *ListExchangeRateSettingsRequest, opts ...http.CallOption) (rsp *ListExchangeRateSettingsResponse, err error)
 	// PreviewExchangeRateImport PreviewExchangeRateImport 解析并严格预检 Excel，不写入汇率设置。
 	PreviewExchangeRateImport(ctx context.Context, req *PreviewExchangeRateImportRequest, opts ...http.CallOption) (rsp *PreviewExchangeRateImportResponse, err error)
@@ -369,22 +343,6 @@ func (c *ExchangeRateServiceHTTPClientImpl) FetchExchangeRates(ctx context.Conte
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *ExchangeRateServiceHTTPClientImpl) GetExchangeRateImport(ctx context.Context, in *GetExchangeRateImportRequest, opts ...http.CallOption) (*GetExchangeRateImportResponse, error) {
-	var out GetExchangeRateImportResponse
-	pattern := "/api/v1/finance/exchange-rate-imports/{id}"
-	path := http.BuildPath(pattern, in, http.WithQueryParams())
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.Operation(OperationExchangeRateServiceGetExchangeRateImport),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

@@ -4,7 +4,6 @@ import (
 	"context"
 	"github.com/go-kratos/kratos/v3/errors"
 	"strings"
-	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
@@ -14,8 +13,6 @@ import (
 	financenettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	financenettingallocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	verificationallocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
-	organizationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
-	partnerent "github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
 	"github.com/shopspring/decimal"
 )
@@ -95,42 +92,6 @@ func financeNettingQueryWithRelations(query *ent.FinanceNettingQuery) *ent.Finan
 	})
 }
 
-func (r *financeNettingRepo) Get(ctx context.Context, organizationIDs []uuid.UUID, id uuid.UUID) (*biz.FinanceNetting, error) {
-	client, err := r.data.client(ctx)
-	if err != nil {
-		return nil, err
-	}
-	item, err := financeNettingQueryWithRelations(client.FinanceNetting.Query()).
-		Where(financenettingent.IDEQ(id), financenettingent.OrganizationIDIn(organizationIDs...)).Only(ctx)
-	if err != nil {
-		return nil, mapEntError(err, biz.ErrFinanceNettingNotFound, nil)
-	}
-	result, err := financeNettingToBiz(item)
-	if err != nil {
-		return nil, err
-	}
-	if err := enrichNettingDeletion(ctx, client, []*biz.FinanceNetting{result}); err != nil {
-		return nil, err
-	}
-	return result, nil
-}
-
-func (r *financeNettingRepo) GetByKey(ctx context.Context, organizationID uuid.UUID, idempotencyKey string) (*biz.FinanceNetting, error) {
-	client, err := r.data.client(ctx)
-	if err != nil {
-		return nil, err
-	}
-	item, err := financeNettingQueryWithRelations(client.FinanceNetting.Query()).
-		Where(financenettingent.OrganizationIDEQ(organizationID), financenettingent.IdempotencyKeyEQ(idempotencyKey)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	return financeNettingToBiz(item)
-}
-
 func (r *financeNettingRepo) LockNetting(ctx context.Context, organizationIDs []uuid.UUID, id uuid.UUID) (*biz.FinanceNetting, error) {
 	client, err := r.data.client(ctx)
 	if err != nil {
@@ -170,75 +131,6 @@ func (r *financeNettingRepo) LockNetting(ctx context.Context, organizationIDs []
 		return nil, mapEntError(err, biz.ErrFinanceNettingNotFound, nil)
 	}
 	return financeNettingToBiz(item)
-}
-
-// LoadPreview 按组织、结算单位和账单币种读取账单的双向余额事实；预览只读，不加锁。
-func (r *financeNettingRepo) LoadPreview(ctx context.Context, organizationID, settlementPartyID uuid.UUID, currency string) (*biz.FinanceNettingPreview, error) {
-	client, err := r.data.client(ctx)
-	if err != nil {
-		return nil, err
-	}
-	organization, err := client.Organization.Query().Where(organizationent.IDEQ(organizationID)).Only(ctx)
-	if err != nil {
-		return nil, mapEntError(err, biz.ErrFinanceNettingNotFound, nil)
-	}
-	party, err := client.Partner.Query().Where(partnerent.IDEQ(settlementPartyID), partnerent.OrganizationIDEQ(organizationID)).Only(ctx)
-	if err != nil {
-		return nil, mapEntError(err, biz.ErrFinanceNettingMismatch, nil)
-	}
-	bills, err := client.FinanceBill.Query().
-		Where(
-			financebillent.OrganizationIDEQ(organizationID),
-			financebillent.SettlementPartyIDEQ(settlementPartyID),
-			financebillent.CurrencyEQ(currency),
-			billPositiveOutstandingPredicate(),
-		).Order(financebillent.ByID()).
-		Limit(biz.MaxFinanceNettingBills + 1).
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if len(bills) > biz.MaxFinanceNettingBills {
-		return nil, biz.ErrFinanceNettingTooManyBills
-	}
-	billIDs := make([]uuid.UUID, 0, len(bills))
-	for _, bill := range bills {
-		billIDs = append(billIDs, bill.ID)
-	}
-	verifiedSums, err := loadFinanceBillVerifiedAmounts(ctx, client, billIDs)
-	if err != nil {
-		return nil, err
-	}
-	nettedSums, err := loadFinanceBillNettedAmounts(ctx, client, billIDs)
-	if err != nil {
-		return nil, err
-	}
-	preview := &biz.FinanceNettingPreview{
-		OrganizationID: organizationID, SettlementPartyID: settlementPartyID,
-		OrganizationName: organization.Name, SettlementPartyName: party.LegalName, Currency: currency,
-		ReceivableBills: make([]*biz.FinanceNettingBillBalance, 0), PayableBills: make([]*biz.FinanceNettingBillBalance, 0),
-	}
-	for _, bill := range bills {
-		total, parseErr := decimalOf(bill.TotalAmount)
-		if parseErr != nil {
-			return nil, parseErr
-		}
-		balance := &biz.FinanceNettingBillBalance{
-			BillID: bill.ID, BillNo: bill.BillNo, BillDate: bill.BillDate,
-			TotalAmount: total, VerifiedAmount: verifiedSums[bill.ID].Round(8), NettedAmount: nettedSums[bill.ID].Round(8),
-			Version: bill.Version,
-		}
-		balance.AvailableAmount = total.Sub(balance.VerifiedAmount).Sub(balance.NettedAmount)
-		if balance.AvailableAmount.IsNegative() {
-			balance.AvailableAmount = decimal.Zero
-		}
-		if bill.Direction == financebillent.DirectionRECEIVABLE {
-			preview.ReceivableBills = append(preview.ReceivableBills, balance)
-		} else {
-			preview.PayableBills = append(preview.PayableBills, balance)
-		}
-	}
-	return preview, nil
 }
 
 func loadFinanceBillVerifiedAmounts(ctx context.Context, client *ent.Client, billIDs []uuid.UUID) (map[uuid.UUID]decimal.Decimal, error) {
@@ -349,53 +241,6 @@ func (r *financeNettingRepo) LockNettingBills(ctx context.Context, organizationI
 		return nil, err
 	}
 	return result, nil
-}
-
-func (r *financeNettingRepo) Create(ctx context.Context, organizationID, _ uuid.UUID, netting *biz.FinanceNetting, audit *biz.AuditEvent) (*biz.FinanceNetting, error) {
-	if err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		now := time.Now().UTC()
-		rule, sequence, err := allocateNumberInTx(ctx, tx, organizationID, biz.DocumentTypeNetting, now)
-		if err != nil {
-			return err
-		}
-		netting.NettingNo, err = biz.FormatAllocatedNumber(now, rule, sequence, "")
-		if err != nil {
-			return err
-		}
-		_, err = tx.FinanceNetting.Create().
-			SetID(netting.ID).SetOrganizationID(organizationID).SetNettingNo(netting.NettingNo).
-			SetIdempotencyKey(netting.IdempotencyKey).SetRequestHash(netting.RequestHash).
-			SetNillableCorrectionRequestID(netting.CorrectionRequestID).SetNillableBatchID(netting.BatchID).SetEffectiveAt(now).
-			SetSettlementPartyID(netting.SettlementPartyID).SetSettlementPartyName(netting.SettlementPartyName).
-			SetCurrency(netting.Currency).SetAmount(netting.Amount.StringFixed(8)).
-			SetBaseCurrency(netting.BaseCurrency).SetBaseCurrencyAmount(netting.BaseCurrencyAmount.StringFixed(8)).
-			SetPayableBaseAmount(netting.PayableBaseAmount.StringFixed(8)).
-			SetExchangeGainLoss(netting.ExchangeGainLoss.StringFixed(8)).
-			SetNillableNote(netting.Note).SetVersion(1).Save(ctx)
-		if err != nil {
-			return mapEntConstraint(err, "financenetting_organization_id_idempotency_key", biz.ErrFinanceNettingIdempotency)
-		}
-		builders := make([]*ent.FinanceNettingAllocationCreate, 0, len(netting.Allocations))
-		for _, allocation := range netting.Allocations {
-			builders = append(builders, tx.FinanceNettingAllocation.Create().
-				SetNillableSourceFeeID(allocation.SourceFeeID).SetID(allocation.ID).SetNettingID(netting.ID).SetBillID(allocation.BillID).SetBillNo(allocation.BillNo).
-				SetDirection(financenettingallocationent.Direction(allocation.Direction)).
-				SetAmount(allocation.Amount.StringFixed(8)).SetBaseCurrencyAmount(allocation.BaseCurrencyAmount.StringFixed(8)))
-		}
-		if _, err = tx.FinanceNettingAllocation.CreateBulk(builders...).Save(ctx); err != nil {
-			return mapEntConstraint(err, "netting_allocation_pair_unique", biz.ErrFinanceNettingInvalid)
-		}
-		if err := validateFinanceCorrectionCoverages(ctx, tx.Client(), nettingBillIDs(netting)); err != nil {
-			return err
-		}
-		return writeAudit(ctx, tx.AuditLog, audit)
-	}); err != nil {
-		return nil, err
-	}
-	if _, transactional := transactionFromContext(ctx); transactional {
-		return netting, nil
-	}
-	return r.Get(ctx, []uuid.UUID{organizationID}, netting.ID)
 }
 
 func nettingBillIDs(item *biz.FinanceNetting) []uuid.UUID {

@@ -25,9 +25,6 @@ const OperationFeeCatalogServiceListBillingUnits = "/finance.v1.FeeCatalogServic
 const OperationFeeCatalogServiceListFeeSettingTemplates = "/finance.v1.FeeCatalogService/ListFeeSettingTemplates"
 const OperationFeeCatalogServiceListFeeSettings = "/finance.v1.FeeCatalogService/ListFeeSettings"
 const OperationFeeCatalogServiceListTaxableServices = "/finance.v1.FeeCatalogService/ListTaxableServices"
-const OperationFeeCatalogServiceSearchBillingUnits = "/finance.v1.FeeCatalogService/SearchBillingUnits"
-const OperationFeeCatalogServiceSearchFeeSettings = "/finance.v1.FeeCatalogService/SearchFeeSettings"
-const OperationFeeCatalogServiceSearchTaxableServices = "/finance.v1.FeeCatalogService/SearchTaxableServices"
 const OperationFeeCatalogServiceUpdateBillingUnit = "/finance.v1.FeeCatalogService/UpdateBillingUnit"
 const OperationFeeCatalogServiceUpdateFeeSetting = "/finance.v1.FeeCatalogService/UpdateFeeSetting"
 const OperationFeeCatalogServiceUpdateFeeSettingTemplate = "/finance.v1.FeeCatalogService/UpdateFeeSettingTemplate"
@@ -42,9 +39,6 @@ type FeeCatalogServiceHTTPServer interface {
 	ListFeeSettingTemplates(context.Context, *ListFeeSettingTemplatesRequest) (*ListFeeSettingTemplatesResponse, error)
 	ListFeeSettings(context.Context, *ListFeeSettingsRequest) (*ListFeeSettingsResponse, error)
 	ListTaxableServices(context.Context, *ListTaxableServicesRequest) (*ListTaxableServicesResponse, error)
-	SearchBillingUnits(context.Context, *SearchBillingUnitsRequest) (*SearchBillingUnitsResponse, error)
-	SearchFeeSettings(context.Context, *SearchFeeSettingsRequest) (*SearchFeeSettingsResponse, error)
-	SearchTaxableServices(context.Context, *SearchTaxableServicesRequest) (*SearchTaxableServicesResponse, error)
 	UpdateBillingUnit(context.Context, *UpdateBillingUnitRequest) (*UpdateBillingUnitResponse, error)
 	UpdateFeeSetting(context.Context, *UpdateFeeSettingRequest) (*UpdateFeeSettingResponse, error)
 	UpdateFeeSettingTemplate(context.Context, *UpdateFeeSettingTemplateRequest) (*UpdateFeeSettingTemplateResponse, error)
@@ -57,15 +51,12 @@ func RegisterFeeCatalogServiceHTTPServer(s *http.Server, srv FeeCatalogServiceHT
 	r.Handle("POST", "/api/v1/finance/fee-setting-templates", _FeeCatalogService_CreateFeeSettingTemplate0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/finance/fee-setting-templates/{id}", _FeeCatalogService_UpdateFeeSettingTemplate0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/fee-settings", _FeeCatalogService_ListFeeSettings0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/fee-settings/search", _FeeCatalogService_SearchFeeSettings0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/fee-settings", _FeeCatalogService_CreateFeeSetting0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/finance/fee-settings/{id}", _FeeCatalogService_UpdateFeeSetting0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/billing-units", _FeeCatalogService_ListBillingUnits0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/billing-units/search", _FeeCatalogService_SearchBillingUnits0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/billing-units", _FeeCatalogService_CreateBillingUnit0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/finance/billing-units/{id}", _FeeCatalogService_UpdateBillingUnit0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/taxable-services", _FeeCatalogService_ListTaxableServices0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/taxable-services/search", _FeeCatalogService_SearchTaxableServices0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/taxable-services", _FeeCatalogService_CreateTaxableService0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/finance/taxable-services/{id}", _FeeCatalogService_UpdateTaxableService0_HTTP_Handler(srv))
 }
@@ -149,25 +140,6 @@ func _FeeCatalogService_ListFeeSettings0_HTTP_Handler(srv FeeCatalogServiceHTTPS
 	}
 }
 
-func _FeeCatalogService_SearchFeeSettings0_HTTP_Handler(srv FeeCatalogServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SearchFeeSettingsRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationFeeCatalogServiceSearchFeeSettings)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SearchFeeSettings(ctx, req.(*SearchFeeSettingsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SearchFeeSettingsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
 func _FeeCatalogService_CreateFeeSetting0_HTTP_Handler(srv FeeCatalogServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in CreateFeeSettingRequest
@@ -224,25 +196,6 @@ func _FeeCatalogService_ListBillingUnits0_HTTP_Handler(srv FeeCatalogServiceHTTP
 			return err
 		}
 		reply := out.(*ListBillingUnitsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _FeeCatalogService_SearchBillingUnits0_HTTP_Handler(srv FeeCatalogServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SearchBillingUnitsRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationFeeCatalogServiceSearchBillingUnits)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SearchBillingUnits(ctx, req.(*SearchBillingUnitsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SearchBillingUnitsResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -307,25 +260,6 @@ func _FeeCatalogService_ListTaxableServices0_HTTP_Handler(srv FeeCatalogServiceH
 	}
 }
 
-func _FeeCatalogService_SearchTaxableServices0_HTTP_Handler(srv FeeCatalogServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SearchTaxableServicesRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationFeeCatalogServiceSearchTaxableServices)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SearchTaxableServices(ctx, req.(*SearchTaxableServicesRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SearchTaxableServicesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
 func _FeeCatalogService_CreateTaxableService0_HTTP_Handler(srv FeeCatalogServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in CreateTaxableServiceRequest
@@ -376,9 +310,6 @@ type FeeCatalogServiceHTTPClient interface {
 	ListFeeSettingTemplates(ctx context.Context, req *ListFeeSettingTemplatesRequest, opts ...http.CallOption) (rsp *ListFeeSettingTemplatesResponse, err error)
 	ListFeeSettings(ctx context.Context, req *ListFeeSettingsRequest, opts ...http.CallOption) (rsp *ListFeeSettingsResponse, err error)
 	ListTaxableServices(ctx context.Context, req *ListTaxableServicesRequest, opts ...http.CallOption) (rsp *ListTaxableServicesResponse, err error)
-	SearchBillingUnits(ctx context.Context, req *SearchBillingUnitsRequest, opts ...http.CallOption) (rsp *SearchBillingUnitsResponse, err error)
-	SearchFeeSettings(ctx context.Context, req *SearchFeeSettingsRequest, opts ...http.CallOption) (rsp *SearchFeeSettingsResponse, err error)
-	SearchTaxableServices(ctx context.Context, req *SearchTaxableServicesRequest, opts ...http.CallOption) (rsp *SearchTaxableServicesResponse, err error)
 	UpdateBillingUnit(ctx context.Context, req *UpdateBillingUnitRequest, opts ...http.CallOption) (rsp *UpdateBillingUnitResponse, err error)
 	UpdateFeeSetting(ctx context.Context, req *UpdateFeeSettingRequest, opts ...http.CallOption) (rsp *UpdateFeeSettingResponse, err error)
 	UpdateFeeSettingTemplate(ctx context.Context, req *UpdateFeeSettingTemplateRequest, opts ...http.CallOption) (rsp *UpdateFeeSettingTemplateResponse, err error)
@@ -516,54 +447,6 @@ func (c *FeeCatalogServiceHTTPClientImpl) ListTaxableServices(ctx context.Contex
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationFeeCatalogServiceListTaxableServices),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *FeeCatalogServiceHTTPClientImpl) SearchBillingUnits(ctx context.Context, in *SearchBillingUnitsRequest, opts ...http.CallOption) (*SearchBillingUnitsResponse, error) {
-	var out SearchBillingUnitsResponse
-	pattern := "/api/v1/finance/billing-units/search"
-	path := http.BuildPath(pattern, in, http.WithQueryParams())
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.Operation(OperationFeeCatalogServiceSearchBillingUnits),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *FeeCatalogServiceHTTPClientImpl) SearchFeeSettings(ctx context.Context, in *SearchFeeSettingsRequest, opts ...http.CallOption) (*SearchFeeSettingsResponse, error) {
-	var out SearchFeeSettingsResponse
-	pattern := "/api/v1/finance/fee-settings/search"
-	path := http.BuildPath(pattern, in, http.WithQueryParams())
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.Operation(OperationFeeCatalogServiceSearchFeeSettings),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *FeeCatalogServiceHTTPClientImpl) SearchTaxableServices(ctx context.Context, in *SearchTaxableServicesRequest, opts ...http.CallOption) (*SearchTaxableServicesResponse, error) {
-	var out SearchTaxableServicesResponse
-	pattern := "/api/v1/finance/taxable-services/search"
-	path := http.BuildPath(pattern, in, http.WithQueryParams())
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.Operation(OperationFeeCatalogServiceSearchTaxableServices),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)

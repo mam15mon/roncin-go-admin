@@ -28,7 +28,6 @@ const (
 	SettlementService_ListBillSettlementAccountCandidates_FullMethodName       = "/finance.v1.SettlementService/ListBillSettlementAccountCandidates"
 	SettlementService_ListBillSettlementAccountUpdateCandidates_FullMethodName = "/finance.v1.SettlementService/ListBillSettlementAccountUpdateCandidates"
 	SettlementService_GetBill_FullMethodName                                   = "/finance.v1.SettlementService/GetBill"
-	SettlementService_CreateBill_FullMethodName                                = "/finance.v1.SettlementService/CreateBill"
 	SettlementService_PreviewBillBatch_FullMethodName                          = "/finance.v1.SettlementService/PreviewBillBatch"
 	SettlementService_CreateBillBatch_FullMethodName                           = "/finance.v1.SettlementService/CreateBillBatch"
 	SettlementService_UpdateBill_FullMethodName                                = "/finance.v1.SettlementService/UpdateBill"
@@ -57,9 +56,6 @@ const (
 	SettlementService_CreateVerification_FullMethodName                        = "/finance.v1.SettlementService/CreateVerification"
 	SettlementService_DeleteVerification_FullMethodName                        = "/finance.v1.SettlementService/DeleteVerification"
 	SettlementService_ListNettings_FullMethodName                              = "/finance.v1.SettlementService/ListNettings"
-	SettlementService_PreviewNetting_FullMethodName                            = "/finance.v1.SettlementService/PreviewNetting"
-	SettlementService_CreateNetting_FullMethodName                             = "/finance.v1.SettlementService/CreateNetting"
-	SettlementService_GetNetting_FullMethodName                                = "/finance.v1.SettlementService/GetNetting"
 	SettlementService_DeleteNetting_FullMethodName                             = "/finance.v1.SettlementService/DeleteNetting"
 	SettlementService_ListCommissionEmployees_FullMethodName                   = "/finance.v1.SettlementService/ListCommissionEmployees"
 	SettlementService_ListCommissionRules_FullMethodName                       = "/finance.v1.SettlementService/ListCommissionRules"
@@ -98,7 +94,6 @@ type SettlementServiceClient interface {
 	ListBillSettlementAccountCandidates(ctx context.Context, in *ListBillSettlementAccountCandidatesRequest, opts ...grpc.CallOption) (*ListBillSettlementAccountCandidatesResponse, error)
 	ListBillSettlementAccountUpdateCandidates(ctx context.Context, in *ListBillSettlementAccountUpdateCandidatesRequest, opts ...grpc.CallOption) (*ListBillSettlementAccountUpdateCandidatesResponse, error)
 	GetBill(ctx context.Context, in *GetBillRequest, opts ...grpc.CallOption) (*GetBillResponse, error)
-	CreateBill(ctx context.Context, in *CreateBillRequest, opts ...grpc.CallOption) (*CreateBillResponse, error)
 	PreviewBillBatch(ctx context.Context, in *PreviewBillBatchRequest, opts ...grpc.CallOption) (*PreviewBillBatchResponse, error)
 	CreateBillBatch(ctx context.Context, in *CreateBillBatchRequest, opts ...grpc.CallOption) (*CreateBillBatchResponse, error)
 	UpdateBill(ctx context.Context, in *UpdateBillRequest, opts ...grpc.CallOption) (*UpdateBillResponse, error)
@@ -134,9 +129,6 @@ type SettlementServiceClient interface {
 	DeleteVerification(ctx context.Context, in *DeleteVerificationRequest, opts ...grpc.CallOption) (*DeleteVerificationResponse, error)
 	// 对冲单：按组织、结算单位和账单币种预览双方未结余额，提交即生效，按同账单结算顺序删除。
 	ListNettings(ctx context.Context, in *ListNettingsRequest, opts ...grpc.CallOption) (*ListNettingsResponse, error)
-	PreviewNetting(ctx context.Context, in *PreviewNettingRequest, opts ...grpc.CallOption) (*PreviewNettingResponse, error)
-	CreateNetting(ctx context.Context, in *CreateNettingRequest, opts ...grpc.CallOption) (*CreateNettingResponse, error)
-	GetNetting(ctx context.Context, in *GetNettingRequest, opts ...grpc.CallOption) (*GetNettingResponse, error)
 	DeleteNetting(ctx context.Context, in *DeleteNettingRequest, opts ...grpc.CallOption) (*DeleteNettingResponse, error)
 	ListCommissionEmployees(ctx context.Context, in *ListCommissionEmployeesRequest, opts ...grpc.CallOption) (*ListCommissionEmployeesResponse, error)
 	ListCommissionRules(ctx context.Context, in *ListCommissionRulesRequest, opts ...grpc.CallOption) (*ListCommissionRulesResponse, error)
@@ -259,16 +251,6 @@ func (c *settlementServiceClient) GetBill(ctx context.Context, in *GetBillReques
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetBillResponse)
 	err := c.cc.Invoke(ctx, SettlementService_GetBill_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) CreateBill(ctx context.Context, in *CreateBillRequest, opts ...grpc.CallOption) (*CreateBillResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateBillResponse)
-	err := c.cc.Invoke(ctx, SettlementService_CreateBill_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -555,36 +537,6 @@ func (c *settlementServiceClient) ListNettings(ctx context.Context, in *ListNett
 	return out, nil
 }
 
-func (c *settlementServiceClient) PreviewNetting(ctx context.Context, in *PreviewNettingRequest, opts ...grpc.CallOption) (*PreviewNettingResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PreviewNettingResponse)
-	err := c.cc.Invoke(ctx, SettlementService_PreviewNetting_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) CreateNetting(ctx context.Context, in *CreateNettingRequest, opts ...grpc.CallOption) (*CreateNettingResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateNettingResponse)
-	err := c.cc.Invoke(ctx, SettlementService_CreateNetting_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) GetNetting(ctx context.Context, in *GetNettingRequest, opts ...grpc.CallOption) (*GetNettingResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetNettingResponse)
-	err := c.cc.Invoke(ctx, SettlementService_GetNetting_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *settlementServiceClient) DeleteNetting(ctx context.Context, in *DeleteNettingRequest, opts ...grpc.CallOption) (*DeleteNettingResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeleteNettingResponse)
@@ -783,7 +735,6 @@ type SettlementServiceServer interface {
 	ListBillSettlementAccountCandidates(context.Context, *ListBillSettlementAccountCandidatesRequest) (*ListBillSettlementAccountCandidatesResponse, error)
 	ListBillSettlementAccountUpdateCandidates(context.Context, *ListBillSettlementAccountUpdateCandidatesRequest) (*ListBillSettlementAccountUpdateCandidatesResponse, error)
 	GetBill(context.Context, *GetBillRequest) (*GetBillResponse, error)
-	CreateBill(context.Context, *CreateBillRequest) (*CreateBillResponse, error)
 	PreviewBillBatch(context.Context, *PreviewBillBatchRequest) (*PreviewBillBatchResponse, error)
 	CreateBillBatch(context.Context, *CreateBillBatchRequest) (*CreateBillBatchResponse, error)
 	UpdateBill(context.Context, *UpdateBillRequest) (*UpdateBillResponse, error)
@@ -819,9 +770,6 @@ type SettlementServiceServer interface {
 	DeleteVerification(context.Context, *DeleteVerificationRequest) (*DeleteVerificationResponse, error)
 	// 对冲单：按组织、结算单位和账单币种预览双方未结余额，提交即生效，按同账单结算顺序删除。
 	ListNettings(context.Context, *ListNettingsRequest) (*ListNettingsResponse, error)
-	PreviewNetting(context.Context, *PreviewNettingRequest) (*PreviewNettingResponse, error)
-	CreateNetting(context.Context, *CreateNettingRequest) (*CreateNettingResponse, error)
-	GetNetting(context.Context, *GetNettingRequest) (*GetNettingResponse, error)
 	DeleteNetting(context.Context, *DeleteNettingRequest) (*DeleteNettingResponse, error)
 	ListCommissionEmployees(context.Context, *ListCommissionEmployeesRequest) (*ListCommissionEmployeesResponse, error)
 	ListCommissionRules(context.Context, *ListCommissionRulesRequest) (*ListCommissionRulesResponse, error)
@@ -886,9 +834,6 @@ func (UnimplementedSettlementServiceServer) ListBillSettlementAccountUpdateCandi
 }
 func (UnimplementedSettlementServiceServer) GetBill(context.Context, *GetBillRequest) (*GetBillResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetBill not implemented")
-}
-func (UnimplementedSettlementServiceServer) CreateBill(context.Context, *CreateBillRequest) (*CreateBillResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateBill not implemented")
 }
 func (UnimplementedSettlementServiceServer) PreviewBillBatch(context.Context, *PreviewBillBatchRequest) (*PreviewBillBatchResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PreviewBillBatch not implemented")
@@ -973,15 +918,6 @@ func (UnimplementedSettlementServiceServer) DeleteVerification(context.Context, 
 }
 func (UnimplementedSettlementServiceServer) ListNettings(context.Context, *ListNettingsRequest) (*ListNettingsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListNettings not implemented")
-}
-func (UnimplementedSettlementServiceServer) PreviewNetting(context.Context, *PreviewNettingRequest) (*PreviewNettingResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method PreviewNetting not implemented")
-}
-func (UnimplementedSettlementServiceServer) CreateNetting(context.Context, *CreateNettingRequest) (*CreateNettingResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateNetting not implemented")
-}
-func (UnimplementedSettlementServiceServer) GetNetting(context.Context, *GetNettingRequest) (*GetNettingResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetNetting not implemented")
 }
 func (UnimplementedSettlementServiceServer) DeleteNetting(context.Context, *DeleteNettingRequest) (*DeleteNettingResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteNetting not implemented")
@@ -1216,24 +1152,6 @@ func _SettlementService_GetBill_Handler(srv interface{}, ctx context.Context, de
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(SettlementServiceServer).GetBill(ctx, req.(*GetBillRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_CreateBill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateBillRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).CreateBill(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_CreateBill_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).CreateBill(ctx, req.(*CreateBillRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1742,60 +1660,6 @@ func _SettlementService_ListNettings_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SettlementService_PreviewNetting_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PreviewNettingRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).PreviewNetting(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_PreviewNetting_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).PreviewNetting(ctx, req.(*PreviewNettingRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_CreateNetting_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateNettingRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).CreateNetting(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_CreateNetting_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).CreateNetting(ctx, req.(*CreateNettingRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_GetNetting_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetNettingRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).GetNetting(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_GetNetting_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).GetNetting(ctx, req.(*GetNettingRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _SettlementService_DeleteNetting_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteNettingRequest)
 	if err := dec(in); err != nil {
@@ -2164,10 +2028,6 @@ var SettlementService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _SettlementService_GetBill_Handler,
 		},
 		{
-			MethodName: "CreateBill",
-			Handler:    _SettlementService_CreateBill_Handler,
-		},
-		{
 			MethodName: "PreviewBillBatch",
 			Handler:    _SettlementService_PreviewBillBatch_Handler,
 		},
@@ -2278,18 +2138,6 @@ var SettlementService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListNettings",
 			Handler:    _SettlementService_ListNettings_Handler,
-		},
-		{
-			MethodName: "PreviewNetting",
-			Handler:    _SettlementService_PreviewNetting_Handler,
-		},
-		{
-			MethodName: "CreateNetting",
-			Handler:    _SettlementService_CreateNetting_Handler,
-		},
-		{
-			MethodName: "GetNetting",
-			Handler:    _SettlementService_GetNetting_Handler,
 		},
 		{
 			MethodName: "DeleteNetting",

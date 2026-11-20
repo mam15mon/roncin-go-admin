@@ -26,18 +26,6 @@ func (s *FeeCatalogService) ListFeeSettings(ctx context.Context, _ *v1.ListFeeSe
 	return okList(ctx, &v1.ListFeeSettingsResponse{Data: data, Total: total, Page: page, PageSize: pageSize}), nil
 }
 
-func (s *FeeCatalogService) SearchFeeSettings(ctx context.Context, request *v1.SearchFeeSettingsRequest) (*v1.SearchFeeSettingsResponse, error) {
-	page, pageSize, err := listPageValues(request.GetPage(), request.GetPageSize(), biz.ErrFeeCatalogInvalidArgument)
-	if err != nil {
-		return nil, err
-	}
-	data, total, resultPage, resultPageSize, err := s.listFeeSettings(ctx, biz.FeeCatalogListOptions{Keyword: request.GetKeyword(), Page: page, PageSize: pageSize})
-	if err != nil {
-		return nil, err
-	}
-	return okList(ctx, &v1.SearchFeeSettingsResponse{Data: data, Total: total, Page: resultPage, PageSize: resultPageSize}), nil
-}
-
 func (s *FeeCatalogService) listFeeSettings(ctx context.Context, options biz.FeeCatalogListOptions) ([]*v1.FeeSetting, int32, int32, int32, error) {
 	principal, principalErr := biz.RequirePrincipal(ctx)
 	if principalErr != nil {
@@ -98,18 +86,6 @@ func (s *FeeCatalogService) ListBillingUnits(ctx context.Context, _ *v1.ListBill
 	return okList(ctx, &v1.ListBillingUnitsResponse{Data: data, Total: total, Page: page, PageSize: pageSize}), nil
 }
 
-func (s *FeeCatalogService) SearchBillingUnits(ctx context.Context, request *v1.SearchBillingUnitsRequest) (*v1.SearchBillingUnitsResponse, error) {
-	page, pageSize, err := listPageValues(request.GetPage(), request.GetPageSize(), biz.ErrFeeCatalogInvalidArgument)
-	if err != nil {
-		return nil, err
-	}
-	data, total, resultPage, resultPageSize, err := s.listBillingUnits(ctx, biz.FeeCatalogListOptions{Keyword: request.GetKeyword(), Page: page, PageSize: pageSize})
-	if err != nil {
-		return nil, err
-	}
-	return okList(ctx, &v1.SearchBillingUnitsResponse{Data: data, Total: total, Page: resultPage, PageSize: resultPageSize}), nil
-}
-
 func (s *FeeCatalogService) listBillingUnits(ctx context.Context, options biz.FeeCatalogListOptions) ([]*v1.BillingUnit, int32, int32, int32, error) {
 	principal, principalErr := biz.RequirePrincipal(ctx)
 	if principalErr != nil {
@@ -160,18 +136,6 @@ func (s *FeeCatalogService) ListTaxableServices(ctx context.Context, _ *v1.ListT
 		return nil, err
 	}
 	return okList(ctx, &v1.ListTaxableServicesResponse{Data: data, Total: total, Page: page, PageSize: pageSize}), nil
-}
-
-func (s *FeeCatalogService) SearchTaxableServices(ctx context.Context, request *v1.SearchTaxableServicesRequest) (*v1.SearchTaxableServicesResponse, error) {
-	page, pageSize, err := listPageValues(request.GetPage(), request.GetPageSize(), biz.ErrFeeCatalogInvalidArgument)
-	if err != nil {
-		return nil, err
-	}
-	data, total, resultPage, resultPageSize, err := s.listTaxableServices(ctx, biz.FeeCatalogListOptions{Keyword: request.GetKeyword(), Page: page, PageSize: pageSize})
-	if err != nil {
-		return nil, err
-	}
-	return okList(ctx, &v1.SearchTaxableServicesResponse{Data: data, Total: total, Page: resultPage, PageSize: resultPageSize}), nil
 }
 
 func (s *FeeCatalogService) listTaxableServices(ctx context.Context, options biz.FeeCatalogListOptions) ([]*v1.TaxableService, int32, int32, int32, error) {

@@ -143,22 +143,6 @@ func (s *ExchangeRateService) ConfirmExchangeRateImport(ctx context.Context, req
 	return ok(ctx, &v1.ConfirmExchangeRateImportResponse{Data: exchangeRateImportBatchToAPI(batch)}), nil
 }
 
-func (s *ExchangeRateService) GetExchangeRateImport(ctx context.Context, request *v1.GetExchangeRateImportRequest) (*v1.GetExchangeRateImportResponse, error) {
-	principal, principalErr := biz.RequirePrincipal(ctx)
-	if principalErr != nil {
-		return nil, principalErr
-	}
-	id, err := uuid.Parse(request.GetId())
-	if err != nil {
-		return nil, biz.ErrExchangeRateInvalidArgument
-	}
-	batch, err := s.usecase.GetImport(ctx, principal.Organization.ID, id)
-	if err != nil {
-		return nil, err
-	}
-	return ok(ctx, &v1.GetExchangeRateImportResponse{Data: exchangeRateImportBatchToAPI(batch)}), nil
-}
-
 // FetchExchangeRates 按当前组织本币与目标周抓取牌价预览，不落库；
 // 抓取失败返回业务错误，由前端显式引导手工录入。
 func (s *ExchangeRateService) FetchExchangeRates(ctx context.Context, request *v1.FetchExchangeRatesRequest) (*v1.FetchExchangeRatesResponse, error) {

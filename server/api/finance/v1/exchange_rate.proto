@@ -48,11 +48,6 @@ service ExchangeRateService {
     option (google.api.http) = {post: "/api/v1/finance/exchange-rate-imports" body: "*"};
   }
 
-  rpc GetExchangeRateImport(GetExchangeRateImportRequest) returns (GetExchangeRateImportResponse) {
-    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.exchange_rate.read" scope: DATA_SCOPE_ORGANIZATION};
-    option (google.api.http) = {get: "/api/v1/finance/exchange-rate-imports/{id}"};
-  }
-
   // FetchExchangeRates 按当前组织本币与目标周抓取官方/市场牌价，返回结构化预览，
   // 不落库；数据来源与换算路径在预览中明示，抓取失败返回业务错误。
   rpc FetchExchangeRates(FetchExchangeRatesRequest) returns (FetchExchangeRatesResponse) {
@@ -204,10 +199,6 @@ message ConfirmExchangeRateImportRequest {
   string idempotency_key = 2 [(google.api.field_behavior) = REQUIRED];
 }
 
-message GetExchangeRateImportRequest {
-  string id = 1 [(google.api.field_behavior) = REQUIRED];
-}
-
 message ExchangeRateImportRow {
   int32 row_number = 1;
   reserved 2;
@@ -253,14 +244,6 @@ message PreviewExchangeRateImportResponse {
 }
 
 message ConfirmExchangeRateImportResponse {
-  bool success = 1;
-  int32 code = 2;
-  string message = 3;
-  ExchangeRateImportBatch data = 4;
-  string trace_id = 5;
-}
-
-message GetExchangeRateImportResponse {
   bool success = 1;
   int32 code = 2;
   string message = 3;

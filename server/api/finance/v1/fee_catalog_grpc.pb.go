@@ -23,15 +23,12 @@ const (
 	FeeCatalogService_CreateFeeSettingTemplate_FullMethodName = "/finance.v1.FeeCatalogService/CreateFeeSettingTemplate"
 	FeeCatalogService_UpdateFeeSettingTemplate_FullMethodName = "/finance.v1.FeeCatalogService/UpdateFeeSettingTemplate"
 	FeeCatalogService_ListFeeSettings_FullMethodName          = "/finance.v1.FeeCatalogService/ListFeeSettings"
-	FeeCatalogService_SearchFeeSettings_FullMethodName        = "/finance.v1.FeeCatalogService/SearchFeeSettings"
 	FeeCatalogService_CreateFeeSetting_FullMethodName         = "/finance.v1.FeeCatalogService/CreateFeeSetting"
 	FeeCatalogService_UpdateFeeSetting_FullMethodName         = "/finance.v1.FeeCatalogService/UpdateFeeSetting"
 	FeeCatalogService_ListBillingUnits_FullMethodName         = "/finance.v1.FeeCatalogService/ListBillingUnits"
-	FeeCatalogService_SearchBillingUnits_FullMethodName       = "/finance.v1.FeeCatalogService/SearchBillingUnits"
 	FeeCatalogService_CreateBillingUnit_FullMethodName        = "/finance.v1.FeeCatalogService/CreateBillingUnit"
 	FeeCatalogService_UpdateBillingUnit_FullMethodName        = "/finance.v1.FeeCatalogService/UpdateBillingUnit"
 	FeeCatalogService_ListTaxableServices_FullMethodName      = "/finance.v1.FeeCatalogService/ListTaxableServices"
-	FeeCatalogService_SearchTaxableServices_FullMethodName    = "/finance.v1.FeeCatalogService/SearchTaxableServices"
 	FeeCatalogService_CreateTaxableService_FullMethodName     = "/finance.v1.FeeCatalogService/CreateTaxableService"
 	FeeCatalogService_UpdateTaxableService_FullMethodName     = "/finance.v1.FeeCatalogService/UpdateTaxableService"
 )
@@ -46,15 +43,12 @@ type FeeCatalogServiceClient interface {
 	CreateFeeSettingTemplate(ctx context.Context, in *CreateFeeSettingTemplateRequest, opts ...grpc.CallOption) (*CreateFeeSettingTemplateResponse, error)
 	UpdateFeeSettingTemplate(ctx context.Context, in *UpdateFeeSettingTemplateRequest, opts ...grpc.CallOption) (*UpdateFeeSettingTemplateResponse, error)
 	ListFeeSettings(ctx context.Context, in *ListFeeSettingsRequest, opts ...grpc.CallOption) (*ListFeeSettingsResponse, error)
-	SearchFeeSettings(ctx context.Context, in *SearchFeeSettingsRequest, opts ...grpc.CallOption) (*SearchFeeSettingsResponse, error)
 	CreateFeeSetting(ctx context.Context, in *CreateFeeSettingRequest, opts ...grpc.CallOption) (*CreateFeeSettingResponse, error)
 	UpdateFeeSetting(ctx context.Context, in *UpdateFeeSettingRequest, opts ...grpc.CallOption) (*UpdateFeeSettingResponse, error)
 	ListBillingUnits(ctx context.Context, in *ListBillingUnitsRequest, opts ...grpc.CallOption) (*ListBillingUnitsResponse, error)
-	SearchBillingUnits(ctx context.Context, in *SearchBillingUnitsRequest, opts ...grpc.CallOption) (*SearchBillingUnitsResponse, error)
 	CreateBillingUnit(ctx context.Context, in *CreateBillingUnitRequest, opts ...grpc.CallOption) (*CreateBillingUnitResponse, error)
 	UpdateBillingUnit(ctx context.Context, in *UpdateBillingUnitRequest, opts ...grpc.CallOption) (*UpdateBillingUnitResponse, error)
 	ListTaxableServices(ctx context.Context, in *ListTaxableServicesRequest, opts ...grpc.CallOption) (*ListTaxableServicesResponse, error)
-	SearchTaxableServices(ctx context.Context, in *SearchTaxableServicesRequest, opts ...grpc.CallOption) (*SearchTaxableServicesResponse, error)
 	CreateTaxableService(ctx context.Context, in *CreateTaxableServiceRequest, opts ...grpc.CallOption) (*CreateTaxableServiceResponse, error)
 	UpdateTaxableService(ctx context.Context, in *UpdateTaxableServiceRequest, opts ...grpc.CallOption) (*UpdateTaxableServiceResponse, error)
 }
@@ -107,16 +101,6 @@ func (c *feeCatalogServiceClient) ListFeeSettings(ctx context.Context, in *ListF
 	return out, nil
 }
 
-func (c *feeCatalogServiceClient) SearchFeeSettings(ctx context.Context, in *SearchFeeSettingsRequest, opts ...grpc.CallOption) (*SearchFeeSettingsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SearchFeeSettingsResponse)
-	err := c.cc.Invoke(ctx, FeeCatalogService_SearchFeeSettings_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *feeCatalogServiceClient) CreateFeeSetting(ctx context.Context, in *CreateFeeSettingRequest, opts ...grpc.CallOption) (*CreateFeeSettingResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateFeeSettingResponse)
@@ -141,16 +125,6 @@ func (c *feeCatalogServiceClient) ListBillingUnits(ctx context.Context, in *List
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListBillingUnitsResponse)
 	err := c.cc.Invoke(ctx, FeeCatalogService_ListBillingUnits_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *feeCatalogServiceClient) SearchBillingUnits(ctx context.Context, in *SearchBillingUnitsRequest, opts ...grpc.CallOption) (*SearchBillingUnitsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SearchBillingUnitsResponse)
-	err := c.cc.Invoke(ctx, FeeCatalogService_SearchBillingUnits_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -187,16 +161,6 @@ func (c *feeCatalogServiceClient) ListTaxableServices(ctx context.Context, in *L
 	return out, nil
 }
 
-func (c *feeCatalogServiceClient) SearchTaxableServices(ctx context.Context, in *SearchTaxableServicesRequest, opts ...grpc.CallOption) (*SearchTaxableServicesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SearchTaxableServicesResponse)
-	err := c.cc.Invoke(ctx, FeeCatalogService_SearchTaxableServices_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *feeCatalogServiceClient) CreateTaxableService(ctx context.Context, in *CreateTaxableServiceRequest, opts ...grpc.CallOption) (*CreateTaxableServiceResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateTaxableServiceResponse)
@@ -227,15 +191,12 @@ type FeeCatalogServiceServer interface {
 	CreateFeeSettingTemplate(context.Context, *CreateFeeSettingTemplateRequest) (*CreateFeeSettingTemplateResponse, error)
 	UpdateFeeSettingTemplate(context.Context, *UpdateFeeSettingTemplateRequest) (*UpdateFeeSettingTemplateResponse, error)
 	ListFeeSettings(context.Context, *ListFeeSettingsRequest) (*ListFeeSettingsResponse, error)
-	SearchFeeSettings(context.Context, *SearchFeeSettingsRequest) (*SearchFeeSettingsResponse, error)
 	CreateFeeSetting(context.Context, *CreateFeeSettingRequest) (*CreateFeeSettingResponse, error)
 	UpdateFeeSetting(context.Context, *UpdateFeeSettingRequest) (*UpdateFeeSettingResponse, error)
 	ListBillingUnits(context.Context, *ListBillingUnitsRequest) (*ListBillingUnitsResponse, error)
-	SearchBillingUnits(context.Context, *SearchBillingUnitsRequest) (*SearchBillingUnitsResponse, error)
 	CreateBillingUnit(context.Context, *CreateBillingUnitRequest) (*CreateBillingUnitResponse, error)
 	UpdateBillingUnit(context.Context, *UpdateBillingUnitRequest) (*UpdateBillingUnitResponse, error)
 	ListTaxableServices(context.Context, *ListTaxableServicesRequest) (*ListTaxableServicesResponse, error)
-	SearchTaxableServices(context.Context, *SearchTaxableServicesRequest) (*SearchTaxableServicesResponse, error)
 	CreateTaxableService(context.Context, *CreateTaxableServiceRequest) (*CreateTaxableServiceResponse, error)
 	UpdateTaxableService(context.Context, *UpdateTaxableServiceRequest) (*UpdateTaxableServiceResponse, error)
 	mustEmbedUnimplementedFeeCatalogServiceServer()
@@ -260,9 +221,6 @@ func (UnimplementedFeeCatalogServiceServer) UpdateFeeSettingTemplate(context.Con
 func (UnimplementedFeeCatalogServiceServer) ListFeeSettings(context.Context, *ListFeeSettingsRequest) (*ListFeeSettingsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListFeeSettings not implemented")
 }
-func (UnimplementedFeeCatalogServiceServer) SearchFeeSettings(context.Context, *SearchFeeSettingsRequest) (*SearchFeeSettingsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SearchFeeSettings not implemented")
-}
 func (UnimplementedFeeCatalogServiceServer) CreateFeeSetting(context.Context, *CreateFeeSettingRequest) (*CreateFeeSettingResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateFeeSetting not implemented")
 }
@@ -272,9 +230,6 @@ func (UnimplementedFeeCatalogServiceServer) UpdateFeeSetting(context.Context, *U
 func (UnimplementedFeeCatalogServiceServer) ListBillingUnits(context.Context, *ListBillingUnitsRequest) (*ListBillingUnitsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListBillingUnits not implemented")
 }
-func (UnimplementedFeeCatalogServiceServer) SearchBillingUnits(context.Context, *SearchBillingUnitsRequest) (*SearchBillingUnitsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SearchBillingUnits not implemented")
-}
 func (UnimplementedFeeCatalogServiceServer) CreateBillingUnit(context.Context, *CreateBillingUnitRequest) (*CreateBillingUnitResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateBillingUnit not implemented")
 }
@@ -283,9 +238,6 @@ func (UnimplementedFeeCatalogServiceServer) UpdateBillingUnit(context.Context, *
 }
 func (UnimplementedFeeCatalogServiceServer) ListTaxableServices(context.Context, *ListTaxableServicesRequest) (*ListTaxableServicesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListTaxableServices not implemented")
-}
-func (UnimplementedFeeCatalogServiceServer) SearchTaxableServices(context.Context, *SearchTaxableServicesRequest) (*SearchTaxableServicesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SearchTaxableServices not implemented")
 }
 func (UnimplementedFeeCatalogServiceServer) CreateTaxableService(context.Context, *CreateTaxableServiceRequest) (*CreateTaxableServiceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateTaxableService not implemented")
@@ -386,24 +338,6 @@ func _FeeCatalogService_ListFeeSettings_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
-func _FeeCatalogService_SearchFeeSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SearchFeeSettingsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FeeCatalogServiceServer).SearchFeeSettings(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FeeCatalogService_SearchFeeSettings_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FeeCatalogServiceServer).SearchFeeSettings(ctx, req.(*SearchFeeSettingsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _FeeCatalogService_CreateFeeSetting_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateFeeSettingRequest)
 	if err := dec(in); err != nil {
@@ -458,24 +392,6 @@ func _FeeCatalogService_ListBillingUnits_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
-func _FeeCatalogService_SearchBillingUnits_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SearchBillingUnitsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FeeCatalogServiceServer).SearchBillingUnits(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FeeCatalogService_SearchBillingUnits_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FeeCatalogServiceServer).SearchBillingUnits(ctx, req.(*SearchBillingUnitsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _FeeCatalogService_CreateBillingUnit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateBillingUnitRequest)
 	if err := dec(in); err != nil {
@@ -526,24 +442,6 @@ func _FeeCatalogService_ListTaxableServices_Handler(srv interface{}, ctx context
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(FeeCatalogServiceServer).ListTaxableServices(ctx, req.(*ListTaxableServicesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FeeCatalogService_SearchTaxableServices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SearchTaxableServicesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FeeCatalogServiceServer).SearchTaxableServices(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FeeCatalogService_SearchTaxableServices_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FeeCatalogServiceServer).SearchTaxableServices(ctx, req.(*SearchTaxableServicesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -608,10 +506,6 @@ var FeeCatalogService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _FeeCatalogService_ListFeeSettings_Handler,
 		},
 		{
-			MethodName: "SearchFeeSettings",
-			Handler:    _FeeCatalogService_SearchFeeSettings_Handler,
-		},
-		{
 			MethodName: "CreateFeeSetting",
 			Handler:    _FeeCatalogService_CreateFeeSetting_Handler,
 		},
@@ -624,10 +518,6 @@ var FeeCatalogService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _FeeCatalogService_ListBillingUnits_Handler,
 		},
 		{
-			MethodName: "SearchBillingUnits",
-			Handler:    _FeeCatalogService_SearchBillingUnits_Handler,
-		},
-		{
 			MethodName: "CreateBillingUnit",
 			Handler:    _FeeCatalogService_CreateBillingUnit_Handler,
 		},
@@ -638,10 +528,6 @@ var FeeCatalogService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListTaxableServices",
 			Handler:    _FeeCatalogService_ListTaxableServices_Handler,
-		},
-		{
-			MethodName: "SearchTaxableServices",
-			Handler:    _FeeCatalogService_SearchTaxableServices_Handler,
 		},
 		{
 			MethodName: "CreateTaxableService",

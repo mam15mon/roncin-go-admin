@@ -4,7 +4,6 @@ import (
 	"context"
 	"log/slog"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -15,23 +14,16 @@ import (
 )
 
 var (
-	ErrFinanceNettingDeleteBlocked       = errors.Conflict("FINANCE_NETTING_DELETE_BLOCKED", "存在更晚的结算，请先删除")
-	ErrFinanceNettingNotFound            = errors.NotFound("FINANCE_NETTING_NOT_FOUND", "对冲单不存在")
-	ErrFinanceNettingInvalid             = errors.BadRequest("FINANCE_NETTING_INVALID", "对冲参数不合法")
-	ErrFinanceNettingMismatch            = errors.BadRequest("FINANCE_NETTING_MISMATCH", "对冲账单必须属于同一组织、同一结算单位并具有相同账单币种，或不在当前权限范围内")
-	ErrFinanceNettingDirection           = errors.BadRequest("FINANCE_NETTING_DIRECTION", "对冲需至少包含一张应收账单和一张应付账单")
-	ErrFinanceNettingBalance             = errors.Conflict("FINANCE_NETTING_BALANCE", "账单可用余额不足以完成本次对冲")
-	ErrFinanceNettingTransition          = errors.Conflict("FINANCE_NETTING_TRANSITION", "当前对冲状态不允许执行该操作")
-	ErrFinanceNettingVersionConflict     = errors.Conflict("FINANCE_NETTING_VERSION_CONFLICT", "对冲单已被其他操作人修改，请刷新后重试")
-	ErrFinanceNettingBillVersionConflict = errors.Conflict("FINANCE_NETTING_BILL_VERSION_CONFLICT", "来源账单已被其他操作人修改，请刷新后重试")
-	ErrFinanceNettingIdempotency         = errors.Conflict("FINANCE_NETTING_IDEMPOTENCY", "对冲请求幂等键已被其他请求使用")
-	ErrFinanceNettingSingleDirection     = errors.BadRequest("FINANCE_NETTING_SINGLE_DIRECTION", "对冲建账需在同一结算单位、同一账单币种下同时包含应收和应付费用，单方向费用请使用普通账单")
-	ErrFinanceNettingTooManyBills        = errors.BadRequest("FINANCE_NETTING_TOO_MANY_BILLS", "同一结算单位与账单币种下的候选账单数量超过上限，请缩小范围后重试")
+	ErrFinanceNettingDeleteBlocked   = errors.Conflict("FINANCE_NETTING_DELETE_BLOCKED", "存在更晚的结算，请先删除")
+	ErrFinanceNettingNotFound        = errors.NotFound("FINANCE_NETTING_NOT_FOUND", "对冲单不存在")
+	ErrFinanceNettingInvalid         = errors.BadRequest("FINANCE_NETTING_INVALID", "对冲参数不合法")
+	ErrFinanceNettingMismatch        = errors.BadRequest("FINANCE_NETTING_MISMATCH", "对冲账单必须属于同一组织、同一结算单位并具有相同账单币种，或不在当前权限范围内")
+	ErrFinanceNettingBalance         = errors.Conflict("FINANCE_NETTING_BALANCE", "账单可用余额不足以完成本次对冲")
+	ErrFinanceNettingTransition      = errors.Conflict("FINANCE_NETTING_TRANSITION", "当前对冲状态不允许执行该操作")
+	ErrFinanceNettingVersionConflict = errors.Conflict("FINANCE_NETTING_VERSION_CONFLICT", "对冲单已被其他操作人修改，请刷新后重试")
+	ErrFinanceNettingIdempotency     = errors.Conflict("FINANCE_NETTING_IDEMPOTENCY", "对冲请求幂等键已被其他请求使用")
+	ErrFinanceNettingSingleDirection = errors.BadRequest("FINANCE_NETTING_SINGLE_DIRECTION", "对冲建账需在同一结算单位、同一账单币种下同时包含应收和应付费用，单方向费用请使用普通账单")
 )
-
-// MaxFinanceNettingBills 是单次对冲预览与计划允许参与的最大账单数量，
-// 预览加载与计划校验共用同一上限，避免预览静默截断。
-const MaxFinanceNettingBills = 500
 
 // FinanceNettingAllocation 是在原始账单上形成的抵销分摊。
 type FinanceNettingAllocation struct {
@@ -108,38 +100,6 @@ func (b *FinanceNettingBill) AvailableAmount() decimal.Decimal {
 	return available.Round(8)
 }
 
-type FinanceNettingBillBalance struct {
-	BillID                       uuid.UUID
-	BillNo, BillDate             string
-	TotalAmount                  decimal.Decimal
-	VerifiedAmount, NettedAmount decimal.Decimal
-	AvailableAmount              decimal.Decimal
-	Version                      uint64
-}
-
-type FinanceNettingPreview struct {
-	OrganizationID, SettlementPartyID     uuid.UUID
-	OrganizationName, SettlementPartyName string
-	Currency                              string
-	ReceivableBills, PayableBills         []*FinanceNettingBillBalance
-	ReceivableAvailableAmount             decimal.Decimal
-	PayableAvailableAmount                decimal.Decimal
-	OffsetAmount                          decimal.Decimal
-	NetReceivableAmount                   decimal.Decimal
-	NetPayableAmount                      decimal.Decimal
-}
-
-type FinanceNettingBillVersion struct {
-	BillID          uuid.UUID
-	ExpectedVersion uint64
-}
-
-type CreateFinanceNettingInput struct {
-	Bills          []FinanceNettingBillVersion
-	Note           *string
-	IdempotencyKey string
-}
-
 type FinanceNettingFilter struct {
 	Page, PageSize int
 	Keyword        string
@@ -166,14 +126,10 @@ type FinanceNettingBaseCurrencyAmount struct {
 
 type FinanceNettingRepo interface {
 	List(ctx context.Context, organizationIDs []uuid.UUID, filter FinanceNettingFilter) (*FinanceNettingListResult, error)
-	Get(ctx context.Context, organizationIDs []uuid.UUID, id uuid.UUID) (*FinanceNetting, error)
-	GetByKey(ctx context.Context, organizationID uuid.UUID, idempotencyKey string) (*FinanceNetting, error)
-	LoadPreview(ctx context.Context, organizationID, settlementPartyID uuid.UUID, currency string) (*FinanceNettingPreview, error)
 	// LockNettingBills 在共享事务内按账单主键稳定排序加锁并计算核销与对冲余额。
 	LockNettingBills(ctx context.Context, organizationID uuid.UUID, billIDs []uuid.UUID) ([]*FinanceNettingBill, error)
 	// LockNetting 在共享事务内锁定对冲单本体（含分摊）。
 	LockNetting(ctx context.Context, organizationIDs []uuid.UUID, id uuid.UUID) (*FinanceNetting, error)
-	Create(ctx context.Context, organizationID, actorID uuid.UUID, netting *FinanceNetting, audit *AuditEvent) (*FinanceNetting, error)
 	Delete(ctx context.Context, organizationIDs []uuid.UUID, actorID, id uuid.UUID, expectedVersion uint64) error
 }
 
@@ -197,169 +153,6 @@ func (uc *FinanceNettingUsecase) List(ctx context.Context, organizationIDs []uui
 		return nil, ErrFinanceNettingInvalid
 	}
 	return uc.repo.List(ctx, organizationIDs, filter)
-}
-
-func (uc *FinanceNettingUsecase) Get(ctx context.Context, organizationIDs []uuid.UUID, id uuid.UUID) (*FinanceNetting, error) {
-	if !validFinanceBillOrganizationIDs(organizationIDs) || id == uuid.Nil {
-		return nil, ErrFinanceNettingInvalid
-	}
-	return uc.repo.Get(ctx, organizationIDs, id)
-}
-
-// Preview 按组织、结算单位和账单币种分支计算双方未结余额与较小值；金额只用共同账单币种。
-func (uc *FinanceNettingUsecase) Preview(ctx context.Context, organizationID, settlementPartyID uuid.UUID, currency string) (*FinanceNettingPreview, error) {
-	currency = strings.ToUpper(strings.TrimSpace(currency))
-	if organizationID == uuid.Nil || settlementPartyID == uuid.Nil || !financeBillCurrencyPattern.MatchString(currency) {
-		return nil, ErrFinanceNettingInvalid
-	}
-	preview, err := uc.repo.LoadPreview(ctx, organizationID, settlementPartyID, currency)
-	if err != nil {
-		return nil, err
-	}
-	ApplyFinanceNettingPreviewAmounts(preview)
-	return preview, nil
-}
-
-// ApplyFinanceNettingPreviewAmounts 按双方可用余额计算抵销额与净应收/净应付。
-func ApplyFinanceNettingPreviewAmounts(preview *FinanceNettingPreview) {
-	if preview == nil {
-		return
-	}
-	preview.ReceivableAvailableAmount = decimal.Zero
-	preview.PayableAvailableAmount = decimal.Zero
-	for _, bill := range preview.ReceivableBills {
-		preview.ReceivableAvailableAmount = preview.ReceivableAvailableAmount.Add(bill.AvailableAmount)
-	}
-	for _, bill := range preview.PayableBills {
-		preview.PayableAvailableAmount = preview.PayableAvailableAmount.Add(bill.AvailableAmount)
-	}
-	preview.OffsetAmount = decimal.Zero
-	// 单边无可用余额时不发生抵销，净额保持该边可用余额全额。
-	preview.NetReceivableAmount = preview.ReceivableAvailableAmount
-	preview.NetPayableAmount = preview.PayableAvailableAmount
-	if preview.ReceivableAvailableAmount.IsPositive() && preview.PayableAvailableAmount.IsPositive() {
-		preview.OffsetAmount = decimal.Min(preview.ReceivableAvailableAmount, preview.PayableAvailableAmount).Round(8)
-		preview.NetReceivableAmount = preview.ReceivableAvailableAmount.Sub(preview.OffsetAmount).Round(8)
-		preview.NetPayableAmount = preview.PayableAvailableAmount.Sub(preview.OffsetAmount).Round(8)
-	}
-}
-
-type financeNettingPlan struct {
-	CorrectionRequestID *uuid.UUID
-	SettlementPartyID   uuid.UUID
-	SettlementPartyName string
-	Currency            string
-	BaseCurrency        string
-	Amount              decimal.Decimal
-	BaseCurrencyAmount  decimal.Decimal
-	PayableBaseAmount   decimal.Decimal
-	ExchangeGainLoss    decimal.Decimal
-	Allocations         []*FinanceNettingAllocation
-}
-
-// PlanFinanceNetting 校验锁内账单事实并形成对冲计划：对冲金额为双方可用余额较小值，
-// 分摊按账单主键稳定顺序贪心填充，双方各自恰好分配到对冲金额。
-// 校验同组织（由锁内查询范围保证数量一致）、同结算单位、相反方向、相同最终账单币种、
-// 状态有效、版本匹配与可用余额充足。
-func PlanFinanceNetting(bills []*FinanceNettingBill, expectedVersions []FinanceNettingBillVersion) (*financeNettingPlan, error) {
-	if len(bills) == 0 || len(bills) != len(expectedVersions) || len(bills) > MaxFinanceNettingBills {
-		return nil, ErrFinanceNettingMismatch
-	}
-	expected := make(map[uuid.UUID]uint64, len(expectedVersions))
-	for _, item := range expectedVersions {
-		if item.BillID == uuid.Nil || item.ExpectedVersion == 0 {
-			return nil, ErrFinanceNettingInvalid
-		}
-		if _, duplicate := expected[item.BillID]; duplicate {
-			return nil, ErrFinanceNettingInvalid
-		}
-		expected[item.BillID] = item.ExpectedVersion
-	}
-	seen := make(map[uuid.UUID]struct{}, len(bills))
-	receivableTotal, payableTotal := decimal.Zero, decimal.Zero
-	hasReceivable, hasPayable := false, false
-	plan := &financeNettingPlan{}
-	for _, bill := range bills {
-		if bill != nil && bill.CorrectionRequestID != nil {
-			plan.CorrectionRequestID = bill.CorrectionRequestID
-			break
-		}
-	}
-	for _, bill := range bills {
-		if bill == nil || bill.ID == uuid.Nil {
-			return nil, ErrFinanceNettingMismatch
-		}
-		if _, duplicate := seen[bill.ID]; duplicate {
-			return nil, ErrFinanceNettingMismatch
-		}
-		seen[bill.ID] = struct{}{}
-		if bill.Version != expected[bill.ID] {
-			return nil, ErrFinanceNettingBillVersionConflict
-		}
-		if (bill.Direction != OrderFeeReceivable && bill.Direction != OrderFeePayable) || !financeBillCurrencyPattern.MatchString(bill.Currency) || !bill.ExchangeRate.IsPositive() || !bill.TotalAmount.IsPositive() {
-			return nil, ErrFinanceNettingInvalid
-		}
-		if plan.SettlementPartyID == uuid.Nil {
-			plan.SettlementPartyID = bill.SettlementPartyID
-			plan.SettlementPartyName = bill.SettlementPartyName
-			plan.Currency = bill.Currency
-			plan.BaseCurrency = bill.BaseCurrency
-		} else if bill.SettlementPartyID != plan.SettlementPartyID || bill.Currency != plan.Currency || bill.BaseCurrency != plan.BaseCurrency {
-			return nil, ErrFinanceNettingMismatch
-		}
-		if bill.Direction == OrderFeeReceivable {
-			receivableTotal = receivableTotal.Add(bill.AvailableAmount())
-			hasReceivable = true
-		} else {
-			payableTotal = payableTotal.Add(bill.AvailableAmount())
-			hasPayable = true
-		}
-	}
-	if !hasReceivable || !hasPayable {
-		return nil, ErrFinanceNettingDirection
-	}
-	if receivableTotal.IsZero() || payableTotal.IsZero() {
-		return nil, ErrFinanceNettingBalance
-	}
-	plan.Amount = decimal.Min(receivableTotal, payableTotal).Round(8)
-	if !plan.Amount.IsPositive() {
-		return nil, ErrFinanceNettingBalance
-	}
-	sorted := append([]*FinanceNettingBill(nil), bills...)
-	sort.Slice(sorted, func(i, j int) bool {
-		return sorted[i].ID.String() < sorted[j].ID.String()
-	})
-	for _, direction := range []OrderFeeDirection{OrderFeeReceivable, OrderFeePayable} {
-		remaining := plan.Amount
-		for _, bill := range sorted {
-			if bill.Direction != direction || !remaining.IsPositive() {
-				continue
-			}
-			allocated := decimal.Min(remaining, bill.AvailableAmount())
-			if !allocated.IsPositive() {
-				continue
-			}
-			plan.Allocations = append(plan.Allocations, &FinanceNettingAllocation{
-				SourceFeeID: bill.SourceFeeID, BillID: bill.ID, BillNo: bill.BillNo, Direction: direction,
-				Amount: allocated, BaseCurrencyAmount: allocated.Mul(bill.ExchangeRate).RoundBank(8),
-			})
-			remaining = remaining.Sub(allocated)
-		}
-		if remaining.IsPositive() {
-			return nil, ErrFinanceNettingBalance
-		}
-	}
-	for _, allocation := range plan.Allocations {
-		if allocation.Direction == OrderFeeReceivable {
-			plan.BaseCurrencyAmount = plan.BaseCurrencyAmount.Add(allocation.BaseCurrencyAmount)
-		} else {
-			plan.PayableBaseAmount = plan.PayableBaseAmount.Add(allocation.BaseCurrencyAmount)
-		}
-	}
-	plan.BaseCurrencyAmount = plan.BaseCurrencyAmount.RoundBank(8)
-	plan.PayableBaseAmount = plan.PayableBaseAmount.RoundBank(8)
-	plan.ExchangeGainLoss = plan.PayableBaseAmount.Sub(plan.BaseCurrencyAmount)
-	return plan, nil
 }
 
 // ValidateFinanceNettingActivation 在确认事务内复核每条分摊：账单有效、同单位同币种且可用余额充足。
@@ -404,85 +197,11 @@ func ValidateFinanceNettingActivation(netting *FinanceNetting, bills []*FinanceN
 	return nil
 }
 
-func (uc *FinanceNettingUsecase) Create(ctx context.Context, organizationID, actorID uuid.UUID, input CreateFinanceNettingInput) (*FinanceNetting, error) {
-	input.IdempotencyKey = strings.TrimSpace(input.IdempotencyKey)
-	input.Note = normalizedOptionalFinanceString(input.Note)
-	if organizationID == uuid.Nil || actorID == uuid.Nil || len(input.Bills) < 2 || len(input.Bills) > 500 || input.IdempotencyKey == "" || utf8.RuneCountInString(input.IdempotencyKey) > 128 || (input.Note != nil && utf8.RuneCountInString(*input.Note) > 500) {
-		return nil, ErrFinanceNettingInvalid
-	}
-	sort.Slice(input.Bills, func(i, j int) bool { return input.Bills[i].BillID.String() < input.Bills[j].BillID.String() })
-	billIDs := make([]uuid.UUID, 0, len(input.Bills))
-	for _, item := range input.Bills {
-		if item.BillID == uuid.Nil {
-			return nil, ErrFinanceNettingInvalid
-		}
-		billIDs = append(billIDs, item.BillID)
-	}
-	requestHash := financeNettingRequestHash(input)
-	err := uc.transactor.WithinTransaction(ctx, func(txCtx context.Context) error {
-		existing, transactionErr := uc.repo.GetByKey(txCtx, organizationID, input.IdempotencyKey)
-		if transactionErr != nil {
-			return transactionErr
-		}
-		if existing != nil {
-			if existing.RequestHash != requestHash {
-				return ErrFinanceNettingIdempotency
-			}
-			return nil
-		}
-		bills, transactionErr := uc.repo.LockNettingBills(txCtx, organizationID, billIDs)
-		if transactionErr != nil {
-			return transactionErr
-		}
-		plan, planErr := PlanFinanceNetting(bills, input.Bills)
-		if planErr != nil {
-			return planErr
-		}
-		id := uuid.Must(uuid.NewV7())
-		netting := &FinanceNetting{
-			CorrectionRequestID: plan.CorrectionRequestID, ID: id, OrganizationID: organizationID, IdempotencyKey: input.IdempotencyKey, RequestHash: requestHash,
-			SettlementPartyID: plan.SettlementPartyID, SettlementPartyName: plan.SettlementPartyName,
-			Currency: plan.Currency, Amount: plan.Amount, BaseCurrency: plan.BaseCurrency, BaseCurrencyAmount: plan.BaseCurrencyAmount,
-			PayableBaseAmount: plan.PayableBaseAmount, ExchangeGainLoss: plan.ExchangeGainLoss,
-			Note: input.Note, Version: 1,
-			Allocations: make([]*FinanceNettingAllocation, 0, len(plan.Allocations)),
-		}
-		for _, allocation := range plan.Allocations {
-			allocation.ID = uuid.Must(uuid.NewV7())
-			allocation.NettingID = id
-			netting.Allocations = append(netting.Allocations, allocation)
-		}
-		_, transactionErr = uc.repo.Create(txCtx, organizationID, actorID, netting, financeNettingAudit(organizationID, actorID, id, "finance.netting.create"))
-		return transactionErr
-	})
-	if err == nil {
-		return uc.repo.GetByKey(ctx, organizationID, input.IdempotencyKey)
-	}
-	if existing, lookupErr := uc.repo.GetByKey(ctx, organizationID, input.IdempotencyKey); lookupErr == nil && existing != nil && existing.RequestHash == requestHash {
-		return existing, nil
-	}
-	return nil, err
-}
-
 func (uc *FinanceNettingUsecase) Delete(ctx context.Context, organizationIDs []uuid.UUID, actorID, id uuid.UUID, expectedVersion uint64) error {
 	if !validFinanceBillOrganizationIDs(organizationIDs) || actorID == uuid.Nil || id == uuid.Nil || expectedVersion == 0 {
 		return ErrFinanceNettingInvalid
 	}
 	return uc.repo.Delete(ctx, organizationIDs, actorID, id, expectedVersion)
-}
-
-func financeNettingRequestHash(input CreateFinanceNettingInput) string {
-	builder := strings.Builder{}
-	writeFinanceHashParts(&builder, input.IdempotencyKey)
-	note := ""
-	if input.Note != nil {
-		note = *input.Note
-	}
-	writeFinanceHashParts(&builder, note)
-	for _, item := range input.Bills {
-		writeFinanceHashParts(&builder, item.BillID.String(), strconv.FormatUint(item.ExpectedVersion, 10))
-	}
-	return financeSHA256(builder.String())
 }
 
 // planBatchFinanceNettings 为对冲建账批次按“结算单位 + 账单币种”生成对冲结算单。

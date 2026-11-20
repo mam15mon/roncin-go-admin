@@ -86,21 +86,6 @@ export async function settlementServiceListBills(
   });
 }
 
-/** 此处后端没有提供注释 POST /api/v1/finance/bills */
-export async function settlementServiceCreateBill(
-  body: API.CreateBillRequest,
-  options?: { [key: string]: any }
-) {
-  return request<API.CreateBillResponse>("/api/v1/finance/bills", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    data: body,
-    ...(options || {}),
-  });
-}
-
 /** 此处后端没有提供注释 GET /api/v1/finance/bills/${param0} */
 export async function settlementServiceGetBill(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
@@ -901,35 +886,6 @@ export async function settlementServiceListNettings(
   });
 }
 
-/** 此处后端没有提供注释 POST /api/v1/finance/nettings */
-export async function settlementServiceCreateNetting(
-  body: API.CreateNettingRequest,
-  options?: { [key: string]: any }
-) {
-  return request<API.CreateNettingResponse>("/api/v1/finance/nettings", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    data: body,
-    ...(options || {}),
-  });
-}
-
-/** 此处后端没有提供注释 GET /api/v1/finance/nettings/${param0} */
-export async function settlementServiceGetNetting(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceGetNettingParams,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.GetNettingResponse>(`/api/v1/finance/nettings/${param0}`, {
-    method: "GET",
-    params: { ...queryParams },
-    ...(options || {}),
-  });
-}
-
 /** 此处后端没有提供注释 DELETE /api/v1/finance/nettings/${param0} */
 export async function settlementServiceDeleteNetting(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
@@ -944,24 +900,6 @@ export async function settlementServiceDeleteNetting(
       params: {
         ...queryParams,
       },
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 POST /api/v1/finance/nettings/preview */
-export async function settlementServicePreviewNetting(
-  body: API.PreviewNettingRequest,
-  options?: { [key: string]: any }
-) {
-  return request<API.PreviewNettingResponse>(
-    "/api/v1/finance/nettings/preview",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      data: body,
       ...(options || {}),
     }
   );

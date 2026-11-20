@@ -1755,33 +1755,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.CreateBillingUnitResponse'
-    /api/v1/finance/billing-units/search:
-        get:
-            tags:
-                - FeeCatalogService
-            operationId: FeeCatalogService_SearchBillingUnits
-            parameters:
-                - name: keyword
-                  in: query
-                  schema:
-                    type: string
-                - name: page
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: pageSize
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.SearchBillingUnitsResponse'
     /api/v1/finance/billing-units/{id}:
         put:
             tags:
@@ -1895,23 +1868,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.ListBillsResponse'
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_CreateBill
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.CreateBillRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.CreateBillResponse'
     /api/v1/finance/bills/creation-candidates:
         get:
             tags:
@@ -2736,24 +2692,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.PreviewExchangeRateImportResponse'
-    /api/v1/finance/exchange-rate-imports/{id}:
-        get:
-            tags:
-                - ExchangeRateService
-            operationId: ExchangeRateService_GetExchangeRateImport
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.GetExchangeRateImportResponse'
     /api/v1/finance/exchange-rate-syncs:
         post:
             tags:
@@ -2983,33 +2921,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.CreateFeeSettingResponse'
-    /api/v1/finance/fee-settings/search:
-        get:
-            tags:
-                - FeeCatalogService
-            operationId: FeeCatalogService_SearchFeeSettings
-            parameters:
-                - name: keyword
-                  in: query
-                  schema:
-                    type: string
-                - name: page
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: pageSize
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.SearchFeeSettingsResponse'
     /api/v1/finance/fee-settings/{id}:
         put:
             tags:
@@ -3419,59 +3330,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.ListNettingsResponse'
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_CreateNetting
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.CreateNettingRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.CreateNettingResponse'
-    /api/v1/finance/nettings/preview:
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_PreviewNetting
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.PreviewNettingRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.PreviewNettingResponse'
     /api/v1/finance/nettings/{id}:
-        get:
-            tags:
-                - SettlementService
-            operationId: SettlementService_GetNetting
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.GetNettingResponse'
         delete:
             tags:
                 - SettlementService
@@ -3920,33 +3779,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.CreateTaxableServiceResponse'
-    /api/v1/finance/taxable-services/search:
-        get:
-            tags:
-                - FeeCatalogService
-            operationId: FeeCatalogService_SearchTaxableServices
-            parameters:
-                - name: keyword
-                  in: query
-                  schema:
-                    type: string
-                - name: page
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: pageSize
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.SearchTaxableServicesResponse'
     /api/v1/finance/taxable-services/{id}:
         put:
             tags:
@@ -11363,44 +11195,6 @@ components:
                     type: integer
                     format: int32
             description: CreateBillBatchResponse 的 HTTP 200 不代表全部成功：逐组成败见 results。
-        finance.v1.CreateBillRequest:
-            required:
-                - feeIds
-                - idempotencyKey
-                - settlementAccountId
-            type: object
-            properties:
-                feeIds:
-                    type: array
-                    items:
-                        type: string
-                dueDate:
-                    type: string
-                note:
-                    type: string
-                idempotencyKey:
-                    type: string
-                statementTitle:
-                    type: string
-                paymentTermsDays:
-                    type: integer
-                    format: int32
-                settlementAccountId:
-                    type: string
-        finance.v1.CreateBillResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceBill'
-                traceId:
-                    type: string
         finance.v1.CreateBillingUnitRequest:
             required:
                 - code
@@ -11641,37 +11435,6 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/finance.v1.FeeSettingTemplate'
-                traceId:
-                    type: string
-        finance.v1.CreateNettingRequest:
-            required:
-                - organizationId
-                - bills
-                - idempotencyKey
-            type: object
-            properties:
-                organizationId:
-                    type: string
-                bills:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.NettingBillExpectedVersion'
-                note:
-                    type: string
-                idempotencyKey:
-                    type: string
-        finance.v1.CreateNettingResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceNetting'
                 traceId:
                     type: string
         finance.v1.CreateTaxableServiceRequest:
@@ -13240,56 +13003,6 @@ components:
                     type: string
                 nettingBaseAmount:
                     type: string
-        finance.v1.FinanceNettingBillBalance:
-            type: object
-            properties:
-                billId:
-                    type: string
-                billNo:
-                    type: string
-                billDate:
-                    type: string
-                totalAmount:
-                    type: string
-                verifiedAmount:
-                    type: string
-                nettedAmount:
-                    type: string
-                availableAmount:
-                    type: string
-                version:
-                    type: string
-        finance.v1.FinanceNettingPreview:
-            type: object
-            properties:
-                organizationId:
-                    type: string
-                organizationName:
-                    type: string
-                settlementPartyId:
-                    type: string
-                settlementPartyName:
-                    type: string
-                currency:
-                    type: string
-                receivableBills:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.FinanceNettingBillBalance'
-                payableBills:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.FinanceNettingBillBalance'
-                receivableAvailableAmount:
-                    type: string
-                payableAvailableAmount:
-                    type: string
-                offsetAmount:
-                    type: string
-                netReceivableAmount:
-                    type: string
-                netPayableAmount:
-                    type: string
         finance.v1.FinanceNettingSummary:
             type: object
             properties:
@@ -13493,20 +13206,6 @@ components:
                     $ref: '#/components/schemas/finance.v1.FinanceCommissionEstimate'
                 traceId:
                     type: string
-        finance.v1.GetExchangeRateImportResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.ExchangeRateImportBatch'
-                traceId:
-                    type: string
         finance.v1.GetFeeLedgerOrderDetailResponse:
             type: object
             properties:
@@ -13547,20 +13246,6 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/finance.v1.FinanceInvoiceRevisionImpact'
-                traceId:
-                    type: string
-        finance.v1.GetNettingResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceNetting'
                 traceId:
                     type: string
         finance.v1.InvoiceRegistrationAllocationInput:
@@ -14307,16 +13992,6 @@ components:
                         $ref: '#/components/schemas/finance.v1.FinanceCommissionApplication'
                 traceId:
                     type: string
-        finance.v1.NettingBillExpectedVersion:
-            required:
-                - billId
-                - expectedVersion
-            type: object
-            properties:
-                billId:
-                    type: string
-                expectedVersion:
-                    type: string
         finance.v1.PreviewBillBatchRequest:
             required:
                 - feeIds
@@ -14382,33 +14057,6 @@ components:
                     $ref: '#/components/schemas/finance.v1.ExchangeRateImportBatch'
                 previewToken:
                     type: string
-                traceId:
-                    type: string
-        finance.v1.PreviewNettingRequest:
-            required:
-                - organizationId
-                - settlementPartyId
-                - currency
-            type: object
-            properties:
-                organizationId:
-                    type: string
-                settlementPartyId:
-                    type: string
-                currency:
-                    type: string
-        finance.v1.PreviewNettingResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceNettingPreview'
                 traceId:
                     type: string
         finance.v1.ProfitReportAmount:
@@ -14650,81 +14298,6 @@ components:
                     $ref: '#/components/schemas/finance.v1.FinanceBill'
                 traceId:
                     type: string
-        finance.v1.SearchBillingUnitsResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.BillingUnit'
-                traceId:
-                    type: string
-                total:
-                    type: integer
-                    format: int32
-                page:
-                    type: integer
-                    format: int32
-                pageSize:
-                    type: integer
-                    format: int32
-        finance.v1.SearchFeeSettingsResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.FeeSetting'
-                traceId:
-                    type: string
-                total:
-                    type: integer
-                    format: int32
-                page:
-                    type: integer
-                    format: int32
-                pageSize:
-                    type: integer
-                    format: int32
-        finance.v1.SearchTaxableServicesResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.TaxableService'
-                traceId:
-                    type: string
-                total:
-                    type: integer
-                    format: int32
-                page:
-                    type: integer
-                    format: int32
-                pageSize:
-                    type: integer
-                    format: int32
         finance.v1.SetBillInvoiceExemptionRequest:
             required:
                 - id

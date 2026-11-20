@@ -211,11 +211,7 @@ func TestFinanceBillDeletionDependenciesPostgres(t *testing.T) {
 	})
 	t.Run("对冲", func(t *testing.T) {
 		f := newNettingPostgresFixture(t, data)
-		uc := f.newUsecase()
-		netting, err := uc.Create(ctx, f.organizationID, f.actorUserID, f.input("rollback-dependency"))
-		if err != nil {
-			t.Fatal(err)
-		}
+		netting := f.createNetting(t, "rollback-dependency")
 		bill := data.db.FinanceBill.GetX(ctx, f.receivableBillID)
 		requireBlockedBillDeletion(t, data, bill, f.actorUserID, netting.NettingNo, "删除对冲", access.FinanceNettingDelete)
 		if err := NewFinanceNettingRepo(data).Delete(ctx, []uuid.UUID{f.organizationID}, f.actorUserID, netting.ID, netting.Version); err != nil {

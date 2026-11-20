@@ -33,23 +33,6 @@ export async function exchangeRateServiceConfirmExchangeRateImport(
   );
 }
 
-/** 此处后端没有提供注释 GET /api/v1/finance/exchange-rate-imports/${param0} */
-export async function exchangeRateServiceGetExchangeRateImport(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.ExchangeRateServiceGetExchangeRateImportParams,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.GetExchangeRateImportResponse>(
-    `/api/v1/finance/exchange-rate-imports/${param0}`,
-    {
-      method: "GET",
-      params: { ...queryParams },
-      ...(options || {}),
-    }
-  );
-}
-
 /** PreviewExchangeRateImport 解析并严格预检 Excel，不写入汇率设置。 POST /api/v1/finance/exchange-rate-imports/preview */
 export async function exchangeRateServicePreviewExchangeRateImport(
   body: API.PreviewExchangeRateImportRequest,
