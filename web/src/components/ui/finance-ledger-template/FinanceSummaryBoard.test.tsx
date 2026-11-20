@@ -102,6 +102,57 @@ describe('财务台账单行条件汇总', () => {
     expect(board).not.toHaveTextContent('CNY');
   });
 
+  it('折本币与原币完全相同时不重复显示折合，混币种照常折合', () => {
+    const { rerender } = render(
+      <FinanceSummaryBoard
+        config={{ groups: [{ direction: 'RECEIVABLE', label: '应收' }] }}
+        summary={{
+          count: 2,
+          amounts: [
+            {
+              direction: 'RECEIVABLE',
+              currency: 'CNY',
+              amount: '364',
+              baseCurrency: 'CNY',
+              baseAmount: '364',
+              unconvertedCount: 0,
+            },
+          ],
+        }}
+      />,
+    );
+    const board = screen.getByRole('status', { name: '金额合计' });
+    expect(board).toHaveTextContent('应收: 364.00 CNY');
+    expect(board).not.toHaveTextContent('折合');
+    rerender(
+      <FinanceSummaryBoard
+        config={{ groups: [{ direction: 'RECEIVABLE', label: '应收' }] }}
+        summary={{
+          count: 3,
+          amounts: [
+            {
+              direction: 'RECEIVABLE',
+              currency: 'CNY',
+              amount: '364',
+              baseCurrency: 'CNY',
+              baseAmount: '364',
+              unconvertedCount: 0,
+            },
+            {
+              direction: 'RECEIVABLE',
+              currency: 'USD',
+              amount: '10',
+              baseCurrency: 'CNY',
+              baseAmount: '72',
+              unconvertedCount: 0,
+            },
+          ],
+        }}
+      />,
+    );
+    expect(board).toHaveTextContent('364.00 CNY / 10.00 USD折合 436.00 CNY');
+  });
+
   it('尚无成功汇总时不伪装为成功零值，空结果显示真实零', () => {
     const { rerender } = render(<FinanceSummaryBoard config={config} />);
     expect(screen.getByText('汇总尚未加载')).toBeVisible();

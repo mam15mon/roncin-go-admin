@@ -39,6 +39,14 @@ function AmountList({
   );
 }
 
+/** 折本币与原币逐币种完全相同（如全为本币记录）时，折合不提供新信息。 */
+function sameAmounts(a: Map<string, Decimal>, b: Map<string, Decimal>) {
+  return (
+    a.size === b.size &&
+    [...a].every(([currency, amount]) => b.get(currency)?.eq(amount))
+  );
+}
+
 export function FinanceSummaryBoard({
   summary,
   selected = false,
@@ -59,7 +67,7 @@ export function FinanceSummaryBoard({
     return (
       <>
         <AmountList values={original} signed={signed} />
-        {base.size > 0 && (
+        {base.size > 0 && !(missing === 0 && sameAmounts(original, base)) && (
           <span style={{ marginLeft: 6 }}>
             折合 <AmountList values={base} signed={signed} />
           </span>
