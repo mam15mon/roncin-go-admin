@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-4.md`
-- **Total Sessions**: 221
-- **Last Active**: 2026-11-19
+- **Total Sessions**: 222
+- **Last Active**: 2026-11-20
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-4.md` | ~122 | Active |
+| `journal-4.md` | ~161 | Active |
 | `journal-3.md` | ~1999 | Archived |
 | `journal-2.md` | ~2003 | Archived |
 | `journal-1.md` | ~1979 | Archived |
@@ -32,6 +32,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 222 | 2026-11-20 | 账单物理删除、财务台账统一与全站弹窗/提示收纳 | `b36287c9`, `e27250f8`, `b68db0c2`, `f9bd3cba`, `78706c5f`, `79c09979`, `fae7ad6b`, `84f1357a`, `3087fe95`, `c9ff6c45`, `79d9414b`, `66d8b0d5`, `a40c70fa`, `bc8864cc`, `7b5877f9`, `970570c0`, `f0a7767d`, `932b29d3` | `main` |
 | 221 | 2026-11-19 | 账期与到期日收口：规划、复核与归档 | `2f5568ad`, `24fef7ea`, `072260be`, `53cb70e0`, `33dfdc75`, `1f0b52ea`, `f2806a9f`, `8bc3d29d`, `92ce5a61` | `codex/tagsview-draft-lifecycle` |
 | 220 | 2026-11-18 | 统一 TagsView 页签草稿生命周期 | `f5bbb02d` | `codex/tagsview-draft-lifecycle` |
 | 219 | 2026-11-18 | 账单五态筛选与无票核销限制交付 | `1c054567`, `89d37d68` | `codex/bill-business-status-alignment` |
