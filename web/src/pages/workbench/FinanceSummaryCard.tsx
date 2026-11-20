@@ -1,8 +1,4 @@
-import {
-  AuditOutlined,
-  FileDoneOutlined,
-  MinusCircleOutlined,
-} from '@ant-design/icons';
+import { AuditOutlined, FileDoneOutlined } from '@ant-design/icons';
 import { ProCard } from '@ant-design/pro-components';
 import { Button, Listy, Space, Tag, Typography } from 'antd';
 import React from 'react';
@@ -118,53 +114,16 @@ export default function FinanceSummaryCard({ finance }: Props) {
         ) : null}
 
         {canRead ? (
-          <>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                gap: 12,
-                flexWrap: 'wrap',
-              }}
-            >
-              <Space size={8}>
-                <MinusCircleOutlined style={{ color: '#ff7a45' }} />
-                <Text strong>待执行提成冲减</Text>
-                <Tag color="orange">
-                  {finance.pendingDecreaseCount ?? 0} 条（尚未扣回）
-                </Tag>
-              </Space>
-              <Button
-                size="small"
-                danger={canManage}
-                onClick={() => history.push('/finance/commissions')}
-              >
-                {canManage ? '去处理冲减' : '查看冲减摘要'}
-              </Button>
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                gap: 12,
-                flexWrap: 'wrap',
-              }}
-            >
-              <Space size={8}>
-                <FileDoneOutlined style={{ color: '#52c41a' }} />
-                <Text strong>已确认待发提成（组织范围）</Text>
-                <Tag color="green">
-                  {finance.confirmedCommissionCount ?? 0} 笔
-                </Tag>
-              </Space>
-              <Button
-                size="small"
-                onClick={() => history.push('/finance/commissions')}
-              >
-                查看提成台账
-              </Button>
-            </div>
-          </>
+          <Space size={8} wrap>
+            <Button onClick={() => history.push('/finance/commissions')}>
+              {canManage ? '处理月度提成申请' : '查看月度提成申请'}
+            </Button>
+            {(finance.pendingCommissionApplicationCount ?? 0) > 0 ? (
+              <Tag color="warning">
+                {finance.pendingCommissionApplicationCount} 份待审批
+              </Tag>
+            ) : null}
+          </Space>
         ) : null}
       </Space>
     </ProCard>

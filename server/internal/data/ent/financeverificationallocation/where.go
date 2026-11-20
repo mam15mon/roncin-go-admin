@@ -111,11 +111,6 @@ func ExchangeGainLoss(v string) predicate.FinanceVerificationAllocation {
 	return predicate.FinanceVerificationAllocation(sql.FieldEQ(FieldExchangeGainLoss, v))
 }
 
-// Active applies equality check predicate on the "active" field. It's identical to ActiveEQ.
-func Active(v bool) predicate.FinanceVerificationAllocation {
-	return predicate.FinanceVerificationAllocation(sql.FieldEQ(FieldActive, v))
-}
-
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.FinanceVerificationAllocation {
 	return predicate.FinanceVerificationAllocation(sql.FieldEQ(FieldCreatedAt, v))
@@ -644,16 +639,6 @@ func ExchangeGainLossEqualFold(v string) predicate.FinanceVerificationAllocation
 // ExchangeGainLossContainsFold applies the ContainsFold predicate on the "exchange_gain_loss" field.
 func ExchangeGainLossContainsFold(v string) predicate.FinanceVerificationAllocation {
 	return predicate.FinanceVerificationAllocation(sql.FieldContainsFold(FieldExchangeGainLoss, v))
-}
-
-// ActiveEQ applies the EQ predicate on the "active" field.
-func ActiveEQ(v bool) predicate.FinanceVerificationAllocation {
-	return predicate.FinanceVerificationAllocation(sql.FieldEQ(FieldActive, v))
-}
-
-// ActiveNEQ applies the NEQ predicate on the "active" field.
-func ActiveNEQ(v bool) predicate.FinanceVerificationAllocation {
-	return predicate.FinanceVerificationAllocation(sql.FieldNEQ(FieldActive, v))
 }
 
 // HasVerification applies the HasEdge predicate on the "verification" edge.

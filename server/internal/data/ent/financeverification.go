@@ -13,7 +13,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 )
 
 // FinanceVerification is the model entity for the FinanceVerification schema.
@@ -33,8 +32,6 @@ type FinanceVerification struct {
 	VerificationNo string `json:"verification_no,omitempty"`
 	// IdempotencyKey holds the value of the "idempotency_key" field.
 	IdempotencyKey string `json:"idempotency_key,omitempty"`
-	// Status holds the value of the "status" field.
-	Status financeverification.Status `json:"status,omitempty"`
 	// Direction holds the value of the "direction" field.
 	Direction financeverification.Direction `json:"direction,omitempty"`
 	// SettlementPartyID holds the value of the "settlement_party_id" field.
@@ -61,12 +58,6 @@ type FinanceVerification struct {
 	Note *string `json:"note,omitempty"`
 	// Version holds the value of the "version" field.
 	Version uint64 `json:"version,omitempty"`
-	// ReversedAt holds the value of the "reversed_at" field.
-	ReversedAt *time.Time `json:"reversed_at,omitempty"`
-	// ReversedBy holds the value of the "reversed_by" field.
-	ReversedBy *uuid.UUID `json:"reversed_by,omitempty"`
-	// ReversalReason holds the value of the "reversal_reason" field.
-	ReversalReason *string `json:"reversal_reason,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the FinanceVerificationQuery when eager-loading is set.
 	Edges        FinanceVerificationEdges `json:"edges"`
@@ -79,17 +70,11 @@ type FinanceVerificationEdges struct {
 	Organization *Organization `json:"organization,omitempty"`
 	// SettlementParty holds the value of the settlement_party edge.
 	SettlementParty *Partner `json:"settlement_party,omitempty"`
-	// ReversedByUser holds the value of the reversed_by_user edge.
-	ReversedByUser *User `json:"reversed_by_user,omitempty"`
 	// Allocations holds the value of the allocations edge.
 	Allocations []*FinanceVerificationAllocation `json:"allocations,omitempty"`
-	// Commissions holds the value of the commissions edge.
-	Commissions []*FinanceCommission `json:"commissions,omitempty"`
-	// CommissionReversalAdjustments holds the value of the commission_reversal_adjustments edge.
-	CommissionReversalAdjustments []*FinanceCommissionAdjustment `json:"commission_reversal_adjustments,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [6]bool
+	loadedTypes [3]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -114,42 +99,13 @@ func (e FinanceVerificationEdges) SettlementPartyOrErr() (*Partner, error) {
 	return nil, &NotLoadedError{edge: "settlement_party"}
 }
 
-// ReversedByUserOrErr returns the ReversedByUser value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e FinanceVerificationEdges) ReversedByUserOrErr() (*User, error) {
-	if e.ReversedByUser != nil {
-		return e.ReversedByUser, nil
-	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: user.Label}
-	}
-	return nil, &NotLoadedError{edge: "reversed_by_user"}
-}
-
 // AllocationsOrErr returns the Allocations value or an error if the edge
 // was not loaded in eager-loading.
 func (e FinanceVerificationEdges) AllocationsOrErr() ([]*FinanceVerificationAllocation, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[2] {
 		return e.Allocations, nil
 	}
 	return nil, &NotLoadedError{edge: "allocations"}
-}
-
-// CommissionsOrErr returns the Commissions value or an error if the edge
-// was not loaded in eager-loading.
-func (e FinanceVerificationEdges) CommissionsOrErr() ([]*FinanceCommission, error) {
-	if e.loadedTypes[4] {
-		return e.Commissions, nil
-	}
-	return nil, &NotLoadedError{edge: "commissions"}
-}
-
-// CommissionReversalAdjustmentsOrErr returns the CommissionReversalAdjustments value or an error if the edge
-// was not loaded in eager-loading.
-func (e FinanceVerificationEdges) CommissionReversalAdjustmentsOrErr() ([]*FinanceCommissionAdjustment, error) {
-	if e.loadedTypes[5] {
-		return e.CommissionReversalAdjustments, nil
-	}
-	return nil, &NotLoadedError{edge: "commission_reversal_adjustments"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -157,13 +113,11 @@ func (*FinanceVerification) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case financeverification.FieldReversedBy:
-			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case financeverification.FieldVersion:
 			values[i] = new(sql.NullInt64)
-		case financeverification.FieldSearchKeywords, financeverification.FieldVerificationNo, financeverification.FieldIdempotencyKey, financeverification.FieldStatus, financeverification.FieldDirection, financeverification.FieldSettlementPartyName, financeverification.FieldCurrency, financeverification.FieldAmount, financeverification.FieldBaseCurrency, financeverification.FieldBaseAmount, financeverification.FieldBillBaseAmount, financeverification.FieldCashflowBaseAmount, financeverification.FieldExchangeGainLoss, financeverification.FieldVerificationDate, financeverification.FieldNote, financeverification.FieldReversalReason:
+		case financeverification.FieldSearchKeywords, financeverification.FieldVerificationNo, financeverification.FieldIdempotencyKey, financeverification.FieldDirection, financeverification.FieldSettlementPartyName, financeverification.FieldCurrency, financeverification.FieldAmount, financeverification.FieldBaseCurrency, financeverification.FieldBaseAmount, financeverification.FieldBillBaseAmount, financeverification.FieldCashflowBaseAmount, financeverification.FieldExchangeGainLoss, financeverification.FieldVerificationDate, financeverification.FieldNote:
 			values[i] = new(sql.NullString)
-		case financeverification.FieldCreatedAt, financeverification.FieldUpdatedAt, financeverification.FieldReversedAt:
+		case financeverification.FieldCreatedAt, financeverification.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		case financeverification.FieldID, financeverification.FieldOrganizationID, financeverification.FieldSettlementPartyID:
 			values[i] = new(uuid.UUID)
@@ -223,12 +177,6 @@ func (_m *FinanceVerification) assignValues(columns []string, values []any) erro
 				return fmt.Errorf("unexpected type %T for field idempotency_key", values[i])
 			} else if value.Valid {
 				_m.IdempotencyKey = value.String
-			}
-		case financeverification.FieldStatus:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field status", values[i])
-			} else if value.Valid {
-				_m.Status = financeverification.Status(value.String)
 			}
 		case financeverification.FieldDirection:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -309,27 +257,6 @@ func (_m *FinanceVerification) assignValues(columns []string, values []any) erro
 			} else if value.Valid {
 				_m.Version = uint64(value.Int64)
 			}
-		case financeverification.FieldReversedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field reversed_at", values[i])
-			} else if value.Valid {
-				_m.ReversedAt = new(time.Time)
-				*_m.ReversedAt = value.Time
-			}
-		case financeverification.FieldReversedBy:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field reversed_by", values[i])
-			} else if value.Valid {
-				_m.ReversedBy = new(uuid.UUID)
-				*_m.ReversedBy = *value.S.(*uuid.UUID)
-			}
-		case financeverification.FieldReversalReason:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field reversal_reason", values[i])
-			} else if value.Valid {
-				_m.ReversalReason = new(string)
-				*_m.ReversalReason = value.String
-			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -353,24 +280,9 @@ func (_m *FinanceVerification) QuerySettlementParty() *PartnerQuery {
 	return NewFinanceVerificationClient(_m.config).QuerySettlementParty(_m)
 }
 
-// QueryReversedByUser queries the "reversed_by_user" edge of the FinanceVerification entity.
-func (_m *FinanceVerification) QueryReversedByUser() *UserQuery {
-	return NewFinanceVerificationClient(_m.config).QueryReversedByUser(_m)
-}
-
 // QueryAllocations queries the "allocations" edge of the FinanceVerification entity.
 func (_m *FinanceVerification) QueryAllocations() *FinanceVerificationAllocationQuery {
 	return NewFinanceVerificationClient(_m.config).QueryAllocations(_m)
-}
-
-// QueryCommissions queries the "commissions" edge of the FinanceVerification entity.
-func (_m *FinanceVerification) QueryCommissions() *FinanceCommissionQuery {
-	return NewFinanceVerificationClient(_m.config).QueryCommissions(_m)
-}
-
-// QueryCommissionReversalAdjustments queries the "commission_reversal_adjustments" edge of the FinanceVerification entity.
-func (_m *FinanceVerification) QueryCommissionReversalAdjustments() *FinanceCommissionAdjustmentQuery {
-	return NewFinanceVerificationClient(_m.config).QueryCommissionReversalAdjustments(_m)
 }
 
 // Update returns a builder for updating this FinanceVerification.
@@ -414,9 +326,6 @@ func (_m *FinanceVerification) String() string {
 	builder.WriteString("idempotency_key=")
 	builder.WriteString(_m.IdempotencyKey)
 	builder.WriteString(", ")
-	builder.WriteString("status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Status))
-	builder.WriteString(", ")
 	builder.WriteString("direction=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Direction))
 	builder.WriteString(", ")
@@ -457,21 +366,6 @@ func (_m *FinanceVerification) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Version))
-	builder.WriteString(", ")
-	if v := _m.ReversedAt; v != nil {
-		builder.WriteString("reversed_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.ReversedBy; v != nil {
-		builder.WriteString("reversed_by=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.ReversalReason; v != nil {
-		builder.WriteString("reversal_reason=")
-		builder.WriteString(*v)
-	}
 	builder.WriteByte(')')
 	return builder.String()
 }

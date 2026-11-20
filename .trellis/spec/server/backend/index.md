@@ -37,7 +37,7 @@
 | [发票逐费登记与修订](./finance-invoice-registration.md) | 多票三层手税分配、原票经济快照、持久幂等、结算依赖与反向释放、正式迁移及一致读取 | ✅ |
 | [Finance Bill Currency](./finance-bill-currency.md) | 普通账单固定币种、五态筛选、核销开票前置、原子建账与汇率快照 | ✅ |
 | [Exchange Rate Single Rate](./exchange-rate-single-rate.md) | 公司周汇率双轨点差：当周精确命中、权限与手工输入、跨组织原币记账 | ✅ |
-| [提成经济重算与已发事实保护](./finance-commission-lock.md) | 财务锁退役、普通费用与账单经济重算、差额调整及已发事实保护 | ✅ |
+| [提成月度累计结算](./finance-commission-lock.md) | 订单累计、月度申请、手工奖惩与发放快照 | ✅ |
 | [Order Fee Review](./order-fee-review.md) | 统一人工审核锁、费用快照、逐费建账准入与锁后补审边界 | ✅ |
 | [Order Fee Correction](./order-fee-correction.md) | 批准后费用更正、账单行清偿投影、发票覆盖范围、真实回款提成及补付追回 | ✅ |
 | [Commission Scheme Assignment](./commission-scheme-assignment.md) | 提成方案与员工分配：实际区间唯一、Membership 固定锁序、legacy_readonly、工作台资格门禁与订单列表摘要退役 | ✅ |
@@ -85,7 +85,7 @@
 8. 跨组织访问是否按具体权限筛选角色、保留权限与组织范围来源绑定，并在仓储查询中
    显式应用实体 ID 与允许组织集合。
 9. 普通账单是否始终按费用币种拆分，契约中不存在关闭分币种、目标账单币种或跨币种人工折算旁路。
-10. 涉及汇率、核销、对冲、提成经济重算或公共主数据的改动是否对照对应专项规范
+10. 涉及汇率、核销、对冲、提成累计或公共主数据的改动是否对照对应专项规范
     （exchange-rate-single-rate / finance-bill-currency / finance-commission-lock /
     organization-shared-masterdata）。
 11. 涉及角色读写、成员关系角色分配或组织 kind 判定的改动是否对照角色库归属规范

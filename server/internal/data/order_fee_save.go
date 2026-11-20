@@ -16,7 +16,7 @@ import (
 //
 // 顺序：订单行锁（含审核锁与业务门禁）→ 目标费用行按主键升序 FOR UPDATE → 新增行幂等键重读 →
 // 回放判定 → 逐行完整校验（全部通过才写）→ 手工汇率币种集合按「提交后整单集合」事务内重读判定 →
-// 写入 → 订单费用内容版本只 +1 一次 → 提成经济重算只调用一次 → 逐行审计。
+// 写入 → 订单费用内容版本递增一次 → 逐行审计。
 // 任一行失败整体回滚；回调内的业务错误原样外传。
 func (r *orderFeeRepo) Save(ctx context.Context, organizationID, orderID uuid.UUID, input *biz.OrderFeeSaveInput, audits map[string]*biz.AuditEvent) (*biz.OrderFeeSaveResult, error) {
 	var feeContentVersion uint64
@@ -241,9 +241,6 @@ func (r *orderFeeRepo) Save(ctx context.Context, organizationID, orderID uuid.UU
 		}
 		for _, row := range input.Rows {
 			attachFeeQuantityAudit(audits[row.ClientRowID], row.Fee.QuantitySource)
-		}
-		if err := reconcileOrdinaryFeeEconomics(ctx, tx.Client(), organizationID, orderID, audits[input.Rows[0].ClientRowID]); err != nil {
-			return err
 		}
 		for _, row := range input.Rows {
 			if err := writeAudit(ctx, tx.AuditLog, audits[row.ClientRowID]); err != nil {

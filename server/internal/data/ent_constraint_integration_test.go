@@ -76,7 +76,7 @@ func TestMapEntConstraintPostgres(t *testing.T) {
 	t.Run("月度申请使用实际截断名", func(t *testing.T) {
 		createApplication := func() *ent.FinanceCommissionApplicationCreate {
 			return client.FinanceCommissionApplication.Create().SetOrganizationID(org.ID).SetEmployeeID(actor.ID).
-				SetApplicationMonth("2026-11").SetCoverageTo("2026-10-31").SetCommissionCount(0).SetBaseCurrency("CNY").
+				SetApplicationMonth("2026-11").SetCoverageTo("2026-10-31").SetLineCount(0).SetBaseCurrency("CNY").
 				SetTotalCommissionAmount("0").SetTotalCnyCommissionAmount("0").SetSubmittedAt(time.Now()).SetSubmittedBy(actor.ID)
 		}
 		if _, err := createApplication().Save(ctx); err != nil {

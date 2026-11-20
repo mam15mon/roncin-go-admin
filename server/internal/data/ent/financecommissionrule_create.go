@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionrule"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionruleassignment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
@@ -200,21 +199,6 @@ func (_c *FinanceCommissionRuleCreate) SetNillableID(v *uuid.UUID) *FinanceCommi
 // SetOrganization sets the "organization" edge to the Organization entity.
 func (_c *FinanceCommissionRuleCreate) SetOrganization(v *Organization) *FinanceCommissionRuleCreate {
 	return _c.SetOrganizationID(v.ID)
-}
-
-// AddCommissionIDs adds the "commissions" edge to the FinanceCommission entity by IDs.
-func (_c *FinanceCommissionRuleCreate) AddCommissionIDs(ids ...uuid.UUID) *FinanceCommissionRuleCreate {
-	_c.mutation.AddCommissionIDs(ids...)
-	return _c
-}
-
-// AddCommissions adds the "commissions" edges to the FinanceCommission entity.
-func (_c *FinanceCommissionRuleCreate) AddCommissions(v ...*FinanceCommission) *FinanceCommissionRuleCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddCommissionIDs(ids...)
 }
 
 // AddAssignmentIDs adds the "assignments" edge to the FinanceCommissionRuleAssignment entity by IDs.
@@ -480,22 +464,6 @@ func (_c *FinanceCommissionRuleCreate) createSpec() (*FinanceCommissionRule, *sq
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.OrganizationID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.CommissionsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financecommissionrule.CommissionsTable,
-			Columns: []string{financecommissionrule.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.AssignmentsIDs(); len(nodes) > 0 {

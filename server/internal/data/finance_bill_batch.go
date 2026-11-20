@@ -84,13 +84,13 @@ func createFinanceBillBatchHead(ctx context.Context, tx *ent.Tx, batch *biz.Fina
 }
 
 // CreateBatchBills 在调用方事务内写入一组（普通模式）或整批（对冲模式）账单。
-// 锁序与单张建账一致：订单闭包 → 费用 → 结算账户 → 编号；对冲模式批次头在账户锁之后、账单之前创建。
+// 锁序与单张建账一致：订单 → 费用 → 结算账户 → 编号；对冲模式批次头在账户锁之后、账单之前创建。
 func (r *financeBillRepo) CreateBatchBills(ctx context.Context, write biz.FinanceBillBatchWrite) error {
 	batch := write.Batch
 	if batch == nil || write.ActorID == uuid.Nil || len(write.Bills) == 0 || len(write.BillAudits) != len(write.Bills) || (write.CreateHead && write.HeadAudit == nil) || (!write.CreateHead && batch.BatchNo == "") {
 		return biz.ErrFinanceBillBatchMismatch
 	}
-	// 普通模式每个组事务只写一张账单，提成经济重算以该账单为触发标识，避免同批多组共用幂等键。
+	// 普通模式每组一个事务，每组只写一张账单。
 	if batch.GroupingPolicy.Mode == "NORMAL" && len(write.Bills) != 1 {
 		return biz.ErrFinanceBillBatchMismatch
 	}
@@ -179,7 +179,16 @@ func (r *financeBillRepo) CreateBatchBills(ctx context.Context, write biz.Financ
 		for _, bill := range write.Bills {
 			billNos[bill.ID] = bill.BillNo
 		}
+		nettingRepo := &financeNettingRepo{data: r.data}
 		for index, netting := range write.Nettings {
+			billIDs := nettingBillIDs(netting)
+			facts, err := nettingRepo.LockNettingBills(ctx, batch.OrganizationID, billIDs)
+			if err != nil {
+				return err
+			}
+			if err := biz.ValidateFinanceNettingActivation(netting, facts); err != nil {
+				return err
+			}
 			nettingRule, nettingSequence, nettingErr := allocateNumberInTx(ctx, tx, batch.OrganizationID, biz.DocumentTypeNetting, now)
 			if nettingErr != nil {
 				return nettingErr
@@ -191,7 +200,7 @@ func (r *financeBillRepo) CreateBatchBills(ctx context.Context, write biz.Financ
 			if _, nettingErr = tx.FinanceNetting.Create().
 				SetID(netting.ID).SetOrganizationID(batch.OrganizationID).SetNettingNo(netting.NettingNo).
 				SetIdempotencyKey(netting.IdempotencyKey).SetRequestHash(batch.RequestHash).
-				SetNillableCorrectionRequestID(netting.CorrectionRequestID).SetBatchID(batch.ID).SetStatus(financenettingent.StatusDRAFT).
+				SetNillableCorrectionRequestID(netting.CorrectionRequestID).SetBatchID(batch.ID).SetEffectiveAt(now).
 				SetSettlementPartyID(netting.SettlementPartyID).SetSettlementPartyName(netting.SettlementPartyName).
 				SetCurrency(netting.Currency).SetAmount(netting.Amount.StringFixed(8)).
 				SetBaseCurrency(netting.BaseCurrency).SetBaseCurrencyAmount(netting.BaseCurrencyAmount.StringFixed(8)).
@@ -207,11 +216,13 @@ func (r *financeBillRepo) CreateBatchBills(ctx context.Context, write biz.Financ
 				allocationBuilders = append(allocationBuilders, tx.FinanceNettingAllocation.Create().
 					SetNillableSourceFeeID(allocation.SourceFeeID).SetID(allocation.ID).SetNettingID(netting.ID).SetBillID(allocation.BillID).SetBillNo(allocation.BillNo).
 					SetDirection(financenettingallocationent.Direction(allocation.Direction)).
-					SetAmount(allocation.Amount.StringFixed(8)).SetBaseCurrencyAmount(allocation.BaseCurrencyAmount.StringFixed(8)).
-					SetActive(false))
+					SetAmount(allocation.Amount.StringFixed(8)).SetBaseCurrencyAmount(allocation.BaseCurrencyAmount.StringFixed(8)))
 			}
 			if _, nettingErr = tx.FinanceNettingAllocation.CreateBulk(allocationBuilders...).Save(ctx); nettingErr != nil {
 				return mapEntConstraint(nettingErr, "netting_allocation_pair_unique", biz.ErrFinanceNettingInvalid)
+			}
+			if err := validateFinanceCorrectionCoverages(ctx, tx.Client(), billIDs); err != nil {
+				return err
 			}
 			if index < len(write.NettingAudits) {
 				if auditErr := writeAudit(ctx, tx.AuditLog, write.NettingAudits[index]); auditErr != nil {
@@ -219,15 +230,7 @@ func (r *financeBillRepo) CreateBatchBills(ctx context.Context, write biz.Financ
 				}
 			}
 		}
-		var orderIDs []uuid.UUID
-		for _, bill := range write.Bills {
-			orderIDs = append(orderIDs, billEconomicOrderIDs(bill.Lines)...)
-		}
-		triggerID := batch.ID
-		if batch.GroupingPolicy.Mode == "NORMAL" {
-			triggerID = write.Bills[0].ID
-		}
-		return reconcileBillEconomics(ctx, tx.Client(), batch.OrganizationID, orderIDs, write.ActorID, biz.CommissionEconomicTrigger{Kind: "BILL_BATCH_CREATE", ID: triggerID, Version: 1})
+		return nil
 	})
 }
 

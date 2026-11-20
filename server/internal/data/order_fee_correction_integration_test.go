@@ -2,17 +2,14 @@ package data
 
 import (
 	"context"
-	"errors"
+
 	"sync"
 	"testing"
 
-	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/access"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
-	auditent "github.com/roncin/roncin-go-admin/server/internal/data/ent/auditlog"
-	taskent "github.com/roncin/roncin-go-admin/server/internal/data/ent/backgroundtask"
-	adjustmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
+
 	feeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	permissionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/permission"
 	"github.com/shopspring/decimal"
@@ -37,7 +34,7 @@ func newCorrectionTestUsecase(t *testing.T, f *feeSupplementPostgresFixture) *bi
 	custom := biz.NewFinanceCustomSettingUsecase(NewFinanceCustomSettingRepo(f.data))
 	credit := biz.NewPartnerCreditUsecase(NewFinanceBillRepo(f.data).(biz.PartnerCreditRepo), custom)
 	fees := biz.NewOrderFeeUsecase(NewOrderFeeRepo(f.data), biz.NewExchangeRateUsecase(NewExchangeRateRepo(f.data), nil), custom, credit, nil)
-	return biz.NewOrderFeeCorrectionUsecase(NewOrderFeeCorrectionRepo(f.data), fees, NewFeeCorrectionCommissionRepo(f.data), f.data)
+	return biz.NewOrderFeeCorrectionUsecase(NewOrderFeeCorrectionRepo(f.data), fees, f.data)
 }
 func correctionTestInput(f *feeSupplementPostgresFixture, op, key string, source *biz.OrderFee, amount int64) *biz.OrderFeeCorrectionInput {
 	in := &biz.OrderFeeCorrectionInput{Operation: op, Reason: "原始凭证核对后的费用更正", IdempotencyKey: key}
@@ -313,83 +310,6 @@ func TestFeeCorrectionPermissionsVersionsAndConcurrencyPostgres(t *testing.T) {
 	}
 }
 
-// failingCorrectionCommissionRepo 保留真实预览，注入经济写入之后的提成失败，证明跨仓储原子性。
-type failingCorrectionCommissionRepo struct {
-	biz.FeeCorrectionCommissionRepo
-}
-
-func (r failingCorrectionCommissionRepo) ReconcileCorrectionImpact(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, *biz.OrderFeeCorrectionRequest, *biz.FeeCorrectionCommissionImpact) error {
-	return errors.New("提成更新注入失败")
-}
-func TestFeeCorrectionApprovalRollbackPostgres(t *testing.T) {
-	f := newFeeSupplementFixture(t)
-	normal := newCorrectionTestUsecase(t, f)
-	o := f.createOrder("ROLLBACK-" + f.suffix)
-	f.approveInitialFees(o)
-	before := correctionTestSource(t, f, o, biz.OrderFeePayable)
-	request, err := normal.Submit(f.ctx, f.approverPrincipal(), f.organizationID, o.ID, correctionTestInput(f, "REPLACE", "rollback-core", before, 100), false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	preview, err := normal.Preview(f.ctx, f.approverPrincipal(), f.organizationID, o.ID, request.ID, request.Version)
-	if err != nil {
-		t.Fatal(err)
-	}
-	orderBefore, err := f.data.db.Order.Get(f.ctx, o.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	eventsBefore, err := f.data.db.OrderFeeReviewEvent.Query().Count(f.ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	tasksBefore, err := f.data.db.BackgroundTask.Query().Where(taskent.OrganizationIDEQ(f.organizationID)).Count(f.ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	adjustmentsBefore, err := f.data.db.FinanceCommissionAdjustment.Query().Where(adjustmentent.OrganizationIDEQ(f.organizationID)).Count(f.ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	auditsBefore, err := f.data.db.AuditLog.Query().Where(auditent.OrganizationIDEQ(f.organizationID)).Count(f.ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	failing := biz.NewOrderFeeCorrectionUsecase(NewOrderFeeCorrectionRepo(f.data), normalFeeUsecaseForRollback(f), failingCorrectionCommissionRepo{NewFeeCorrectionCommissionRepo(f.data)}, f.data)
-	if _, err = failing.Approve(f.ctx, f.approverPrincipal(), f.organizationID, o.ID, request.ID, request.Version, preview.PreviewToken, "回滚测试"); err == nil {
-		t.Fatal("注入失败必须返回错误")
-	}
-	original, err := f.data.db.OrderFee.Get(f.ctx, before.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if original.SupersededByRequestID != nil || original.Version != before.Version {
-		t.Fatal("失败不得标记源费用被替代")
-	}
-	generated, err := f.data.db.OrderFee.Query().Where(feeent.CorrectionRequestIDEQ(request.ID)).Count(f.ctx)
-	if err != nil || generated != 0 {
-		t.Fatalf("失败残留冲回或替代:%d %v", generated, err)
-	}
-	orderAfter, err := f.data.db.Order.Get(f.ctx, o.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if orderAfter.FeeContentVersion != orderBefore.FeeContentVersion || orderAfter.FeeReviewVersion != orderBefore.FeeReviewVersion || orderAfter.LockGeneration != orderBefore.LockGeneration {
-		t.Fatal("失败不得改经济/审核版本或批准事件")
-	}
-	pending, err := f.data.db.OrderFeeCorrectionRequest.Get(f.ctx, request.ID)
-	if err != nil || pending.Status != "PENDING" || pending.Version != request.Version {
-		t.Fatalf("失败请求必须保留待审:%+v %v", pending, err)
-	}
-	eventsAfter, _ := f.data.db.OrderFeeReviewEvent.Query().Count(f.ctx)
-	tasksAfter, _ := f.data.db.BackgroundTask.Query().Where(taskent.OrganizationIDEQ(f.organizationID)).Count(f.ctx)
-	adjustmentsAfter, _ := f.data.db.FinanceCommissionAdjustment.Query().Where(adjustmentent.OrganizationIDEQ(f.organizationID)).Count(f.ctx)
-	auditsAfter, _ := f.data.db.AuditLog.Query().Where(auditent.OrganizationIDEQ(f.organizationID)).Count(f.ctx)
-	if eventsAfter != eventsBefore || tasksAfter != tasksBefore || adjustmentsAfter != adjustmentsBefore || auditsAfter != auditsBefore {
-		t.Fatalf("失败事务残留事件/消息/提成/审计: %d/%d %d/%d %d/%d %d/%d", eventsBefore, eventsAfter, tasksBefore, tasksAfter, adjustmentsBefore, adjustmentsAfter, auditsBefore, auditsAfter)
-	}
-	approveCorrectionForTest(t, f, normal, o, request)
-}
 func normalFeeUsecaseForRollback(f *feeSupplementPostgresFixture) *biz.OrderFeeUsecase {
 	custom := biz.NewFinanceCustomSettingUsecase(NewFinanceCustomSettingRepo(f.data))
 	credit := biz.NewPartnerCreditUsecase(NewFinanceBillRepo(f.data).(biz.PartnerCreditRepo), custom)

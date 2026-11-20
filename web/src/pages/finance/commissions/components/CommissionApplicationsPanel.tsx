@@ -1,22 +1,28 @@
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, DatePicker, Space } from 'antd';
+import { App, Button, DatePicker, Space } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import React, { useRef, useState } from 'react';
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
 import {
+  BusinessModal,
   ResponsiveProTable as ProTable,
+  RemoteSearchSelect,
   SearchFilterTemplate,
 } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { FinanceCommissionApplicationStatus } from '@/enums.generated';
+import { MonthlyLines } from '@/features/finance/commission-monthly';
 import { getRequestErrorStatus } from '@/requestErrorConfig';
 import {
   settlementServiceApproveCommissionApplication,
+  settlementServiceExportCommissionApplications,
+  settlementServiceGetEmployeeCommissionEstimate,
   settlementServiceListCommissionApplications,
   settlementServiceListCommissionEmployees,
+  settlementServiceMarkCommissionApplicationsPaid,
   settlementServiceRejectCommissionApplication,
 } from '@/services/roncin/settlementService';
 import {
@@ -25,11 +31,13 @@ import {
   toTableRequest,
 } from '@/utils/api';
 import { confirmWithReason } from '@/utils/confirmWithReason';
+import { csvAmount, downloadCsv, serializeCsv } from '@/utils/csv';
 import { formatDate } from '@/utils/format';
 import { decimalText } from '../types';
 import {
   APPLICATION_STATUS_FILTER_OPTIONS,
   applicationStatusTag,
+  financeApplicationStatusMeta,
 } from './applicationStatus';
 import CommissionApplicationDetailModal from './CommissionApplicationDetailModal';
 
@@ -59,7 +67,7 @@ export function isApplicationConflictError(error: unknown): boolean {
 /**
  * 月度提成申请批次面板：每行一名员工的一张申请批次，支持状态/提交月/员工过滤。
  * 首期只提供整单批准与整单驳回（驳回原因必填），不提供任何部分批准、
- * 剔除明细或拆分入口；批准只确认提成计算结果，不代表任何付款行为。
+ * 剔除明细或拆分入口；批准后另行标记发放，不代表任何付款行为。
  */
 export default function CommissionApplicationsPanel() {
   const access = useAccess();
@@ -75,29 +83,92 @@ export default function CommissionApplicationsPanel() {
   const committedFiltersRef = useRef<CommittedApplicationFilters>({});
   const [detailId, setDetailId] = useState<string>();
   const queryClient = useQueryClient();
+  const [exporting, setExporting] = useState(false);
+  const [estimateOpen, setEstimateOpen] = useState(false);
+  const [estimateEmployeeId, setEstimateEmployeeId] = useState<string>();
+  const [selectedRows, setSelectedRows] = useState<Application[]>([]);
+  const estimateQuery = useQuery({
+    queryKey: [
+      'commission-applications',
+      'estimate',
+      organizationId,
+      estimateEmployeeId,
+    ],
+    enabled: hasCompanyScope && estimateOpen && Boolean(estimateEmployeeId),
+    queryFn: async () => {
+      const r = await settlementServiceGetEmployeeCommissionEstimate({
+        organizationId,
+        employeeId: estimateEmployeeId as string,
+      });
+      if (!r.data) throw new Error('预估加载失败');
+      return r.data;
+    },
+  });
 
   const canManage =
     hasCompanyScope && access.canManageFinanceCommissions === true;
 
-  const employeeQuery = useQuery({
-    queryKey: ['commission-applications', 'employees', { organizationId }],
-    enabled: hasCompanyScope && access.canReadFinanceCommissions,
-    meta: { silent: true },
-    queryFn: async () => {
-      if (!hasCompanyScope || !organizationId) return [];
-      const response = await settlementServiceListCommissionEmployees({
-        page: 1,
-        pageSize: 200,
+  const employeeQueryKey = ['commission-employees', organizationId];
+  const searchEmployees = async (keyword?: string, signal?: AbortSignal) => {
+    if (!hasCompanyScope || !organizationId) return [];
+    const response = await settlementServiceListCommissionEmployees(
+      { page: 1, pageSize: 20, keyword, organizationId },
+      { skipErrorHandler: true, signal },
+    );
+    return (
+      ensureListResponse(response, '员工候选加载失败').data ?? []
+    ).flatMap((item) =>
+      item.id ? [{ label: item.displayName || item.id, value: item.id }] : [],
+    );
+  };
+
+  const exportApplications = async () => {
+    if (!hasCompanyScope || !access.canExportFinanceCommissions) return;
+    setExporting(true);
+    try {
+      const response = await settlementServiceExportCommissionApplications({
+        ...committedFiltersRef.current,
         organizationId,
       });
-      return (
-        ensureListResponse(response, '员工候选加载失败').data ?? []
-      ).flatMap((item) =>
-        item.id ? [{ label: item.displayName || item.id, value: item.id }] : [],
-      );
-    },
-  });
-  const employeeOptions = employeeQuery.data ?? [];
+      const rows = ensureListResponse(response, '提成申请导出失败').data ?? [];
+      if (rows.length === 0) {
+        message.warning('当前筛选没有可导出的提成申请');
+        return;
+      }
+      const csv = serializeCsv(rows, [
+        { header: '员工', value: (r) => r.employeeName },
+        { header: '申请月', value: (r) => r.applicationMonth },
+        { header: '覆盖截止日', value: (r) => r.coverageTo },
+        {
+          header: '状态',
+          value: (r) => financeApplicationStatusMeta[r.status ?? 0]?.text,
+        },
+        { header: '币种', value: (r) => r.baseCurrency },
+        {
+          header: '申请金额',
+          kind: 'number',
+          value: (r) => csvAmount(r.totalCommissionAmount),
+        },
+        {
+          header: '折合人民币',
+          kind: 'number',
+          value: (r) => csvAmount(r.totalCnyCommissionAmount),
+        },
+        {
+          header: '提交时间',
+          value: (r) => formatDate(r.submittedAt, 'minute'),
+        },
+        { header: '发放时间', value: (r) => formatDate(r.paidAt, 'minute') },
+      ]);
+      if (csv)
+        downloadCsv(
+          csv,
+          `提成申请_${formatDate(new Date().toISOString(), 'date')}.csv`,
+        );
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const reload = () => actionRef.current?.reload();
 
@@ -124,10 +195,10 @@ export default function CommissionApplicationsPanel() {
         content: (
           <div>
             <p>
-              {`整单共 ${record.commissionCount ?? 0} 笔、本位币合计 ${decimalText(record.totalCommissionAmount)} ${record.baseCurrency || ''}；批准将整批确认申请内全部提成，不支持部分批准。`}
+              {`整单共 ${record.lineCount ?? 0} 笔、本位币合计 ${decimalText(record.totalCommissionAmount)} ${record.baseCurrency || ''}；批准后金额固定，等待发放。`}
             </p>
             <p style={{ color: '#faad14' }}>
-              任一明细有问题时应整单驳回；批准只确认提成计算结果。
+              任一明细有问题时应整单驳回；批准后另行标记发放。
             </p>
           </div>
         ),
@@ -218,7 +289,7 @@ export default function CommissionApplicationsPanel() {
     },
     {
       title: '笔数',
-      dataIndex: 'commissionCount',
+      dataIndex: 'lineCount',
       width: 70,
       align: 'right',
       renderText: (value) => value ?? 0,
@@ -266,6 +337,36 @@ export default function CommissionApplicationsPanel() {
             </a>,
           );
         }
+        if (
+          canManage &&
+          record.status ===
+            FinanceCommissionApplicationStatus.FINANCE_COMMISSION_APPLICATION_STATUS_APPROVED
+        )
+          actions.push(
+            <a
+              key="paid"
+              onClick={() =>
+                modal.confirm({
+                  title: '标记该申请已发放？',
+                  onOk: async () => {
+                    if (!record.id || !record.version) return;
+                    const response =
+                      await settlementServiceMarkCommissionApplicationsPaid({
+                        items: [
+                          { id: record.id, expectedVersion: record.version },
+                        ],
+                      });
+                    if (!isWriteResponse(response))
+                      throw new Error('标记发放未完成');
+                    reload();
+                    void refreshDetail();
+                  },
+                })
+              }
+            >
+              标记已发放
+            </a>,
+          );
         return actions;
       },
     },
@@ -287,7 +388,7 @@ export default function CommissionApplicationsPanel() {
             name: 'status',
             label: '状态',
             type: 'select',
-            placeholder: '待审批（默认）',
+            placeholder: '全部状态',
             span: 6,
             options: APPLICATION_STATUS_FILTER_OPTIONS,
           },
@@ -310,7 +411,9 @@ export default function CommissionApplicationsPanel() {
             type: 'searchable-select',
             placeholder: '全部员工',
             span: 6,
-            options: employeeOptions,
+            requestKey: employeeQueryKey,
+            request: ({ keyWords, signal }) =>
+              searchEmployees(keyWords, signal),
           },
         ]}
         extraRight={
@@ -332,10 +435,12 @@ export default function CommissionApplicationsPanel() {
               : undefined,
             employeeId: values.employeeId || undefined,
           };
+          setSelectedRows([]);
           reload();
         }}
         onReset={() => {
           committedFiltersRef.current = {};
+          setSelectedRows([]);
           reload();
         }}
       />
@@ -346,7 +451,75 @@ export default function CommissionApplicationsPanel() {
         columns={columnSettings.columns}
         size="small"
         search={false}
-        toolBarRender={() => [columnSettings.entry]}
+        rowSelection={
+          canManage
+            ? {
+                selectedRowKeys: selectedRows.map((r) => r.id as string),
+                onChange: (_, rows) => setSelectedRows(rows),
+                getCheckboxProps: (r) => ({
+                  disabled:
+                    r.status !==
+                    FinanceCommissionApplicationStatus.FINANCE_COMMISSION_APPLICATION_STATUS_APPROVED,
+                }),
+              }
+            : undefined
+        }
+        toolBarRender={() => [
+          <Button key="estimate" onClick={() => setEstimateOpen(true)}>
+            员工本月预估
+          </Button>,
+          ...(access.canExportFinanceCommissions
+            ? [
+                <Button
+                  key="export"
+                  loading={exporting}
+                  onClick={() =>
+                    void exportApplications().catch((error: unknown) => {
+                      message.error(
+                        error instanceof Error
+                          ? error.message
+                          : '提成申请导出失败',
+                      );
+                    })
+                  }
+                >
+                  导出提成申请
+                </Button>,
+              ]
+            : []),
+          ...(canManage
+            ? [
+                <Button
+                  key="paid"
+                  disabled={!selectedRows.length}
+                  onClick={() =>
+                    modal.confirm({
+                      title: `标记 ${selectedRows.length} 份申请已发放？`,
+                      onOk: async () => {
+                        const response =
+                          await settlementServiceMarkCommissionApplicationsPaid(
+                            {
+                              items: selectedRows.flatMap((r) =>
+                                r.id && r.version
+                                  ? [{ id: r.id, expectedVersion: r.version }]
+                                  : [],
+                              ),
+                            },
+                          );
+                        if (!isWriteResponse(response))
+                          throw new Error('标记发放未完成');
+                        setSelectedRows([]);
+                        reload();
+                      },
+                    })
+                  }
+                >
+                  批量标记已发放
+                </Button>,
+              ]
+            : []),
+          columnSettings.entry,
+        ]}
         options={{ reload: true, density: true, setting: false }}
         cardProps={{
           style: { borderRadius: 8, border: '1px solid #f0f0f0' },
@@ -358,10 +531,7 @@ export default function CommissionApplicationsPanel() {
           const response = await settlementServiceListCommissionApplications({
             page: params.current ?? 1,
             pageSize: params.pageSize ?? 20,
-            // 默认聚焦待审批队列；显式选择状态后按选择过滤。
-            status:
-              filters.status ??
-              FinanceCommissionApplicationStatus.FINANCE_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW,
+            status: filters.status,
             applicationMonth: filters.applicationMonth,
             employeeId: filters.employeeId,
             organizationId,
@@ -369,6 +539,37 @@ export default function CommissionApplicationsPanel() {
           return toTableRequest(response);
         }}
       />
+      <BusinessModal
+        open={estimateOpen}
+        onClose={() => setEstimateOpen(false)}
+        title="员工本月预估"
+        size="XL"
+      >
+        {estimateOpen && hasCompanyScope ? (
+          <RemoteSearchSelect
+            queryKey={employeeQueryKey}
+            request={(keyword, { signal }) => searchEmployees(keyword, signal)}
+            placeholder="选择员工"
+            value={estimateEmployeeId}
+            onChange={setEstimateEmployeeId}
+            style={{ width: 240 }}
+          />
+        ) : null}
+        {estimateQuery.isError ? (
+          <p>预估加载失败，请重新选择或稍后重试。</p>
+        ) : (
+          estimateQuery.data && (
+            <>
+              <p>
+                截至 {estimateQuery.data.coverageTo}，预估{' '}
+                {decimalText(estimateQuery.data.totalCommissionAmount)}{' '}
+                {estimateQuery.data.baseCurrency}
+              </p>
+              <MonthlyLines lines={estimateQuery.data.lines || []} />
+            </>
+          )
+        )}
+      </BusinessModal>
       <CommissionApplicationDetailModal
         open={detailId !== undefined}
         applicationId={detailId}

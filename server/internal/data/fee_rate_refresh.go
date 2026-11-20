@@ -47,7 +47,7 @@ func orderRateDayChanged(before, after *ent.Order) bool {
 // 先解析全部目标汇率，任一缺失立即返回专用错误，此时尚未写入任何费用；调用方须让整个事务回滚，
 // 使日期与费用同成败。不需更新的费用不要求其汇率存在。
 // 写入：汇率、取值日、来源、设置 ID、折本币金额（原币金额不变）、费用 version+1、
-// 订单 fee_content_version+1，随后经 reconcileOrdinaryFeeEconomics 重算提成（保留已付事实）并写审计。
+// 订单 fee_content_version+1，随后写审计。
 func refreshFeeRatesForOrders(ctx context.Context, tx *ent.Tx, organizationID, actorID uuid.UUID, orderIDs []uuid.UUID) error {
 	orderIDs = sortAndDeduplicateUUIDs(orderIDs)
 	if len(orderIDs) == 0 {
@@ -118,18 +118,6 @@ func refreshFeeRatesForOrders(ctx context.Context, tx *ent.Tx, organizationID, a
 		targets[fee.OrderID] = append(targets[fee.OrderID], &feeTarget{fee: fee, rateDay: rateDay, resolved: resolved})
 	}
 
-	// 提成经济重算会写入关联父单涉及的全部订单：联动不得在已持订单锁之后再补锁其他订单（会破坏
-	// 升序锁序），因此要求提成关联闭包完全落在调用方已锁定的订单集合内，否则 fail-closed 返回冲突。
-	if len(targets) > 0 {
-		closure, err := commissionEconomicExpandOrderIDs(ctx, tx.Client(), organizationID, orderIDs)
-		if err != nil {
-			return err
-		}
-		if len(closure) != len(orderIDs) {
-			return biz.ErrOrderStatusConflict
-		}
-	}
-
 	for _, orderID := range orderIDs {
 		var changedFeeIDs []string
 		for _, target := range targets[orderID] {
@@ -186,9 +174,6 @@ func refreshFeeRatesForOrders(ctx context.Context, tx *ent.Tx, organizationID, a
 				"fee.count": decimal.NewFromInt(int64(len(changedFeeIDs))).String(),
 				"trigger":   "ORDER_RATE_DAY_CHANGED",
 			},
-		}
-		if err := reconcileOrdinaryFeeEconomics(ctx, tx.Client(), organizationID, orderID, audit); err != nil {
-			return err
 		}
 		if err := writeAudit(ctx, tx.AuditLog, audit); err != nil {
 			return err

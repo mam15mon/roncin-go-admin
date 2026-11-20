@@ -329,7 +329,6 @@ func (f *settlementOrderLockFixture) settleOnBill(billID uuid.UUID, amount strin
 		SetOrganizationID(f.organizationID).
 		SetVerificationNo("WO-" + f.suffix + "-" + verificationID.String()).
 		SetIdempotencyKey("ver-alock-" + verificationID.String()).
-		SetStatus(financeverificationent.StatusACTIVE).
 		SetDirection(financeverificationent.DirectionRECEIVABLE).
 		SetSettlementPartyID(f.partnerID).
 		SetSettlementPartyName("自动锁定测试客户").
@@ -355,7 +354,6 @@ func (f *settlementOrderLockFixture) settleOnBill(billID uuid.UUID, amount strin
 		SetBillBaseAmount("720.00000000").
 		SetCashflowBaseAmount("725.00000000").
 		SetExchangeGainLoss("5.00000000").
-		SetActive(true).
 		Save(f.ctx); err != nil {
 		f.t.Fatalf("创建核销分摊: %v", err)
 	}
@@ -385,7 +383,6 @@ func (f *settlementOrderLockFixture) cashflowForCurrency(currency string) uuid.U
 		SetFlowNo("FLOW-AL-" + uuid.NewString()).
 		SetIdempotencyKey("cashflow-alock-" + uuid.NewString()).
 		SetDirection(financecashflowent.DirectionRECEIVABLE).
-		SetStatus(financecashflowent.StatusCONFIRMED).
 		SetSettlementPartyID(f.partnerID).
 		SetSettlementPartyName("自动锁定测试客户").
 		SetCurrency(currency).

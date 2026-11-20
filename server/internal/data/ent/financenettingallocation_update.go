@@ -48,20 +48,6 @@ func (_u *FinanceNettingAllocationUpdate) SetNillableBaseCurrencyAmount(v *strin
 	return _u
 }
 
-// SetActive sets the "active" field.
-func (_u *FinanceNettingAllocationUpdate) SetActive(v bool) *FinanceNettingAllocationUpdate {
-	_u.mutation.SetActive(v)
-	return _u
-}
-
-// SetNillableActive sets the "active" field if the given value is not nil.
-func (_u *FinanceNettingAllocationUpdate) SetNillableActive(v *bool) *FinanceNettingAllocationUpdate {
-	if v != nil {
-		_u.SetActive(*v)
-	}
-	return _u
-}
-
 // Mutation returns the FinanceNettingAllocationMutation object of the builder.
 func (_u *FinanceNettingAllocationUpdate) Mutation() *FinanceNettingAllocationMutation {
 	return _u.mutation
@@ -132,9 +118,6 @@ func (_u *FinanceNettingAllocationUpdate) sqlSave(ctx context.Context) (_node in
 	if value, ok := _u.mutation.BaseCurrencyAmount(); ok {
 		_spec.SetField(financenettingallocation.FieldBaseCurrencyAmount, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Active(); ok {
-		_spec.SetField(financenettingallocation.FieldActive, field.TypeBool, value)
-	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{financenettingallocation.Label}
@@ -171,20 +154,6 @@ func (_u *FinanceNettingAllocationUpdateOne) SetBaseCurrencyAmount(v string) *Fi
 func (_u *FinanceNettingAllocationUpdateOne) SetNillableBaseCurrencyAmount(v *string) *FinanceNettingAllocationUpdateOne {
 	if v != nil {
 		_u.SetBaseCurrencyAmount(*v)
-	}
-	return _u
-}
-
-// SetActive sets the "active" field.
-func (_u *FinanceNettingAllocationUpdateOne) SetActive(v bool) *FinanceNettingAllocationUpdateOne {
-	_u.mutation.SetActive(v)
-	return _u
-}
-
-// SetNillableActive sets the "active" field if the given value is not nil.
-func (_u *FinanceNettingAllocationUpdateOne) SetNillableActive(v *bool) *FinanceNettingAllocationUpdateOne {
-	if v != nil {
-		_u.SetActive(*v)
 	}
 	return _u
 }
@@ -288,9 +257,6 @@ func (_u *FinanceNettingAllocationUpdateOne) sqlSave(ctx context.Context) (_node
 	}
 	if value, ok := _u.mutation.BaseCurrencyAmount(); ok {
 		_spec.SetField(financenettingallocation.FieldBaseCurrencyAmount, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Active(); ok {
-		_spec.SetField(financenettingallocation.FieldActive, field.TypeBool, value)
 	}
 	_node = &FinanceNettingAllocation{config: _u.config}
 	_spec.Assign = _node.assignValues

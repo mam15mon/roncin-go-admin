@@ -368,8 +368,8 @@ export function billGroupOperationPayload(
   const totalVerified = verifications
     .flatMap((item) => item.allocations ?? [])
     .reduce((sum, item) => sum.plus(item.amount), new Decimal(0));
-  if (totalVerified.gt(group.totalAmount ?? '0'))
-    throw new Error('本组同次核销合计不能超过账单金额');
+  if (totalVerified.gt(group.availableAfterNetting ?? group.totalAmount ?? '0'))
+    throw new Error('本组同次核销合计不能超过可核销余额');
   return {
     invoices: invoices.length ? invoices : undefined,
     verifications: verifications.length ? verifications : undefined,

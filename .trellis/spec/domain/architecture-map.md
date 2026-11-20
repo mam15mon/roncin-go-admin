@@ -55,29 +55,26 @@ flowchart LR
     E --> R[财务报表\n利润/实际收付/当前账龄]
     F --> R
     G --> R
-    G --> H[提成计提\n按归属+方案规则\nCNY 快照]
-    H --> I[月度申请\n每提交月一份\n汇总截至上月末未申请来源]
-    I --> J[财务整批审批\n批准=整批确认]
-    J --> K[净额发放\n已确认调整同时抵扣执行]
+    G -. 提供回款事实 .-> H[提成累计\n不含税本币\n按归属+方案规则]
+    H --> I[月度申请\n每提交月一份\n截至上月末累计应得减已申请]
+    I --> J[财务整单审批\n批准或驳回]
+    J --> K[标记已发放\n保留申请快照]
     D --> S[新增/更改/作废费用申请\n补审后生效；先回退源费账单]
     S --> D
 ```
 
 要点（改代码前必须理解的链路约束）：
 
-财务登记相互独立：允许不登记发票先核销；组内选择的建账、发票与核销动作共享原子事务，普通批次逐组独立、NETTING整批原子。发票含税额与手填税额只属于票据分配，不反改来源费用或提成税基。利润报表按出口ETD/进口ETA统计有效费用，实际收付按确认流水交易日，账龄按到期日统计当前余额；不得用某一报表替代其他口径。
+核销要求至少部分开票或有效免票；组内选择的建账、发票与核销动作共享原子事务，普通批次逐组独立、NETTING整批原子。发票含税额与手填税额只属于票据分配，不反改来源费用或提成税基。利润报表按出口ETD/进口ETA统计有效费用，实际收付按流水交易日，账龄按到期日统计当前余额；不得用某一报表替代其他口径。
 
-1. **统一人工审核锁**：订单资料与费用只保留一次人工审核锁；结清不自动锁。未锁且未建账的费用可直接修改，已建账含草稿均占用费用。建账不等待整票审核，可按供应商分批办理；锁后更正补审才生效，待审仅阻止源费用建账及受影响提成确认/发放。已付提成保留实付历史，通过经济重算生成差额，不设提成财务锁。账务回退按发票、核销、对冲实际依赖及权限办理，合并单据提示完整影响范围；详见 [费用更正契约](../server/backend/order-fee-correction.md)。
+1. **统一人工审核锁**：订单资料与费用只保留一次人工审核锁；结清不自动锁。未锁且未建账的费用可直接修改，已建账含草稿均占用费用。建账不等待整票审核，可按供应商分批办理；锁后更正补审才生效，待审仅阻止源费用建账。费用与结算变化由下次月度提成申请计算差额，已批准金额保留。账务回退按发票、核销、对冲实际依赖及权限办理，合并单据提示完整影响范围；详见 [费用更正契约](../server/backend/order-fee-correction.md)。
 2. **守恒不变量**：拆票与共享箱的件数/毛重/体积必须逐票守恒（前端实时校验 +
    服务端预览复核双层）；费用拆分按「方向+币种」守恒。
 3. **版本乐观锁贯穿**：订单/账单/提成/申请全部 `expected_version` 校验，
    并发冲突统一 409 文案。
 4. **不可变历史**：单证版本、变更事件、拆票/改配事件只追加；审计与业务事件
    分离存储。
-5. **提成的完整候选 vs 工作台估算**：月度申请按提交月确定上月末截止日，
-   解析截至该日全部未申请合格来源，可包含更早多个归属月，且无分页上限；
-   候选列表的归属月筛选不改变提交范围。工作台展示是有界估算，两条路径不要混用（见
-   `finance_commission_application_candidates.go`）。
+5. **提成按月累计**：员工申请取截至上月末回款，本月预估取截至今天回款。按订单和岗位用累计应得扣除已申请金额，并纳入未结算奖惩。最近一笔结算被删除后，旧申请仍保留，差额由下一次申请体现。见[月度累计结算](../server/backend/finance-commission-lock.md)。
 
 ## 4. 实体关系核心（简化）
 
@@ -106,8 +103,8 @@ erDiagram
     FinanceVerification }o--o{ FinanceBill : writes_off
     FinanceNetting }o--o{ FinanceBill : offsets
     FinanceCommissionRule ||--o{ FinanceCommissionRuleAssignment : assigns
-    FinanceVerification ||--o{ FinanceCommission : triggers
-    FinanceCommission ||--o{ FinanceCommissionLine : snapshots
+    Order ||--o{ FinanceCommissionApplicationLine : accrues
+    FinanceCommissionManualAdjustment |o--o| FinanceCommissionApplicationLine : adjusts
     FinanceCommissionApplication ||--o{ FinanceCommissionApplicationLine : batches
     Partner ||--o{ PartnerCredit : limits
     Order ||--o{ OrderCommissionAttribution : "经营归属"

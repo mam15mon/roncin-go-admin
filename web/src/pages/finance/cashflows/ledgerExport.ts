@@ -1,22 +1,6 @@
-import { FinanceCashflowStatus } from '@/enums.generated';
 import { getPaymentMethodLabel } from '@/features/finance/cashflow-entry';
 import { type CsvColumn, csvAmount, csvDecimal } from '@/utils/csv';
 import { formatDate } from '@/utils/format';
-
-export const cashflowStates: Record<number, { text: string; color: string }> = {
-  [FinanceCashflowStatus.FINANCE_CASHFLOW_STATUS_DRAFT]: {
-    text: '草稿',
-    color: 'default',
-  },
-  [FinanceCashflowStatus.FINANCE_CASHFLOW_STATUS_CONFIRMED]: {
-    text: '已确认',
-    color: 'blue',
-  },
-  [FinanceCashflowStatus.FINANCE_CASHFLOW_STATUS_CANCELLED]: {
-    text: '已取消',
-    color: 'red',
-  },
-};
 
 export const cashflowExportColumns: CsvColumn<API.FinanceCashflow>[] = [
   {
@@ -27,13 +11,6 @@ export const cashflowExportColumns: CsvColumn<API.FinanceCashflow>[] = [
         : row.direction === 'PAYABLE'
           ? '付款'
           : '',
-  },
-  {
-    header: '状态',
-    value: (row) =>
-      cashflowStates[
-        row.status ?? FinanceCashflowStatus.FINANCE_CASHFLOW_STATUS_DRAFT
-      ]?.text ?? '',
   },
   { header: '流水编号', value: (row) => row.flowNo },
   { header: '结算单位', value: (row) => row.settlementPartyName },

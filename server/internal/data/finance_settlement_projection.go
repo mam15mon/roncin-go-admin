@@ -7,15 +7,14 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	billline "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
-	netting "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	nettingallocation "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
-	verification "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
+
 	verificationallocation "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 )
 
-// loadFinanceBillLineSettlements 与提成共用完整事件重放，保留已反转事件的原分摊证据。
+// loadFinanceBillLineSettlements 与提成共用现存结算事实的完整行分摊。
 func loadFinanceBillLineSettlements(ctx context.Context, client *ent.Client, billIDs []uuid.UUID) ([]*biz.FinanceBillLineSettlement, error) {
 	if len(billIDs) == 0 {
 		return nil, nil
@@ -49,7 +48,7 @@ func loadFinanceBillLineSettlements(ctx context.Context, client *ent.Client, bil
 		lines = append(lines, item)
 	}
 	events := make([]biz.FinanceSettlementEvent, 0)
-	verifications, err := client.FinanceVerificationAllocation.Query().Where(verificationallocation.BillIDIn(billIDs...), verificationallocation.HasVerificationWith(verification.StatusIn(verification.StatusACTIVE, verification.StatusREVERSED))).WithVerification().All(ctx)
+	verifications, err := client.FinanceVerificationAllocation.Query().Where(verificationallocation.BillIDIn(billIDs...)).WithVerification().All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -58,17 +57,13 @@ func loadFinanceBillLineSettlements(ctx context.Context, client *ent.Client, bil
 		if err != nil {
 			return nil, err
 		}
-		// 失效但没有真实反转的孤立分摊不属于已发生结算。
-		if !allocation.Active && parent.Status != verification.StatusREVERSED {
-			continue
-		}
 		amount, err := decimalOf(allocation.Amount)
 		if err != nil {
 			return nil, err
 		}
-		events = append(events, biz.FinanceSettlementEvent{SourceType: "VERIFICATION", SourceID: parent.ID, AllocationID: allocation.ID, BillID: allocation.BillID, Amount: amount, EffectiveAt: parent.CreatedAt, ReversedAt: parent.ReversedAt})
+		events = append(events, biz.FinanceSettlementEvent{SourceType: "VERIFICATION", SourceID: parent.ID, AllocationID: allocation.ID, BillID: allocation.BillID, Amount: amount, EffectiveAt: parent.CreatedAt})
 	}
-	nettings, err := client.FinanceNettingAllocation.Query().Where(nettingallocation.BillIDIn(billIDs...), nettingallocation.HasNettingWith(netting.StatusIn(netting.StatusCONFIRMED, netting.StatusREVERSED))).WithNetting().All(ctx)
+	nettings, err := client.FinanceNettingAllocation.Query().Where(nettingallocation.BillIDIn(billIDs...)).WithNetting().All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -77,17 +72,11 @@ func loadFinanceBillLineSettlements(ctx context.Context, client *ent.Client, bil
 		if err != nil {
 			return nil, err
 		}
-		if !allocation.Active && parent.Status != netting.StatusREVERSED {
-			continue
-		}
-		if parent.ConfirmedAt == nil {
-			return nil, biz.ErrFinanceSettlementProjection
-		}
 		amount, err := decimalOf(allocation.Amount)
 		if err != nil {
 			return nil, err
 		}
-		events = append(events, biz.FinanceSettlementEvent{SourceType: "NETTING", SourceID: parent.ID, AllocationID: allocation.ID, BillID: allocation.BillID, SourceFeeID: allocation.SourceFeeID, Amount: amount, EffectiveAt: *parent.ConfirmedAt, ReversedAt: parent.ReversedAt, CorrectionRequestID: parent.CorrectionRequestID})
+		events = append(events, biz.FinanceSettlementEvent{SourceType: "NETTING", SourceID: parent.ID, AllocationID: allocation.ID, BillID: allocation.BillID, SourceFeeID: allocation.SourceFeeID, Amount: amount, EffectiveAt: parent.EffectiveAt, CorrectionRequestID: parent.CorrectionRequestID})
 	}
 	return biz.ProjectFinanceBillLineSettlements(lines, events)
 }
@@ -128,7 +117,7 @@ func lockFinanceEconomicOrders(ctx context.Context, client *ent.Client, ids []uu
 // validateFinanceEconomicOrderSet 拿齐预读订单锁后再次展开父提成订单集合。
 // 等锁期间若新的跨票父单已经提交，应当整体重试，不能在资金父锁后补锁其他订单。
 func validateFinanceEconomicOrderSet(ctx context.Context, client *ent.Client, org uuid.UUID, billIDs, lockedOrderIDs []uuid.UUID) error {
-	fresh, err := commissionEconomicAffectedOrderIDs(ctx, client, org, billIDs)
+	fresh, err := financeSettlementOrderIDs(ctx, client, org, billIDs)
 	if err != nil {
 		return err
 	}

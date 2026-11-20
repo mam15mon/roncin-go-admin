@@ -96,11 +96,6 @@ func BaseCurrencyAmount(v string) predicate.FinanceNettingAllocation {
 	return predicate.FinanceNettingAllocation(sql.FieldEQ(FieldBaseCurrencyAmount, v))
 }
 
-// Active applies equality check predicate on the "active" field. It's identical to ActiveEQ.
-func Active(v bool) predicate.FinanceNettingAllocation {
-	return predicate.FinanceNettingAllocation(sql.FieldEQ(FieldActive, v))
-}
-
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.FinanceNettingAllocation {
 	return predicate.FinanceNettingAllocation(sql.FieldEQ(FieldCreatedAt, v))
@@ -464,16 +459,6 @@ func BaseCurrencyAmountEqualFold(v string) predicate.FinanceNettingAllocation {
 // BaseCurrencyAmountContainsFold applies the ContainsFold predicate on the "base_currency_amount" field.
 func BaseCurrencyAmountContainsFold(v string) predicate.FinanceNettingAllocation {
 	return predicate.FinanceNettingAllocation(sql.FieldContainsFold(FieldBaseCurrencyAmount, v))
-}
-
-// ActiveEQ applies the EQ predicate on the "active" field.
-func ActiveEQ(v bool) predicate.FinanceNettingAllocation {
-	return predicate.FinanceNettingAllocation(sql.FieldEQ(FieldActive, v))
-}
-
-// ActiveNEQ applies the NEQ predicate on the "active" field.
-func ActiveNEQ(v bool) predicate.FinanceNettingAllocation {
-	return predicate.FinanceNettingAllocation(sql.FieldNEQ(FieldActive, v))
 }
 
 // HasSourceFee applies the HasEdge predicate on the "source_fee" edge.

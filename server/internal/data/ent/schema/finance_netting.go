@@ -26,41 +26,28 @@ func (FinanceNetting) Fields() []ent.Field {
 		field.String("idempotency_key").NotEmpty().MaxLen(128).Immutable(),
 		field.String("request_hash").NotEmpty().MaxLen(64).Immutable(),
 		field.UUID("batch_id", uuid.Nil).Optional().Nillable().Immutable(),
-		field.Enum("status").Values("DRAFT", "CONFIRMED", "CANCELLED", "REVERSED").Default("DRAFT"),
 		field.UUID("settlement_party_id", uuid.Nil).Immutable(),
 		field.String("settlement_party_name").NotEmpty().MaxLen(200).Immutable(),
 		field.String("currency").NotEmpty().MinLen(3).MaxLen(3).Immutable(),
 		field.String("amount").SchemaType(map[string]string{dialect.Postgres: "numeric(28,8)"}).Immutable(),
 		field.String("base_currency").NotEmpty().MinLen(3).MaxLen(3).Immutable(),
-		// 草稿确认时按已锁账单重算；已确认后的金额由状态机保护。
 		field.String("base_currency_amount").SchemaType(map[string]string{dialect.Postgres: "numeric(28,8)"}),
 		field.String("payable_base_amount").SchemaType(map[string]string{dialect.Postgres: "numeric(28,8)"}),
 		field.String("exchange_gain_loss").SchemaType(map[string]string{dialect.Postgres: "numeric(28,8)"}),
 		field.String("note").Optional().Nillable().MaxLen(500),
 		field.Uint64("version").Default(1),
-		field.Time("confirmed_at").Optional().Nillable(),
-		field.UUID("confirmed_by", uuid.Nil).Optional().Nillable(),
-		field.Time("cancelled_at").Optional().Nillable(),
-		field.UUID("cancelled_by", uuid.Nil).Optional().Nillable(),
-		field.String("cancellation_reason").Optional().Nillable().MaxLen(500),
-		field.Time("reversed_at").Optional().Nillable(),
-		field.UUID("reversed_by", uuid.Nil).Optional().Nillable(),
-		field.String("reversal_reason").Optional().Nillable().MaxLen(500),
+		field.Time("effective_at").Immutable(),
 	}
 }
 
 func (FinanceNetting) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("correction_request", OrderFeeCorrectionRequest.Type).Ref("nettings").Field("correction_request_id").Unique().Immutable(),
-		edge.To("commission_economic_adjustments", FinanceCommissionAdjustment.Type).Annotations(entsql.OnDelete(entsql.NoAction)),
+
 		edge.From("organization", Organization.Type).Ref("finance_nettings").Field("organization_id").Unique().Required().Immutable(),
 		edge.From("settlement_party", Partner.Type).Ref("finance_nettings").Field("settlement_party_id").Unique().Required().Immutable(),
 		edge.From("batch", FinanceBillBatch.Type).Ref("nettings").Field("batch_id").Unique().Immutable(),
-		edge.From("confirmed_by_user", User.Type).Ref("confirmed_finance_nettings").Field("confirmed_by").Unique(),
-		edge.From("cancelled_by_user", User.Type).Ref("cancelled_finance_nettings").Field("cancelled_by").Unique(),
-		edge.From("reversed_by_user", User.Type).Ref("reversed_finance_nettings").Field("reversed_by").Unique(),
 		edge.To("allocations", FinanceNettingAllocation.Type),
-		edge.To("commissions", FinanceCommission.Type),
 	}
 }
 
@@ -69,7 +56,7 @@ func (FinanceNetting) Indexes() []ent.Index {
 		searchKeywordsIndex("finance_nettings_search_keywords_trgm"),
 		index.Fields("organization_id", "netting_no").Unique(),
 		index.Fields("organization_id", "idempotency_key").Unique(),
-		index.Fields("organization_id", "status", "created_at"),
+		index.Fields("organization_id", "created_at"),
 		index.Fields("settlement_party_id", "currency"),
 		index.Fields("batch_id"),
 	}
@@ -77,7 +64,6 @@ func (FinanceNetting) Indexes() []ent.Index {
 
 func (FinanceNetting) Annotations() []schema.Annotation {
 	return []schema.Annotation{entsql.Checks(map[string]string{
-		"financenetting_status_check":                     "status IN ('DRAFT', 'CONFIRMED', 'CANCELLED', 'REVERSED')",
 		"financenetting_amount_positive":                  "amount > 0",
 		"financenetting_base_amount_non_negative":         "base_currency_amount >= 0",
 		"financenetting_payable_base_amount_non_negative": "payable_base_amount >= 0",

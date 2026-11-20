@@ -1,8 +1,4 @@
-import {
-  CheckOutlined,
-  CloseCircleOutlined,
-  PlusOutlined,
-} from '@ant-design/icons';
+import { CloseCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ProFormDatePicker, ProFormText } from '@ant-design/pro-components';
 import { App, Form, Space, Tag } from 'antd';
@@ -29,11 +25,7 @@ import {
   useFilterSettings,
 } from '@/components/ui/filter-settings';
 import { useListQueryState } from '@/components/ui/list-query-state';
-import {
-  FinanceCashflowStatus,
-  FinanceOrganizationPurpose,
-  PartnerRoleType,
-} from '@/enums.generated';
+import { FinanceOrganizationPurpose, PartnerRoleType } from '@/enums.generated';
 import {
   getPaymentMethodLabel,
   paymentMethodOptions,
@@ -51,9 +43,8 @@ import {
   PartnerSelectOptionTags,
 } from '@/features/partners';
 import {
-  settlementServiceCancelCashflow,
-  settlementServiceConfirmCashflow,
   settlementServiceCreateCashflow,
+  settlementServiceDeleteCashflow,
   settlementServiceListCashflows,
 } from '@/services/roncin/settlementService';
 import {
@@ -66,16 +57,12 @@ import { formatAmount, trimDecimal } from '@/utils/format';
 import { generateUUID } from '@/utils/uuid';
 import { makeVersionActions } from '@/utils/versionActions';
 import { buildCashflowCreateIntent } from './cashflowCreateIntent';
-import {
-  cashflowExportColumns,
-  cashflowStates as states,
-} from './ledgerExport';
+import { cashflowExportColumns } from './ledgerExport';
 
 /** 台账内置搜索表单提交的筛选字段（keyword 等分页字段由模板统一注入，不在此声明） */
 type CashflowLedgerFilterParams = {
   keyword?: string;
   direction?: string;
-  status?: string;
 };
 
 type Values = {
@@ -100,7 +87,6 @@ const decimalRule = {
 const filterFields: FilterSettingsField[] = [
   { name: 'keyword', label: '综合搜索', defaultVisible: true },
   { name: 'direction', label: '收付方向', defaultVisible: true },
-  { name: 'status', label: '流水状态', defaultVisible: true },
 ];
 
 export default function FinanceCashflowsPage() {
@@ -176,48 +162,17 @@ export default function FinanceCashflowsPage() {
     { modal, message },
     getModalOwnerSignal,
   );
-  const confirm = (r: API.FinanceCashflow) =>
-    cashflowActions.run(
-      r,
-      async ({ id, expectedVersion }): Promise<false | undefined> => {
-        try {
-          const writeResponse1 = await settlementServiceConfirmCashflow(
-            { id },
-            { id, expectedVersion },
-          );
-          if (!isWriteResponse(writeResponse1, true)) return false;
-          message.success('资金流水已确认，可进入核销');
-          reload();
-        } catch (e) {
-          message.error(getErrorMessage(e, '确认失败'));
-          return false;
-        }
-
-        return undefined;
-      },
-    );
-  const cancel = (r: API.FinanceCashflow) => {
-    cashflowActions.confirm(
-      r,
-      `取消资金流水 ${r.flowNo || ''}？`,
-      async ({ id, expectedVersion }, reason): Promise<false | undefined> => {
-        const writeResponse2 = await settlementServiceCancelCashflow(
-          { id },
-          { id, expectedVersion, reason },
-        );
-        if (!isWriteResponse(writeResponse2, true)) return false;
-        message.success('资金流水已取消');
-        reload();
-
-        return undefined;
-      },
-      {
-        danger: true,
-        placeholder: '请输入取消原因（必填）',
-        requiredMessage: '请输入取消原因',
-      },
-    );
-  };
+  const deleteCashflow = (r: API.FinanceCashflow) =>
+    cashflowActions.run(r, async ({ id, expectedVersion }) => {
+      const response = await settlementServiceDeleteCashflow({
+        id,
+        expectedVersion,
+      });
+      if (!isWriteResponse(response)) return false;
+      message.success('资金流水已删除');
+      reload();
+      return undefined;
+    });
 
   const metricCards: FinanceLedgerMetricCard[] = [
     {
@@ -228,19 +183,19 @@ export default function FinanceCashflowsPage() {
     },
     {
       key: 'income-cashflows',
-      title: '已确认收款折本币',
+      title: '收款折本币',
       value: formatBaseCurrencyAmounts('receivableBaseAmount'),
       valueColor: '#1677ff',
     },
     {
       key: 'payout-cashflows',
-      title: '已确认付款折本币',
+      title: '付款折本币',
       value: formatBaseCurrencyAmounts('payableBaseAmount'),
       valueColor: '#fa8c16',
     },
     {
       key: 'unverified-cashflows',
-      title: '已确认流水待分配资金',
+      title: '流水待分配资金',
       value: formatBaseCurrencyAmounts('unverifiedBaseAmount'),
       valueColor: '#fa8c16',
     },
@@ -260,15 +215,6 @@ export default function FinanceCashflowsPage() {
         { value: 'RECEIVABLE', label: '收款' },
         { value: 'PAYABLE', label: '付款' },
       ],
-    },
-    {
-      name: 'status',
-      label: '流水状态',
-      type: 'select',
-      options: Object.entries(states).map(([value, meta]) => ({
-        value,
-        label: meta.text,
-      })),
     },
   ];
 
@@ -296,26 +242,7 @@ export default function FinanceCashflowsPage() {
         </Tag>
       ),
     },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      width: 85,
-      valueType: 'select',
-      valueEnum: Object.fromEntries(
-        Object.entries(states).map(([k, v]) => [k, { text: v.text }]),
-      ),
-      render: (_, r) => {
-        const v =
-          states[
-            r.status ?? FinanceCashflowStatus.FINANCE_CASHFLOW_STATUS_DRAFT
-          ];
-        return (
-          <Tag color={v.color} style={{ margin: 0 }}>
-            {v.text}
-          </Tag>
-        );
-      },
-    },
+
     {
       title: '流水编号',
       dataIndex: 'flowNo',
@@ -441,38 +368,27 @@ export default function FinanceCashflowsPage() {
       valueType: 'option',
       fixed: 'right',
       width: 150,
-      render: (_, r) => [
-        access.canUpdateFinanceCashflows &&
-        access.canOperateOrganization(r.organizationId) &&
-        r.status === FinanceCashflowStatus.FINANCE_CASHFLOW_STATUS_DRAFT ? (
-          <AsyncPopconfirm
-            key="confirm"
-            title={`确认真实资金流水 ${r.flowNo || ''}？`}
-            onConfirm={() => confirm(r)}
-          >
-            <a>
-              <CheckOutlined /> 确认
-            </a>
-          </AsyncPopconfirm>
-        ) : null,
+      render: (_, r) =>
         access.canUpdateFinanceCashflows &&
         access.canOperateOrganization(r.organizationId) ? (
-          <RowAction
-            key="cancel"
-            danger
-            icon={<CloseCircleOutlined />}
-            onClick={() => cancel(r)}
-            disabledReason={
-              r.status ===
-              FinanceCashflowStatus.FINANCE_CASHFLOW_STATUS_CANCELLED
-                ? '流水已取消'
-                : r.cancelBlockedReason || undefined
-            }
+          <AsyncPopconfirm
+            title={`删除资金流水 ${r.flowNo || ''}？`}
+            onConfirm={() => deleteCashflow(r)}
+            disabled={!r.canDelete}
           >
-            取消
-          </RowAction>
+            <RowAction
+              danger
+              icon={<CloseCircleOutlined />}
+              disabledReason={
+                r.canDelete
+                  ? undefined
+                  : r.deleteBlockedReason || '流水已被核销引用'
+              }
+            >
+              删除
+            </RowAction>
+          </AsyncPopconfirm>
         ) : null,
-      ],
     },
   ];
 
@@ -484,7 +400,7 @@ export default function FinanceCashflowsPage() {
         API.FinanceCashflowSummary
       >
         pageTitle="收付管理"
-        pageSubTitle="银行流水认领、资金收付流水台账及状态跟踪"
+        pageSubTitle="资金收付流水登记与核销跟踪"
         headerTitle="资金流水列表"
         actionRef={actionRef}
         exportColumns={cashflowExportColumns}
@@ -545,9 +461,6 @@ export default function FinanceCashflowsPage() {
               pageSize: p.pageSize,
               keyword: queryState.snapshotRef.current.filters.keyword,
               direction: queryState.snapshotRef.current.filters.direction,
-              status: queryState.snapshotRef.current.filters.status
-                ? Number(queryState.snapshotRef.current.filters.status)
-                : undefined,
               organizationId,
             },
             { skipErrorHandler: true },
@@ -563,6 +476,7 @@ export default function FinanceCashflowsPage() {
       />
       <GuardedModalForm<Values>
         title="登记资金流水"
+        submitter={{ searchConfig: { submitText: '保存' } }}
         open={open}
         form={form}
         width={760}
@@ -606,7 +520,7 @@ export default function FinanceCashflowsPage() {
             if (!response.data?.id || response.success === false)
               throw new Error('登记失败，请重试');
             createIntentKeys.current.delete(fingerprint);
-            message.success('资金流水已登记');
+            message.success('资金流水已保存并生效，可用于核销');
             setOpen(false);
             reload();
             return true;

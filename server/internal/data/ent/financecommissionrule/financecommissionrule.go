@@ -47,8 +47,6 @@ const (
 	FieldVersion = "version"
 	// EdgeOrganization holds the string denoting the organization edge name in mutations.
 	EdgeOrganization = "organization"
-	// EdgeCommissions holds the string denoting the commissions edge name in mutations.
-	EdgeCommissions = "commissions"
 	// EdgeAssignments holds the string denoting the assignments edge name in mutations.
 	EdgeAssignments = "assignments"
 	// Table holds the table name of the financecommissionrule in the database.
@@ -60,13 +58,6 @@ const (
 	OrganizationInverseTable = "organizations"
 	// OrganizationColumn is the table column denoting the organization relation/edge.
 	OrganizationColumn = "organization_id"
-	// CommissionsTable is the table that holds the commissions relation/edge.
-	CommissionsTable = "finance_commissions"
-	// CommissionsInverseTable is the table name for the FinanceCommission entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommission" package.
-	CommissionsInverseTable = "finance_commissions"
-	// CommissionsColumn is the table column denoting the commissions relation/edge.
-	CommissionsColumn = "rule_id"
 	// AssignmentsTable is the table that holds the assignments relation/edge.
 	AssignmentsTable = "finance_commission_rule_assignments"
 	// AssignmentsInverseTable is the table name for the FinanceCommissionRuleAssignment entity.
@@ -270,20 +261,6 @@ func ByOrganizationField(field string, opts ...sql.OrderTermOption) OrderOption 
 	}
 }
 
-// ByCommissionsCount orders the results by commissions count.
-func ByCommissionsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCommissionsStep(), opts...)
-	}
-}
-
-// ByCommissions orders the results by commissions terms.
-func ByCommissions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCommissionsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByAssignmentsCount orders the results by assignments count.
 func ByAssignmentsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -302,13 +279,6 @@ func newOrganizationStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(OrganizationInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, OrganizationTable, OrganizationColumn),
-	)
-}
-func newCommissionsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CommissionsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CommissionsTable, CommissionsColumn),
 	)
 }
 func newAssignmentsStep() *sqlgraph.Step {

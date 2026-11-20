@@ -12,7 +12,6 @@ import (
 func cashflowReportSource(org uuid.UUID, f biz.FinanceReportFilter) (string, []any) {
 	q := reportSQL{}
 	q.where("organization_id = ", org)
-	q.conditions = append(q.conditions, "status='CONFIRMED'")
 	if f.DateFrom != "" {
 		q.where("transaction_date >= ", f.DateFrom)
 	}

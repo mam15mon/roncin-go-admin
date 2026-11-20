@@ -41,11 +41,9 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillbatch"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplication"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionmanualadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionrule"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionruleassignment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecustomsetting"
@@ -2973,7 +2971,7 @@ func init() {
 		}
 	}()
 	// financecashflowDescSettlementPartyName is the schema descriptor for settlement_party_name field.
-	financecashflowDescSettlementPartyName := financecashflowFields[7].Descriptor()
+	financecashflowDescSettlementPartyName := financecashflowFields[6].Descriptor()
 	// financecashflow.SettlementPartyNameValidator is a validator for the "settlement_party_name" field. It is called by the builders before save.
 	financecashflow.SettlementPartyNameValidator = func() func(string) error {
 		validators := financecashflowDescSettlementPartyName.Validators
@@ -2991,7 +2989,7 @@ func init() {
 		}
 	}()
 	// financecashflowDescCurrency is the schema descriptor for currency field.
-	financecashflowDescCurrency := financecashflowFields[8].Descriptor()
+	financecashflowDescCurrency := financecashflowFields[7].Descriptor()
 	// financecashflow.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	financecashflow.CurrencyValidator = func() func(string) error {
 		validators := financecashflowDescCurrency.Validators
@@ -3010,7 +3008,7 @@ func init() {
 		}
 	}()
 	// financecashflowDescExchangeRateDate is the schema descriptor for exchange_rate_date field.
-	financecashflowDescExchangeRateDate := financecashflowFields[12].Descriptor()
+	financecashflowDescExchangeRateDate := financecashflowFields[11].Descriptor()
 	// financecashflow.ExchangeRateDateValidator is a validator for the "exchange_rate_date" field. It is called by the builders before save.
 	financecashflow.ExchangeRateDateValidator = func() func(string) error {
 		validators := financecashflowDescExchangeRateDate.Validators
@@ -3029,7 +3027,7 @@ func init() {
 		}
 	}()
 	// financecashflowDescBaseCurrency is the schema descriptor for base_currency field.
-	financecashflowDescBaseCurrency := financecashflowFields[14].Descriptor()
+	financecashflowDescBaseCurrency := financecashflowFields[13].Descriptor()
 	// financecashflow.BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
 	financecashflow.BaseCurrencyValidator = func() func(string) error {
 		validators := financecashflowDescBaseCurrency.Validators
@@ -3048,7 +3046,7 @@ func init() {
 		}
 	}()
 	// financecashflowDescTransactionDate is the schema descriptor for transaction_date field.
-	financecashflowDescTransactionDate := financecashflowFields[16].Descriptor()
+	financecashflowDescTransactionDate := financecashflowFields[15].Descriptor()
 	// financecashflow.TransactionDateValidator is a validator for the "transaction_date" field. It is called by the builders before save.
 	financecashflow.TransactionDateValidator = func() func(string) error {
 		validators := financecashflowDescTransactionDate.Validators
@@ -3067,7 +3065,7 @@ func init() {
 		}
 	}()
 	// financecashflowDescOurAccount is the schema descriptor for our_account field.
-	financecashflowDescOurAccount := financecashflowFields[17].Descriptor()
+	financecashflowDescOurAccount := financecashflowFields[16].Descriptor()
 	// financecashflow.OurAccountValidator is a validator for the "our_account" field. It is called by the builders before save.
 	financecashflow.OurAccountValidator = func() func(string) error {
 		validators := financecashflowDescOurAccount.Validators
@@ -3085,11 +3083,11 @@ func init() {
 		}
 	}()
 	// financecashflowDescCounterpartyAccount is the schema descriptor for counterparty_account field.
-	financecashflowDescCounterpartyAccount := financecashflowFields[18].Descriptor()
+	financecashflowDescCounterpartyAccount := financecashflowFields[17].Descriptor()
 	// financecashflow.CounterpartyAccountValidator is a validator for the "counterparty_account" field. It is called by the builders before save.
 	financecashflow.CounterpartyAccountValidator = financecashflowDescCounterpartyAccount.Validators[0].(func(string) error)
 	// financecashflowDescPaymentMethod is the schema descriptor for payment_method field.
-	financecashflowDescPaymentMethod := financecashflowFields[19].Descriptor()
+	financecashflowDescPaymentMethod := financecashflowFields[18].Descriptor()
 	// financecashflow.PaymentMethodValidator is a validator for the "payment_method" field. It is called by the builders before save.
 	financecashflow.PaymentMethodValidator = func() func(string) error {
 		validators := financecashflowDescPaymentMethod.Validators
@@ -3107,409 +3105,21 @@ func init() {
 		}
 	}()
 	// financecashflowDescBankReferenceNo is the schema descriptor for bank_reference_no field.
-	financecashflowDescBankReferenceNo := financecashflowFields[20].Descriptor()
+	financecashflowDescBankReferenceNo := financecashflowFields[19].Descriptor()
 	// financecashflow.BankReferenceNoValidator is a validator for the "bank_reference_no" field. It is called by the builders before save.
 	financecashflow.BankReferenceNoValidator = financecashflowDescBankReferenceNo.Validators[0].(func(string) error)
 	// financecashflowDescNote is the schema descriptor for note field.
-	financecashflowDescNote := financecashflowFields[21].Descriptor()
+	financecashflowDescNote := financecashflowFields[20].Descriptor()
 	// financecashflow.NoteValidator is a validator for the "note" field. It is called by the builders before save.
 	financecashflow.NoteValidator = financecashflowDescNote.Validators[0].(func(string) error)
 	// financecashflowDescVersion is the schema descriptor for version field.
-	financecashflowDescVersion := financecashflowFields[22].Descriptor()
+	financecashflowDescVersion := financecashflowFields[21].Descriptor()
 	// financecashflow.DefaultVersion holds the default value on creation for the version field.
 	financecashflow.DefaultVersion = financecashflowDescVersion.Default.(uint64)
-	// financecashflowDescCancellationReason is the schema descriptor for cancellation_reason field.
-	financecashflowDescCancellationReason := financecashflowFields[27].Descriptor()
-	// financecashflow.CancellationReasonValidator is a validator for the "cancellation_reason" field. It is called by the builders before save.
-	financecashflow.CancellationReasonValidator = financecashflowDescCancellationReason.Validators[0].(func(string) error)
 	// financecashflowDescID is the schema descriptor for id field.
 	financecashflowDescID := financecashflowMixinFields0[0].Descriptor()
 	// financecashflow.DefaultID holds the default value on creation for the id field.
 	financecashflow.DefaultID = financecashflowDescID.Default.(func() uuid.UUID)
-	financecommissionMixin := schema.FinanceCommission{}.Mixin()
-	financecommissionHooks := schema.FinanceCommission{}.Hooks()
-	financecommission.Hooks[0] = financecommissionHooks[0]
-	financecommissionMixinFields0 := financecommissionMixin[0].Fields()
-	_ = financecommissionMixinFields0
-	financecommissionMixinFields1 := financecommissionMixin[1].Fields()
-	_ = financecommissionMixinFields1
-	financecommissionFields := schema.FinanceCommission{}.Fields()
-	_ = financecommissionFields
-	// financecommissionDescCreatedAt is the schema descriptor for created_at field.
-	financecommissionDescCreatedAt := financecommissionMixinFields1[0].Descriptor()
-	// financecommission.DefaultCreatedAt holds the default value on creation for the created_at field.
-	financecommission.DefaultCreatedAt = financecommissionDescCreatedAt.Default.(func() time.Time)
-	// financecommissionDescUpdatedAt is the schema descriptor for updated_at field.
-	financecommissionDescUpdatedAt := financecommissionMixinFields1[1].Descriptor()
-	// financecommission.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	financecommission.DefaultUpdatedAt = financecommissionDescUpdatedAt.Default.(func() time.Time)
-	// financecommission.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	financecommission.UpdateDefaultUpdatedAt = financecommissionDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// financecommissionDescSearchKeywords is the schema descriptor for search_keywords field.
-	financecommissionDescSearchKeywords := financecommissionFields[0].Descriptor()
-	// financecommission.DefaultSearchKeywords holds the default value on creation for the search_keywords field.
-	financecommission.DefaultSearchKeywords = financecommissionDescSearchKeywords.Default.(string)
-	// financecommissionDescCommissionNo is the schema descriptor for commission_no field.
-	financecommissionDescCommissionNo := financecommissionFields[2].Descriptor()
-	// financecommission.CommissionNoValidator is a validator for the "commission_no" field. It is called by the builders before save.
-	financecommission.CommissionNoValidator = func() func(string) error {
-		validators := financecommissionDescCommissionNo.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(commission_no string) error {
-			for _, fn := range fns {
-				if err := fn(commission_no); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionDescIdempotencyKey is the schema descriptor for idempotency_key field.
-	financecommissionDescIdempotencyKey := financecommissionFields[3].Descriptor()
-	// financecommission.IdempotencyKeyValidator is a validator for the "idempotency_key" field. It is called by the builders before save.
-	financecommission.IdempotencyKeyValidator = func() func(string) error {
-		validators := financecommissionDescIdempotencyKey.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(idempotency_key string) error {
-			for _, fn := range fns {
-				if err := fn(idempotency_key); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionDescVerificationNo is the schema descriptor for verification_no field.
-	financecommissionDescVerificationNo := financecommissionFields[5].Descriptor()
-	// financecommission.VerificationNoValidator is a validator for the "verification_no" field. It is called by the builders before save.
-	financecommission.VerificationNoValidator = financecommissionDescVerificationNo.Validators[0].(func(string) error)
-	// financecommissionDescNettingNo is the schema descriptor for netting_no field.
-	financecommissionDescNettingNo := financecommissionFields[7].Descriptor()
-	// financecommission.NettingNoValidator is a validator for the "netting_no" field. It is called by the builders before save.
-	financecommission.NettingNoValidator = financecommissionDescNettingNo.Validators[0].(func(string) error)
-	// financecommissionDescEmployeeName is the schema descriptor for employee_name field.
-	financecommissionDescEmployeeName := financecommissionFields[9].Descriptor()
-	// financecommission.EmployeeNameValidator is a validator for the "employee_name" field. It is called by the builders before save.
-	financecommission.EmployeeNameValidator = func() func(string) error {
-		validators := financecommissionDescEmployeeName.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(employee_name string) error {
-			for _, fn := range fns {
-				if err := fn(employee_name); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionDescCustomerCount is the schema descriptor for customer_count field.
-	financecommissionDescCustomerCount := financecommissionFields[10].Descriptor()
-	// financecommission.CustomerCountValidator is a validator for the "customer_count" field. It is called by the builders before save.
-	financecommission.CustomerCountValidator = financecommissionDescCustomerCount.Validators[0].(func(int) error)
-	// financecommissionDescOrderCount is the schema descriptor for order_count field.
-	financecommissionDescOrderCount := financecommissionFields[11].Descriptor()
-	// financecommission.OrderCountValidator is a validator for the "order_count" field. It is called by the builders before save.
-	financecommission.OrderCountValidator = financecommissionDescOrderCount.Validators[0].(func(int) error)
-	// financecommissionDescFeeCount is the schema descriptor for fee_count field.
-	financecommissionDescFeeCount := financecommissionFields[12].Descriptor()
-	// financecommission.FeeCountValidator is a validator for the "fee_count" field. It is called by the builders before save.
-	financecommission.FeeCountValidator = financecommissionDescFeeCount.Validators[0].(func(int) error)
-	// financecommissionDescRuleName is the schema descriptor for rule_name field.
-	financecommissionDescRuleName := financecommissionFields[14].Descriptor()
-	// financecommission.RuleNameValidator is a validator for the "rule_name" field. It is called by the builders before save.
-	financecommission.RuleNameValidator = financecommissionDescRuleName.Validators[0].(func(string) error)
-	// financecommissionDescPersonnelRole is the schema descriptor for personnel_role field.
-	financecommissionDescPersonnelRole := financecommissionFields[15].Descriptor()
-	// financecommission.PersonnelRoleValidator is a validator for the "personnel_role" field. It is called by the builders before save.
-	financecommission.PersonnelRoleValidator = financecommissionDescPersonnelRole.Validators[0].(func(string) error)
-	// financecommissionDescCalculationBasis is the schema descriptor for calculation_basis field.
-	financecommissionDescCalculationBasis := financecommissionFields[16].Descriptor()
-	// financecommission.CalculationBasisValidator is a validator for the "calculation_basis" field. It is called by the builders before save.
-	financecommission.CalculationBasisValidator = financecommissionDescCalculationBasis.Validators[0].(func(string) error)
-	// financecommissionDescRuleVersion is the schema descriptor for rule_version field.
-	financecommissionDescRuleVersion := financecommissionFields[17].Descriptor()
-	// financecommission.DefaultRuleVersion holds the default value on creation for the rule_version field.
-	financecommission.DefaultRuleVersion = financecommissionDescRuleVersion.Default.(uint64)
-	// financecommissionDescCalculationVersion is the schema descriptor for calculation_version field.
-	financecommissionDescCalculationVersion := financecommissionFields[18].Descriptor()
-	// financecommission.DefaultCalculationVersion holds the default value on creation for the calculation_version field.
-	financecommission.DefaultCalculationVersion = financecommissionDescCalculationVersion.Default.(string)
-	// financecommission.CalculationVersionValidator is a validator for the "calculation_version" field. It is called by the builders before save.
-	financecommission.CalculationVersionValidator = func() func(string) error {
-		validators := financecommissionDescCalculationVersion.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(calculation_version string) error {
-			for _, fn := range fns {
-				if err := fn(calculation_version); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionDescSourceFingerprint is the schema descriptor for source_fingerprint field.
-	financecommissionDescSourceFingerprint := financecommissionFields[19].Descriptor()
-	// financecommission.DefaultSourceFingerprint holds the default value on creation for the source_fingerprint field.
-	financecommission.DefaultSourceFingerprint = financecommissionDescSourceFingerprint.Default.(string)
-	// financecommission.SourceFingerprintValidator is a validator for the "source_fingerprint" field. It is called by the builders before save.
-	financecommission.SourceFingerprintValidator = financecommissionDescSourceFingerprint.Validators[0].(func(string) error)
-	// financecommissionDescBaseCurrency is the schema descriptor for base_currency field.
-	financecommissionDescBaseCurrency := financecommissionFields[21].Descriptor()
-	// financecommission.BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
-	financecommission.BaseCurrencyValidator = func() func(string) error {
-		validators := financecommissionDescBaseCurrency.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-			validators[2].(func(string) error),
-		}
-		return func(base_currency string) error {
-			for _, fn := range fns {
-				if err := fn(base_currency); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionDescCommissionDate is the schema descriptor for commission_date field.
-	financecommissionDescCommissionDate := financecommissionFields[28].Descriptor()
-	// financecommission.CommissionDateValidator is a validator for the "commission_date" field. It is called by the builders before save.
-	financecommission.CommissionDateValidator = func() func(string) error {
-		validators := financecommissionDescCommissionDate.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-			validators[2].(func(string) error),
-		}
-		return func(commission_date string) error {
-			for _, fn := range fns {
-				if err := fn(commission_date); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionDescCnyExchangeRateDate is the schema descriptor for cny_exchange_rate_date field.
-	financecommissionDescCnyExchangeRateDate := financecommissionFields[31].Descriptor()
-	// financecommission.CnyExchangeRateDateValidator is a validator for the "cny_exchange_rate_date" field. It is called by the builders before save.
-	financecommission.CnyExchangeRateDateValidator = func() func(string) error {
-		validators := financecommissionDescCnyExchangeRateDate.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-			validators[2].(func(string) error),
-		}
-		return func(cny_exchange_rate_date string) error {
-			for _, fn := range fns {
-				if err := fn(cny_exchange_rate_date); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionDescAdjustmentSequence is the schema descriptor for adjustment_sequence field.
-	financecommissionDescAdjustmentSequence := financecommissionFields[34].Descriptor()
-	// financecommission.DefaultAdjustmentSequence holds the default value on creation for the adjustment_sequence field.
-	financecommission.DefaultAdjustmentSequence = financecommissionDescAdjustmentSequence.Default.(uint64)
-	// financecommissionDescNote is the schema descriptor for note field.
-	financecommissionDescNote := financecommissionFields[35].Descriptor()
-	// financecommission.NoteValidator is a validator for the "note" field. It is called by the builders before save.
-	financecommission.NoteValidator = financecommissionDescNote.Validators[0].(func(string) error)
-	// financecommissionDescVersion is the schema descriptor for version field.
-	financecommissionDescVersion := financecommissionFields[36].Descriptor()
-	// financecommission.DefaultVersion holds the default value on creation for the version field.
-	financecommission.DefaultVersion = financecommissionDescVersion.Default.(uint64)
-	// financecommissionDescPaymentKey is the schema descriptor for payment_key field.
-	financecommissionDescPaymentKey := financecommissionFields[40].Descriptor()
-	// financecommission.PaymentKeyValidator is a validator for the "payment_key" field. It is called by the builders before save.
-	financecommission.PaymentKeyValidator = financecommissionDescPaymentKey.Validators[0].(func(string) error)
-	// financecommissionDescPaymentFingerprint is the schema descriptor for payment_fingerprint field.
-	financecommissionDescPaymentFingerprint := financecommissionFields[41].Descriptor()
-	// financecommission.PaymentFingerprintValidator is a validator for the "payment_fingerprint" field. It is called by the builders before save.
-	financecommission.PaymentFingerprintValidator = financecommissionDescPaymentFingerprint.Validators[0].(func(string) error)
-	// financecommissionDescCancellationReason is the schema descriptor for cancellation_reason field.
-	financecommissionDescCancellationReason := financecommissionFields[47].Descriptor()
-	// financecommission.CancellationReasonValidator is a validator for the "cancellation_reason" field. It is called by the builders before save.
-	financecommission.CancellationReasonValidator = financecommissionDescCancellationReason.Validators[0].(func(string) error)
-	// financecommissionDescID is the schema descriptor for id field.
-	financecommissionDescID := financecommissionMixinFields0[0].Descriptor()
-	// financecommission.DefaultID holds the default value on creation for the id field.
-	financecommission.DefaultID = financecommissionDescID.Default.(func() uuid.UUID)
-	financecommissionadjustmentMixin := schema.FinanceCommissionAdjustment{}.Mixin()
-	financecommissionadjustmentMixinFields0 := financecommissionadjustmentMixin[0].Fields()
-	_ = financecommissionadjustmentMixinFields0
-	financecommissionadjustmentMixinFields1 := financecommissionadjustmentMixin[1].Fields()
-	_ = financecommissionadjustmentMixinFields1
-	financecommissionadjustmentFields := schema.FinanceCommissionAdjustment{}.Fields()
-	_ = financecommissionadjustmentFields
-	// financecommissionadjustmentDescCreatedAt is the schema descriptor for created_at field.
-	financecommissionadjustmentDescCreatedAt := financecommissionadjustmentMixinFields1[0].Descriptor()
-	// financecommissionadjustment.DefaultCreatedAt holds the default value on creation for the created_at field.
-	financecommissionadjustment.DefaultCreatedAt = financecommissionadjustmentDescCreatedAt.Default.(func() time.Time)
-	// financecommissionadjustmentDescUpdatedAt is the schema descriptor for updated_at field.
-	financecommissionadjustmentDescUpdatedAt := financecommissionadjustmentMixinFields1[1].Descriptor()
-	// financecommissionadjustment.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	financecommissionadjustment.DefaultUpdatedAt = financecommissionadjustmentDescUpdatedAt.Default.(func() time.Time)
-	// financecommissionadjustment.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	financecommissionadjustment.UpdateDefaultUpdatedAt = financecommissionadjustmentDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// financecommissionadjustmentDescAdjustmentNo is the schema descriptor for adjustment_no field.
-	financecommissionadjustmentDescAdjustmentNo := financecommissionadjustmentFields[3].Descriptor()
-	// financecommissionadjustment.AdjustmentNoValidator is a validator for the "adjustment_no" field. It is called by the builders before save.
-	financecommissionadjustment.AdjustmentNoValidator = func() func(string) error {
-		validators := financecommissionadjustmentDescAdjustmentNo.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(adjustment_no string) error {
-			for _, fn := range fns {
-				if err := fn(adjustment_no); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionadjustmentDescIdempotencyKey is the schema descriptor for idempotency_key field.
-	financecommissionadjustmentDescIdempotencyKey := financecommissionadjustmentFields[4].Descriptor()
-	// financecommissionadjustment.IdempotencyKeyValidator is a validator for the "idempotency_key" field. It is called by the builders before save.
-	financecommissionadjustment.IdempotencyKeyValidator = func() func(string) error {
-		validators := financecommissionadjustmentDescIdempotencyKey.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(idempotency_key string) error {
-			for _, fn := range fns {
-				if err := fn(idempotency_key); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionadjustmentDescCommissionNo is the schema descriptor for commission_no field.
-	financecommissionadjustmentDescCommissionNo := financecommissionadjustmentFields[5].Descriptor()
-	// financecommissionadjustment.CommissionNoValidator is a validator for the "commission_no" field. It is called by the builders before save.
-	financecommissionadjustment.CommissionNoValidator = func() func(string) error {
-		validators := financecommissionadjustmentDescCommissionNo.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(commission_no string) error {
-			for _, fn := range fns {
-				if err := fn(commission_no); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionadjustmentDescOrderNo is the schema descriptor for order_no field.
-	financecommissionadjustmentDescOrderNo := financecommissionadjustmentFields[6].Descriptor()
-	// financecommissionadjustment.OrderNoValidator is a validator for the "order_no" field. It is called by the builders before save.
-	financecommissionadjustment.OrderNoValidator = func() func(string) error {
-		validators := financecommissionadjustmentDescOrderNo.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(order_no string) error {
-			for _, fn := range fns {
-				if err := fn(order_no); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionadjustmentDescEmployeeName is the schema descriptor for employee_name field.
-	financecommissionadjustmentDescEmployeeName := financecommissionadjustmentFields[8].Descriptor()
-	// financecommissionadjustment.EmployeeNameValidator is a validator for the "employee_name" field. It is called by the builders before save.
-	financecommissionadjustment.EmployeeNameValidator = func() func(string) error {
-		validators := financecommissionadjustmentDescEmployeeName.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(employee_name string) error {
-			for _, fn := range fns {
-				if err := fn(employee_name); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionadjustmentDescBaseCurrency is the schema descriptor for base_currency field.
-	financecommissionadjustmentDescBaseCurrency := financecommissionadjustmentFields[17].Descriptor()
-	// financecommissionadjustment.BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
-	financecommissionadjustment.BaseCurrencyValidator = func() func(string) error {
-		validators := financecommissionadjustmentDescBaseCurrency.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-			validators[2].(func(string) error),
-		}
-		return func(base_currency string) error {
-			for _, fn := range fns {
-				if err := fn(base_currency); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionadjustmentDescReason is the schema descriptor for reason field.
-	financecommissionadjustmentDescReason := financecommissionadjustmentFields[19].Descriptor()
-	// financecommissionadjustment.ReasonValidator is a validator for the "reason" field. It is called by the builders before save.
-	financecommissionadjustment.ReasonValidator = func() func(string) error {
-		validators := financecommissionadjustmentDescReason.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(reason string) error {
-			for _, fn := range fns {
-				if err := fn(reason); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionadjustmentDescNote is the schema descriptor for note field.
-	financecommissionadjustmentDescNote := financecommissionadjustmentFields[20].Descriptor()
-	// financecommissionadjustment.NoteValidator is a validator for the "note" field. It is called by the builders before save.
-	financecommissionadjustment.NoteValidator = financecommissionadjustmentDescNote.Validators[0].(func(string) error)
-	// financecommissionadjustmentDescVersion is the schema descriptor for version field.
-	financecommissionadjustmentDescVersion := financecommissionadjustmentFields[21].Descriptor()
-	// financecommissionadjustment.DefaultVersion holds the default value on creation for the version field.
-	financecommissionadjustment.DefaultVersion = financecommissionadjustmentDescVersion.Default.(uint64)
-	// financecommissionadjustmentDescCancellationReason is the schema descriptor for cancellation_reason field.
-	financecommissionadjustmentDescCancellationReason := financecommissionadjustmentFields[30].Descriptor()
-	// financecommissionadjustment.CancellationReasonValidator is a validator for the "cancellation_reason" field. It is called by the builders before save.
-	financecommissionadjustment.CancellationReasonValidator = financecommissionadjustmentDescCancellationReason.Validators[0].(func(string) error)
-	// financecommissionadjustmentDescID is the schema descriptor for id field.
-	financecommissionadjustmentDescID := financecommissionadjustmentMixinFields0[0].Descriptor()
-	// financecommissionadjustment.DefaultID holds the default value on creation for the id field.
-	financecommissionadjustment.DefaultID = financecommissionadjustmentDescID.Default.(func() uuid.UUID)
 	financecommissionapplicationMixin := schema.FinanceCommissionApplication{}.Mixin()
 	financecommissionapplicationMixinFields0 := financecommissionapplicationMixin[0].Fields()
 	_ = financecommissionapplicationMixinFields0
@@ -3569,12 +3179,12 @@ func init() {
 	financecommissionapplicationDescVersion := financecommissionapplicationFields[5].Descriptor()
 	// financecommissionapplication.DefaultVersion holds the default value on creation for the version field.
 	financecommissionapplication.DefaultVersion = financecommissionapplicationDescVersion.Default.(uint64)
-	// financecommissionapplicationDescCommissionCount is the schema descriptor for commission_count field.
-	financecommissionapplicationDescCommissionCount := financecommissionapplicationFields[6].Descriptor()
-	// financecommissionapplication.CommissionCountValidator is a validator for the "commission_count" field. It is called by the builders before save.
-	financecommissionapplication.CommissionCountValidator = financecommissionapplicationDescCommissionCount.Validators[0].(func(int) error)
+	// financecommissionapplicationDescLineCount is the schema descriptor for line_count field.
+	financecommissionapplicationDescLineCount := financecommissionapplicationFields[6].Descriptor()
+	// financecommissionapplication.LineCountValidator is a validator for the "line_count" field. It is called by the builders before save.
+	financecommissionapplication.LineCountValidator = financecommissionapplicationDescLineCount.Validators[0].(func(int) error)
 	// financecommissionapplicationDescBaseCurrency is the schema descriptor for base_currency field.
-	financecommissionapplicationDescBaseCurrency := financecommissionapplicationFields[7].Descriptor()
+	financecommissionapplicationDescBaseCurrency := financecommissionapplicationFields[9].Descriptor()
 	// financecommissionapplication.BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
 	financecommissionapplication.BaseCurrencyValidator = func() func(string) error {
 		validators := financecommissionapplicationDescBaseCurrency.Validators
@@ -3593,7 +3203,7 @@ func init() {
 		}
 	}()
 	// financecommissionapplicationDescDecisionReason is the schema descriptor for decision_reason field.
-	financecommissionapplicationDescDecisionReason := financecommissionapplicationFields[14].Descriptor()
+	financecommissionapplicationDescDecisionReason := financecommissionapplicationFields[16].Descriptor()
 	// financecommissionapplication.DecisionReasonValidator is a validator for the "decision_reason" field. It is called by the builders before save.
 	financecommissionapplication.DecisionReasonValidator = financecommissionapplicationDescDecisionReason.Validators[0].(func(string) error)
 	// financecommissionapplicationDescID is the schema descriptor for id field.
@@ -3617,272 +3227,123 @@ func init() {
 	financecommissionapplicationline.DefaultUpdatedAt = financecommissionapplicationlineDescUpdatedAt.Default.(func() time.Time)
 	// financecommissionapplicationline.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	financecommissionapplicationline.UpdateDefaultUpdatedAt = financecommissionapplicationlineDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// financecommissionapplicationlineDescCommissionDate is the schema descriptor for commission_date field.
-	financecommissionapplicationlineDescCommissionDate := financecommissionapplicationlineFields[4].Descriptor()
-	// financecommissionapplicationline.CommissionDateValidator is a validator for the "commission_date" field. It is called by the builders before save.
-	financecommissionapplicationline.CommissionDateValidator = func() func(string) error {
-		validators := financecommissionapplicationlineDescCommissionDate.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-			validators[2].(func(string) error),
-		}
-		return func(commission_date string) error {
-			for _, fn := range fns {
-				if err := fn(commission_date); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionapplicationlineDescVerificationNo is the schema descriptor for verification_no field.
-	financecommissionapplicationlineDescVerificationNo := financecommissionapplicationlineFields[6].Descriptor()
-	// financecommissionapplicationline.VerificationNoValidator is a validator for the "verification_no" field. It is called by the builders before save.
-	financecommissionapplicationline.VerificationNoValidator = financecommissionapplicationlineDescVerificationNo.Validators[0].(func(string) error)
-	// financecommissionapplicationlineDescNettingNo is the schema descriptor for netting_no field.
-	financecommissionapplicationlineDescNettingNo := financecommissionapplicationlineFields[8].Descriptor()
-	// financecommissionapplicationline.NettingNoValidator is a validator for the "netting_no" field. It is called by the builders before save.
-	financecommissionapplicationline.NettingNoValidator = financecommissionapplicationlineDescNettingNo.Validators[0].(func(string) error)
+	// financecommissionapplicationlineDescOrderNo is the schema descriptor for order_no field.
+	financecommissionapplicationlineDescOrderNo := financecommissionapplicationlineFields[5].Descriptor()
+	// financecommissionapplicationline.DefaultOrderNo holds the default value on creation for the order_no field.
+	financecommissionapplicationline.DefaultOrderNo = financecommissionapplicationlineDescOrderNo.Default.(string)
 	// financecommissionapplicationlineDescPersonnelRole is the schema descriptor for personnel_role field.
-	financecommissionapplicationlineDescPersonnelRole := financecommissionapplicationlineFields[9].Descriptor()
-	// financecommissionapplicationline.PersonnelRoleValidator is a validator for the "personnel_role" field. It is called by the builders before save.
-	financecommissionapplicationline.PersonnelRoleValidator = func() func(string) error {
-		validators := financecommissionapplicationlineDescPersonnelRole.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(personnel_role string) error {
-			for _, fn := range fns {
-				if err := fn(personnel_role); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionapplicationlineDescRuleVersion is the schema descriptor for rule_version field.
-	financecommissionapplicationlineDescRuleVersion := financecommissionapplicationlineFields[11].Descriptor()
-	// financecommissionapplicationline.DefaultRuleVersion holds the default value on creation for the rule_version field.
-	financecommissionapplicationline.DefaultRuleVersion = financecommissionapplicationlineDescRuleVersion.Default.(uint64)
-	// financecommissionapplicationlineDescRuleName is the schema descriptor for rule_name field.
-	financecommissionapplicationlineDescRuleName := financecommissionapplicationlineFields[12].Descriptor()
-	// financecommissionapplicationline.RuleNameValidator is a validator for the "rule_name" field. It is called by the builders before save.
-	financecommissionapplicationline.RuleNameValidator = financecommissionapplicationlineDescRuleName.Validators[0].(func(string) error)
-	// financecommissionapplicationlineDescCalculationBasis is the schema descriptor for calculation_basis field.
-	financecommissionapplicationlineDescCalculationBasis := financecommissionapplicationlineFields[13].Descriptor()
-	// financecommissionapplicationline.CalculationBasisValidator is a validator for the "calculation_basis" field. It is called by the builders before save.
-	financecommissionapplicationline.CalculationBasisValidator = financecommissionapplicationlineDescCalculationBasis.Validators[0].(func(string) error)
+	financecommissionapplicationlineDescPersonnelRole := financecommissionapplicationlineFields[6].Descriptor()
+	// financecommissionapplicationline.DefaultPersonnelRole holds the default value on creation for the personnel_role field.
+	financecommissionapplicationline.DefaultPersonnelRole = financecommissionapplicationlineDescPersonnelRole.Default.(string)
 	// financecommissionapplicationlineDescBaseCurrency is the schema descriptor for base_currency field.
-	financecommissionapplicationlineDescBaseCurrency := financecommissionapplicationlineFields[14].Descriptor()
+	financecommissionapplicationlineDescBaseCurrency := financecommissionapplicationlineFields[8].Descriptor()
 	// financecommissionapplicationline.BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
-	financecommissionapplicationline.BaseCurrencyValidator = func() func(string) error {
-		validators := financecommissionapplicationlineDescBaseCurrency.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-			validators[2].(func(string) error),
-		}
-		return func(base_currency string) error {
-			for _, fn := range fns {
-				if err := fn(base_currency); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionapplicationlineDescSourceFingerprint is the schema descriptor for source_fingerprint field.
-	financecommissionapplicationlineDescSourceFingerprint := financecommissionapplicationlineFields[17].Descriptor()
-	// financecommissionapplicationline.DefaultSourceFingerprint holds the default value on creation for the source_fingerprint field.
-	financecommissionapplicationline.DefaultSourceFingerprint = financecommissionapplicationlineDescSourceFingerprint.Default.(string)
-	// financecommissionapplicationline.SourceFingerprintValidator is a validator for the "source_fingerprint" field. It is called by the builders before save.
-	financecommissionapplicationline.SourceFingerprintValidator = financecommissionapplicationlineDescSourceFingerprint.Validators[0].(func(string) error)
+	financecommissionapplicationline.BaseCurrencyValidator = financecommissionapplicationlineDescBaseCurrency.Validators[0].(func(string) error)
+	// financecommissionapplicationlineDescRulesSnapshot is the schema descriptor for rules_snapshot field.
+	financecommissionapplicationlineDescRulesSnapshot := financecommissionapplicationlineFields[9].Descriptor()
+	// financecommissionapplicationline.DefaultRulesSnapshot holds the default value on creation for the rules_snapshot field.
+	financecommissionapplicationline.DefaultRulesSnapshot = financecommissionapplicationlineDescRulesSnapshot.Default.(string)
+	// financecommissionapplicationlineDescManualReason is the schema descriptor for manual_reason field.
+	financecommissionapplicationlineDescManualReason := financecommissionapplicationlineFields[10].Descriptor()
+	// financecommissionapplicationline.DefaultManualReason holds the default value on creation for the manual_reason field.
+	financecommissionapplicationline.DefaultManualReason = financecommissionapplicationlineDescManualReason.Default.(string)
+	// financecommissionapplicationlineDescCommissionAmount is the schema descriptor for commission_amount field.
+	financecommissionapplicationlineDescCommissionAmount := financecommissionapplicationlineFields[11].Descriptor()
+	// financecommissionapplicationline.DefaultCommissionAmount holds the default value on creation for the commission_amount field.
+	financecommissionapplicationline.DefaultCommissionAmount = financecommissionapplicationlineDescCommissionAmount.Default.(string)
+	// financecommissionapplicationlineDescCnyCommissionAmount is the schema descriptor for cny_commission_amount field.
+	financecommissionapplicationlineDescCnyCommissionAmount := financecommissionapplicationlineFields[12].Descriptor()
+	// financecommissionapplicationline.DefaultCnyCommissionAmount holds the default value on creation for the cny_commission_amount field.
+	financecommissionapplicationline.DefaultCnyCommissionAmount = financecommissionapplicationlineDescCnyCommissionAmount.Default.(string)
+	// financecommissionapplicationlineDescCnyExchangeRate is the schema descriptor for cny_exchange_rate field.
+	financecommissionapplicationlineDescCnyExchangeRate := financecommissionapplicationlineFields[13].Descriptor()
+	// financecommissionapplicationline.DefaultCnyExchangeRate holds the default value on creation for the cny_exchange_rate field.
+	financecommissionapplicationline.DefaultCnyExchangeRate = financecommissionapplicationlineDescCnyExchangeRate.Default.(string)
+	// financecommissionapplicationlineDescCumulativeAmount is the schema descriptor for cumulative_amount field.
+	financecommissionapplicationlineDescCumulativeAmount := financecommissionapplicationlineFields[14].Descriptor()
+	// financecommissionapplicationline.DefaultCumulativeAmount holds the default value on creation for the cumulative_amount field.
+	financecommissionapplicationline.DefaultCumulativeAmount = financecommissionapplicationlineDescCumulativeAmount.Default.(string)
+	// financecommissionapplicationlineDescPreviouslyAppliedAmount is the schema descriptor for previously_applied_amount field.
+	financecommissionapplicationlineDescPreviouslyAppliedAmount := financecommissionapplicationlineFields[15].Descriptor()
+	// financecommissionapplicationline.DefaultPreviouslyAppliedAmount holds the default value on creation for the previously_applied_amount field.
+	financecommissionapplicationline.DefaultPreviouslyAppliedAmount = financecommissionapplicationlineDescPreviouslyAppliedAmount.Default.(string)
+	// financecommissionapplicationlineDescReceivableSnapshot is the schema descriptor for receivable_snapshot field.
+	financecommissionapplicationlineDescReceivableSnapshot := financecommissionapplicationlineFields[16].Descriptor()
+	// financecommissionapplicationline.DefaultReceivableSnapshot holds the default value on creation for the receivable_snapshot field.
+	financecommissionapplicationline.DefaultReceivableSnapshot = financecommissionapplicationlineDescReceivableSnapshot.Default.(string)
+	// financecommissionapplicationlineDescPayableSnapshot is the schema descriptor for payable_snapshot field.
+	financecommissionapplicationlineDescPayableSnapshot := financecommissionapplicationlineFields[17].Descriptor()
+	// financecommissionapplicationline.DefaultPayableSnapshot holds the default value on creation for the payable_snapshot field.
+	financecommissionapplicationline.DefaultPayableSnapshot = financecommissionapplicationlineDescPayableSnapshot.Default.(string)
+	// financecommissionapplicationlineDescRealizedRevenueSnapshot is the schema descriptor for realized_revenue_snapshot field.
+	financecommissionapplicationlineDescRealizedRevenueSnapshot := financecommissionapplicationlineFields[18].Descriptor()
+	// financecommissionapplicationline.DefaultRealizedRevenueSnapshot holds the default value on creation for the realized_revenue_snapshot field.
+	financecommissionapplicationline.DefaultRealizedRevenueSnapshot = financecommissionapplicationlineDescRealizedRevenueSnapshot.Default.(string)
 	// financecommissionapplicationlineDescID is the schema descriptor for id field.
 	financecommissionapplicationlineDescID := financecommissionapplicationlineMixinFields0[0].Descriptor()
 	// financecommissionapplicationline.DefaultID holds the default value on creation for the id field.
 	financecommissionapplicationline.DefaultID = financecommissionapplicationlineDescID.Default.(func() uuid.UUID)
-	financecommissionlineMixin := schema.FinanceCommissionLine{}.Mixin()
-	financecommissionlineMixinFields0 := financecommissionlineMixin[0].Fields()
-	_ = financecommissionlineMixinFields0
-	financecommissionlineMixinFields1 := financecommissionlineMixin[1].Fields()
-	_ = financecommissionlineMixinFields1
-	financecommissionlineFields := schema.FinanceCommissionLine{}.Fields()
-	_ = financecommissionlineFields
-	// financecommissionlineDescCreatedAt is the schema descriptor for created_at field.
-	financecommissionlineDescCreatedAt := financecommissionlineMixinFields1[0].Descriptor()
-	// financecommissionline.DefaultCreatedAt holds the default value on creation for the created_at field.
-	financecommissionline.DefaultCreatedAt = financecommissionlineDescCreatedAt.Default.(func() time.Time)
-	// financecommissionlineDescUpdatedAt is the schema descriptor for updated_at field.
-	financecommissionlineDescUpdatedAt := financecommissionlineMixinFields1[1].Descriptor()
-	// financecommissionline.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	financecommissionline.DefaultUpdatedAt = financecommissionlineDescUpdatedAt.Default.(func() time.Time)
-	// financecommissionline.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	financecommissionline.UpdateDefaultUpdatedAt = financecommissionlineDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// financecommissionlineDescOrderNo is the schema descriptor for order_no field.
-	financecommissionlineDescOrderNo := financecommissionlineFields[3].Descriptor()
-	// financecommissionline.OrderNoValidator is a validator for the "order_no" field. It is called by the builders before save.
-	financecommissionline.OrderNoValidator = func() func(string) error {
-		validators := financecommissionlineDescOrderNo.Validators
+	financecommissionmanualadjustmentMixin := schema.FinanceCommissionManualAdjustment{}.Mixin()
+	financecommissionmanualadjustmentMixinFields0 := financecommissionmanualadjustmentMixin[0].Fields()
+	_ = financecommissionmanualadjustmentMixinFields0
+	financecommissionmanualadjustmentMixinFields1 := financecommissionmanualadjustmentMixin[1].Fields()
+	_ = financecommissionmanualadjustmentMixinFields1
+	financecommissionmanualadjustmentFields := schema.FinanceCommissionManualAdjustment{}.Fields()
+	_ = financecommissionmanualadjustmentFields
+	// financecommissionmanualadjustmentDescCreatedAt is the schema descriptor for created_at field.
+	financecommissionmanualadjustmentDescCreatedAt := financecommissionmanualadjustmentMixinFields1[0].Descriptor()
+	// financecommissionmanualadjustment.DefaultCreatedAt holds the default value on creation for the created_at field.
+	financecommissionmanualadjustment.DefaultCreatedAt = financecommissionmanualadjustmentDescCreatedAt.Default.(func() time.Time)
+	// financecommissionmanualadjustmentDescUpdatedAt is the schema descriptor for updated_at field.
+	financecommissionmanualadjustmentDescUpdatedAt := financecommissionmanualadjustmentMixinFields1[1].Descriptor()
+	// financecommissionmanualadjustment.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	financecommissionmanualadjustment.DefaultUpdatedAt = financecommissionmanualadjustmentDescUpdatedAt.Default.(func() time.Time)
+	// financecommissionmanualadjustment.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	financecommissionmanualadjustment.UpdateDefaultUpdatedAt = financecommissionmanualadjustmentDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// financecommissionmanualadjustmentDescIdempotencyKey is the schema descriptor for idempotency_key field.
+	financecommissionmanualadjustmentDescIdempotencyKey := financecommissionmanualadjustmentFields[1].Descriptor()
+	// financecommissionmanualadjustment.IdempotencyKeyValidator is a validator for the "idempotency_key" field. It is called by the builders before save.
+	financecommissionmanualadjustment.IdempotencyKeyValidator = func() func(string) error {
+		validators := financecommissionmanualadjustmentDescIdempotencyKey.Validators
 		fns := [...]func(string) error{
 			validators[0].(func(string) error),
 			validators[1].(func(string) error),
 		}
-		return func(order_no string) error {
+		return func(idempotency_key string) error {
 			for _, fn := range fns {
-				if err := fn(order_no); err != nil {
+				if err := fn(idempotency_key); err != nil {
 					return err
 				}
 			}
 			return nil
 		}
 	}()
-	// financecommissionlineDescOrderDate is the schema descriptor for order_date field.
-	financecommissionlineDescOrderDate := financecommissionlineFields[4].Descriptor()
-	// financecommissionline.OrderDateValidator is a validator for the "order_date" field. It is called by the builders before save.
-	financecommissionline.OrderDateValidator = func() func(string) error {
-		validators := financecommissionlineDescOrderDate.Validators
+	// financecommissionmanualadjustmentDescBaseCurrency is the schema descriptor for base_currency field.
+	financecommissionmanualadjustmentDescBaseCurrency := financecommissionmanualadjustmentFields[6].Descriptor()
+	// financecommissionmanualadjustment.BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
+	financecommissionmanualadjustment.BaseCurrencyValidator = financecommissionmanualadjustmentDescBaseCurrency.Validators[0].(func(string) error)
+	// financecommissionmanualadjustmentDescReason is the schema descriptor for reason field.
+	financecommissionmanualadjustmentDescReason := financecommissionmanualadjustmentFields[7].Descriptor()
+	// financecommissionmanualadjustment.ReasonValidator is a validator for the "reason" field. It is called by the builders before save.
+	financecommissionmanualadjustment.ReasonValidator = func() func(string) error {
+		validators := financecommissionmanualadjustmentDescReason.Validators
 		fns := [...]func(string) error{
 			validators[0].(func(string) error),
 			validators[1].(func(string) error),
 		}
-		return func(order_date string) error {
+		return func(reason string) error {
 			for _, fn := range fns {
-				if err := fn(order_date); err != nil {
+				if err := fn(reason); err != nil {
 					return err
 				}
 			}
 			return nil
 		}
 	}()
-	// financecommissionlineDescCustomerCode is the schema descriptor for customer_code field.
-	financecommissionlineDescCustomerCode := financecommissionlineFields[6].Descriptor()
-	// financecommissionline.CustomerCodeValidator is a validator for the "customer_code" field. It is called by the builders before save.
-	financecommissionline.CustomerCodeValidator = financecommissionlineDescCustomerCode.Validators[0].(func(string) error)
-	// financecommissionlineDescCustomerName is the schema descriptor for customer_name field.
-	financecommissionlineDescCustomerName := financecommissionlineFields[7].Descriptor()
-	// financecommissionline.CustomerNameValidator is a validator for the "customer_name" field. It is called by the builders before save.
-	financecommissionline.CustomerNameValidator = func() func(string) error {
-		validators := financecommissionlineDescCustomerName.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(customer_name string) error {
-			for _, fn := range fns {
-				if err := fn(customer_name); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionlineDescFeeCount is the schema descriptor for fee_count field.
-	financecommissionlineDescFeeCount := financecommissionlineFields[11].Descriptor()
-	// financecommissionline.FeeCountValidator is a validator for the "fee_count" field. It is called by the builders before save.
-	financecommissionline.FeeCountValidator = financecommissionlineDescFeeCount.Validators[0].(func(int) error)
-	// financecommissionlineDescFeeSnapshot is the schema descriptor for fee_snapshot field.
-	financecommissionlineDescFeeSnapshot := financecommissionlineFields[12].Descriptor()
-	// financecommissionline.DefaultFeeSnapshot holds the default value on creation for the fee_snapshot field.
-	financecommissionline.DefaultFeeSnapshot = financecommissionlineDescFeeSnapshot.Default.(string)
-	// financecommissionlineDescFeeContentVersionSnapshot is the schema descriptor for fee_content_version_snapshot field.
-	financecommissionlineDescFeeContentVersionSnapshot := financecommissionlineFields[13].Descriptor()
-	// financecommissionline.DefaultFeeContentVersionSnapshot holds the default value on creation for the fee_content_version_snapshot field.
-	financecommissionline.DefaultFeeContentVersionSnapshot = financecommissionlineDescFeeContentVersionSnapshot.Default.(uint64)
-	// financecommissionlineDescRealizationSnapshot is the schema descriptor for realization_snapshot field.
-	financecommissionlineDescRealizationSnapshot := financecommissionlineFields[14].Descriptor()
-	// financecommissionline.DefaultRealizationSnapshot holds the default value on creation for the realization_snapshot field.
-	financecommissionline.DefaultRealizationSnapshot = financecommissionlineDescRealizationSnapshot.Default.(string)
-	// financecommissionlineDescEmployeeName is the schema descriptor for employee_name field.
-	financecommissionlineDescEmployeeName := financecommissionlineFields[16].Descriptor()
-	// financecommissionline.EmployeeNameValidator is a validator for the "employee_name" field. It is called by the builders before save.
-	financecommissionline.EmployeeNameValidator = func() func(string) error {
-		validators := financecommissionlineDescEmployeeName.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(employee_name string) error {
-			for _, fn := range fns {
-				if err := fn(employee_name); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionlineDescPersonnelRole is the schema descriptor for personnel_role field.
-	financecommissionlineDescPersonnelRole := financecommissionlineFields[17].Descriptor()
-	// financecommissionline.PersonnelRoleValidator is a validator for the "personnel_role" field. It is called by the builders before save.
-	financecommissionline.PersonnelRoleValidator = func() func(string) error {
-		validators := financecommissionlineDescPersonnelRole.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(personnel_role string) error {
-			for _, fn := range fns {
-				if err := fn(personnel_role); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionlineDescCalculationBasis is the schema descriptor for calculation_basis field.
-	financecommissionlineDescCalculationBasis := financecommissionlineFields[18].Descriptor()
-	// financecommissionline.CalculationBasisValidator is a validator for the "calculation_basis" field. It is called by the builders before save.
-	financecommissionline.CalculationBasisValidator = func() func(string) error {
-		validators := financecommissionlineDescCalculationBasis.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(calculation_basis string) error {
-			for _, fn := range fns {
-				if err := fn(calculation_basis); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionlineDescBaseCurrency is the schema descriptor for base_currency field.
-	financecommissionlineDescBaseCurrency := financecommissionlineFields[19].Descriptor()
-	// financecommissionline.BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
-	financecommissionline.BaseCurrencyValidator = func() func(string) error {
-		validators := financecommissionlineDescBaseCurrency.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-			validators[2].(func(string) error),
-		}
-		return func(base_currency string) error {
-			for _, fn := range fns {
-				if err := fn(base_currency); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// financecommissionlineDescSnapshotBackfillVersion is the schema descriptor for snapshot_backfill_version field.
-	financecommissionlineDescSnapshotBackfillVersion := financecommissionlineFields[30].Descriptor()
-	// financecommissionline.SnapshotBackfillVersionValidator is a validator for the "snapshot_backfill_version" field. It is called by the builders before save.
-	financecommissionline.SnapshotBackfillVersionValidator = financecommissionlineDescSnapshotBackfillVersion.Validators[0].(func(string) error)
-	// financecommissionlineDescSnapshotEvidenceHash is the schema descriptor for snapshot_evidence_hash field.
-	financecommissionlineDescSnapshotEvidenceHash := financecommissionlineFields[31].Descriptor()
-	// financecommissionline.SnapshotEvidenceHashValidator is a validator for the "snapshot_evidence_hash" field. It is called by the builders before save.
-	financecommissionline.SnapshotEvidenceHashValidator = financecommissionlineDescSnapshotEvidenceHash.Validators[0].(func(string) error)
-	// financecommissionlineDescSnapshotUnavailableReasonCode is the schema descriptor for snapshot_unavailable_reason_code field.
-	financecommissionlineDescSnapshotUnavailableReasonCode := financecommissionlineFields[32].Descriptor()
-	// financecommissionline.SnapshotUnavailableReasonCodeValidator is a validator for the "snapshot_unavailable_reason_code" field. It is called by the builders before save.
-	financecommissionline.SnapshotUnavailableReasonCodeValidator = financecommissionlineDescSnapshotUnavailableReasonCode.Validators[0].(func(string) error)
-	// financecommissionlineDescID is the schema descriptor for id field.
-	financecommissionlineDescID := financecommissionlineMixinFields0[0].Descriptor()
-	// financecommissionline.DefaultID holds the default value on creation for the id field.
-	financecommissionline.DefaultID = financecommissionlineDescID.Default.(func() uuid.UUID)
+	// financecommissionmanualadjustmentDescID is the schema descriptor for id field.
+	financecommissionmanualadjustmentDescID := financecommissionmanualadjustmentMixinFields0[0].Descriptor()
+	// financecommissionmanualadjustment.DefaultID holds the default value on creation for the id field.
+	financecommissionmanualadjustment.DefaultID = financecommissionmanualadjustmentDescID.Default.(func() uuid.UUID)
 	financecommissionruleMixin := schema.FinanceCommissionRule{}.Mixin()
 	financecommissionruleHooks := schema.FinanceCommissionRule{}.Hooks()
 	financecommissionrule.Hooks[0] = financecommissionruleHooks[0]
@@ -4764,7 +4225,7 @@ func init() {
 		}
 	}()
 	// financenettingDescSettlementPartyName is the schema descriptor for settlement_party_name field.
-	financenettingDescSettlementPartyName := financenettingFields[9].Descriptor()
+	financenettingDescSettlementPartyName := financenettingFields[8].Descriptor()
 	// financenetting.SettlementPartyNameValidator is a validator for the "settlement_party_name" field. It is called by the builders before save.
 	financenetting.SettlementPartyNameValidator = func() func(string) error {
 		validators := financenettingDescSettlementPartyName.Validators
@@ -4782,7 +4243,7 @@ func init() {
 		}
 	}()
 	// financenettingDescCurrency is the schema descriptor for currency field.
-	financenettingDescCurrency := financenettingFields[10].Descriptor()
+	financenettingDescCurrency := financenettingFields[9].Descriptor()
 	// financenetting.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	financenetting.CurrencyValidator = func() func(string) error {
 		validators := financenettingDescCurrency.Validators
@@ -4801,7 +4262,7 @@ func init() {
 		}
 	}()
 	// financenettingDescBaseCurrency is the schema descriptor for base_currency field.
-	financenettingDescBaseCurrency := financenettingFields[12].Descriptor()
+	financenettingDescBaseCurrency := financenettingFields[11].Descriptor()
 	// financenetting.BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
 	financenetting.BaseCurrencyValidator = func() func(string) error {
 		validators := financenettingDescBaseCurrency.Validators
@@ -4820,21 +4281,13 @@ func init() {
 		}
 	}()
 	// financenettingDescNote is the schema descriptor for note field.
-	financenettingDescNote := financenettingFields[16].Descriptor()
+	financenettingDescNote := financenettingFields[15].Descriptor()
 	// financenetting.NoteValidator is a validator for the "note" field. It is called by the builders before save.
 	financenetting.NoteValidator = financenettingDescNote.Validators[0].(func(string) error)
 	// financenettingDescVersion is the schema descriptor for version field.
-	financenettingDescVersion := financenettingFields[17].Descriptor()
+	financenettingDescVersion := financenettingFields[16].Descriptor()
 	// financenetting.DefaultVersion holds the default value on creation for the version field.
 	financenetting.DefaultVersion = financenettingDescVersion.Default.(uint64)
-	// financenettingDescCancellationReason is the schema descriptor for cancellation_reason field.
-	financenettingDescCancellationReason := financenettingFields[22].Descriptor()
-	// financenetting.CancellationReasonValidator is a validator for the "cancellation_reason" field. It is called by the builders before save.
-	financenetting.CancellationReasonValidator = financenettingDescCancellationReason.Validators[0].(func(string) error)
-	// financenettingDescReversalReason is the schema descriptor for reversal_reason field.
-	financenettingDescReversalReason := financenettingFields[25].Descriptor()
-	// financenetting.ReversalReasonValidator is a validator for the "reversal_reason" field. It is called by the builders before save.
-	financenetting.ReversalReasonValidator = financenettingDescReversalReason.Validators[0].(func(string) error)
 	// financenettingDescID is the schema descriptor for id field.
 	financenettingDescID := financenettingMixinFields0[0].Descriptor()
 	// financenetting.DefaultID holds the default value on creation for the id field.
@@ -4874,10 +4327,6 @@ func init() {
 			return nil
 		}
 	}()
-	// financenettingallocationDescActive is the schema descriptor for active field.
-	financenettingallocationDescActive := financenettingallocationFields[7].Descriptor()
-	// financenettingallocation.DefaultActive holds the default value on creation for the active field.
-	financenettingallocation.DefaultActive = financenettingallocationDescActive.Default.(bool)
 	// financenettingallocationDescID is the schema descriptor for id field.
 	financenettingallocationDescID := financenettingallocationMixinFields0[0].Descriptor()
 	// financenettingallocation.DefaultID holds the default value on creation for the id field.
@@ -4942,7 +4391,7 @@ func init() {
 		}
 	}()
 	// financeverificationDescSettlementPartyName is the schema descriptor for settlement_party_name field.
-	financeverificationDescSettlementPartyName := financeverificationFields[7].Descriptor()
+	financeverificationDescSettlementPartyName := financeverificationFields[6].Descriptor()
 	// financeverification.SettlementPartyNameValidator is a validator for the "settlement_party_name" field. It is called by the builders before save.
 	financeverification.SettlementPartyNameValidator = func() func(string) error {
 		validators := financeverificationDescSettlementPartyName.Validators
@@ -4960,7 +4409,7 @@ func init() {
 		}
 	}()
 	// financeverificationDescCurrency is the schema descriptor for currency field.
-	financeverificationDescCurrency := financeverificationFields[8].Descriptor()
+	financeverificationDescCurrency := financeverificationFields[7].Descriptor()
 	// financeverification.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	financeverification.CurrencyValidator = func() func(string) error {
 		validators := financeverificationDescCurrency.Validators
@@ -4979,7 +4428,7 @@ func init() {
 		}
 	}()
 	// financeverificationDescBaseCurrency is the schema descriptor for base_currency field.
-	financeverificationDescBaseCurrency := financeverificationFields[10].Descriptor()
+	financeverificationDescBaseCurrency := financeverificationFields[9].Descriptor()
 	// financeverification.BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
 	financeverification.BaseCurrencyValidator = func() func(string) error {
 		validators := financeverificationDescBaseCurrency.Validators
@@ -4998,7 +4447,7 @@ func init() {
 		}
 	}()
 	// financeverificationDescVerificationDate is the schema descriptor for verification_date field.
-	financeverificationDescVerificationDate := financeverificationFields[15].Descriptor()
+	financeverificationDescVerificationDate := financeverificationFields[14].Descriptor()
 	// financeverification.VerificationDateValidator is a validator for the "verification_date" field. It is called by the builders before save.
 	financeverification.VerificationDateValidator = func() func(string) error {
 		validators := financeverificationDescVerificationDate.Validators
@@ -5017,17 +4466,13 @@ func init() {
 		}
 	}()
 	// financeverificationDescNote is the schema descriptor for note field.
-	financeverificationDescNote := financeverificationFields[16].Descriptor()
+	financeverificationDescNote := financeverificationFields[15].Descriptor()
 	// financeverification.NoteValidator is a validator for the "note" field. It is called by the builders before save.
 	financeverification.NoteValidator = financeverificationDescNote.Validators[0].(func(string) error)
 	// financeverificationDescVersion is the schema descriptor for version field.
-	financeverificationDescVersion := financeverificationFields[17].Descriptor()
+	financeverificationDescVersion := financeverificationFields[16].Descriptor()
 	// financeverification.DefaultVersion holds the default value on creation for the version field.
 	financeverification.DefaultVersion = financeverificationDescVersion.Default.(uint64)
-	// financeverificationDescReversalReason is the schema descriptor for reversal_reason field.
-	financeverificationDescReversalReason := financeverificationFields[20].Descriptor()
-	// financeverification.ReversalReasonValidator is a validator for the "reversal_reason" field. It is called by the builders before save.
-	financeverification.ReversalReasonValidator = financeverificationDescReversalReason.Validators[0].(func(string) error)
 	// financeverificationDescID is the schema descriptor for id field.
 	financeverificationDescID := financeverificationMixinFields0[0].Descriptor()
 	// financeverification.DefaultID holds the default value on creation for the id field.
@@ -5085,10 +4530,6 @@ func init() {
 			return nil
 		}
 	}()
-	// financeverificationallocationDescActive is the schema descriptor for active field.
-	financeverificationallocationDescActive := financeverificationallocationFields[9].Descriptor()
-	// financeverificationallocation.DefaultActive holds the default value on creation for the active field.
-	financeverificationallocation.DefaultActive = financeverificationallocationDescActive.Default.(bool)
 	// financeverificationallocationDescID is the schema descriptor for id field.
 	financeverificationallocationDescID := financeverificationallocationMixinFields0[0].Descriptor()
 	// financeverificationallocation.DefaultID holds the default value on creation for the id field.

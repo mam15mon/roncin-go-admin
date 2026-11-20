@@ -15,10 +15,7 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	financebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	financecashflowent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
-	financecommissionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	financecommissionadjustmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
-	financecommissionlineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
-	financecommissionruleent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionrule"
+
 	financenettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	nettingallocent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	financeverificationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
@@ -53,22 +50,6 @@ func (f *feeLedgerPostgresFixture) cleanupFeeLedger() {
 		name string
 		run  func() error
 	}{
-		{"提成调整单", func() error {
-			_, err := f.data.db.FinanceCommissionAdjustment.Delete().Where(financecommissionadjustmentent.OrganizationIDEQ(f.organizationID)).Exec(ctx)
-			return err
-		}},
-		{"提成线", func() error {
-			_, err := f.data.db.FinanceCommissionLine.Delete().Where(financecommissionlineent.OrganizationIDEQ(f.organizationID)).Exec(ctx)
-			return err
-		}},
-		{"提成", func() error {
-			_, err := f.data.db.FinanceCommission.Delete().Where(financecommissionent.OrganizationIDEQ(f.organizationID)).Exec(ctx)
-			return err
-		}},
-		{"提成规则", func() error {
-			_, err := f.data.db.FinanceCommissionRule.Delete().Where(financecommissionruleent.OrganizationIDEQ(f.organizationID)).Exec(ctx)
-			return err
-		}},
 		{"对冲分摊", func() error {
 			_, err := f.data.db.FinanceNettingAllocation.Delete().Where(nettingallocent.HasNettingWith(financenettingent.OrganizationIDEQ(f.organizationID))).Exec(ctx)
 			return err
@@ -183,7 +164,7 @@ func (f *feeLedgerPostgresFixture) linkBillFee(key string, bill *ent.FinanceBill
 	}
 }
 
-func (f *feeLedgerPostgresFixture) createNetting(key string, status financenettingent.Status, bill *ent.FinanceBill, total string, allocationActive bool) (*ent.FinanceNetting, *ent.FinanceNettingAllocation) {
+func (f *feeLedgerPostgresFixture) createNetting(key string, status string, bill *ent.FinanceBill, total string, allocationActive bool) (*ent.FinanceNetting, *ent.FinanceNettingAllocation) {
 	f.t.Helper()
 	total8 := decimal.RequireFromString(total).StringFixed(8)
 	netting, err := f.data.db.FinanceNetting.Create().
@@ -191,7 +172,7 @@ func (f *feeLedgerPostgresFixture) createNetting(key string, status financenetti
 		SetNettingNo("NT-" + key + "-" + f.suffix).
 		SetIdempotencyKey("netting-ledger-" + key + "-" + f.suffix).
 		SetRequestHash("ledger-" + key + "-" + f.suffix).
-		SetStatus(status).
+		SetEffectiveAt(time.Now().Add(-time.Minute)).
 		SetSettlementPartyID(f.partnerID).
 		SetSettlementPartyName("账单事务测试客户-" + f.suffix).
 		SetCurrency("CNY").
@@ -205,14 +186,6 @@ func (f *feeLedgerPostgresFixture) createNetting(key string, status financenetti
 	if err != nil {
 		f.t.Fatalf("创建台账测试对冲 %s: %v", key, err)
 	}
-	if status != financenettingent.StatusDRAFT {
-		confirmedAt := time.Now().Add(-time.Minute)
-		update := netting.Update().SetConfirmedAt(confirmedAt)
-		if status == financenettingent.StatusREVERSED {
-			update.SetReversedAt(time.Now())
-		}
-		netting = update.SaveX(context.Background())
-	}
 	allocation, err := f.data.db.FinanceNettingAllocation.Create().
 		SetNettingID(netting.ID).
 		SetBillID(bill.ID).
@@ -220,7 +193,6 @@ func (f *feeLedgerPostgresFixture) createNetting(key string, status financenetti
 		SetDirection(nettingallocent.DirectionRECEIVABLE).
 		SetAmount(total8).
 		SetBaseCurrencyAmount(total8).
-		SetActive(allocationActive).
 		Save(context.Background())
 	if err != nil {
 		f.t.Fatalf("创建台账测试对冲分摊 %s: %v", key, err)
@@ -236,7 +208,6 @@ func (f *feeLedgerPostgresFixture) createConfirmedCashflow(key, total, transacti
 		SetFlowNo("FLOW-" + key + "-" + f.suffix).
 		SetIdempotencyKey("cashflow-ledger-" + key + "-" + f.suffix).
 		SetDirection(financecashflowent.DirectionRECEIVABLE).
-		SetStatus(financecashflowent.StatusCONFIRMED).
 		SetSettlementPartyID(f.partnerID).
 		SetSettlementPartyName("账单事务测试客户-" + f.suffix).
 		SetCurrency("CNY").
@@ -264,7 +235,6 @@ func (f *feeLedgerPostgresFixture) createActiveVerification(key string, amount s
 		SetOrganizationID(f.organizationID).
 		SetVerificationNo("WO-" + key + "-" + f.suffix).
 		SetIdempotencyKey("verification-ledger-" + key + "-" + f.suffix).
-		SetStatus(financeverificationent.StatusACTIVE).
 		SetDirection(financeverificationent.DirectionRECEIVABLE).
 		SetSettlementPartyID(f.partnerID).
 		SetSettlementPartyName("账单事务测试客户-" + f.suffix).
@@ -305,126 +275,7 @@ func (f *feeLedgerPostgresFixture) verificationAllocationCreate(verificationID u
 		SetAmount(amount8).
 		SetBillBaseAmount(amount8).
 		SetCashflowBaseAmount(amount8).
-		SetExchangeGainLoss("0.00000000").
-		SetActive(true)
-}
-
-// createConfirmedCommission 直接落一条 CONFIRMED 提成及其订单提成线，用于财务锁定口径。
-func (f *feeLedgerPostgresFixture) createConfirmedCommission(key string, verification *ent.FinanceVerification) *ent.FinanceCommission {
-	f.t.Helper()
-	ctx := context.Background()
-	employee, err := f.data.db.User.Create().SetDisplayName("台账集成测试用户-" + f.suffix).Save(ctx)
-	if err != nil {
-		f.t.Fatalf("创建提成测试用户失败: %v", err)
-	}
-	rule, err := f.data.db.FinanceCommissionRule.Create().
-		SetOrganizationID(f.organizationID).
-		SetName("台账锁定测试提成规则-" + f.suffix).
-		SetPersonnelRole(financecommissionruleent.PersonnelRoleSALES).
-		SetCalculationBasis(financecommissionruleent.CalculationBasisREALIZED_PROFIT).
-		SetRatePercent("10.0000").
-		SetEnabled(true).
-		SetVersion(1).
-		Save(ctx)
-	if err != nil {
-		f.t.Fatalf("创建台账测试提成规则失败: %v", err)
-	}
-	zero := "0.00000000"
-	base := "100.00000000"
-	commission, err := f.data.db.FinanceCommission.Create().
-		SetOrganizationID(f.organizationID).
-		SetCommissionNo("TC-" + key + "-" + f.suffix).
-		SetIdempotencyKey("commission-ledger-" + key + "-" + f.suffix).
-		SetVerificationID(verification.ID).
-		SetVerificationNo(verification.VerificationNo).
-		SetEmployeeID(employee.ID).
-		SetEmployeeName("台账集成测试用户").
-		SetCustomerCount(1).
-		SetOrderCount(1).
-		SetFeeCount(1).
-		SetRuleID(rule.ID).
-		SetRuleName(rule.Name).
-		SetPersonnelRole(string(rule.PersonnelRole)).
-		SetCalculationBasis(string(rule.CalculationBasis)).
-		SetStatus(financecommissionent.StatusCONFIRMED).
-		SetBaseCurrency("CNY").
-		SetRealizedRevenue(base).
-		SetAllocatedCost(zero).
-		SetRealizedProfit(base).
-		SetCommissionBaseAmount(base).
-		SetRatePercent("10.0000").
-		SetCommissionAmount("10.00000000").
-		SetCommissionDate(financeBillIntegrationDate).
-		SetCnyExchangeRate("1.00000000").
-		SetCnyExchangeRateSource(financecommissionent.CnyExchangeRateSourceBASE_CURRENCY).
-		SetCnyExchangeRateDate(financeBillIntegrationDate).
-		SetCnyCommissionAmount("10.00000000").
-		SetVersion(1).
-		Save(ctx)
-	if err != nil {
-		f.t.Fatalf("创建台账测试提成失败: %v", err)
-	}
-	_, err = f.data.db.FinanceCommissionLine.Create().
-		SetOrganizationID(f.organizationID).
-		SetCommissionID(commission.ID).
-		SetOrderID(f.orderID).
-		SetOrderNo(f.orderNo).
-		SetOrderDate(financeBillIntegrationDate).
-		SetCustomerID(f.partnerID).
-		SetCustomerCode("CUSTOMER-" + f.suffix).
-		SetCustomerName("账单事务测试客户-" + f.suffix).
-		SetPersonnelAssignmentID(uuid.Must(uuid.NewV7())).
-		SetPersonnelOrganizationID(f.organizationID).
-		SetPersonnelAssignedAt(time.Date(2026, 8, 1, 0, 0, 0, 0, time.UTC)).
-		SetFeeCount(1).
-		SetEmployeeID(employee.ID).
-		SetEmployeeName("台账集成测试用户").
-		SetPersonnelRole("SALES").
-		SetCalculationBasis("REALIZED_PROFIT").
-		SetBaseCurrency("CNY").
-		SetRealizedRevenue(base).
-		SetAllocatedCost(zero).
-		SetRealizedProfit(base).
-		SetCommissionBaseAmount(base).
-		SetRatePercent("10.0000").
-		SetCommissionAmount("10.00000000").
-		Save(ctx)
-	if err != nil {
-		f.t.Fatalf("创建台账测试提成线失败: %v", err)
-	}
-	return commission
-}
-
-// createCommissionAdjustment 落一条提成调整单；冲减方向在净额口径中记负。
-func (f *feeLedgerPostgresFixture) createCommissionAdjustment(key string, commission *ent.FinanceCommission, direction financecommissionadjustmentent.Direction, status financecommissionadjustmentent.Status, amount string) *ent.FinanceCommissionAdjustment {
-	f.t.Helper()
-	ctx := context.Background()
-	employee, err := f.data.db.User.Create().SetDisplayName("台账调整测试用户-" + f.suffix).Save(ctx)
-	if err != nil {
-		f.t.Fatalf("创建调整测试用户失败: %v", err)
-	}
-	adjustment, err := f.data.db.FinanceCommissionAdjustment.Create().
-		SetOrganizationID(f.organizationID).
-		SetCommissionID(commission.ID).
-		SetOrderID(f.orderID).
-		SetAdjustmentNo("ADJ-" + key + "-" + f.suffix).
-		SetIdempotencyKey("adjustment-" + key + "-" + f.suffix).
-		SetCommissionNo(commission.CommissionNo).
-		SetOrderNo(f.orderNo).
-		SetEmployeeID(employee.ID).
-		SetEmployeeName("台账调整测试用户").
-		SetSourceType(financecommissionadjustmentent.SourceTypeMANUAL).
-		SetDirection(direction).
-		SetStatus(status).
-		SetBaseCurrency("CNY").
-		SetAmount(decimal.RequireFromString(amount).StringFixed(8)).
-		SetReason("净额释放锁集成测试调整 " + key).
-		SetVersion(1).
-		Save(ctx)
-	if err != nil {
-		f.t.Fatalf("创建台账测试调整单 %s: %v", key, err)
-	}
-	return adjustment
+		SetExchangeGainLoss("0.00000000")
 }
 
 func findFeeLedgerItem(items []*biz.FeeLedgerItem, feeID uuid.UUID) *biz.FeeLedgerItem {
@@ -479,7 +330,7 @@ func TestFeeLedgerNettingSettlementConsistencyPostgres(t *testing.T) {
 		feeID := fixture.createLedgerFee("netting-full", "100")
 		bill := fixture.createConfirmedBill("netting-full", "100", financeBillIntegrationDate)
 		fixture.linkBillFee("netting-full", bill, feeID, "100")
-		netting, allocation := fixture.createNetting("netting-full", financenettingent.StatusCONFIRMED, bill, "100", true)
+		netting, allocation := fixture.createNetting("netting-full", "CONFIRMED", bill, "100", true)
 
 		verified := listFeeLedgerByProgress(t, repo, organizationIDs, biz.FeeLedgerUnverifiedUninvoiced)
 		if verified.Total != 1 || len(verified.Items) != 1 {
@@ -496,12 +347,8 @@ func TestFeeLedgerNettingSettlementConsistencyPostgres(t *testing.T) {
 		}
 		requireFeeLedgerProjection(t, "详情", findFeeLedgerItem(detail.Items, feeID), bill.BillNo, biz.FeeLedgerUnverifiedUninvoiced, false)
 
-		if _, err = data.db.FinanceNetting.UpdateOneID(netting.ID).SetStatus(financenettingent.StatusREVERSED).SetReversedAt(time.Now()).Save(ctx); err != nil {
-			t.Fatalf("反转对冲失败: %v", err)
-		}
-		if _, err = data.db.FinanceNettingAllocation.UpdateOneID(allocation.ID).SetActive(false).Save(ctx); err != nil {
-			t.Fatalf("失效对冲分摊失败: %v", err)
-		}
+		data.db.FinanceNettingAllocation.DeleteOneID(allocation.ID).ExecX(ctx)
+		data.db.FinanceNetting.DeleteOneID(netting.ID).ExecX(ctx)
 
 		if verifiedAfter := listFeeLedgerByProgress(t, repo, organizationIDs, biz.FeeLedgerVerifiedUninvoiced); verifiedAfter.Total != 0 {
 			t.Fatalf("反对冲后仍不应变为已付款：total=%d", verifiedAfter.Total)
@@ -517,39 +364,12 @@ func TestFeeLedgerNettingSettlementConsistencyPostgres(t *testing.T) {
 		requireFeeLedgerProjection(t, "反对冲后详情", findFeeLedgerItem(detailAfter.Items, feeID), bill.BillNo, biz.FeeLedgerUnverifiedUninvoiced, false)
 	})
 
-	t.Run("草稿或已反转父单据的对冲分摊不计入", func(t *testing.T) {
-		fixture, repo, ctx, organizationIDs := newScopedFixture(t)
-		draftFeeID := fixture.createLedgerFee("netting-draft", "100")
-		draftBill := fixture.createConfirmedBill("netting-draft", "100", financeBillIntegrationDate)
-		fixture.linkBillFee("netting-draft", draftBill, draftFeeID, "100")
-		fixture.createNetting("netting-draft", financenettingent.StatusDRAFT, draftBill, "100", true)
-
-		reversedFeeID := fixture.createLedgerFee("netting-reversed", "100")
-		reversedBill := fixture.createConfirmedBill("netting-reversed", "100", financeBillIntegrationDate)
-		fixture.linkBillFee("netting-reversed", reversedBill, reversedFeeID, "100")
-		fixture.createNetting("netting-reversed", financenettingent.StatusREVERSED, reversedBill, "100", true)
-
-		if settled := listFeeLedgerByProgress(t, repo, organizationIDs, biz.FeeLedgerVerifiedUninvoiced); settled.Total != 0 {
-			t.Fatalf("草稿/已反转对冲不应计入有效结清金额：total=%d", settled.Total)
-		}
-		unverified := listFeeLedgerByProgress(t, repo, organizationIDs, biz.FeeLedgerUnverifiedUninvoiced)
-		if unverified.Total != 2 {
-			t.Fatalf("草稿/已反转对冲后费用应为未结清：total=%d", unverified.Total)
-		}
-		detail, err := repo.GetFeeLedgerOrderDetail(ctx, organizationIDs, fixture.orderID)
-		if err != nil {
-			t.Fatalf("查询台账订单详情失败: %v", err)
-		}
-		requireFeeLedgerProjection(t, "草稿对冲详情", findFeeLedgerItem(detail.Items, draftFeeID), draftBill.BillNo, biz.FeeLedgerUnverifiedUninvoiced, false)
-		requireFeeLedgerProjection(t, "已反转对冲详情", findFeeLedgerItem(detail.Items, reversedFeeID), reversedBill.BillNo, biz.FeeLedgerUnverifiedUninvoiced, false)
-	})
-
 	t.Run("核销与对冲混合计入部分结清", func(t *testing.T) {
 		fixture, repo, ctx, organizationIDs := newScopedFixture(t)
 		feeID := fixture.createLedgerFee("mixed", "200")
 		bill := fixture.createConfirmedBill("mixed", "200", financeBillIntegrationDate)
 		fixture.linkBillFee("mixed", bill, feeID, "200")
-		fixture.createNetting("mixed", financenettingent.StatusCONFIRMED, bill, "80", true)
+		fixture.createNetting("mixed", "CONFIRMED", bill, "80", true)
 		cashflow := fixture.createConfirmedCashflow("mixed", "50", financeBillIntegrationDate)
 		fixture.createActiveVerification("mixed", "50", func(verificationID uuid.UUID) []*ent.FinanceVerificationAllocationCreate {
 			return []*ent.FinanceVerificationAllocationCreate{fixture.verificationAllocationCreate(verificationID, cashflow, bill, "50")}
@@ -573,37 +393,6 @@ func TestFeeLedgerNettingSettlementConsistencyPostgres(t *testing.T) {
 		requireFeeLedgerProjection(t, "混合详情", findFeeLedgerItem(detail.Items, feeID), bill.BillNo, biz.FeeLedgerPartiallyVerifiedUninvoiced, false)
 	})
 
-	t.Run("确认提成线使列表与详情同时财务锁定", func(t *testing.T) {
-		fixture, repo, ctx, organizationIDs := newScopedFixture(t)
-		feeID := fixture.createLedgerFee("lock", "100")
-		standalone := fixture.createActiveVerification("lock", "10", nil)
-		fixture.createConfirmedCommission("lock", standalone)
-
-		result, err := repo.ListFeeLedger(ctx, organizationIDs, biz.FeeLedgerFilter{Page: 1, PageSize: 200})
-		if err != nil {
-			t.Fatalf("查询费用台账失败: %v", err)
-		}
-		detail, err := repo.GetFeeLedgerOrderDetail(ctx, organizationIDs, fixture.orderID)
-		if err != nil {
-			t.Fatalf("查询台账订单详情失败: %v", err)
-		}
-		if findFeeLedgerItem(result.Items, feeID) == nil || findFeeLedgerItem(detail.Items, feeID) == nil {
-			t.Fatal("台账列表或详情没有返回费用")
-		}
-		for _, item := range result.Items {
-			requireFeeLedgerProjection(t, "锁定列表", item, item.BillNo, item.FinancialProgress, false)
-		}
-		for _, item := range detail.Items {
-			requireFeeLedgerProjection(t, "锁定详情", item, item.BillNo, item.FinancialProgress, false)
-		}
-	})
-}
-
-func TestVerificationCreationCandidatesBeyondSettledLimitPostgres(t *testing.T) {
-	data, cleanup := getIntegrationData(t)
-	defer cleanup()
-
-	// 夹具在子测试内创建，保证其 t.Cleanup 在外层 defer 关闭数据库之前执行。
 	t.Run("超过200条已结清记录后未结清候选仍可见", func(t *testing.T) {
 		fixture := newFeeLedgerPostgresFixture(t, data)
 		repo := NewVerificationRepo(data)
@@ -666,7 +455,6 @@ func TestVerificationCreationCandidatesBeyondSettledLimitPostgres(t *testing.T) 
 				SetFlowNo(fmt.Sprintf("FLOW-CAND-SETTLED-%03d-%s", i, fixture.suffix)).
 				SetIdempotencyKey(fmt.Sprintf("cashflow-cand-settled-%03d-%s", i, fixture.suffix)).
 				SetDirection(financecashflowent.DirectionRECEIVABLE).
-				SetStatus(financecashflowent.StatusCONFIRMED).
 				SetSettlementPartyID(fixture.partnerID).
 				SetSettlementPartyName("账单事务测试客户-"+fixture.suffix).
 				SetCurrency("CNY").
@@ -725,7 +513,3 @@ func TestVerificationCreationCandidatesBeyondSettledLimitPostgres(t *testing.T) 
 		}
 	})
 }
-
-// TestFeeLedgerCommissionNetLockReleasePostgres 验证 C1 净提成口径：全额冲减后
-// 费用财务锁自动释放（列表投影、筛选谓词与写入拦截三处一致），部分冲减或草稿
-// 调整不释放。

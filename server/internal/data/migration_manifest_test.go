@@ -12,10 +12,10 @@ import (
 )
 
 var (
-	createTablePattern = regexp.MustCompile(`(?i)CREATE\s+TABLE\s+"([^"]+)"`)
-	dropTablePattern   = regexp.MustCompile(`(?i)DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?"([^"]+)"`)
-	renameTablePattern = regexp.MustCompile(`(?i)ALTER\s+TABLE\s+"([^"]+)"\s+RENAME\s+TO\s+"([^"]+)"`)
-	referencePattern   = regexp.MustCompile(`(?i)REFERENCES\s+"([^"]+)"`)
+	createTablePattern = regexp.MustCompile(`(?i)CREATE\s+TABLE\s+"?([a-z_][a-z0-9_]*)\b"?`)
+	dropTablePattern   = regexp.MustCompile(`(?i)DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?"?([a-z_][a-z0-9_]*)\b"?`)
+	renameTablePattern = regexp.MustCompile(`(?i)ALTER\s+TABLE\s+"?([a-z_][a-z0-9_]*)\b"?\s+RENAME\s+TO\s+"?([a-z_][a-z0-9_]*)\b"?`)
+	referencePattern   = regexp.MustCompile(`(?i)REFERENCES\s+"?([a-z_][a-z0-9_]*)\b"?`)
 )
 
 func TestMigrationManifestCoversEntSchema(t *testing.T) {

@@ -13,6 +13,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionmanualadjustment"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
 )
 
@@ -35,98 +37,127 @@ func (_u *FinanceCommissionApplicationLineUpdate) SetUpdatedAt(v time.Time) *Fin
 	return _u
 }
 
-// SetCommissionDate sets the "commission_date" field.
-func (_u *FinanceCommissionApplicationLineUpdate) SetCommissionDate(v string) *FinanceCommissionApplicationLineUpdate {
-	_u.mutation.SetCommissionDate(v)
+// SetLineType sets the "line_type" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetLineType(v financecommissionapplicationline.LineType) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetLineType(v)
 	return _u
 }
 
-// SetNillableCommissionDate sets the "commission_date" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationLineUpdate) SetNillableCommissionDate(v *string) *FinanceCommissionApplicationLineUpdate {
+// SetNillableLineType sets the "line_type" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillableLineType(v *financecommissionapplicationline.LineType) *FinanceCommissionApplicationLineUpdate {
 	if v != nil {
-		_u.SetCommissionDate(*v)
+		_u.SetLineType(*v)
 	}
 	return _u
 }
 
-// SetRuleID sets the "rule_id" field.
-func (_u *FinanceCommissionApplicationLineUpdate) SetRuleID(v uuid.UUID) *FinanceCommissionApplicationLineUpdate {
-	_u.mutation.SetRuleID(v)
+// SetOrderID sets the "order_id" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetOrderID(v uuid.UUID) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetOrderID(v)
 	return _u
 }
 
-// SetNillableRuleID sets the "rule_id" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationLineUpdate) SetNillableRuleID(v *uuid.UUID) *FinanceCommissionApplicationLineUpdate {
+// SetNillableOrderID sets the "order_id" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillableOrderID(v *uuid.UUID) *FinanceCommissionApplicationLineUpdate {
 	if v != nil {
-		_u.SetRuleID(*v)
+		_u.SetOrderID(*v)
 	}
 	return _u
 }
 
-// ClearRuleID clears the value of the "rule_id" field.
-func (_u *FinanceCommissionApplicationLineUpdate) ClearRuleID() *FinanceCommissionApplicationLineUpdate {
-	_u.mutation.ClearRuleID()
+// ClearOrderID clears the value of the "order_id" field.
+func (_u *FinanceCommissionApplicationLineUpdate) ClearOrderID() *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.ClearOrderID()
 	return _u
 }
 
-// SetRuleVersion sets the "rule_version" field.
-func (_u *FinanceCommissionApplicationLineUpdate) SetRuleVersion(v uint64) *FinanceCommissionApplicationLineUpdate {
-	_u.mutation.ResetRuleVersion()
-	_u.mutation.SetRuleVersion(v)
+// SetOrderNo sets the "order_no" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetOrderNo(v string) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetOrderNo(v)
 	return _u
 }
 
-// SetNillableRuleVersion sets the "rule_version" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationLineUpdate) SetNillableRuleVersion(v *uint64) *FinanceCommissionApplicationLineUpdate {
+// SetNillableOrderNo sets the "order_no" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillableOrderNo(v *string) *FinanceCommissionApplicationLineUpdate {
 	if v != nil {
-		_u.SetRuleVersion(*v)
+		_u.SetOrderNo(*v)
 	}
 	return _u
 }
 
-// AddRuleVersion adds value to the "rule_version" field.
-func (_u *FinanceCommissionApplicationLineUpdate) AddRuleVersion(v int64) *FinanceCommissionApplicationLineUpdate {
-	_u.mutation.AddRuleVersion(v)
+// SetPersonnelRole sets the "personnel_role" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetPersonnelRole(v string) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetPersonnelRole(v)
 	return _u
 }
 
-// SetRuleName sets the "rule_name" field.
-func (_u *FinanceCommissionApplicationLineUpdate) SetRuleName(v string) *FinanceCommissionApplicationLineUpdate {
-	_u.mutation.SetRuleName(v)
-	return _u
-}
-
-// SetNillableRuleName sets the "rule_name" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationLineUpdate) SetNillableRuleName(v *string) *FinanceCommissionApplicationLineUpdate {
+// SetNillablePersonnelRole sets the "personnel_role" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillablePersonnelRole(v *string) *FinanceCommissionApplicationLineUpdate {
 	if v != nil {
-		_u.SetRuleName(*v)
+		_u.SetPersonnelRole(*v)
 	}
 	return _u
 }
 
-// ClearRuleName clears the value of the "rule_name" field.
-func (_u *FinanceCommissionApplicationLineUpdate) ClearRuleName() *FinanceCommissionApplicationLineUpdate {
-	_u.mutation.ClearRuleName()
+// SetManualAdjustmentID sets the "manual_adjustment_id" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetManualAdjustmentID(v uuid.UUID) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetManualAdjustmentID(v)
 	return _u
 }
 
-// SetCalculationBasis sets the "calculation_basis" field.
-func (_u *FinanceCommissionApplicationLineUpdate) SetCalculationBasis(v string) *FinanceCommissionApplicationLineUpdate {
-	_u.mutation.SetCalculationBasis(v)
-	return _u
-}
-
-// SetNillableCalculationBasis sets the "calculation_basis" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationLineUpdate) SetNillableCalculationBasis(v *string) *FinanceCommissionApplicationLineUpdate {
+// SetNillableManualAdjustmentID sets the "manual_adjustment_id" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillableManualAdjustmentID(v *uuid.UUID) *FinanceCommissionApplicationLineUpdate {
 	if v != nil {
-		_u.SetCalculationBasis(*v)
+		_u.SetManualAdjustmentID(*v)
 	}
 	return _u
 }
 
-// ClearCalculationBasis clears the value of the "calculation_basis" field.
-func (_u *FinanceCommissionApplicationLineUpdate) ClearCalculationBasis() *FinanceCommissionApplicationLineUpdate {
-	_u.mutation.ClearCalculationBasis()
+// ClearManualAdjustmentID clears the value of the "manual_adjustment_id" field.
+func (_u *FinanceCommissionApplicationLineUpdate) ClearManualAdjustmentID() *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.ClearManualAdjustmentID()
+	return _u
+}
+
+// SetBaseCurrency sets the "base_currency" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetBaseCurrency(v string) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetBaseCurrency(v)
+	return _u
+}
+
+// SetNillableBaseCurrency sets the "base_currency" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillableBaseCurrency(v *string) *FinanceCommissionApplicationLineUpdate {
+	if v != nil {
+		_u.SetBaseCurrency(*v)
+	}
+	return _u
+}
+
+// SetRulesSnapshot sets the "rules_snapshot" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetRulesSnapshot(v string) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetRulesSnapshot(v)
+	return _u
+}
+
+// SetNillableRulesSnapshot sets the "rules_snapshot" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillableRulesSnapshot(v *string) *FinanceCommissionApplicationLineUpdate {
+	if v != nil {
+		_u.SetRulesSnapshot(*v)
+	}
+	return _u
+}
+
+// SetManualReason sets the "manual_reason" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetManualReason(v string) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetManualReason(v)
+	return _u
+}
+
+// SetNillableManualReason sets the "manual_reason" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillableManualReason(v *string) *FinanceCommissionApplicationLineUpdate {
+	if v != nil {
+		_u.SetManualReason(*v)
+	}
 	return _u
 }
 
@@ -158,23 +189,115 @@ func (_u *FinanceCommissionApplicationLineUpdate) SetNillableCnyCommissionAmount
 	return _u
 }
 
-// SetSourceFingerprint sets the "source_fingerprint" field.
-func (_u *FinanceCommissionApplicationLineUpdate) SetSourceFingerprint(v string) *FinanceCommissionApplicationLineUpdate {
-	_u.mutation.SetSourceFingerprint(v)
+// SetCnyExchangeRate sets the "cny_exchange_rate" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetCnyExchangeRate(v string) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetCnyExchangeRate(v)
 	return _u
 }
 
-// SetNillableSourceFingerprint sets the "source_fingerprint" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationLineUpdate) SetNillableSourceFingerprint(v *string) *FinanceCommissionApplicationLineUpdate {
+// SetNillableCnyExchangeRate sets the "cny_exchange_rate" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillableCnyExchangeRate(v *string) *FinanceCommissionApplicationLineUpdate {
 	if v != nil {
-		_u.SetSourceFingerprint(*v)
+		_u.SetCnyExchangeRate(*v)
 	}
 	return _u
+}
+
+// SetCumulativeAmount sets the "cumulative_amount" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetCumulativeAmount(v string) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetCumulativeAmount(v)
+	return _u
+}
+
+// SetNillableCumulativeAmount sets the "cumulative_amount" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillableCumulativeAmount(v *string) *FinanceCommissionApplicationLineUpdate {
+	if v != nil {
+		_u.SetCumulativeAmount(*v)
+	}
+	return _u
+}
+
+// SetPreviouslyAppliedAmount sets the "previously_applied_amount" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetPreviouslyAppliedAmount(v string) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetPreviouslyAppliedAmount(v)
+	return _u
+}
+
+// SetNillablePreviouslyAppliedAmount sets the "previously_applied_amount" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillablePreviouslyAppliedAmount(v *string) *FinanceCommissionApplicationLineUpdate {
+	if v != nil {
+		_u.SetPreviouslyAppliedAmount(*v)
+	}
+	return _u
+}
+
+// SetReceivableSnapshot sets the "receivable_snapshot" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetReceivableSnapshot(v string) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetReceivableSnapshot(v)
+	return _u
+}
+
+// SetNillableReceivableSnapshot sets the "receivable_snapshot" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillableReceivableSnapshot(v *string) *FinanceCommissionApplicationLineUpdate {
+	if v != nil {
+		_u.SetReceivableSnapshot(*v)
+	}
+	return _u
+}
+
+// SetPayableSnapshot sets the "payable_snapshot" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetPayableSnapshot(v string) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetPayableSnapshot(v)
+	return _u
+}
+
+// SetNillablePayableSnapshot sets the "payable_snapshot" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillablePayableSnapshot(v *string) *FinanceCommissionApplicationLineUpdate {
+	if v != nil {
+		_u.SetPayableSnapshot(*v)
+	}
+	return _u
+}
+
+// SetRealizedRevenueSnapshot sets the "realized_revenue_snapshot" field.
+func (_u *FinanceCommissionApplicationLineUpdate) SetRealizedRevenueSnapshot(v string) *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.SetRealizedRevenueSnapshot(v)
+	return _u
+}
+
+// SetNillableRealizedRevenueSnapshot sets the "realized_revenue_snapshot" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdate) SetNillableRealizedRevenueSnapshot(v *string) *FinanceCommissionApplicationLineUpdate {
+	if v != nil {
+		_u.SetRealizedRevenueSnapshot(*v)
+	}
+	return _u
+}
+
+// SetOrder sets the "order" edge to the Order entity.
+func (_u *FinanceCommissionApplicationLineUpdate) SetOrder(v *Order) *FinanceCommissionApplicationLineUpdate {
+	return _u.SetOrderID(v.ID)
+}
+
+// SetManualAdjustment sets the "manual_adjustment" edge to the FinanceCommissionManualAdjustment entity.
+func (_u *FinanceCommissionApplicationLineUpdate) SetManualAdjustment(v *FinanceCommissionManualAdjustment) *FinanceCommissionApplicationLineUpdate {
+	return _u.SetManualAdjustmentID(v.ID)
 }
 
 // Mutation returns the FinanceCommissionApplicationLineMutation object of the builder.
 func (_u *FinanceCommissionApplicationLineUpdate) Mutation() *FinanceCommissionApplicationLineMutation {
 	return _u.mutation
+}
+
+// ClearOrder clears the "order" edge to the Order entity.
+func (_u *FinanceCommissionApplicationLineUpdate) ClearOrder() *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.ClearOrder()
+	return _u
+}
+
+// ClearManualAdjustment clears the "manual_adjustment" edge to the FinanceCommissionManualAdjustment entity.
+func (_u *FinanceCommissionApplicationLineUpdate) ClearManualAdjustment() *FinanceCommissionApplicationLineUpdate {
+	_u.mutation.ClearManualAdjustment()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -215,24 +338,14 @@ func (_u *FinanceCommissionApplicationLineUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FinanceCommissionApplicationLineUpdate) check() error {
-	if v, ok := _u.mutation.CommissionDate(); ok {
-		if err := financecommissionapplicationline.CommissionDateValidator(v); err != nil {
-			return &ValidationError{Name: "commission_date", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplicationLine.commission_date": %w`, err)}
+	if v, ok := _u.mutation.LineType(); ok {
+		if err := financecommissionapplicationline.LineTypeValidator(v); err != nil {
+			return &ValidationError{Name: "line_type", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplicationLine.line_type": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.RuleName(); ok {
-		if err := financecommissionapplicationline.RuleNameValidator(v); err != nil {
-			return &ValidationError{Name: "rule_name", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplicationLine.rule_name": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.CalculationBasis(); ok {
-		if err := financecommissionapplicationline.CalculationBasisValidator(v); err != nil {
-			return &ValidationError{Name: "calculation_basis", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplicationLine.calculation_basis": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SourceFingerprint(); ok {
-		if err := financecommissionapplicationline.SourceFingerprintValidator(v); err != nil {
-			return &ValidationError{Name: "source_fingerprint", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplicationLine.source_fingerprint": %w`, err)}
+	if v, ok := _u.mutation.BaseCurrency(); ok {
+		if err := financecommissionapplicationline.BaseCurrencyValidator(v); err != nil {
+			return &ValidationError{Name: "base_currency", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplicationLine.base_currency": %w`, err)}
 		}
 	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
@@ -243,9 +356,6 @@ func (_u *FinanceCommissionApplicationLineUpdate) check() error {
 	}
 	if _u.mutation.ApplicationCleared() && len(_u.mutation.ApplicationIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "FinanceCommissionApplicationLine.application"`)
-	}
-	if _u.mutation.CommissionCleared() && len(_u.mutation.CommissionIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "FinanceCommissionApplicationLine.commission"`)
 	}
 	return nil
 }
@@ -265,44 +375,23 @@ func (_u *FinanceCommissionApplicationLineUpdate) sqlSave(ctx context.Context) (
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(financecommissionapplicationline.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.CommissionDate(); ok {
-		_spec.SetField(financecommissionapplicationline.FieldCommissionDate, field.TypeString, value)
+	if value, ok := _u.mutation.LineType(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldLineType, field.TypeEnum, value)
 	}
-	if _u.mutation.VerificationIDCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldVerificationID, field.TypeUUID)
+	if value, ok := _u.mutation.OrderNo(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldOrderNo, field.TypeString, value)
 	}
-	if _u.mutation.VerificationNoCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldVerificationNo, field.TypeString)
+	if value, ok := _u.mutation.PersonnelRole(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldPersonnelRole, field.TypeString, value)
 	}
-	if _u.mutation.NettingIDCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldNettingID, field.TypeUUID)
+	if value, ok := _u.mutation.BaseCurrency(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldBaseCurrency, field.TypeString, value)
 	}
-	if _u.mutation.NettingNoCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldNettingNo, field.TypeString)
+	if value, ok := _u.mutation.RulesSnapshot(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldRulesSnapshot, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.RuleID(); ok {
-		_spec.SetField(financecommissionapplicationline.FieldRuleID, field.TypeUUID, value)
-	}
-	if _u.mutation.RuleIDCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldRuleID, field.TypeUUID)
-	}
-	if value, ok := _u.mutation.RuleVersion(); ok {
-		_spec.SetField(financecommissionapplicationline.FieldRuleVersion, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.AddedRuleVersion(); ok {
-		_spec.AddField(financecommissionapplicationline.FieldRuleVersion, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.RuleName(); ok {
-		_spec.SetField(financecommissionapplicationline.FieldRuleName, field.TypeString, value)
-	}
-	if _u.mutation.RuleNameCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldRuleName, field.TypeString)
-	}
-	if value, ok := _u.mutation.CalculationBasis(); ok {
-		_spec.SetField(financecommissionapplicationline.FieldCalculationBasis, field.TypeString, value)
-	}
-	if _u.mutation.CalculationBasisCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldCalculationBasis, field.TypeString)
+	if value, ok := _u.mutation.ManualReason(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldManualReason, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.CommissionAmount(); ok {
 		_spec.SetField(financecommissionapplicationline.FieldCommissionAmount, field.TypeString, value)
@@ -310,8 +399,81 @@ func (_u *FinanceCommissionApplicationLineUpdate) sqlSave(ctx context.Context) (
 	if value, ok := _u.mutation.CnyCommissionAmount(); ok {
 		_spec.SetField(financecommissionapplicationline.FieldCnyCommissionAmount, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.SourceFingerprint(); ok {
-		_spec.SetField(financecommissionapplicationline.FieldSourceFingerprint, field.TypeString, value)
+	if value, ok := _u.mutation.CnyExchangeRate(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldCnyExchangeRate, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.CumulativeAmount(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldCumulativeAmount, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PreviouslyAppliedAmount(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldPreviouslyAppliedAmount, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ReceivableSnapshot(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldReceivableSnapshot, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PayableSnapshot(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldPayableSnapshot, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.RealizedRevenueSnapshot(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldRealizedRevenueSnapshot, field.TypeString, value)
+	}
+	if _u.mutation.OrderCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   financecommissionapplicationline.OrderTable,
+			Columns: []string{financecommissionapplicationline.OrderColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(order.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrderIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   financecommissionapplicationline.OrderTable,
+			Columns: []string{financecommissionapplicationline.OrderColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(order.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ManualAdjustmentCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   financecommissionapplicationline.ManualAdjustmentTable,
+			Columns: []string{financecommissionapplicationline.ManualAdjustmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(financecommissionmanualadjustment.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ManualAdjustmentIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   financecommissionapplicationline.ManualAdjustmentTable,
+			Columns: []string{financecommissionapplicationline.ManualAdjustmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(financecommissionmanualadjustment.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -339,98 +501,127 @@ func (_u *FinanceCommissionApplicationLineUpdateOne) SetUpdatedAt(v time.Time) *
 	return _u
 }
 
-// SetCommissionDate sets the "commission_date" field.
-func (_u *FinanceCommissionApplicationLineUpdateOne) SetCommissionDate(v string) *FinanceCommissionApplicationLineUpdateOne {
-	_u.mutation.SetCommissionDate(v)
+// SetLineType sets the "line_type" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetLineType(v financecommissionapplicationline.LineType) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetLineType(v)
 	return _u
 }
 
-// SetNillableCommissionDate sets the "commission_date" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableCommissionDate(v *string) *FinanceCommissionApplicationLineUpdateOne {
+// SetNillableLineType sets the "line_type" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableLineType(v *financecommissionapplicationline.LineType) *FinanceCommissionApplicationLineUpdateOne {
 	if v != nil {
-		_u.SetCommissionDate(*v)
+		_u.SetLineType(*v)
 	}
 	return _u
 }
 
-// SetRuleID sets the "rule_id" field.
-func (_u *FinanceCommissionApplicationLineUpdateOne) SetRuleID(v uuid.UUID) *FinanceCommissionApplicationLineUpdateOne {
-	_u.mutation.SetRuleID(v)
+// SetOrderID sets the "order_id" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetOrderID(v uuid.UUID) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetOrderID(v)
 	return _u
 }
 
-// SetNillableRuleID sets the "rule_id" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableRuleID(v *uuid.UUID) *FinanceCommissionApplicationLineUpdateOne {
+// SetNillableOrderID sets the "order_id" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableOrderID(v *uuid.UUID) *FinanceCommissionApplicationLineUpdateOne {
 	if v != nil {
-		_u.SetRuleID(*v)
+		_u.SetOrderID(*v)
 	}
 	return _u
 }
 
-// ClearRuleID clears the value of the "rule_id" field.
-func (_u *FinanceCommissionApplicationLineUpdateOne) ClearRuleID() *FinanceCommissionApplicationLineUpdateOne {
-	_u.mutation.ClearRuleID()
+// ClearOrderID clears the value of the "order_id" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) ClearOrderID() *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.ClearOrderID()
 	return _u
 }
 
-// SetRuleVersion sets the "rule_version" field.
-func (_u *FinanceCommissionApplicationLineUpdateOne) SetRuleVersion(v uint64) *FinanceCommissionApplicationLineUpdateOne {
-	_u.mutation.ResetRuleVersion()
-	_u.mutation.SetRuleVersion(v)
+// SetOrderNo sets the "order_no" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetOrderNo(v string) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetOrderNo(v)
 	return _u
 }
 
-// SetNillableRuleVersion sets the "rule_version" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableRuleVersion(v *uint64) *FinanceCommissionApplicationLineUpdateOne {
+// SetNillableOrderNo sets the "order_no" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableOrderNo(v *string) *FinanceCommissionApplicationLineUpdateOne {
 	if v != nil {
-		_u.SetRuleVersion(*v)
+		_u.SetOrderNo(*v)
 	}
 	return _u
 }
 
-// AddRuleVersion adds value to the "rule_version" field.
-func (_u *FinanceCommissionApplicationLineUpdateOne) AddRuleVersion(v int64) *FinanceCommissionApplicationLineUpdateOne {
-	_u.mutation.AddRuleVersion(v)
+// SetPersonnelRole sets the "personnel_role" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetPersonnelRole(v string) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetPersonnelRole(v)
 	return _u
 }
 
-// SetRuleName sets the "rule_name" field.
-func (_u *FinanceCommissionApplicationLineUpdateOne) SetRuleName(v string) *FinanceCommissionApplicationLineUpdateOne {
-	_u.mutation.SetRuleName(v)
-	return _u
-}
-
-// SetNillableRuleName sets the "rule_name" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableRuleName(v *string) *FinanceCommissionApplicationLineUpdateOne {
+// SetNillablePersonnelRole sets the "personnel_role" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillablePersonnelRole(v *string) *FinanceCommissionApplicationLineUpdateOne {
 	if v != nil {
-		_u.SetRuleName(*v)
+		_u.SetPersonnelRole(*v)
 	}
 	return _u
 }
 
-// ClearRuleName clears the value of the "rule_name" field.
-func (_u *FinanceCommissionApplicationLineUpdateOne) ClearRuleName() *FinanceCommissionApplicationLineUpdateOne {
-	_u.mutation.ClearRuleName()
+// SetManualAdjustmentID sets the "manual_adjustment_id" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetManualAdjustmentID(v uuid.UUID) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetManualAdjustmentID(v)
 	return _u
 }
 
-// SetCalculationBasis sets the "calculation_basis" field.
-func (_u *FinanceCommissionApplicationLineUpdateOne) SetCalculationBasis(v string) *FinanceCommissionApplicationLineUpdateOne {
-	_u.mutation.SetCalculationBasis(v)
-	return _u
-}
-
-// SetNillableCalculationBasis sets the "calculation_basis" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableCalculationBasis(v *string) *FinanceCommissionApplicationLineUpdateOne {
+// SetNillableManualAdjustmentID sets the "manual_adjustment_id" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableManualAdjustmentID(v *uuid.UUID) *FinanceCommissionApplicationLineUpdateOne {
 	if v != nil {
-		_u.SetCalculationBasis(*v)
+		_u.SetManualAdjustmentID(*v)
 	}
 	return _u
 }
 
-// ClearCalculationBasis clears the value of the "calculation_basis" field.
-func (_u *FinanceCommissionApplicationLineUpdateOne) ClearCalculationBasis() *FinanceCommissionApplicationLineUpdateOne {
-	_u.mutation.ClearCalculationBasis()
+// ClearManualAdjustmentID clears the value of the "manual_adjustment_id" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) ClearManualAdjustmentID() *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.ClearManualAdjustmentID()
+	return _u
+}
+
+// SetBaseCurrency sets the "base_currency" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetBaseCurrency(v string) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetBaseCurrency(v)
+	return _u
+}
+
+// SetNillableBaseCurrency sets the "base_currency" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableBaseCurrency(v *string) *FinanceCommissionApplicationLineUpdateOne {
+	if v != nil {
+		_u.SetBaseCurrency(*v)
+	}
+	return _u
+}
+
+// SetRulesSnapshot sets the "rules_snapshot" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetRulesSnapshot(v string) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetRulesSnapshot(v)
+	return _u
+}
+
+// SetNillableRulesSnapshot sets the "rules_snapshot" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableRulesSnapshot(v *string) *FinanceCommissionApplicationLineUpdateOne {
+	if v != nil {
+		_u.SetRulesSnapshot(*v)
+	}
+	return _u
+}
+
+// SetManualReason sets the "manual_reason" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetManualReason(v string) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetManualReason(v)
+	return _u
+}
+
+// SetNillableManualReason sets the "manual_reason" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableManualReason(v *string) *FinanceCommissionApplicationLineUpdateOne {
+	if v != nil {
+		_u.SetManualReason(*v)
+	}
 	return _u
 }
 
@@ -462,23 +653,115 @@ func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableCnyCommissionAmo
 	return _u
 }
 
-// SetSourceFingerprint sets the "source_fingerprint" field.
-func (_u *FinanceCommissionApplicationLineUpdateOne) SetSourceFingerprint(v string) *FinanceCommissionApplicationLineUpdateOne {
-	_u.mutation.SetSourceFingerprint(v)
+// SetCnyExchangeRate sets the "cny_exchange_rate" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetCnyExchangeRate(v string) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetCnyExchangeRate(v)
 	return _u
 }
 
-// SetNillableSourceFingerprint sets the "source_fingerprint" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableSourceFingerprint(v *string) *FinanceCommissionApplicationLineUpdateOne {
+// SetNillableCnyExchangeRate sets the "cny_exchange_rate" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableCnyExchangeRate(v *string) *FinanceCommissionApplicationLineUpdateOne {
 	if v != nil {
-		_u.SetSourceFingerprint(*v)
+		_u.SetCnyExchangeRate(*v)
 	}
 	return _u
+}
+
+// SetCumulativeAmount sets the "cumulative_amount" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetCumulativeAmount(v string) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetCumulativeAmount(v)
+	return _u
+}
+
+// SetNillableCumulativeAmount sets the "cumulative_amount" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableCumulativeAmount(v *string) *FinanceCommissionApplicationLineUpdateOne {
+	if v != nil {
+		_u.SetCumulativeAmount(*v)
+	}
+	return _u
+}
+
+// SetPreviouslyAppliedAmount sets the "previously_applied_amount" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetPreviouslyAppliedAmount(v string) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetPreviouslyAppliedAmount(v)
+	return _u
+}
+
+// SetNillablePreviouslyAppliedAmount sets the "previously_applied_amount" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillablePreviouslyAppliedAmount(v *string) *FinanceCommissionApplicationLineUpdateOne {
+	if v != nil {
+		_u.SetPreviouslyAppliedAmount(*v)
+	}
+	return _u
+}
+
+// SetReceivableSnapshot sets the "receivable_snapshot" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetReceivableSnapshot(v string) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetReceivableSnapshot(v)
+	return _u
+}
+
+// SetNillableReceivableSnapshot sets the "receivable_snapshot" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableReceivableSnapshot(v *string) *FinanceCommissionApplicationLineUpdateOne {
+	if v != nil {
+		_u.SetReceivableSnapshot(*v)
+	}
+	return _u
+}
+
+// SetPayableSnapshot sets the "payable_snapshot" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetPayableSnapshot(v string) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetPayableSnapshot(v)
+	return _u
+}
+
+// SetNillablePayableSnapshot sets the "payable_snapshot" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillablePayableSnapshot(v *string) *FinanceCommissionApplicationLineUpdateOne {
+	if v != nil {
+		_u.SetPayableSnapshot(*v)
+	}
+	return _u
+}
+
+// SetRealizedRevenueSnapshot sets the "realized_revenue_snapshot" field.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetRealizedRevenueSnapshot(v string) *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.SetRealizedRevenueSnapshot(v)
+	return _u
+}
+
+// SetNillableRealizedRevenueSnapshot sets the "realized_revenue_snapshot" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetNillableRealizedRevenueSnapshot(v *string) *FinanceCommissionApplicationLineUpdateOne {
+	if v != nil {
+		_u.SetRealizedRevenueSnapshot(*v)
+	}
+	return _u
+}
+
+// SetOrder sets the "order" edge to the Order entity.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetOrder(v *Order) *FinanceCommissionApplicationLineUpdateOne {
+	return _u.SetOrderID(v.ID)
+}
+
+// SetManualAdjustment sets the "manual_adjustment" edge to the FinanceCommissionManualAdjustment entity.
+func (_u *FinanceCommissionApplicationLineUpdateOne) SetManualAdjustment(v *FinanceCommissionManualAdjustment) *FinanceCommissionApplicationLineUpdateOne {
+	return _u.SetManualAdjustmentID(v.ID)
 }
 
 // Mutation returns the FinanceCommissionApplicationLineMutation object of the builder.
 func (_u *FinanceCommissionApplicationLineUpdateOne) Mutation() *FinanceCommissionApplicationLineMutation {
 	return _u.mutation
+}
+
+// ClearOrder clears the "order" edge to the Order entity.
+func (_u *FinanceCommissionApplicationLineUpdateOne) ClearOrder() *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.ClearOrder()
+	return _u
+}
+
+// ClearManualAdjustment clears the "manual_adjustment" edge to the FinanceCommissionManualAdjustment entity.
+func (_u *FinanceCommissionApplicationLineUpdateOne) ClearManualAdjustment() *FinanceCommissionApplicationLineUpdateOne {
+	_u.mutation.ClearManualAdjustment()
+	return _u
 }
 
 // Where appends a list predicates to the FinanceCommissionApplicationLineUpdate builder.
@@ -532,24 +815,14 @@ func (_u *FinanceCommissionApplicationLineUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FinanceCommissionApplicationLineUpdateOne) check() error {
-	if v, ok := _u.mutation.CommissionDate(); ok {
-		if err := financecommissionapplicationline.CommissionDateValidator(v); err != nil {
-			return &ValidationError{Name: "commission_date", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplicationLine.commission_date": %w`, err)}
+	if v, ok := _u.mutation.LineType(); ok {
+		if err := financecommissionapplicationline.LineTypeValidator(v); err != nil {
+			return &ValidationError{Name: "line_type", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplicationLine.line_type": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.RuleName(); ok {
-		if err := financecommissionapplicationline.RuleNameValidator(v); err != nil {
-			return &ValidationError{Name: "rule_name", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplicationLine.rule_name": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.CalculationBasis(); ok {
-		if err := financecommissionapplicationline.CalculationBasisValidator(v); err != nil {
-			return &ValidationError{Name: "calculation_basis", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplicationLine.calculation_basis": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SourceFingerprint(); ok {
-		if err := financecommissionapplicationline.SourceFingerprintValidator(v); err != nil {
-			return &ValidationError{Name: "source_fingerprint", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplicationLine.source_fingerprint": %w`, err)}
+	if v, ok := _u.mutation.BaseCurrency(); ok {
+		if err := financecommissionapplicationline.BaseCurrencyValidator(v); err != nil {
+			return &ValidationError{Name: "base_currency", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplicationLine.base_currency": %w`, err)}
 		}
 	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
@@ -560,9 +833,6 @@ func (_u *FinanceCommissionApplicationLineUpdateOne) check() error {
 	}
 	if _u.mutation.ApplicationCleared() && len(_u.mutation.ApplicationIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "FinanceCommissionApplicationLine.application"`)
-	}
-	if _u.mutation.CommissionCleared() && len(_u.mutation.CommissionIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "FinanceCommissionApplicationLine.commission"`)
 	}
 	return nil
 }
@@ -599,44 +869,23 @@ func (_u *FinanceCommissionApplicationLineUpdateOne) sqlSave(ctx context.Context
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(financecommissionapplicationline.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.CommissionDate(); ok {
-		_spec.SetField(financecommissionapplicationline.FieldCommissionDate, field.TypeString, value)
+	if value, ok := _u.mutation.LineType(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldLineType, field.TypeEnum, value)
 	}
-	if _u.mutation.VerificationIDCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldVerificationID, field.TypeUUID)
+	if value, ok := _u.mutation.OrderNo(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldOrderNo, field.TypeString, value)
 	}
-	if _u.mutation.VerificationNoCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldVerificationNo, field.TypeString)
+	if value, ok := _u.mutation.PersonnelRole(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldPersonnelRole, field.TypeString, value)
 	}
-	if _u.mutation.NettingIDCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldNettingID, field.TypeUUID)
+	if value, ok := _u.mutation.BaseCurrency(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldBaseCurrency, field.TypeString, value)
 	}
-	if _u.mutation.NettingNoCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldNettingNo, field.TypeString)
+	if value, ok := _u.mutation.RulesSnapshot(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldRulesSnapshot, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.RuleID(); ok {
-		_spec.SetField(financecommissionapplicationline.FieldRuleID, field.TypeUUID, value)
-	}
-	if _u.mutation.RuleIDCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldRuleID, field.TypeUUID)
-	}
-	if value, ok := _u.mutation.RuleVersion(); ok {
-		_spec.SetField(financecommissionapplicationline.FieldRuleVersion, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.AddedRuleVersion(); ok {
-		_spec.AddField(financecommissionapplicationline.FieldRuleVersion, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.RuleName(); ok {
-		_spec.SetField(financecommissionapplicationline.FieldRuleName, field.TypeString, value)
-	}
-	if _u.mutation.RuleNameCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldRuleName, field.TypeString)
-	}
-	if value, ok := _u.mutation.CalculationBasis(); ok {
-		_spec.SetField(financecommissionapplicationline.FieldCalculationBasis, field.TypeString, value)
-	}
-	if _u.mutation.CalculationBasisCleared() {
-		_spec.ClearField(financecommissionapplicationline.FieldCalculationBasis, field.TypeString)
+	if value, ok := _u.mutation.ManualReason(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldManualReason, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.CommissionAmount(); ok {
 		_spec.SetField(financecommissionapplicationline.FieldCommissionAmount, field.TypeString, value)
@@ -644,8 +893,81 @@ func (_u *FinanceCommissionApplicationLineUpdateOne) sqlSave(ctx context.Context
 	if value, ok := _u.mutation.CnyCommissionAmount(); ok {
 		_spec.SetField(financecommissionapplicationline.FieldCnyCommissionAmount, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.SourceFingerprint(); ok {
-		_spec.SetField(financecommissionapplicationline.FieldSourceFingerprint, field.TypeString, value)
+	if value, ok := _u.mutation.CnyExchangeRate(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldCnyExchangeRate, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.CumulativeAmount(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldCumulativeAmount, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PreviouslyAppliedAmount(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldPreviouslyAppliedAmount, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ReceivableSnapshot(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldReceivableSnapshot, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PayableSnapshot(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldPayableSnapshot, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.RealizedRevenueSnapshot(); ok {
+		_spec.SetField(financecommissionapplicationline.FieldRealizedRevenueSnapshot, field.TypeString, value)
+	}
+	if _u.mutation.OrderCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   financecommissionapplicationline.OrderTable,
+			Columns: []string{financecommissionapplicationline.OrderColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(order.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrderIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   financecommissionapplicationline.OrderTable,
+			Columns: []string{financecommissionapplicationline.OrderColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(order.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ManualAdjustmentCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   financecommissionapplicationline.ManualAdjustmentTable,
+			Columns: []string{financecommissionapplicationline.ManualAdjustmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(financecommissionmanualadjustment.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ManualAdjustmentIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   financecommissionapplicationline.ManualAdjustmentTable,
+			Columns: []string{financecommissionapplicationline.ManualAdjustmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(financecommissionmanualadjustment.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_node = &FinanceCommissionApplicationLine{config: _u.config}
 	_spec.Assign = _node.assignValues

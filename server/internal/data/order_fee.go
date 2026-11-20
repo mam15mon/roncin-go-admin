@@ -378,9 +378,6 @@ func (r *orderFeeRepo) Add(ctx context.Context, organizationID, orderID uuid.UUI
 			return err
 		}
 		attachFeeQuantityAudit(audit, input.QuantitySource)
-		if err := reconcileOrdinaryFeeEconomics(ctx, tx.Client(), organizationID, orderID, audit); err != nil {
-			return err
-		}
 		return writeAudit(ctx, tx.AuditLog, audit)
 	})
 	if err != nil {
@@ -481,9 +478,6 @@ func (r *orderFeeRepo) Update(ctx context.Context, organizationID, orderID, id u
 			return err
 		}
 		attachFeeQuantityAudit(audit, input.QuantitySource)
-		if err := reconcileOrdinaryFeeEconomics(ctx, tx.Client(), organizationID, orderID, audit); err != nil {
-			return err
-		}
 		return writeAudit(ctx, tx.AuditLog, audit)
 	})
 	if err != nil {
@@ -644,9 +638,6 @@ func (r *orderFeeRepo) Remove(ctx context.Context, organizationID, orderID, id, 
 		if err := tx.Order.UpdateOneID(orderID).AddFeeContentVersion(1).Exec(ctx); err != nil {
 			return err
 		}
-		if err := reconcileOrdinaryFeeEconomics(ctx, tx.Client(), organizationID, orderID, audit); err != nil {
-			return err
-		}
 		return writeAudit(ctx, tx.AuditLog, audit)
 	})
 }
@@ -766,12 +757,7 @@ func (r *orderFeeRepo) BulkUpdate(ctx context.Context, organizationID, orderID u
 		if err := tx.Order.UpdateOneID(orderID).AddFeeContentVersion(1).Exec(ctx); err != nil {
 			return err
 		}
-		var audit *biz.AuditEvent
-		for _, candidate := range audits {
-			audit = candidate
-			break
-		}
-		return reconcileOrdinaryFeeEconomics(ctx, tx.Client(), organizationID, orderID, audit)
+		return nil
 	})
 }
 
@@ -853,12 +839,7 @@ func (r *orderFeeRepo) BulkRemove(ctx context.Context, organizationID, orderID u
 		if err := tx.Order.UpdateOneID(orderID).AddFeeContentVersion(1).Exec(ctx); err != nil {
 			return err
 		}
-		var audit *biz.AuditEvent
-		for _, candidate := range audits {
-			audit = candidate
-			break
-		}
-		return reconcileOrdinaryFeeEconomics(ctx, tx.Client(), organizationID, orderID, audit)
+		return nil
 	})
 }
 

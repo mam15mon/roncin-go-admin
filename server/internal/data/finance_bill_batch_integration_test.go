@@ -625,7 +625,7 @@ func TestFinanceBillBatchNettingCreatePostgres(t *testing.T) {
 	defer cleanup()
 	ensureFinanceBillBatchCurrencies(t, data, "CNY")
 
-	t.Run("对冲批次原子生成双方账单与草稿对冲单并支持确认反转", func(t *testing.T) {
+	t.Run("对冲批次原子生成双方账单与有效对冲单并支持删除", func(t *testing.T) {
 		fixture := newFinanceBillBatchPostgresFixture(t, data)
 		if _, err := data.db.NumberRule.Create().SetOrganizationID(fixture.organizationID).SetDocumentType(numberruleent.DocumentTypeNetting).SetPrefix("NT-").SetDateFormat(numberruleent.DateFormatNone).SetSequenceLength(4).SetResetPolicy(numberruleent.ResetPolicyNever).SetEnabled(true).Save(context.Background()); err != nil {
 			t.Fatalf("创建测试对冲编号规则: %v", err)
@@ -650,18 +650,12 @@ func TestFinanceBillBatchNettingCreatePostgres(t *testing.T) {
 			t.Fatalf("对冲批次应生成两张账单与一张对冲单: bills=%d nettings=%d", len(batch.Bills), len(batch.Nettings))
 		}
 		netting := batch.Nettings[0]
-		if netting.Status != biz.FinanceNettingDraft || !netting.Amount.Equal(decimal.RequireFromString("40")) || netting.BatchID == nil || *netting.BatchID != batch.ID {
+		if netting.EffectiveAt.IsZero() || !netting.Amount.Equal(decimal.RequireFromString("40")) || netting.BatchID == nil || *netting.BatchID != batch.ID {
 			t.Fatalf("对冲单字段错误: %#v", netting)
 		}
 		if len(netting.Allocations) != 2 {
 			t.Fatalf("对冲分摊应覆盖双方账单: %#v", netting.Allocations)
 		}
-		for _, allocation := range netting.Allocations {
-			if allocation.Active {
-				t.Fatalf("批次对冲分摊初始必须未生效: %#v", allocation)
-			}
-		}
-
 		directions := map[biz.OrderFeeDirection]uuid.UUID{}
 		for _, bill := range batch.Bills {
 			// 账单免人工确认：批量创建即为已确认，确认人为批次创建人。
@@ -672,13 +666,6 @@ func TestFinanceBillBatchNettingCreatePostgres(t *testing.T) {
 		}
 
 		nettingUsecase := biz.NewFinanceNettingUsecase(NewFinanceNettingRepo(data), data, nil)
-		confirmed, err := nettingUsecase.Confirm(context.Background(), []uuid.UUID{fixture.organizationID}, fixture.actorUserID, netting.ID, netting.Version)
-		if err != nil {
-			t.Fatalf("确认对冲单失败: %v", err)
-		}
-		if confirmed.Status != biz.FinanceNettingConfirmed || confirmed.Version != netting.Version+1 {
-			t.Fatalf("对冲确认结果错误: %#v", confirmed)
-		}
 		billRepo := NewFinanceBillRepo(data)
 		receivableBill, err := billRepo.Get(context.Background(), []uuid.UUID{fixture.organizationID}, directions[biz.OrderFeeReceivable])
 		if err != nil {
@@ -695,12 +682,8 @@ func TestFinanceBillBatchNettingCreatePostgres(t *testing.T) {
 			t.Fatalf("应付账单对冲后余额错误: netted=%s unverified=%s", payableBill.NettedAmount, payableBill.UnverifiedAmount)
 		}
 
-		reversed, err := nettingUsecase.Reverse(context.Background(), []uuid.UUID{fixture.organizationID}, fixture.actorUserID, netting.ID, confirmed.Version, "冲销测试回退")
-		if err != nil {
-			t.Fatalf("反转对冲单失败: %v", err)
-		}
-		if reversed.Status != biz.FinanceNettingReversed {
-			t.Fatalf("对冲反转结果错误: %#v", reversed)
+		if err := nettingUsecase.Delete(context.Background(), []uuid.UUID{fixture.organizationID}, fixture.actorUserID, netting.ID, netting.Version); err != nil {
+			t.Fatalf("删除对冲单失败: %v", err)
 		}
 		restoredReceivable, err := billRepo.Get(context.Background(), []uuid.UUID{fixture.organizationID}, directions[biz.OrderFeeReceivable])
 		if err != nil {
@@ -712,7 +695,7 @@ func TestFinanceBillBatchNettingCreatePostgres(t *testing.T) {
 		}
 		if !restoredReceivable.NettedAmount.IsZero() || !restoredReceivable.UnverifiedAmount.Equal(decimal.RequireFromString("100")) ||
 			!restoredPayable.NettedAmount.IsZero() || !restoredPayable.UnverifiedAmount.Equal(decimal.RequireFromString("40")) {
-			t.Fatalf("反转后余额未恢复: receivable=%#v payable=%#v", restoredReceivable, restoredPayable)
+			t.Fatalf("删除后余额未恢复: receivable=%#v payable=%#v", restoredReceivable, restoredPayable)
 		}
 	})
 

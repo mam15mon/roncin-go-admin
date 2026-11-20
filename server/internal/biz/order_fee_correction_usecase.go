@@ -8,16 +8,15 @@ import (
 	"unicode/utf8"
 )
 
-// OrderFeeCorrectionUsecase 编排受控更正；费用、审批快照与提成影响同事务提交。
+// OrderFeeCorrectionUsecase 编排受控更正；费用与审批快照同事务提交。
 type OrderFeeCorrectionUsecase struct {
 	repo       OrderFeeCorrectionRepo
 	fee        *OrderFeeUsecase
-	commission FeeCorrectionCommissionRepo
 	transactor Transactor
 }
 
-func NewOrderFeeCorrectionUsecase(repo OrderFeeCorrectionRepo, fee *OrderFeeUsecase, commission FeeCorrectionCommissionRepo, tx Transactor) *OrderFeeCorrectionUsecase {
-	return &OrderFeeCorrectionUsecase{repo: repo, fee: fee, commission: commission, transactor: tx}
+func NewOrderFeeCorrectionUsecase(repo OrderFeeCorrectionRepo, fee *OrderFeeUsecase, tx Transactor) *OrderFeeCorrectionUsecase {
+	return &OrderFeeCorrectionUsecase{repo: repo, fee: fee, transactor: tx}
 }
 func (uc *OrderFeeCorrectionUsecase) Submit(ctx context.Context, p *Principal, org, order uuid.UUID, in *OrderFeeCorrectionInput, override bool) (*OrderFeeCorrectionRequest, error) {
 	if !validSupplementCaller(p, org, order) || in == nil {
@@ -203,18 +202,13 @@ func (uc *OrderFeeCorrectionUsecase) previewLocked(ctx context.Context, p *Princ
 	if err != nil {
 		return nil, err
 	}
-	impact, err := uc.commission.PreviewCorrectionImpact(ctx, org, order, r, current, projected)
-	if err != nil {
-		return nil, err
-	}
-	preview := &OrderFeeCorrectionPreview{Request: r, Before: before, After: after, CommissionImpact: impact, FinancialFingerprint: financialFingerprint}
+	preview := &OrderFeeCorrectionPreview{Request: r, Before: before, After: after, FinancialFingerprint: financialFingerprint}
 	preview.PreviewToken = feeCorrectionHash(struct {
 		Request              *OrderFeeCorrectionRequest
 		Evidence             *OrderFeeSupplementLockEvidence
 		Before, After        *FeeReviewSnapshot
-		Impact               *FeeCorrectionCommissionImpact
 		FinancialFingerprint string
-	}{r, evidence, before, after, impact, financialFingerprint})
+	}{r, evidence, before, after, financialFingerprint})
 	return preview, nil
 }
 func (uc *OrderFeeCorrectionUsecase) Preview(ctx context.Context, p *Principal, org, order, id uuid.UUID, version uint64) (*OrderFeeCorrectionPreview, error) {
@@ -261,11 +255,8 @@ func (uc *OrderFeeCorrectionUsecase) Approve(ctx context.Context, p *Principal, 
 		if preview.After.Summary.Profit.IsNegative() && strings.TrimSpace(comment) == "" {
 			return ErrFeeCorrectionInvalid
 		}
-		preview.Request.ApprovalResult = &FeeCorrectionApprovalResult{Current: preview.Before.Summary, Projected: preview.After.Summary, CommissionImpact: preview.CommissionImpact, FinancialFingerprint: preview.FinancialFingerprint}
+		preview.Request.ApprovalResult = &FeeCorrectionApprovalResult{Current: preview.Before.Summary, Projected: preview.After.Summary, FinancialFingerprint: preview.FinancialFingerprint}
 		if err = uc.repo.Apply(txCtx, preview.Request, p.UserID, comment); err != nil {
-			return err
-		}
-		if err = uc.commission.ReconcileCorrectionImpact(txCtx, org, order, p.UserID, preview.Request, preview.CommissionImpact); err != nil {
 			return err
 		}
 		return uc.repo.SaveDecision(txCtx, preview.Request, p.UserID, "APPROVED", comment, token)

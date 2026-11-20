@@ -17,6 +17,8 @@ export const workbenchApplicationStatusMeta: Record<
     { text: '已驳回', color: 'error' },
   [WorkbenchCommissionApplicationStatus.WORKBENCH_COMMISSION_APPLICATION_STATUS_APPROVED]:
     { text: '已批准', color: 'success' },
+  [WorkbenchCommissionApplicationStatus.WORKBENCH_COMMISSION_APPLICATION_STATUS_PAID]:
+    { text: '已发放', color: 'blue' },
 };
 
 export function applicationStatusTag(status?: number) {

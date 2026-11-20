@@ -285,158 +285,26 @@ export async function settlementServiceCreateCashflow(
   });
 }
 
-/** 此处后端没有提供注释 POST /api/v1/finance/cashflows/${param0}/cancel */
-export async function settlementServiceCancelCashflow(
+/** 此处后端没有提供注释 DELETE /api/v1/finance/cashflows/${param0} */
+export async function settlementServiceDeleteCashflow(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceCancelCashflowParams,
-  body: API.CancelCashflowRequest,
+  params: API.SettlementServiceDeleteCashflowParams,
   options?: { [key: string]: any }
 ) {
   const { id: param0, ...queryParams } = params;
-  return request<API.CancelCashflowResponse>(
-    `/api/v1/finance/cashflows/${param0}/cancel`,
+  return request<API.DeleteCashflowResponse>(
+    `/api/v1/finance/cashflows/${param0}`,
     {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      params: { ...queryParams },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 POST /api/v1/finance/cashflows/${param0}/confirm */
-export async function settlementServiceConfirmCashflow(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceConfirmCashflowParams,
-  body: API.ConfirmCashflowRequest,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.ConfirmCashflowResponse>(
-    `/api/v1/finance/cashflows/${param0}/confirm`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      params: { ...queryParams },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-/** ListCommissionAdjustments 财务调整列表：服务端分页，支持状态、来源、员工与
- 订单号/提成号关键字过滤，默认 created_at 倒序；组织范围按 commission.read 解析。 GET /api/v1/finance/commission-adjustments */
-export async function settlementServiceListCommissionAdjustments(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceListCommissionAdjustmentsParams,
-  options?: { [key: string]: any }
-) {
-  return request<API.ListCommissionAdjustmentsResponse>(
-    "/api/v1/finance/commission-adjustments",
-    {
-      method: "GET",
+      method: "DELETE",
       params: {
-        ...params,
+        ...queryParams,
       },
       ...(options || {}),
     }
   );
 }
 
-/** 此处后端没有提供注释 POST /api/v1/finance/commission-adjustments/${param0}/cancel */
-export async function settlementServiceCancelCommissionAdjustment(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceCancelCommissionAdjustmentParams,
-  body: API.CancelCommissionAdjustmentRequest,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.CancelCommissionAdjustmentResponse>(
-    `/api/v1/finance/commission-adjustments/${param0}/cancel`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      params: { ...queryParams },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 POST /api/v1/finance/commission-adjustments/${param0}/confirm */
-export async function settlementServiceConfirmCommissionAdjustment(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceConfirmCommissionAdjustmentParams,
-  body: API.ConfirmCommissionAdjustmentRequest,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.ConfirmCommissionAdjustmentResponse>(
-    `/api/v1/finance/commission-adjustments/${param0}/confirm`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      params: { ...queryParams },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-/** GetMyFeeSupplementAdjustmentSource 员工本人专属冲减来源最小详情：只返回
- employee_id 等于当前用户且具备组织成员关系的补录冲减调整的订单号、原提成号、
- 补录费用摘要、建议金额、状态与生成时间；不要求组织级 commission.read，
- 查询他人调整稳定返回不存在，不泄露记录事实。 GET /api/v1/finance/commission-adjustments/${param0}/my-supplement-source */
-export async function settlementServiceGetMyFeeSupplementAdjustmentSource(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceGetMyFeeSupplementAdjustmentSourceParams,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.GetMyFeeSupplementAdjustmentSourceResponse>(
-    `/api/v1/finance/commission-adjustments/${param0}/my-supplement-source`,
-    {
-      method: "GET",
-      params: { ...queryParams },
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 POST /api/v1/finance/commission-adjustments/${param0}/paid */
-export async function settlementServiceMarkCommissionAdjustmentPaid(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceMarkCommissionAdjustmentPaidParams,
-  body: API.MarkCommissionAdjustmentPaidRequest,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.MarkCommissionAdjustmentPaidResponse>(
-    `/api/v1/finance/commission-adjustments/${param0}/paid`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      params: { ...queryParams },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-/** 月度提成申请：财务按员工申请批次整单处理。列表与详情沿用目标组织
- commission.read；批准与驳回沿用 commission.manage 并按当前组织实时鉴权。
- ListCommissionApplications 组织内申请批次列表：按员工/状态/提交月过滤，服务端分页。 GET /api/v1/finance/commission-applications */
+/** ListCommissionApplications 组织内申请批次列表：按员工/状态/提交月过滤，服务端分页。 GET /api/v1/finance/commission-applications */
 export async function settlementServiceListCommissionApplications(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
   params: API.SettlementServiceListCommissionApplicationsParams,
@@ -494,8 +362,7 @@ export async function settlementServiceApproveCommissionApplication(
   );
 }
 
-/** RejectCommissionApplication 整单驳回：原因必填；驳回后员工只能在原申请上重提，
- 不产生同月替代申请。 POST /api/v1/finance/commission-applications/${param0}/reject */
+/** RejectCommissionApplication 整单驳回：原因必填；员工可删除申请或按原提交月重新计算。 POST /api/v1/finance/commission-applications/${param0}/reject */
 export async function settlementServiceRejectCommissionApplication(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
   params: API.SettlementServiceRejectCommissionApplicationParams,
@@ -512,6 +379,115 @@ export async function settlementServiceRejectCommissionApplication(
       },
       params: { ...queryParams },
       data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+/** 此处后端没有提供注释 GET /api/v1/finance/commission-applications/export */
+export async function settlementServiceExportCommissionApplications(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.SettlementServiceExportCommissionApplicationsParams,
+  options?: { [key: string]: any }
+) {
+  return request<API.ExportCommissionApplicationsResponse>(
+    "/api/v1/finance/commission-applications/export",
+    {
+      method: "GET",
+      params: {
+        ...params,
+      },
+      ...(options || {}),
+    }
+  );
+}
+
+/** 此处后端没有提供注释 POST /api/v1/finance/commission-applications/paid */
+export async function settlementServiceMarkCommissionApplicationsPaid(
+  body: API.MarkCommissionApplicationsPaidRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.MarkCommissionApplicationsPaidResponse>(
+    "/api/v1/finance/commission-applications/paid",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+/** 此处后端没有提供注释 GET /api/v1/finance/commission-estimate */
+export async function settlementServiceGetEmployeeCommissionEstimate(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.SettlementServiceGetEmployeeCommissionEstimateParams,
+  options?: { [key: string]: any }
+) {
+  return request<API.GetEmployeeCommissionEstimateResponse>(
+    "/api/v1/finance/commission-estimate",
+    {
+      method: "GET",
+      params: {
+        ...params,
+      },
+      ...(options || {}),
+    }
+  );
+}
+
+/** 此处后端没有提供注释 GET /api/v1/finance/commission-manual-adjustments */
+export async function settlementServiceListCommissionManualAdjustments(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.SettlementServiceListCommissionManualAdjustmentsParams,
+  options?: { [key: string]: any }
+) {
+  return request<API.ListCommissionManualAdjustmentsResponse>(
+    "/api/v1/finance/commission-manual-adjustments",
+    {
+      method: "GET",
+      params: {
+        ...params,
+      },
+      ...(options || {}),
+    }
+  );
+}
+
+/** 此处后端没有提供注释 POST /api/v1/finance/commission-manual-adjustments */
+export async function settlementServiceCreateCommissionManualAdjustment(
+  body: API.CreateCommissionManualAdjustmentRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.CreateCommissionManualAdjustmentResponse>(
+    "/api/v1/finance/commission-manual-adjustments",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+/** 此处后端没有提供注释 DELETE /api/v1/finance/commission-manual-adjustments/${param0} */
+export async function settlementServiceDeleteCommissionManualAdjustment(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.SettlementServiceDeleteCommissionManualAdjustmentParams,
+  options?: { [key: string]: any }
+) {
+  const { id: param0, ...queryParams } = params;
+  return request<API.DeleteCommissionManualAdjustmentResponse>(
+    `/api/v1/finance/commission-manual-adjustments/${param0}`,
+    {
+      method: "DELETE",
+      params: {
+        ...queryParams,
+      },
       ...(options || {}),
     }
   );
@@ -644,183 +620,6 @@ export async function settlementServiceRemoveCommissionRuleEmployees(
   );
 }
 
-/** 此处后端没有提供注释 GET /api/v1/finance/commissions */
-export async function settlementServiceListCommissions(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceListCommissionsParams,
-  options?: { [key: string]: any }
-) {
-  return request<API.ListCommissionsResponse>("/api/v1/finance/commissions", {
-    method: "GET",
-    params: {
-      ...params,
-    },
-    ...(options || {}),
-  });
-}
-
-/** 此处后端没有提供注释 POST /api/v1/finance/commissions */
-export async function settlementServiceCreateCommission(
-  body: API.CreateCommissionRequest,
-  options?: { [key: string]: any }
-) {
-  return request<API.CreateCommissionResponse>("/api/v1/finance/commissions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    data: body,
-    ...(options || {}),
-  });
-}
-
-/** 此处后端没有提供注释 GET /api/v1/finance/commissions/${param0} */
-export async function settlementServiceGetCommission(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceGetCommissionParams,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.GetCommissionResponse>(
-    `/api/v1/finance/commissions/${param0}`,
-    {
-      method: "GET",
-      params: { ...queryParams },
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 POST /api/v1/finance/commissions/${param0}/adjustments */
-export async function settlementServiceCreateCommissionAdjustment(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceCreateCommissionAdjustmentParams,
-  body: API.CreateCommissionAdjustmentRequest,
-  options?: { [key: string]: any }
-) {
-  const { commissionId: param0, ...queryParams } = params;
-  return request<API.CreateCommissionAdjustmentResponse>(
-    `/api/v1/finance/commissions/${param0}/adjustments`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      params: { ...queryParams },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 POST /api/v1/finance/commissions/${param0}/cancel */
-export async function settlementServiceCancelCommission(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceCancelCommissionParams,
-  body: API.CancelCommissionRequest,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.CancelCommissionResponse>(
-    `/api/v1/finance/commissions/${param0}/cancel`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      params: { ...queryParams },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 POST /api/v1/finance/commissions/${param0}/confirm */
-export async function settlementServiceConfirmCommission(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceConfirmCommissionParams,
-  body: API.ConfirmCommissionRequest,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.ConfirmCommissionResponse>(
-    `/api/v1/finance/commissions/${param0}/confirm`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      params: { ...queryParams },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 POST /api/v1/finance/commissions/${param0}/paid */
-export async function settlementServiceMarkCommissionPaid(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceMarkCommissionPaidParams,
-  body: API.MarkCommissionPaidRequest,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.MarkCommissionPaidResponse>(
-    `/api/v1/finance/commissions/${param0}/paid`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      params: { ...queryParams },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 POST /api/v1/finance/commissions/${param0}/payment-preview */
-export async function settlementServicePreviewCommissionPayment(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServicePreviewCommissionPaymentParams,
-  body: API.PreviewCommissionPaymentRequest,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.PreviewCommissionPaymentResponse>(
-    `/api/v1/finance/commissions/${param0}/payment-preview`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      params: { ...queryParams },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-/** ListCommissionCandidates 按来源单发现「员工 + 人员身份 + 已解析方案」的计提
- 候选：来源二选一，服务端按来源订单提成归属与归属日期自动解析唯一有效方案，
- 不再接受客户端指定规则。按 commission.manage 可写组织过滤。 GET /api/v1/finance/commissions/candidates */
-export async function settlementServiceListCommissionCandidates(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceListCommissionCandidatesParams,
-  options?: { [key: string]: any }
-) {
-  return request<API.ListCommissionCandidatesResponse>(
-    "/api/v1/finance/commissions/candidates",
-    {
-      method: "GET",
-      params: {
-        ...params,
-      },
-      ...(options || {}),
-    }
-  );
-}
-
 /** 此处后端没有提供注释 GET /api/v1/finance/commissions/employees */
 export async function settlementServiceListCommissionEmployees(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
@@ -829,78 +628,6 @@ export async function settlementServiceListCommissionEmployees(
 ) {
   return request<API.ListCommissionEmployeesResponse>(
     "/api/v1/finance/commissions/employees",
-    {
-      method: "GET",
-      params: {
-        ...params,
-      },
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 GET /api/v1/finance/commissions/export */
-export async function settlementServiceExportCommissions(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceExportCommissionsParams,
-  options?: { [key: string]: any }
-) {
-  return request<API.ExportCommissionsResponse>(
-    "/api/v1/finance/commissions/export",
-    {
-      method: "GET",
-      params: {
-        ...params,
-      },
-      ...(options || {}),
-    }
-  );
-}
-
-/** ListCommissionNettingCandidates 为对冲提成提供已确认且存在应收分摊的对冲单候选，按 commission.manage 可写组织过滤。 GET /api/v1/finance/commissions/netting-candidates */
-export async function settlementServiceListCommissionNettingCandidates(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceListCommissionNettingCandidatesParams,
-  options?: { [key: string]: any }
-) {
-  return request<API.ListCommissionNettingCandidatesResponse>(
-    "/api/v1/finance/commissions/netting-candidates",
-    {
-      method: "GET",
-      params: {
-        ...params,
-      },
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 POST /api/v1/finance/commissions/preview */
-export async function settlementServicePreviewCommission(
-  body: API.PreviewCommissionRequest,
-  options?: { [key: string]: any }
-) {
-  return request<API.PreviewCommissionResponse>(
-    "/api/v1/finance/commissions/preview",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 GET /api/v1/finance/commissions/verification-candidates */
-export async function settlementServiceListCommissionVerificationCandidates(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceListCommissionVerificationCandidatesParams,
-  options?: { [key: string]: any }
-) {
-  return request<API.ListCommissionVerificationCandidatesResponse>(
-    "/api/v1/finance/commissions/verification-candidates",
     {
       method: "GET",
       params: {
@@ -1190,7 +917,7 @@ export async function settlementServiceReviseInvoiceRegistrations(
   );
 }
 
-/** 对冲单：按组织、结算单位和账单币种预览双方未结余额，创建、确认、取消与反转同币种抵销。 GET /api/v1/finance/nettings */
+/** 对冲单：按组织、结算单位和账单币种预览双方未结余额，提交即生效，按同账单结算顺序删除。 GET /api/v1/finance/nettings */
 export async function settlementServiceListNettings(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
   params: API.SettlementServiceListNettingsParams,
@@ -1234,67 +961,20 @@ export async function settlementServiceGetNetting(
   });
 }
 
-/** 此处后端没有提供注释 POST /api/v1/finance/nettings/${param0}/cancel */
-export async function settlementServiceCancelNetting(
+/** 此处后端没有提供注释 DELETE /api/v1/finance/nettings/${param0} */
+export async function settlementServiceDeleteNetting(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceCancelNettingParams,
-  body: API.CancelNettingRequest,
+  params: API.SettlementServiceDeleteNettingParams,
   options?: { [key: string]: any }
 ) {
   const { id: param0, ...queryParams } = params;
-  return request<API.CancelNettingResponse>(
-    `/api/v1/finance/nettings/${param0}/cancel`,
+  return request<API.DeleteNettingResponse>(
+    `/api/v1/finance/nettings/${param0}`,
     {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+      method: "DELETE",
+      params: {
+        ...queryParams,
       },
-      params: { ...queryParams },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 POST /api/v1/finance/nettings/${param0}/confirm */
-export async function settlementServiceConfirmNetting(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceConfirmNettingParams,
-  body: API.ConfirmNettingRequest,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.ConfirmNettingResponse>(
-    `/api/v1/finance/nettings/${param0}/confirm`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      params: { ...queryParams },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-/** 此处后端没有提供注释 POST /api/v1/finance/nettings/${param0}/reverse */
-export async function settlementServiceReverseNetting(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceReverseNettingParams,
-  body: API.ReverseNettingRequest,
-  options?: { [key: string]: any }
-) {
-  const { id: param0, ...queryParams } = params;
-  return request<API.ReverseNettingResponse>(
-    `/api/v1/finance/nettings/${param0}/reverse`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      params: { ...queryParams },
-      data: body,
       ...(options || {}),
     }
   );
@@ -1372,23 +1052,20 @@ export async function settlementServiceCreateVerification(
   );
 }
 
-/** 此处后端没有提供注释 POST /api/v1/finance/verifications/${param0}/reverse */
-export async function settlementServiceReverseVerification(
+/** 此处后端没有提供注释 DELETE /api/v1/finance/verifications/${param0} */
+export async function settlementServiceDeleteVerification(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.SettlementServiceReverseVerificationParams,
-  body: API.ReverseVerificationRequest,
+  params: API.SettlementServiceDeleteVerificationParams,
   options?: { [key: string]: any }
 ) {
   const { id: param0, ...queryParams } = params;
-  return request<API.ReverseVerificationResponse>(
-    `/api/v1/finance/verifications/${param0}/reverse`,
+  return request<API.DeleteVerificationResponse>(
+    `/api/v1/finance/verifications/${param0}`,
     {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+      method: "DELETE",
+      params: {
+        ...queryParams,
       },
-      params: { ...queryParams },
-      data: body,
       ...(options || {}),
     }
   );

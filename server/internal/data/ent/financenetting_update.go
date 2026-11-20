@@ -12,12 +12,9 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 )
 
 // FinanceNettingUpdate is the builder for updating FinanceNetting entities.
@@ -49,20 +46,6 @@ func (_u *FinanceNettingUpdate) SetSearchKeywords(v string) *FinanceNettingUpdat
 func (_u *FinanceNettingUpdate) SetNillableSearchKeywords(v *string) *FinanceNettingUpdate {
 	if v != nil {
 		_u.SetSearchKeywords(*v)
-	}
-	return _u
-}
-
-// SetStatus sets the "status" field.
-func (_u *FinanceNettingUpdate) SetStatus(v financenetting.Status) *FinanceNettingUpdate {
-	_u.mutation.SetStatus(v)
-	return _u
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *FinanceNettingUpdate) SetNillableStatus(v *financenetting.Status) *FinanceNettingUpdate {
-	if v != nil {
-		_u.SetStatus(*v)
 	}
 	return _u
 }
@@ -150,238 +133,6 @@ func (_u *FinanceNettingUpdate) AddVersion(v int64) *FinanceNettingUpdate {
 	return _u
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (_u *FinanceNettingUpdate) SetConfirmedAt(v time.Time) *FinanceNettingUpdate {
-	_u.mutation.SetConfirmedAt(v)
-	return _u
-}
-
-// SetNillableConfirmedAt sets the "confirmed_at" field if the given value is not nil.
-func (_u *FinanceNettingUpdate) SetNillableConfirmedAt(v *time.Time) *FinanceNettingUpdate {
-	if v != nil {
-		_u.SetConfirmedAt(*v)
-	}
-	return _u
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (_u *FinanceNettingUpdate) ClearConfirmedAt() *FinanceNettingUpdate {
-	_u.mutation.ClearConfirmedAt()
-	return _u
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (_u *FinanceNettingUpdate) SetConfirmedBy(v uuid.UUID) *FinanceNettingUpdate {
-	_u.mutation.SetConfirmedBy(v)
-	return _u
-}
-
-// SetNillableConfirmedBy sets the "confirmed_by" field if the given value is not nil.
-func (_u *FinanceNettingUpdate) SetNillableConfirmedBy(v *uuid.UUID) *FinanceNettingUpdate {
-	if v != nil {
-		_u.SetConfirmedBy(*v)
-	}
-	return _u
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (_u *FinanceNettingUpdate) ClearConfirmedBy() *FinanceNettingUpdate {
-	_u.mutation.ClearConfirmedBy()
-	return _u
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (_u *FinanceNettingUpdate) SetCancelledAt(v time.Time) *FinanceNettingUpdate {
-	_u.mutation.SetCancelledAt(v)
-	return _u
-}
-
-// SetNillableCancelledAt sets the "cancelled_at" field if the given value is not nil.
-func (_u *FinanceNettingUpdate) SetNillableCancelledAt(v *time.Time) *FinanceNettingUpdate {
-	if v != nil {
-		_u.SetCancelledAt(*v)
-	}
-	return _u
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (_u *FinanceNettingUpdate) ClearCancelledAt() *FinanceNettingUpdate {
-	_u.mutation.ClearCancelledAt()
-	return _u
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (_u *FinanceNettingUpdate) SetCancelledBy(v uuid.UUID) *FinanceNettingUpdate {
-	_u.mutation.SetCancelledBy(v)
-	return _u
-}
-
-// SetNillableCancelledBy sets the "cancelled_by" field if the given value is not nil.
-func (_u *FinanceNettingUpdate) SetNillableCancelledBy(v *uuid.UUID) *FinanceNettingUpdate {
-	if v != nil {
-		_u.SetCancelledBy(*v)
-	}
-	return _u
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (_u *FinanceNettingUpdate) ClearCancelledBy() *FinanceNettingUpdate {
-	_u.mutation.ClearCancelledBy()
-	return _u
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (_u *FinanceNettingUpdate) SetCancellationReason(v string) *FinanceNettingUpdate {
-	_u.mutation.SetCancellationReason(v)
-	return _u
-}
-
-// SetNillableCancellationReason sets the "cancellation_reason" field if the given value is not nil.
-func (_u *FinanceNettingUpdate) SetNillableCancellationReason(v *string) *FinanceNettingUpdate {
-	if v != nil {
-		_u.SetCancellationReason(*v)
-	}
-	return _u
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (_u *FinanceNettingUpdate) ClearCancellationReason() *FinanceNettingUpdate {
-	_u.mutation.ClearCancellationReason()
-	return _u
-}
-
-// SetReversedAt sets the "reversed_at" field.
-func (_u *FinanceNettingUpdate) SetReversedAt(v time.Time) *FinanceNettingUpdate {
-	_u.mutation.SetReversedAt(v)
-	return _u
-}
-
-// SetNillableReversedAt sets the "reversed_at" field if the given value is not nil.
-func (_u *FinanceNettingUpdate) SetNillableReversedAt(v *time.Time) *FinanceNettingUpdate {
-	if v != nil {
-		_u.SetReversedAt(*v)
-	}
-	return _u
-}
-
-// ClearReversedAt clears the value of the "reversed_at" field.
-func (_u *FinanceNettingUpdate) ClearReversedAt() *FinanceNettingUpdate {
-	_u.mutation.ClearReversedAt()
-	return _u
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (_u *FinanceNettingUpdate) SetReversedBy(v uuid.UUID) *FinanceNettingUpdate {
-	_u.mutation.SetReversedBy(v)
-	return _u
-}
-
-// SetNillableReversedBy sets the "reversed_by" field if the given value is not nil.
-func (_u *FinanceNettingUpdate) SetNillableReversedBy(v *uuid.UUID) *FinanceNettingUpdate {
-	if v != nil {
-		_u.SetReversedBy(*v)
-	}
-	return _u
-}
-
-// ClearReversedBy clears the value of the "reversed_by" field.
-func (_u *FinanceNettingUpdate) ClearReversedBy() *FinanceNettingUpdate {
-	_u.mutation.ClearReversedBy()
-	return _u
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (_u *FinanceNettingUpdate) SetReversalReason(v string) *FinanceNettingUpdate {
-	_u.mutation.SetReversalReason(v)
-	return _u
-}
-
-// SetNillableReversalReason sets the "reversal_reason" field if the given value is not nil.
-func (_u *FinanceNettingUpdate) SetNillableReversalReason(v *string) *FinanceNettingUpdate {
-	if v != nil {
-		_u.SetReversalReason(*v)
-	}
-	return _u
-}
-
-// ClearReversalReason clears the value of the "reversal_reason" field.
-func (_u *FinanceNettingUpdate) ClearReversalReason() *FinanceNettingUpdate {
-	_u.mutation.ClearReversalReason()
-	return _u
-}
-
-// AddCommissionEconomicAdjustmentIDs adds the "commission_economic_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (_u *FinanceNettingUpdate) AddCommissionEconomicAdjustmentIDs(ids ...uuid.UUID) *FinanceNettingUpdate {
-	_u.mutation.AddCommissionEconomicAdjustmentIDs(ids...)
-	return _u
-}
-
-// AddCommissionEconomicAdjustments adds the "commission_economic_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_u *FinanceNettingUpdate) AddCommissionEconomicAdjustments(v ...*FinanceCommissionAdjustment) *FinanceNettingUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddCommissionEconomicAdjustmentIDs(ids...)
-}
-
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID.
-func (_u *FinanceNettingUpdate) SetConfirmedByUserID(id uuid.UUID) *FinanceNettingUpdate {
-	_u.mutation.SetConfirmedByUserID(id)
-	return _u
-}
-
-// SetNillableConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceNettingUpdate) SetNillableConfirmedByUserID(id *uuid.UUID) *FinanceNettingUpdate {
-	if id != nil {
-		_u = _u.SetConfirmedByUserID(*id)
-	}
-	return _u
-}
-
-// SetConfirmedByUser sets the "confirmed_by_user" edge to the User entity.
-func (_u *FinanceNettingUpdate) SetConfirmedByUser(v *User) *FinanceNettingUpdate {
-	return _u.SetConfirmedByUserID(v.ID)
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID.
-func (_u *FinanceNettingUpdate) SetCancelledByUserID(id uuid.UUID) *FinanceNettingUpdate {
-	_u.mutation.SetCancelledByUserID(id)
-	return _u
-}
-
-// SetNillableCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceNettingUpdate) SetNillableCancelledByUserID(id *uuid.UUID) *FinanceNettingUpdate {
-	if id != nil {
-		_u = _u.SetCancelledByUserID(*id)
-	}
-	return _u
-}
-
-// SetCancelledByUser sets the "cancelled_by_user" edge to the User entity.
-func (_u *FinanceNettingUpdate) SetCancelledByUser(v *User) *FinanceNettingUpdate {
-	return _u.SetCancelledByUserID(v.ID)
-}
-
-// SetReversedByUserID sets the "reversed_by_user" edge to the User entity by ID.
-func (_u *FinanceNettingUpdate) SetReversedByUserID(id uuid.UUID) *FinanceNettingUpdate {
-	_u.mutation.SetReversedByUserID(id)
-	return _u
-}
-
-// SetNillableReversedByUserID sets the "reversed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceNettingUpdate) SetNillableReversedByUserID(id *uuid.UUID) *FinanceNettingUpdate {
-	if id != nil {
-		_u = _u.SetReversedByUserID(*id)
-	}
-	return _u
-}
-
-// SetReversedByUser sets the "reversed_by_user" edge to the User entity.
-func (_u *FinanceNettingUpdate) SetReversedByUser(v *User) *FinanceNettingUpdate {
-	return _u.SetReversedByUserID(v.ID)
-}
-
 // AddAllocationIDs adds the "allocations" edge to the FinanceNettingAllocation entity by IDs.
 func (_u *FinanceNettingUpdate) AddAllocationIDs(ids ...uuid.UUID) *FinanceNettingUpdate {
 	_u.mutation.AddAllocationIDs(ids...)
@@ -397,63 +148,9 @@ func (_u *FinanceNettingUpdate) AddAllocations(v ...*FinanceNettingAllocation) *
 	return _u.AddAllocationIDs(ids...)
 }
 
-// AddCommissionIDs adds the "commissions" edge to the FinanceCommission entity by IDs.
-func (_u *FinanceNettingUpdate) AddCommissionIDs(ids ...uuid.UUID) *FinanceNettingUpdate {
-	_u.mutation.AddCommissionIDs(ids...)
-	return _u
-}
-
-// AddCommissions adds the "commissions" edges to the FinanceCommission entity.
-func (_u *FinanceNettingUpdate) AddCommissions(v ...*FinanceCommission) *FinanceNettingUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddCommissionIDs(ids...)
-}
-
 // Mutation returns the FinanceNettingMutation object of the builder.
 func (_u *FinanceNettingUpdate) Mutation() *FinanceNettingMutation {
 	return _u.mutation
-}
-
-// ClearCommissionEconomicAdjustments clears all "commission_economic_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_u *FinanceNettingUpdate) ClearCommissionEconomicAdjustments() *FinanceNettingUpdate {
-	_u.mutation.ClearCommissionEconomicAdjustments()
-	return _u
-}
-
-// RemoveCommissionEconomicAdjustmentIDs removes the "commission_economic_adjustments" edge to FinanceCommissionAdjustment entities by IDs.
-func (_u *FinanceNettingUpdate) RemoveCommissionEconomicAdjustmentIDs(ids ...uuid.UUID) *FinanceNettingUpdate {
-	_u.mutation.RemoveCommissionEconomicAdjustmentIDs(ids...)
-	return _u
-}
-
-// RemoveCommissionEconomicAdjustments removes "commission_economic_adjustments" edges to FinanceCommissionAdjustment entities.
-func (_u *FinanceNettingUpdate) RemoveCommissionEconomicAdjustments(v ...*FinanceCommissionAdjustment) *FinanceNettingUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveCommissionEconomicAdjustmentIDs(ids...)
-}
-
-// ClearConfirmedByUser clears the "confirmed_by_user" edge to the User entity.
-func (_u *FinanceNettingUpdate) ClearConfirmedByUser() *FinanceNettingUpdate {
-	_u.mutation.ClearConfirmedByUser()
-	return _u
-}
-
-// ClearCancelledByUser clears the "cancelled_by_user" edge to the User entity.
-func (_u *FinanceNettingUpdate) ClearCancelledByUser() *FinanceNettingUpdate {
-	_u.mutation.ClearCancelledByUser()
-	return _u
-}
-
-// ClearReversedByUser clears the "reversed_by_user" edge to the User entity.
-func (_u *FinanceNettingUpdate) ClearReversedByUser() *FinanceNettingUpdate {
-	_u.mutation.ClearReversedByUser()
-	return _u
 }
 
 // ClearAllocations clears all "allocations" edges to the FinanceNettingAllocation entity.
@@ -475,27 +172,6 @@ func (_u *FinanceNettingUpdate) RemoveAllocations(v ...*FinanceNettingAllocation
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAllocationIDs(ids...)
-}
-
-// ClearCommissions clears all "commissions" edges to the FinanceCommission entity.
-func (_u *FinanceNettingUpdate) ClearCommissions() *FinanceNettingUpdate {
-	_u.mutation.ClearCommissions()
-	return _u
-}
-
-// RemoveCommissionIDs removes the "commissions" edge to FinanceCommission entities by IDs.
-func (_u *FinanceNettingUpdate) RemoveCommissionIDs(ids ...uuid.UUID) *FinanceNettingUpdate {
-	_u.mutation.RemoveCommissionIDs(ids...)
-	return _u
-}
-
-// RemoveCommissions removes "commissions" edges to FinanceCommission entities.
-func (_u *FinanceNettingUpdate) RemoveCommissions(v ...*FinanceCommission) *FinanceNettingUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveCommissionIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -542,24 +218,9 @@ func (_u *FinanceNettingUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FinanceNettingUpdate) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := financenetting.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceNetting.status": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Note(); ok {
 		if err := financenetting.NoteValidator(v); err != nil {
 			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "FinanceNetting.note": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.CancellationReason(); ok {
-		if err := financenetting.CancellationReasonValidator(v); err != nil {
-			return &ValidationError{Name: "cancellation_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceNetting.cancellation_reason": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.ReversalReason(); ok {
-		if err := financenetting.ReversalReasonValidator(v); err != nil {
-			return &ValidationError{Name: "reversal_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceNetting.reversal_reason": %w`, err)}
 		}
 	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
@@ -589,9 +250,6 @@ func (_u *FinanceNettingUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if value, ok := _u.mutation.SearchKeywords(); ok {
 		_spec.SetField(financenetting.FieldSearchKeywords, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(financenetting.FieldStatus, field.TypeEnum, value)
-	}
 	if value, ok := _u.mutation.BaseCurrencyAmount(); ok {
 		_spec.SetField(financenetting.FieldBaseCurrencyAmount, field.TypeString, value)
 	}
@@ -612,168 +270,6 @@ func (_u *FinanceNettingUpdate) sqlSave(ctx context.Context) (_node int, err err
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
 		_spec.AddField(financenetting.FieldVersion, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.ConfirmedAt(); ok {
-		_spec.SetField(financenetting.FieldConfirmedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ConfirmedAtCleared() {
-		_spec.ClearField(financenetting.FieldConfirmedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.CancelledAt(); ok {
-		_spec.SetField(financenetting.FieldCancelledAt, field.TypeTime, value)
-	}
-	if _u.mutation.CancelledAtCleared() {
-		_spec.ClearField(financenetting.FieldCancelledAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.CancellationReason(); ok {
-		_spec.SetField(financenetting.FieldCancellationReason, field.TypeString, value)
-	}
-	if _u.mutation.CancellationReasonCleared() {
-		_spec.ClearField(financenetting.FieldCancellationReason, field.TypeString)
-	}
-	if value, ok := _u.mutation.ReversedAt(); ok {
-		_spec.SetField(financenetting.FieldReversedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ReversedAtCleared() {
-		_spec.ClearField(financenetting.FieldReversedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.ReversalReason(); ok {
-		_spec.SetField(financenetting.FieldReversalReason, field.TypeString, value)
-	}
-	if _u.mutation.ReversalReasonCleared() {
-		_spec.ClearField(financenetting.FieldReversalReason, field.TypeString)
-	}
-	if _u.mutation.CommissionEconomicAdjustmentsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionEconomicAdjustmentsTable,
-			Columns: []string{financenetting.CommissionEconomicAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedCommissionEconomicAdjustmentsIDs(); len(nodes) > 0 && !_u.mutation.CommissionEconomicAdjustmentsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionEconomicAdjustmentsTable,
-			Columns: []string{financenetting.CommissionEconomicAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CommissionEconomicAdjustmentsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionEconomicAdjustmentsTable,
-			Columns: []string{financenetting.CommissionEconomicAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.ConfirmedByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.ConfirmedByUserTable,
-			Columns: []string{financenetting.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ConfirmedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.ConfirmedByUserTable,
-			Columns: []string{financenetting.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.CancelledByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.CancelledByUserTable,
-			Columns: []string{financenetting.CancelledByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CancelledByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.CancelledByUserTable,
-			Columns: []string{financenetting.CancelledByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.ReversedByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.ReversedByUserTable,
-			Columns: []string{financenetting.ReversedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ReversedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.ReversedByUserTable,
-			Columns: []string{financenetting.ReversedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.AllocationsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -820,51 +316,6 @@ func (_u *FinanceNettingUpdate) sqlSave(ctx context.Context) (_node int, err err
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.CommissionsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionsTable,
-			Columns: []string{financenetting.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedCommissionsIDs(); len(nodes) > 0 && !_u.mutation.CommissionsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionsTable,
-			Columns: []string{financenetting.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CommissionsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionsTable,
-			Columns: []string{financenetting.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{financenetting.Label}
@@ -901,20 +352,6 @@ func (_u *FinanceNettingUpdateOne) SetSearchKeywords(v string) *FinanceNettingUp
 func (_u *FinanceNettingUpdateOne) SetNillableSearchKeywords(v *string) *FinanceNettingUpdateOne {
 	if v != nil {
 		_u.SetSearchKeywords(*v)
-	}
-	return _u
-}
-
-// SetStatus sets the "status" field.
-func (_u *FinanceNettingUpdateOne) SetStatus(v financenetting.Status) *FinanceNettingUpdateOne {
-	_u.mutation.SetStatus(v)
-	return _u
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *FinanceNettingUpdateOne) SetNillableStatus(v *financenetting.Status) *FinanceNettingUpdateOne {
-	if v != nil {
-		_u.SetStatus(*v)
 	}
 	return _u
 }
@@ -1002,238 +439,6 @@ func (_u *FinanceNettingUpdateOne) AddVersion(v int64) *FinanceNettingUpdateOne 
 	return _u
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (_u *FinanceNettingUpdateOne) SetConfirmedAt(v time.Time) *FinanceNettingUpdateOne {
-	_u.mutation.SetConfirmedAt(v)
-	return _u
-}
-
-// SetNillableConfirmedAt sets the "confirmed_at" field if the given value is not nil.
-func (_u *FinanceNettingUpdateOne) SetNillableConfirmedAt(v *time.Time) *FinanceNettingUpdateOne {
-	if v != nil {
-		_u.SetConfirmedAt(*v)
-	}
-	return _u
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (_u *FinanceNettingUpdateOne) ClearConfirmedAt() *FinanceNettingUpdateOne {
-	_u.mutation.ClearConfirmedAt()
-	return _u
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (_u *FinanceNettingUpdateOne) SetConfirmedBy(v uuid.UUID) *FinanceNettingUpdateOne {
-	_u.mutation.SetConfirmedBy(v)
-	return _u
-}
-
-// SetNillableConfirmedBy sets the "confirmed_by" field if the given value is not nil.
-func (_u *FinanceNettingUpdateOne) SetNillableConfirmedBy(v *uuid.UUID) *FinanceNettingUpdateOne {
-	if v != nil {
-		_u.SetConfirmedBy(*v)
-	}
-	return _u
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (_u *FinanceNettingUpdateOne) ClearConfirmedBy() *FinanceNettingUpdateOne {
-	_u.mutation.ClearConfirmedBy()
-	return _u
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (_u *FinanceNettingUpdateOne) SetCancelledAt(v time.Time) *FinanceNettingUpdateOne {
-	_u.mutation.SetCancelledAt(v)
-	return _u
-}
-
-// SetNillableCancelledAt sets the "cancelled_at" field if the given value is not nil.
-func (_u *FinanceNettingUpdateOne) SetNillableCancelledAt(v *time.Time) *FinanceNettingUpdateOne {
-	if v != nil {
-		_u.SetCancelledAt(*v)
-	}
-	return _u
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (_u *FinanceNettingUpdateOne) ClearCancelledAt() *FinanceNettingUpdateOne {
-	_u.mutation.ClearCancelledAt()
-	return _u
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (_u *FinanceNettingUpdateOne) SetCancelledBy(v uuid.UUID) *FinanceNettingUpdateOne {
-	_u.mutation.SetCancelledBy(v)
-	return _u
-}
-
-// SetNillableCancelledBy sets the "cancelled_by" field if the given value is not nil.
-func (_u *FinanceNettingUpdateOne) SetNillableCancelledBy(v *uuid.UUID) *FinanceNettingUpdateOne {
-	if v != nil {
-		_u.SetCancelledBy(*v)
-	}
-	return _u
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (_u *FinanceNettingUpdateOne) ClearCancelledBy() *FinanceNettingUpdateOne {
-	_u.mutation.ClearCancelledBy()
-	return _u
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (_u *FinanceNettingUpdateOne) SetCancellationReason(v string) *FinanceNettingUpdateOne {
-	_u.mutation.SetCancellationReason(v)
-	return _u
-}
-
-// SetNillableCancellationReason sets the "cancellation_reason" field if the given value is not nil.
-func (_u *FinanceNettingUpdateOne) SetNillableCancellationReason(v *string) *FinanceNettingUpdateOne {
-	if v != nil {
-		_u.SetCancellationReason(*v)
-	}
-	return _u
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (_u *FinanceNettingUpdateOne) ClearCancellationReason() *FinanceNettingUpdateOne {
-	_u.mutation.ClearCancellationReason()
-	return _u
-}
-
-// SetReversedAt sets the "reversed_at" field.
-func (_u *FinanceNettingUpdateOne) SetReversedAt(v time.Time) *FinanceNettingUpdateOne {
-	_u.mutation.SetReversedAt(v)
-	return _u
-}
-
-// SetNillableReversedAt sets the "reversed_at" field if the given value is not nil.
-func (_u *FinanceNettingUpdateOne) SetNillableReversedAt(v *time.Time) *FinanceNettingUpdateOne {
-	if v != nil {
-		_u.SetReversedAt(*v)
-	}
-	return _u
-}
-
-// ClearReversedAt clears the value of the "reversed_at" field.
-func (_u *FinanceNettingUpdateOne) ClearReversedAt() *FinanceNettingUpdateOne {
-	_u.mutation.ClearReversedAt()
-	return _u
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (_u *FinanceNettingUpdateOne) SetReversedBy(v uuid.UUID) *FinanceNettingUpdateOne {
-	_u.mutation.SetReversedBy(v)
-	return _u
-}
-
-// SetNillableReversedBy sets the "reversed_by" field if the given value is not nil.
-func (_u *FinanceNettingUpdateOne) SetNillableReversedBy(v *uuid.UUID) *FinanceNettingUpdateOne {
-	if v != nil {
-		_u.SetReversedBy(*v)
-	}
-	return _u
-}
-
-// ClearReversedBy clears the value of the "reversed_by" field.
-func (_u *FinanceNettingUpdateOne) ClearReversedBy() *FinanceNettingUpdateOne {
-	_u.mutation.ClearReversedBy()
-	return _u
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (_u *FinanceNettingUpdateOne) SetReversalReason(v string) *FinanceNettingUpdateOne {
-	_u.mutation.SetReversalReason(v)
-	return _u
-}
-
-// SetNillableReversalReason sets the "reversal_reason" field if the given value is not nil.
-func (_u *FinanceNettingUpdateOne) SetNillableReversalReason(v *string) *FinanceNettingUpdateOne {
-	if v != nil {
-		_u.SetReversalReason(*v)
-	}
-	return _u
-}
-
-// ClearReversalReason clears the value of the "reversal_reason" field.
-func (_u *FinanceNettingUpdateOne) ClearReversalReason() *FinanceNettingUpdateOne {
-	_u.mutation.ClearReversalReason()
-	return _u
-}
-
-// AddCommissionEconomicAdjustmentIDs adds the "commission_economic_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (_u *FinanceNettingUpdateOne) AddCommissionEconomicAdjustmentIDs(ids ...uuid.UUID) *FinanceNettingUpdateOne {
-	_u.mutation.AddCommissionEconomicAdjustmentIDs(ids...)
-	return _u
-}
-
-// AddCommissionEconomicAdjustments adds the "commission_economic_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_u *FinanceNettingUpdateOne) AddCommissionEconomicAdjustments(v ...*FinanceCommissionAdjustment) *FinanceNettingUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddCommissionEconomicAdjustmentIDs(ids...)
-}
-
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID.
-func (_u *FinanceNettingUpdateOne) SetConfirmedByUserID(id uuid.UUID) *FinanceNettingUpdateOne {
-	_u.mutation.SetConfirmedByUserID(id)
-	return _u
-}
-
-// SetNillableConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceNettingUpdateOne) SetNillableConfirmedByUserID(id *uuid.UUID) *FinanceNettingUpdateOne {
-	if id != nil {
-		_u = _u.SetConfirmedByUserID(*id)
-	}
-	return _u
-}
-
-// SetConfirmedByUser sets the "confirmed_by_user" edge to the User entity.
-func (_u *FinanceNettingUpdateOne) SetConfirmedByUser(v *User) *FinanceNettingUpdateOne {
-	return _u.SetConfirmedByUserID(v.ID)
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID.
-func (_u *FinanceNettingUpdateOne) SetCancelledByUserID(id uuid.UUID) *FinanceNettingUpdateOne {
-	_u.mutation.SetCancelledByUserID(id)
-	return _u
-}
-
-// SetNillableCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceNettingUpdateOne) SetNillableCancelledByUserID(id *uuid.UUID) *FinanceNettingUpdateOne {
-	if id != nil {
-		_u = _u.SetCancelledByUserID(*id)
-	}
-	return _u
-}
-
-// SetCancelledByUser sets the "cancelled_by_user" edge to the User entity.
-func (_u *FinanceNettingUpdateOne) SetCancelledByUser(v *User) *FinanceNettingUpdateOne {
-	return _u.SetCancelledByUserID(v.ID)
-}
-
-// SetReversedByUserID sets the "reversed_by_user" edge to the User entity by ID.
-func (_u *FinanceNettingUpdateOne) SetReversedByUserID(id uuid.UUID) *FinanceNettingUpdateOne {
-	_u.mutation.SetReversedByUserID(id)
-	return _u
-}
-
-// SetNillableReversedByUserID sets the "reversed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceNettingUpdateOne) SetNillableReversedByUserID(id *uuid.UUID) *FinanceNettingUpdateOne {
-	if id != nil {
-		_u = _u.SetReversedByUserID(*id)
-	}
-	return _u
-}
-
-// SetReversedByUser sets the "reversed_by_user" edge to the User entity.
-func (_u *FinanceNettingUpdateOne) SetReversedByUser(v *User) *FinanceNettingUpdateOne {
-	return _u.SetReversedByUserID(v.ID)
-}
-
 // AddAllocationIDs adds the "allocations" edge to the FinanceNettingAllocation entity by IDs.
 func (_u *FinanceNettingUpdateOne) AddAllocationIDs(ids ...uuid.UUID) *FinanceNettingUpdateOne {
 	_u.mutation.AddAllocationIDs(ids...)
@@ -1249,63 +454,9 @@ func (_u *FinanceNettingUpdateOne) AddAllocations(v ...*FinanceNettingAllocation
 	return _u.AddAllocationIDs(ids...)
 }
 
-// AddCommissionIDs adds the "commissions" edge to the FinanceCommission entity by IDs.
-func (_u *FinanceNettingUpdateOne) AddCommissionIDs(ids ...uuid.UUID) *FinanceNettingUpdateOne {
-	_u.mutation.AddCommissionIDs(ids...)
-	return _u
-}
-
-// AddCommissions adds the "commissions" edges to the FinanceCommission entity.
-func (_u *FinanceNettingUpdateOne) AddCommissions(v ...*FinanceCommission) *FinanceNettingUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddCommissionIDs(ids...)
-}
-
 // Mutation returns the FinanceNettingMutation object of the builder.
 func (_u *FinanceNettingUpdateOne) Mutation() *FinanceNettingMutation {
 	return _u.mutation
-}
-
-// ClearCommissionEconomicAdjustments clears all "commission_economic_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_u *FinanceNettingUpdateOne) ClearCommissionEconomicAdjustments() *FinanceNettingUpdateOne {
-	_u.mutation.ClearCommissionEconomicAdjustments()
-	return _u
-}
-
-// RemoveCommissionEconomicAdjustmentIDs removes the "commission_economic_adjustments" edge to FinanceCommissionAdjustment entities by IDs.
-func (_u *FinanceNettingUpdateOne) RemoveCommissionEconomicAdjustmentIDs(ids ...uuid.UUID) *FinanceNettingUpdateOne {
-	_u.mutation.RemoveCommissionEconomicAdjustmentIDs(ids...)
-	return _u
-}
-
-// RemoveCommissionEconomicAdjustments removes "commission_economic_adjustments" edges to FinanceCommissionAdjustment entities.
-func (_u *FinanceNettingUpdateOne) RemoveCommissionEconomicAdjustments(v ...*FinanceCommissionAdjustment) *FinanceNettingUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveCommissionEconomicAdjustmentIDs(ids...)
-}
-
-// ClearConfirmedByUser clears the "confirmed_by_user" edge to the User entity.
-func (_u *FinanceNettingUpdateOne) ClearConfirmedByUser() *FinanceNettingUpdateOne {
-	_u.mutation.ClearConfirmedByUser()
-	return _u
-}
-
-// ClearCancelledByUser clears the "cancelled_by_user" edge to the User entity.
-func (_u *FinanceNettingUpdateOne) ClearCancelledByUser() *FinanceNettingUpdateOne {
-	_u.mutation.ClearCancelledByUser()
-	return _u
-}
-
-// ClearReversedByUser clears the "reversed_by_user" edge to the User entity.
-func (_u *FinanceNettingUpdateOne) ClearReversedByUser() *FinanceNettingUpdateOne {
-	_u.mutation.ClearReversedByUser()
-	return _u
 }
 
 // ClearAllocations clears all "allocations" edges to the FinanceNettingAllocation entity.
@@ -1327,27 +478,6 @@ func (_u *FinanceNettingUpdateOne) RemoveAllocations(v ...*FinanceNettingAllocat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAllocationIDs(ids...)
-}
-
-// ClearCommissions clears all "commissions" edges to the FinanceCommission entity.
-func (_u *FinanceNettingUpdateOne) ClearCommissions() *FinanceNettingUpdateOne {
-	_u.mutation.ClearCommissions()
-	return _u
-}
-
-// RemoveCommissionIDs removes the "commissions" edge to FinanceCommission entities by IDs.
-func (_u *FinanceNettingUpdateOne) RemoveCommissionIDs(ids ...uuid.UUID) *FinanceNettingUpdateOne {
-	_u.mutation.RemoveCommissionIDs(ids...)
-	return _u
-}
-
-// RemoveCommissions removes "commissions" edges to FinanceCommission entities.
-func (_u *FinanceNettingUpdateOne) RemoveCommissions(v ...*FinanceCommission) *FinanceNettingUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveCommissionIDs(ids...)
 }
 
 // Where appends a list predicates to the FinanceNettingUpdate builder.
@@ -1407,24 +537,9 @@ func (_u *FinanceNettingUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FinanceNettingUpdateOne) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := financenetting.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceNetting.status": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Note(); ok {
 		if err := financenetting.NoteValidator(v); err != nil {
 			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "FinanceNetting.note": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.CancellationReason(); ok {
-		if err := financenetting.CancellationReasonValidator(v); err != nil {
-			return &ValidationError{Name: "cancellation_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceNetting.cancellation_reason": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.ReversalReason(); ok {
-		if err := financenetting.ReversalReasonValidator(v); err != nil {
-			return &ValidationError{Name: "reversal_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceNetting.reversal_reason": %w`, err)}
 		}
 	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
@@ -1471,9 +586,6 @@ func (_u *FinanceNettingUpdateOne) sqlSave(ctx context.Context) (_node *FinanceN
 	if value, ok := _u.mutation.SearchKeywords(); ok {
 		_spec.SetField(financenetting.FieldSearchKeywords, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(financenetting.FieldStatus, field.TypeEnum, value)
-	}
 	if value, ok := _u.mutation.BaseCurrencyAmount(); ok {
 		_spec.SetField(financenetting.FieldBaseCurrencyAmount, field.TypeString, value)
 	}
@@ -1494,168 +606,6 @@ func (_u *FinanceNettingUpdateOne) sqlSave(ctx context.Context) (_node *FinanceN
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
 		_spec.AddField(financenetting.FieldVersion, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.ConfirmedAt(); ok {
-		_spec.SetField(financenetting.FieldConfirmedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ConfirmedAtCleared() {
-		_spec.ClearField(financenetting.FieldConfirmedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.CancelledAt(); ok {
-		_spec.SetField(financenetting.FieldCancelledAt, field.TypeTime, value)
-	}
-	if _u.mutation.CancelledAtCleared() {
-		_spec.ClearField(financenetting.FieldCancelledAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.CancellationReason(); ok {
-		_spec.SetField(financenetting.FieldCancellationReason, field.TypeString, value)
-	}
-	if _u.mutation.CancellationReasonCleared() {
-		_spec.ClearField(financenetting.FieldCancellationReason, field.TypeString)
-	}
-	if value, ok := _u.mutation.ReversedAt(); ok {
-		_spec.SetField(financenetting.FieldReversedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ReversedAtCleared() {
-		_spec.ClearField(financenetting.FieldReversedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.ReversalReason(); ok {
-		_spec.SetField(financenetting.FieldReversalReason, field.TypeString, value)
-	}
-	if _u.mutation.ReversalReasonCleared() {
-		_spec.ClearField(financenetting.FieldReversalReason, field.TypeString)
-	}
-	if _u.mutation.CommissionEconomicAdjustmentsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionEconomicAdjustmentsTable,
-			Columns: []string{financenetting.CommissionEconomicAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedCommissionEconomicAdjustmentsIDs(); len(nodes) > 0 && !_u.mutation.CommissionEconomicAdjustmentsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionEconomicAdjustmentsTable,
-			Columns: []string{financenetting.CommissionEconomicAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CommissionEconomicAdjustmentsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionEconomicAdjustmentsTable,
-			Columns: []string{financenetting.CommissionEconomicAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.ConfirmedByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.ConfirmedByUserTable,
-			Columns: []string{financenetting.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ConfirmedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.ConfirmedByUserTable,
-			Columns: []string{financenetting.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.CancelledByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.CancelledByUserTable,
-			Columns: []string{financenetting.CancelledByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CancelledByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.CancelledByUserTable,
-			Columns: []string{financenetting.CancelledByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.ReversedByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.ReversedByUserTable,
-			Columns: []string{financenetting.ReversedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ReversedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.ReversedByUserTable,
-			Columns: []string{financenetting.ReversedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.AllocationsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1695,51 +645,6 @@ func (_u *FinanceNettingUpdateOne) sqlSave(ctx context.Context) (_node *FinanceN
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financenettingallocation.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.CommissionsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionsTable,
-			Columns: []string{financenetting.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedCommissionsIDs(); len(nodes) > 0 && !_u.mutation.CommissionsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionsTable,
-			Columns: []string{financenetting.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CommissionsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionsTable,
-			Columns: []string{financenetting.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

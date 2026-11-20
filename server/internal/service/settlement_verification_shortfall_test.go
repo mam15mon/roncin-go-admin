@@ -11,16 +11,14 @@ import (
 )
 
 func TestVerificationShortfallRequiresEachPermission(t *testing.T) {
-	for _, scenario := range []string{"缺流水创建", "缺流水确认", "缺汇率维护", "其他公司", "未带差额时不接受空流水ID"} {
+	for _, scenario := range []string{"缺流水创建", "缺汇率维护", "其他公司", "未带差额时不接受空流水ID"} {
 		t.Run(scenario, func(t *testing.T) {
 			org := uuid.New()
-			permissions := map[string]struct{}{access.FinanceVerificationCreate: {}, access.FinanceCashflowCreate: {}, access.FinanceCashflowUpdate: {}}
+			permissions := map[string]struct{}{access.FinanceVerificationCreate: {}, access.FinanceCashflowCreate: {}}
 			request := &v1.CreateVerificationRequest{Allocations: []*v1.VerificationAllocationInput{{BillId: uuid.NewString(), Amount: "40"}}, VerificationDate: "2026-11-14", IdempotencyKey: "permission-test", ShortfallCashflow: &v1.VerificationShortfallCashflow{OrganizationId: org.String(), Direction: "RECEIVABLE", SettlementPartyId: uuid.NewString(), Currency: "CNY", Amount: "40", TransactionDate: "2026-11-14", OurAccount: "收款账户", PaymentMethod: "BANK_TRANSFER"}}
 			switch scenario {
 			case "缺流水创建":
 				delete(permissions, access.FinanceCashflowCreate)
-			case "缺流水确认":
-				delete(permissions, access.FinanceCashflowUpdate)
 			case "缺汇率维护":
 				rate := "1"
 				request.ShortfallCashflow.ExchangeRate = &rate

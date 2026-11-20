@@ -36,14 +36,6 @@ type commissionApplicationRepoStub struct {
 	result *biz.FinanceCommissionApplication
 }
 
-func (s *commissionApplicationRepoStub) ApplicationSummary(_ context.Context, _ biz.WorkbenchScope, _ string) (*biz.WorkbenchApplicationSummary, error) {
-	return &biz.WorkbenchApplicationSummary{}, nil
-}
-
-func (s *commissionApplicationRepoStub) ListMyCandidates(_ context.Context, _ biz.WorkbenchScope, _ biz.WorkbenchApplicationCandidateFilter) (*biz.PagedList[*biz.WorkbenchApplicationCandidate], error) {
-	return &biz.PagedList[*biz.WorkbenchApplicationCandidate]{}, nil
-}
-
 func (s *commissionApplicationRepoStub) Submit(_ context.Context, _ biz.WorkbenchScope) (*biz.FinanceCommissionApplication, error) {
 	return &biz.FinanceCommissionApplication{}, nil
 }

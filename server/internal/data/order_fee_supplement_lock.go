@@ -2,124 +2,19 @@ package data
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
-	"fmt"
-	"sort"
-	"strings"
 
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
-	commissionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	commissionadjustmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
-	commissionlineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 )
 
-// financialLockEvidenceVersion 标识财务锁证据规范编码算法版本；编码语义变化时
-// 必须递增，旧申请按其固化版本与哈希复核，避免跨版本误判。
-const financialLockEvidenceVersion = "FIN_LOCK_EVIDENCE_V1"
-
-// financialLockEvidenceComponents 是财务锁证据的参与事实集合：与财务锁净额
-// 口径（financeCommissionLockNetAmount）完全同源，
-// 仅统计参与净额的 CONFIRMED/PAID 提成行与调整行。
-type financialLockEvidenceComponents struct {
-	lines       []*ent.FinanceCommissionLine
-	adjustments []*ent.FinanceCommissionAdjustment
-}
-
-// hash 按版本化规范编码计算证据哈希：组件类型 + 主键 + 方向 + 符号化 8 位金额，
-// 排序后编码；CONFIRMED 与 PAID 统一编码为 ACTIVE（状态不进入编码），同一提成
-// 或调整在 CONFIRMED 与 PAID 之间流转不改变证据。
-func (c *financialLockEvidenceComponents) hash() (string, error) {
-	parts := []string{"fin-lock-evidence/" + strings.ToLower(strings.TrimPrefix(financialLockEvidenceVersion, "FIN_LOCK_EVIDENCE_"))}
-	for _, line := range c.lines {
-		amount, err := decimalOf(line.CommissionAmount)
-		if err != nil {
-			return "", err
-		}
-		parts = append(parts, fmt.Sprintf("COMMISSION_LINE|%s|ACTIVE|%s", line.ID, amount.StringFixed(8)))
-	}
-	for _, adjustment := range c.adjustments {
-		amount, err := decimalOf(adjustment.Amount)
-		if err != nil {
-			return "", err
-		}
-		sign := "+"
-		if adjustment.Direction == commissionadjustmentent.DirectionDECREASE {
-			sign = "-"
-		}
-		parts = append(parts, fmt.Sprintf("COMMISSION_ADJUSTMENT|%s|%s|%s%s", adjustment.ID, adjustment.Direction, sign, amount.StringFixed(8)))
-	}
-	sort.Strings(parts)
-	digest := sha256.Sum256([]byte(strings.Join(parts, "\n")))
-	return hex.EncodeToString(digest[:]), nil
-}
-
-// netAmount 复用财务证据的提成经济净额口径。
-func (c *financialLockEvidenceComponents) netAmount() (decimal.Decimal, error) {
-	return financeCommissionLockNetAmount(c.lines, c.adjustments)
-}
-
-// loadFinancialLockEvidence 在当前事务客户端内读取参与净额的提成行与调整行。
-func loadFinancialLockEvidence(ctx context.Context, client *ent.Client, organizationID, orderID uuid.UUID) (*financialLockEvidenceComponents, error) {
-	lines, err := client.FinanceCommissionLine.Query().Where(
-		commissionlineent.OrganizationIDEQ(organizationID),
-		commissionlineent.OrderIDEQ(orderID),
-		commissionlineent.HasCommissionWith(commissionent.StatusIn(commissionent.StatusCONFIRMED, commissionent.StatusPAID)),
-	).WithCommission().All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	adjustments, err := client.FinanceCommissionAdjustment.Query().Where(
-		commissionadjustmentent.OrganizationIDEQ(organizationID),
-		commissionadjustmentent.OrderIDEQ(orderID),
-		commissionadjustmentent.StatusIn(commissionadjustmentent.StatusCONFIRMED, commissionadjustmentent.StatusPAID),
-	).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return &financialLockEvidenceComponents{lines: lines, adjustments: adjustments}, nil
-}
-
 // lockOrdersForFeeEconomics 固定顺序锁定经济来源关联的完整订单集合，并在锁内重验。
 func lockOrdersForFeeEconomics(ctx context.Context, tx *ent.Tx, organizationID, orderID uuid.UUID) (*ent.Order, error) {
-	ids, err := commissionEconomicExpandOrderIDs(ctx, tx.Client(), organizationID, []uuid.UUID{orderID})
+	order, err := tx.Order.Query().Where(orderent.IDEQ(orderID), orderent.OrganizationIDEQ(organizationID)).ForUpdate().Only(ctx)
 	if err != nil {
-		return nil, err
-	}
-	orders, err := tx.Order.Query().Where(orderent.IDIn(ids...), orderent.OrganizationIDEQ(organizationID)).Order(orderent.ByID()).ForUpdate().All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if len(orders) != len(ids) {
-		return nil, biz.ErrOrderNotFound
-	}
-	// 预读后可能有新提成父单提交；持有订单锁后复核集合，不在半途补锁其他订单。
-	freshIDs, err := commissionEconomicExpandOrderIDs(ctx, tx.Client(), organizationID, []uuid.UUID{orderID})
-	if err != nil {
-		return nil, err
-	}
-	if len(freshIDs) != len(ids) {
-		return nil, biz.ErrOrderStatusConflict
-	}
-	for i, id := range ids {
-		if freshIDs[i] != id {
-			return nil, biz.ErrOrderStatusConflict
-		}
-	}
-	var order *ent.Order
-	for _, candidate := range orders {
-		if candidate.ID == orderID {
-			order = candidate
-			break
-		}
-	}
-	if order == nil {
-		return nil, biz.ErrOrderNotFound
+		return nil, mapEntError(err, biz.ErrOrderNotFound, nil)
 	}
 	return order, nil
 }
@@ -150,18 +45,6 @@ func supplementLockEvidenceForOrder(ctx context.Context, client *ent.Client, org
 	if err != nil {
 		return nil, err
 	}
-	components, err := loadFinancialLockEvidence(ctx, client, organizationID, orderID)
-	if err != nil {
-		return nil, err
-	}
-	hash, err := components.hash()
-	if err != nil {
-		return nil, err
-	}
-	net, err := components.netAmount()
-	if err != nil {
-		return nil, err
-	}
 	return &biz.OrderFeeSupplementLockEvidence{
 		LockRecordID:             &record.ID,
 		ApprovedFeeReviewEventID: order.ApprovedFeeReviewEventID,
@@ -171,10 +54,6 @@ func supplementLockEvidenceForOrder(ctx context.Context, client *ent.Client, org
 		BusinessType:             string(businessType),
 		BusinessLocked:           order.LockedAt != nil,
 		BusinessLockGeneration:   order.LockGeneration,
-		FinancialLocked:          net.Sign() > 0,
-		FinancialEvidenceVersion: financialLockEvidenceVersion,
-		FinancialEvidenceHash:    hash,
-		FinancialNetAmount:       net,
 	}, nil
 }
 

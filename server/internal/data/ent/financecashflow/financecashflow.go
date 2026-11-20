@@ -31,8 +31,6 @@ const (
 	FieldIdempotencyKey = "idempotency_key"
 	// FieldDirection holds the string denoting the direction field in the database.
 	FieldDirection = "direction"
-	// FieldStatus holds the string denoting the status field in the database.
-	FieldStatus = "status"
 	// FieldSettlementPartyID holds the string denoting the settlement_party_id field in the database.
 	FieldSettlementPartyID = "settlement_party_id"
 	// FieldSettlementPartyName holds the string denoting the settlement_party_name field in the database.
@@ -67,24 +65,10 @@ const (
 	FieldNote = "note"
 	// FieldVersion holds the string denoting the version field in the database.
 	FieldVersion = "version"
-	// FieldConfirmedAt holds the string denoting the confirmed_at field in the database.
-	FieldConfirmedAt = "confirmed_at"
-	// FieldConfirmedBy holds the string denoting the confirmed_by field in the database.
-	FieldConfirmedBy = "confirmed_by"
-	// FieldCancelledAt holds the string denoting the cancelled_at field in the database.
-	FieldCancelledAt = "cancelled_at"
-	// FieldCancelledBy holds the string denoting the cancelled_by field in the database.
-	FieldCancelledBy = "cancelled_by"
-	// FieldCancellationReason holds the string denoting the cancellation_reason field in the database.
-	FieldCancellationReason = "cancellation_reason"
 	// EdgeOrganization holds the string denoting the organization edge name in mutations.
 	EdgeOrganization = "organization"
 	// EdgeSettlementParty holds the string denoting the settlement_party edge name in mutations.
 	EdgeSettlementParty = "settlement_party"
-	// EdgeConfirmedByUser holds the string denoting the confirmed_by_user edge name in mutations.
-	EdgeConfirmedByUser = "confirmed_by_user"
-	// EdgeCancelledByUser holds the string denoting the cancelled_by_user edge name in mutations.
-	EdgeCancelledByUser = "cancelled_by_user"
 	// EdgeVerificationAllocations holds the string denoting the verification_allocations edge name in mutations.
 	EdgeVerificationAllocations = "verification_allocations"
 	// Table holds the table name of the financecashflow in the database.
@@ -103,20 +87,6 @@ const (
 	SettlementPartyInverseTable = "partners"
 	// SettlementPartyColumn is the table column denoting the settlement_party relation/edge.
 	SettlementPartyColumn = "settlement_party_id"
-	// ConfirmedByUserTable is the table that holds the confirmed_by_user relation/edge.
-	ConfirmedByUserTable = "finance_cashflows"
-	// ConfirmedByUserInverseTable is the table name for the User entity.
-	// It exists in this package in order to avoid circular dependency with the "user" package.
-	ConfirmedByUserInverseTable = "users"
-	// ConfirmedByUserColumn is the table column denoting the confirmed_by_user relation/edge.
-	ConfirmedByUserColumn = "confirmed_by"
-	// CancelledByUserTable is the table that holds the cancelled_by_user relation/edge.
-	CancelledByUserTable = "finance_cashflows"
-	// CancelledByUserInverseTable is the table name for the User entity.
-	// It exists in this package in order to avoid circular dependency with the "user" package.
-	CancelledByUserInverseTable = "users"
-	// CancelledByUserColumn is the table column denoting the cancelled_by_user relation/edge.
-	CancelledByUserColumn = "cancelled_by"
 	// VerificationAllocationsTable is the table that holds the verification_allocations relation/edge.
 	VerificationAllocationsTable = "finance_verification_allocations"
 	// VerificationAllocationsInverseTable is the table name for the FinanceVerificationAllocation entity.
@@ -136,7 +106,6 @@ var Columns = []string{
 	FieldFlowNo,
 	FieldIdempotencyKey,
 	FieldDirection,
-	FieldStatus,
 	FieldSettlementPartyID,
 	FieldSettlementPartyName,
 	FieldCurrency,
@@ -154,11 +123,6 @@ var Columns = []string{
 	FieldBankReferenceNo,
 	FieldNote,
 	FieldVersion,
-	FieldConfirmedAt,
-	FieldConfirmedBy,
-	FieldCancelledAt,
-	FieldCancelledBy,
-	FieldCancellationReason,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -212,8 +176,6 @@ var (
 	NoteValidator func(string) error
 	// DefaultVersion holds the default value on creation for the "version" field.
 	DefaultVersion uint64
-	// CancellationReasonValidator is a validator for the "cancellation_reason" field. It is called by the builders before save.
-	CancellationReasonValidator func(string) error
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
@@ -238,33 +200,6 @@ func DirectionValidator(d Direction) error {
 		return nil
 	default:
 		return fmt.Errorf("financecashflow: invalid enum value for direction field: %q", d)
-	}
-}
-
-// Status defines the type for the "status" enum field.
-type Status string
-
-// StatusDRAFT is the default value of the Status enum.
-const DefaultStatus = StatusDRAFT
-
-// Status values.
-const (
-	StatusDRAFT     Status = "DRAFT"
-	StatusCONFIRMED Status = "CONFIRMED"
-	StatusCANCELLED Status = "CANCELLED"
-)
-
-func (s Status) String() string {
-	return string(s)
-}
-
-// StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
-func StatusValidator(s Status) error {
-	switch s {
-	case StatusDRAFT, StatusCONFIRMED, StatusCANCELLED:
-		return nil
-	default:
-		return fmt.Errorf("financecashflow: invalid enum value for status field: %q", s)
 	}
 }
 
@@ -336,11 +271,6 @@ func ByIdempotencyKey(opts ...sql.OrderTermOption) OrderOption {
 // ByDirection orders the results by the direction field.
 func ByDirection(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDirection, opts...).ToFunc()
-}
-
-// ByStatus orders the results by the status field.
-func ByStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStatus, opts...).ToFunc()
 }
 
 // BySettlementPartyID orders the results by the settlement_party_id field.
@@ -428,31 +358,6 @@ func ByVersion(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVersion, opts...).ToFunc()
 }
 
-// ByConfirmedAt orders the results by the confirmed_at field.
-func ByConfirmedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldConfirmedAt, opts...).ToFunc()
-}
-
-// ByConfirmedBy orders the results by the confirmed_by field.
-func ByConfirmedBy(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldConfirmedBy, opts...).ToFunc()
-}
-
-// ByCancelledAt orders the results by the cancelled_at field.
-func ByCancelledAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCancelledAt, opts...).ToFunc()
-}
-
-// ByCancelledBy orders the results by the cancelled_by field.
-func ByCancelledBy(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCancelledBy, opts...).ToFunc()
-}
-
-// ByCancellationReason orders the results by the cancellation_reason field.
-func ByCancellationReason(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCancellationReason, opts...).ToFunc()
-}
-
 // ByOrganizationField orders the results by organization field.
 func ByOrganizationField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -464,20 +369,6 @@ func ByOrganizationField(field string, opts ...sql.OrderTermOption) OrderOption 
 func BySettlementPartyField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newSettlementPartyStep(), sql.OrderByField(field, opts...))
-	}
-}
-
-// ByConfirmedByUserField orders the results by confirmed_by_user field.
-func ByConfirmedByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newConfirmedByUserStep(), sql.OrderByField(field, opts...))
-	}
-}
-
-// ByCancelledByUserField orders the results by cancelled_by_user field.
-func ByCancelledByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCancelledByUserStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -506,20 +397,6 @@ func newSettlementPartyStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(SettlementPartyInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, SettlementPartyTable, SettlementPartyColumn),
-	)
-}
-func newConfirmedByUserStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ConfirmedByUserInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, ConfirmedByUserTable, ConfirmedByUserColumn),
-	)
-}
-func newCancelledByUserStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CancelledByUserInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, CancelledByUserTable, CancelledByUserColumn),
 	)
 }
 func newVerificationAllocationsStep() *sqlgraph.Step {

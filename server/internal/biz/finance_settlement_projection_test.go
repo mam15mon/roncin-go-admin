@@ -34,26 +34,24 @@ func TestFinanceSettlementProjectionMergedCorrection(t *testing.T) {
 	}
 }
 
-func TestFinanceSettlementProjectionReversalKeepsLaterAssignment(t *testing.T) {
+func TestFinanceSettlementProjectionDeleteLatestRestoresPriorBalances(t *testing.T) {
 	bill := uuid.New()
 	a, b := uuid.New(), uuid.New()
 	at := time.Date(2026, 10, 13, 0, 0, 0, 0, time.UTC)
-	reversed := at.Add(3 * time.Minute)
 	lines := []FinanceSettlementLine{{BillID: bill, ID: a, FeeID: a, TotalAmount: decimal.NewFromInt(100)}, {BillID: bill, ID: b, FeeID: b, TotalAmount: decimal.NewFromInt(200)}}
-	first := FinanceSettlementEvent{SourceType: "VERIFICATION", SourceID: uuid.New(), AllocationID: uuid.New(), BillID: bill, Amount: decimal.NewFromInt(100), EffectiveAt: at, ReversedAt: &reversed}
+	first := FinanceSettlementEvent{SourceType: "VERIFICATION", SourceID: uuid.New(), AllocationID: uuid.New(), BillID: bill, Amount: decimal.NewFromInt(100), EffectiveAt: at}
 	later := FinanceSettlementEvent{SourceType: "VERIFICATION", SourceID: uuid.New(), AllocationID: uuid.New(), BillID: bill, Amount: decimal.NewFromInt(100), EffectiveAt: at.Add(time.Minute)}
-	prior, err := ProjectFinanceBillLineSettlements(lines, []FinanceSettlementEvent{first, later})
+	full, err := ProjectFinanceBillLineSettlements(lines, []FinanceSettlementEvent{later, first})
 	if err != nil {
 		t.Fatal(err)
 	}
-	first.ReversedAt = nil
-	original, err := ProjectFinanceBillLineSettlements(lines, []FinanceSettlementEvent{later, first})
+	prior, err := ProjectFinanceBillLineSettlements(lines, []FinanceSettlementEvent{first})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for i, line := range prior {
-		if line.Contributions[0].ReversedAt == nil || !line.SettledAmount.Equal(original[i].Contributions[1].Amount) {
-			t.Fatalf("后续归属改变: %+v", line)
+		if len(line.Contributions) != 1 || line.Contributions[0].SourceID != first.SourceID || !line.SettledAmount.Equal(full[i].Contributions[0].Amount) || !line.RemainingAmount.Equal(line.TotalAmount.Sub(line.SettledAmount)) {
+			t.Fatalf("删除最后结算后应恢复先前余额: %+v", line)
 		}
 	}
 }

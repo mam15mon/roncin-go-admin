@@ -36,7 +36,7 @@ func TestOrderFeeCorrectionListPaginationBounds(t *testing.T) {
 	} {
 		t.Run(s.name, func(t *testing.T) {
 			repo := &correctionPaginationRepo{}
-			uc := NewOrderFeeCorrectionUsecase(repo, nil, nil, nil)
+			uc := NewOrderFeeCorrectionUsecase(repo, nil, nil)
 			_, _, err := uc.List(context.Background(), &Principal{UserID: uuid.New()}, uuid.New(), uuid.New(), s.page, s.size)
 			if !s.valid {
 				if !errors.Is(err, ErrFeeCorrectionInvalid) || repo.authorized || repo.listed {

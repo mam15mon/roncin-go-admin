@@ -15,8 +15,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderabnormalcase"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderattachment"
@@ -54,44 +53,43 @@ import (
 // OrderQuery is the builder for querying Order entities.
 type OrderQuery struct {
 	config
-	ctx                               *QueryContext
-	order                             []order.OrderOption
-	inters                            []Interceptor
-	predicates                        []predicate.Order
-	withOrganization                  *OrganizationQuery
-	withCustomer                      *PartnerQuery
-	withShippingLine                  *ShippingLineQuery
-	withLifecycleEvents               *OrderLifecycleEventQuery
-	withCargoCategories               *OrderCargoCategoryQuery
-	withAttachments                   *OrderAttachmentQuery
-	withPersonnel                     *OrderPersonnelQuery
-	withContainers                    *OrderContainerQuery
-	withContainerRequests             *OrderContainerRequestQuery
-	withCargoItems                    *OrderCargoItemQuery
-	withShippingDocuments             *OrderShippingDocumentQuery
-	withReleasePods                   *OrderReleasePodQuery
-	withAbnormalCases                 *OrderAbnormalCaseQuery
-	withFeeReviewEvents               *OrderFeeReviewEventQuery
-	withFees                          *OrderFeeQuery
-	withFeeSupplementRequests         *OrderFeeSupplementRequestQuery
-	withFeeCorrectionRequests         *OrderFeeCorrectionRequestQuery
-	withFinanceBillLines              *FinanceBillLineQuery
-	withFinanceCommissionLines        *FinanceCommissionLineQuery
-	withFinanceCommissionAdjustments  *FinanceCommissionAdjustmentQuery
-	withCommissionAttributions        *OrderCommissionAttributionQuery
-	withSeaMasterBillLinks            *SeaMasterBillOrderLinkQuery
-	withSeaHouseBills                 *SeaHouseBillQuery
-	withSeaDocumentModeChangeEvents   *SeaDocumentModeChangeEventQuery
-	withSeaSharedContainerAllocations *SeaSharedContainerAllocationQuery
-	withSeaOrderSplitEvents           *SeaOrderSplitEventQuery
-	withSeaOrderSplitResults          *SeaOrderSplitResultQuery
-	withSeaOrderReassignmentEvents    *SeaOrderReassignmentEventQuery
-	withLockedByUser                  *UserQuery
-	withLockRecords                   *OrderLockRecordQuery
-	withUnlockRequests                *OrderUnlockRequestQuery
-	withSeaHouseBillVersions          *SeaHouseBillVersionQuery
-	withSeaDocumentVoidEvents         *SeaDocumentVoidEventQuery
-	modifiers                         []func(*sql.Selector)
+	ctx                                   *QueryContext
+	order                                 []order.OrderOption
+	inters                                []Interceptor
+	predicates                            []predicate.Order
+	withFinanceCommissionApplicationLines *FinanceCommissionApplicationLineQuery
+	withOrganization                      *OrganizationQuery
+	withCustomer                          *PartnerQuery
+	withShippingLine                      *ShippingLineQuery
+	withLifecycleEvents                   *OrderLifecycleEventQuery
+	withCargoCategories                   *OrderCargoCategoryQuery
+	withAttachments                       *OrderAttachmentQuery
+	withPersonnel                         *OrderPersonnelQuery
+	withContainers                        *OrderContainerQuery
+	withContainerRequests                 *OrderContainerRequestQuery
+	withCargoItems                        *OrderCargoItemQuery
+	withShippingDocuments                 *OrderShippingDocumentQuery
+	withReleasePods                       *OrderReleasePodQuery
+	withAbnormalCases                     *OrderAbnormalCaseQuery
+	withFeeReviewEvents                   *OrderFeeReviewEventQuery
+	withFees                              *OrderFeeQuery
+	withFeeSupplementRequests             *OrderFeeSupplementRequestQuery
+	withFeeCorrectionRequests             *OrderFeeCorrectionRequestQuery
+	withFinanceBillLines                  *FinanceBillLineQuery
+	withCommissionAttributions            *OrderCommissionAttributionQuery
+	withSeaMasterBillLinks                *SeaMasterBillOrderLinkQuery
+	withSeaHouseBills                     *SeaHouseBillQuery
+	withSeaDocumentModeChangeEvents       *SeaDocumentModeChangeEventQuery
+	withSeaSharedContainerAllocations     *SeaSharedContainerAllocationQuery
+	withSeaOrderSplitEvents               *SeaOrderSplitEventQuery
+	withSeaOrderSplitResults              *SeaOrderSplitResultQuery
+	withSeaOrderReassignmentEvents        *SeaOrderReassignmentEventQuery
+	withLockedByUser                      *UserQuery
+	withLockRecords                       *OrderLockRecordQuery
+	withUnlockRequests                    *OrderUnlockRequestQuery
+	withSeaHouseBillVersions              *SeaHouseBillVersionQuery
+	withSeaDocumentVoidEvents             *SeaDocumentVoidEventQuery
+	modifiers                             []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -126,6 +124,28 @@ func (_q *OrderQuery) Unique(unique bool) *OrderQuery {
 func (_q *OrderQuery) Order(o ...order.OrderOption) *OrderQuery {
 	_q.order = append(_q.order, o...)
 	return _q
+}
+
+// QueryFinanceCommissionApplicationLines chains the current query on the "finance_commission_application_lines" edge.
+func (_q *OrderQuery) QueryFinanceCommissionApplicationLines() *FinanceCommissionApplicationLineQuery {
+	query := (&FinanceCommissionApplicationLineClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(order.Table, order.FieldID, selector),
+			sqlgraph.To(financecommissionapplicationline.Table, financecommissionapplicationline.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, order.FinanceCommissionApplicationLinesTable, order.FinanceCommissionApplicationLinesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
 }
 
 // QueryOrganization chains the current query on the "organization" edge.
@@ -517,50 +537,6 @@ func (_q *OrderQuery) QueryFinanceBillLines() *FinanceBillLineQuery {
 			sqlgraph.From(order.Table, order.FieldID, selector),
 			sqlgraph.To(financebillline.Table, financebillline.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, order.FinanceBillLinesTable, order.FinanceBillLinesColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryFinanceCommissionLines chains the current query on the "finance_commission_lines" edge.
-func (_q *OrderQuery) QueryFinanceCommissionLines() *FinanceCommissionLineQuery {
-	query := (&FinanceCommissionLineClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(order.Table, order.FieldID, selector),
-			sqlgraph.To(financecommissionline.Table, financecommissionline.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, order.FinanceCommissionLinesTable, order.FinanceCommissionLinesColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryFinanceCommissionAdjustments chains the current query on the "finance_commission_adjustments" edge.
-func (_q *OrderQuery) QueryFinanceCommissionAdjustments() *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(order.Table, order.FieldID, selector),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, order.FinanceCommissionAdjustmentsTable, order.FinanceCommissionAdjustmentsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -1041,48 +1017,58 @@ func (_q *OrderQuery) Clone() *OrderQuery {
 		return nil
 	}
 	return &OrderQuery{
-		config:                            _q.config,
-		ctx:                               _q.ctx.Clone(),
-		order:                             append([]order.OrderOption{}, _q.order...),
-		inters:                            append([]Interceptor{}, _q.inters...),
-		predicates:                        append([]predicate.Order{}, _q.predicates...),
-		withOrganization:                  _q.withOrganization.Clone(),
-		withCustomer:                      _q.withCustomer.Clone(),
-		withShippingLine:                  _q.withShippingLine.Clone(),
-		withLifecycleEvents:               _q.withLifecycleEvents.Clone(),
-		withCargoCategories:               _q.withCargoCategories.Clone(),
-		withAttachments:                   _q.withAttachments.Clone(),
-		withPersonnel:                     _q.withPersonnel.Clone(),
-		withContainers:                    _q.withContainers.Clone(),
-		withContainerRequests:             _q.withContainerRequests.Clone(),
-		withCargoItems:                    _q.withCargoItems.Clone(),
-		withShippingDocuments:             _q.withShippingDocuments.Clone(),
-		withReleasePods:                   _q.withReleasePods.Clone(),
-		withAbnormalCases:                 _q.withAbnormalCases.Clone(),
-		withFeeReviewEvents:               _q.withFeeReviewEvents.Clone(),
-		withFees:                          _q.withFees.Clone(),
-		withFeeSupplementRequests:         _q.withFeeSupplementRequests.Clone(),
-		withFeeCorrectionRequests:         _q.withFeeCorrectionRequests.Clone(),
-		withFinanceBillLines:              _q.withFinanceBillLines.Clone(),
-		withFinanceCommissionLines:        _q.withFinanceCommissionLines.Clone(),
-		withFinanceCommissionAdjustments:  _q.withFinanceCommissionAdjustments.Clone(),
-		withCommissionAttributions:        _q.withCommissionAttributions.Clone(),
-		withSeaMasterBillLinks:            _q.withSeaMasterBillLinks.Clone(),
-		withSeaHouseBills:                 _q.withSeaHouseBills.Clone(),
-		withSeaDocumentModeChangeEvents:   _q.withSeaDocumentModeChangeEvents.Clone(),
-		withSeaSharedContainerAllocations: _q.withSeaSharedContainerAllocations.Clone(),
-		withSeaOrderSplitEvents:           _q.withSeaOrderSplitEvents.Clone(),
-		withSeaOrderSplitResults:          _q.withSeaOrderSplitResults.Clone(),
-		withSeaOrderReassignmentEvents:    _q.withSeaOrderReassignmentEvents.Clone(),
-		withLockedByUser:                  _q.withLockedByUser.Clone(),
-		withLockRecords:                   _q.withLockRecords.Clone(),
-		withUnlockRequests:                _q.withUnlockRequests.Clone(),
-		withSeaHouseBillVersions:          _q.withSeaHouseBillVersions.Clone(),
-		withSeaDocumentVoidEvents:         _q.withSeaDocumentVoidEvents.Clone(),
+		config:                                _q.config,
+		ctx:                                   _q.ctx.Clone(),
+		order:                                 append([]order.OrderOption{}, _q.order...),
+		inters:                                append([]Interceptor{}, _q.inters...),
+		predicates:                            append([]predicate.Order{}, _q.predicates...),
+		withFinanceCommissionApplicationLines: _q.withFinanceCommissionApplicationLines.Clone(),
+		withOrganization:                      _q.withOrganization.Clone(),
+		withCustomer:                          _q.withCustomer.Clone(),
+		withShippingLine:                      _q.withShippingLine.Clone(),
+		withLifecycleEvents:                   _q.withLifecycleEvents.Clone(),
+		withCargoCategories:                   _q.withCargoCategories.Clone(),
+		withAttachments:                       _q.withAttachments.Clone(),
+		withPersonnel:                         _q.withPersonnel.Clone(),
+		withContainers:                        _q.withContainers.Clone(),
+		withContainerRequests:                 _q.withContainerRequests.Clone(),
+		withCargoItems:                        _q.withCargoItems.Clone(),
+		withShippingDocuments:                 _q.withShippingDocuments.Clone(),
+		withReleasePods:                       _q.withReleasePods.Clone(),
+		withAbnormalCases:                     _q.withAbnormalCases.Clone(),
+		withFeeReviewEvents:                   _q.withFeeReviewEvents.Clone(),
+		withFees:                              _q.withFees.Clone(),
+		withFeeSupplementRequests:             _q.withFeeSupplementRequests.Clone(),
+		withFeeCorrectionRequests:             _q.withFeeCorrectionRequests.Clone(),
+		withFinanceBillLines:                  _q.withFinanceBillLines.Clone(),
+		withCommissionAttributions:            _q.withCommissionAttributions.Clone(),
+		withSeaMasterBillLinks:                _q.withSeaMasterBillLinks.Clone(),
+		withSeaHouseBills:                     _q.withSeaHouseBills.Clone(),
+		withSeaDocumentModeChangeEvents:       _q.withSeaDocumentModeChangeEvents.Clone(),
+		withSeaSharedContainerAllocations:     _q.withSeaSharedContainerAllocations.Clone(),
+		withSeaOrderSplitEvents:               _q.withSeaOrderSplitEvents.Clone(),
+		withSeaOrderSplitResults:              _q.withSeaOrderSplitResults.Clone(),
+		withSeaOrderReassignmentEvents:        _q.withSeaOrderReassignmentEvents.Clone(),
+		withLockedByUser:                      _q.withLockedByUser.Clone(),
+		withLockRecords:                       _q.withLockRecords.Clone(),
+		withUnlockRequests:                    _q.withUnlockRequests.Clone(),
+		withSeaHouseBillVersions:              _q.withSeaHouseBillVersions.Clone(),
+		withSeaDocumentVoidEvents:             _q.withSeaDocumentVoidEvents.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
+}
+
+// WithFinanceCommissionApplicationLines tells the query-builder to eager-load the nodes that are connected to
+// the "finance_commission_application_lines" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrderQuery) WithFinanceCommissionApplicationLines(opts ...func(*FinanceCommissionApplicationLineQuery)) *OrderQuery {
+	query := (&FinanceCommissionApplicationLineClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withFinanceCommissionApplicationLines = query
+	return _q
 }
 
 // WithOrganization tells the query-builder to eager-load the nodes that are connected to
@@ -1280,28 +1266,6 @@ func (_q *OrderQuery) WithFinanceBillLines(opts ...func(*FinanceBillLineQuery)) 
 		opt(query)
 	}
 	_q.withFinanceBillLines = query
-	return _q
-}
-
-// WithFinanceCommissionLines tells the query-builder to eager-load the nodes that are connected to
-// the "finance_commission_lines" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *OrderQuery) WithFinanceCommissionLines(opts ...func(*FinanceCommissionLineQuery)) *OrderQuery {
-	query := (&FinanceCommissionLineClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withFinanceCommissionLines = query
-	return _q
-}
-
-// WithFinanceCommissionAdjustments tells the query-builder to eager-load the nodes that are connected to
-// the "finance_commission_adjustments" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *OrderQuery) WithFinanceCommissionAdjustments(opts ...func(*FinanceCommissionAdjustmentQuery)) *OrderQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withFinanceCommissionAdjustments = query
 	return _q
 }
 
@@ -1526,7 +1490,8 @@ func (_q *OrderQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Order,
 	var (
 		nodes       = []*Order{}
 		_spec       = _q.querySpec()
-		loadedTypes = [33]bool{
+		loadedTypes = [32]bool{
+			_q.withFinanceCommissionApplicationLines != nil,
 			_q.withOrganization != nil,
 			_q.withCustomer != nil,
 			_q.withShippingLine != nil,
@@ -1545,8 +1510,6 @@ func (_q *OrderQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Order,
 			_q.withFeeSupplementRequests != nil,
 			_q.withFeeCorrectionRequests != nil,
 			_q.withFinanceBillLines != nil,
-			_q.withFinanceCommissionLines != nil,
-			_q.withFinanceCommissionAdjustments != nil,
 			_q.withCommissionAttributions != nil,
 			_q.withSeaMasterBillLinks != nil,
 			_q.withSeaHouseBills != nil,
@@ -1582,6 +1545,15 @@ func (_q *OrderQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Order,
 	}
 	if len(nodes) == 0 {
 		return nodes, nil
+	}
+	if query := _q.withFinanceCommissionApplicationLines; query != nil {
+		if err := _q.loadFinanceCommissionApplicationLines(ctx, query, nodes,
+			func(n *Order) { n.Edges.FinanceCommissionApplicationLines = []*FinanceCommissionApplicationLine{} },
+			func(n *Order, e *FinanceCommissionApplicationLine) {
+				n.Edges.FinanceCommissionApplicationLines = append(n.Edges.FinanceCommissionApplicationLines, e)
+			}); err != nil {
+			return nil, err
+		}
 	}
 	if query := _q.withOrganization; query != nil {
 		if err := _q.loadOrganization(ctx, query, nodes, nil,
@@ -1714,24 +1686,6 @@ func (_q *OrderQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Order,
 			return nil, err
 		}
 	}
-	if query := _q.withFinanceCommissionLines; query != nil {
-		if err := _q.loadFinanceCommissionLines(ctx, query, nodes,
-			func(n *Order) { n.Edges.FinanceCommissionLines = []*FinanceCommissionLine{} },
-			func(n *Order, e *FinanceCommissionLine) {
-				n.Edges.FinanceCommissionLines = append(n.Edges.FinanceCommissionLines, e)
-			}); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withFinanceCommissionAdjustments; query != nil {
-		if err := _q.loadFinanceCommissionAdjustments(ctx, query, nodes,
-			func(n *Order) { n.Edges.FinanceCommissionAdjustments = []*FinanceCommissionAdjustment{} },
-			func(n *Order, e *FinanceCommissionAdjustment) {
-				n.Edges.FinanceCommissionAdjustments = append(n.Edges.FinanceCommissionAdjustments, e)
-			}); err != nil {
-			return nil, err
-		}
-	}
 	if query := _q.withCommissionAttributions; query != nil {
 		if err := _q.loadCommissionAttributions(ctx, query, nodes,
 			func(n *Order) { n.Edges.CommissionAttributions = []*OrderCommissionAttribution{} },
@@ -1843,6 +1797,39 @@ func (_q *OrderQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Order,
 	return nodes, nil
 }
 
+func (_q *OrderQuery) loadFinanceCommissionApplicationLines(ctx context.Context, query *FinanceCommissionApplicationLineQuery, nodes []*Order, init func(*Order), assign func(*Order, *FinanceCommissionApplicationLine)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*Order)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(financecommissionapplicationline.FieldOrderID)
+	}
+	query.Where(predicate.FinanceCommissionApplicationLine(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(order.FinanceCommissionApplicationLinesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.OrderID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "order_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "order_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *OrderQuery) loadOrganization(ctx context.Context, query *OrganizationQuery, nodes []*Order, init func(*Order), assign func(*Order, *Organization)) error {
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*Order)
@@ -2368,66 +2355,6 @@ func (_q *OrderQuery) loadFinanceBillLines(ctx context.Context, query *FinanceBi
 	}
 	query.Where(predicate.FinanceBillLine(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(order.FinanceBillLinesColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.OrderID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "order_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *OrderQuery) loadFinanceCommissionLines(ctx context.Context, query *FinanceCommissionLineQuery, nodes []*Order, init func(*Order), assign func(*Order, *FinanceCommissionLine)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[uuid.UUID]*Order)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(financecommissionline.FieldOrderID)
-	}
-	query.Where(predicate.FinanceCommissionLine(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(order.FinanceCommissionLinesColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.OrderID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "order_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *OrderQuery) loadFinanceCommissionAdjustments(ctx context.Context, query *FinanceCommissionAdjustmentQuery, nodes []*Order, init func(*Order), assign func(*Order, *FinanceCommissionAdjustment)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[uuid.UUID]*Order)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(financecommissionadjustment.FieldOrderID)
-	}
-	query.Where(predicate.FinanceCommissionAdjustment(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(order.FinanceCommissionAdjustmentsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

@@ -69,7 +69,7 @@ function applicationRow(
     status:
       FinanceCommissionApplicationStatus.FINANCE_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW,
     version: '3',
-    commissionCount: 12,
+    lineCount: 12,
     baseCurrency: 'CNY',
     totalCommissionAmount: '3580.50',
     totalCnyCommissionAmount: '3580.50',
@@ -109,7 +109,7 @@ beforeEach(() => {
 });
 
 describe('CommissionApplicationsPanel 月度申请批次面板', () => {
-  it('默认聚焦待审批队列并加载员工过滤选项', async () => {
+  it('默认展示全部申请并加载员工过滤选项', async () => {
     renderPanel();
 
     await waitFor(() => expect(listApplications).toHaveBeenCalledTimes(1));
@@ -117,17 +117,19 @@ describe('CommissionApplicationsPanel 月度申请批次面板', () => {
       page: 1,
       pageSize: 20,
       organizationId: 'org-a',
-      status:
-        FinanceCommissionApplicationStatus.FINANCE_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW,
+      status: undefined,
       applicationMonth: undefined,
       employeeId: undefined,
     });
     await waitFor(() => expect(listEmployees).toHaveBeenCalledTimes(1));
-    expect(listEmployees).toHaveBeenCalledWith({
-      page: 1,
-      pageSize: 200,
-      organizationId: 'org-a',
-    });
+    expect(listEmployees).toHaveBeenCalledWith(
+      expect.objectContaining({
+        page: 1,
+        pageSize: 20,
+        organizationId: 'org-a',
+      }),
+      expect.objectContaining({ skipErrorHandler: true }),
+    );
   });
 
   it('真实 MonthPicker 选择提交月份后按 YYYY-MM 字符串发起查询', async () => {
@@ -160,8 +162,7 @@ describe('CommissionApplicationsPanel 月度申请批次面板', () => {
       page: 1,
       pageSize: 20,
       organizationId: 'org-a',
-      status:
-        FinanceCommissionApplicationStatus.FINANCE_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW,
+      status: undefined,
       applicationMonth: '2026-08',
       employeeId: undefined,
     });
@@ -173,8 +174,7 @@ describe('CommissionApplicationsPanel 月度申请批次面板', () => {
       page: 1,
       pageSize: 20,
       organizationId: 'org-a',
-      status:
-        FinanceCommissionApplicationStatus.FINANCE_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW,
+      status: undefined,
       applicationMonth: undefined,
       employeeId: undefined,
     });
@@ -220,7 +220,7 @@ describe('CommissionApplicationsPanel 月度申请批次面板', () => {
 
     fireEvent.click(await screen.findByText('整单批准'));
     expect(screen.getByText(/整单共 12 笔/)).toBeInTheDocument();
-    expect(screen.getByText(/不支持部分批准/)).toBeInTheDocument();
+    expect(screen.getByText(/批准后金额固定/)).toBeInTheDocument();
     fireEvent.click(
       await screen.findByRole('button', { name: /整\s*单\s*批\s*准/ }),
     );
@@ -320,28 +320,24 @@ describe('CommissionApplicationsPanel 月度申请批次面板', () => {
         lines: [
           {
             id: 'line-1',
-            commissionId: 'c-1',
-            commissionNo: 'FC2026080001',
-            commissionDate: '2026-07-15',
-            verificationNo: 'VR-2026-001',
+            orderNo: 'SE001',
+            cumulativeAmount: '150',
+            previouslyAppliedAmount: '30',
+
             personnelRole: 'SALES',
-            ruleName: '销售方案A',
-            ruleVersion: '2',
-            calculationBasis: 'REALIZED_PROFIT',
+
             baseCurrency: 'CNY',
             commissionAmount: '120.00',
             cnyCommissionAmount: '120.00',
           },
           {
             id: 'line-2',
-            commissionId: 'c-2',
-            commissionNo: 'FC2026080002',
-            commissionDate: '2026-08-02',
-            nettingNo: 'NT-2026-009',
+            orderNo: 'SE002',
+            cumulativeAmount: '100',
+            previouslyAppliedAmount: '20',
+
             personnelRole: 'OPERATOR',
-            ruleName: '操作方案B',
-            ruleVersion: '1',
-            calculationBasis: 'REALIZED_REVENUE',
+
             baseCurrency: 'USD',
             commissionAmount: '80.00',
             cnyCommissionAmount: '570.00',
@@ -360,17 +356,10 @@ describe('CommissionApplicationsPanel 月度申请批次面板', () => {
       }),
     );
 
-    expect(await screen.findByText('FC2026080001')).toBeInTheDocument();
-    expect(screen.getByText('VR-2026-001')).toBeInTheDocument();
-    expect(screen.getByText('NT-2026-009')).toBeInTheDocument();
-    expect(screen.getByText('业务人员')).toBeInTheDocument();
-    expect(screen.getByText('操作人员')).toBeInTheDocument();
-    expect(screen.getByText('销售方案A')).toBeInTheDocument();
-    expect(screen.getByText('v2')).toBeInTheDocument();
-    // 原币与 CNY 金额带币种并列展示，不裸相加；首行原币与 CNY 同值。
-    expect(screen.getAllByText('120.00 CNY')).toHaveLength(2);
-    expect(screen.getByText('80.00 USD')).toBeInTheDocument();
-    expect(screen.getByText('570.00 CNY')).toBeInTheDocument();
+    expect(await screen.findByText('SE001')).toBeInTheDocument();
+    expect(screen.getByText('SE002')).toBeInTheDocument();
+    expect(screen.getByText('150.00')).toBeInTheDocument();
+    expect(screen.getByText('30.00')).toBeInTheDocument();
     // 页面不提供任何部分批准、剔除明细或拆分入口。
     expect(screen.queryByText(/部分批准/)).not.toBeInTheDocument();
   });

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	financev1 "github.com/roncin/roncin-go-admin/server/api/finance/v1"
 	workbenchv1 "github.com/roncin/roncin-go-admin/server/api/workbench/v1"
 	"github.com/roncin/roncin-go-admin/server/internal/access"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
@@ -55,36 +56,6 @@ func workbenchScopeFromPrincipal(p *biz.Principal) biz.WorkbenchScope {
 	}
 }
 
-func workbenchStatusFromAPI(value workbenchv1.WorkbenchCommissionStatus) biz.CommissionStatus {
-	switch value {
-	case workbenchv1.WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_DRAFT:
-		return biz.CommissionDraft
-	case workbenchv1.WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_CONFIRMED:
-		return biz.CommissionConfirmed
-	case workbenchv1.WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_PAID:
-		return biz.CommissionPaid
-	case workbenchv1.WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_CANCELLED:
-		return biz.CommissionCancelled
-	default:
-		return ""
-	}
-}
-
-func workbenchStatusToAPI(value biz.CommissionStatus) workbenchv1.WorkbenchCommissionStatus {
-	switch value {
-	case biz.CommissionDraft:
-		return workbenchv1.WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_DRAFT
-	case biz.CommissionConfirmed:
-		return workbenchv1.WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_CONFIRMED
-	case biz.CommissionPaid:
-		return workbenchv1.WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_PAID
-	case biz.CommissionCancelled:
-		return workbenchv1.WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_CANCELLED
-	default:
-		return workbenchv1.WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_UNSPECIFIED
-	}
-}
-
 func workbenchOptionalString(value string) *string {
 	if value == "" {
 		return nil
@@ -109,16 +80,7 @@ func (s *WorkbenchService) GetWorkbenchOverview(ctx context.Context, _ *workbenc
 	if err != nil {
 		return nil, err
 	}
-	data := workbenchOverviewToAPI(overview)
-	// 申请摘要段与提成金额模块共用同一门禁：无资格员工不产生申请候选读取。
-	if overview.Eligible {
-		summary, summaryErr := s.applications.ApplicationSummary(ctx, scope, overview.BaseCurrency)
-		if summaryErr != nil {
-			return nil, summaryErr
-		}
-		data.ApplicationSummary = workbenchApplicationSummaryToAPI(summary)
-	}
-	return ok(ctx, &workbenchv1.GetWorkbenchOverviewResponse{Data: data}), nil
+	return ok(ctx, &workbenchv1.GetWorkbenchOverviewResponse{Data: workbenchOverviewToAPI(overview)}), nil
 }
 
 func workbenchOverviewToAPI(overview *biz.WorkbenchOverview) *workbenchv1.GetWorkbenchOverviewData {
@@ -134,9 +96,6 @@ func workbenchOverviewToAPI(overview *biz.WorkbenchOverview) *workbenchv1.GetWor
 			OpenAbnormalCount: int32(overview.Todos.OpenAbnormalCount),
 		},
 	}
-	if overview.CommissionSummary != nil {
-		data.CommissionSummary = workbenchCommissionSummaryToAPI(overview.CommissionSummary)
-	}
 	for _, item := range overview.RecentOrders {
 		data.RecentOrders = append(data.RecentOrders, workbenchRecentOrderToAPI(item))
 	}
@@ -144,34 +103,6 @@ func workbenchOverviewToAPI(overview *biz.WorkbenchOverview) *workbenchv1.GetWor
 		data.Finance = workbenchFinanceSummaryToAPI(overview.Finance)
 	}
 	return data
-}
-
-func workbenchCommissionSummaryToAPI(summary *biz.WorkbenchCommissionSummary) *workbenchv1.WorkbenchCommissionSummary {
-	result := &workbenchv1.WorkbenchCommissionSummary{
-		BaseCurrency:            summary.BaseCurrency,
-		DraftCount:              int32(summary.DraftCount),
-		DraftAmount:             summary.DraftAmount.StringFixed(8),
-		ConfirmedCount:          int32(summary.ConfirmedCount),
-		ConfirmedAmount:         summary.ConfirmedAmount.StringFixed(8),
-		PaidCount:               int32(summary.PaidCount),
-		PaidAmount:              summary.PaidAmount.StringFixed(8),
-		PaidAmountThisYear:      summary.PaidThisYear.StringFixed(8),
-		PaidAmountThisMonth:     summary.PaidThisMonth.StringFixed(8),
-		DecreaseDraftCount:      int32(summary.DecreaseDraftCount),
-		DecreaseDraftAmount:     summary.DecreaseDraftAmount.StringFixed(8),
-		DecreaseConfirmedCount:  int32(summary.DecreaseConfirmedCount),
-		DecreaseConfirmedAmount: summary.DecreaseConfirmedAmount.StringFixed(8),
-		DecreasePaidCount:       int32(summary.DecreasePaidCount),
-		DecreasePaidAmount:      summary.DecreasePaidAmount.StringFixed(8),
-	}
-	if summary.Estimated != nil {
-		result.Estimated = &workbenchv1.WorkbenchEstimatedOpportunity{
-			OpportunityCount: int32(summary.Estimated.OpportunityCount),
-			EstimatedAmount:  summary.Estimated.EstimatedAmount.StringFixed(8),
-			HasMore:          summary.Estimated.HasMore,
-		}
-	}
-	return result
 }
 
 func workbenchRecentOrderToAPI(item *biz.WorkbenchRecentOrder) *workbenchv1.WorkbenchRecentOrder {
@@ -189,13 +120,12 @@ func workbenchRecentOrderToAPI(item *biz.WorkbenchRecentOrder) *workbenchv1.Work
 
 func workbenchFinanceSummaryToAPI(summary *biz.WorkbenchFinanceSummary) *workbenchv1.WorkbenchFinanceSummary {
 	result := &workbenchv1.WorkbenchFinanceSummary{
-		CanReadCommission:              summary.CanReadCommission,
-		CanManageCommission:            summary.CanManageCommission,
-		ConfirmedCommissionCount:       int32(summary.ConfirmedCommissionCount),
-		PendingDecreaseCount:           int32(summary.PendingDecreaseCount),
-		PendingCorrectionApprovalCount: int32(summary.PendingCorrectionApprovalCount),
-		PendingCorrectionApprovals:     make([]*workbenchv1.WorkbenchCorrectionApprovalItem, 0, len(summary.PendingCorrectionApprovals)),
-		CorrectionApprovalsTruncated:   summary.CorrectionApprovalsTruncated,
+		CanReadCommission:                 summary.CanReadCommission,
+		CanManageCommission:               summary.CanManageCommission,
+		PendingCommissionApplicationCount: int32(summary.PendingCommissionApplicationCount),
+		PendingCorrectionApprovalCount:    int32(summary.PendingCorrectionApprovalCount),
+		PendingCorrectionApprovals:        make([]*workbenchv1.WorkbenchCorrectionApprovalItem, 0, len(summary.PendingCorrectionApprovals)),
+		CorrectionApprovalsTruncated:      summary.CorrectionApprovalsTruncated,
 	}
 	for _, item := range summary.PendingCorrectionApprovals {
 		result.PendingCorrectionApprovals = append(result.PendingCorrectionApprovals, &workbenchv1.WorkbenchCorrectionApprovalItem{
@@ -210,68 +140,6 @@ func workbenchFinanceSummaryToAPI(summary *biz.WorkbenchFinanceSummary) *workben
 			Reason:          item.Reason,
 			RequestedByName: item.RequestedByName,
 			RequestedAt:     workbenchTime(item.RequestedAt),
-		})
-	}
-	return result
-}
-
-func (s *WorkbenchService) ListMyCommissions(ctx context.Context, r *workbenchv1.ListMyCommissionsRequest) (*workbenchv1.ListMyCommissionsResponse, error) {
-	p, principalErr := biz.RequirePrincipal(ctx)
-	if principalErr != nil {
-		return nil, principalErr
-	}
-	page, pageSize, err := listPageValues(r.GetPage(), r.GetPageSize(), biz.ErrWorkbenchInvalid)
-	if err != nil {
-		return nil, err
-	}
-	result, err := s.usecase.ListMyCommissions(ctx, workbenchScopeFromPrincipal(p), biz.WorkbenchCommissionFilter{
-		Page:               page,
-		PageSize:           pageSize,
-		Status:             workbenchStatusFromAPI(r.GetStatus()),
-		CommissionDateFrom: financeOptionalString(r.CommissionDateFrom),
-		CommissionDateTo:   financeOptionalString(r.CommissionDateTo),
-	})
-	if err != nil {
-		return nil, err
-	}
-	data := make([]*workbenchv1.WorkbenchMyCommission, 0, len(result.Items))
-	for _, item := range result.Items {
-		data = append(data, workbenchMyCommissionToAPI(item))
-	}
-	return okList(ctx, &workbenchv1.ListMyCommissionsResponse{
-		Total:    int64(result.Total),
-		Page:     int32(result.Page),
-		PageSize: int32(result.PageSize),
-		Data:     data,
-	}), nil
-}
-
-func workbenchMyCommissionToAPI(item *biz.WorkbenchMyCommission) *workbenchv1.WorkbenchMyCommission {
-	result := &workbenchv1.WorkbenchMyCommission{
-		Id:               item.ID.String(),
-		CommissionNo:     item.CommissionNo,
-		Status:           workbenchStatusToAPI(item.Status),
-		PersonnelRole:    string(item.PersonnelRole),
-		RuleName:         item.RuleName,
-		CalculationBasis: item.CalculationBasis,
-		BaseCurrency:     item.BaseCurrency,
-		CommissionAmount: item.CommissionAmount.StringFixed(8),
-		CommissionDate:   item.CommissionDate,
-		VerificationNo:   item.VerificationNo,
-		NettingNo:        item.NettingNo,
-		CreatedAt:        workbenchTime(item.CreatedAt),
-		Adjustments:      make([]*workbenchv1.WorkbenchMyCommissionAdjustment, 0, len(item.Adjustments)),
-	}
-	for _, adjustmentItem := range item.Adjustments {
-		result.Adjustments = append(result.Adjustments, &workbenchv1.WorkbenchMyCommissionAdjustment{
-			Id:           adjustmentItem.ID.String(),
-			AdjustmentNo: adjustmentItem.AdjustmentNo,
-			Direction:    string(adjustmentItem.Direction),
-			SourceType:   string(adjustmentItem.SourceType),
-			Status:       workbenchStatusToAPI(adjustmentItem.Status),
-			Amount:       adjustmentItem.Amount.StringFixed(8),
-			Reason:       adjustmentItem.Reason,
-			CreatedAt:    workbenchTime(adjustmentItem.CreatedAt),
 		})
 	}
 	return result
@@ -346,6 +214,8 @@ func workbenchApplicationStatusToAPI(value biz.CommissionApplicationStatus) work
 		return workbenchv1.WorkbenchCommissionApplicationStatus_WORKBENCH_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW
 	case biz.CommissionApplicationRejected:
 		return workbenchv1.WorkbenchCommissionApplicationStatus_WORKBENCH_COMMISSION_APPLICATION_STATUS_REJECTED
+	case biz.CommissionApplicationPaid:
+		return workbenchv1.WorkbenchCommissionApplicationStatus_WORKBENCH_COMMISSION_APPLICATION_STATUS_PAID
 	case biz.CommissionApplicationApproved:
 		return workbenchv1.WorkbenchCommissionApplicationStatus_WORKBENCH_COMMISSION_APPLICATION_STATUS_APPROVED
 	default:
@@ -359,6 +229,8 @@ func workbenchApplicationStatusFromAPI(value workbenchv1.WorkbenchCommissionAppl
 		return biz.CommissionApplicationPendingReview
 	case workbenchv1.WorkbenchCommissionApplicationStatus_WORKBENCH_COMMISSION_APPLICATION_STATUS_REJECTED:
 		return biz.CommissionApplicationRejected
+	case workbenchv1.WorkbenchCommissionApplicationStatus_WORKBENCH_COMMISSION_APPLICATION_STATUS_PAID:
+		return biz.CommissionApplicationPaid
 	case workbenchv1.WorkbenchCommissionApplicationStatus_WORKBENCH_COMMISSION_APPLICATION_STATUS_APPROVED:
 		return biz.CommissionApplicationApproved
 	default:
@@ -377,63 +249,6 @@ func workbenchApplicationTimePointer(value *time.Time) *string {
 	return &formatted
 }
 
-func workbenchApplicationSummaryToAPI(summary *biz.WorkbenchApplicationSummary) *workbenchv1.WorkbenchApplicationSummary {
-	if summary == nil {
-		return nil
-	}
-	result := &workbenchv1.WorkbenchApplicationSummary{
-		BaseCurrency:       summary.BaseCurrency,
-		ApplyGroups:        make([]*workbenchv1.WorkbenchApplyMonthGroup, 0, len(summary.ApplyGroups)),
-		AccumulatingCount:  int32(summary.AccumulatingCount),
-		AccumulatingAmount: summary.AccumulatingAmount.StringFixed(8),
-		PendingReviewCount: int32(summary.PendingReviewCount),
-		ApprovedCount:      int32(summary.ApprovedCount),
-	}
-	for _, group := range summary.ApplyGroups {
-		result.ApplyGroups = append(result.ApplyGroups, &workbenchv1.WorkbenchApplyMonthGroup{
-			CommissionMonth:  group.CommissionMonth,
-			CommissionCount:  int32(group.CommissionCount),
-			CommissionAmount: group.CommissionAmount.StringFixed(8),
-		})
-	}
-	if summary.LatestApplication != nil {
-		latest := summary.LatestApplication
-		result.LatestApplication = &workbenchv1.WorkbenchApplicationBrief{
-			ApplicationId:         latest.ApplicationID.String(),
-			ApplicationMonth:      latest.ApplicationMonth,
-			Status:                workbenchApplicationStatusToAPI(latest.Status),
-			CommissionCount:       int32(latest.CommissionCount),
-			TotalCommissionAmount: latest.TotalCommissionAmount.StringFixed(8),
-			SubmittedAt:           workbenchTime(latest.SubmittedAt),
-		}
-	}
-	return result
-}
-
-func workbenchApplicationCandidateToAPI(item *biz.WorkbenchApplicationCandidate) *workbenchv1.WorkbenchApplicationCandidate {
-	result := &workbenchv1.WorkbenchApplicationCandidate{
-		VerificationNo:      workbenchOptionalString(item.VerificationNo),
-		NettingNo:           workbenchOptionalString(item.NettingNo),
-		CommissionDate:      item.CommissionDate,
-		PersonnelRole:       string(item.PersonnelRole),
-		RuleName:            workbenchOptionalString(item.RuleName),
-		CalculationBasis:    workbenchOptionalString(string(item.CalculationBasis)),
-		BaseCurrency:        item.BaseCurrency,
-		CommissionAmount:    item.CommissionAmount.StringFixed(8),
-		CnyCommissionAmount: item.CNYCommissionAmount.StringFixed(8),
-	}
-	if item.VerificationID != uuid.Nil {
-		result.VerificationId = workbenchOptionalString(item.VerificationID.String())
-	}
-	if item.NettingID != uuid.Nil {
-		result.NettingId = workbenchOptionalString(item.NettingID.String())
-	}
-	if item.RuleID != uuid.Nil {
-		result.RuleId = workbenchOptionalString(item.RuleID.String())
-	}
-	return result
-}
-
 func workbenchMyCommissionApplicationToAPI(item *biz.FinanceCommissionApplication) *workbenchv1.WorkbenchMyCommissionApplication {
 	return &workbenchv1.WorkbenchMyCommissionApplication{
 		Id:                       item.ID.String(),
@@ -441,7 +256,8 @@ func workbenchMyCommissionApplicationToAPI(item *biz.FinanceCommissionApplicatio
 		CoverageTo:               item.CoverageTo,
 		Status:                   workbenchApplicationStatusToAPI(item.Status),
 		Version:                  item.Version,
-		CommissionCount:          int32(item.CommissionCount),
+		LineCount:                int32(item.LineCount),
+		PaidAt:                   workbenchApplicationTimePointer(item.PaidAt),
 		BaseCurrency:             item.BaseCurrency,
 		TotalCommissionAmount:    item.TotalCommissionAmount.StringFixed(8),
 		TotalCnyCommissionAmount: item.TotalCNYCommissionAmount.StringFixed(8),
@@ -453,50 +269,39 @@ func workbenchMyCommissionApplicationToAPI(item *biz.FinanceCommissionApplicatio
 	}
 }
 
-func workbenchMyApplicationLineToAPI(item *biz.FinanceCommissionApplicationLine) *workbenchv1.WorkbenchMyApplicationLine {
-	return &workbenchv1.WorkbenchMyApplicationLine{
-		Id:                  item.ID.String(),
-		CommissionId:        item.CommissionID.String(),
-		CommissionDate:      item.CommissionDate,
-		VerificationNo:      item.VerificationNo,
-		NettingNo:           item.NettingNo,
-		PersonnelRole:       string(item.PersonnelRole),
-		RuleName:            item.RuleName,
-		CalculationBasis:    item.CalculationBasis,
-		BaseCurrency:        item.BaseCurrency,
-		CommissionAmount:    item.CommissionAmount.StringFixed(8),
-		CnyCommissionAmount: item.CNYCommissionAmount.StringFixed(8),
-		CreatedAt:           workbenchTime(item.CreatedAt),
+func (s *WorkbenchService) PreviewMyCommissionApplication(ctx context.Context, _ *workbenchv1.PreviewMyCommissionApplicationRequest) (*workbenchv1.PreviewMyCommissionApplicationResponse, error) {
+	p, err := biz.RequirePrincipal(ctx)
+	if err != nil {
+		return nil, err
 	}
+	estimate, err := s.applications.PreviewMyApplication(ctx, workbenchScopeFromPrincipal(p))
+	if err != nil {
+		return nil, err
+	}
+	return ok(ctx, &workbenchv1.PreviewMyCommissionApplicationResponse{Data: commissionEstimateToAPI(estimate)}), nil
 }
 
-func (s *WorkbenchService) ListMyApplicationCandidates(ctx context.Context, r *workbenchv1.ListMyApplicationCandidatesRequest) (*workbenchv1.ListMyApplicationCandidatesResponse, error) {
-	p, principalErr := biz.RequirePrincipal(ctx)
-	if principalErr != nil {
-		return nil, principalErr
-	}
-	page, pageSize, err := listPageValues(r.GetPage(), r.GetPageSize(), biz.ErrWorkbenchInvalid)
+func (s *WorkbenchService) GetMyCommissionEstimate(ctx context.Context, _ *workbenchv1.GetMyCommissionEstimateRequest) (*workbenchv1.GetMyCommissionEstimateResponse, error) {
+	p, err := biz.RequirePrincipal(ctx)
 	if err != nil {
 		return nil, err
 	}
-	result, err := s.applications.ListMyCandidates(ctx, workbenchScopeFromPrincipal(p), biz.WorkbenchApplicationCandidateFilter{
-		Page:            page,
-		PageSize:        pageSize,
-		CommissionMonth: financeOptionalString(r.CommissionMonth),
-	})
+	estimate, err := s.applications.EstimateMine(ctx, workbenchScopeFromPrincipal(p))
 	if err != nil {
 		return nil, err
 	}
-	data := make([]*workbenchv1.WorkbenchApplicationCandidate, 0, len(result.Items))
-	for _, item := range result.Items {
-		data = append(data, workbenchApplicationCandidateToAPI(item))
+	return ok(ctx, &workbenchv1.GetMyCommissionEstimateResponse{Data: commissionEstimateToAPI(estimate)}), nil
+}
+
+func (s *WorkbenchService) DeleteMyCommissionApplication(ctx context.Context, r *workbenchv1.DeleteMyCommissionApplicationRequest) (*workbenchv1.DeleteMyCommissionApplicationResponse, error) {
+	p, id, err := commissionApplicationPrincipalAndID(ctx, r.GetId())
+	if err != nil {
+		return nil, err
 	}
-	return okList(ctx, &workbenchv1.ListMyApplicationCandidatesResponse{
-		Total:    int64(result.Total),
-		Page:     int32(result.Page),
-		PageSize: int32(result.PageSize),
-		Data:     data,
-	}), nil
+	if err := s.applications.DeleteApplication(ctx, workbenchScopeFromPrincipal(p), id, r.GetExpectedVersion()); err != nil {
+		return nil, err
+	}
+	return ok(ctx, &workbenchv1.DeleteMyCommissionApplicationResponse{}), nil
 }
 
 func (s *WorkbenchService) SubmitMyCommissionApplication(ctx context.Context, _ *workbenchv1.SubmitMyCommissionApplicationRequest) (*workbenchv1.SubmitMyCommissionApplicationResponse, error) {
@@ -571,9 +376,9 @@ func (s *WorkbenchService) GetMyCommissionApplication(ctx context.Context, r *wo
 	if err != nil {
 		return nil, err
 	}
-	lines := make([]*workbenchv1.WorkbenchMyApplicationLine, 0, len(detail.Lines))
+	lines := make([]*financev1.FinanceCommissionApplicationLine, 0, len(detail.Lines))
 	for _, item := range detail.Lines {
-		lines = append(lines, workbenchMyApplicationLineToAPI(item))
+		lines = append(lines, commissionApplicationLineToAPI(item))
 	}
 	return ok(ctx, &workbenchv1.GetMyCommissionApplicationResponse{Data: &workbenchv1.WorkbenchMyCommissionApplicationDetail{
 		Application: workbenchMyCommissionApplicationToAPI(detail.Application),

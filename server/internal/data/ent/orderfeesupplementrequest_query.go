@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeesupplementrequest"
@@ -26,17 +25,16 @@ import (
 // OrderFeeSupplementRequestQuery is the builder for querying OrderFeeSupplementRequest entities.
 type OrderFeeSupplementRequestQuery struct {
 	config
-	ctx                       *QueryContext
-	order                     []orderfeesupplementrequest.OrderOption
-	inters                    []Interceptor
-	predicates                []predicate.OrderFeeSupplementRequest
-	withOrganization          *OrganizationQuery
-	withOrder                 *OrderQuery
-	withRequestedByUser       *UserQuery
-	withDecidedByUser         *UserQuery
-	withFees                  *OrderFeeQuery
-	withCommissionAdjustments *FinanceCommissionAdjustmentQuery
-	modifiers                 []func(*sql.Selector)
+	ctx                 *QueryContext
+	order               []orderfeesupplementrequest.OrderOption
+	inters              []Interceptor
+	predicates          []predicate.OrderFeeSupplementRequest
+	withOrganization    *OrganizationQuery
+	withOrder           *OrderQuery
+	withRequestedByUser *UserQuery
+	withDecidedByUser   *UserQuery
+	withFees            *OrderFeeQuery
+	modifiers           []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -176,28 +174,6 @@ func (_q *OrderFeeSupplementRequestQuery) QueryFees() *OrderFeeQuery {
 			sqlgraph.From(orderfeesupplementrequest.Table, orderfeesupplementrequest.FieldID, selector),
 			sqlgraph.To(orderfee.Table, orderfee.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, orderfeesupplementrequest.FeesTable, orderfeesupplementrequest.FeesColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryCommissionAdjustments chains the current query on the "commission_adjustments" edge.
-func (_q *OrderFeeSupplementRequestQuery) QueryCommissionAdjustments() *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(orderfeesupplementrequest.Table, orderfeesupplementrequest.FieldID, selector),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, orderfeesupplementrequest.CommissionAdjustmentsTable, orderfeesupplementrequest.CommissionAdjustmentsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -392,17 +368,16 @@ func (_q *OrderFeeSupplementRequestQuery) Clone() *OrderFeeSupplementRequestQuer
 		return nil
 	}
 	return &OrderFeeSupplementRequestQuery{
-		config:                    _q.config,
-		ctx:                       _q.ctx.Clone(),
-		order:                     append([]orderfeesupplementrequest.OrderOption{}, _q.order...),
-		inters:                    append([]Interceptor{}, _q.inters...),
-		predicates:                append([]predicate.OrderFeeSupplementRequest{}, _q.predicates...),
-		withOrganization:          _q.withOrganization.Clone(),
-		withOrder:                 _q.withOrder.Clone(),
-		withRequestedByUser:       _q.withRequestedByUser.Clone(),
-		withDecidedByUser:         _q.withDecidedByUser.Clone(),
-		withFees:                  _q.withFees.Clone(),
-		withCommissionAdjustments: _q.withCommissionAdjustments.Clone(),
+		config:              _q.config,
+		ctx:                 _q.ctx.Clone(),
+		order:               append([]orderfeesupplementrequest.OrderOption{}, _q.order...),
+		inters:              append([]Interceptor{}, _q.inters...),
+		predicates:          append([]predicate.OrderFeeSupplementRequest{}, _q.predicates...),
+		withOrganization:    _q.withOrganization.Clone(),
+		withOrder:           _q.withOrder.Clone(),
+		withRequestedByUser: _q.withRequestedByUser.Clone(),
+		withDecidedByUser:   _q.withDecidedByUser.Clone(),
+		withFees:            _q.withFees.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -461,17 +436,6 @@ func (_q *OrderFeeSupplementRequestQuery) WithFees(opts ...func(*OrderFeeQuery))
 		opt(query)
 	}
 	_q.withFees = query
-	return _q
-}
-
-// WithCommissionAdjustments tells the query-builder to eager-load the nodes that are connected to
-// the "commission_adjustments" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *OrderFeeSupplementRequestQuery) WithCommissionAdjustments(opts ...func(*FinanceCommissionAdjustmentQuery)) *OrderFeeSupplementRequestQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withCommissionAdjustments = query
 	return _q
 }
 
@@ -553,13 +517,12 @@ func (_q *OrderFeeSupplementRequestQuery) sqlAll(ctx context.Context, hooks ...q
 	var (
 		nodes       = []*OrderFeeSupplementRequest{}
 		_spec       = _q.querySpec()
-		loadedTypes = [6]bool{
+		loadedTypes = [5]bool{
 			_q.withOrganization != nil,
 			_q.withOrder != nil,
 			_q.withRequestedByUser != nil,
 			_q.withDecidedByUser != nil,
 			_q.withFees != nil,
-			_q.withCommissionAdjustments != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -611,15 +574,6 @@ func (_q *OrderFeeSupplementRequestQuery) sqlAll(ctx context.Context, hooks ...q
 		if err := _q.loadFees(ctx, query, nodes,
 			func(n *OrderFeeSupplementRequest) { n.Edges.Fees = []*OrderFee{} },
 			func(n *OrderFeeSupplementRequest, e *OrderFee) { n.Edges.Fees = append(n.Edges.Fees, e) }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withCommissionAdjustments; query != nil {
-		if err := _q.loadCommissionAdjustments(ctx, query, nodes,
-			func(n *OrderFeeSupplementRequest) { n.Edges.CommissionAdjustments = []*FinanceCommissionAdjustment{} },
-			func(n *OrderFeeSupplementRequest, e *FinanceCommissionAdjustment) {
-				n.Edges.CommissionAdjustments = append(n.Edges.CommissionAdjustments, e)
-			}); err != nil {
 			return nil, err
 		}
 	}
@@ -773,39 +727,6 @@ func (_q *OrderFeeSupplementRequestQuery) loadFees(ctx context.Context, query *O
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "supplement_request_id" returned %v for node %v`, *fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *OrderFeeSupplementRequestQuery) loadCommissionAdjustments(ctx context.Context, query *FinanceCommissionAdjustmentQuery, nodes []*OrderFeeSupplementRequest, init func(*OrderFeeSupplementRequest), assign func(*OrderFeeSupplementRequest, *FinanceCommissionAdjustment)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[uuid.UUID]*OrderFeeSupplementRequest)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(financecommissionadjustment.FieldSourceFeeSupplementRequestID)
-	}
-	query.Where(predicate.FinanceCommissionAdjustment(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(orderfeesupplementrequest.CommissionAdjustmentsColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.SourceFeeSupplementRequestID
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "source_fee_supplement_request_id" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "source_fee_supplement_request_id" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}

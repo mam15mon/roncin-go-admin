@@ -12,7 +12,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
-	adjustmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
+
 	orderfeeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	"github.com/shopspring/decimal"
 )
@@ -342,47 +342,4 @@ func TestOrderFeeSavePostgres(t *testing.T) {
 			t.Fatalf("版本只应递增一次: %+v %v", got, err)
 		}
 	})
-}
-
-// 已确认并已付的提成：整表保存的一次提交只做一次提成经济重算，已付事实保持，系统差额按合并后的成本给出。
-func TestOrderFeeSaveCommissionReconcileOncePostgres(t *testing.T) {
-	f := newFeeSupplementFixture(t)
-	o := f.createOrder("SAVECOMM-" + f.suffix)
-	f.approveInitialFees(o)
-	parent := f.createConfirmedCommissionWithSnapshot(o, "60", "10", "1000", "400")
-	cuc := biz.NewCommissionUsecase(NewCommissionRepo(f.data), nil, f.data)
-	if _, err := markCommissionPaidForTest(f.ctx, cuc, f.organizationID, f.approverID, parent.ID, parent.Version); err != nil {
-		t.Fatal(err)
-	}
-	unlockFeeTestOrder(t, f, o)
-	uc := normalFeeUsecaseForRollback(f)
-	result, err := uc.Save(f.ctx, f.organizationID, f.approverID, o.ID, biz.OrderFeePayable, uuid.NewString(),
-		[]*biz.OrderFeeSaveRowInput{saveRow(f, biz.OrderFeePayable, "a", nil, 100), saveRow(f, biz.OrderFeePayable, "b", nil, 50)}, allSavePerms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(result.Fees) != 3 {
-		t.Fatalf("应有基础应付与两条新增: %d", len(result.Fees))
-	}
-	rows, err := f.data.db.FinanceCommissionAdjustment.Query().Where(adjustmentent.CommissionIDEQ(parent.ID)).All(f.ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	net := decimal.RequireFromString("60")
-	for _, row := range rows {
-		amount := decimal.RequireFromString(row.Amount)
-		if row.Direction == adjustmentent.DirectionDECREASE {
-			net = net.Sub(amount)
-		} else {
-			net = net.Add(amount)
-		}
-	}
-	// 新增成本 150、比例 10% → 追回 15，净额 45；一次重算只生成一条系统差额。
-	if !net.Equal(decimal.RequireFromString("45")) || len(rows) != 1 {
-		t.Fatalf("提成净额=%s 调整条数=%d，预期 45 / 1", net, len(rows))
-	}
-	stored, err := f.data.db.FinanceCommission.Get(f.ctx, parent.ID)
-	if err != nil || stored.Status != "PAID" || !decimal.RequireFromString(stored.CommissionAmount).Equal(decimal.RequireFromString(parent.CommissionAmount)) {
-		t.Fatalf("已付提成事实不得改变: %+v %v", stored, err)
-	}
 }

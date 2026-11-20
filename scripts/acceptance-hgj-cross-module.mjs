@@ -170,10 +170,9 @@ for (const kind of orderKinds) {
     assert.equal(Number(agingBefore.total), 1, `${kind.code}${direction}未清账龄真实存在`);
     const cashflow = (await post('/api/v1/finance/cashflows', { organizationId: companyA.id, direction, settlementPartyId: partner.id, currency: 'CNY', amount: bill.totalAmount,
       transactionDate, ourAccount: `HGJ-${kind.code}-${stamp}`, paymentMethod: 'BANK_TRANSFER', idempotencyKey: `hgj-cash-${kind.code}-${direction}-${stamp}` })).data;
-    const confirmed = (await post(`/api/v1/finance/cashflows/${cashflow.id}/confirm`, { id: cashflow.id, expectedVersion: cashflow.version })).data;
     // 未开票不能核销；登记发票或明确免票后再办理资金分配。
     const uninvoiced = await raw('/api/v1/finance/verifications', { method: 'POST', body: JSON.stringify({
-      allocations: [{ cashflowId: confirmed.id, billId: bill.id, amount: bill.totalAmount }], verificationDate: transactionDate,
+      allocations: [{ cashflowId: cashflow.id, billId: bill.id, amount: bill.totalAmount }], verificationDate: transactionDate,
       idempotencyKey: `hgj-verify-no-invoice-${kind.code}-${direction}-${stamp}`,
     }) });
     assert.equal(uninvoiced.response.status, 409, `${kind.code}${direction}未开票核销被拒绝`);
@@ -183,25 +182,19 @@ for (const kind of orderKinds) {
       const registered = await post('/api/v1/finance/invoices/register', { idempotencyKey: `hgj-invoice-${kind.code}-${stamp}`, records: [invoiceRegistrationForBills([bill], { invoiceProfileId: profile.id, taxInvoiceNo: `HGJ-TAX-${kind.code}-${stamp}`, invoiceDate: transactionDate })] });
       invoiceId = registered.data[0].id;
     } else await post(`/api/v1/finance/bills/${bill.id}/invoice-exemption`, { id: bill.id, expectedVersion: bill.version, reason: '隔离验收：本笔应付按适用免票事实结清' });
-    const verification = (await post('/api/v1/finance/verifications', { allocations: [{ cashflowId: confirmed.id, billId: bill.id, amount: bill.totalAmount }], verificationDate: transactionDate,
+    const verification = (await post('/api/v1/finance/verifications', { allocations: [{ cashflowId: cashflow.id, billId: bill.id, amount: bill.totalAmount }], verificationDate: transactionDate,
       idempotencyKey: `hgj-verify-${kind.code}-${direction}-${stamp}`, note: '具备发票或免票事实后办理真实收付核销' })).data;
     bill = (await request(`/api/v1/finance/bills/${bill.id}`)).data;
     assert.equal(Number(bill.unverifiedAmount), 0);
     assert.equal(bill.completed, true, `${kind.code}${direction}账单核销与发票事实完成`);
     const agingAfter = await request(`/api/v1/finance/reports/aging?organizationId=${companyA.id}&direction=${direction}&keyword=${bill.billNo}&page=1&pageSize=200`);
     assert.equal(Number(agingAfter.total ?? 0), 0, `${kind.code}${direction}结清后不计当前账龄`);
-    billFacts.push({ direction, billId: bill.id, billNo: bill.billNo, amount: bill.totalAmount, invoiceId, invoiceExempt: direction === 'PAYABLE', cashflowId: confirmed.id,
-      transactionDate: confirmed.transactionDate, verificationId: verification.id, completed: bill.completed });
+    billFacts.push({ direction, billId: bill.id, billNo: bill.billNo, amount: bill.totalAmount, invoiceId, invoiceExempt: direction === 'PAYABLE', cashflowId: cashflow.id,
+      transactionDate: cashflow.transactionDate, verificationId: verification.id, completed: bill.completed });
   }
-  const commissionInput = { verificationId: billFacts[0].verificationId, employeeId: me.id, personnelRole: 'SALES', organizationId: companyA.id };
-  const preview = (await post('/api/v1/finance/commissions/preview', commissionInput)).data;
-  assert.equal(Number(preview.commissionAmount), 6, `${kind.code}100-40零税已实现利润按10%提成=6`);
-  const commission = (await post('/api/v1/finance/commissions', { ...commissionInput, idempotencyKey: `hgj-commission-${kind.code}-${stamp}` })).data;
-  const confirmedCommission = (await post(`/api/v1/finance/commissions/${commission.id}/confirm`, { id: commission.id, expectedVersion: commission.version })).data;
-  const payment = (await post(`/api/v1/finance/commissions/${commission.id}/payment-preview`, { id: commission.id, expectedVersion: confirmedCommission.version })).data;
-  const paid = (await post(`/api/v1/finance/commissions/${commission.id}/paid`, { id: commission.id, expectedVersion: confirmedCommission.version, previewToken: payment.previewToken,
-    actualAmount: payment.actualAmount, idempotencyKey: `hgj-paid-${kind.code}-${stamp}` })).data;
-  assert.equal(paid.status, 3, `${kind.code}提成实际标记支付事实`);
+  const estimate = (await request('/api/v1/workbench/commission-estimate')).data;
+  const commissionLine = estimate.lines?.find((line) => line.orderId === order.id);
+  assert.equal(Number(commissionLine?.commissionAmount), 6, `${kind.code}100-40零税已实现利润按10%提成=6`);
   const profitReport = await request(`/api/v1/finance/reports/profits?organizationId=${companyA.id}&keyword=${order.orderNo}&businessType=${kind.code}&dateFrom=${businessDate}&dateTo=${businessDate}&page=1&pageSize=200`);
   const profit = profitReport.data.find((item) => item.orderId === order.id);
   assert(profit && Number(profit.profitAmount) === 60 && Number(profit.netProfitAmount) === 60, `${kind.code}经营日期/含税未税利润60`);
@@ -213,7 +206,7 @@ for (const kind of orderKinds) {
     const ledger = await request(`/api/v1/finance/fees?organizationId=${companyA.id}&keyword=${encodeURIComponent(kind.air ? order.airExport.master.content.masterNo : order.seaMasterBill.masterNo)}&direction=${direction}&page=1&pageSize=200`);
     assert(ledger.data.some((item) => item.orderId === order.id), `${kind.code}${direction}台账真实主单搜索`);
   }
-  facts.push({ ...kind, orderId: order.id, orderNo: order.orderNo, order, businessDate, transactionDate, dangerousFields, bills: billFacts, commissionId: paid.id, commissionAmount: paid.commissionAmount, commissionStatus: paid.status });
+  facts.push({ ...kind, orderId: order.id, orderNo: order.orderNo, order, businessDate, transactionDate, dangerousFields, bills: billFacts, commissionAmount: commissionLine.commissionAmount });
   console.log(`[HGJ] ${kind.code}应收/应付、收付核销、登记/免票、提成及报表链通过`);
 }
 

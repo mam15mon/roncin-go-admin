@@ -117,8 +117,8 @@ func TestVerificationShortfallAtomicPostgres(t *testing.T) {
 				t.Fatalf("差额流水数量不符: %d %v", len(cashflows), err)
 			}
 			for _, item := range cashflows {
-				if item.ID != fixture.cashflowID && (item.Status != cash.StatusCONFIRMED || item.Amount != "40.00000000") {
-					t.Fatalf("差额流水未确认或金额错误: %s %s", item.Status, item.Amount)
+				if item.ID != fixture.cashflowID && item.Amount != "40.00000000" {
+					t.Fatalf("差额流水金额错误: %s", item.Amount)
 				}
 			}
 			if len(created.Allocations) != 2 || !created.Amount.Equal(decimal.NewFromInt(100)) {

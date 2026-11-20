@@ -154,7 +154,7 @@ func TestPlanFinanceNettingRejectsVersionMismatchAndDuplicates(t *testing.T) {
 	}
 }
 
-func TestValidateFinanceNettingConfirmation(t *testing.T) {
+func TestValidateFinanceNettingActivation(t *testing.T) {
 	receivable := nettingBillForTest(uuid.Must(uuid.NewV7()), OrderFeeReceivable, "100", "0", "0", 1)
 	payable := nettingBillForTest(uuid.Must(uuid.NewV7()), OrderFeePayable, "80", "0", "0", 1)
 	bills := []*FinanceNettingBill{receivable, payable}
@@ -166,11 +166,11 @@ func TestValidateFinanceNettingConfirmation(t *testing.T) {
 			{BillID: payable.ID, Direction: OrderFeePayable, Amount: decimal.RequireFromString("80")},
 		},
 	}
-	if err := ValidateFinanceNettingConfirmation(netting, bills); err != nil {
+	if err := ValidateFinanceNettingActivation(netting, bills); err != nil {
 		t.Fatalf("合法确认应通过: %v", err)
 	}
 	insufficient := nettingBillForTest(payable.ID, OrderFeePayable, "80", "30", "0", 1)
-	if err := ValidateFinanceNettingConfirmation(netting, []*FinanceNettingBill{receivable, insufficient}); err != ErrFinanceNettingBalance {
+	if err := ValidateFinanceNettingActivation(netting, []*FinanceNettingBill{receivable, insufficient}); err != ErrFinanceNettingBalance {
 		t.Fatalf("余额不足错误=%v", err)
 	}
 	wrongDirection := &FinanceNetting{
@@ -181,7 +181,7 @@ func TestValidateFinanceNettingConfirmation(t *testing.T) {
 			{BillID: payable.ID, Direction: OrderFeeReceivable, Amount: decimal.RequireFromString("80")},
 		},
 	}
-	if err := ValidateFinanceNettingConfirmation(wrongDirection, bills); err != ErrFinanceNettingInvalid {
+	if err := ValidateFinanceNettingActivation(wrongDirection, bills); err != ErrFinanceNettingInvalid {
 		t.Fatalf("分摊方向与账单不一致错误=%v", err)
 	}
 	unbalanced := &FinanceNetting{
@@ -192,7 +192,7 @@ func TestValidateFinanceNettingConfirmation(t *testing.T) {
 			{BillID: payable.ID, Direction: OrderFeePayable, Amount: decimal.RequireFromString("80")},
 		},
 	}
-	if err := ValidateFinanceNettingConfirmation(unbalanced, bills); err != ErrFinanceNettingInvalid {
+	if err := ValidateFinanceNettingActivation(unbalanced, bills); err != ErrFinanceNettingInvalid {
 		t.Fatalf("双向分摊合计不等错误=%v", err)
 	}
 }
@@ -232,23 +232,16 @@ func TestPlanBatchFinanceNettingsGroupsByPartyAndCurrency(t *testing.T) {
 		t.Fatalf("对冲金额错误: A=%s B=%s", byParty[partyA].Amount, byParty[partyB].Amount)
 	}
 	for _, netting := range nettings {
-		if netting.Status != FinanceNettingDraft || netting.BatchID == nil || *netting.BatchID != batchID {
-			t.Fatalf("批次对冲单应为草稿并关联批次: %#v", netting)
+		if netting.BatchID == nil || *netting.BatchID != batchID {
+			t.Fatalf("对冲单应关联批次: %#v", netting)
 		}
 		receivableSum, payableSum := decimal.Zero, decimal.Zero
-		activeSeen := false
 		for _, allocation := range netting.Allocations {
-			if allocation.Active {
-				activeSeen = true
-			}
 			if allocation.Direction == OrderFeeReceivable {
 				receivableSum = receivableSum.Add(allocation.Amount)
 			} else {
 				payableSum = payableSum.Add(allocation.Amount)
 			}
-		}
-		if activeSeen {
-			t.Fatalf("批次对冲分摊初始必须未生效: %#v", netting.Allocations)
 		}
 		if !receivableSum.Equal(netting.Amount) || !payableSum.Equal(netting.Amount) {
 			t.Fatalf("双向分摊合计必须等于对冲金额: %#v", netting)
@@ -307,7 +300,7 @@ type financeNettingRepoStub struct {
 	existing    *FinanceNetting
 	created     *FinanceNetting
 	lockedBills []*FinanceNettingBill
-	confirmErr  error
+	deleteErr   error
 }
 
 func (s *financeNettingRepoStub) GetByKey(context.Context, uuid.UUID, string) (*FinanceNetting, error) {
@@ -337,11 +330,11 @@ func (s *financeNettingRepoStub) Create(_ context.Context, _ uuid.UUID, _ uuid.U
 	return netting, nil
 }
 
-func (s *financeNettingRepoStub) Confirm(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, uint64, *AuditEvent) (*FinanceNetting, error) {
-	return nil, s.confirmErr
+func (s *financeNettingRepoStub) Delete(context.Context, []uuid.UUID, uuid.UUID, uuid.UUID, uint64) error {
+	return s.deleteErr
 }
 
-func TestFinanceNettingUsecaseCreateBuildsDraftNettingInTransaction(t *testing.T) {
+func TestFinanceNettingUsecaseCreateBuildsNettingInTransaction(t *testing.T) {
 	receivable := nettingBillForTest(uuid.Must(uuid.NewV7()), OrderFeeReceivable, "100", "0", "0", 1)
 	payable := nettingBillForTest(uuid.Must(uuid.NewV7()), OrderFeePayable, "60", "0", "0", 1)
 	repo := &financeNettingRepoStub{lockedBills: []*FinanceNettingBill{receivable, payable}}
@@ -354,7 +347,7 @@ func TestFinanceNettingUsecaseCreateBuildsDraftNettingInTransaction(t *testing.T
 	if err != nil {
 		t.Fatalf("创建对冲失败: %v", err)
 	}
-	if created.Status != FinanceNettingDraft || !created.Amount.Equal(decimal.RequireFromString("60")) || created.Version != 1 {
+	if !created.Amount.Equal(decimal.RequireFromString("60")) || created.Version != 1 {
 		t.Fatalf("对冲单字段错误: %#v", created)
 	}
 	if len(created.Allocations) != 2 || created.IdempotencyKey != "netting-key" || created.RequestHash == "" {
@@ -365,7 +358,7 @@ func TestFinanceNettingUsecaseCreateBuildsDraftNettingInTransaction(t *testing.T
 func TestFinanceNettingUsecaseCreateIdempotency(t *testing.T) {
 	receivable := nettingBillForTest(uuid.Must(uuid.NewV7()), OrderFeeReceivable, "100", "0", "0", 1)
 	payable := nettingBillForTest(uuid.Must(uuid.NewV7()), OrderFeePayable, "60", "0", "0", 1)
-	existing := &FinanceNetting{ID: uuid.New(), Status: FinanceNettingConfirmed}
+	existing := &FinanceNetting{ID: uuid.New()}
 	repo := &financeNettingRepoStub{existing: existing, lockedBills: []*FinanceNettingBill{receivable, payable}}
 	uc := NewFinanceNettingUsecase(repo, &financeBillTransactorStub{}, nil)
 	input := CreateFinanceNettingInput{Bills: nettingBillVersions(receivable, payable), IdempotencyKey: "netting-key"}
@@ -391,15 +384,6 @@ func TestFinanceNettingUsecaseCreateValidatesInput(t *testing.T) {
 	}
 	if _, err := uc.Create(t.Context(), uuid.New(), uuid.New(), CreateFinanceNettingInput{Bills: []FinanceNettingBillVersion{{BillID: uuid.New(), ExpectedVersion: 1}}}); err != ErrFinanceNettingInvalid {
 		t.Fatalf("幂等键缺失错误=%v", err)
-	}
-}
-
-func TestFinanceNettingUsecaseConfirmRejectsVersionConflict(t *testing.T) {
-	existing := &FinanceNetting{ID: uuid.New(), OrganizationID: uuid.New(), Status: FinanceNettingDraft, Version: 2}
-	repo := &financeNettingRepoStub{existing: existing}
-	uc := NewFinanceNettingUsecase(repo, &financeBillTransactorStub{}, nil)
-	if _, err := uc.Confirm(t.Context(), []uuid.UUID{existing.OrganizationID}, uuid.New(), existing.ID, 1); err != ErrFinanceNettingVersionConflict {
-		t.Fatalf("版本冲突错误=%v", err)
 	}
 }
 

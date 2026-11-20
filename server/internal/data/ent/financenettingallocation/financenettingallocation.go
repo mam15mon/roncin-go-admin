@@ -34,8 +34,6 @@ const (
 	FieldAmount = "amount"
 	// FieldBaseCurrencyAmount holds the string denoting the base_currency_amount field in the database.
 	FieldBaseCurrencyAmount = "base_currency_amount"
-	// FieldActive holds the string denoting the active field in the database.
-	FieldActive = "active"
 	// EdgeSourceFee holds the string denoting the source_fee edge name in mutations.
 	EdgeSourceFee = "source_fee"
 	// EdgeNetting holds the string denoting the netting edge name in mutations.
@@ -79,7 +77,6 @@ var Columns = []string{
 	FieldDirection,
 	FieldAmount,
 	FieldBaseCurrencyAmount,
-	FieldActive,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -101,8 +98,6 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// BillNoValidator is a validator for the "bill_no" field. It is called by the builders before save.
 	BillNoValidator func(string) error
-	// DefaultActive holds the default value on creation for the "active" field.
-	DefaultActive bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
@@ -181,11 +176,6 @@ func ByAmount(opts ...sql.OrderTermOption) OrderOption {
 // ByBaseCurrencyAmount orders the results by the base_currency_amount field.
 func ByBaseCurrencyAmount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBaseCurrencyAmount, opts...).ToFunc()
-}
-
-// ByActive orders the results by the active field.
-func ByActive(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldActive, opts...).ToFunc()
 }
 
 // BySourceFeeField orders the results by source_fee field.

@@ -37,11 +37,8 @@ func (s *financeCashflowRepoStub) Create(_ context.Context, item *FinanceCashflo
 	s.created = item
 	return item, nil
 }
-func (*financeCashflowRepoStub) Confirm(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, uint64, *AuditEvent) (*FinanceCashflow, error) {
-	return nil, nil
-}
-func (*financeCashflowRepoStub) Cancel(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, uint64, string, *AuditEvent) (*FinanceCashflow, error) {
-	return nil, nil
+func (*financeCashflowRepoStub) Delete(context.Context, []uuid.UUID, uuid.UUID, uuid.UUID, uint64) error {
+	return nil
 }
 
 func TestSameFinanceCashflowIntent(t *testing.T) {

@@ -14,7 +14,7 @@ import (
 )
 
 var (
-	// ErrFinanceBillFeesLocked 表示账单存在有效发票、核销、对冲（含草稿对冲）等财务事实，禁止增删费用。
+	// ErrFinanceBillFeesLocked 表示账单存在有效发票、核销、对冲等财务事实，禁止增删费用。
 	ErrFinanceBillFeesLocked = errors.Conflict(reasonFromProto(financev1.ErrorReason_ERROR_REASON_FINANCE_BILL_FEES_LOCKED), "账单已有发票、核销或对冲记录，不能增删费用；请先撤销相关财务记录")
 	// ErrFinanceBillLastFee 表示增删后账单不再有有效费用；释放全部费用须删除账单。
 	ErrFinanceBillLastFee = errors.Conflict(reasonFromProto(financev1.ErrorReason_ERROR_REASON_FINANCE_BILL_LAST_FEE), "账单至少保留一条费用；如需释放全部费用，请删除账单")
@@ -23,8 +23,7 @@ var (
 var financeBillFeeLockFactLabels = map[FinanceBillFeeLockFact]string{
 	FinanceBillFeeLockInvoice:          "发票",
 	FinanceBillFeeLockVerification:     "核销",
-	FinanceBillFeeLockNetting:          "已确认对冲",
-	FinanceBillFeeLockNettingDraft:     "草稿对冲",
+	FinanceBillFeeLockNetting:          "对冲",
 	FinanceBillFeeLockInvoiceExemption: "无需发票标记",
 }
 

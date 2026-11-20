@@ -139,7 +139,7 @@ func (r *financeBillRepo) List(ctx context.Context, organizationIDs []uuid.UUID,
 		bucket.UnverifiedBaseAmount = bucket.ReceivableBaseAmount.Add(bucket.PayableBaseAmount)
 	}
 	allocations, err := client.FinanceVerificationAllocation.Query().
-		Where(verificationallocationent.ActiveEQ(true), verificationallocationent.HasBillWith(summaryPredicates...)).
+		Where(verificationallocationent.HasBillWith(summaryPredicates...)).
 		WithBill(func(query *ent.FinanceBillQuery) {
 			query.Select(financebillent.FieldID, financebillent.FieldBaseCurrency)
 		}).All(ctx)
@@ -159,7 +159,7 @@ func (r *financeBillRepo) List(ctx context.Context, organizationIDs []uuid.UUID,
 		bucket.UnverifiedBaseAmount = bucket.UnverifiedBaseAmount.Sub(amount)
 	}
 	nettingAllocations, err := client.FinanceNettingAllocation.Query().
-		Where(financenettingallocationent.ActiveEQ(true), financenettingallocationent.HasBillWith(summaryPredicates...)).
+		Where(financenettingallocationent.HasBillWith(summaryPredicates...)).
 		WithBill(func(query *ent.FinanceBillQuery) {
 			query.Select(financebillent.FieldID, financebillent.FieldBaseCurrency)
 		}).All(ctx)
@@ -203,7 +203,7 @@ func (r *financeBillRepo) List(ctx context.Context, organizationIDs []uuid.UUID,
 	}
 	if len(overdueSummaryRows) > 0 {
 		overdueAllocations, err := client.FinanceVerificationAllocation.Query().
-			Where(verificationallocationent.ActiveEQ(true), verificationallocationent.HasBillWith(overduePredicates...)).
+			Where(verificationallocationent.HasBillWith(overduePredicates...)).
 			WithBill(func(query *ent.FinanceBillQuery) {
 				query.Select(financebillent.FieldID, financebillent.FieldBaseCurrency)
 			}).All(ctx)
@@ -224,7 +224,7 @@ func (r *financeBillRepo) List(ctx context.Context, organizationIDs []uuid.UUID,
 		}
 
 		overdueNettings, err := client.FinanceNettingAllocation.Query().
-			Where(financenettingallocationent.ActiveEQ(true), financenettingallocationent.HasBillWith(overduePredicates...)).
+			Where(financenettingallocationent.HasBillWith(overduePredicates...)).
 			WithBill(func(query *ent.FinanceBillQuery) {
 				query.Select(financebillent.FieldID, financebillent.FieldBaseCurrency)
 			}).All(ctx)
@@ -318,7 +318,7 @@ func (r *financeBillRepo) enrichVerificationAmounts(ctx context.Context, bills [
 	if err != nil {
 		return err
 	}
-	allocations, err := client.FinanceVerificationAllocation.Query().Where(verificationallocationent.BillIDIn(ids...), verificationallocationent.ActiveEQ(true)).All(ctx)
+	allocations, err := client.FinanceVerificationAllocation.Query().Where(verificationallocationent.BillIDIn(ids...)).All(ctx)
 	if err != nil {
 		return err
 	}

@@ -3,6 +3,7 @@ syntax = "proto3";
 package workbench.v1;
 
 import "access/v1/access.proto";
+import "finance/v1/settlement.proto";
 import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
 
@@ -18,11 +19,6 @@ service WorkbenchService {
   rpc GetWorkbenchOverview(GetWorkbenchOverviewRequest) returns (GetWorkbenchOverviewResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
     option (google.api.http) = {get: "/api/v1/workbench/overview"};
-  }
-  // ListMyCommissions 返回本人提成单与调整明细，服务端分页并支持状态/归属日期过滤。
-  rpc ListMyCommissions(ListMyCommissionsRequest) returns (ListMyCommissionsResponse) {
-    option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
-    option (google.api.http) = {get: "/api/v1/workbench/my-commissions"};
   }
   // ListMyReceivables 返回与本人提成归属相关的已确认应收未结项，服务端分页。
   rpc ListMyReceivables(ListMyReceivablesRequest) returns (ListMyReceivablesResponse) {
@@ -44,12 +40,17 @@ service WorkbenchService {
     option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
     option (google.api.http) = {get: "/api/v1/workbench/my-open-abnormal-cases"};
   }
-  // ListMyApplicationCandidates 返回本人截至上一自然月末、尚未进入任何申请的
-  // 合格提成候选，按提成归属月过滤并服务端分页；候选由服务端按现有计提口径
-  // 全量解析，不信任客户端传入的员工/组织/金额。
-  rpc ListMyApplicationCandidates(ListMyApplicationCandidatesRequest) returns (ListMyApplicationCandidatesResponse) {
+  rpc PreviewMyCommissionApplication(PreviewMyCommissionApplicationRequest) returns (PreviewMyCommissionApplicationResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
-    option (google.api.http) = {get: "/api/v1/workbench/application-candidates"};
+    option (google.api.http) = {get: "/api/v1/workbench/commission-applications/preview"};
+  }
+  rpc GetMyCommissionEstimate(GetMyCommissionEstimateRequest) returns (GetMyCommissionEstimateResponse) {
+    option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
+    option (google.api.http) = {get: "/api/v1/workbench/commission-estimate"};
+  }
+  rpc DeleteMyCommissionApplication(DeleteMyCommissionApplicationRequest) returns (DeleteMyCommissionApplicationResponse) {
+    option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
+    option (google.api.http) = {delete: "/api/v1/workbench/commission-applications/{id}"};
   }
   // SubmitMyCommissionApplication 提交本人月度提成申请（仅用于新建）：无业务参数，
   // 服务端以当前会话组织与本人身份全量重算候选并固化申请头与明细快照；当前
@@ -82,18 +83,7 @@ service WorkbenchService {
 
 message GetWorkbenchOverviewRequest {}
 
-// WorkbenchCommissionStatus 与财务提成/调整单状态语义对齐；工作台只做分桶展示。
-enum WorkbenchCommissionStatus {
-  WORKBENCH_COMMISSION_STATUS_UNSPECIFIED = 0;
-  WORKBENCH_COMMISSION_STATUS_DRAFT = 1;
-  WORKBENCH_COMMISSION_STATUS_CONFIRMED = 2;
-  WORKBENCH_COMMISSION_STATUS_PAID = 3;
-  WORKBENCH_COMMISSION_STATUS_CANCELLED = 4;
-}
-
-// GetWorkbenchOverviewResponse 中 has_commission_eligibility 为 optional bool 且
-// 服务端始终赋值：门禁为假时 commission_summary 保持缺省，前端从首次渲染起就
-// 不出现提成模块（不渲染标题、骨架、入口或零金额卡片）。
+// has_commission_eligibility 为 optional bool，由服务端始终赋值。
 message GetWorkbenchOverviewResponse {
   bool success = 1;
   int32 code = 2;
@@ -110,13 +100,11 @@ message GetWorkbenchOverviewData {
   optional string next_effective_date = 2;
   // base_currency 是当前工作区组织本位币；summary 中全部金额均为该本位币口径。
   string base_currency = 3;
-  WorkbenchCommissionSummary commission_summary = 4;
+  reserved 4, 8;
+  reserved "commission_summary", "application_summary";
   repeated WorkbenchRecentOrder recent_orders = 5;
   WorkbenchTodoSummary todos = 6;
   WorkbenchFinanceSummary finance = 7;
-  // application_summary 是本人月度提成申请摘要段：可申请分组、本月累计中与
-  // 审批中/已批准计数及最近申请概要；金额全部为组织本位币口径。
-  WorkbenchApplicationSummary application_summary = 8;
 }
 
 // WorkbenchCommissionApplicationStatus 是本人月度提成申请状态；与财务侧申请
@@ -126,71 +114,7 @@ enum WorkbenchCommissionApplicationStatus {
   WORKBENCH_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW = 1;
   WORKBENCH_COMMISSION_APPLICATION_STATUS_REJECTED = 2;
   WORKBENCH_COMMISSION_APPLICATION_STATUS_APPROVED = 3;
-}
-
-// WorkbenchApplicationSummary 按自然月汇总本人申请事实：
-// 可申请=截至上一自然月末仍未进入任何申请的合格提成（按提成归属月分组）；
-// 本月累计中=当前自然月尚未结束、只能累计展示的合格提成；
-// 审批中/已批准为本人全部历史申请计数；最近申请概要尚无申请时缺省。
-message WorkbenchApplicationSummary {
-  string base_currency = 1;
-  repeated WorkbenchApplyMonthGroup apply_groups = 2;
-  int32 accumulating_count = 3;
-  string accumulating_amount = 4;
-  int32 pending_review_count = 5;
-  int32 approved_count = 6;
-  optional WorkbenchApplicationBrief latest_application = 7;
-}
-
-// WorkbenchApplyMonthGroup 是单个提成归属月的可申请汇总：金额为本位币合计。
-message WorkbenchApplyMonthGroup {
-  string commission_month = 1;
-  int32 commission_count = 2;
-  string commission_amount = 3;
-}
-
-// WorkbenchApplicationBrief 是最近一张申请的最小概要，用于首页入口展示。
-message WorkbenchApplicationBrief {
-  string application_id = 1;
-  string application_month = 2;
-  WorkbenchCommissionApplicationStatus status = 3;
-  int32 commission_count = 4;
-  string total_commission_amount = 5;
-  string submitted_at = 6;
-}
-
-// WorkbenchCommissionSummary 提成卡严格分桶：
-// DRAFT=待财务确认；CONFIRMED=已确认待发；PAID=已发放；CANCELLED 不计入有效金额。
-// 冲减三阶段：DRAFT=待处理、尚未扣回；CONFIRMED=已确认、尚未实际扣回；PAID=已扣回。
-// 预计机会不属于任何已确认/已发金额，仅表示尚未生成的可靠估算。
-message WorkbenchCommissionSummary {
-  string base_currency = 1;
-  int32 draft_count = 2;
-  string draft_amount = 3;
-  int32 confirmed_count = 4;
-  string confirmed_amount = 5;
-  int32 paid_count = 6;
-  string paid_amount = 7;
-  string paid_amount_this_year = 8;
-  string paid_amount_this_month = 9;
-  int32 decrease_draft_count = 10;
-  string decrease_draft_amount = 11;
-  int32 decrease_confirmed_count = 12;
-  string decrease_confirmed_amount = 13;
-  int32 decrease_paid_count = 14;
-  string decrease_paid_amount = 15;
-  WorkbenchEstimatedOpportunity estimated = 16;
-}
-
-// WorkbenchEstimatedOpportunity 是「预计可计提」摘要：本人已有可计算的有效应收
-// 核销/对冲来源，且来源归属日期能唯一匹配本人对应身份的有效方案与员工分配，
-// 但尚无对应有效基础提成单。estimated_amount 为按现有提成口径的估算值，
-// 不得并入已确认或已发金额；has_more 为真时表示候选超出服务端有界扫描上限，
-// 金额仅为不完整下界，页面应提示而非当作精确合计。
-message WorkbenchEstimatedOpportunity {
-  int32 opportunity_count = 1;
-  string estimated_amount = 2;
-  bool has_more = 3;
+  WORKBENCH_COMMISSION_APPLICATION_STATUS_PAID = 4;
 }
 
 message WorkbenchRecentOrder {
@@ -221,11 +145,10 @@ message WorkbenchTodoSummary {
 message WorkbenchFinanceSummary {
   bool can_read_commission = 1;
   bool can_manage_commission = 2;
-  // confirmed_commission_count 是当前组织已确认待发提成数量（组织范围）。
-  int32 confirmed_commission_count = 3;
-  // pending_decrease_count 是当前组织已确认、尚未执行的冲减建议数量。
-  int32 pending_decrease_count = 4;
-  reserved 5, 6, 7;
+  reserved 3, 4, 5, 6, 7;
+  reserved "confirmed_commission_count", "pending_decrease_count";
+  // 当前公司待财务审批的月度提成申请数量。
+  int32 pending_commission_application_count = 11;
   reserved "pending_supplement_approval_count", "pending_supplement_approvals", "supplement_approvals_truncated";
   int32 pending_correction_approval_count = 8;
   repeated WorkbenchCorrectionApprovalItem pending_correction_approvals = 9;
@@ -246,52 +169,6 @@ message WorkbenchCorrectionApprovalItem {
   string requested_by_name = 9;
   string requested_at = 10;
   string business_type = 11;
-}
-
-message ListMyCommissionsRequest {
-  int32 page = 1;
-  int32 page_size = 2;
-  optional WorkbenchCommissionStatus status = 3;
-  optional string commission_date_from = 4;
-  optional string commission_date_to = 5;
-}
-
-message ListMyCommissionsResponse {
-  bool success = 1;
-  int32 code = 2;
-  string message = 3;
-  string trace_id = 4;
-  int64 total = 5;
-  int32 page = 6;
-  int32 page_size = 7;
-  repeated WorkbenchMyCommission data = 8;
-}
-
-message WorkbenchMyCommission {
-  string id = 1;
-  string commission_no = 2;
-  WorkbenchCommissionStatus status = 3;
-  string personnel_role = 4;
-  optional string rule_name = 5;
-  optional string calculation_basis = 6;
-  string base_currency = 7;
-  string commission_amount = 8;
-  string commission_date = 9;
-  optional string verification_no = 10;
-  optional string netting_no = 11;
-  string created_at = 12;
-  repeated WorkbenchMyCommissionAdjustment adjustments = 13;
-}
-
-message WorkbenchMyCommissionAdjustment {
-  string id = 1;
-  string adjustment_no = 2;
-  string direction = 3;
-  WorkbenchCommissionStatus status = 4;
-  string amount = 5;
-  string reason = 6;
-  string created_at = 7;
- string source_type = 8;
 }
 
 message ListMyReceivablesRequest {
@@ -339,43 +216,6 @@ message ListMyRecentOrdersResponse {
   int32 page = 6;
   int32 page_size = 7;
   repeated WorkbenchRecentOrder data = 8;
-}
-
-message ListMyApplicationCandidatesRequest {
-  int32 page = 1;
-  int32 page_size = 2;
-  // 按提成归属月过滤（YYYY-MM）；缺省返回全部可申请候选（截至上一自然月末）。
-  optional string commission_month = 3;
-}
-
-message ListMyApplicationCandidatesResponse {
-  bool success = 1;
-  int32 code = 2;
-  string message = 3;
-  string trace_id = 4;
-  int64 total = 5;
-  int32 page = 6;
-  int32 page_size = 7;
-  repeated WorkbenchApplicationCandidate data = 8;
-}
-
-// WorkbenchApplicationCandidate 是单条可申请提成候选：以核销/对冲来源为身份
-// （恰好一个非空），金额为按现有提成口径的服务端计算值，尚未生成的提成事实
-// 以提交申请时受控创建为准；候选不携带 commission_id。
-message WorkbenchApplicationCandidate {
-  optional string verification_id = 1;
-  optional string verification_no = 2;
-  optional string netting_id = 3;
-  optional string netting_no = 4;
-  // 提成归属日期（YYYY-MM-DD）：核销日期或对冲确认日期。
-  string commission_date = 5;
-  string personnel_role = 6;
-  optional string rule_id = 7;
-  optional string rule_name = 8;
-  optional string calculation_basis = 9;
-  string base_currency = 10;
-  string commission_amount = 11;
-  string cny_commission_amount = 12;
 }
 
 message SubmitMyCommissionApplicationRequest {}
@@ -429,7 +269,7 @@ message WorkbenchMyCommissionApplication {
   string coverage_to = 3;
   WorkbenchCommissionApplicationStatus status = 4;
   uint64 version = 5;
-  int32 commission_count = 6;
+  int32 line_count = 6;
   string base_currency = 7;
   string total_commission_amount = 8;
   string total_cny_commission_amount = 9;
@@ -438,6 +278,7 @@ message WorkbenchMyCommissionApplication {
   optional string decision_reason = 12;
   string created_at = 13;
   string updated_at = 14;
+  optional string paid_at = 15;
 }
 
 message GetMyCommissionApplicationRequest {
@@ -454,7 +295,7 @@ message GetMyCommissionApplicationResponse {
 
 message WorkbenchMyCommissionApplicationDetail {
   WorkbenchMyCommissionApplication application = 1;
-  repeated WorkbenchMyApplicationLine lines = 2;
+  repeated finance.v1.FinanceCommissionApplicationLine lines = 2;
 }
 
 // WorkbenchMyApplicationLine 是本人申请明细快照投影：来源、方案与金额为提交
@@ -542,3 +383,11 @@ message WorkbenchOpenAbnormalCase {
   string marked_at = 11;
   string business_write_blocked_reason = 12;
 }
+
+
+message PreviewMyCommissionApplicationRequest {}
+message PreviewMyCommissionApplicationResponse { bool success=1; int32 code=2; string message=3; string trace_id=4; finance.v1.FinanceCommissionEstimate data=5; }
+message GetMyCommissionEstimateRequest {}
+message GetMyCommissionEstimateResponse { bool success=1; int32 code=2; string message=3; string trace_id=4; finance.v1.FinanceCommissionEstimate data=5; }
+message DeleteMyCommissionApplicationRequest { string id=1; uint64 expected_version=2; }
+message DeleteMyCommissionApplicationResponse { bool success=1; int32 code=2; string message=3; string trace_id=4; }

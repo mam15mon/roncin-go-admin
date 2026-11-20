@@ -167,7 +167,6 @@ export const FinanceBillFeeLockFact = {
   FINANCE_BILL_FEE_LOCK_FACT_INVOICE: 1,
   FINANCE_BILL_FEE_LOCK_FACT_VERIFICATION: 2,
   FINANCE_BILL_FEE_LOCK_FACT_NETTING: 3,
-  FINANCE_BILL_FEE_LOCK_FACT_NETTING_DRAFT: 4,
   FINANCE_BILL_FEE_LOCK_FACT_INVOICE_EXEMPTION: 5,
 } as const;
 
@@ -182,43 +181,6 @@ export const FinanceInvoiceStatus = {
 } as const;
 
 export type FinanceInvoiceStatus = (typeof FinanceInvoiceStatus)[keyof typeof FinanceInvoiceStatus];
-
-export const FinanceCashflowStatus = {
-  FINANCE_CASHFLOW_STATUS_UNSPECIFIED: 0,
-  FINANCE_CASHFLOW_STATUS_DRAFT: 1,
-  FINANCE_CASHFLOW_STATUS_CONFIRMED: 2,
-  FINANCE_CASHFLOW_STATUS_CANCELLED: 3,
-} as const;
-
-export type FinanceCashflowStatus = (typeof FinanceCashflowStatus)[keyof typeof FinanceCashflowStatus];
-
-export const FinanceVerificationStatus = {
-  FINANCE_VERIFICATION_STATUS_UNSPECIFIED: 0,
-  FINANCE_VERIFICATION_STATUS_ACTIVE: 1,
-  FINANCE_VERIFICATION_STATUS_REVERSED: 2,
-} as const;
-
-export type FinanceVerificationStatus = (typeof FinanceVerificationStatus)[keyof typeof FinanceVerificationStatus];
-
-export const FinanceNettingStatus = {
-  FINANCE_NETTING_STATUS_UNSPECIFIED: 0,
-  FINANCE_NETTING_STATUS_DRAFT: 1,
-  FINANCE_NETTING_STATUS_CONFIRMED: 2,
-  FINANCE_NETTING_STATUS_CANCELLED: 3,
-  FINANCE_NETTING_STATUS_REVERSED: 4,
-} as const;
-
-export type FinanceNettingStatus = (typeof FinanceNettingStatus)[keyof typeof FinanceNettingStatus];
-
-export const FinanceCommissionStatus = {
-  FINANCE_COMMISSION_STATUS_UNSPECIFIED: 0,
-  FINANCE_COMMISSION_STATUS_DRAFT: 1,
-  FINANCE_COMMISSION_STATUS_CONFIRMED: 2,
-  FINANCE_COMMISSION_STATUS_PAID: 3,
-  FINANCE_COMMISSION_STATUS_CANCELLED: 4,
-} as const;
-
-export type FinanceCommissionStatus = (typeof FinanceCommissionStatus)[keyof typeof FinanceCommissionStatus];
 
 export const FeeLedgerFinancialProgress = {
   FEE_LEDGER_FINANCIAL_PROGRESS_UNSPECIFIED: 0,
@@ -258,6 +220,7 @@ export const FinanceCommissionApplicationStatus = {
   FINANCE_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW: 1,
   FINANCE_COMMISSION_APPLICATION_STATUS_REJECTED: 2,
   FINANCE_COMMISSION_APPLICATION_STATUS_APPROVED: 3,
+  FINANCE_COMMISSION_APPLICATION_STATUS_PAID: 4,
 } as const;
 
 export type FinanceCommissionApplicationStatus = (typeof FinanceCommissionApplicationStatus)[keyof typeof FinanceCommissionApplicationStatus];
@@ -741,21 +704,12 @@ export const BackgroundTaskPhase = {
 
 export type BackgroundTaskPhase = (typeof BackgroundTaskPhase)[keyof typeof BackgroundTaskPhase];
 
-export const WorkbenchCommissionStatus = {
-  WORKBENCH_COMMISSION_STATUS_UNSPECIFIED: 0,
-  WORKBENCH_COMMISSION_STATUS_DRAFT: 1,
-  WORKBENCH_COMMISSION_STATUS_CONFIRMED: 2,
-  WORKBENCH_COMMISSION_STATUS_PAID: 3,
-  WORKBENCH_COMMISSION_STATUS_CANCELLED: 4,
-} as const;
-
-export type WorkbenchCommissionStatus = (typeof WorkbenchCommissionStatus)[keyof typeof WorkbenchCommissionStatus];
-
 export const WorkbenchCommissionApplicationStatus = {
   WORKBENCH_COMMISSION_APPLICATION_STATUS_UNSPECIFIED: 0,
   WORKBENCH_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW: 1,
   WORKBENCH_COMMISSION_APPLICATION_STATUS_REJECTED: 2,
   WORKBENCH_COMMISSION_APPLICATION_STATUS_APPROVED: 3,
+  WORKBENCH_COMMISSION_APPLICATION_STATUS_PAID: 4,
 } as const;
 
 export type WorkbenchCommissionApplicationStatus = (typeof WorkbenchCommissionApplicationStatus)[keyof typeof WorkbenchCommissionApplicationStatus];

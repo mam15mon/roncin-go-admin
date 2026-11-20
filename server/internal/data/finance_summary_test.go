@@ -2,13 +2,13 @@ package data
 
 import (
 	"context"
+	"github.com/DATA-DOG/go-sqlmock"
 	"strings"
 	"testing"
 	"time"
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
-	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
@@ -296,7 +296,7 @@ func financeSummaryAllocation(cashflowID, billID uuid.UUID, amount, billBaseAmou
 func financeSummaryAllocationRows(items ...financeSummaryAllocationInput) *sqlmock.Rows {
 	rows := sqlmock.NewRows(financeverificationallocationent.Columns)
 	for _, item := range items {
-		rows.AddRow(uuid.New(), time.Now(), time.Now(), uuid.New(), item.cashflowID, item.billID, "FLOW", "BILL", item.amount, item.billBaseAmount, item.cashflowAmount, "0", true)
+		rows.AddRow(uuid.New(), time.Now(), time.Now(), uuid.New(), item.cashflowID, item.billID, "FLOW", "BILL", item.amount, item.billBaseAmount, item.cashflowAmount, "0")
 	}
 	return rows
 }
@@ -314,7 +314,7 @@ func financeNettingSummaryAllocation(billID uuid.UUID, amount, baseCurrencyAmoun
 func financeNettingSummaryAllocationRows(items ...financeNettingSummaryAllocationInput) *sqlmock.Rows {
 	rows := sqlmock.NewRows(financenettingallocationent.Columns)
 	for _, item := range items {
-		rows.AddRow(uuid.New(), time.Now(), time.Now(), nil, uuid.New(), item.billID, "BILL", "RECEIVABLE", item.amount, item.baseCurrencyAmount, true)
+		rows.AddRow(uuid.New(), time.Now(), time.Now(), nil, uuid.New(), item.billID, "BILL", "RECEIVABLE", item.amount, item.baseCurrencyAmount)
 	}
 	return rows
 }
@@ -355,16 +355,16 @@ func TestVerificationListUsesFilteredDatabaseSummary(t *testing.T) {
 	data, mock := setupFinanceSummaryData(t)
 	repo := &verificationRepo{data: data}
 
-	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_verifications".*"organization_id".*"status".*"direction"`).
+	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_verifications".*"organization_id".*"direction"`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 2, "0", "0", 0))
-	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_verifications".*"organization_id".*"status".*"direction".*GROUP BY`).
+	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_verifications".*"organization_id".*"direction".*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "base_currency", "base_amount"}).
 			AddRow("RECEIVABLE", "CNY", "60").
 			AddRow("PAYABLE", "CNY", "10"))
-	mock.ExpectQuery(`SELECT "finance_verifications"\..*FROM "finance_verifications".*"organization_id".*"status".*"direction".*ORDER BY.*LIMIT 20`).
+	mock.ExpectQuery(`SELECT "finance_verifications"\..*FROM "finance_verifications".*"organization_id".*"direction".*ORDER BY.*LIMIT 20`).
 		WillReturnRows(sqlmock.NewRows(financeverificationent.Columns))
 
-	result, err := repo.List(context.Background(), uuid.New(), biz.VerificationFilter{Page: 1, PageSize: 20, Status: biz.VerificationActive, Direction: biz.OrderFeeReceivable})
+	result, err := repo.List(context.Background(), uuid.New(), biz.VerificationFilter{Page: 1, PageSize: 20, Direction: biz.OrderFeeReceivable})
 	if err != nil {
 		t.Fatalf("查询核销列表失败: %v", err)
 	}
@@ -385,10 +385,7 @@ func TestFinanceNettingListUsesFilteredDatabaseSummary(t *testing.T) {
 	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_nettings".*"organization_id".*("netting_no" ILIKE|"settlement_party_name" ILIKE)`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 1, "0", "0", 0))
 
-	mock.ExpectQuery(`SELECT COUNT.*FROM "finance_nettings".*"organization_id".*("netting_no" ILIKE|"settlement_party_name" ILIKE).*"status"`).
-		WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(1))
-
-	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_nettings".*"organization_id".*("netting_no" ILIKE|"settlement_party_name" ILIKE).*"status".*GROUP BY`).
+	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_nettings".*"organization_id".*("netting_no" ILIKE|"settlement_party_name" ILIKE).*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"base_currency", "base_amount"}).AddRow("CNY", "150.00000000"))
 
 	mock.ExpectQuery(`SELECT "finance_nettings"\..*FROM "finance_nettings".*"organization_id".*("netting_no" ILIKE|"settlement_party_name" ILIKE).*ORDER BY.*LIMIT 20`).
@@ -398,8 +395,8 @@ func TestFinanceNettingListUsesFilteredDatabaseSummary(t *testing.T) {
 	if err != nil {
 		t.Fatalf("查询对冲列表失败: %v", err)
 	}
-	if result.Total != 1 || result.Summary.ConfirmedCount != 1 {
-		t.Fatalf("对冲列表与汇总统计不符合预期: total=%d confirmedCount=%d", result.Total, result.Summary.ConfirmedCount)
+	if result.Total != 1 {
+		t.Fatalf("对冲列表与汇总统计不符合预期: total=%d", result.Total)
 	}
 	if len(result.Summary.AmountsByBaseCurrency) != 1 || result.Summary.AmountsByBaseCurrency[0].BaseCurrency != "CNY" || !result.Summary.AmountsByBaseCurrency[0].NettingBaseAmount.Equal(decimal.RequireFromString("150")) {
 		t.Fatalf("对冲本币汇总不符合预期: %+v", result.Summary.AmountsByBaseCurrency)
@@ -416,8 +413,8 @@ func TestFinanceBillDueDateAndOverduePredicates(t *testing.T) {
 	// 测试未结清谓词
 	billUnsettledPredicate()(selector)
 	query, _ := selector.Query()
-	if !strings.Contains(query, "SELECT SUM(fva.amount) FROM finance_verification_allocations AS fva WHERE fva.bill_id = \"finance_bills\".\"id\" AND fva.active = TRUE") ||
-		!strings.Contains(query, "SELECT SUM(fna.amount) FROM finance_netting_allocations AS fna WHERE fna.bill_id = \"finance_bills\".\"id\" AND fna.active = TRUE") {
+	if !strings.Contains(query, "SELECT SUM(fva.amount) FROM finance_verification_allocations AS fva WHERE fva.bill_id = \"finance_bills\".\"id\"") ||
+		!strings.Contains(query, "SELECT SUM(fna.amount) FROM finance_netting_allocations AS fna WHERE fna.bill_id = \"finance_bills\".\"id\"") {
 		t.Fatalf("未结清谓词 SQL 不符合预期: %s", query)
 	}
 
@@ -511,11 +508,11 @@ func TestFinanceSummaryExcludesInvalidStatuses(t *testing.T) {
 		t.Fatalf("发票列表查询失败: %v", err)
 	}
 
-	// 3. 验证资金流水汇总严格过滤已确认状态
+	// 3. 资金流水汇总使用当前全部记录
 	cashflowRepo := &financeCashflowRepo{data: data}
 	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_cashflows"`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 1, "0", "0", 0))
-	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_cashflows".*"status".*GROUP BY`).
+	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_cashflows".*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "base_currency", "base_amount"}).
 			AddRow("RECEIVABLE", "CNY", "100"))
 	mock.ExpectQuery(`SELECT .*FROM "finance_verification_allocations"`).
@@ -528,11 +525,11 @@ func TestFinanceSummaryExcludesInvalidStatuses(t *testing.T) {
 		t.Fatalf("资金流水列表查询失败: %v", err)
 	}
 
-	// 4. 验证核销汇总严格过滤有效状态
+	// 4. 核销汇总使用当前全部记录
 	verRepo := &verificationRepo{data: data}
 	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_verifications"`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 1, "0", "0", 0))
-	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_verifications".*"status".*GROUP BY`).
+	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_verifications".*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "base_currency", "base_amount"}).
 			AddRow("RECEIVABLE", "CNY", "100"))
 	mock.ExpectQuery(`SELECT "finance_verifications"\..*FROM "finance_verifications".*ORDER BY.*LIMIT 20`).
@@ -544,6 +541,6 @@ func TestFinanceSummaryExcludesInvalidStatuses(t *testing.T) {
 	}
 
 	if err := mock.ExpectationsWereMet(); err != nil {
-		t.Fatalf("财务汇总未排除无效状态（草稿/取消/红冲/反核销）: %v", err)
+		t.Fatalf("财务汇总查询范围不符合各单据的当前有效口径: %v", err)
 	}
 }

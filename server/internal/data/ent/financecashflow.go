@@ -13,7 +13,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 )
 
 // FinanceCashflow is the model entity for the FinanceCashflow schema.
@@ -35,8 +34,6 @@ type FinanceCashflow struct {
 	IdempotencyKey string `json:"idempotency_key,omitempty"`
 	// Direction holds the value of the "direction" field.
 	Direction financecashflow.Direction `json:"direction,omitempty"`
-	// Status holds the value of the "status" field.
-	Status financecashflow.Status `json:"status,omitempty"`
 	// SettlementPartyID holds the value of the "settlement_party_id" field.
 	SettlementPartyID uuid.UUID `json:"settlement_party_id,omitempty"`
 	// SettlementPartyName holds the value of the "settlement_party_name" field.
@@ -71,16 +68,6 @@ type FinanceCashflow struct {
 	Note *string `json:"note,omitempty"`
 	// Version holds the value of the "version" field.
 	Version uint64 `json:"version,omitempty"`
-	// ConfirmedAt holds the value of the "confirmed_at" field.
-	ConfirmedAt *time.Time `json:"confirmed_at,omitempty"`
-	// ConfirmedBy holds the value of the "confirmed_by" field.
-	ConfirmedBy *uuid.UUID `json:"confirmed_by,omitempty"`
-	// CancelledAt holds the value of the "cancelled_at" field.
-	CancelledAt *time.Time `json:"cancelled_at,omitempty"`
-	// CancelledBy holds the value of the "cancelled_by" field.
-	CancelledBy *uuid.UUID `json:"cancelled_by,omitempty"`
-	// CancellationReason holds the value of the "cancellation_reason" field.
-	CancellationReason *string `json:"cancellation_reason,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the FinanceCashflowQuery when eager-loading is set.
 	Edges        FinanceCashflowEdges `json:"edges"`
@@ -93,15 +80,11 @@ type FinanceCashflowEdges struct {
 	Organization *Organization `json:"organization,omitempty"`
 	// SettlementParty holds the value of the settlement_party edge.
 	SettlementParty *Partner `json:"settlement_party,omitempty"`
-	// ConfirmedByUser holds the value of the confirmed_by_user edge.
-	ConfirmedByUser *User `json:"confirmed_by_user,omitempty"`
-	// CancelledByUser holds the value of the cancelled_by_user edge.
-	CancelledByUser *User `json:"cancelled_by_user,omitempty"`
 	// VerificationAllocations holds the value of the verification_allocations edge.
 	VerificationAllocations []*FinanceVerificationAllocation `json:"verification_allocations,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [5]bool
+	loadedTypes [3]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -126,32 +109,10 @@ func (e FinanceCashflowEdges) SettlementPartyOrErr() (*Partner, error) {
 	return nil, &NotLoadedError{edge: "settlement_party"}
 }
 
-// ConfirmedByUserOrErr returns the ConfirmedByUser value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e FinanceCashflowEdges) ConfirmedByUserOrErr() (*User, error) {
-	if e.ConfirmedByUser != nil {
-		return e.ConfirmedByUser, nil
-	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: user.Label}
-	}
-	return nil, &NotLoadedError{edge: "confirmed_by_user"}
-}
-
-// CancelledByUserOrErr returns the CancelledByUser value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e FinanceCashflowEdges) CancelledByUserOrErr() (*User, error) {
-	if e.CancelledByUser != nil {
-		return e.CancelledByUser, nil
-	} else if e.loadedTypes[3] {
-		return nil, &NotFoundError{label: user.Label}
-	}
-	return nil, &NotLoadedError{edge: "cancelled_by_user"}
-}
-
 // VerificationAllocationsOrErr returns the VerificationAllocations value or an error if the edge
 // was not loaded in eager-loading.
 func (e FinanceCashflowEdges) VerificationAllocationsOrErr() ([]*FinanceVerificationAllocation, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[2] {
 		return e.VerificationAllocations, nil
 	}
 	return nil, &NotLoadedError{edge: "verification_allocations"}
@@ -162,13 +123,13 @@ func (*FinanceCashflow) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case financecashflow.FieldExchangeRateSettingID, financecashflow.FieldConfirmedBy, financecashflow.FieldCancelledBy:
+		case financecashflow.FieldExchangeRateSettingID:
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case financecashflow.FieldVersion:
 			values[i] = new(sql.NullInt64)
-		case financecashflow.FieldSearchKeywords, financecashflow.FieldFlowNo, financecashflow.FieldIdempotencyKey, financecashflow.FieldDirection, financecashflow.FieldStatus, financecashflow.FieldSettlementPartyName, financecashflow.FieldCurrency, financecashflow.FieldAmount, financecashflow.FieldExchangeRate, financecashflow.FieldExchangeRateSource, financecashflow.FieldExchangeRateDate, financecashflow.FieldBaseCurrency, financecashflow.FieldBaseAmount, financecashflow.FieldTransactionDate, financecashflow.FieldOurAccount, financecashflow.FieldCounterpartyAccount, financecashflow.FieldPaymentMethod, financecashflow.FieldBankReferenceNo, financecashflow.FieldNote, financecashflow.FieldCancellationReason:
+		case financecashflow.FieldSearchKeywords, financecashflow.FieldFlowNo, financecashflow.FieldIdempotencyKey, financecashflow.FieldDirection, financecashflow.FieldSettlementPartyName, financecashflow.FieldCurrency, financecashflow.FieldAmount, financecashflow.FieldExchangeRate, financecashflow.FieldExchangeRateSource, financecashflow.FieldExchangeRateDate, financecashflow.FieldBaseCurrency, financecashflow.FieldBaseAmount, financecashflow.FieldTransactionDate, financecashflow.FieldOurAccount, financecashflow.FieldCounterpartyAccount, financecashflow.FieldPaymentMethod, financecashflow.FieldBankReferenceNo, financecashflow.FieldNote:
 			values[i] = new(sql.NullString)
-		case financecashflow.FieldCreatedAt, financecashflow.FieldUpdatedAt, financecashflow.FieldConfirmedAt, financecashflow.FieldCancelledAt:
+		case financecashflow.FieldCreatedAt, financecashflow.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		case financecashflow.FieldID, financecashflow.FieldOrganizationID, financecashflow.FieldSettlementPartyID:
 			values[i] = new(uuid.UUID)
@@ -234,12 +195,6 @@ func (_m *FinanceCashflow) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field direction", values[i])
 			} else if value.Valid {
 				_m.Direction = financecashflow.Direction(value.String)
-			}
-		case financecashflow.FieldStatus:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field status", values[i])
-			} else if value.Valid {
-				_m.Status = financecashflow.Status(value.String)
 			}
 		case financecashflow.FieldSettlementPartyID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
@@ -347,41 +302,6 @@ func (_m *FinanceCashflow) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Version = uint64(value.Int64)
 			}
-		case financecashflow.FieldConfirmedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field confirmed_at", values[i])
-			} else if value.Valid {
-				_m.ConfirmedAt = new(time.Time)
-				*_m.ConfirmedAt = value.Time
-			}
-		case financecashflow.FieldConfirmedBy:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field confirmed_by", values[i])
-			} else if value.Valid {
-				_m.ConfirmedBy = new(uuid.UUID)
-				*_m.ConfirmedBy = *value.S.(*uuid.UUID)
-			}
-		case financecashflow.FieldCancelledAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field cancelled_at", values[i])
-			} else if value.Valid {
-				_m.CancelledAt = new(time.Time)
-				*_m.CancelledAt = value.Time
-			}
-		case financecashflow.FieldCancelledBy:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field cancelled_by", values[i])
-			} else if value.Valid {
-				_m.CancelledBy = new(uuid.UUID)
-				*_m.CancelledBy = *value.S.(*uuid.UUID)
-			}
-		case financecashflow.FieldCancellationReason:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field cancellation_reason", values[i])
-			} else if value.Valid {
-				_m.CancellationReason = new(string)
-				*_m.CancellationReason = value.String
-			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -403,16 +323,6 @@ func (_m *FinanceCashflow) QueryOrganization() *OrganizationQuery {
 // QuerySettlementParty queries the "settlement_party" edge of the FinanceCashflow entity.
 func (_m *FinanceCashflow) QuerySettlementParty() *PartnerQuery {
 	return NewFinanceCashflowClient(_m.config).QuerySettlementParty(_m)
-}
-
-// QueryConfirmedByUser queries the "confirmed_by_user" edge of the FinanceCashflow entity.
-func (_m *FinanceCashflow) QueryConfirmedByUser() *UserQuery {
-	return NewFinanceCashflowClient(_m.config).QueryConfirmedByUser(_m)
-}
-
-// QueryCancelledByUser queries the "cancelled_by_user" edge of the FinanceCashflow entity.
-func (_m *FinanceCashflow) QueryCancelledByUser() *UserQuery {
-	return NewFinanceCashflowClient(_m.config).QueryCancelledByUser(_m)
 }
 
 // QueryVerificationAllocations queries the "verification_allocations" edge of the FinanceCashflow entity.
@@ -463,9 +373,6 @@ func (_m *FinanceCashflow) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("direction=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Direction))
-	builder.WriteString(", ")
-	builder.WriteString("status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Status))
 	builder.WriteString(", ")
 	builder.WriteString("settlement_party_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SettlementPartyID))
@@ -525,31 +432,6 @@ func (_m *FinanceCashflow) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Version))
-	builder.WriteString(", ")
-	if v := _m.ConfirmedAt; v != nil {
-		builder.WriteString("confirmed_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.ConfirmedBy; v != nil {
-		builder.WriteString("confirmed_by=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.CancelledAt; v != nil {
-		builder.WriteString("cancelled_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.CancelledBy; v != nil {
-		builder.WriteString("cancelled_by=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.CancellationReason; v != nil {
-		builder.WriteString("cancellation_reason=")
-		builder.WriteString(*v)
-	}
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -52,8 +52,7 @@ func (OrderFeeCorrectionRequest) Edges() []ent.Edge {
 		edge.From("decided_by_user", User.Type).Ref("decided_fee_correction_requests").Field("decided_by").Unique(),
 		edge.From("source_fee", OrderFee.Type).Ref("targeted_correction_requests").Field("source_fee_id").Unique().Immutable(),
 		edge.To("nettings", FinanceNetting.Type).Annotations(entsql.OnDelete(entsql.NoAction)),
-		edge.To("commission_adjustments", FinanceCommissionAdjustment.Type).Annotations(entsql.OnDelete(entsql.NoAction)),
-		edge.To("superseded_commission_adjustments", FinanceCommissionAdjustment.Type).Annotations(entsql.OnDelete(entsql.NoAction)),
+
 		edge.To("generated_fees", OrderFee.Type).Annotations(entsql.OnDelete(entsql.NoAction)),
 		edge.To("superseded_fees", OrderFee.Type).Annotations(entsql.OnDelete(entsql.NoAction)),
 	}

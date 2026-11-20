@@ -84,7 +84,7 @@ type SeaDocumentModeChangeCommand struct {
   锁后必须重查成员集合。集合改变返回结构冲突，不允许用首次定位的旧集合执行财务门禁。
 - HBL 写入固定锁序为 `Order -> MBL -> Active Link -> HBL`，并重验组织、订单、当前 MBL、
   工作版本和当前不可变版本。
-- 下游门禁直接查询已建账费用、活动账单行、发票、核销、提成、提成调整；HBL 还查询箱货分配。
+- 下游门禁直接查询已建账费用、活动账单行、发票、核销、提成申请订单行；HBL 还查询箱货分配。
   不能假设发票或核销始终可由当前活动账单行间接覆盖。错误 metadata 至少含
   `blocked_count`、首个 `fact_type`、`reference_id`、`reference_no`。
 - 单改追加 `AMENDMENT` 版本；作废追加 `VOID` 版本和作废事件并把身份置为 `VOIDED`；
@@ -108,7 +108,7 @@ type SeaDocumentModeChangeCommand struct {
 | 工作版本或当前不可变版本已变化 | 409 单证版本/结构冲突，事务不落库 |
 | 订单或共享 MBL 任一成员已锁定 | 409 订单业务锁或 `SEA_MASTER_BILL_MEMBER_ORDER_LOCKED` |
 | MBL 锁前后活动成员集合变化 | 409 `SEA_DOCUMENT_STRUCTURE_CONFLICT` |
-| 已有已建账费用、活动账单、发票、核销、提成、提成调整或相关箱货分配 | 409 `SEA_DOCUMENT_CHANGE_BLOCKED`；模式变更同样适用（HOUSE→DIRECT 先定位活动 HBL，其箱货分配计入阻断事实） |
+| 已有已建账费用、活动账单、发票、核销、提成申请订单行或相关箱货分配 | 409 `SEA_DOCUMENT_CHANGE_BLOCKED`；模式变更同样适用（HOUSE→DIRECT 先定位活动 HBL，其箱货分配计入阻断事实） |
 | 订单处于 TERMINATING/TERMINATED 或任一成员订单已审核锁定 | 409 生命周期/业务锁错误（单证变更、模式变更统一走 `ensureOrderBusinessEditable`） |
 | 同幂等键、同请求指纹 | 返回原版本/事件/新 HBL，不追加事实 |
 | 同幂等键、不同请求指纹 | 409 对应版本或模式切换冲突 |

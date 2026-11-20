@@ -31,7 +31,6 @@ var (
 	ErrOrderFeeBillOccupied                  = errors.Conflict("ORDER_FEE_BILL_OCCUPIED", "费用已建立账单，请先逐步回退至账单未建立后再修改或删除")
 	ErrOrderFeeSupplementDeleteForbidden     = errors.Conflict("ORDER_FEE_SUPPLEMENT_DELETE_FORBIDDEN", "补录生成的费用不能普通删除，请前往补录申请专用撤销")
 	ErrOrderFeeIdempotencyConflict           = errors.Conflict("ORDER_FEE_IDEMPOTENCY_CONFLICT", "费用请求幂等键已被使用")
-	ErrOrderFeeFinanceLocked                 = errors.Conflict("ORDER_FEE_FINANCE_LOCKED", "订单已因确认或发放提成进入财务锁定，请通过提成调整记录处理后续差异")
 )
 
 var (

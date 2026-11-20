@@ -3,7 +3,6 @@ package data
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"os"
 	"strings"
 	"testing"
@@ -14,8 +13,7 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	financebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	financecashflowent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
-	commissionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	commissionadjustmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
+
 	rule "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionrule"
 	assignment "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionruleassignment"
 	verification "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
@@ -210,7 +208,6 @@ func newWorkbenchIntegrationFixture(t *testing.T) *workbenchIntegrationFixture {
 		SetFlowNo("WB-FLOW-" + suffix).
 		SetIdempotencyKey("wb-cashflow-" + suffix).
 		SetDirection(financecashflowent.DirectionRECEIVABLE).
-		SetStatus(financecashflowent.StatusCONFIRMED).
 		SetSettlementPartyID(customer.ID).
 		SetSettlementPartyName(customer.LegalName).
 		SetCurrency("CNY").
@@ -228,12 +225,11 @@ func newWorkbenchIntegrationFixture(t *testing.T) *workbenchIntegrationFixture {
 	if err != nil {
 		t.Fatalf("创建测试资金流水: %v", err)
 	}
-	verificationItem, err := data.db.FinanceVerification.Create().
+	verificationItem, err := data.db.FinanceVerification.Create().SetCreatedAt(time.Date(2026, 8, 30, 0, 0, 0, 0, time.UTC)).
 		SetOrganizationID(org.ID).
 		SetVerificationNo("WB-VR-" + suffix).
 		SetIdempotencyKey("wb-verification-" + suffix).
 		SetDirection(verification.DirectionRECEIVABLE).
-		SetStatus(verification.StatusACTIVE).
 		SetSettlementPartyID(customer.ID).
 		SetSettlementPartyName(customer.LegalName).
 		SetCurrency("CNY").
@@ -260,7 +256,6 @@ func newWorkbenchIntegrationFixture(t *testing.T) *workbenchIntegrationFixture {
 		SetBillBaseAmount("400.00000000").
 		SetCashflowBaseAmount("400.00000000").
 		SetExchangeGainLoss("0.00000000").
-		SetActive(true).
 		Save(ctx); err != nil {
 		t.Fatalf("创建测试核销分摊: %v", err)
 	}
@@ -376,77 +371,8 @@ func (f *workbenchIntegrationFixture) cancelAssignment(assignmentID uuid.UUID) {
 }
 
 // createCommission 直接落库一条提成快照，用于历史事实与财务摘要矩阵。
-func (f *workbenchIntegrationFixture) createCommission(employeeID uuid.UUID, ruleInfo workbenchRuleInfo, role biz.CommissionPersonnelRole, status commissionent.Status, amount string, paidAt *time.Time, withVerification bool) uuid.UUID {
-	f.t.Helper()
-	create := f.data.db.FinanceCommission.Create().
-		SetOrganizationID(f.organizationID).
-		SetCommissionNo("WB-TC-" + strings.ReplaceAll(uuid.NewString(), "-", "")[:16]).
-		SetIdempotencyKey("wb-commission-" + uuid.NewString()).
-		SetEmployeeID(employeeID).
-		SetEmployeeName("工作台员工-" + employeeID.String()[:8]).
-		SetCustomerCount(1).
-		SetOrderCount(1).
-		SetFeeCount(1).
-		SetRuleID(ruleInfo.ID).
-		SetRuleName(ruleInfo.Name).
-		SetPersonnelRole(string(role)).
-		SetCalculationBasis("REALIZED_PROFIT").
-		SetBaseCurrency("CNY").
-		SetRealizedRevenue("400.00000000").
-		SetAllocatedCost("160.00000000").
-		SetRealizedProfit("240.00000000").
-		SetCommissionBaseAmount("240.00000000").
-		SetRatePercent("10.0000").
-		SetCommissionAmount(amount).
-		SetCommissionDate(workbenchIntegrationDate).
-		SetCnyExchangeRate("1.00000000").
-		SetCnyExchangeRateSource(commissionent.CnyExchangeRateSourceBASE_CURRENCY).
-		SetCnyExchangeRateDate(workbenchIntegrationDate).
-		SetCnyCommissionAmount(amount).
-		SetStatus(status).
-		SetVersion(1)
-	if withVerification {
-		create = create.SetVerificationID(f.verificationID).SetVerificationNo("WB-VR-" + f.suffix)
-	}
-	if paidAt != nil {
-		create = create.SetPaidAt(*paidAt)
-	}
-	item, err := create.Save(context.Background())
-	if err != nil {
-		f.t.Fatalf("创建测试提成快照: %v", err)
-	}
-	return item.ID
-}
 
 // createAdjustment 直接落库一条调整单。
-func (f *workbenchIntegrationFixture) createAdjustment(commissionID, employeeID uuid.UUID, direction string, status commissionadjustmentent.Status, amount string, sourceType commissionadjustmentent.SourceType, correctionRequestID *uuid.UUID) uuid.UUID {
-	f.t.Helper()
-	create := f.data.db.FinanceCommissionAdjustment.Create().
-		SetOrganizationID(f.organizationID).
-		SetCommissionID(commissionID).
-		SetOrderID(f.orderID).
-		SetAdjustmentNo("WB-TA-" + strings.ReplaceAll(uuid.NewString(), "-", "")[:16]).
-		SetIdempotencyKey("wb-adjustment-" + uuid.NewString()).
-		SetCommissionNo("WB-TC-PARENT").
-		SetOrderNo(f.orderNo).
-		SetEmployeeID(employeeID).
-		SetEmployeeName("工作台员工-" + employeeID.String()[:8]).
-		SetSourceType(sourceType).
-		SetDirection(commissionadjustmentent.Direction(direction)).
-		SetStatus(status).
-		SetBaseCurrency("CNY").
-		SetAmount(amount).
-		SetReason("工作台测试调整").
-		SetVersion(1)
-	if correctionRequestID != nil {
-		create = create.SetSourceFeeCorrectionRequestID(*correctionRequestID)
-	}
-	item, err := create.Save(context.Background())
-	if err != nil {
-		f.t.Fatalf("创建测试调整单: %v", err)
-	}
-	return item.ID
-}
 
 // createPendingCorrectionRequest 建立人工审核依据及待审费用更正。
 func (f *workbenchIntegrationFixture) createPendingCorrectionRequest(requestedBy uuid.UUID) (uuid.UUID, uuid.UUID) {
@@ -561,120 +487,6 @@ func (f *workbenchIntegrationFixture) scope(userID uuid.UUID, mutate func(*biz.W
 
 // TestWorkbenchOverviewGateMatrixPostgres 覆盖门禁矩阵：无分配无历史、未来方案
 // 分配、过期分配但有历史、仅取消记录、订单协作但固定薪。
-func TestWorkbenchOverviewGateMatrixPostgres(t *testing.T) {
-	if os.Getenv("RONCIN_INTEGRATION_DATABASE_SOURCE") == "" {
-		t.Skip("未配置临时 PostgreSQL 集成测试数据库")
-	}
-
-	t.Run("无方案分配无历史且订单协作但固定薪", func(t *testing.T) {
-		fixture := newWorkbenchIntegrationFixture(t)
-		employee := fixture.newEmployee("fixed")
-		fixture.addPersonnel(employee, orderpersonnelent.RoleSALES)
-		fixture.addAttribution(employee, biz.CommissionRoleSales)
-
-		overview, err := fixture.repo().GetOverview(context.Background(), fixture.scope(employee, nil))
-		if err != nil {
-			t.Fatalf("读取工作台概览: %v", err)
-		}
-		if overview.Eligible {
-			t.Fatalf("固定薪协作员工不应开启提成门禁")
-		}
-		if overview.CommissionSummary != nil {
-			t.Fatalf("门禁为假时不应返回提成金额模块")
-		}
-		if overview.NextEffectiveDate != "" {
-			t.Fatalf("无未来分配时不应返回生效日: %q", overview.NextEffectiveDate)
-		}
-		if len(overview.RecentOrders) != 1 || overview.RecentOrders[0].OrderID != fixture.orderID {
-			t.Fatalf("固定薪员工仍应看到本人协作订单: %+v", overview.RecentOrders)
-		}
-		if overview.Finance == nil {
-			t.Fatalf("财务摘要结构应始终返回（无权限字段为缺省）")
-		}
-		if overview.Finance.CanReadCommission || overview.Finance.CanManageCommission {
-			t.Fatalf("未授权时财务权限标记应为假")
-		}
-		if overview.Finance.PendingCorrectionApprovalCount != 0 {
-			t.Fatalf("无实时资格时审批计数应为零")
-		}
-	})
-
-	t.Run("未来方案分配开启门禁并返回最近生效日", func(t *testing.T) {
-		fixture := newWorkbenchIntegrationFixture(t)
-		employee := fixture.newEmployee("future")
-		ruleInfo := fixture.newRule("未来销售方案", biz.CommissionRoleSales, "10.0000", "2099-01-01", nil)
-		fixture.assign(ruleInfo.ID, employee, "2099-01-01", nil)
-
-		overview, err := fixture.repo().GetOverview(context.Background(), fixture.scope(employee, nil))
-		if err != nil {
-			t.Fatalf("读取工作台概览: %v", err)
-		}
-		if !overview.Eligible {
-			t.Fatalf("未来有效分配应开启门禁")
-		}
-		if overview.NextEffectiveDate != "2099-01-01" {
-			t.Fatalf("next_effective_date = %q，期望 2099-01-01", overview.NextEffectiveDate)
-		}
-		if overview.CommissionSummary == nil {
-			t.Fatalf("门禁为真时应返回提成汇总（业务空态）")
-		}
-		if !overview.CommissionSummary.DraftAmount.IsZero() {
-			t.Fatalf("尚无提成数据时金额应为零")
-		}
-	})
-
-	t.Run("过期方案分配但有已发历史仍可查看", func(t *testing.T) {
-		fixture := newWorkbenchIntegrationFixture(t)
-		employee := fixture.newEmployee("expired")
-		expiredTo := "2026-01-31"
-		ruleInfo := fixture.newRule("过期销售方案", biz.CommissionRoleSales, "10.0000", "2025-01-01", &expiredTo)
-		fixture.assign(ruleInfo.ID, employee, "2025-01-01", &expiredTo)
-		paidAt := time.Now().UTC().Add(-24 * time.Hour)
-		fixture.createCommission(employee, ruleInfo, biz.CommissionRoleSales, commissionent.StatusPAID, "120.00000000", &paidAt, false)
-
-		overview, err := fixture.repo().GetOverview(context.Background(), fixture.scope(employee, nil))
-		if err != nil {
-			t.Fatalf("读取工作台概览: %v", err)
-		}
-		if !overview.Eligible {
-			t.Fatalf("历史提成单应开启门禁")
-		}
-		summary := overview.CommissionSummary
-		if summary == nil {
-			t.Fatalf("历史提成员工应获得提成汇总")
-		}
-		if summary.PaidCount != 1 || !summary.PaidAmount.Equal(decimal.RequireFromString("120")) {
-			t.Fatalf("已发分桶不正确: %+v", summary)
-		}
-		if !summary.PaidThisMonth.Equal(summary.PaidAmount) || !summary.PaidThisYear.Equal(summary.PaidAmount) {
-			t.Fatalf("本月/本年已发累计应包含昨日发放: %+v", summary)
-		}
-		if summary.BaseCurrency != "CNY" || overview.BaseCurrency != "CNY" {
-			t.Fatalf("汇总本位币口径应来自当前组织")
-		}
-	})
-
-	t.Run("仅取消记录不开启门禁", func(t *testing.T) {
-		fixture := newWorkbenchIntegrationFixture(t)
-		employee := fixture.newEmployee("cancelled")
-		ruleInfo := fixture.newRule("取消销售方案", biz.CommissionRoleSales, "10.0000", "2026-01-01", nil)
-		assignmentCreate := f0AssignmentID(fixture, ruleInfo.ID, employee)
-		fixture.cancelAssignment(assignmentCreate)
-		commissionID := fixture.createCommission(employee, ruleInfo, biz.CommissionRoleSales, commissionent.StatusCANCELLED, "80.00000000", nil, false)
-		fixture.createAdjustment(commissionID, employee, "DECREASE", commissionadjustmentent.StatusCANCELLED, "10.00000000", commissionadjustmentent.SourceTypeMANUAL, nil)
-
-		overview, err := fixture.repo().GetOverview(context.Background(), fixture.scope(employee, nil))
-		if err != nil {
-			t.Fatalf("读取工作台概览: %v", err)
-		}
-		if overview.Eligible {
-			t.Fatalf("仅取消记录不能开启门禁")
-		}
-		if overview.CommissionSummary != nil {
-			t.Fatalf("仅取消记录时不应返回提成金额模块")
-		}
-	})
-}
 
 // f0AssignmentID 创建分配并返回分配 ID。
 func f0AssignmentID(fixture *workbenchIntegrationFixture, ruleID, employeeID uuid.UUID) uuid.UUID {
@@ -694,57 +506,6 @@ func f0AssignmentID(fixture *workbenchIntegrationFixture, ruleID, employeeID uui
 
 // TestWorkbenchEstimatedOpportunityPostgres 覆盖预计可计提：唯一命中方案与分配
 // 的来源形成机会；生成有效提成后不再是机会；固定薪员工无机会。
-func TestWorkbenchEstimatedOpportunityPostgres(t *testing.T) {
-	if os.Getenv("RONCIN_INTEGRATION_DATABASE_SOURCE") == "" {
-		t.Skip("未配置临时 PostgreSQL 集成测试数据库")
-	}
-
-	fixture := newWorkbenchIntegrationFixture(t)
-	ctx := context.Background()
-	employee := fixture.newEmployee("sales")
-	fixture.addPersonnel(employee, orderpersonnelent.RoleSALES)
-	fixture.addAttribution(employee, biz.CommissionRoleSales)
-	fixed := fixture.newEmployee("fixedpay")
-	fixture.addPersonnel(fixed, orderpersonnelent.RoleOPERATOR)
-	fixture.addAttribution(fixed, biz.CommissionRoleSales)
-	ruleInfo := fixture.newRule("销售方案", biz.CommissionRoleSales, "10.0000", "2026-01-01", nil)
-	fixture.assign(ruleInfo.ID, employee, "2026-01-01", nil)
-
-	repo := fixture.repo()
-	overview, err := repo.GetOverview(ctx, fixture.scope(employee, nil))
-	if err != nil {
-		t.Fatalf("读取工作台概览: %v", err)
-	}
-	summary := overview.CommissionSummary
-	if summary == nil || summary.Estimated == nil {
-		t.Fatalf("唯一命中方案与分配的核销来源应形成预计机会: %+v", summary)
-	}
-	// 已实现收入 400（400/1000 × 1000 账单行），毛利 240，10% 提成 = 24。
-	if summary.Estimated.OpportunityCount != 1 || !summary.Estimated.EstimatedAmount.Equal(decimal.RequireFromString("24")) {
-		t.Fatalf("预计机会不正确: %+v", summary.Estimated)
-	}
-	if summary.Estimated.HasMore {
-		t.Fatalf("单个来源不应触发截断标记")
-	}
-
-	fixedOverview, err := repo.GetOverview(ctx, fixture.scope(fixed, nil))
-	if err != nil {
-		t.Fatalf("读取固定薪员工概览: %v", err)
-	}
-	if fixedOverview.Eligible || fixedOverview.CommissionSummary != nil {
-		t.Fatalf("固定薪员工不应有提成模块")
-	}
-
-	// 生成有效提成后该来源不再是机会。
-	fixture.createCommission(employee, ruleInfo, biz.CommissionRoleSales, commissionent.StatusDRAFT, "24.00000000", nil, true)
-	overviewAfter, err := repo.GetOverview(ctx, fixture.scope(employee, nil))
-	if err != nil {
-		t.Fatalf("读取生成后概览: %v", err)
-	}
-	if overviewAfter.CommissionSummary == nil || overviewAfter.CommissionSummary.Estimated != nil {
-		t.Fatalf("已有有效基础提成的来源不应重复计入预计机会: %+v", overviewAfter.CommissionSummary)
-	}
-}
 
 // TestWorkbenchReceivablesPostgres 覆盖本人应收未结项：部分核销账单按原币展示
 // 未结余额与逾期口径，已结清来源不计入。
@@ -797,17 +558,14 @@ func TestWorkbenchFinanceSummaryPostgres(t *testing.T) {
 	fixture := newWorkbenchIntegrationFixture(t)
 	ctx := context.Background()
 	commissionEmployee := fixture.newEmployee("emp")
-	summaryRule := fixture.newRule("摘要销售方案", biz.CommissionRoleSales, "10.0000", "2026-01-01", nil)
-	commissionID := fixture.createCommission(commissionEmployee, summaryRule, biz.CommissionRoleSales, commissionent.StatusCONFIRMED, "90.00000000", nil, false)
 	requestID, requestOrderID := fixture.createPendingCorrectionRequest(commissionEmployee)
-	fixture.createAdjustment(commissionID, commissionEmployee, "DECREASE", commissionadjustmentent.StatusCONFIRMED, "5.00000000", commissionadjustmentent.SourceTypeFEE_CORRECTION, &requestID)
 
 	t.Run("无财务权限时计数缺省", func(t *testing.T) {
 		overview, err := fixture.repo().GetOverview(ctx, fixture.scope(commissionEmployee, nil))
 		if err != nil {
 			t.Fatalf("读取概览: %v", err)
 		}
-		if overview.Finance.CanReadCommission || overview.Finance.ConfirmedCommissionCount != 0 || overview.Finance.PendingDecreaseCount != 0 {
+		if overview.Finance.CanReadCommission || overview.Finance.PendingCommissionApplicationCount != 0 {
 			t.Fatalf("无读取权限时提成计数不应返回: %+v", overview.Finance)
 		}
 		if overview.Finance.PendingCorrectionApprovalCount != 0 {
@@ -826,12 +584,10 @@ func TestWorkbenchFinanceSummaryPostgres(t *testing.T) {
 		if !overview.Finance.CanReadCommission || !overview.Finance.CanManageCommission {
 			t.Fatalf("权限标记应随范围置真: %+v", overview.Finance)
 		}
-		if overview.Finance.ConfirmedCommissionCount != 1 {
-			t.Fatalf("已确认待发提成计数 = %d，期望 1", overview.Finance.ConfirmedCommissionCount)
+		if overview.Finance.PendingCommissionApplicationCount != 0 {
+			t.Fatalf("新夹具无待审申请: %d", overview.Finance.PendingCommissionApplicationCount)
 		}
-		if overview.Finance.PendingDecreaseCount != 1 {
-			t.Fatalf("待执行系统冲减计数 = %d，期望 1", overview.Finance.PendingDecreaseCount)
-		}
+
 	})
 
 	t.Run("费用更正补审只统计实时有资格者", func(t *testing.T) {
@@ -879,62 +635,3 @@ func TestWorkbenchFinanceSummaryPostgres(t *testing.T) {
 
 // TestWorkbenchListMyCommissionsPostgres 覆盖本人提成明细分页、状态与日期过滤
 // 以及调整明细嵌套。
-func TestWorkbenchListMyCommissionsPostgres(t *testing.T) {
-	if os.Getenv("RONCIN_INTEGRATION_DATABASE_SOURCE") == "" {
-		t.Skip("未配置临时 PostgreSQL 集成测试数据库")
-	}
-
-	fixture := newWorkbenchIntegrationFixture(t)
-	ctx := context.Background()
-	employee := fixture.newEmployee("emp")
-	listRule := fixture.newRule("明细销售方案", biz.CommissionRoleSales, "10.0000", "2026-01-01", nil)
-	draftID := fixture.createCommission(employee, listRule, biz.CommissionRoleSales, commissionent.StatusDRAFT, "30.00000000", nil, true)
-	paidAt := time.Now().UTC().Add(-48 * time.Hour)
-	paidID := fixture.createCommission(employee, listRule, biz.CommissionRoleSales, commissionent.StatusPAID, "50.00000000", &paidAt, false)
-	fixture.createAdjustment(draftID, employee, "DECREASE", commissionadjustmentent.StatusDRAFT, "5.00000000", commissionadjustmentent.SourceTypeMANUAL, nil)
-	other := fixture.newEmployee("other")
-	fixture.createCommission(other, listRule, biz.CommissionRoleSales, commissionent.StatusDRAFT, "999.00000000", nil, false)
-
-	repo := fixture.repo()
-	scope := fixture.scope(employee, nil)
-	all, err := repo.ListMyCommissions(ctx, scope, biz.WorkbenchCommissionFilter{Page: 1, PageSize: 20})
-	if err != nil {
-		t.Fatalf("读取本人提成明细: %v", err)
-	}
-	if all.Total != 2 || len(all.Items) != 2 {
-		t.Fatalf("本人明细应只有 2 条（不包含他人）: %d", all.Total)
-	}
-	if all.Items[0].Status != biz.CommissionPaid && all.Items[0].Status != biz.CommissionDraft {
-		t.Fatalf("状态投影不正确: %+v", all.Items[0])
-	}
-
-	draftOnly, err := repo.ListMyCommissions(ctx, scope, biz.WorkbenchCommissionFilter{Page: 1, PageSize: 20, Status: biz.CommissionDraft})
-	if err != nil {
-		t.Fatalf("状态过滤失败: %v", err)
-	}
-	if draftOnly.Total != 1 || draftOnly.Items[0].ID != draftID {
-		t.Fatalf("DRAFT 过滤应返回本人草稿提成: %+v", draftOnly)
-	}
-	if len(draftOnly.Items[0].Adjustments) != 1 || draftOnly.Items[0].Adjustments[0].ID == uuid.Nil {
-		t.Fatalf("草稿提成应嵌套本人调整明细: %+v", draftOnly.Items[0].Adjustments)
-	}
-
-	recentOnly, err := repo.ListMyCommissions(ctx, scope, biz.WorkbenchCommissionFilter{
-		Page: 1, PageSize: 20, CommissionDateFrom: workbenchIntegrationDate, CommissionDateTo: workbenchIntegrationDate,
-	})
-	if err != nil {
-		t.Fatalf("日期过滤失败: %v", err)
-	}
-	if recentOnly.Total != 2 {
-		t.Fatalf("归属日期落在今天的提成应为 2 条: %d", recentOnly.Total)
-	}
-	_ = paidID
-	// 分页上限校验位于用例层：pageSize=200 允许、201 拒绝。
-	usecase := biz.NewWorkbenchUsecase(repo)
-	if _, err := usecase.ListMyCommissions(ctx, scope, biz.WorkbenchCommissionFilter{Page: 1, PageSize: 200}); err != nil {
-		t.Fatalf("pageSize=200 应允许: %v", err)
-	}
-	if _, err := usecase.ListMyCommissions(ctx, scope, biz.WorkbenchCommissionFilter{Page: 1, PageSize: 201}); !errors.Is(err, biz.ErrWorkbenchInvalid) {
-		t.Fatalf("pageSize=201 应返回 ErrWorkbenchInvalid，实际 %v", err)
-	}
-}

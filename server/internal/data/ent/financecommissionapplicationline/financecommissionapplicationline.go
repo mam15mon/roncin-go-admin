@@ -3,6 +3,7 @@
 package financecommissionapplicationline
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -25,44 +26,48 @@ const (
 	FieldEmployeeID = "employee_id"
 	// FieldApplicationID holds the string denoting the application_id field in the database.
 	FieldApplicationID = "application_id"
-	// FieldCommissionID holds the string denoting the commission_id field in the database.
-	FieldCommissionID = "commission_id"
-	// FieldCommissionDate holds the string denoting the commission_date field in the database.
-	FieldCommissionDate = "commission_date"
-	// FieldVerificationID holds the string denoting the verification_id field in the database.
-	FieldVerificationID = "verification_id"
-	// FieldVerificationNo holds the string denoting the verification_no field in the database.
-	FieldVerificationNo = "verification_no"
-	// FieldNettingID holds the string denoting the netting_id field in the database.
-	FieldNettingID = "netting_id"
-	// FieldNettingNo holds the string denoting the netting_no field in the database.
-	FieldNettingNo = "netting_no"
+	// FieldLineType holds the string denoting the line_type field in the database.
+	FieldLineType = "line_type"
+	// FieldOrderID holds the string denoting the order_id field in the database.
+	FieldOrderID = "order_id"
+	// FieldOrderNo holds the string denoting the order_no field in the database.
+	FieldOrderNo = "order_no"
 	// FieldPersonnelRole holds the string denoting the personnel_role field in the database.
 	FieldPersonnelRole = "personnel_role"
-	// FieldRuleID holds the string denoting the rule_id field in the database.
-	FieldRuleID = "rule_id"
-	// FieldRuleVersion holds the string denoting the rule_version field in the database.
-	FieldRuleVersion = "rule_version"
-	// FieldRuleName holds the string denoting the rule_name field in the database.
-	FieldRuleName = "rule_name"
-	// FieldCalculationBasis holds the string denoting the calculation_basis field in the database.
-	FieldCalculationBasis = "calculation_basis"
+	// FieldManualAdjustmentID holds the string denoting the manual_adjustment_id field in the database.
+	FieldManualAdjustmentID = "manual_adjustment_id"
 	// FieldBaseCurrency holds the string denoting the base_currency field in the database.
 	FieldBaseCurrency = "base_currency"
+	// FieldRulesSnapshot holds the string denoting the rules_snapshot field in the database.
+	FieldRulesSnapshot = "rules_snapshot"
+	// FieldManualReason holds the string denoting the manual_reason field in the database.
+	FieldManualReason = "manual_reason"
 	// FieldCommissionAmount holds the string denoting the commission_amount field in the database.
 	FieldCommissionAmount = "commission_amount"
 	// FieldCnyCommissionAmount holds the string denoting the cny_commission_amount field in the database.
 	FieldCnyCommissionAmount = "cny_commission_amount"
-	// FieldSourceFingerprint holds the string denoting the source_fingerprint field in the database.
-	FieldSourceFingerprint = "source_fingerprint"
+	// FieldCnyExchangeRate holds the string denoting the cny_exchange_rate field in the database.
+	FieldCnyExchangeRate = "cny_exchange_rate"
+	// FieldCumulativeAmount holds the string denoting the cumulative_amount field in the database.
+	FieldCumulativeAmount = "cumulative_amount"
+	// FieldPreviouslyAppliedAmount holds the string denoting the previously_applied_amount field in the database.
+	FieldPreviouslyAppliedAmount = "previously_applied_amount"
+	// FieldReceivableSnapshot holds the string denoting the receivable_snapshot field in the database.
+	FieldReceivableSnapshot = "receivable_snapshot"
+	// FieldPayableSnapshot holds the string denoting the payable_snapshot field in the database.
+	FieldPayableSnapshot = "payable_snapshot"
+	// FieldRealizedRevenueSnapshot holds the string denoting the realized_revenue_snapshot field in the database.
+	FieldRealizedRevenueSnapshot = "realized_revenue_snapshot"
 	// EdgeOrganization holds the string denoting the organization edge name in mutations.
 	EdgeOrganization = "organization"
 	// EdgeEmployee holds the string denoting the employee edge name in mutations.
 	EdgeEmployee = "employee"
 	// EdgeApplication holds the string denoting the application edge name in mutations.
 	EdgeApplication = "application"
-	// EdgeCommission holds the string denoting the commission edge name in mutations.
-	EdgeCommission = "commission"
+	// EdgeOrder holds the string denoting the order edge name in mutations.
+	EdgeOrder = "order"
+	// EdgeManualAdjustment holds the string denoting the manual_adjustment edge name in mutations.
+	EdgeManualAdjustment = "manual_adjustment"
 	// Table holds the table name of the financecommissionapplicationline in the database.
 	Table = "finance_commission_application_lines"
 	// OrganizationTable is the table that holds the organization relation/edge.
@@ -86,13 +91,20 @@ const (
 	ApplicationInverseTable = "finance_commission_applications"
 	// ApplicationColumn is the table column denoting the application relation/edge.
 	ApplicationColumn = "application_id"
-	// CommissionTable is the table that holds the commission relation/edge.
-	CommissionTable = "finance_commission_application_lines"
-	// CommissionInverseTable is the table name for the FinanceCommission entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommission" package.
-	CommissionInverseTable = "finance_commissions"
-	// CommissionColumn is the table column denoting the commission relation/edge.
-	CommissionColumn = "commission_id"
+	// OrderTable is the table that holds the order relation/edge.
+	OrderTable = "finance_commission_application_lines"
+	// OrderInverseTable is the table name for the Order entity.
+	// It exists in this package in order to avoid circular dependency with the "order" package.
+	OrderInverseTable = "orders"
+	// OrderColumn is the table column denoting the order relation/edge.
+	OrderColumn = "order_id"
+	// ManualAdjustmentTable is the table that holds the manual_adjustment relation/edge.
+	ManualAdjustmentTable = "finance_commission_application_lines"
+	// ManualAdjustmentInverseTable is the table name for the FinanceCommissionManualAdjustment entity.
+	// It exists in this package in order to avoid circular dependency with the "financecommissionmanualadjustment" package.
+	ManualAdjustmentInverseTable = "finance_commission_manual_adjustments"
+	// ManualAdjustmentColumn is the table column denoting the manual_adjustment relation/edge.
+	ManualAdjustmentColumn = "manual_adjustment_id"
 )
 
 // Columns holds all SQL columns for financecommissionapplicationline fields.
@@ -103,21 +115,22 @@ var Columns = []string{
 	FieldOrganizationID,
 	FieldEmployeeID,
 	FieldApplicationID,
-	FieldCommissionID,
-	FieldCommissionDate,
-	FieldVerificationID,
-	FieldVerificationNo,
-	FieldNettingID,
-	FieldNettingNo,
+	FieldLineType,
+	FieldOrderID,
+	FieldOrderNo,
 	FieldPersonnelRole,
-	FieldRuleID,
-	FieldRuleVersion,
-	FieldRuleName,
-	FieldCalculationBasis,
+	FieldManualAdjustmentID,
 	FieldBaseCurrency,
+	FieldRulesSnapshot,
+	FieldManualReason,
 	FieldCommissionAmount,
 	FieldCnyCommissionAmount,
-	FieldSourceFingerprint,
+	FieldCnyExchangeRate,
+	FieldCumulativeAmount,
+	FieldPreviouslyAppliedAmount,
+	FieldReceivableSnapshot,
+	FieldPayableSnapshot,
+	FieldRealizedRevenueSnapshot,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -137,29 +150,58 @@ var (
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
-	// CommissionDateValidator is a validator for the "commission_date" field. It is called by the builders before save.
-	CommissionDateValidator func(string) error
-	// VerificationNoValidator is a validator for the "verification_no" field. It is called by the builders before save.
-	VerificationNoValidator func(string) error
-	// NettingNoValidator is a validator for the "netting_no" field. It is called by the builders before save.
-	NettingNoValidator func(string) error
-	// PersonnelRoleValidator is a validator for the "personnel_role" field. It is called by the builders before save.
-	PersonnelRoleValidator func(string) error
-	// DefaultRuleVersion holds the default value on creation for the "rule_version" field.
-	DefaultRuleVersion uint64
-	// RuleNameValidator is a validator for the "rule_name" field. It is called by the builders before save.
-	RuleNameValidator func(string) error
-	// CalculationBasisValidator is a validator for the "calculation_basis" field. It is called by the builders before save.
-	CalculationBasisValidator func(string) error
+	// DefaultOrderNo holds the default value on creation for the "order_no" field.
+	DefaultOrderNo string
+	// DefaultPersonnelRole holds the default value on creation for the "personnel_role" field.
+	DefaultPersonnelRole string
 	// BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
 	BaseCurrencyValidator func(string) error
-	// DefaultSourceFingerprint holds the default value on creation for the "source_fingerprint" field.
-	DefaultSourceFingerprint string
-	// SourceFingerprintValidator is a validator for the "source_fingerprint" field. It is called by the builders before save.
-	SourceFingerprintValidator func(string) error
+	// DefaultRulesSnapshot holds the default value on creation for the "rules_snapshot" field.
+	DefaultRulesSnapshot string
+	// DefaultManualReason holds the default value on creation for the "manual_reason" field.
+	DefaultManualReason string
+	// DefaultCommissionAmount holds the default value on creation for the "commission_amount" field.
+	DefaultCommissionAmount string
+	// DefaultCnyCommissionAmount holds the default value on creation for the "cny_commission_amount" field.
+	DefaultCnyCommissionAmount string
+	// DefaultCnyExchangeRate holds the default value on creation for the "cny_exchange_rate" field.
+	DefaultCnyExchangeRate string
+	// DefaultCumulativeAmount holds the default value on creation for the "cumulative_amount" field.
+	DefaultCumulativeAmount string
+	// DefaultPreviouslyAppliedAmount holds the default value on creation for the "previously_applied_amount" field.
+	DefaultPreviouslyAppliedAmount string
+	// DefaultReceivableSnapshot holds the default value on creation for the "receivable_snapshot" field.
+	DefaultReceivableSnapshot string
+	// DefaultPayableSnapshot holds the default value on creation for the "payable_snapshot" field.
+	DefaultPayableSnapshot string
+	// DefaultRealizedRevenueSnapshot holds the default value on creation for the "realized_revenue_snapshot" field.
+	DefaultRealizedRevenueSnapshot string
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
+
+// LineType defines the type for the "line_type" enum field.
+type LineType string
+
+// LineType values.
+const (
+	LineTypeORDER  LineType = "ORDER"
+	LineTypeMANUAL LineType = "MANUAL"
+)
+
+func (lt LineType) String() string {
+	return string(lt)
+}
+
+// LineTypeValidator is a validator for the "line_type" field enum values. It is called by the builders before save.
+func LineTypeValidator(lt LineType) error {
+	switch lt {
+	case LineTypeORDER, LineTypeMANUAL:
+		return nil
+	default:
+		return fmt.Errorf("financecommissionapplicationline: invalid enum value for line_type field: %q", lt)
+	}
+}
 
 // OrderOption defines the ordering options for the FinanceCommissionApplicationLine queries.
 type OrderOption func(*sql.Selector)
@@ -194,34 +236,19 @@ func ByApplicationID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldApplicationID, opts...).ToFunc()
 }
 
-// ByCommissionID orders the results by the commission_id field.
-func ByCommissionID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCommissionID, opts...).ToFunc()
+// ByLineType orders the results by the line_type field.
+func ByLineType(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLineType, opts...).ToFunc()
 }
 
-// ByCommissionDate orders the results by the commission_date field.
-func ByCommissionDate(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCommissionDate, opts...).ToFunc()
+// ByOrderID orders the results by the order_id field.
+func ByOrderID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOrderID, opts...).ToFunc()
 }
 
-// ByVerificationID orders the results by the verification_id field.
-func ByVerificationID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldVerificationID, opts...).ToFunc()
-}
-
-// ByVerificationNo orders the results by the verification_no field.
-func ByVerificationNo(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldVerificationNo, opts...).ToFunc()
-}
-
-// ByNettingID orders the results by the netting_id field.
-func ByNettingID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldNettingID, opts...).ToFunc()
-}
-
-// ByNettingNo orders the results by the netting_no field.
-func ByNettingNo(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldNettingNo, opts...).ToFunc()
+// ByOrderNo orders the results by the order_no field.
+func ByOrderNo(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOrderNo, opts...).ToFunc()
 }
 
 // ByPersonnelRole orders the results by the personnel_role field.
@@ -229,29 +256,24 @@ func ByPersonnelRole(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPersonnelRole, opts...).ToFunc()
 }
 
-// ByRuleID orders the results by the rule_id field.
-func ByRuleID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldRuleID, opts...).ToFunc()
-}
-
-// ByRuleVersion orders the results by the rule_version field.
-func ByRuleVersion(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldRuleVersion, opts...).ToFunc()
-}
-
-// ByRuleName orders the results by the rule_name field.
-func ByRuleName(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldRuleName, opts...).ToFunc()
-}
-
-// ByCalculationBasis orders the results by the calculation_basis field.
-func ByCalculationBasis(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCalculationBasis, opts...).ToFunc()
+// ByManualAdjustmentID orders the results by the manual_adjustment_id field.
+func ByManualAdjustmentID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldManualAdjustmentID, opts...).ToFunc()
 }
 
 // ByBaseCurrency orders the results by the base_currency field.
 func ByBaseCurrency(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBaseCurrency, opts...).ToFunc()
+}
+
+// ByRulesSnapshot orders the results by the rules_snapshot field.
+func ByRulesSnapshot(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRulesSnapshot, opts...).ToFunc()
+}
+
+// ByManualReason orders the results by the manual_reason field.
+func ByManualReason(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldManualReason, opts...).ToFunc()
 }
 
 // ByCommissionAmount orders the results by the commission_amount field.
@@ -264,9 +286,34 @@ func ByCnyCommissionAmount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCnyCommissionAmount, opts...).ToFunc()
 }
 
-// BySourceFingerprint orders the results by the source_fingerprint field.
-func BySourceFingerprint(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSourceFingerprint, opts...).ToFunc()
+// ByCnyExchangeRate orders the results by the cny_exchange_rate field.
+func ByCnyExchangeRate(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCnyExchangeRate, opts...).ToFunc()
+}
+
+// ByCumulativeAmount orders the results by the cumulative_amount field.
+func ByCumulativeAmount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCumulativeAmount, opts...).ToFunc()
+}
+
+// ByPreviouslyAppliedAmount orders the results by the previously_applied_amount field.
+func ByPreviouslyAppliedAmount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPreviouslyAppliedAmount, opts...).ToFunc()
+}
+
+// ByReceivableSnapshot orders the results by the receivable_snapshot field.
+func ByReceivableSnapshot(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReceivableSnapshot, opts...).ToFunc()
+}
+
+// ByPayableSnapshot orders the results by the payable_snapshot field.
+func ByPayableSnapshot(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPayableSnapshot, opts...).ToFunc()
+}
+
+// ByRealizedRevenueSnapshot orders the results by the realized_revenue_snapshot field.
+func ByRealizedRevenueSnapshot(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRealizedRevenueSnapshot, opts...).ToFunc()
 }
 
 // ByOrganizationField orders the results by organization field.
@@ -290,10 +337,17 @@ func ByApplicationField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
-// ByCommissionField orders the results by commission field.
-func ByCommissionField(field string, opts ...sql.OrderTermOption) OrderOption {
+// ByOrderField orders the results by order field.
+func ByOrderField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCommissionStep(), sql.OrderByField(field, opts...))
+		sqlgraph.OrderByNeighborTerms(s, newOrderStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByManualAdjustmentField orders the results by manual_adjustment field.
+func ByManualAdjustmentField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newManualAdjustmentStep(), sql.OrderByField(field, opts...))
 	}
 }
 func newOrganizationStep() *sqlgraph.Step {
@@ -317,10 +371,17 @@ func newApplicationStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, ApplicationTable, ApplicationColumn),
 	)
 }
-func newCommissionStep() *sqlgraph.Step {
+func newOrderStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CommissionInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, CommissionTable, CommissionColumn),
+		sqlgraph.To(OrderInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, OrderTable, OrderColumn),
+	)
+}
+func newManualAdjustmentStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ManualAdjustmentInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, ManualAdjustmentTable, ManualAdjustmentColumn),
 	)
 }

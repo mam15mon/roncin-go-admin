@@ -1,15 +1,18 @@
 import { renderWithClient } from '@root/tests/queryClientTestUtils';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FinanceNettingStatus } from '@/enums.generated';
 
 const serviceMocks = vi.hoisted(() => ({
-  cancelNetting: vi.fn(),
-  confirmNetting: vi.fn(),
+  deleteNetting: vi.fn(),
   listNettings: vi.fn(),
   listFinanceOrganizationOptions: vi.fn().mockResolvedValue({ data: [] }),
-  reverseNetting: vi.fn(),
 }));
 
 const templateProps: { columns?: any[] } = {};
@@ -17,9 +20,8 @@ const templateProps: { columns?: any[] } = {};
 const accessState = vi.hoisted(() => ({
   canOperateOrganization: () => true,
   canConfigureFinanceCommissions: false,
-  canConfirmFinanceNettings: true,
+  canDeleteFinanceNettings: true,
   canReadFinanceNettings: true,
-  canReverseFinanceNettings: true,
 }));
 
 const appMocks = vi.hoisted(() => ({
@@ -44,6 +46,19 @@ vi.mock('@/app/access', () => ({
 vi.mock('@/components/ui', async () => {
   const React = await import('react');
   return {
+    AsyncPopconfirm: ({
+      children,
+      onConfirm,
+      disabled,
+    }: {
+      children: React.ReactNode;
+      onConfirm: () => void;
+      disabled: boolean;
+    }) => (
+      <button type="button" disabled={disabled} onClick={onConfirm}>
+        {children}
+      </button>
+    ),
     HintTip: (await import('@/components/ui/hint-tip')).HintTip,
     ReasonButton: (await import('@/components/ui/hint-tip')).ReasonButton,
     BusinessModal: (await import('@/components/ui/business-modal'))
@@ -70,12 +85,10 @@ vi.mock('@/features/master-data/currencies', () => ({
   }),
 }));
 vi.mock('@/services/roncin/settlementService', () => ({
-  settlementServiceCancelNetting: serviceMocks.cancelNetting,
-  settlementServiceConfirmNetting: serviceMocks.confirmNetting,
+  settlementServiceDeleteNetting: serviceMocks.deleteNetting,
   settlementServiceListFinanceOrganizationOptions:
     serviceMocks.listFinanceOrganizationOptions,
   settlementServiceListNettings: serviceMocks.listNettings,
-  settlementServiceReverseNetting: serviceMocks.reverseNetting,
 }));
 
 vi.mock('@/utils/confirmWithReason', () => ({
@@ -118,7 +131,7 @@ function renderOperationCell(record: API.FinanceNetting) {
 const confirmedNetting: API.FinanceNetting = {
   id: 'netting-1',
   nettingNo: 'NT-20260910-0001',
-  status: FinanceNettingStatus.FINANCE_NETTING_STATUS_CONFIRMED,
+  canDelete: true,
   organizationId: 'org-1',
   organizationName: '验收公司',
   settlementPartyId: 'party-1',
@@ -133,102 +146,51 @@ const confirmedNetting: API.FinanceNetting = {
   allocations: [],
 };
 
-const draftNetting: API.FinanceNetting = {
-  ...confirmedNetting,
-  id: 'netting-2',
-  nettingNo: 'NT-20260910-0002',
-  status: FinanceNettingStatus.FINANCE_NETTING_STATUS_DRAFT,
-  version: '1',
-};
-
-describe('对冲结算单管理页', () => {
+describe('对冲删除', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
+    accessState.canDeleteFinanceNettings = true;
     serviceMocks.listNettings.mockResolvedValue({
       data: [],
-      total: '0',
+      total: 0,
       matchedSummary: {},
-      summary: { amountsByBaseCurrency: [], confirmedCount: '0' },
     });
+    serviceMocks.deleteNetting.mockResolvedValue({ success: true });
   });
-
-  afterEach(() => {
-    cleanup();
-    vi.clearAllMocks();
-    reasonFlow.submit = undefined;
-  });
-
-  it('渲染列表列并请求已确认抵销汇总', async () => {
+  afterEach(cleanup);
+  it('列表无状态列与确认步骤', async () => {
     renderWithClient(<FinanceNettingsPage />);
     await waitFor(() => expect(serviceMocks.listNettings).toHaveBeenCalled());
-    const titles = templateProps.columns?.map((column) => column.title);
-    expect(titles).toContain('关键词');
-    expect(titles).toContain('对冲单号');
-    expect(titles).toContain('抵销金额');
-    expect(titles).toContain('应收本币抵销额');
-    expect(titles).toContain('应付本币抵销额');
-    expect(titles).toContain('对冲汇差');
-  });
-
-  it('已确认对冲提供反转入口，反转请求携带 expectedVersion 与原因', async () => {
-    const page = renderWithClient(<FinanceNettingsPage />);
-    await waitFor(() => expect(serviceMocks.listNettings).toHaveBeenCalled());
-
-    const cell = renderOperationCell(confirmedNetting);
-    expect(screen.getByText('反转')).toBeInTheDocument();
-    act(() => {
-      screen.getByText('反转').click();
-    });
-    serviceMocks.reverseNetting.mockResolvedValue({
-      data: confirmedNetting,
-    });
-    const submit = reasonFlow.submit;
-    expect(submit).toBeTypeOf('function');
-    await act(async () => {
-      await submit?.('回退对冲');
-    });
-    expect(serviceMocks.reverseNetting).toHaveBeenCalledWith(
-      { id: 'netting-1' },
-      { id: 'netting-1', expectedVersion: '3', reason: '回退对冲' },
+    expect(templateProps.columns?.some((c) => c.dataIndex === 'status')).toBe(
+      false,
     );
-    cell.unmount();
-    page.unmount();
   });
-
-  it('草稿对冲提供确认入口且确认请求携带 expectedVersion', async () => {
-    const page = renderWithClient(<FinanceNettingsPage />);
+  it('删除传递版本并刷新，省略能力时禁止删除', async () => {
+    renderWithClient(<FinanceNettingsPage />);
     await waitFor(() => expect(serviceMocks.listNettings).toHaveBeenCalled());
-
-    const cell = renderOperationCell(draftNetting);
-    expect(screen.getByText('确认')).toBeInTheDocument();
-    expect(screen.getByText('取消')).toBeInTheDocument();
-    expect(screen.queryByText('反转')).not.toBeInTheDocument();
-    serviceMocks.confirmNetting.mockResolvedValue({ data: draftNetting });
-    act(() => {
-      screen.getByText('确认').click();
-    });
+    renderOperationCell(confirmedNetting);
+    fireEvent.click(screen.getByText('删除'));
     await waitFor(() =>
-      expect(serviceMocks.confirmNetting).toHaveBeenCalledWith(
-        { id: 'netting-2' },
-        { id: 'netting-2', expectedVersion: '1' },
-      ),
+      expect(serviceMocks.deleteNetting).toHaveBeenCalledWith({
+        id: 'netting-1',
+        expectedVersion: '3',
+      }),
     );
-    cell.unmount();
-    page.unmount();
+    cleanup();
+    renderWithClient(<FinanceNettingsPage />);
+    await waitFor(() => expect(templateProps.columns).toBeDefined());
+    renderOperationCell({
+      ...confirmedNetting,
+      canDelete: undefined,
+      deleteBlockedReason: '请先删除核销 WO003',
+    });
+    expect(screen.getByRole('button')).toBeDisabled();
   });
-
-  it('无确认权限时不渲染确认与反转入口', async () => {
-    accessState.canConfirmFinanceNettings = false;
-    accessState.canReverseFinanceNettings = false;
-    const page = renderWithClient(<FinanceNettingsPage />);
+  it('无删除权限时不展示删除动作', async () => {
+    accessState.canDeleteFinanceNettings = false;
+    renderWithClient(<FinanceNettingsPage />);
     await waitFor(() => expect(serviceMocks.listNettings).toHaveBeenCalled());
-
-    const cell = renderOperationCell(draftNetting);
-    expect(screen.queryByText('确认')).not.toBeInTheDocument();
-    expect(screen.queryByText('取消')).not.toBeInTheDocument();
-    expect(screen.getByText('详情')).toBeInTheDocument();
-    cell.unmount();
-    page.unmount();
-    accessState.canConfirmFinanceNettings = true;
-    accessState.canReverseFinanceNettings = true;
+    renderOperationCell(confirmedNetting);
+    expect(screen.queryByText('删除')).not.toBeInTheDocument();
   });
 });

@@ -13,8 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderabnormalcase"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderattachment"
@@ -1577,6 +1576,21 @@ func (_u *OrderUpdate) ClearOperationNotes() *OrderUpdate {
 	return _u
 }
 
+// AddFinanceCommissionApplicationLineIDs adds the "finance_commission_application_lines" edge to the FinanceCommissionApplicationLine entity by IDs.
+func (_u *OrderUpdate) AddFinanceCommissionApplicationLineIDs(ids ...uuid.UUID) *OrderUpdate {
+	_u.mutation.AddFinanceCommissionApplicationLineIDs(ids...)
+	return _u
+}
+
+// AddFinanceCommissionApplicationLines adds the "finance_commission_application_lines" edges to the FinanceCommissionApplicationLine entity.
+func (_u *OrderUpdate) AddFinanceCommissionApplicationLines(v ...*FinanceCommissionApplicationLine) *OrderUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddFinanceCommissionApplicationLineIDs(ids...)
+}
+
 // SetOrganization sets the "organization" edge to the Organization entity.
 func (_u *OrderUpdate) SetOrganization(v *Organization) *OrderUpdate {
 	return _u.SetOrganizationID(v.ID)
@@ -1817,36 +1831,6 @@ func (_u *OrderUpdate) AddFinanceBillLines(v ...*FinanceBillLine) *OrderUpdate {
 	return _u.AddFinanceBillLineIDs(ids...)
 }
 
-// AddFinanceCommissionLineIDs adds the "finance_commission_lines" edge to the FinanceCommissionLine entity by IDs.
-func (_u *OrderUpdate) AddFinanceCommissionLineIDs(ids ...uuid.UUID) *OrderUpdate {
-	_u.mutation.AddFinanceCommissionLineIDs(ids...)
-	return _u
-}
-
-// AddFinanceCommissionLines adds the "finance_commission_lines" edges to the FinanceCommissionLine entity.
-func (_u *OrderUpdate) AddFinanceCommissionLines(v ...*FinanceCommissionLine) *OrderUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddFinanceCommissionLineIDs(ids...)
-}
-
-// AddFinanceCommissionAdjustmentIDs adds the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (_u *OrderUpdate) AddFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) *OrderUpdate {
-	_u.mutation.AddFinanceCommissionAdjustmentIDs(ids...)
-	return _u
-}
-
-// AddFinanceCommissionAdjustments adds the "finance_commission_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_u *OrderUpdate) AddFinanceCommissionAdjustments(v ...*FinanceCommissionAdjustment) *OrderUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddFinanceCommissionAdjustmentIDs(ids...)
-}
-
 // AddCommissionAttributionIDs adds the "commission_attributions" edge to the OrderCommissionAttribution entity by IDs.
 func (_u *OrderUpdate) AddCommissionAttributionIDs(ids ...uuid.UUID) *OrderUpdate {
 	_u.mutation.AddCommissionAttributionIDs(ids...)
@@ -2049,6 +2033,27 @@ func (_u *OrderUpdate) AddSeaDocumentVoidEvents(v ...*SeaDocumentVoidEvent) *Ord
 // Mutation returns the OrderMutation object of the builder.
 func (_u *OrderUpdate) Mutation() *OrderMutation {
 	return _u.mutation
+}
+
+// ClearFinanceCommissionApplicationLines clears all "finance_commission_application_lines" edges to the FinanceCommissionApplicationLine entity.
+func (_u *OrderUpdate) ClearFinanceCommissionApplicationLines() *OrderUpdate {
+	_u.mutation.ClearFinanceCommissionApplicationLines()
+	return _u
+}
+
+// RemoveFinanceCommissionApplicationLineIDs removes the "finance_commission_application_lines" edge to FinanceCommissionApplicationLine entities by IDs.
+func (_u *OrderUpdate) RemoveFinanceCommissionApplicationLineIDs(ids ...uuid.UUID) *OrderUpdate {
+	_u.mutation.RemoveFinanceCommissionApplicationLineIDs(ids...)
+	return _u
+}
+
+// RemoveFinanceCommissionApplicationLines removes "finance_commission_application_lines" edges to FinanceCommissionApplicationLine entities.
+func (_u *OrderUpdate) RemoveFinanceCommissionApplicationLines(v ...*FinanceCommissionApplicationLine) *OrderUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFinanceCommissionApplicationLineIDs(ids...)
 }
 
 // ClearOrganization clears the "organization" edge to the Organization entity.
@@ -2382,48 +2387,6 @@ func (_u *OrderUpdate) RemoveFinanceBillLines(v ...*FinanceBillLine) *OrderUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveFinanceBillLineIDs(ids...)
-}
-
-// ClearFinanceCommissionLines clears all "finance_commission_lines" edges to the FinanceCommissionLine entity.
-func (_u *OrderUpdate) ClearFinanceCommissionLines() *OrderUpdate {
-	_u.mutation.ClearFinanceCommissionLines()
-	return _u
-}
-
-// RemoveFinanceCommissionLineIDs removes the "finance_commission_lines" edge to FinanceCommissionLine entities by IDs.
-func (_u *OrderUpdate) RemoveFinanceCommissionLineIDs(ids ...uuid.UUID) *OrderUpdate {
-	_u.mutation.RemoveFinanceCommissionLineIDs(ids...)
-	return _u
-}
-
-// RemoveFinanceCommissionLines removes "finance_commission_lines" edges to FinanceCommissionLine entities.
-func (_u *OrderUpdate) RemoveFinanceCommissionLines(v ...*FinanceCommissionLine) *OrderUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveFinanceCommissionLineIDs(ids...)
-}
-
-// ClearFinanceCommissionAdjustments clears all "finance_commission_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_u *OrderUpdate) ClearFinanceCommissionAdjustments() *OrderUpdate {
-	_u.mutation.ClearFinanceCommissionAdjustments()
-	return _u
-}
-
-// RemoveFinanceCommissionAdjustmentIDs removes the "finance_commission_adjustments" edge to FinanceCommissionAdjustment entities by IDs.
-func (_u *OrderUpdate) RemoveFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) *OrderUpdate {
-	_u.mutation.RemoveFinanceCommissionAdjustmentIDs(ids...)
-	return _u
-}
-
-// RemoveFinanceCommissionAdjustments removes "finance_commission_adjustments" edges to FinanceCommissionAdjustment entities.
-func (_u *OrderUpdate) RemoveFinanceCommissionAdjustments(v ...*FinanceCommissionAdjustment) *OrderUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveFinanceCommissionAdjustmentIDs(ids...)
 }
 
 // ClearCommissionAttributions clears all "commission_attributions" edges to the OrderCommissionAttribution entity.
@@ -3419,6 +3382,51 @@ func (_u *OrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.OperationNotesCleared() {
 		_spec.ClearField(order.FieldOperationNotes, field.TypeString)
 	}
+	if _u.mutation.FinanceCommissionApplicationLinesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   order.FinanceCommissionApplicationLinesTable,
+			Columns: []string{order.FinanceCommissionApplicationLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(financecommissionapplicationline.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedFinanceCommissionApplicationLinesIDs(); len(nodes) > 0 && !_u.mutation.FinanceCommissionApplicationLinesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   order.FinanceCommissionApplicationLinesTable,
+			Columns: []string{order.FinanceCommissionApplicationLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(financecommissionapplicationline.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.FinanceCommissionApplicationLinesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   order.FinanceCommissionApplicationLinesTable,
+			Columns: []string{order.FinanceCommissionApplicationLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(financecommissionapplicationline.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.OrganizationCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -4174,96 +4182,6 @@ func (_u *OrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financebillline.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.FinanceCommissionLinesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionLinesTable,
-			Columns: []string{order.FinanceCommissionLinesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionline.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedFinanceCommissionLinesIDs(); len(nodes) > 0 && !_u.mutation.FinanceCommissionLinesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionLinesTable,
-			Columns: []string{order.FinanceCommissionLinesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionline.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.FinanceCommissionLinesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionLinesTable,
-			Columns: []string{order.FinanceCommissionLinesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionline.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.FinanceCommissionAdjustmentsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionAdjustmentsTable,
-			Columns: []string{order.FinanceCommissionAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedFinanceCommissionAdjustmentsIDs(); len(nodes) > 0 && !_u.mutation.FinanceCommissionAdjustmentsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionAdjustmentsTable,
-			Columns: []string{order.FinanceCommissionAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.FinanceCommissionAdjustmentsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionAdjustmentsTable,
-			Columns: []string{order.FinanceCommissionAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -6375,6 +6293,21 @@ func (_u *OrderUpdateOne) ClearOperationNotes() *OrderUpdateOne {
 	return _u
 }
 
+// AddFinanceCommissionApplicationLineIDs adds the "finance_commission_application_lines" edge to the FinanceCommissionApplicationLine entity by IDs.
+func (_u *OrderUpdateOne) AddFinanceCommissionApplicationLineIDs(ids ...uuid.UUID) *OrderUpdateOne {
+	_u.mutation.AddFinanceCommissionApplicationLineIDs(ids...)
+	return _u
+}
+
+// AddFinanceCommissionApplicationLines adds the "finance_commission_application_lines" edges to the FinanceCommissionApplicationLine entity.
+func (_u *OrderUpdateOne) AddFinanceCommissionApplicationLines(v ...*FinanceCommissionApplicationLine) *OrderUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddFinanceCommissionApplicationLineIDs(ids...)
+}
+
 // SetOrganization sets the "organization" edge to the Organization entity.
 func (_u *OrderUpdateOne) SetOrganization(v *Organization) *OrderUpdateOne {
 	return _u.SetOrganizationID(v.ID)
@@ -6615,36 +6548,6 @@ func (_u *OrderUpdateOne) AddFinanceBillLines(v ...*FinanceBillLine) *OrderUpdat
 	return _u.AddFinanceBillLineIDs(ids...)
 }
 
-// AddFinanceCommissionLineIDs adds the "finance_commission_lines" edge to the FinanceCommissionLine entity by IDs.
-func (_u *OrderUpdateOne) AddFinanceCommissionLineIDs(ids ...uuid.UUID) *OrderUpdateOne {
-	_u.mutation.AddFinanceCommissionLineIDs(ids...)
-	return _u
-}
-
-// AddFinanceCommissionLines adds the "finance_commission_lines" edges to the FinanceCommissionLine entity.
-func (_u *OrderUpdateOne) AddFinanceCommissionLines(v ...*FinanceCommissionLine) *OrderUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddFinanceCommissionLineIDs(ids...)
-}
-
-// AddFinanceCommissionAdjustmentIDs adds the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (_u *OrderUpdateOne) AddFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) *OrderUpdateOne {
-	_u.mutation.AddFinanceCommissionAdjustmentIDs(ids...)
-	return _u
-}
-
-// AddFinanceCommissionAdjustments adds the "finance_commission_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_u *OrderUpdateOne) AddFinanceCommissionAdjustments(v ...*FinanceCommissionAdjustment) *OrderUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddFinanceCommissionAdjustmentIDs(ids...)
-}
-
 // AddCommissionAttributionIDs adds the "commission_attributions" edge to the OrderCommissionAttribution entity by IDs.
 func (_u *OrderUpdateOne) AddCommissionAttributionIDs(ids ...uuid.UUID) *OrderUpdateOne {
 	_u.mutation.AddCommissionAttributionIDs(ids...)
@@ -6847,6 +6750,27 @@ func (_u *OrderUpdateOne) AddSeaDocumentVoidEvents(v ...*SeaDocumentVoidEvent) *
 // Mutation returns the OrderMutation object of the builder.
 func (_u *OrderUpdateOne) Mutation() *OrderMutation {
 	return _u.mutation
+}
+
+// ClearFinanceCommissionApplicationLines clears all "finance_commission_application_lines" edges to the FinanceCommissionApplicationLine entity.
+func (_u *OrderUpdateOne) ClearFinanceCommissionApplicationLines() *OrderUpdateOne {
+	_u.mutation.ClearFinanceCommissionApplicationLines()
+	return _u
+}
+
+// RemoveFinanceCommissionApplicationLineIDs removes the "finance_commission_application_lines" edge to FinanceCommissionApplicationLine entities by IDs.
+func (_u *OrderUpdateOne) RemoveFinanceCommissionApplicationLineIDs(ids ...uuid.UUID) *OrderUpdateOne {
+	_u.mutation.RemoveFinanceCommissionApplicationLineIDs(ids...)
+	return _u
+}
+
+// RemoveFinanceCommissionApplicationLines removes "finance_commission_application_lines" edges to FinanceCommissionApplicationLine entities.
+func (_u *OrderUpdateOne) RemoveFinanceCommissionApplicationLines(v ...*FinanceCommissionApplicationLine) *OrderUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFinanceCommissionApplicationLineIDs(ids...)
 }
 
 // ClearOrganization clears the "organization" edge to the Organization entity.
@@ -7180,48 +7104,6 @@ func (_u *OrderUpdateOne) RemoveFinanceBillLines(v ...*FinanceBillLine) *OrderUp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveFinanceBillLineIDs(ids...)
-}
-
-// ClearFinanceCommissionLines clears all "finance_commission_lines" edges to the FinanceCommissionLine entity.
-func (_u *OrderUpdateOne) ClearFinanceCommissionLines() *OrderUpdateOne {
-	_u.mutation.ClearFinanceCommissionLines()
-	return _u
-}
-
-// RemoveFinanceCommissionLineIDs removes the "finance_commission_lines" edge to FinanceCommissionLine entities by IDs.
-func (_u *OrderUpdateOne) RemoveFinanceCommissionLineIDs(ids ...uuid.UUID) *OrderUpdateOne {
-	_u.mutation.RemoveFinanceCommissionLineIDs(ids...)
-	return _u
-}
-
-// RemoveFinanceCommissionLines removes "finance_commission_lines" edges to FinanceCommissionLine entities.
-func (_u *OrderUpdateOne) RemoveFinanceCommissionLines(v ...*FinanceCommissionLine) *OrderUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveFinanceCommissionLineIDs(ids...)
-}
-
-// ClearFinanceCommissionAdjustments clears all "finance_commission_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_u *OrderUpdateOne) ClearFinanceCommissionAdjustments() *OrderUpdateOne {
-	_u.mutation.ClearFinanceCommissionAdjustments()
-	return _u
-}
-
-// RemoveFinanceCommissionAdjustmentIDs removes the "finance_commission_adjustments" edge to FinanceCommissionAdjustment entities by IDs.
-func (_u *OrderUpdateOne) RemoveFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) *OrderUpdateOne {
-	_u.mutation.RemoveFinanceCommissionAdjustmentIDs(ids...)
-	return _u
-}
-
-// RemoveFinanceCommissionAdjustments removes "finance_commission_adjustments" edges to FinanceCommissionAdjustment entities.
-func (_u *OrderUpdateOne) RemoveFinanceCommissionAdjustments(v ...*FinanceCommissionAdjustment) *OrderUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveFinanceCommissionAdjustmentIDs(ids...)
 }
 
 // ClearCommissionAttributions clears all "commission_attributions" edges to the OrderCommissionAttribution entity.
@@ -8247,6 +8129,51 @@ func (_u *OrderUpdateOne) sqlSave(ctx context.Context) (_node *Order, err error)
 	if _u.mutation.OperationNotesCleared() {
 		_spec.ClearField(order.FieldOperationNotes, field.TypeString)
 	}
+	if _u.mutation.FinanceCommissionApplicationLinesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   order.FinanceCommissionApplicationLinesTable,
+			Columns: []string{order.FinanceCommissionApplicationLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(financecommissionapplicationline.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedFinanceCommissionApplicationLinesIDs(); len(nodes) > 0 && !_u.mutation.FinanceCommissionApplicationLinesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   order.FinanceCommissionApplicationLinesTable,
+			Columns: []string{order.FinanceCommissionApplicationLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(financecommissionapplicationline.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.FinanceCommissionApplicationLinesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   order.FinanceCommissionApplicationLinesTable,
+			Columns: []string{order.FinanceCommissionApplicationLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(financecommissionapplicationline.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.OrganizationCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -9002,96 +8929,6 @@ func (_u *OrderUpdateOne) sqlSave(ctx context.Context) (_node *Order, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financebillline.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.FinanceCommissionLinesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionLinesTable,
-			Columns: []string{order.FinanceCommissionLinesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionline.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedFinanceCommissionLinesIDs(); len(nodes) > 0 && !_u.mutation.FinanceCommissionLinesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionLinesTable,
-			Columns: []string{order.FinanceCommissionLinesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionline.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.FinanceCommissionLinesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionLinesTable,
-			Columns: []string{order.FinanceCommissionLinesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionline.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.FinanceCommissionAdjustmentsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionAdjustmentsTable,
-			Columns: []string{order.FinanceCommissionAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedFinanceCommissionAdjustmentsIDs(); len(nodes) > 0 && !_u.mutation.FinanceCommissionAdjustmentsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionAdjustmentsTable,
-			Columns: []string{order.FinanceCommissionAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.FinanceCommissionAdjustmentsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionAdjustmentsTable,
-			Columns: []string{order.FinanceCommissionAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

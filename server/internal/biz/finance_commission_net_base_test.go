@@ -37,7 +37,7 @@ func TestCommissionEconomicNetProfitSample(t *testing.T) {
 	pay := netTestFee(order, party, OrderFeePayable, "6360", "6000")
 	src := uuid.New()
 	line := &FinanceBillLineSettlement{FeeID: rec.ID, Direction: OrderFeeReceivable, Contributions: []FinanceSettlementContribution{{SourceType: "VERIFICATION", SourceID: src, AllocationID: uuid.New(), Amount: economicTestAmount("4240"), EffectiveAt: time.Now()}}}
-	p, err := ProjectCommissionEconomics(order, 1, []*OrderFee{rec, pay}, []*OrderFee{rec, pay}, nil, []*FinanceBillLineSettlement{line})
+	p, err := ProjectCommissionEconomics(order, []*OrderFee{rec, pay}, []*OrderFee{rec, pay}, nil, []*FinanceBillLineSettlement{line})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +54,7 @@ func TestCommissionEconomicNetProfitSample(t *testing.T) {
 	}
 	// 负利润取0。
 	pay2 := netTestFee(order, party, OrderFeePayable, "12720", "12000")
-	p2, err := ProjectCommissionEconomics(order, 1, []*OrderFee{rec, pay2}, []*OrderFee{rec, pay2}, nil, []*FinanceBillLineSettlement{line})
+	p2, err := ProjectCommissionEconomics(order, []*OrderFee{rec, pay2}, []*OrderFee{rec, pay2}, nil, []*FinanceBillLineSettlement{line})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +65,7 @@ func TestCommissionEconomicNetProfitSample(t *testing.T) {
 	// 混合税率：6%与0%应收。
 	r6 := netTestFee(order, party, OrderFeeReceivable, "106", "100")
 	r0 := netTestFee(order, party, OrderFeeReceivable, "50", "50")
-	p3, err := ProjectCommissionEconomics(order, 1, []*OrderFee{r6, r0}, []*OrderFee{r6, r0}, nil, nil)
+	p3, err := ProjectCommissionEconomics(order, []*OrderFee{r6, r0}, []*OrderFee{r6, r0}, nil, nil)
 	if err != nil || !p3.Receivable.Equal(decimal.NewFromInt(150)) {
 		t.Fatalf("混合税率应收应150,得到%s: %v", p3.Receivable, err)
 	}

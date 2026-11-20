@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	applicationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplication"
 	"strings"
 	"time"
 
@@ -11,8 +12,7 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	financebilllineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
-	financecommissionadjustmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
-	financecommissionlineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
+	financecommissionlineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	ordercontainerent "github.com/roncin/roncin-go-admin/server/internal/data/ent/ordercontainer"
 	orderfeeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
@@ -666,8 +666,7 @@ func ensureSeaMasterBillHasNoDownstreamFacts(ctx context.Context, tx *ent.Tx, or
 			orderent.HasContainersWith(ordercontainerent.OrderIDEQ(order.ID)),
 			orderent.HasFeesWith(orderfeeent.HasFinanceBillLinesWith(effectiveBillLinePredicate())),
 			orderent.HasFinanceBillLinesWith(financebilllineent.OrderIDEQ(order.ID)),
-			orderent.HasFinanceCommissionLinesWith(financecommissionlineent.OrderIDEQ(order.ID)),
-			orderent.HasFinanceCommissionAdjustmentsWith(financecommissionadjustmentent.OrderIDEQ(order.ID)),
+			orderent.HasFinanceCommissionApplicationLinesWith(financecommissionlineent.OrderIDEQ(order.ID), financecommissionlineent.HasApplicationWith(applicationent.StatusIn(applicationent.StatusPENDING_REVIEW, applicationent.StatusAPPROVED, applicationent.StatusPAID))),
 		),
 	).Exist(ctx)
 	if err != nil {

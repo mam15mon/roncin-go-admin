@@ -47,11 +47,8 @@ func (f *reportFixture) fee(orderID uuid.UUID, direction feeent.Direction, total
 	tax := gross.Sub(decimal.RequireFromString(net))
 	return f.d.db.OrderFee.Create().SetOrderID(orderID).SetIdempotencyKey(uuid.NewString()).SetEconomicEffect(effect).SetDirection(direction).SetFeeCode("OCEAN").SetFeeName("海运费").SetSettlementPartyID(f.party).SetBillingUnit("票").SetQuantity("1").SetUnitPrice(total).SetTotalAmount(total).SetNetAmount(net).SetTaxAmount(tax.String()).SetTaxRate("6").SetCurrency("CNY").SetExchangeRate("1").SetExchangeRateSource(feeent.ExchangeRateSourceSYSTEM).SetExchangeRateDate("2026-02-01").SetBaseCurrency("CNY").SetBaseCurrencyAmount(total).SetAccountingRequired(true).SetVersion(1).SaveX(context.Background())
 }
-func (f *reportFixture) cashflow(direction cash.Direction, status cash.Status, date, amount string) *ent.FinanceCashflow {
-	builder := f.d.db.FinanceCashflow.Create().SetOrganizationID(f.org).SetFlowNo("FLOW-" + uuid.NewString()[:12]).SetIdempotencyKey(uuid.NewString()).SetDirection(direction).SetStatus(status).SetSettlementPartyID(f.party).SetSettlementPartyName("报表结算单位").SetCurrency("CNY").SetAmount(amount).SetExchangeRate("1").SetExchangeRateSource(cash.ExchangeRateSourceSYSTEM).SetExchangeRateDate(date).SetBaseCurrency("CNY").SetBaseAmount(amount).SetTransactionDate(date).SetOurAccount("测试账户").SetPaymentMethod("银行转账").SetVersion(1)
-	if status == cash.StatusCANCELLED {
-		builder.SetCancelledAt(time.Now()).SetCancelledBy(f.actor).SetCancellationReason("测试取消")
-	}
+func (f *reportFixture) cashflow(direction cash.Direction, date, amount string) *ent.FinanceCashflow {
+	builder := f.d.db.FinanceCashflow.Create().SetOrganizationID(f.org).SetFlowNo("FLOW-" + uuid.NewString()[:12]).SetIdempotencyKey(uuid.NewString()).SetDirection(direction).SetSettlementPartyID(f.party).SetSettlementPartyName("报表结算单位").SetCurrency("CNY").SetAmount(amount).SetExchangeRate("1").SetExchangeRateSource(cash.ExchangeRateSourceSYSTEM).SetExchangeRateDate(date).SetBaseCurrency("CNY").SetBaseAmount(amount).SetTransactionDate(date).SetOurAccount("测试账户").SetPaymentMethod("银行转账").SetVersion(1)
 	return builder.SaveX(context.Background())
 }
 func (f *reportFixture) bill(due *string, total string) *ent.FinanceBill {
@@ -121,12 +118,11 @@ func TestFinanceReportCashflowPostgres(t *testing.T) {
 	ctx := context.Background()
 	f := newReportFixture(t, d)
 	other := newReportFixture(t, d)
-	active := f.cashflow(cash.DirectionRECEIVABLE, cash.StatusCONFIRMED, "2026-02-01", "1000")
-	f.cashflow(cash.DirectionPAYABLE, cash.StatusCONFIRMED, "2026-02-28", "300")
-	f.cashflow(cash.DirectionRECEIVABLE, cash.StatusDRAFT, "2026-02-01", "900")
-	f.cashflow(cash.DirectionRECEIVABLE, cash.StatusCANCELLED, "2026-02-01", "800")
-	f.cashflow(cash.DirectionRECEIVABLE, cash.StatusCONFIRMED, "2026-03-01", "700")
-	other.cashflow(cash.DirectionRECEIVABLE, cash.StatusCONFIRMED, "2026-02-01", "99999")
+	active := f.cashflow(cash.DirectionRECEIVABLE, "2026-02-01", "1000")
+	f.cashflow(cash.DirectionPAYABLE, "2026-02-28", "300")
+
+	f.cashflow(cash.DirectionRECEIVABLE, "2026-03-01", "700")
+	other.cashflow(cash.DirectionRECEIVABLE, "2026-02-01", "99999")
 	repo := NewFinanceReportRepo(d)
 	filter := biz.FinanceReportFilter{Page: 1, PageSize: 1, DateFrom: "2026-02-01", DateTo: "2026-02-28"}
 	report, err := repo.Cashflow(ctx, f.org, filter, false)
@@ -134,16 +130,16 @@ func TestFinanceReportCashflowPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	if report.Total != 2 || len(report.Items) != 1 || len(report.BaseTotals) != 1 || report.BaseTotals[0].NetAmount.String() != "700" {
-		t.Fatalf("只计确认流水且完整筛选合计: %#v", report)
+		t.Fatalf("统计有效流水且完整筛选合计: %#v", report)
 	}
 	exported, err := repo.Cashflow(ctx, f.org, filter, true)
 	if err != nil || len(exported.Items) != 2 {
 		t.Fatalf("独立导出应返回全部筛选: %#v %v", exported, err)
 	}
-	d.db.FinanceCashflow.UpdateOneID(active.ID).SetStatus(cash.StatusCANCELLED).SetCancelledAt(time.Now()).SetCancelledBy(f.actor).SetCancellationReason("测试取消").SaveX(ctx)
+	d.db.FinanceCashflow.DeleteOneID(active.ID).ExecX(ctx)
 	report, err = repo.Cashflow(ctx, f.org, filter, false)
 	if err != nil || report.BaseTotals[0].NetAmount.String() != "-300" {
-		t.Fatalf("取消流水后应剔除真实金额: %#v %v", report, err)
+		t.Fatalf("删除流水后应剔除真实金额: %#v %v", report, err)
 	}
 }
 
@@ -209,7 +205,7 @@ func TestFinanceReportExportLimitPostgres(t *testing.T) {
 		}
 		builders := make([]*ent.FinanceCashflowCreate, 0, size)
 		for i := 0; i < size; i++ {
-			builders = append(builders, d.db.FinanceCashflow.Create().SetOrganizationID(f.org).SetFlowNo(fmt.Sprintf("LIMIT-%d", start+i)).SetIdempotencyKey(uuid.NewString()).SetDirection(cash.DirectionRECEIVABLE).SetStatus(cash.StatusCONFIRMED).SetSettlementPartyID(f.party).SetSettlementPartyName("限额测试").SetCurrency("CNY").SetAmount("1").SetExchangeRate("1").SetExchangeRateSource(cash.ExchangeRateSourceSYSTEM).SetExchangeRateDate("2026-02-01").SetBaseCurrency("CNY").SetBaseAmount("1").SetTransactionDate("2026-02-01").SetOurAccount("账号").SetPaymentMethod("银行转账").SetVersion(1))
+			builders = append(builders, d.db.FinanceCashflow.Create().SetOrganizationID(f.org).SetFlowNo(fmt.Sprintf("LIMIT-%d", start+i)).SetIdempotencyKey(uuid.NewString()).SetDirection(cash.DirectionRECEIVABLE).SetSettlementPartyID(f.party).SetSettlementPartyName("限额测试").SetCurrency("CNY").SetAmount("1").SetExchangeRate("1").SetExchangeRateSource(cash.ExchangeRateSourceSYSTEM).SetExchangeRateDate("2026-02-01").SetBaseCurrency("CNY").SetBaseAmount("1").SetTransactionDate("2026-02-01").SetOurAccount("账号").SetPaymentMethod("银行转账").SetVersion(1))
 		}
 		if _, err := d.db.FinanceCashflow.CreateBulk(builders...).Save(ctx); err != nil {
 			t.Fatal(err)
@@ -224,7 +220,7 @@ func TestFinanceReportExportLimitPostgres(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	d.db.FinanceCashflow.UpdateOneID(last.ID).SetStatus(cash.StatusCANCELLED).SetCancelledAt(time.Now()).SetCancelledBy(f.actor).SetCancellationReason("测试取消").SaveX(ctx)
+	d.db.FinanceCashflow.DeleteOneID(last.ID).ExecX(ctx)
 	report, err := repo.Cashflow(ctx, f.org, biz.FinanceReportFilter{}, true)
 	if err != nil || len(report.Items) != 10000 {
 		t.Fatalf("恰好限额应全量导出: count=%d err=%v", len(report.Items), err)

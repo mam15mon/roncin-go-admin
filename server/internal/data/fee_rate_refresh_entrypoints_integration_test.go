@@ -243,51 +243,7 @@ func TestFeeRateRefreshAirMasterPostgres(t *testing.T) {
 
 // TestFeeRateRefreshCommissionPaidFactsPostgres 验证联动后经济重算保留已付提成事实：
 // 已付父单金额与状态不变，费用汇率变化引起的差额以系统调整记录。
-func TestFeeRateRefreshCommissionPaidFactsPostgres(t *testing.T) {
-	f := newCommissionPostgresFixture(t)
-	ctx := context.Background()
-	e := &rateRefreshEnv{t: t, data: f.data, orgID: f.organizationID, partnerID: f.customerID, actorID: f.actorID, suffix: f.suffix}
-	e.seedUSDRates()
-	f.data.db.Order.UpdateOneID(f.orderID).SetEtd(rateRefreshW1).ExecX(ctx)
 
-	uc := f.newUsecase(NewCommissionRepo(f.data))
-	created, err := uc.Create(ctx, f.organizationID, f.actorID, f.input("rate-refresh"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	parent, err := uc.Confirm(ctx, f.organizationID, f.actorID, created.ID, created.Version)
-	if err != nil {
-		t.Fatal(err)
-	}
-	parent, err = markCommissionPaidForTest(ctx, uc, f.organizationID, f.actorID, parent.ID, parent.Version)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if parent.PaidAmount == nil || parent.PaidAmount.StringFixed(2) != "60.00" {
-		t.Fatalf("原提成应实付 60: %+v", parent)
-	}
-	// 提成发放后新增的未建账系统汇率成本：10 USD，W1 汇率 6.8（本币 68）。
-	cost := e.addFee(f.orderID, "commission-cost", orderfeeent.DirectionPAYABLE, "USD", "10", "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10")
-	if err := e.changeDates(f.orderID, rateRefreshW2, ""); err != nil {
-		t.Fatalf("联动失败: %v", err)
-	}
-	e.expectFee("成本费用汇率更新", cost.ID, "6.9", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-15", "69", 2)
+// 提成发放后新增的未建账系统汇率成本：10 USD，W1 汇率 6.8（本币 68）。
 
-	after, err := uc.Get(ctx, f.organizationID, parent.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if after.Status != biz.CommissionPaid || after.PaidAmount == nil || after.PaidAmount.StringFixed(2) != "60.00" {
-		t.Fatalf("已付事实必须保持: %+v", after)
-	}
-	var system *biz.FinanceCommissionAdjustment
-	for _, adjustment := range after.Adjustments {
-		if adjustment.SourceType == biz.CommissionAdjustmentSourceFeeMutation {
-			system = adjustment
-		}
-	}
-	// 目标提成 = (1000 - 400 - 69) × 10% = 53.1，已付 60，系统冲减 6.9。
-	if system == nil || system.Direction != biz.CommissionAdjustmentDecrease || system.Amount.StringFixed(2) != "6.90" {
-		t.Fatalf("应生成 6.90 的系统冲减调整: %+v", after.Adjustments)
-	}
-}
+// 目标提成 = (1000 - 400 - 69) × 10% = 53.1，已付 60，系统冲减 6.9。

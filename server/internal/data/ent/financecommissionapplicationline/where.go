@@ -81,34 +81,14 @@ func ApplicationID(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
 	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldApplicationID, v))
 }
 
-// CommissionID applies equality check predicate on the "commission_id" field. It's identical to CommissionIDEQ.
-func CommissionID(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldCommissionID, v))
+// OrderID applies equality check predicate on the "order_id" field. It's identical to OrderIDEQ.
+func OrderID(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldOrderID, v))
 }
 
-// CommissionDate applies equality check predicate on the "commission_date" field. It's identical to CommissionDateEQ.
-func CommissionDate(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldCommissionDate, v))
-}
-
-// VerificationID applies equality check predicate on the "verification_id" field. It's identical to VerificationIDEQ.
-func VerificationID(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldVerificationID, v))
-}
-
-// VerificationNo applies equality check predicate on the "verification_no" field. It's identical to VerificationNoEQ.
-func VerificationNo(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldVerificationNo, v))
-}
-
-// NettingID applies equality check predicate on the "netting_id" field. It's identical to NettingIDEQ.
-func NettingID(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldNettingID, v))
-}
-
-// NettingNo applies equality check predicate on the "netting_no" field. It's identical to NettingNoEQ.
-func NettingNo(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldNettingNo, v))
+// OrderNo applies equality check predicate on the "order_no" field. It's identical to OrderNoEQ.
+func OrderNo(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldOrderNo, v))
 }
 
 // PersonnelRole applies equality check predicate on the "personnel_role" field. It's identical to PersonnelRoleEQ.
@@ -116,29 +96,24 @@ func PersonnelRole(v string) predicate.FinanceCommissionApplicationLine {
 	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldPersonnelRole, v))
 }
 
-// RuleID applies equality check predicate on the "rule_id" field. It's identical to RuleIDEQ.
-func RuleID(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldRuleID, v))
-}
-
-// RuleVersion applies equality check predicate on the "rule_version" field. It's identical to RuleVersionEQ.
-func RuleVersion(v uint64) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldRuleVersion, v))
-}
-
-// RuleName applies equality check predicate on the "rule_name" field. It's identical to RuleNameEQ.
-func RuleName(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldRuleName, v))
-}
-
-// CalculationBasis applies equality check predicate on the "calculation_basis" field. It's identical to CalculationBasisEQ.
-func CalculationBasis(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldCalculationBasis, v))
+// ManualAdjustmentID applies equality check predicate on the "manual_adjustment_id" field. It's identical to ManualAdjustmentIDEQ.
+func ManualAdjustmentID(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldManualAdjustmentID, v))
 }
 
 // BaseCurrency applies equality check predicate on the "base_currency" field. It's identical to BaseCurrencyEQ.
 func BaseCurrency(v string) predicate.FinanceCommissionApplicationLine {
 	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldBaseCurrency, v))
+}
+
+// RulesSnapshot applies equality check predicate on the "rules_snapshot" field. It's identical to RulesSnapshotEQ.
+func RulesSnapshot(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldRulesSnapshot, v))
+}
+
+// ManualReason applies equality check predicate on the "manual_reason" field. It's identical to ManualReasonEQ.
+func ManualReason(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldManualReason, v))
 }
 
 // CommissionAmount applies equality check predicate on the "commission_amount" field. It's identical to CommissionAmountEQ.
@@ -151,9 +126,34 @@ func CnyCommissionAmount(v string) predicate.FinanceCommissionApplicationLine {
 	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldCnyCommissionAmount, v))
 }
 
-// SourceFingerprint applies equality check predicate on the "source_fingerprint" field. It's identical to SourceFingerprintEQ.
-func SourceFingerprint(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldSourceFingerprint, v))
+// CnyExchangeRate applies equality check predicate on the "cny_exchange_rate" field. It's identical to CnyExchangeRateEQ.
+func CnyExchangeRate(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldCnyExchangeRate, v))
+}
+
+// CumulativeAmount applies equality check predicate on the "cumulative_amount" field. It's identical to CumulativeAmountEQ.
+func CumulativeAmount(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldCumulativeAmount, v))
+}
+
+// PreviouslyAppliedAmount applies equality check predicate on the "previously_applied_amount" field. It's identical to PreviouslyAppliedAmountEQ.
+func PreviouslyAppliedAmount(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldPreviouslyAppliedAmount, v))
+}
+
+// ReceivableSnapshot applies equality check predicate on the "receivable_snapshot" field. It's identical to ReceivableSnapshotEQ.
+func ReceivableSnapshot(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldReceivableSnapshot, v))
+}
+
+// PayableSnapshot applies equality check predicate on the "payable_snapshot" field. It's identical to PayableSnapshotEQ.
+func PayableSnapshot(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldPayableSnapshot, v))
+}
+
+// RealizedRevenueSnapshot applies equality check predicate on the "realized_revenue_snapshot" field. It's identical to RealizedRevenueSnapshotEQ.
+func RealizedRevenueSnapshot(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldRealizedRevenueSnapshot, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -296,339 +296,119 @@ func ApplicationIDNotIn(vs ...uuid.UUID) predicate.FinanceCommissionApplicationL
 	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldApplicationID, vs...))
 }
 
-// CommissionIDEQ applies the EQ predicate on the "commission_id" field.
-func CommissionIDEQ(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldCommissionID, v))
+// LineTypeEQ applies the EQ predicate on the "line_type" field.
+func LineTypeEQ(v LineType) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldLineType, v))
 }
 
-// CommissionIDNEQ applies the NEQ predicate on the "commission_id" field.
-func CommissionIDNEQ(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldCommissionID, v))
+// LineTypeNEQ applies the NEQ predicate on the "line_type" field.
+func LineTypeNEQ(v LineType) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldLineType, v))
 }
 
-// CommissionIDIn applies the In predicate on the "commission_id" field.
-func CommissionIDIn(vs ...uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldCommissionID, vs...))
+// LineTypeIn applies the In predicate on the "line_type" field.
+func LineTypeIn(vs ...LineType) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldLineType, vs...))
 }
 
-// CommissionIDNotIn applies the NotIn predicate on the "commission_id" field.
-func CommissionIDNotIn(vs ...uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldCommissionID, vs...))
+// LineTypeNotIn applies the NotIn predicate on the "line_type" field.
+func LineTypeNotIn(vs ...LineType) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldLineType, vs...))
 }
 
-// CommissionDateEQ applies the EQ predicate on the "commission_date" field.
-func CommissionDateEQ(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldCommissionDate, v))
+// OrderIDEQ applies the EQ predicate on the "order_id" field.
+func OrderIDEQ(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldOrderID, v))
 }
 
-// CommissionDateNEQ applies the NEQ predicate on the "commission_date" field.
-func CommissionDateNEQ(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldCommissionDate, v))
+// OrderIDNEQ applies the NEQ predicate on the "order_id" field.
+func OrderIDNEQ(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldOrderID, v))
 }
 
-// CommissionDateIn applies the In predicate on the "commission_date" field.
-func CommissionDateIn(vs ...string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldCommissionDate, vs...))
+// OrderIDIn applies the In predicate on the "order_id" field.
+func OrderIDIn(vs ...uuid.UUID) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldOrderID, vs...))
 }
 
-// CommissionDateNotIn applies the NotIn predicate on the "commission_date" field.
-func CommissionDateNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldCommissionDate, vs...))
+// OrderIDNotIn applies the NotIn predicate on the "order_id" field.
+func OrderIDNotIn(vs ...uuid.UUID) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldOrderID, vs...))
 }
 
-// CommissionDateGT applies the GT predicate on the "commission_date" field.
-func CommissionDateGT(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldCommissionDate, v))
+// OrderIDIsNil applies the IsNil predicate on the "order_id" field.
+func OrderIDIsNil() predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIsNull(FieldOrderID))
 }
 
-// CommissionDateGTE applies the GTE predicate on the "commission_date" field.
-func CommissionDateGTE(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldCommissionDate, v))
+// OrderIDNotNil applies the NotNil predicate on the "order_id" field.
+func OrderIDNotNil() predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotNull(FieldOrderID))
 }
 
-// CommissionDateLT applies the LT predicate on the "commission_date" field.
-func CommissionDateLT(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldCommissionDate, v))
+// OrderNoEQ applies the EQ predicate on the "order_no" field.
+func OrderNoEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldOrderNo, v))
 }
 
-// CommissionDateLTE applies the LTE predicate on the "commission_date" field.
-func CommissionDateLTE(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldCommissionDate, v))
+// OrderNoNEQ applies the NEQ predicate on the "order_no" field.
+func OrderNoNEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldOrderNo, v))
 }
 
-// CommissionDateContains applies the Contains predicate on the "commission_date" field.
-func CommissionDateContains(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldCommissionDate, v))
+// OrderNoIn applies the In predicate on the "order_no" field.
+func OrderNoIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldOrderNo, vs...))
 }
 
-// CommissionDateHasPrefix applies the HasPrefix predicate on the "commission_date" field.
-func CommissionDateHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldCommissionDate, v))
+// OrderNoNotIn applies the NotIn predicate on the "order_no" field.
+func OrderNoNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldOrderNo, vs...))
 }
 
-// CommissionDateHasSuffix applies the HasSuffix predicate on the "commission_date" field.
-func CommissionDateHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldCommissionDate, v))
+// OrderNoGT applies the GT predicate on the "order_no" field.
+func OrderNoGT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldOrderNo, v))
 }
 
-// CommissionDateEqualFold applies the EqualFold predicate on the "commission_date" field.
-func CommissionDateEqualFold(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldCommissionDate, v))
+// OrderNoGTE applies the GTE predicate on the "order_no" field.
+func OrderNoGTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldOrderNo, v))
 }
 
-// CommissionDateContainsFold applies the ContainsFold predicate on the "commission_date" field.
-func CommissionDateContainsFold(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldCommissionDate, v))
+// OrderNoLT applies the LT predicate on the "order_no" field.
+func OrderNoLT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldOrderNo, v))
 }
 
-// VerificationIDEQ applies the EQ predicate on the "verification_id" field.
-func VerificationIDEQ(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldVerificationID, v))
+// OrderNoLTE applies the LTE predicate on the "order_no" field.
+func OrderNoLTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldOrderNo, v))
 }
 
-// VerificationIDNEQ applies the NEQ predicate on the "verification_id" field.
-func VerificationIDNEQ(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldVerificationID, v))
+// OrderNoContains applies the Contains predicate on the "order_no" field.
+func OrderNoContains(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldOrderNo, v))
 }
 
-// VerificationIDIn applies the In predicate on the "verification_id" field.
-func VerificationIDIn(vs ...uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldVerificationID, vs...))
+// OrderNoHasPrefix applies the HasPrefix predicate on the "order_no" field.
+func OrderNoHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldOrderNo, v))
 }
 
-// VerificationIDNotIn applies the NotIn predicate on the "verification_id" field.
-func VerificationIDNotIn(vs ...uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldVerificationID, vs...))
+// OrderNoHasSuffix applies the HasSuffix predicate on the "order_no" field.
+func OrderNoHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldOrderNo, v))
 }
 
-// VerificationIDGT applies the GT predicate on the "verification_id" field.
-func VerificationIDGT(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldVerificationID, v))
+// OrderNoEqualFold applies the EqualFold predicate on the "order_no" field.
+func OrderNoEqualFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldOrderNo, v))
 }
 
-// VerificationIDGTE applies the GTE predicate on the "verification_id" field.
-func VerificationIDGTE(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldVerificationID, v))
-}
-
-// VerificationIDLT applies the LT predicate on the "verification_id" field.
-func VerificationIDLT(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldVerificationID, v))
-}
-
-// VerificationIDLTE applies the LTE predicate on the "verification_id" field.
-func VerificationIDLTE(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldVerificationID, v))
-}
-
-// VerificationIDIsNil applies the IsNil predicate on the "verification_id" field.
-func VerificationIDIsNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIsNull(FieldVerificationID))
-}
-
-// VerificationIDNotNil applies the NotNil predicate on the "verification_id" field.
-func VerificationIDNotNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotNull(FieldVerificationID))
-}
-
-// VerificationNoEQ applies the EQ predicate on the "verification_no" field.
-func VerificationNoEQ(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldVerificationNo, v))
-}
-
-// VerificationNoNEQ applies the NEQ predicate on the "verification_no" field.
-func VerificationNoNEQ(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldVerificationNo, v))
-}
-
-// VerificationNoIn applies the In predicate on the "verification_no" field.
-func VerificationNoIn(vs ...string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldVerificationNo, vs...))
-}
-
-// VerificationNoNotIn applies the NotIn predicate on the "verification_no" field.
-func VerificationNoNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldVerificationNo, vs...))
-}
-
-// VerificationNoGT applies the GT predicate on the "verification_no" field.
-func VerificationNoGT(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldVerificationNo, v))
-}
-
-// VerificationNoGTE applies the GTE predicate on the "verification_no" field.
-func VerificationNoGTE(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldVerificationNo, v))
-}
-
-// VerificationNoLT applies the LT predicate on the "verification_no" field.
-func VerificationNoLT(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldVerificationNo, v))
-}
-
-// VerificationNoLTE applies the LTE predicate on the "verification_no" field.
-func VerificationNoLTE(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldVerificationNo, v))
-}
-
-// VerificationNoContains applies the Contains predicate on the "verification_no" field.
-func VerificationNoContains(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldVerificationNo, v))
-}
-
-// VerificationNoHasPrefix applies the HasPrefix predicate on the "verification_no" field.
-func VerificationNoHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldVerificationNo, v))
-}
-
-// VerificationNoHasSuffix applies the HasSuffix predicate on the "verification_no" field.
-func VerificationNoHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldVerificationNo, v))
-}
-
-// VerificationNoIsNil applies the IsNil predicate on the "verification_no" field.
-func VerificationNoIsNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIsNull(FieldVerificationNo))
-}
-
-// VerificationNoNotNil applies the NotNil predicate on the "verification_no" field.
-func VerificationNoNotNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotNull(FieldVerificationNo))
-}
-
-// VerificationNoEqualFold applies the EqualFold predicate on the "verification_no" field.
-func VerificationNoEqualFold(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldVerificationNo, v))
-}
-
-// VerificationNoContainsFold applies the ContainsFold predicate on the "verification_no" field.
-func VerificationNoContainsFold(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldVerificationNo, v))
-}
-
-// NettingIDEQ applies the EQ predicate on the "netting_id" field.
-func NettingIDEQ(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldNettingID, v))
-}
-
-// NettingIDNEQ applies the NEQ predicate on the "netting_id" field.
-func NettingIDNEQ(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldNettingID, v))
-}
-
-// NettingIDIn applies the In predicate on the "netting_id" field.
-func NettingIDIn(vs ...uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldNettingID, vs...))
-}
-
-// NettingIDNotIn applies the NotIn predicate on the "netting_id" field.
-func NettingIDNotIn(vs ...uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldNettingID, vs...))
-}
-
-// NettingIDGT applies the GT predicate on the "netting_id" field.
-func NettingIDGT(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldNettingID, v))
-}
-
-// NettingIDGTE applies the GTE predicate on the "netting_id" field.
-func NettingIDGTE(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldNettingID, v))
-}
-
-// NettingIDLT applies the LT predicate on the "netting_id" field.
-func NettingIDLT(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldNettingID, v))
-}
-
-// NettingIDLTE applies the LTE predicate on the "netting_id" field.
-func NettingIDLTE(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldNettingID, v))
-}
-
-// NettingIDIsNil applies the IsNil predicate on the "netting_id" field.
-func NettingIDIsNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIsNull(FieldNettingID))
-}
-
-// NettingIDNotNil applies the NotNil predicate on the "netting_id" field.
-func NettingIDNotNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotNull(FieldNettingID))
-}
-
-// NettingNoEQ applies the EQ predicate on the "netting_no" field.
-func NettingNoEQ(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldNettingNo, v))
-}
-
-// NettingNoNEQ applies the NEQ predicate on the "netting_no" field.
-func NettingNoNEQ(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldNettingNo, v))
-}
-
-// NettingNoIn applies the In predicate on the "netting_no" field.
-func NettingNoIn(vs ...string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldNettingNo, vs...))
-}
-
-// NettingNoNotIn applies the NotIn predicate on the "netting_no" field.
-func NettingNoNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldNettingNo, vs...))
-}
-
-// NettingNoGT applies the GT predicate on the "netting_no" field.
-func NettingNoGT(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldNettingNo, v))
-}
-
-// NettingNoGTE applies the GTE predicate on the "netting_no" field.
-func NettingNoGTE(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldNettingNo, v))
-}
-
-// NettingNoLT applies the LT predicate on the "netting_no" field.
-func NettingNoLT(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldNettingNo, v))
-}
-
-// NettingNoLTE applies the LTE predicate on the "netting_no" field.
-func NettingNoLTE(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldNettingNo, v))
-}
-
-// NettingNoContains applies the Contains predicate on the "netting_no" field.
-func NettingNoContains(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldNettingNo, v))
-}
-
-// NettingNoHasPrefix applies the HasPrefix predicate on the "netting_no" field.
-func NettingNoHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldNettingNo, v))
-}
-
-// NettingNoHasSuffix applies the HasSuffix predicate on the "netting_no" field.
-func NettingNoHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldNettingNo, v))
-}
-
-// NettingNoIsNil applies the IsNil predicate on the "netting_no" field.
-func NettingNoIsNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIsNull(FieldNettingNo))
-}
-
-// NettingNoNotNil applies the NotNil predicate on the "netting_no" field.
-func NettingNoNotNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotNull(FieldNettingNo))
-}
-
-// NettingNoEqualFold applies the EqualFold predicate on the "netting_no" field.
-func NettingNoEqualFold(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldNettingNo, v))
-}
-
-// NettingNoContainsFold applies the ContainsFold predicate on the "netting_no" field.
-func NettingNoContainsFold(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldNettingNo, v))
+// OrderNoContainsFold applies the ContainsFold predicate on the "order_no" field.
+func OrderNoContainsFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldOrderNo, v))
 }
 
 // PersonnelRoleEQ applies the EQ predicate on the "personnel_role" field.
@@ -696,244 +476,34 @@ func PersonnelRoleContainsFold(v string) predicate.FinanceCommissionApplicationL
 	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldPersonnelRole, v))
 }
 
-// RuleIDEQ applies the EQ predicate on the "rule_id" field.
-func RuleIDEQ(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldRuleID, v))
+// ManualAdjustmentIDEQ applies the EQ predicate on the "manual_adjustment_id" field.
+func ManualAdjustmentIDEQ(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldManualAdjustmentID, v))
 }
 
-// RuleIDNEQ applies the NEQ predicate on the "rule_id" field.
-func RuleIDNEQ(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldRuleID, v))
+// ManualAdjustmentIDNEQ applies the NEQ predicate on the "manual_adjustment_id" field.
+func ManualAdjustmentIDNEQ(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldManualAdjustmentID, v))
 }
 
-// RuleIDIn applies the In predicate on the "rule_id" field.
-func RuleIDIn(vs ...uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldRuleID, vs...))
+// ManualAdjustmentIDIn applies the In predicate on the "manual_adjustment_id" field.
+func ManualAdjustmentIDIn(vs ...uuid.UUID) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldManualAdjustmentID, vs...))
 }
 
-// RuleIDNotIn applies the NotIn predicate on the "rule_id" field.
-func RuleIDNotIn(vs ...uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldRuleID, vs...))
+// ManualAdjustmentIDNotIn applies the NotIn predicate on the "manual_adjustment_id" field.
+func ManualAdjustmentIDNotIn(vs ...uuid.UUID) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldManualAdjustmentID, vs...))
 }
 
-// RuleIDGT applies the GT predicate on the "rule_id" field.
-func RuleIDGT(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldRuleID, v))
+// ManualAdjustmentIDIsNil applies the IsNil predicate on the "manual_adjustment_id" field.
+func ManualAdjustmentIDIsNil() predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIsNull(FieldManualAdjustmentID))
 }
 
-// RuleIDGTE applies the GTE predicate on the "rule_id" field.
-func RuleIDGTE(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldRuleID, v))
-}
-
-// RuleIDLT applies the LT predicate on the "rule_id" field.
-func RuleIDLT(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldRuleID, v))
-}
-
-// RuleIDLTE applies the LTE predicate on the "rule_id" field.
-func RuleIDLTE(v uuid.UUID) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldRuleID, v))
-}
-
-// RuleIDIsNil applies the IsNil predicate on the "rule_id" field.
-func RuleIDIsNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIsNull(FieldRuleID))
-}
-
-// RuleIDNotNil applies the NotNil predicate on the "rule_id" field.
-func RuleIDNotNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotNull(FieldRuleID))
-}
-
-// RuleVersionEQ applies the EQ predicate on the "rule_version" field.
-func RuleVersionEQ(v uint64) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldRuleVersion, v))
-}
-
-// RuleVersionNEQ applies the NEQ predicate on the "rule_version" field.
-func RuleVersionNEQ(v uint64) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldRuleVersion, v))
-}
-
-// RuleVersionIn applies the In predicate on the "rule_version" field.
-func RuleVersionIn(vs ...uint64) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldRuleVersion, vs...))
-}
-
-// RuleVersionNotIn applies the NotIn predicate on the "rule_version" field.
-func RuleVersionNotIn(vs ...uint64) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldRuleVersion, vs...))
-}
-
-// RuleVersionGT applies the GT predicate on the "rule_version" field.
-func RuleVersionGT(v uint64) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldRuleVersion, v))
-}
-
-// RuleVersionGTE applies the GTE predicate on the "rule_version" field.
-func RuleVersionGTE(v uint64) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldRuleVersion, v))
-}
-
-// RuleVersionLT applies the LT predicate on the "rule_version" field.
-func RuleVersionLT(v uint64) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldRuleVersion, v))
-}
-
-// RuleVersionLTE applies the LTE predicate on the "rule_version" field.
-func RuleVersionLTE(v uint64) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldRuleVersion, v))
-}
-
-// RuleNameEQ applies the EQ predicate on the "rule_name" field.
-func RuleNameEQ(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldRuleName, v))
-}
-
-// RuleNameNEQ applies the NEQ predicate on the "rule_name" field.
-func RuleNameNEQ(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldRuleName, v))
-}
-
-// RuleNameIn applies the In predicate on the "rule_name" field.
-func RuleNameIn(vs ...string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldRuleName, vs...))
-}
-
-// RuleNameNotIn applies the NotIn predicate on the "rule_name" field.
-func RuleNameNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldRuleName, vs...))
-}
-
-// RuleNameGT applies the GT predicate on the "rule_name" field.
-func RuleNameGT(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldRuleName, v))
-}
-
-// RuleNameGTE applies the GTE predicate on the "rule_name" field.
-func RuleNameGTE(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldRuleName, v))
-}
-
-// RuleNameLT applies the LT predicate on the "rule_name" field.
-func RuleNameLT(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldRuleName, v))
-}
-
-// RuleNameLTE applies the LTE predicate on the "rule_name" field.
-func RuleNameLTE(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldRuleName, v))
-}
-
-// RuleNameContains applies the Contains predicate on the "rule_name" field.
-func RuleNameContains(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldRuleName, v))
-}
-
-// RuleNameHasPrefix applies the HasPrefix predicate on the "rule_name" field.
-func RuleNameHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldRuleName, v))
-}
-
-// RuleNameHasSuffix applies the HasSuffix predicate on the "rule_name" field.
-func RuleNameHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldRuleName, v))
-}
-
-// RuleNameIsNil applies the IsNil predicate on the "rule_name" field.
-func RuleNameIsNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIsNull(FieldRuleName))
-}
-
-// RuleNameNotNil applies the NotNil predicate on the "rule_name" field.
-func RuleNameNotNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotNull(FieldRuleName))
-}
-
-// RuleNameEqualFold applies the EqualFold predicate on the "rule_name" field.
-func RuleNameEqualFold(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldRuleName, v))
-}
-
-// RuleNameContainsFold applies the ContainsFold predicate on the "rule_name" field.
-func RuleNameContainsFold(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldRuleName, v))
-}
-
-// CalculationBasisEQ applies the EQ predicate on the "calculation_basis" field.
-func CalculationBasisEQ(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldCalculationBasis, v))
-}
-
-// CalculationBasisNEQ applies the NEQ predicate on the "calculation_basis" field.
-func CalculationBasisNEQ(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldCalculationBasis, v))
-}
-
-// CalculationBasisIn applies the In predicate on the "calculation_basis" field.
-func CalculationBasisIn(vs ...string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldCalculationBasis, vs...))
-}
-
-// CalculationBasisNotIn applies the NotIn predicate on the "calculation_basis" field.
-func CalculationBasisNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldCalculationBasis, vs...))
-}
-
-// CalculationBasisGT applies the GT predicate on the "calculation_basis" field.
-func CalculationBasisGT(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldCalculationBasis, v))
-}
-
-// CalculationBasisGTE applies the GTE predicate on the "calculation_basis" field.
-func CalculationBasisGTE(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldCalculationBasis, v))
-}
-
-// CalculationBasisLT applies the LT predicate on the "calculation_basis" field.
-func CalculationBasisLT(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldCalculationBasis, v))
-}
-
-// CalculationBasisLTE applies the LTE predicate on the "calculation_basis" field.
-func CalculationBasisLTE(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldCalculationBasis, v))
-}
-
-// CalculationBasisContains applies the Contains predicate on the "calculation_basis" field.
-func CalculationBasisContains(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldCalculationBasis, v))
-}
-
-// CalculationBasisHasPrefix applies the HasPrefix predicate on the "calculation_basis" field.
-func CalculationBasisHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldCalculationBasis, v))
-}
-
-// CalculationBasisHasSuffix applies the HasSuffix predicate on the "calculation_basis" field.
-func CalculationBasisHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldCalculationBasis, v))
-}
-
-// CalculationBasisIsNil applies the IsNil predicate on the "calculation_basis" field.
-func CalculationBasisIsNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIsNull(FieldCalculationBasis))
-}
-
-// CalculationBasisNotNil applies the NotNil predicate on the "calculation_basis" field.
-func CalculationBasisNotNil() predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotNull(FieldCalculationBasis))
-}
-
-// CalculationBasisEqualFold applies the EqualFold predicate on the "calculation_basis" field.
-func CalculationBasisEqualFold(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldCalculationBasis, v))
-}
-
-// CalculationBasisContainsFold applies the ContainsFold predicate on the "calculation_basis" field.
-func CalculationBasisContainsFold(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldCalculationBasis, v))
+// ManualAdjustmentIDNotNil applies the NotNil predicate on the "manual_adjustment_id" field.
+func ManualAdjustmentIDNotNil() predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotNull(FieldManualAdjustmentID))
 }
 
 // BaseCurrencyEQ applies the EQ predicate on the "base_currency" field.
@@ -999,6 +569,136 @@ func BaseCurrencyEqualFold(v string) predicate.FinanceCommissionApplicationLine 
 // BaseCurrencyContainsFold applies the ContainsFold predicate on the "base_currency" field.
 func BaseCurrencyContainsFold(v string) predicate.FinanceCommissionApplicationLine {
 	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldBaseCurrency, v))
+}
+
+// RulesSnapshotEQ applies the EQ predicate on the "rules_snapshot" field.
+func RulesSnapshotEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldRulesSnapshot, v))
+}
+
+// RulesSnapshotNEQ applies the NEQ predicate on the "rules_snapshot" field.
+func RulesSnapshotNEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldRulesSnapshot, v))
+}
+
+// RulesSnapshotIn applies the In predicate on the "rules_snapshot" field.
+func RulesSnapshotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldRulesSnapshot, vs...))
+}
+
+// RulesSnapshotNotIn applies the NotIn predicate on the "rules_snapshot" field.
+func RulesSnapshotNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldRulesSnapshot, vs...))
+}
+
+// RulesSnapshotGT applies the GT predicate on the "rules_snapshot" field.
+func RulesSnapshotGT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldRulesSnapshot, v))
+}
+
+// RulesSnapshotGTE applies the GTE predicate on the "rules_snapshot" field.
+func RulesSnapshotGTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldRulesSnapshot, v))
+}
+
+// RulesSnapshotLT applies the LT predicate on the "rules_snapshot" field.
+func RulesSnapshotLT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldRulesSnapshot, v))
+}
+
+// RulesSnapshotLTE applies the LTE predicate on the "rules_snapshot" field.
+func RulesSnapshotLTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldRulesSnapshot, v))
+}
+
+// RulesSnapshotContains applies the Contains predicate on the "rules_snapshot" field.
+func RulesSnapshotContains(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldRulesSnapshot, v))
+}
+
+// RulesSnapshotHasPrefix applies the HasPrefix predicate on the "rules_snapshot" field.
+func RulesSnapshotHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldRulesSnapshot, v))
+}
+
+// RulesSnapshotHasSuffix applies the HasSuffix predicate on the "rules_snapshot" field.
+func RulesSnapshotHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldRulesSnapshot, v))
+}
+
+// RulesSnapshotEqualFold applies the EqualFold predicate on the "rules_snapshot" field.
+func RulesSnapshotEqualFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldRulesSnapshot, v))
+}
+
+// RulesSnapshotContainsFold applies the ContainsFold predicate on the "rules_snapshot" field.
+func RulesSnapshotContainsFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldRulesSnapshot, v))
+}
+
+// ManualReasonEQ applies the EQ predicate on the "manual_reason" field.
+func ManualReasonEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldManualReason, v))
+}
+
+// ManualReasonNEQ applies the NEQ predicate on the "manual_reason" field.
+func ManualReasonNEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldManualReason, v))
+}
+
+// ManualReasonIn applies the In predicate on the "manual_reason" field.
+func ManualReasonIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldManualReason, vs...))
+}
+
+// ManualReasonNotIn applies the NotIn predicate on the "manual_reason" field.
+func ManualReasonNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldManualReason, vs...))
+}
+
+// ManualReasonGT applies the GT predicate on the "manual_reason" field.
+func ManualReasonGT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldManualReason, v))
+}
+
+// ManualReasonGTE applies the GTE predicate on the "manual_reason" field.
+func ManualReasonGTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldManualReason, v))
+}
+
+// ManualReasonLT applies the LT predicate on the "manual_reason" field.
+func ManualReasonLT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldManualReason, v))
+}
+
+// ManualReasonLTE applies the LTE predicate on the "manual_reason" field.
+func ManualReasonLTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldManualReason, v))
+}
+
+// ManualReasonContains applies the Contains predicate on the "manual_reason" field.
+func ManualReasonContains(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldManualReason, v))
+}
+
+// ManualReasonHasPrefix applies the HasPrefix predicate on the "manual_reason" field.
+func ManualReasonHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldManualReason, v))
+}
+
+// ManualReasonHasSuffix applies the HasSuffix predicate on the "manual_reason" field.
+func ManualReasonHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldManualReason, v))
+}
+
+// ManualReasonEqualFold applies the EqualFold predicate on the "manual_reason" field.
+func ManualReasonEqualFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldManualReason, v))
+}
+
+// ManualReasonContainsFold applies the ContainsFold predicate on the "manual_reason" field.
+func ManualReasonContainsFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldManualReason, v))
 }
 
 // CommissionAmountEQ applies the EQ predicate on the "commission_amount" field.
@@ -1131,69 +831,394 @@ func CnyCommissionAmountContainsFold(v string) predicate.FinanceCommissionApplic
 	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldCnyCommissionAmount, v))
 }
 
-// SourceFingerprintEQ applies the EQ predicate on the "source_fingerprint" field.
-func SourceFingerprintEQ(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldSourceFingerprint, v))
+// CnyExchangeRateEQ applies the EQ predicate on the "cny_exchange_rate" field.
+func CnyExchangeRateEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldCnyExchangeRate, v))
 }
 
-// SourceFingerprintNEQ applies the NEQ predicate on the "source_fingerprint" field.
-func SourceFingerprintNEQ(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldSourceFingerprint, v))
+// CnyExchangeRateNEQ applies the NEQ predicate on the "cny_exchange_rate" field.
+func CnyExchangeRateNEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldCnyExchangeRate, v))
 }
 
-// SourceFingerprintIn applies the In predicate on the "source_fingerprint" field.
-func SourceFingerprintIn(vs ...string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldSourceFingerprint, vs...))
+// CnyExchangeRateIn applies the In predicate on the "cny_exchange_rate" field.
+func CnyExchangeRateIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldCnyExchangeRate, vs...))
 }
 
-// SourceFingerprintNotIn applies the NotIn predicate on the "source_fingerprint" field.
-func SourceFingerprintNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldSourceFingerprint, vs...))
+// CnyExchangeRateNotIn applies the NotIn predicate on the "cny_exchange_rate" field.
+func CnyExchangeRateNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldCnyExchangeRate, vs...))
 }
 
-// SourceFingerprintGT applies the GT predicate on the "source_fingerprint" field.
-func SourceFingerprintGT(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldSourceFingerprint, v))
+// CnyExchangeRateGT applies the GT predicate on the "cny_exchange_rate" field.
+func CnyExchangeRateGT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldCnyExchangeRate, v))
 }
 
-// SourceFingerprintGTE applies the GTE predicate on the "source_fingerprint" field.
-func SourceFingerprintGTE(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldSourceFingerprint, v))
+// CnyExchangeRateGTE applies the GTE predicate on the "cny_exchange_rate" field.
+func CnyExchangeRateGTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldCnyExchangeRate, v))
 }
 
-// SourceFingerprintLT applies the LT predicate on the "source_fingerprint" field.
-func SourceFingerprintLT(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldSourceFingerprint, v))
+// CnyExchangeRateLT applies the LT predicate on the "cny_exchange_rate" field.
+func CnyExchangeRateLT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldCnyExchangeRate, v))
 }
 
-// SourceFingerprintLTE applies the LTE predicate on the "source_fingerprint" field.
-func SourceFingerprintLTE(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldSourceFingerprint, v))
+// CnyExchangeRateLTE applies the LTE predicate on the "cny_exchange_rate" field.
+func CnyExchangeRateLTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldCnyExchangeRate, v))
 }
 
-// SourceFingerprintContains applies the Contains predicate on the "source_fingerprint" field.
-func SourceFingerprintContains(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldSourceFingerprint, v))
+// CnyExchangeRateContains applies the Contains predicate on the "cny_exchange_rate" field.
+func CnyExchangeRateContains(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldCnyExchangeRate, v))
 }
 
-// SourceFingerprintHasPrefix applies the HasPrefix predicate on the "source_fingerprint" field.
-func SourceFingerprintHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldSourceFingerprint, v))
+// CnyExchangeRateHasPrefix applies the HasPrefix predicate on the "cny_exchange_rate" field.
+func CnyExchangeRateHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldCnyExchangeRate, v))
 }
 
-// SourceFingerprintHasSuffix applies the HasSuffix predicate on the "source_fingerprint" field.
-func SourceFingerprintHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldSourceFingerprint, v))
+// CnyExchangeRateHasSuffix applies the HasSuffix predicate on the "cny_exchange_rate" field.
+func CnyExchangeRateHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldCnyExchangeRate, v))
 }
 
-// SourceFingerprintEqualFold applies the EqualFold predicate on the "source_fingerprint" field.
-func SourceFingerprintEqualFold(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldSourceFingerprint, v))
+// CnyExchangeRateEqualFold applies the EqualFold predicate on the "cny_exchange_rate" field.
+func CnyExchangeRateEqualFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldCnyExchangeRate, v))
 }
 
-// SourceFingerprintContainsFold applies the ContainsFold predicate on the "source_fingerprint" field.
-func SourceFingerprintContainsFold(v string) predicate.FinanceCommissionApplicationLine {
-	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldSourceFingerprint, v))
+// CnyExchangeRateContainsFold applies the ContainsFold predicate on the "cny_exchange_rate" field.
+func CnyExchangeRateContainsFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldCnyExchangeRate, v))
+}
+
+// CumulativeAmountEQ applies the EQ predicate on the "cumulative_amount" field.
+func CumulativeAmountEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldCumulativeAmount, v))
+}
+
+// CumulativeAmountNEQ applies the NEQ predicate on the "cumulative_amount" field.
+func CumulativeAmountNEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldCumulativeAmount, v))
+}
+
+// CumulativeAmountIn applies the In predicate on the "cumulative_amount" field.
+func CumulativeAmountIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldCumulativeAmount, vs...))
+}
+
+// CumulativeAmountNotIn applies the NotIn predicate on the "cumulative_amount" field.
+func CumulativeAmountNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldCumulativeAmount, vs...))
+}
+
+// CumulativeAmountGT applies the GT predicate on the "cumulative_amount" field.
+func CumulativeAmountGT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldCumulativeAmount, v))
+}
+
+// CumulativeAmountGTE applies the GTE predicate on the "cumulative_amount" field.
+func CumulativeAmountGTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldCumulativeAmount, v))
+}
+
+// CumulativeAmountLT applies the LT predicate on the "cumulative_amount" field.
+func CumulativeAmountLT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldCumulativeAmount, v))
+}
+
+// CumulativeAmountLTE applies the LTE predicate on the "cumulative_amount" field.
+func CumulativeAmountLTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldCumulativeAmount, v))
+}
+
+// CumulativeAmountContains applies the Contains predicate on the "cumulative_amount" field.
+func CumulativeAmountContains(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldCumulativeAmount, v))
+}
+
+// CumulativeAmountHasPrefix applies the HasPrefix predicate on the "cumulative_amount" field.
+func CumulativeAmountHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldCumulativeAmount, v))
+}
+
+// CumulativeAmountHasSuffix applies the HasSuffix predicate on the "cumulative_amount" field.
+func CumulativeAmountHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldCumulativeAmount, v))
+}
+
+// CumulativeAmountEqualFold applies the EqualFold predicate on the "cumulative_amount" field.
+func CumulativeAmountEqualFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldCumulativeAmount, v))
+}
+
+// CumulativeAmountContainsFold applies the ContainsFold predicate on the "cumulative_amount" field.
+func CumulativeAmountContainsFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldCumulativeAmount, v))
+}
+
+// PreviouslyAppliedAmountEQ applies the EQ predicate on the "previously_applied_amount" field.
+func PreviouslyAppliedAmountEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldPreviouslyAppliedAmount, v))
+}
+
+// PreviouslyAppliedAmountNEQ applies the NEQ predicate on the "previously_applied_amount" field.
+func PreviouslyAppliedAmountNEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldPreviouslyAppliedAmount, v))
+}
+
+// PreviouslyAppliedAmountIn applies the In predicate on the "previously_applied_amount" field.
+func PreviouslyAppliedAmountIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldPreviouslyAppliedAmount, vs...))
+}
+
+// PreviouslyAppliedAmountNotIn applies the NotIn predicate on the "previously_applied_amount" field.
+func PreviouslyAppliedAmountNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldPreviouslyAppliedAmount, vs...))
+}
+
+// PreviouslyAppliedAmountGT applies the GT predicate on the "previously_applied_amount" field.
+func PreviouslyAppliedAmountGT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldPreviouslyAppliedAmount, v))
+}
+
+// PreviouslyAppliedAmountGTE applies the GTE predicate on the "previously_applied_amount" field.
+func PreviouslyAppliedAmountGTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldPreviouslyAppliedAmount, v))
+}
+
+// PreviouslyAppliedAmountLT applies the LT predicate on the "previously_applied_amount" field.
+func PreviouslyAppliedAmountLT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldPreviouslyAppliedAmount, v))
+}
+
+// PreviouslyAppliedAmountLTE applies the LTE predicate on the "previously_applied_amount" field.
+func PreviouslyAppliedAmountLTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldPreviouslyAppliedAmount, v))
+}
+
+// PreviouslyAppliedAmountContains applies the Contains predicate on the "previously_applied_amount" field.
+func PreviouslyAppliedAmountContains(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldPreviouslyAppliedAmount, v))
+}
+
+// PreviouslyAppliedAmountHasPrefix applies the HasPrefix predicate on the "previously_applied_amount" field.
+func PreviouslyAppliedAmountHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldPreviouslyAppliedAmount, v))
+}
+
+// PreviouslyAppliedAmountHasSuffix applies the HasSuffix predicate on the "previously_applied_amount" field.
+func PreviouslyAppliedAmountHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldPreviouslyAppliedAmount, v))
+}
+
+// PreviouslyAppliedAmountEqualFold applies the EqualFold predicate on the "previously_applied_amount" field.
+func PreviouslyAppliedAmountEqualFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldPreviouslyAppliedAmount, v))
+}
+
+// PreviouslyAppliedAmountContainsFold applies the ContainsFold predicate on the "previously_applied_amount" field.
+func PreviouslyAppliedAmountContainsFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldPreviouslyAppliedAmount, v))
+}
+
+// ReceivableSnapshotEQ applies the EQ predicate on the "receivable_snapshot" field.
+func ReceivableSnapshotEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldReceivableSnapshot, v))
+}
+
+// ReceivableSnapshotNEQ applies the NEQ predicate on the "receivable_snapshot" field.
+func ReceivableSnapshotNEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldReceivableSnapshot, v))
+}
+
+// ReceivableSnapshotIn applies the In predicate on the "receivable_snapshot" field.
+func ReceivableSnapshotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldReceivableSnapshot, vs...))
+}
+
+// ReceivableSnapshotNotIn applies the NotIn predicate on the "receivable_snapshot" field.
+func ReceivableSnapshotNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldReceivableSnapshot, vs...))
+}
+
+// ReceivableSnapshotGT applies the GT predicate on the "receivable_snapshot" field.
+func ReceivableSnapshotGT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldReceivableSnapshot, v))
+}
+
+// ReceivableSnapshotGTE applies the GTE predicate on the "receivable_snapshot" field.
+func ReceivableSnapshotGTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldReceivableSnapshot, v))
+}
+
+// ReceivableSnapshotLT applies the LT predicate on the "receivable_snapshot" field.
+func ReceivableSnapshotLT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldReceivableSnapshot, v))
+}
+
+// ReceivableSnapshotLTE applies the LTE predicate on the "receivable_snapshot" field.
+func ReceivableSnapshotLTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldReceivableSnapshot, v))
+}
+
+// ReceivableSnapshotContains applies the Contains predicate on the "receivable_snapshot" field.
+func ReceivableSnapshotContains(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldReceivableSnapshot, v))
+}
+
+// ReceivableSnapshotHasPrefix applies the HasPrefix predicate on the "receivable_snapshot" field.
+func ReceivableSnapshotHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldReceivableSnapshot, v))
+}
+
+// ReceivableSnapshotHasSuffix applies the HasSuffix predicate on the "receivable_snapshot" field.
+func ReceivableSnapshotHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldReceivableSnapshot, v))
+}
+
+// ReceivableSnapshotEqualFold applies the EqualFold predicate on the "receivable_snapshot" field.
+func ReceivableSnapshotEqualFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldReceivableSnapshot, v))
+}
+
+// ReceivableSnapshotContainsFold applies the ContainsFold predicate on the "receivable_snapshot" field.
+func ReceivableSnapshotContainsFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldReceivableSnapshot, v))
+}
+
+// PayableSnapshotEQ applies the EQ predicate on the "payable_snapshot" field.
+func PayableSnapshotEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldPayableSnapshot, v))
+}
+
+// PayableSnapshotNEQ applies the NEQ predicate on the "payable_snapshot" field.
+func PayableSnapshotNEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldPayableSnapshot, v))
+}
+
+// PayableSnapshotIn applies the In predicate on the "payable_snapshot" field.
+func PayableSnapshotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldPayableSnapshot, vs...))
+}
+
+// PayableSnapshotNotIn applies the NotIn predicate on the "payable_snapshot" field.
+func PayableSnapshotNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldPayableSnapshot, vs...))
+}
+
+// PayableSnapshotGT applies the GT predicate on the "payable_snapshot" field.
+func PayableSnapshotGT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldPayableSnapshot, v))
+}
+
+// PayableSnapshotGTE applies the GTE predicate on the "payable_snapshot" field.
+func PayableSnapshotGTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldPayableSnapshot, v))
+}
+
+// PayableSnapshotLT applies the LT predicate on the "payable_snapshot" field.
+func PayableSnapshotLT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldPayableSnapshot, v))
+}
+
+// PayableSnapshotLTE applies the LTE predicate on the "payable_snapshot" field.
+func PayableSnapshotLTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldPayableSnapshot, v))
+}
+
+// PayableSnapshotContains applies the Contains predicate on the "payable_snapshot" field.
+func PayableSnapshotContains(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldPayableSnapshot, v))
+}
+
+// PayableSnapshotHasPrefix applies the HasPrefix predicate on the "payable_snapshot" field.
+func PayableSnapshotHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldPayableSnapshot, v))
+}
+
+// PayableSnapshotHasSuffix applies the HasSuffix predicate on the "payable_snapshot" field.
+func PayableSnapshotHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldPayableSnapshot, v))
+}
+
+// PayableSnapshotEqualFold applies the EqualFold predicate on the "payable_snapshot" field.
+func PayableSnapshotEqualFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldPayableSnapshot, v))
+}
+
+// PayableSnapshotContainsFold applies the ContainsFold predicate on the "payable_snapshot" field.
+func PayableSnapshotContainsFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldPayableSnapshot, v))
+}
+
+// RealizedRevenueSnapshotEQ applies the EQ predicate on the "realized_revenue_snapshot" field.
+func RealizedRevenueSnapshotEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEQ(FieldRealizedRevenueSnapshot, v))
+}
+
+// RealizedRevenueSnapshotNEQ applies the NEQ predicate on the "realized_revenue_snapshot" field.
+func RealizedRevenueSnapshotNEQ(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNEQ(FieldRealizedRevenueSnapshot, v))
+}
+
+// RealizedRevenueSnapshotIn applies the In predicate on the "realized_revenue_snapshot" field.
+func RealizedRevenueSnapshotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldIn(FieldRealizedRevenueSnapshot, vs...))
+}
+
+// RealizedRevenueSnapshotNotIn applies the NotIn predicate on the "realized_revenue_snapshot" field.
+func RealizedRevenueSnapshotNotIn(vs ...string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldNotIn(FieldRealizedRevenueSnapshot, vs...))
+}
+
+// RealizedRevenueSnapshotGT applies the GT predicate on the "realized_revenue_snapshot" field.
+func RealizedRevenueSnapshotGT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGT(FieldRealizedRevenueSnapshot, v))
+}
+
+// RealizedRevenueSnapshotGTE applies the GTE predicate on the "realized_revenue_snapshot" field.
+func RealizedRevenueSnapshotGTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldGTE(FieldRealizedRevenueSnapshot, v))
+}
+
+// RealizedRevenueSnapshotLT applies the LT predicate on the "realized_revenue_snapshot" field.
+func RealizedRevenueSnapshotLT(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLT(FieldRealizedRevenueSnapshot, v))
+}
+
+// RealizedRevenueSnapshotLTE applies the LTE predicate on the "realized_revenue_snapshot" field.
+func RealizedRevenueSnapshotLTE(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldLTE(FieldRealizedRevenueSnapshot, v))
+}
+
+// RealizedRevenueSnapshotContains applies the Contains predicate on the "realized_revenue_snapshot" field.
+func RealizedRevenueSnapshotContains(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContains(FieldRealizedRevenueSnapshot, v))
+}
+
+// RealizedRevenueSnapshotHasPrefix applies the HasPrefix predicate on the "realized_revenue_snapshot" field.
+func RealizedRevenueSnapshotHasPrefix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasPrefix(FieldRealizedRevenueSnapshot, v))
+}
+
+// RealizedRevenueSnapshotHasSuffix applies the HasSuffix predicate on the "realized_revenue_snapshot" field.
+func RealizedRevenueSnapshotHasSuffix(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldHasSuffix(FieldRealizedRevenueSnapshot, v))
+}
+
+// RealizedRevenueSnapshotEqualFold applies the EqualFold predicate on the "realized_revenue_snapshot" field.
+func RealizedRevenueSnapshotEqualFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldEqualFold(FieldRealizedRevenueSnapshot, v))
+}
+
+// RealizedRevenueSnapshotContainsFold applies the ContainsFold predicate on the "realized_revenue_snapshot" field.
+func RealizedRevenueSnapshotContainsFold(v string) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(sql.FieldContainsFold(FieldRealizedRevenueSnapshot, v))
 }
 
 // HasOrganization applies the HasEdge predicate on the "organization" edge.
@@ -1265,21 +1290,44 @@ func HasApplicationWith(preds ...predicate.FinanceCommissionApplication) predica
 	})
 }
 
-// HasCommission applies the HasEdge predicate on the "commission" edge.
-func HasCommission() predicate.FinanceCommissionApplicationLine {
+// HasOrder applies the HasEdge predicate on the "order" edge.
+func HasOrder() predicate.FinanceCommissionApplicationLine {
 	return predicate.FinanceCommissionApplicationLine(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, CommissionTable, CommissionColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, OrderTable, OrderColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasCommissionWith applies the HasEdge predicate on the "commission" edge with a given conditions (other predicates).
-func HasCommissionWith(preds ...predicate.FinanceCommission) predicate.FinanceCommissionApplicationLine {
+// HasOrderWith applies the HasEdge predicate on the "order" edge with a given conditions (other predicates).
+func HasOrderWith(preds ...predicate.Order) predicate.FinanceCommissionApplicationLine {
 	return predicate.FinanceCommissionApplicationLine(func(s *sql.Selector) {
-		step := newCommissionStep()
+		step := newOrderStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasManualAdjustment applies the HasEdge predicate on the "manual_adjustment" edge.
+func HasManualAdjustment() predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ManualAdjustmentTable, ManualAdjustmentColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasManualAdjustmentWith applies the HasEdge predicate on the "manual_adjustment" edge with a given conditions (other predicates).
+func HasManualAdjustmentWith(preds ...predicate.FinanceCommissionManualAdjustment) predicate.FinanceCommissionApplicationLine {
+	return predicate.FinanceCommissionApplicationLine(func(s *sql.Selector) {
+		step := newManualAdjustmentStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

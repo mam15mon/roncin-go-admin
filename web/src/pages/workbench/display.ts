@@ -1,60 +1,7 @@
 import type { CSSProperties } from 'react';
 import { getOrderFlowStatusText } from '@/constants/statusMeta';
-import { WorkbenchCommissionStatus } from '@/enums.generated';
 import { orderDetailPath } from '@/features/orders/navigation';
 import { formatAmount } from '@/utils/format';
-
-/**
- * 工作台提成状态文案：与卡片三桶语义严格一致，
- * DRAFT=待财务确认、CONFIRMED=已确认待发、PAID=已发放、CANCELLED 不计入有效金额。
- */
-export const workbenchCommissionStatusMeta: Record<
-  number,
-  { text: string; color: string }
-> = {
-  [WorkbenchCommissionStatus.WORKBENCH_COMMISSION_STATUS_DRAFT]: {
-    text: '待财务确认',
-    color: 'processing',
-  },
-  [WorkbenchCommissionStatus.WORKBENCH_COMMISSION_STATUS_CONFIRMED]: {
-    text: '已确认待发',
-    color: 'warning',
-  },
-  [WorkbenchCommissionStatus.WORKBENCH_COMMISSION_STATUS_PAID]: {
-    text: '已发放',
-    color: 'blue',
-  },
-  [WorkbenchCommissionStatus.WORKBENCH_COMMISSION_STATUS_CANCELLED]: {
-    text: '已取消',
-    color: 'default',
-  },
-};
-
-/**
- * 冲减调整三阶段文案：待处理≠已确认，已确认≠已实际扣回。
- * DRAFT=待处理尚未扣回、CONFIRMED=已确认尚未实际扣回、PAID=已扣回。
- */
-export const workbenchDecreaseStatusMeta: Record<
-  number,
-  { text: string; color: string }
-> = {
-  [WorkbenchCommissionStatus.WORKBENCH_COMMISSION_STATUS_DRAFT]: {
-    text: '待处理（尚未扣回）',
-    color: 'processing',
-  },
-  [WorkbenchCommissionStatus.WORKBENCH_COMMISSION_STATUS_CONFIRMED]: {
-    text: '已确认（尚未实际扣回）',
-    color: 'warning',
-  },
-  [WorkbenchCommissionStatus.WORKBENCH_COMMISSION_STATUS_PAID]: {
-    text: '已扣回',
-    color: 'purple',
-  },
-  [WorkbenchCommissionStatus.WORKBENCH_COMMISSION_STATUS_CANCELLED]: {
-    text: '已取消',
-    color: 'default',
-  },
-};
 
 export const workbenchPersonnelRoleText = (value?: string) => {
   const meta: Record<string, string> = {

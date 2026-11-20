@@ -23,9 +23,6 @@ const (
 	// NotificationTemplateFeeSupplementApprovalPending 提交补录申请时发送给
 	// 审批资格快照内人员的待审批通知；resource_type = FEE_SUPPLEMENT_REQUEST。
 	NotificationTemplateFeeSupplementApprovalPending = "FEE_SUPPLEMENT_APPROVAL_PENDING"
-	// NotificationTemplateCommissionDecreaseSuggested 补录审批生成冲减建议后
-	// 发送给被冲减员工的知情通知；resource_type = COMMISSION_ADJUSTMENT。
-	NotificationTemplateCommissionDecreaseSuggested = "COMMISSION_DECREASE_SUGGESTED"
 )
 
 // NotificationIntent 是业务用例交给仓储、并与业务写入同事务落库的通知意图。
@@ -185,14 +182,6 @@ func renderNotification(delivery *NotificationDelivery) (DingTalkMessage, error)
 			return DingTalkMessage{}, fmt.Errorf("通知明细不完整")
 		}
 		return newDingTalkMessage("费用补录待审批", "🟠 待审批", fmt.Sprintf("**%s**\n\n%s\n\n请从订单列表进入费用页审核补录申请。", escapeNotificationMarkdown(orderNo), escapeNotificationMarkdown(summary)), "查看订单列表", "/orders"), nil
-	case NotificationTemplateCommissionDecreaseSuggested:
-		// 只链接员工本人专属冲减来源详情；Parameter 携带经长度限制的金额摘要。
-		orderNo := strings.TrimSpace(delivery.ReferenceCode)
-		summary := strings.TrimSpace(delivery.Parameter)
-		if delivery.ResourceType != "COMMISSION_ADJUSTMENT" || orderNo == "" || summary == "" {
-			return DingTalkMessage{}, fmt.Errorf("通知明细不完整")
-		}
-		return newDingTalkMessage("提成冲减通知", "🟠 冲减已确认", fmt.Sprintf("**%s**\n\n%s\n\n本消息供你知情，实际少发或扣回由财务登记。", escapeNotificationMarkdown(orderNo), escapeNotificationMarkdown(summary)), "查看本人冲减详情", "/commission-adjustments/"+delivery.ResourceID.String()+"/my-supplement-source"), nil
 	default:
 		return DingTalkMessage{}, fmt.Errorf("通知渠道或模板不受支持")
 	}

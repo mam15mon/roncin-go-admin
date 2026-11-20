@@ -3,12 +3,14 @@ package data
 import (
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
+	"github.com/shopspring/decimal"
 )
 
 func financeCommissionApplicationToBiz(item *ent.FinanceCommissionApplication) *biz.FinanceCommissionApplication {
 	total, _ := decimalOf(item.TotalCommissionAmount)
 	totalCNY, _ := decimalOf(item.TotalCnyCommissionAmount)
 	return &biz.FinanceCommissionApplication{
+		PaidAt: item.PaidAt, PaidBy: item.PaidBy,
 		ID:                       item.ID,
 		OrganizationID:           item.OrganizationID,
 		EmployeeID:               item.EmployeeID,
@@ -16,7 +18,7 @@ func financeCommissionApplicationToBiz(item *ent.FinanceCommissionApplication) *
 		CoverageTo:               item.CoverageTo,
 		Status:                   biz.CommissionApplicationStatus(item.Status),
 		Version:                  item.Version,
-		CommissionCount:          item.CommissionCount,
+		LineCount:                item.LineCount,
 		BaseCurrency:             item.BaseCurrency,
 		TotalCommissionAmount:    total,
 		TotalCNYCommissionAmount: totalCNY,
@@ -39,30 +41,21 @@ func financeCommissionApplicationLineToBiz(item *ent.FinanceCommissionApplicatio
 	if err != nil {
 		return nil, err
 	}
-	personnelRole := ""
-	if item.PersonnelRole != "" {
-		personnelRole = item.PersonnelRole
+	values := make([]decimal.Decimal, 0, 6)
+	for _, raw := range []string{item.CumulativeAmount, item.PreviouslyAppliedAmount, item.ReceivableSnapshot, item.PayableSnapshot, item.RealizedRevenueSnapshot, item.CnyExchangeRate} {
+		value, parseErr := decimalOf(raw)
+		if parseErr != nil {
+			return nil, parseErr
+		}
+		values = append(values, value)
 	}
 	return &biz.FinanceCommissionApplicationLine{
-		ID:                  item.ID,
-		OrganizationID:      item.OrganizationID,
-		EmployeeID:          item.EmployeeID,
-		ApplicationID:       item.ApplicationID,
-		CommissionID:        item.CommissionID,
-		CommissionDate:      item.CommissionDate,
-		VerificationID:      item.VerificationID,
-		VerificationNo:      item.VerificationNo,
-		NettingID:           item.NettingID,
-		NettingNo:           item.NettingNo,
-		PersonnelRole:       biz.CommissionPersonnelRole(personnelRole),
-		RuleID:              item.RuleID,
-		RuleVersion:         item.RuleVersion,
-		RuleName:            item.RuleName,
-		CalculationBasis:    item.CalculationBasis,
-		BaseCurrency:        item.BaseCurrency,
-		CommissionAmount:    amount,
-		CNYCommissionAmount: cnyAmount,
-		SourceFingerprint:   item.SourceFingerprint,
-		CreatedAt:           item.CreatedAt,
+		ID: item.ID, OrganizationID: item.OrganizationID, EmployeeID: item.EmployeeID, ApplicationID: item.ApplicationID,
+		OrderID: item.OrderID, OrderNo: item.OrderNo, LineType: string(item.LineType), ManualAdjustmentID: item.ManualAdjustmentID,
+		RulesSnapshot: item.RulesSnapshot, ManualReason: item.ManualReason, PersonnelRole: biz.CommissionPersonnelRole(item.PersonnelRole),
+		BaseCurrency: item.BaseCurrency, CommissionAmount: amount, CNYCommissionAmount: cnyAmount, CreatedAt: item.CreatedAt,
+		CumulativeAmount: values[0], PreviouslyAppliedAmount: values[1],
+		ReceivableSnapshot: values[2], PayableSnapshot: values[3],
+		RealizedRevenueSnapshot: values[4], CNYExchangeRate: values[5],
 	}, nil
 }

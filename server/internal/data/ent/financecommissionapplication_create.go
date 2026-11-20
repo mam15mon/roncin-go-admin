@@ -107,9 +107,37 @@ func (_c *FinanceCommissionApplicationCreate) SetNillableVersion(v *uint64) *Fin
 	return _c
 }
 
-// SetCommissionCount sets the "commission_count" field.
-func (_c *FinanceCommissionApplicationCreate) SetCommissionCount(v int) *FinanceCommissionApplicationCreate {
-	_c.mutation.SetCommissionCount(v)
+// SetLineCount sets the "line_count" field.
+func (_c *FinanceCommissionApplicationCreate) SetLineCount(v int) *FinanceCommissionApplicationCreate {
+	_c.mutation.SetLineCount(v)
+	return _c
+}
+
+// SetPaidAt sets the "paid_at" field.
+func (_c *FinanceCommissionApplicationCreate) SetPaidAt(v time.Time) *FinanceCommissionApplicationCreate {
+	_c.mutation.SetPaidAt(v)
+	return _c
+}
+
+// SetNillablePaidAt sets the "paid_at" field if the given value is not nil.
+func (_c *FinanceCommissionApplicationCreate) SetNillablePaidAt(v *time.Time) *FinanceCommissionApplicationCreate {
+	if v != nil {
+		_c.SetPaidAt(*v)
+	}
+	return _c
+}
+
+// SetPaidBy sets the "paid_by" field.
+func (_c *FinanceCommissionApplicationCreate) SetPaidBy(v uuid.UUID) *FinanceCommissionApplicationCreate {
+	_c.mutation.SetPaidBy(v)
+	return _c
+}
+
+// SetNillablePaidBy sets the "paid_by" field if the given value is not nil.
+func (_c *FinanceCommissionApplicationCreate) SetNillablePaidBy(v *uuid.UUID) *FinanceCommissionApplicationCreate {
+	if v != nil {
+		_c.SetPaidBy(*v)
+	}
 	return _c
 }
 
@@ -352,12 +380,12 @@ func (_c *FinanceCommissionApplicationCreate) check() error {
 	if _, ok := _c.mutation.Version(); !ok {
 		return &ValidationError{Name: "version", err: errors.New(`ent: missing required field "FinanceCommissionApplication.version"`)}
 	}
-	if _, ok := _c.mutation.CommissionCount(); !ok {
-		return &ValidationError{Name: "commission_count", err: errors.New(`ent: missing required field "FinanceCommissionApplication.commission_count"`)}
+	if _, ok := _c.mutation.LineCount(); !ok {
+		return &ValidationError{Name: "line_count", err: errors.New(`ent: missing required field "FinanceCommissionApplication.line_count"`)}
 	}
-	if v, ok := _c.mutation.CommissionCount(); ok {
-		if err := financecommissionapplication.CommissionCountValidator(v); err != nil {
-			return &ValidationError{Name: "commission_count", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplication.commission_count": %w`, err)}
+	if v, ok := _c.mutation.LineCount(); ok {
+		if err := financecommissionapplication.LineCountValidator(v); err != nil {
+			return &ValidationError{Name: "line_count", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplication.line_count": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.BaseCurrency(); !ok {
@@ -454,9 +482,17 @@ func (_c *FinanceCommissionApplicationCreate) createSpec() (*FinanceCommissionAp
 		_spec.SetField(financecommissionapplication.FieldVersion, field.TypeUint64, value)
 		_node.Version = value
 	}
-	if value, ok := _c.mutation.CommissionCount(); ok {
-		_spec.SetField(financecommissionapplication.FieldCommissionCount, field.TypeInt, value)
-		_node.CommissionCount = value
+	if value, ok := _c.mutation.LineCount(); ok {
+		_spec.SetField(financecommissionapplication.FieldLineCount, field.TypeInt, value)
+		_node.LineCount = value
+	}
+	if value, ok := _c.mutation.PaidAt(); ok {
+		_spec.SetField(financecommissionapplication.FieldPaidAt, field.TypeTime, value)
+		_node.PaidAt = &value
+	}
+	if value, ok := _c.mutation.PaidBy(); ok {
+		_spec.SetField(financecommissionapplication.FieldPaidBy, field.TypeUUID, value)
+		_node.PaidBy = &value
 	}
 	if value, ok := _c.mutation.BaseCurrency(); ok {
 		_spec.SetField(financecommissionapplication.FieldBaseCurrency, field.TypeString, value)
@@ -660,21 +696,57 @@ func (u *FinanceCommissionApplicationUpsert) AddVersion(v uint64) *FinanceCommis
 	return u
 }
 
-// SetCommissionCount sets the "commission_count" field.
-func (u *FinanceCommissionApplicationUpsert) SetCommissionCount(v int) *FinanceCommissionApplicationUpsert {
-	u.Set(financecommissionapplication.FieldCommissionCount, v)
+// SetLineCount sets the "line_count" field.
+func (u *FinanceCommissionApplicationUpsert) SetLineCount(v int) *FinanceCommissionApplicationUpsert {
+	u.Set(financecommissionapplication.FieldLineCount, v)
 	return u
 }
 
-// UpdateCommissionCount sets the "commission_count" field to the value that was provided on create.
-func (u *FinanceCommissionApplicationUpsert) UpdateCommissionCount() *FinanceCommissionApplicationUpsert {
-	u.SetExcluded(financecommissionapplication.FieldCommissionCount)
+// UpdateLineCount sets the "line_count" field to the value that was provided on create.
+func (u *FinanceCommissionApplicationUpsert) UpdateLineCount() *FinanceCommissionApplicationUpsert {
+	u.SetExcluded(financecommissionapplication.FieldLineCount)
 	return u
 }
 
-// AddCommissionCount adds v to the "commission_count" field.
-func (u *FinanceCommissionApplicationUpsert) AddCommissionCount(v int) *FinanceCommissionApplicationUpsert {
-	u.Add(financecommissionapplication.FieldCommissionCount, v)
+// AddLineCount adds v to the "line_count" field.
+func (u *FinanceCommissionApplicationUpsert) AddLineCount(v int) *FinanceCommissionApplicationUpsert {
+	u.Add(financecommissionapplication.FieldLineCount, v)
+	return u
+}
+
+// SetPaidAt sets the "paid_at" field.
+func (u *FinanceCommissionApplicationUpsert) SetPaidAt(v time.Time) *FinanceCommissionApplicationUpsert {
+	u.Set(financecommissionapplication.FieldPaidAt, v)
+	return u
+}
+
+// UpdatePaidAt sets the "paid_at" field to the value that was provided on create.
+func (u *FinanceCommissionApplicationUpsert) UpdatePaidAt() *FinanceCommissionApplicationUpsert {
+	u.SetExcluded(financecommissionapplication.FieldPaidAt)
+	return u
+}
+
+// ClearPaidAt clears the value of the "paid_at" field.
+func (u *FinanceCommissionApplicationUpsert) ClearPaidAt() *FinanceCommissionApplicationUpsert {
+	u.SetNull(financecommissionapplication.FieldPaidAt)
+	return u
+}
+
+// SetPaidBy sets the "paid_by" field.
+func (u *FinanceCommissionApplicationUpsert) SetPaidBy(v uuid.UUID) *FinanceCommissionApplicationUpsert {
+	u.Set(financecommissionapplication.FieldPaidBy, v)
+	return u
+}
+
+// UpdatePaidBy sets the "paid_by" field to the value that was provided on create.
+func (u *FinanceCommissionApplicationUpsert) UpdatePaidBy() *FinanceCommissionApplicationUpsert {
+	u.SetExcluded(financecommissionapplication.FieldPaidBy)
+	return u
+}
+
+// ClearPaidBy clears the value of the "paid_by" field.
+func (u *FinanceCommissionApplicationUpsert) ClearPaidBy() *FinanceCommissionApplicationUpsert {
+	u.SetNull(financecommissionapplication.FieldPaidBy)
 	return u
 }
 
@@ -877,24 +949,66 @@ func (u *FinanceCommissionApplicationUpsertOne) UpdateVersion() *FinanceCommissi
 	})
 }
 
-// SetCommissionCount sets the "commission_count" field.
-func (u *FinanceCommissionApplicationUpsertOne) SetCommissionCount(v int) *FinanceCommissionApplicationUpsertOne {
+// SetLineCount sets the "line_count" field.
+func (u *FinanceCommissionApplicationUpsertOne) SetLineCount(v int) *FinanceCommissionApplicationUpsertOne {
 	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
-		s.SetCommissionCount(v)
+		s.SetLineCount(v)
 	})
 }
 
-// AddCommissionCount adds v to the "commission_count" field.
-func (u *FinanceCommissionApplicationUpsertOne) AddCommissionCount(v int) *FinanceCommissionApplicationUpsertOne {
+// AddLineCount adds v to the "line_count" field.
+func (u *FinanceCommissionApplicationUpsertOne) AddLineCount(v int) *FinanceCommissionApplicationUpsertOne {
 	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
-		s.AddCommissionCount(v)
+		s.AddLineCount(v)
 	})
 }
 
-// UpdateCommissionCount sets the "commission_count" field to the value that was provided on create.
-func (u *FinanceCommissionApplicationUpsertOne) UpdateCommissionCount() *FinanceCommissionApplicationUpsertOne {
+// UpdateLineCount sets the "line_count" field to the value that was provided on create.
+func (u *FinanceCommissionApplicationUpsertOne) UpdateLineCount() *FinanceCommissionApplicationUpsertOne {
 	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
-		s.UpdateCommissionCount()
+		s.UpdateLineCount()
+	})
+}
+
+// SetPaidAt sets the "paid_at" field.
+func (u *FinanceCommissionApplicationUpsertOne) SetPaidAt(v time.Time) *FinanceCommissionApplicationUpsertOne {
+	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
+		s.SetPaidAt(v)
+	})
+}
+
+// UpdatePaidAt sets the "paid_at" field to the value that was provided on create.
+func (u *FinanceCommissionApplicationUpsertOne) UpdatePaidAt() *FinanceCommissionApplicationUpsertOne {
+	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
+		s.UpdatePaidAt()
+	})
+}
+
+// ClearPaidAt clears the value of the "paid_at" field.
+func (u *FinanceCommissionApplicationUpsertOne) ClearPaidAt() *FinanceCommissionApplicationUpsertOne {
+	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
+		s.ClearPaidAt()
+	})
+}
+
+// SetPaidBy sets the "paid_by" field.
+func (u *FinanceCommissionApplicationUpsertOne) SetPaidBy(v uuid.UUID) *FinanceCommissionApplicationUpsertOne {
+	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
+		s.SetPaidBy(v)
+	})
+}
+
+// UpdatePaidBy sets the "paid_by" field to the value that was provided on create.
+func (u *FinanceCommissionApplicationUpsertOne) UpdatePaidBy() *FinanceCommissionApplicationUpsertOne {
+	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
+		s.UpdatePaidBy()
+	})
+}
+
+// ClearPaidBy clears the value of the "paid_by" field.
+func (u *FinanceCommissionApplicationUpsertOne) ClearPaidBy() *FinanceCommissionApplicationUpsertOne {
+	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
+		s.ClearPaidBy()
 	})
 }
 
@@ -1277,24 +1391,66 @@ func (u *FinanceCommissionApplicationUpsertBulk) UpdateVersion() *FinanceCommiss
 	})
 }
 
-// SetCommissionCount sets the "commission_count" field.
-func (u *FinanceCommissionApplicationUpsertBulk) SetCommissionCount(v int) *FinanceCommissionApplicationUpsertBulk {
+// SetLineCount sets the "line_count" field.
+func (u *FinanceCommissionApplicationUpsertBulk) SetLineCount(v int) *FinanceCommissionApplicationUpsertBulk {
 	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
-		s.SetCommissionCount(v)
+		s.SetLineCount(v)
 	})
 }
 
-// AddCommissionCount adds v to the "commission_count" field.
-func (u *FinanceCommissionApplicationUpsertBulk) AddCommissionCount(v int) *FinanceCommissionApplicationUpsertBulk {
+// AddLineCount adds v to the "line_count" field.
+func (u *FinanceCommissionApplicationUpsertBulk) AddLineCount(v int) *FinanceCommissionApplicationUpsertBulk {
 	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
-		s.AddCommissionCount(v)
+		s.AddLineCount(v)
 	})
 }
 
-// UpdateCommissionCount sets the "commission_count" field to the value that was provided on create.
-func (u *FinanceCommissionApplicationUpsertBulk) UpdateCommissionCount() *FinanceCommissionApplicationUpsertBulk {
+// UpdateLineCount sets the "line_count" field to the value that was provided on create.
+func (u *FinanceCommissionApplicationUpsertBulk) UpdateLineCount() *FinanceCommissionApplicationUpsertBulk {
 	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
-		s.UpdateCommissionCount()
+		s.UpdateLineCount()
+	})
+}
+
+// SetPaidAt sets the "paid_at" field.
+func (u *FinanceCommissionApplicationUpsertBulk) SetPaidAt(v time.Time) *FinanceCommissionApplicationUpsertBulk {
+	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
+		s.SetPaidAt(v)
+	})
+}
+
+// UpdatePaidAt sets the "paid_at" field to the value that was provided on create.
+func (u *FinanceCommissionApplicationUpsertBulk) UpdatePaidAt() *FinanceCommissionApplicationUpsertBulk {
+	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
+		s.UpdatePaidAt()
+	})
+}
+
+// ClearPaidAt clears the value of the "paid_at" field.
+func (u *FinanceCommissionApplicationUpsertBulk) ClearPaidAt() *FinanceCommissionApplicationUpsertBulk {
+	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
+		s.ClearPaidAt()
+	})
+}
+
+// SetPaidBy sets the "paid_by" field.
+func (u *FinanceCommissionApplicationUpsertBulk) SetPaidBy(v uuid.UUID) *FinanceCommissionApplicationUpsertBulk {
+	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
+		s.SetPaidBy(v)
+	})
+}
+
+// UpdatePaidBy sets the "paid_by" field to the value that was provided on create.
+func (u *FinanceCommissionApplicationUpsertBulk) UpdatePaidBy() *FinanceCommissionApplicationUpsertBulk {
+	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
+		s.UpdatePaidBy()
+	})
+}
+
+// ClearPaidBy clears the value of the "paid_by" field.
+func (u *FinanceCommissionApplicationUpsertBulk) ClearPaidBy() *FinanceCommissionApplicationUpsertBulk {
+	return u.Update(func(s *FinanceCommissionApplicationUpsert) {
+		s.ClearPaidBy()
 	})
 }
 

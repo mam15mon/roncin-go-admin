@@ -78,7 +78,6 @@ var notificationTestTypes = []NotificationTestType{
 	{"FEE_REVIEW_PENDING", "费用待审核", true},
 	{"FEE_REVIEW_RESULT", "费用审核结果", true},
 	{NotificationTemplateFeeSupplementApprovalPending, "费用补录待审批", false},
-	{NotificationTemplateCommissionDecreaseSuggested, "提成冲减通知", false},
 	{"PASSWORD_RESET_CODE", "密码验证码", false},
 }
 
@@ -144,8 +143,6 @@ func notificationTestDelivery(typ string, selectedOrder *Order) (*NotificationDe
 		}
 	case NotificationTemplateFeeSupplementApprovalPending:
 		d.ResourceType, d.ReferenceCode, d.Parameter = "FEE_SUPPLEMENT_REQUEST", "TEST-ORDER-001", "测试补录摘要"
-	case NotificationTemplateCommissionDecreaseSuggested:
-		d.ResourceType, d.ReferenceCode, d.Parameter = "COMMISSION_ADJUSTMENT", "TEST-ORDER-001", "测试冲减摘要"
 	case "PASSWORD_RESET_CODE":
 		d.ResourceType, d.Parameter, d.ResourceID = "USER", "012345", id
 	default:

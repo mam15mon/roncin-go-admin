@@ -31,7 +31,7 @@ func (OrderCommissionAttribution) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("organization", Organization.Type).Ref("order_commission_attributions").Field("organization_id").Unique().Required().Immutable(),
 		edge.From("order", Order.Type).Ref("commission_attributions").Field("order_id").Unique().Required().Immutable(),
-			edge.From("customer", Partner.Type).Ref("order_commission_attributions").Field("customer_id").Unique().Required(),
+		edge.From("customer", Partner.Type).Ref("order_commission_attributions").Field("customer_id").Unique().Required(),
 		edge.From("employee", User.Type).Ref("order_commission_attributions").Field("employee_id").Unique().Required().Immutable(),
 	}
 }

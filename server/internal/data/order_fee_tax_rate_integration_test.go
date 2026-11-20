@@ -6,7 +6,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
-	adjustmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
+
 	"github.com/shopspring/decimal"
 )
 
@@ -106,48 +106,6 @@ func TestOrderFeeTaxRatePermissionPostgres(t *testing.T) {
 	}
 }
 
-func TestOrderFeeTaxRateReconcilesCommissionPostgres(t *testing.T) {
-	f := newFeeSupplementFixture(t)
-	o := f.createOrder("TAXCOMM-" + f.suffix)
-	f.approveInitialFees(o)
-	parent := f.createConfirmedCommissionWithSnapshot(o, "60", "10", "1000", "400")
-	cuc := biz.NewCommissionUsecase(NewCommissionRepo(f.data), nil, f.data)
-	if _, err := markCommissionPaidForTest(f.ctx, cuc, f.organizationID, f.approverID, parent.ID, parent.Version); err != nil {
-		t.Fatal(err)
-	}
-	unlockFeeTestOrder(t, f, o)
-	assertNet := func(want string) {
-		t.Helper()
-		rows, err := f.data.db.FinanceCommissionAdjustment.Query().Where(adjustmentent.CommissionIDEQ(parent.ID), adjustmentent.StatusIn(adjustmentent.StatusCONFIRMED, adjustmentent.StatusPAID)).All(f.ctx)
-		if err != nil {
-			t.Fatal(err)
-		}
-		net := decimal.RequireFromString("60")
-		for _, row := range rows {
-			amount := decimal.RequireFromString(row.Amount)
-			if row.Direction == adjustmentent.DirectionDECREASE {
-				net = net.Sub(amount)
-			} else {
-				net = net.Add(amount)
-			}
-		}
-		if !net.Equal(decimal.RequireFromString(want)) {
-			t.Fatalf("提成净额=%s，预期%s", net, want)
-		}
-	}
-	uc := normalFeeUsecaseForRollback(f)
-	// 含税 100、税率 0：未税 100，成本冲减 10 → 净额 50。
-	fee, err := uc.Add(f.ctx, f.organizationID, f.approverID, o.ID, taxRateTestFee(f, 100, "0"), false, true)
-	if err != nil {
-		t.Fatal(err)
-	}
-	assertNet("50")
-	// 改为税率 6%：未税 94.33962264，冲减 9.43396226。
-	six := decimal.NewFromInt(6)
-	update := *fee
-	update.TaxRateOverride = &six
-	if _, err = uc.Update(f.ctx, f.organizationID, f.approverID, o.ID, fee.ID, &update, false, true); err != nil {
-		t.Fatal(err)
-	}
-	assertNet("50.56603774")
-}
+// 含税 100、税率 0：未税 100，成本冲减 10 → 净额 50。
+
+// 改为税率 6%：未税 94.33962264，冲减 9.43396226。

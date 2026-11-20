@@ -39,8 +39,6 @@ type FinanceNettingAllocation struct {
 	Amount string `json:"amount,omitempty"`
 	// BaseCurrencyAmount holds the value of the "base_currency_amount" field.
 	BaseCurrencyAmount string `json:"base_currency_amount,omitempty"`
-	// Active holds the value of the "active" field.
-	Active bool `json:"active,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the FinanceNettingAllocationQuery when eager-loading is set.
 	Edges        FinanceNettingAllocationEdges `json:"edges"`
@@ -100,8 +98,6 @@ func (*FinanceNettingAllocation) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case financenettingallocation.FieldSourceFeeID:
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case financenettingallocation.FieldActive:
-			values[i] = new(sql.NullBool)
 		case financenettingallocation.FieldBillNo, financenettingallocation.FieldDirection, financenettingallocation.FieldAmount, financenettingallocation.FieldBaseCurrencyAmount:
 			values[i] = new(sql.NullString)
 		case financenettingallocation.FieldCreatedAt, financenettingallocation.FieldUpdatedAt:
@@ -184,12 +180,6 @@ func (_m *FinanceNettingAllocation) assignValues(columns []string, values []any)
 			} else if value.Valid {
 				_m.BaseCurrencyAmount = value.String
 			}
-		case financenettingallocation.FieldActive:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field active", values[i])
-			} else if value.Valid {
-				_m.Active = value.Bool
-			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -269,9 +259,6 @@ func (_m *FinanceNettingAllocation) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("base_currency_amount=")
 	builder.WriteString(_m.BaseCurrencyAmount)
-	builder.WriteString(", ")
-	builder.WriteString("active=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Active))
 	builder.WriteByte(')')
 	return builder.String()
 }

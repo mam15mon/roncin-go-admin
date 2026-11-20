@@ -105,20 +105,6 @@ func (_c *FinanceNettingAllocationCreate) SetBaseCurrencyAmount(v string) *Finan
 	return _c
 }
 
-// SetActive sets the "active" field.
-func (_c *FinanceNettingAllocationCreate) SetActive(v bool) *FinanceNettingAllocationCreate {
-	_c.mutation.SetActive(v)
-	return _c
-}
-
-// SetNillableActive sets the "active" field if the given value is not nil.
-func (_c *FinanceNettingAllocationCreate) SetNillableActive(v *bool) *FinanceNettingAllocationCreate {
-	if v != nil {
-		_c.SetActive(*v)
-	}
-	return _c
-}
-
 // SetID sets the "id" field.
 func (_c *FinanceNettingAllocationCreate) SetID(v uuid.UUID) *FinanceNettingAllocationCreate {
 	_c.mutation.SetID(v)
@@ -191,10 +177,6 @@ func (_c *FinanceNettingAllocationCreate) defaults() {
 		v := financenettingallocation.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.Active(); !ok {
-		v := financenettingallocation.DefaultActive
-		_c.mutation.SetActive(v)
-	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := financenettingallocation.DefaultID()
 		_c.mutation.SetID(v)
@@ -236,9 +218,6 @@ func (_c *FinanceNettingAllocationCreate) check() error {
 	}
 	if _, ok := _c.mutation.BaseCurrencyAmount(); !ok {
 		return &ValidationError{Name: "base_currency_amount", err: errors.New(`ent: missing required field "FinanceNettingAllocation.base_currency_amount"`)}
-	}
-	if _, ok := _c.mutation.Active(); !ok {
-		return &ValidationError{Name: "active", err: errors.New(`ent: missing required field "FinanceNettingAllocation.active"`)}
 	}
 	if len(_c.mutation.NettingIDs()) == 0 {
 		return &ValidationError{Name: "netting", err: errors.New(`ent: missing required edge "FinanceNettingAllocation.netting"`)}
@@ -305,10 +284,6 @@ func (_c *FinanceNettingAllocationCreate) createSpec() (*FinanceNettingAllocatio
 	if value, ok := _c.mutation.BaseCurrencyAmount(); ok {
 		_spec.SetField(financenettingallocation.FieldBaseCurrencyAmount, field.TypeString, value)
 		_node.BaseCurrencyAmount = value
-	}
-	if value, ok := _c.mutation.Active(); ok {
-		_spec.SetField(financenettingallocation.FieldActive, field.TypeBool, value)
-		_node.Active = value
 	}
 	if nodes := _c.mutation.SourceFeeIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -437,18 +412,6 @@ func (u *FinanceNettingAllocationUpsert) UpdateBaseCurrencyAmount() *FinanceNett
 	return u
 }
 
-// SetActive sets the "active" field.
-func (u *FinanceNettingAllocationUpsert) SetActive(v bool) *FinanceNettingAllocationUpsert {
-	u.Set(financenettingallocation.FieldActive, v)
-	return u
-}
-
-// UpdateActive sets the "active" field to the value that was provided on create.
-func (u *FinanceNettingAllocationUpsert) UpdateActive() *FinanceNettingAllocationUpsert {
-	u.SetExcluded(financenettingallocation.FieldActive)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -543,20 +506,6 @@ func (u *FinanceNettingAllocationUpsertOne) SetBaseCurrencyAmount(v string) *Fin
 func (u *FinanceNettingAllocationUpsertOne) UpdateBaseCurrencyAmount() *FinanceNettingAllocationUpsertOne {
 	return u.Update(func(s *FinanceNettingAllocationUpsert) {
 		s.UpdateBaseCurrencyAmount()
-	})
-}
-
-// SetActive sets the "active" field.
-func (u *FinanceNettingAllocationUpsertOne) SetActive(v bool) *FinanceNettingAllocationUpsertOne {
-	return u.Update(func(s *FinanceNettingAllocationUpsert) {
-		s.SetActive(v)
-	})
-}
-
-// UpdateActive sets the "active" field to the value that was provided on create.
-func (u *FinanceNettingAllocationUpsertOne) UpdateActive() *FinanceNettingAllocationUpsertOne {
-	return u.Update(func(s *FinanceNettingAllocationUpsert) {
-		s.UpdateActive()
 	})
 }
 
@@ -821,20 +770,6 @@ func (u *FinanceNettingAllocationUpsertBulk) SetBaseCurrencyAmount(v string) *Fi
 func (u *FinanceNettingAllocationUpsertBulk) UpdateBaseCurrencyAmount() *FinanceNettingAllocationUpsertBulk {
 	return u.Update(func(s *FinanceNettingAllocationUpsert) {
 		s.UpdateBaseCurrencyAmount()
-	})
-}
-
-// SetActive sets the "active" field.
-func (u *FinanceNettingAllocationUpsertBulk) SetActive(v bool) *FinanceNettingAllocationUpsertBulk {
-	return u.Update(func(s *FinanceNettingAllocationUpsert) {
-		s.SetActive(v)
-	})
-}
-
-// UpdateActive sets the "active" field to the value that was provided on create.
-func (u *FinanceNettingAllocationUpsertBulk) UpdateActive() *FinanceNettingAllocationUpsertBulk {
-	return u.Update(func(s *FinanceNettingAllocationUpsert) {
-		s.UpdateActive()
 	})
 }
 

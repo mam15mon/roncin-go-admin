@@ -23,7 +23,7 @@ func TestCommissionEconomicProjection(t *testing.T) {
 			replacement.BaseCurrencyAmount, replacement.NetAmount = replacement.TotalAmount, replacement.TotalAmount
 			cost := &OrderFee{ID: uuid.New(), OrderID: order, Direction: OrderFeePayable, BaseCurrency: "CNY", TotalAmount: economicTestAmount(scenario.cost), NetAmount: economicTestAmount(scenario.cost), BaseCurrencyAmount: economicTestAmount(scenario.cost)}
 			line := &FinanceBillLineSettlement{FeeID: root, Direction: OrderFeeReceivable, Contributions: []FinanceSettlementContribution{{SourceType: "VERIFICATION", SourceID: source, AllocationID: uuid.New(), Amount: economicTestAmount(scenario.received), EffectiveAt: time.Now()}}}
-			p, err := ProjectCommissionEconomics(order, 2, []*OrderFee{old, cost}, []*OrderFee{&replacement, cost}, nil, []*FinanceBillLineSettlement{line})
+			p, err := ProjectCommissionEconomics(order, []*OrderFee{old, cost}, []*OrderFee{&replacement, cost}, nil, []*FinanceBillLineSettlement{line})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -52,7 +52,7 @@ func TestCommissionEconomicFIFOAndRefundReplay(t *testing.T) {
 	first, second, refund := uuid.New(), uuid.New(), uuid.New()
 	lines := []*FinanceBillLineSettlement{{BillLineID: uuid.New(), FeeID: root, Direction: OrderFeeReceivable, Contributions: []FinanceSettlementContribution{{SourceType: "VERIFICATION", SourceID: first, AllocationID: uuid.New(), Amount: economicTestAmount("500"), EffectiveAt: at}, {SourceType: "VERIFICATION", SourceID: second, AllocationID: uuid.New(), Amount: economicTestAmount("500"), EffectiveAt: at.Add(time.Hour)}, {SourceType: "NETTING", SourceID: uuid.New(), AllocationID: uuid.New(), Amount: economicTestAmount("500"), EffectiveAt: at.Add(2 * time.Hour), IsCorrectionSettlement: true}}}, {BillLineID: uuid.New(), FeeID: reversal.ID, Direction: OrderFeePayable}}
 	project := func() (*CommissionEconomicOrderProjection, error) {
-		return ProjectCommissionEconomics(order, 2, []*OrderFee{old, &reversal}, []*OrderFee{&replacement}, nil, lines)
+		return ProjectCommissionEconomics(order, []*OrderFee{old, &reversal}, []*OrderFee{&replacement}, nil, lines)
 	}
 	p, err := project()
 	if err != nil {
@@ -69,21 +69,22 @@ func TestCommissionEconomicFIFOAndRefundReplay(t *testing.T) {
 	if !p.SourceRevenue("VERIFICATION", first).Equal(economicTestAmount("450")) || !p.SourceRevenue("VERIFICATION", second).Equal(economicTestAmount("450")) {
 		t.Fatalf("退款应按原余额比例且总900: %+v", p.Quotas)
 	}
-	reversed := at.Add(4 * time.Hour)
-	lines[1].Contributions[0].ReversedAt = &reversed
+	lines[1].Contributions = nil
 	p, err = project()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !p.SourceRevenue("VERIFICATION", first).Equal(economicTestAmount("500")) || !p.SourceRevenue("VERIFICATION", second).Equal(economicTestAmount("400")) {
-		t.Fatal("反退款必须恢复原份额")
+		t.Fatal("删除退款后必须按现存回款重新占额")
 	}
-	lines[1].Contributions[0].ReversedAt = nil
-	lines[0].Contributions[0].ReversedAt = &reversed
+	receipts := lines[0].Contributions
+	lines[0].Contributions = nil
+	lines[1].Contributions = []FinanceSettlementContribution{{SourceType: "VERIFICATION", SourceID: refund, AllocationID: uuid.New(), Amount: economicTestAmount("100"), EffectiveAt: at.Add(3 * time.Hour)}}
 	if _, err = project(); !errors.Is(err, ErrFinanceSettlementProjection) {
-		t.Fatalf("有退款依赖的原来源反转必须拒绝: %v", err)
+		t.Fatalf("没有正回款时不能保留退款覆盖: %v", err)
 	}
-	lines[0].Contributions[0].ReversedAt = nil
+	lines[0].Contributions = receipts
+	lines[1].Contributions = nil
 	replacement.SettlementPartyID = uuid.New()
 	p, err = project()
 	if err != nil || p.SourceRevenue("VERIFICATION", first).IsPositive() {
@@ -96,23 +97,6 @@ func TestCommissionEconomicFIFOAndRefundReplay(t *testing.T) {
 		t.Fatalf("换币不继承实收: %v", err)
 	}
 }
-func TestCommissionSystemAdjustmentNetRebuild(t *testing.T) {
-	for _, s := range []struct {
-		name                                           string
-		paid, pending, other, target, desired, rebuild string
-	}{{"未执行全扣改小", "0", "-100", "0", "90", "-10", "-10"}, {"已追回后补发", "-100", "0", "0", "90", "-10", "90"}, {"人工不被抹掉", "-20", "0", "-80", "90", "-10", "10"}, {"连续成本封顶", "-100", "0", "0", "0", "-100", "0"}, {"不需要虚假往返", "0", "-10", "0", "90", "-10", "0"}} {
-		t.Run(s.name, func(t *testing.T) {
-			desired, rebuild, _ := PlanCommissionSystemAdjustment(economicTestAmount("100"), economicTestAmount(s.target), economicTestAmount(s.paid), economicTestAmount(s.pending), economicTestAmount(s.other), economicTestAmount("100").Add(economicTestAmount(s.other)), decimal.Zero, decimal.Zero)
-			if !desired.Equal(economicTestAmount(s.desired)) || !rebuild.Equal(economicTestAmount(s.rebuild)) {
-				t.Fatalf("desired=%s,rebuild=%s", desired, rebuild)
-			}
-		})
-	}
-	if _, err := CommissionEconomicTarget("UNKNOWN", CommissionBasisRealizedProfit, decimal.Zero, decimal.Zero, decimal.Zero, decimal.Zero); !errors.Is(err, ErrCommissionSnapshotUnavailable) {
-		t.Fatal("未知版本不能静默放行")
-	}
-}
-
 func TestCommissionEconomicTinyRefundConservation(t *testing.T) {
 	order, party, root := uuid.New(), uuid.New(), uuid.New()
 	at := time.Now()
@@ -127,7 +111,7 @@ func TestCommissionEconomicTinyRefundConservation(t *testing.T) {
 		line.Contributions = append(line.Contributions, FinanceSettlementContribution{SourceType: "VERIFICATION", SourceID: uuid.New(), AllocationID: uuid.New(), Amount: tick, EffectiveAt: at.Add(time.Duration(i) * time.Second)})
 	}
 	refund := &FinanceBillLineSettlement{FeeID: reversal.ID, Direction: OrderFeePayable, Contributions: []FinanceSettlementContribution{{SourceType: "VERIFICATION", SourceID: uuid.New(), AllocationID: uuid.New(), Amount: tick.Mul(decimal.NewFromInt(6)), EffectiveAt: at.Add(time.Hour)}}}
-	p, err := ProjectCommissionEconomics(order, 1, []*OrderFee{normal, &reversal}, []*OrderFee{normal}, nil, []*FinanceBillLineSettlement{line, refund})
+	p, err := ProjectCommissionEconomics(order, []*OrderFee{normal, &reversal}, []*OrderFee{normal}, nil, []*FinanceBillLineSettlement{line, refund})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,7 +137,7 @@ func TestCommissionEconomicBaseQuotaRoundingConservation(t *testing.T) {
 			for i := 0; i < 10; i++ {
 				line.Contributions = append(line.Contributions, FinanceSettlementContribution{SourceType: "VERIFICATION", SourceID: uuid.New(), AllocationID: uuid.New(), Amount: decimal.NewFromInt(1), EffectiveAt: at.Add(time.Duration(i) * time.Second)})
 			}
-			p, err := ProjectCommissionEconomics(order, 1, []*OrderFee{normal}, []*OrderFee{normal}, nil, []*FinanceBillLineSettlement{line})
+			p, err := ProjectCommissionEconomics(order, []*OrderFee{normal}, []*OrderFee{normal}, nil, []*FinanceBillLineSettlement{line})
 			if err != nil {
 				t.Fatal(err)
 			}

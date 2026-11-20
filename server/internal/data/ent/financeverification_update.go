@@ -12,12 +12,9 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 )
 
 // FinanceVerificationUpdate is the builder for updating FinanceVerification entities.
@@ -49,20 +46,6 @@ func (_u *FinanceVerificationUpdate) SetSearchKeywords(v string) *FinanceVerific
 func (_u *FinanceVerificationUpdate) SetNillableSearchKeywords(v *string) *FinanceVerificationUpdate {
 	if v != nil {
 		_u.SetSearchKeywords(*v)
-	}
-	return _u
-}
-
-// SetStatus sets the "status" field.
-func (_u *FinanceVerificationUpdate) SetStatus(v financeverification.Status) *FinanceVerificationUpdate {
-	_u.mutation.SetStatus(v)
-	return _u
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *FinanceVerificationUpdate) SetNillableStatus(v *financeverification.Status) *FinanceVerificationUpdate {
-	if v != nil {
-		_u.SetStatus(*v)
 	}
 	return _u
 }
@@ -108,85 +91,6 @@ func (_u *FinanceVerificationUpdate) AddVersion(v int64) *FinanceVerificationUpd
 	return _u
 }
 
-// SetReversedAt sets the "reversed_at" field.
-func (_u *FinanceVerificationUpdate) SetReversedAt(v time.Time) *FinanceVerificationUpdate {
-	_u.mutation.SetReversedAt(v)
-	return _u
-}
-
-// SetNillableReversedAt sets the "reversed_at" field if the given value is not nil.
-func (_u *FinanceVerificationUpdate) SetNillableReversedAt(v *time.Time) *FinanceVerificationUpdate {
-	if v != nil {
-		_u.SetReversedAt(*v)
-	}
-	return _u
-}
-
-// ClearReversedAt clears the value of the "reversed_at" field.
-func (_u *FinanceVerificationUpdate) ClearReversedAt() *FinanceVerificationUpdate {
-	_u.mutation.ClearReversedAt()
-	return _u
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (_u *FinanceVerificationUpdate) SetReversedBy(v uuid.UUID) *FinanceVerificationUpdate {
-	_u.mutation.SetReversedBy(v)
-	return _u
-}
-
-// SetNillableReversedBy sets the "reversed_by" field if the given value is not nil.
-func (_u *FinanceVerificationUpdate) SetNillableReversedBy(v *uuid.UUID) *FinanceVerificationUpdate {
-	if v != nil {
-		_u.SetReversedBy(*v)
-	}
-	return _u
-}
-
-// ClearReversedBy clears the value of the "reversed_by" field.
-func (_u *FinanceVerificationUpdate) ClearReversedBy() *FinanceVerificationUpdate {
-	_u.mutation.ClearReversedBy()
-	return _u
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (_u *FinanceVerificationUpdate) SetReversalReason(v string) *FinanceVerificationUpdate {
-	_u.mutation.SetReversalReason(v)
-	return _u
-}
-
-// SetNillableReversalReason sets the "reversal_reason" field if the given value is not nil.
-func (_u *FinanceVerificationUpdate) SetNillableReversalReason(v *string) *FinanceVerificationUpdate {
-	if v != nil {
-		_u.SetReversalReason(*v)
-	}
-	return _u
-}
-
-// ClearReversalReason clears the value of the "reversal_reason" field.
-func (_u *FinanceVerificationUpdate) ClearReversalReason() *FinanceVerificationUpdate {
-	_u.mutation.ClearReversalReason()
-	return _u
-}
-
-// SetReversedByUserID sets the "reversed_by_user" edge to the User entity by ID.
-func (_u *FinanceVerificationUpdate) SetReversedByUserID(id uuid.UUID) *FinanceVerificationUpdate {
-	_u.mutation.SetReversedByUserID(id)
-	return _u
-}
-
-// SetNillableReversedByUserID sets the "reversed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceVerificationUpdate) SetNillableReversedByUserID(id *uuid.UUID) *FinanceVerificationUpdate {
-	if id != nil {
-		_u = _u.SetReversedByUserID(*id)
-	}
-	return _u
-}
-
-// SetReversedByUser sets the "reversed_by_user" edge to the User entity.
-func (_u *FinanceVerificationUpdate) SetReversedByUser(v *User) *FinanceVerificationUpdate {
-	return _u.SetReversedByUserID(v.ID)
-}
-
 // AddAllocationIDs adds the "allocations" edge to the FinanceVerificationAllocation entity by IDs.
 func (_u *FinanceVerificationUpdate) AddAllocationIDs(ids ...uuid.UUID) *FinanceVerificationUpdate {
 	_u.mutation.AddAllocationIDs(ids...)
@@ -202,45 +106,9 @@ func (_u *FinanceVerificationUpdate) AddAllocations(v ...*FinanceVerificationAll
 	return _u.AddAllocationIDs(ids...)
 }
 
-// AddCommissionIDs adds the "commissions" edge to the FinanceCommission entity by IDs.
-func (_u *FinanceVerificationUpdate) AddCommissionIDs(ids ...uuid.UUID) *FinanceVerificationUpdate {
-	_u.mutation.AddCommissionIDs(ids...)
-	return _u
-}
-
-// AddCommissions adds the "commissions" edges to the FinanceCommission entity.
-func (_u *FinanceVerificationUpdate) AddCommissions(v ...*FinanceCommission) *FinanceVerificationUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddCommissionIDs(ids...)
-}
-
-// AddCommissionReversalAdjustmentIDs adds the "commission_reversal_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (_u *FinanceVerificationUpdate) AddCommissionReversalAdjustmentIDs(ids ...uuid.UUID) *FinanceVerificationUpdate {
-	_u.mutation.AddCommissionReversalAdjustmentIDs(ids...)
-	return _u
-}
-
-// AddCommissionReversalAdjustments adds the "commission_reversal_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_u *FinanceVerificationUpdate) AddCommissionReversalAdjustments(v ...*FinanceCommissionAdjustment) *FinanceVerificationUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddCommissionReversalAdjustmentIDs(ids...)
-}
-
 // Mutation returns the FinanceVerificationMutation object of the builder.
 func (_u *FinanceVerificationUpdate) Mutation() *FinanceVerificationMutation {
 	return _u.mutation
-}
-
-// ClearReversedByUser clears the "reversed_by_user" edge to the User entity.
-func (_u *FinanceVerificationUpdate) ClearReversedByUser() *FinanceVerificationUpdate {
-	_u.mutation.ClearReversedByUser()
-	return _u
 }
 
 // ClearAllocations clears all "allocations" edges to the FinanceVerificationAllocation entity.
@@ -262,48 +130,6 @@ func (_u *FinanceVerificationUpdate) RemoveAllocations(v ...*FinanceVerification
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAllocationIDs(ids...)
-}
-
-// ClearCommissions clears all "commissions" edges to the FinanceCommission entity.
-func (_u *FinanceVerificationUpdate) ClearCommissions() *FinanceVerificationUpdate {
-	_u.mutation.ClearCommissions()
-	return _u
-}
-
-// RemoveCommissionIDs removes the "commissions" edge to FinanceCommission entities by IDs.
-func (_u *FinanceVerificationUpdate) RemoveCommissionIDs(ids ...uuid.UUID) *FinanceVerificationUpdate {
-	_u.mutation.RemoveCommissionIDs(ids...)
-	return _u
-}
-
-// RemoveCommissions removes "commissions" edges to FinanceCommission entities.
-func (_u *FinanceVerificationUpdate) RemoveCommissions(v ...*FinanceCommission) *FinanceVerificationUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveCommissionIDs(ids...)
-}
-
-// ClearCommissionReversalAdjustments clears all "commission_reversal_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_u *FinanceVerificationUpdate) ClearCommissionReversalAdjustments() *FinanceVerificationUpdate {
-	_u.mutation.ClearCommissionReversalAdjustments()
-	return _u
-}
-
-// RemoveCommissionReversalAdjustmentIDs removes the "commission_reversal_adjustments" edge to FinanceCommissionAdjustment entities by IDs.
-func (_u *FinanceVerificationUpdate) RemoveCommissionReversalAdjustmentIDs(ids ...uuid.UUID) *FinanceVerificationUpdate {
-	_u.mutation.RemoveCommissionReversalAdjustmentIDs(ids...)
-	return _u
-}
-
-// RemoveCommissionReversalAdjustments removes "commission_reversal_adjustments" edges to FinanceCommissionAdjustment entities.
-func (_u *FinanceVerificationUpdate) RemoveCommissionReversalAdjustments(v ...*FinanceCommissionAdjustment) *FinanceVerificationUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveCommissionReversalAdjustmentIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -350,19 +176,9 @@ func (_u *FinanceVerificationUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FinanceVerificationUpdate) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := financeverification.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceVerification.status": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Note(); ok {
 		if err := financeverification.NoteValidator(v); err != nil {
 			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "FinanceVerification.note": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.ReversalReason(); ok {
-		if err := financeverification.ReversalReasonValidator(v); err != nil {
-			return &ValidationError{Name: "reversal_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceVerification.reversal_reason": %w`, err)}
 		}
 	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
@@ -392,9 +208,6 @@ func (_u *FinanceVerificationUpdate) sqlSave(ctx context.Context) (_node int, er
 	if value, ok := _u.mutation.SearchKeywords(); ok {
 		_spec.SetField(financeverification.FieldSearchKeywords, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(financeverification.FieldStatus, field.TypeEnum, value)
-	}
 	if value, ok := _u.mutation.Note(); ok {
 		_spec.SetField(financeverification.FieldNote, field.TypeString, value)
 	}
@@ -406,47 +219,6 @@ func (_u *FinanceVerificationUpdate) sqlSave(ctx context.Context) (_node int, er
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
 		_spec.AddField(financeverification.FieldVersion, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.ReversedAt(); ok {
-		_spec.SetField(financeverification.FieldReversedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ReversedAtCleared() {
-		_spec.ClearField(financeverification.FieldReversedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.ReversalReason(); ok {
-		_spec.SetField(financeverification.FieldReversalReason, field.TypeString, value)
-	}
-	if _u.mutation.ReversalReasonCleared() {
-		_spec.ClearField(financeverification.FieldReversalReason, field.TypeString)
-	}
-	if _u.mutation.ReversedByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financeverification.ReversedByUserTable,
-			Columns: []string{financeverification.ReversedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ReversedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financeverification.ReversedByUserTable,
-			Columns: []string{financeverification.ReversedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.AllocationsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -486,96 +258,6 @@ func (_u *FinanceVerificationUpdate) sqlSave(ctx context.Context) (_node int, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financeverificationallocation.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.CommissionsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionsTable,
-			Columns: []string{financeverification.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedCommissionsIDs(); len(nodes) > 0 && !_u.mutation.CommissionsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionsTable,
-			Columns: []string{financeverification.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CommissionsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionsTable,
-			Columns: []string{financeverification.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.CommissionReversalAdjustmentsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionReversalAdjustmentsTable,
-			Columns: []string{financeverification.CommissionReversalAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedCommissionReversalAdjustmentsIDs(); len(nodes) > 0 && !_u.mutation.CommissionReversalAdjustmentsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionReversalAdjustmentsTable,
-			Columns: []string{financeverification.CommissionReversalAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CommissionReversalAdjustmentsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionReversalAdjustmentsTable,
-			Columns: []string{financeverification.CommissionReversalAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -623,20 +305,6 @@ func (_u *FinanceVerificationUpdateOne) SetNillableSearchKeywords(v *string) *Fi
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *FinanceVerificationUpdateOne) SetStatus(v financeverification.Status) *FinanceVerificationUpdateOne {
-	_u.mutation.SetStatus(v)
-	return _u
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *FinanceVerificationUpdateOne) SetNillableStatus(v *financeverification.Status) *FinanceVerificationUpdateOne {
-	if v != nil {
-		_u.SetStatus(*v)
-	}
-	return _u
-}
-
 // SetNote sets the "note" field.
 func (_u *FinanceVerificationUpdateOne) SetNote(v string) *FinanceVerificationUpdateOne {
 	_u.mutation.SetNote(v)
@@ -678,85 +346,6 @@ func (_u *FinanceVerificationUpdateOne) AddVersion(v int64) *FinanceVerification
 	return _u
 }
 
-// SetReversedAt sets the "reversed_at" field.
-func (_u *FinanceVerificationUpdateOne) SetReversedAt(v time.Time) *FinanceVerificationUpdateOne {
-	_u.mutation.SetReversedAt(v)
-	return _u
-}
-
-// SetNillableReversedAt sets the "reversed_at" field if the given value is not nil.
-func (_u *FinanceVerificationUpdateOne) SetNillableReversedAt(v *time.Time) *FinanceVerificationUpdateOne {
-	if v != nil {
-		_u.SetReversedAt(*v)
-	}
-	return _u
-}
-
-// ClearReversedAt clears the value of the "reversed_at" field.
-func (_u *FinanceVerificationUpdateOne) ClearReversedAt() *FinanceVerificationUpdateOne {
-	_u.mutation.ClearReversedAt()
-	return _u
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (_u *FinanceVerificationUpdateOne) SetReversedBy(v uuid.UUID) *FinanceVerificationUpdateOne {
-	_u.mutation.SetReversedBy(v)
-	return _u
-}
-
-// SetNillableReversedBy sets the "reversed_by" field if the given value is not nil.
-func (_u *FinanceVerificationUpdateOne) SetNillableReversedBy(v *uuid.UUID) *FinanceVerificationUpdateOne {
-	if v != nil {
-		_u.SetReversedBy(*v)
-	}
-	return _u
-}
-
-// ClearReversedBy clears the value of the "reversed_by" field.
-func (_u *FinanceVerificationUpdateOne) ClearReversedBy() *FinanceVerificationUpdateOne {
-	_u.mutation.ClearReversedBy()
-	return _u
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (_u *FinanceVerificationUpdateOne) SetReversalReason(v string) *FinanceVerificationUpdateOne {
-	_u.mutation.SetReversalReason(v)
-	return _u
-}
-
-// SetNillableReversalReason sets the "reversal_reason" field if the given value is not nil.
-func (_u *FinanceVerificationUpdateOne) SetNillableReversalReason(v *string) *FinanceVerificationUpdateOne {
-	if v != nil {
-		_u.SetReversalReason(*v)
-	}
-	return _u
-}
-
-// ClearReversalReason clears the value of the "reversal_reason" field.
-func (_u *FinanceVerificationUpdateOne) ClearReversalReason() *FinanceVerificationUpdateOne {
-	_u.mutation.ClearReversalReason()
-	return _u
-}
-
-// SetReversedByUserID sets the "reversed_by_user" edge to the User entity by ID.
-func (_u *FinanceVerificationUpdateOne) SetReversedByUserID(id uuid.UUID) *FinanceVerificationUpdateOne {
-	_u.mutation.SetReversedByUserID(id)
-	return _u
-}
-
-// SetNillableReversedByUserID sets the "reversed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceVerificationUpdateOne) SetNillableReversedByUserID(id *uuid.UUID) *FinanceVerificationUpdateOne {
-	if id != nil {
-		_u = _u.SetReversedByUserID(*id)
-	}
-	return _u
-}
-
-// SetReversedByUser sets the "reversed_by_user" edge to the User entity.
-func (_u *FinanceVerificationUpdateOne) SetReversedByUser(v *User) *FinanceVerificationUpdateOne {
-	return _u.SetReversedByUserID(v.ID)
-}
-
 // AddAllocationIDs adds the "allocations" edge to the FinanceVerificationAllocation entity by IDs.
 func (_u *FinanceVerificationUpdateOne) AddAllocationIDs(ids ...uuid.UUID) *FinanceVerificationUpdateOne {
 	_u.mutation.AddAllocationIDs(ids...)
@@ -772,45 +361,9 @@ func (_u *FinanceVerificationUpdateOne) AddAllocations(v ...*FinanceVerification
 	return _u.AddAllocationIDs(ids...)
 }
 
-// AddCommissionIDs adds the "commissions" edge to the FinanceCommission entity by IDs.
-func (_u *FinanceVerificationUpdateOne) AddCommissionIDs(ids ...uuid.UUID) *FinanceVerificationUpdateOne {
-	_u.mutation.AddCommissionIDs(ids...)
-	return _u
-}
-
-// AddCommissions adds the "commissions" edges to the FinanceCommission entity.
-func (_u *FinanceVerificationUpdateOne) AddCommissions(v ...*FinanceCommission) *FinanceVerificationUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddCommissionIDs(ids...)
-}
-
-// AddCommissionReversalAdjustmentIDs adds the "commission_reversal_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (_u *FinanceVerificationUpdateOne) AddCommissionReversalAdjustmentIDs(ids ...uuid.UUID) *FinanceVerificationUpdateOne {
-	_u.mutation.AddCommissionReversalAdjustmentIDs(ids...)
-	return _u
-}
-
-// AddCommissionReversalAdjustments adds the "commission_reversal_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_u *FinanceVerificationUpdateOne) AddCommissionReversalAdjustments(v ...*FinanceCommissionAdjustment) *FinanceVerificationUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddCommissionReversalAdjustmentIDs(ids...)
-}
-
 // Mutation returns the FinanceVerificationMutation object of the builder.
 func (_u *FinanceVerificationUpdateOne) Mutation() *FinanceVerificationMutation {
 	return _u.mutation
-}
-
-// ClearReversedByUser clears the "reversed_by_user" edge to the User entity.
-func (_u *FinanceVerificationUpdateOne) ClearReversedByUser() *FinanceVerificationUpdateOne {
-	_u.mutation.ClearReversedByUser()
-	return _u
 }
 
 // ClearAllocations clears all "allocations" edges to the FinanceVerificationAllocation entity.
@@ -832,48 +385,6 @@ func (_u *FinanceVerificationUpdateOne) RemoveAllocations(v ...*FinanceVerificat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAllocationIDs(ids...)
-}
-
-// ClearCommissions clears all "commissions" edges to the FinanceCommission entity.
-func (_u *FinanceVerificationUpdateOne) ClearCommissions() *FinanceVerificationUpdateOne {
-	_u.mutation.ClearCommissions()
-	return _u
-}
-
-// RemoveCommissionIDs removes the "commissions" edge to FinanceCommission entities by IDs.
-func (_u *FinanceVerificationUpdateOne) RemoveCommissionIDs(ids ...uuid.UUID) *FinanceVerificationUpdateOne {
-	_u.mutation.RemoveCommissionIDs(ids...)
-	return _u
-}
-
-// RemoveCommissions removes "commissions" edges to FinanceCommission entities.
-func (_u *FinanceVerificationUpdateOne) RemoveCommissions(v ...*FinanceCommission) *FinanceVerificationUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveCommissionIDs(ids...)
-}
-
-// ClearCommissionReversalAdjustments clears all "commission_reversal_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_u *FinanceVerificationUpdateOne) ClearCommissionReversalAdjustments() *FinanceVerificationUpdateOne {
-	_u.mutation.ClearCommissionReversalAdjustments()
-	return _u
-}
-
-// RemoveCommissionReversalAdjustmentIDs removes the "commission_reversal_adjustments" edge to FinanceCommissionAdjustment entities by IDs.
-func (_u *FinanceVerificationUpdateOne) RemoveCommissionReversalAdjustmentIDs(ids ...uuid.UUID) *FinanceVerificationUpdateOne {
-	_u.mutation.RemoveCommissionReversalAdjustmentIDs(ids...)
-	return _u
-}
-
-// RemoveCommissionReversalAdjustments removes "commission_reversal_adjustments" edges to FinanceCommissionAdjustment entities.
-func (_u *FinanceVerificationUpdateOne) RemoveCommissionReversalAdjustments(v ...*FinanceCommissionAdjustment) *FinanceVerificationUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveCommissionReversalAdjustmentIDs(ids...)
 }
 
 // Where appends a list predicates to the FinanceVerificationUpdate builder.
@@ -933,19 +444,9 @@ func (_u *FinanceVerificationUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FinanceVerificationUpdateOne) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := financeverification.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceVerification.status": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Note(); ok {
 		if err := financeverification.NoteValidator(v); err != nil {
 			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "FinanceVerification.note": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.ReversalReason(); ok {
-		if err := financeverification.ReversalReasonValidator(v); err != nil {
-			return &ValidationError{Name: "reversal_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceVerification.reversal_reason": %w`, err)}
 		}
 	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
@@ -992,9 +493,6 @@ func (_u *FinanceVerificationUpdateOne) sqlSave(ctx context.Context) (_node *Fin
 	if value, ok := _u.mutation.SearchKeywords(); ok {
 		_spec.SetField(financeverification.FieldSearchKeywords, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(financeverification.FieldStatus, field.TypeEnum, value)
-	}
 	if value, ok := _u.mutation.Note(); ok {
 		_spec.SetField(financeverification.FieldNote, field.TypeString, value)
 	}
@@ -1006,47 +504,6 @@ func (_u *FinanceVerificationUpdateOne) sqlSave(ctx context.Context) (_node *Fin
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
 		_spec.AddField(financeverification.FieldVersion, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.ReversedAt(); ok {
-		_spec.SetField(financeverification.FieldReversedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ReversedAtCleared() {
-		_spec.ClearField(financeverification.FieldReversedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.ReversalReason(); ok {
-		_spec.SetField(financeverification.FieldReversalReason, field.TypeString, value)
-	}
-	if _u.mutation.ReversalReasonCleared() {
-		_spec.ClearField(financeverification.FieldReversalReason, field.TypeString)
-	}
-	if _u.mutation.ReversedByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financeverification.ReversedByUserTable,
-			Columns: []string{financeverification.ReversedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ReversedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financeverification.ReversedByUserTable,
-			Columns: []string{financeverification.ReversedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.AllocationsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1086,96 +543,6 @@ func (_u *FinanceVerificationUpdateOne) sqlSave(ctx context.Context) (_node *Fin
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financeverificationallocation.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.CommissionsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionsTable,
-			Columns: []string{financeverification.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedCommissionsIDs(); len(nodes) > 0 && !_u.mutation.CommissionsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionsTable,
-			Columns: []string{financeverification.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CommissionsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionsTable,
-			Columns: []string{financeverification.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.CommissionReversalAdjustmentsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionReversalAdjustmentsTable,
-			Columns: []string{financeverification.CommissionReversalAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedCommissionReversalAdjustmentsIDs(); len(nodes) > 0 && !_u.mutation.CommissionReversalAdjustmentsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionReversalAdjustmentsTable,
-			Columns: []string{financeverification.CommissionReversalAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CommissionReversalAdjustmentsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionReversalAdjustmentsTable,
-			Columns: []string{financeverification.CommissionReversalAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

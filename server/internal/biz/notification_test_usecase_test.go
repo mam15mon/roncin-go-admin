@@ -78,7 +78,7 @@ func TestNotificationTestAllTypesPreviewAndSelfSend(t *testing.T) {
 	uc, repo, sender, p, _ := newNotificationPreviewFixture()
 	ctx := context.Background()
 	catalog, err := uc.Catalog(ctx, p)
-	if err != nil || len(catalog.Types) != 8 || !catalog.CanSend || catalog.CanSelectOrder {
+	if err != nil || len(catalog.Types) != 7 || !catalog.CanSend || catalog.CanSelectOrder {
 		t.Fatalf("目录:%+v %v", catalog, err)
 	}
 	for _, typ := range catalog.Types {

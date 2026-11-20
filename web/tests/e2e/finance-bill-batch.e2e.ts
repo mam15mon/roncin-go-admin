@@ -99,8 +99,8 @@ async function inspectFinanceReports(
   expect(missing.status()).toBe(404);
 }
 
-// 基础资料经 API 准备；费用、账单、收款、核销与提成均通过真实页面写入。
-test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款核销与提成生成并刷新重读`, async ({
+// 基础资料经 API 准备；通过真实页面完成录费、建账和收款核销，再查看提成预估。
+test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款核销并查看提成预估`, async ({
   page,
 }, testInfo) => {
   test.setTimeout(360_000);
@@ -495,18 +495,13 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
     (r) =>
       r.url().endsWith('/finance/cashflows') && r.request().method() === 'POST',
   );
-  await cashDialog.getByRole('button', { name: /确\s*定/ }).click();
+  await cashDialog.getByRole('button', { name: /^保\s*存$/ }).click();
   const cashflow = (await (await cashResponse).json()).data;
   await expect(cashDialog).toBeHidden();
   const cashRow = page
     .locator('.ant-table-tbody > tr.ant-table-row')
     .filter({ hasText: cashflow.flowNo });
-  await cashRow.getByText('确认', { exact: true }).click();
-  await page
-    .getByRole('tooltip')
-    .getByRole('button', { name: /确\s*定/ })
-    .click();
-  await expect(cashRow.getByText('已确认', { exact: true })).toBeVisible();
+  await expect(cashRow).toBeVisible();
   // 抬头属于基础资料；已有发票的明确分配和税额由真实页面提交。
   await api(`/api/v1/partners/${customer.id}/invoice-profiles`, {
     partnerId: customer.id,
@@ -629,73 +624,33 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
     fullPage: true,
   });
   await page.goto('/finance/commissions');
-  await page.getByRole('button', { name: '生成提成' }).click();
-  const commissionDialog = page.getByRole('dialog', { name: '生成提成' });
-  await expect(commissionDialog.getByLabel('所属公司')).toHaveCount(0);
-  await selectOption(
-    page,
-    commissionDialog.getByLabel('有效应收核销'),
-    verification.verificationNo,
-    { search: true },
+  await page.getByRole('button', { name: '员工本月预估' }).click();
+  const estimateDialog = page.getByRole('dialog', { name: '员工本月预估' });
+  await expect(estimateDialog.getByLabel('所属公司')).toHaveCount(0);
+  const estimateResponse = page.waitForResponse(
+    (response) =>
+      response.url().includes('/api/v1/finance/commission-estimate?') &&
+      response.ok(),
   );
   await selectOption(
     page,
-    commissionDialog.getByLabel('计提候选（员工 / 身份 / 已解析方案）'),
+    estimateDialog.getByRole('combobox'),
     employee.displayName,
     { search: true },
   );
-  await commissionDialog
-    .getByRole('button', { name: '计算并核对预览' })
-    .click();
-  await expect(
-    commissionDialog.getByText('12.50 CNY', { exact: true }).first(),
-  ).toBeVisible();
-  await expect(
-    commissionDialog.getByText(order.orderNo, { exact: true }),
-  ).toBeVisible();
-  const commissionResponse = page.waitForResponse(
-    (r) =>
-      r.url().endsWith('/finance/commissions') &&
-      r.request().method() === 'POST',
+  const estimate = (await (await estimateResponse).json()).data;
+  const monthlyLine = estimate.lines.find(
+    (line: API.FinanceCommissionApplicationLine) => line.orderId === order.id,
   );
-  await commissionDialog.getByRole('button', { name: '生成草稿' }).click();
-  const commission = (await (await commissionResponse).json()).data;
-  expect(commission.commissionAmount).toBe('12.50000000');
-  expect(commission.verificationId).toBe(verification.id);
-  expect(commission.lines).toHaveLength(1);
-  expect(commission.lines[0].orderId).toBe(order.id);
-  expect(commission.lines[0].fees).toHaveLength(1);
-  expect(commission.lines[0].fees[0].feeId).toBe(fee.id);
-  expect(commission.realizedRevenue).toBe('125.00000000');
-  expect(commission.allocatedCost).toBe('0.00000000');
-  expect(commission.realizedProfit).toBe('125.00000000');
-  await expect(commissionDialog).toBeHidden();
-  await page.reload();
-  const commissionRow = page
-    .locator('.ant-table-tbody > tr.ant-table-row')
-    .filter({ hasText: commission.commissionNo });
-  await commissionRow.getByText('明细', { exact: true }).click();
-  const detail = page.getByRole('dialog', {
-    name: new RegExp(`提成明细.*${commission.commissionNo}`),
-  });
-  await expect(detail.getByText(order.orderNo, { exact: true })).toBeVisible();
+  expect(monthlyLine?.commissionAmount).toBe('12.50000000');
+  expect(monthlyLine?.realizedRevenueSnapshot).toBe('125.00000000');
   await expect(
-    detail.getByText('12.50 CNY', { exact: true }).first(),
+    estimateDialog.getByText(order.orderNo, { exact: true }),
   ).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath('04-commission.png'),
     fullPage: true,
   });
-  const persisted = (await api(`/api/v1/finance/commissions/${commission.id}`))
-    .data;
-  expect(persisted.lines).toHaveLength(1);
-  expect(persisted.lines[0].orderId).toBe(order.id);
-  expect(persisted.lines[0].fees[0].feeId).toBe(fee.id);
-  expect(persisted.verificationId).toBe(verification.id);
-  await expect(
-    detail.getByText(verification.verificationNo, { exact: true }),
-  ).toBeVisible();
-  expect(await detail.innerText()).not.toMatch(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
   const persistedBill = (await api(`/api/v1/finance/bills/${bill.id}`)).data;
   const persistedCashflow = (
     await api(
@@ -707,7 +662,6 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
   expect(persistedBill.completed).toBe(true);
   expect(persistedCashflow.verifiedAmount).toBe('125.00000000');
   expect(persistedCashflow.unverifiedAmount).toBe('0.00000000');
-  expect(persisted.commissionAmount).toBe('12.50000000');
   if (isAirExport) {
     // 空运使用同一页面登记结果，再覆盖应付完整链路。
     const master = order.airExport.master;
@@ -831,17 +785,11 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
         idempotencyKey: `ui-ae-pay-cashflow-${stamp}`,
       })
     ).data;
-    const confirmedPayment = (
-      await api(`/api/v1/finance/cashflows/${payment.id}/confirm`, {
-        id: payment.id,
-        expectedVersion: payment.version,
-      })
-    ).data;
     const payableVerification = (
       await api('/api/v1/finance/verifications', {
         allocations: [
           {
-            cashflowId: confirmedPayment.id,
+            cashflowId: payment.id,
             billId: payableBill.id,
             amount: '25',
           },
@@ -883,14 +831,12 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
     verificationNo: verification.verificationNo,
     invoiceId: issuedInvoice.id,
     invoiceTaxAmount: issuedInvoice.taxAmount,
-    commissionId: commission.id,
-    commissionNo: commission.commissionNo,
     expectedFeeAndBillAndVerification: '125.00000000',
     actualFee: fee.totalAmount,
     actualBill: bill.totalAmount,
     actualVerification: verification.amount,
     expectedCommission: '12.50000000',
-    actualCommission: persisted.commissionAmount,
+    actualCommission: monthlyLine?.commissionAmount,
   };
   console.info(`[finance-ui-evidence] ${JSON.stringify(evidence)}`);
   await testInfo.attach('same-order-evidence', {

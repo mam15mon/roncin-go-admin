@@ -8,6 +8,7 @@ package v1
 
 import (
 	_ "github.com/roncin/roncin-go-admin/server/api/access/v1"
+	v1 "github.com/roncin/roncin-go-admin/server/api/finance/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -23,62 +24,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// WorkbenchCommissionStatus 与财务提成/调整单状态语义对齐；工作台只做分桶展示。
-type WorkbenchCommissionStatus int32
-
-const (
-	WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_UNSPECIFIED WorkbenchCommissionStatus = 0
-	WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_DRAFT       WorkbenchCommissionStatus = 1
-	WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_CONFIRMED   WorkbenchCommissionStatus = 2
-	WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_PAID        WorkbenchCommissionStatus = 3
-	WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_CANCELLED   WorkbenchCommissionStatus = 4
-)
-
-// Enum value maps for WorkbenchCommissionStatus.
-var (
-	WorkbenchCommissionStatus_name = map[int32]string{
-		0: "WORKBENCH_COMMISSION_STATUS_UNSPECIFIED",
-		1: "WORKBENCH_COMMISSION_STATUS_DRAFT",
-		2: "WORKBENCH_COMMISSION_STATUS_CONFIRMED",
-		3: "WORKBENCH_COMMISSION_STATUS_PAID",
-		4: "WORKBENCH_COMMISSION_STATUS_CANCELLED",
-	}
-	WorkbenchCommissionStatus_value = map[string]int32{
-		"WORKBENCH_COMMISSION_STATUS_UNSPECIFIED": 0,
-		"WORKBENCH_COMMISSION_STATUS_DRAFT":       1,
-		"WORKBENCH_COMMISSION_STATUS_CONFIRMED":   2,
-		"WORKBENCH_COMMISSION_STATUS_PAID":        3,
-		"WORKBENCH_COMMISSION_STATUS_CANCELLED":   4,
-	}
-)
-
-func (x WorkbenchCommissionStatus) Enum() *WorkbenchCommissionStatus {
-	p := new(WorkbenchCommissionStatus)
-	*p = x
-	return p
-}
-
-func (x WorkbenchCommissionStatus) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (WorkbenchCommissionStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_workbench_v1_workbench_proto_enumTypes[0].Descriptor()
-}
-
-func (WorkbenchCommissionStatus) Type() protoreflect.EnumType {
-	return &file_workbench_v1_workbench_proto_enumTypes[0]
-}
-
-func (x WorkbenchCommissionStatus) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use WorkbenchCommissionStatus.Descriptor instead.
-func (WorkbenchCommissionStatus) EnumDescriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{0}
-}
-
 // WorkbenchCommissionApplicationStatus 是本人月度提成申请状态；与财务侧申请
 // 状态语义同源，但枚举独立声明，前端必须用本枚举消费，禁止借用财务枚举。
 type WorkbenchCommissionApplicationStatus int32
@@ -88,6 +33,7 @@ const (
 	WorkbenchCommissionApplicationStatus_WORKBENCH_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW WorkbenchCommissionApplicationStatus = 1
 	WorkbenchCommissionApplicationStatus_WORKBENCH_COMMISSION_APPLICATION_STATUS_REJECTED       WorkbenchCommissionApplicationStatus = 2
 	WorkbenchCommissionApplicationStatus_WORKBENCH_COMMISSION_APPLICATION_STATUS_APPROVED       WorkbenchCommissionApplicationStatus = 3
+	WorkbenchCommissionApplicationStatus_WORKBENCH_COMMISSION_APPLICATION_STATUS_PAID           WorkbenchCommissionApplicationStatus = 4
 )
 
 // Enum value maps for WorkbenchCommissionApplicationStatus.
@@ -97,12 +43,14 @@ var (
 		1: "WORKBENCH_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW",
 		2: "WORKBENCH_COMMISSION_APPLICATION_STATUS_REJECTED",
 		3: "WORKBENCH_COMMISSION_APPLICATION_STATUS_APPROVED",
+		4: "WORKBENCH_COMMISSION_APPLICATION_STATUS_PAID",
 	}
 	WorkbenchCommissionApplicationStatus_value = map[string]int32{
 		"WORKBENCH_COMMISSION_APPLICATION_STATUS_UNSPECIFIED":    0,
 		"WORKBENCH_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW": 1,
 		"WORKBENCH_COMMISSION_APPLICATION_STATUS_REJECTED":       2,
 		"WORKBENCH_COMMISSION_APPLICATION_STATUS_APPROVED":       3,
+		"WORKBENCH_COMMISSION_APPLICATION_STATUS_PAID":           4,
 	}
 )
 
@@ -117,11 +65,11 @@ func (x WorkbenchCommissionApplicationStatus) String() string {
 }
 
 func (WorkbenchCommissionApplicationStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_workbench_v1_workbench_proto_enumTypes[1].Descriptor()
+	return file_workbench_v1_workbench_proto_enumTypes[0].Descriptor()
 }
 
 func (WorkbenchCommissionApplicationStatus) Type() protoreflect.EnumType {
-	return &file_workbench_v1_workbench_proto_enumTypes[1]
+	return &file_workbench_v1_workbench_proto_enumTypes[0]
 }
 
 func (x WorkbenchCommissionApplicationStatus) Number() protoreflect.EnumNumber {
@@ -130,7 +78,7 @@ func (x WorkbenchCommissionApplicationStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use WorkbenchCommissionApplicationStatus.Descriptor instead.
 func (WorkbenchCommissionApplicationStatus) EnumDescriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{1}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{0}
 }
 
 type GetWorkbenchOverviewRequest struct {
@@ -169,9 +117,7 @@ func (*GetWorkbenchOverviewRequest) Descriptor() ([]byte, []int) {
 	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{0}
 }
 
-// GetWorkbenchOverviewResponse 中 has_commission_eligibility 为 optional bool 且
-// 服务端始终赋值：门禁为假时 commission_summary 保持缺省，前端从首次渲染起就
-// 不出现提成模块（不渲染标题、骨架、入口或零金额卡片）。
+// has_commission_eligibility 为 optional bool，由服务端始终赋值。
 type GetWorkbenchOverviewResponse struct {
 	state         protoimpl.MessageState    `protogen:"open.v1"`
 	Success       bool                      `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
@@ -256,16 +202,12 @@ type GetWorkbenchOverviewData struct {
 	// 解释为零金额。
 	NextEffectiveDate *string `protobuf:"bytes,2,opt,name=next_effective_date,json=nextEffectiveDate,proto3,oneof" json:"next_effective_date,omitempty"`
 	// base_currency 是当前工作区组织本位币；summary 中全部金额均为该本位币口径。
-	BaseCurrency      string                      `protobuf:"bytes,3,opt,name=base_currency,json=baseCurrency,proto3" json:"base_currency,omitempty"`
-	CommissionSummary *WorkbenchCommissionSummary `protobuf:"bytes,4,opt,name=commission_summary,json=commissionSummary,proto3" json:"commission_summary,omitempty"`
-	RecentOrders      []*WorkbenchRecentOrder     `protobuf:"bytes,5,rep,name=recent_orders,json=recentOrders,proto3" json:"recent_orders,omitempty"`
-	Todos             *WorkbenchTodoSummary       `protobuf:"bytes,6,opt,name=todos,proto3" json:"todos,omitempty"`
-	Finance           *WorkbenchFinanceSummary    `protobuf:"bytes,7,opt,name=finance,proto3" json:"finance,omitempty"`
-	// application_summary 是本人月度提成申请摘要段：可申请分组、本月累计中与
-	// 审批中/已批准计数及最近申请概要；金额全部为组织本位币口径。
-	ApplicationSummary *WorkbenchApplicationSummary `protobuf:"bytes,8,opt,name=application_summary,json=applicationSummary,proto3" json:"application_summary,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	BaseCurrency  string                   `protobuf:"bytes,3,opt,name=base_currency,json=baseCurrency,proto3" json:"base_currency,omitempty"`
+	RecentOrders  []*WorkbenchRecentOrder  `protobuf:"bytes,5,rep,name=recent_orders,json=recentOrders,proto3" json:"recent_orders,omitempty"`
+	Todos         *WorkbenchTodoSummary    `protobuf:"bytes,6,opt,name=todos,proto3" json:"todos,omitempty"`
+	Finance       *WorkbenchFinanceSummary `protobuf:"bytes,7,opt,name=finance,proto3" json:"finance,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetWorkbenchOverviewData) Reset() {
@@ -319,13 +261,6 @@ func (x *GetWorkbenchOverviewData) GetBaseCurrency() string {
 	return ""
 }
 
-func (x *GetWorkbenchOverviewData) GetCommissionSummary() *WorkbenchCommissionSummary {
-	if x != nil {
-		return x.CommissionSummary
-	}
-	return nil
-}
-
 func (x *GetWorkbenchOverviewData) GetRecentOrders() []*WorkbenchRecentOrder {
 	if x != nil {
 		return x.RecentOrders
@@ -347,488 +282,6 @@ func (x *GetWorkbenchOverviewData) GetFinance() *WorkbenchFinanceSummary {
 	return nil
 }
 
-func (x *GetWorkbenchOverviewData) GetApplicationSummary() *WorkbenchApplicationSummary {
-	if x != nil {
-		return x.ApplicationSummary
-	}
-	return nil
-}
-
-// WorkbenchApplicationSummary 按自然月汇总本人申请事实：
-// 可申请=截至上一自然月末仍未进入任何申请的合格提成（按提成归属月分组）；
-// 本月累计中=当前自然月尚未结束、只能累计展示的合格提成；
-// 审批中/已批准为本人全部历史申请计数；最近申请概要尚无申请时缺省。
-type WorkbenchApplicationSummary struct {
-	state              protoimpl.MessageState      `protogen:"open.v1"`
-	BaseCurrency       string                      `protobuf:"bytes,1,opt,name=base_currency,json=baseCurrency,proto3" json:"base_currency,omitempty"`
-	ApplyGroups        []*WorkbenchApplyMonthGroup `protobuf:"bytes,2,rep,name=apply_groups,json=applyGroups,proto3" json:"apply_groups,omitempty"`
-	AccumulatingCount  int32                       `protobuf:"varint,3,opt,name=accumulating_count,json=accumulatingCount,proto3" json:"accumulating_count,omitempty"`
-	AccumulatingAmount string                      `protobuf:"bytes,4,opt,name=accumulating_amount,json=accumulatingAmount,proto3" json:"accumulating_amount,omitempty"`
-	PendingReviewCount int32                       `protobuf:"varint,5,opt,name=pending_review_count,json=pendingReviewCount,proto3" json:"pending_review_count,omitempty"`
-	ApprovedCount      int32                       `protobuf:"varint,6,opt,name=approved_count,json=approvedCount,proto3" json:"approved_count,omitempty"`
-	LatestApplication  *WorkbenchApplicationBrief  `protobuf:"bytes,7,opt,name=latest_application,json=latestApplication,proto3,oneof" json:"latest_application,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
-}
-
-func (x *WorkbenchApplicationSummary) Reset() {
-	*x = WorkbenchApplicationSummary{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkbenchApplicationSummary) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkbenchApplicationSummary) ProtoMessage() {}
-
-func (x *WorkbenchApplicationSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkbenchApplicationSummary.ProtoReflect.Descriptor instead.
-func (*WorkbenchApplicationSummary) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *WorkbenchApplicationSummary) GetBaseCurrency() string {
-	if x != nil {
-		return x.BaseCurrency
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationSummary) GetApplyGroups() []*WorkbenchApplyMonthGroup {
-	if x != nil {
-		return x.ApplyGroups
-	}
-	return nil
-}
-
-func (x *WorkbenchApplicationSummary) GetAccumulatingCount() int32 {
-	if x != nil {
-		return x.AccumulatingCount
-	}
-	return 0
-}
-
-func (x *WorkbenchApplicationSummary) GetAccumulatingAmount() string {
-	if x != nil {
-		return x.AccumulatingAmount
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationSummary) GetPendingReviewCount() int32 {
-	if x != nil {
-		return x.PendingReviewCount
-	}
-	return 0
-}
-
-func (x *WorkbenchApplicationSummary) GetApprovedCount() int32 {
-	if x != nil {
-		return x.ApprovedCount
-	}
-	return 0
-}
-
-func (x *WorkbenchApplicationSummary) GetLatestApplication() *WorkbenchApplicationBrief {
-	if x != nil {
-		return x.LatestApplication
-	}
-	return nil
-}
-
-// WorkbenchApplyMonthGroup 是单个提成归属月的可申请汇总：金额为本位币合计。
-type WorkbenchApplyMonthGroup struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	CommissionMonth  string                 `protobuf:"bytes,1,opt,name=commission_month,json=commissionMonth,proto3" json:"commission_month,omitempty"`
-	CommissionCount  int32                  `protobuf:"varint,2,opt,name=commission_count,json=commissionCount,proto3" json:"commission_count,omitempty"`
-	CommissionAmount string                 `protobuf:"bytes,3,opt,name=commission_amount,json=commissionAmount,proto3" json:"commission_amount,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *WorkbenchApplyMonthGroup) Reset() {
-	*x = WorkbenchApplyMonthGroup{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkbenchApplyMonthGroup) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkbenchApplyMonthGroup) ProtoMessage() {}
-
-func (x *WorkbenchApplyMonthGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkbenchApplyMonthGroup.ProtoReflect.Descriptor instead.
-func (*WorkbenchApplyMonthGroup) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *WorkbenchApplyMonthGroup) GetCommissionMonth() string {
-	if x != nil {
-		return x.CommissionMonth
-	}
-	return ""
-}
-
-func (x *WorkbenchApplyMonthGroup) GetCommissionCount() int32 {
-	if x != nil {
-		return x.CommissionCount
-	}
-	return 0
-}
-
-func (x *WorkbenchApplyMonthGroup) GetCommissionAmount() string {
-	if x != nil {
-		return x.CommissionAmount
-	}
-	return ""
-}
-
-// WorkbenchApplicationBrief 是最近一张申请的最小概要，用于首页入口展示。
-type WorkbenchApplicationBrief struct {
-	state                 protoimpl.MessageState               `protogen:"open.v1"`
-	ApplicationId         string                               `protobuf:"bytes,1,opt,name=application_id,json=applicationId,proto3" json:"application_id,omitempty"`
-	ApplicationMonth      string                               `protobuf:"bytes,2,opt,name=application_month,json=applicationMonth,proto3" json:"application_month,omitempty"`
-	Status                WorkbenchCommissionApplicationStatus `protobuf:"varint,3,opt,name=status,proto3,enum=workbench.v1.WorkbenchCommissionApplicationStatus" json:"status,omitempty"`
-	CommissionCount       int32                                `protobuf:"varint,4,opt,name=commission_count,json=commissionCount,proto3" json:"commission_count,omitempty"`
-	TotalCommissionAmount string                               `protobuf:"bytes,5,opt,name=total_commission_amount,json=totalCommissionAmount,proto3" json:"total_commission_amount,omitempty"`
-	SubmittedAt           string                               `protobuf:"bytes,6,opt,name=submitted_at,json=submittedAt,proto3" json:"submitted_at,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
-}
-
-func (x *WorkbenchApplicationBrief) Reset() {
-	*x = WorkbenchApplicationBrief{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkbenchApplicationBrief) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkbenchApplicationBrief) ProtoMessage() {}
-
-func (x *WorkbenchApplicationBrief) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkbenchApplicationBrief.ProtoReflect.Descriptor instead.
-func (*WorkbenchApplicationBrief) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *WorkbenchApplicationBrief) GetApplicationId() string {
-	if x != nil {
-		return x.ApplicationId
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationBrief) GetApplicationMonth() string {
-	if x != nil {
-		return x.ApplicationMonth
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationBrief) GetStatus() WorkbenchCommissionApplicationStatus {
-	if x != nil {
-		return x.Status
-	}
-	return WorkbenchCommissionApplicationStatus_WORKBENCH_COMMISSION_APPLICATION_STATUS_UNSPECIFIED
-}
-
-func (x *WorkbenchApplicationBrief) GetCommissionCount() int32 {
-	if x != nil {
-		return x.CommissionCount
-	}
-	return 0
-}
-
-func (x *WorkbenchApplicationBrief) GetTotalCommissionAmount() string {
-	if x != nil {
-		return x.TotalCommissionAmount
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationBrief) GetSubmittedAt() string {
-	if x != nil {
-		return x.SubmittedAt
-	}
-	return ""
-}
-
-// WorkbenchCommissionSummary 提成卡严格分桶：
-// DRAFT=待财务确认；CONFIRMED=已确认待发；PAID=已发放；CANCELLED 不计入有效金额。
-// 冲减三阶段：DRAFT=待处理、尚未扣回；CONFIRMED=已确认、尚未实际扣回；PAID=已扣回。
-// 预计机会不属于任何已确认/已发金额，仅表示尚未生成的可靠估算。
-type WorkbenchCommissionSummary struct {
-	state                   protoimpl.MessageState         `protogen:"open.v1"`
-	BaseCurrency            string                         `protobuf:"bytes,1,opt,name=base_currency,json=baseCurrency,proto3" json:"base_currency,omitempty"`
-	DraftCount              int32                          `protobuf:"varint,2,opt,name=draft_count,json=draftCount,proto3" json:"draft_count,omitempty"`
-	DraftAmount             string                         `protobuf:"bytes,3,opt,name=draft_amount,json=draftAmount,proto3" json:"draft_amount,omitempty"`
-	ConfirmedCount          int32                          `protobuf:"varint,4,opt,name=confirmed_count,json=confirmedCount,proto3" json:"confirmed_count,omitempty"`
-	ConfirmedAmount         string                         `protobuf:"bytes,5,opt,name=confirmed_amount,json=confirmedAmount,proto3" json:"confirmed_amount,omitempty"`
-	PaidCount               int32                          `protobuf:"varint,6,opt,name=paid_count,json=paidCount,proto3" json:"paid_count,omitempty"`
-	PaidAmount              string                         `protobuf:"bytes,7,opt,name=paid_amount,json=paidAmount,proto3" json:"paid_amount,omitempty"`
-	PaidAmountThisYear      string                         `protobuf:"bytes,8,opt,name=paid_amount_this_year,json=paidAmountThisYear,proto3" json:"paid_amount_this_year,omitempty"`
-	PaidAmountThisMonth     string                         `protobuf:"bytes,9,opt,name=paid_amount_this_month,json=paidAmountThisMonth,proto3" json:"paid_amount_this_month,omitempty"`
-	DecreaseDraftCount      int32                          `protobuf:"varint,10,opt,name=decrease_draft_count,json=decreaseDraftCount,proto3" json:"decrease_draft_count,omitempty"`
-	DecreaseDraftAmount     string                         `protobuf:"bytes,11,opt,name=decrease_draft_amount,json=decreaseDraftAmount,proto3" json:"decrease_draft_amount,omitempty"`
-	DecreaseConfirmedCount  int32                          `protobuf:"varint,12,opt,name=decrease_confirmed_count,json=decreaseConfirmedCount,proto3" json:"decrease_confirmed_count,omitempty"`
-	DecreaseConfirmedAmount string                         `protobuf:"bytes,13,opt,name=decrease_confirmed_amount,json=decreaseConfirmedAmount,proto3" json:"decrease_confirmed_amount,omitempty"`
-	DecreasePaidCount       int32                          `protobuf:"varint,14,opt,name=decrease_paid_count,json=decreasePaidCount,proto3" json:"decrease_paid_count,omitempty"`
-	DecreasePaidAmount      string                         `protobuf:"bytes,15,opt,name=decrease_paid_amount,json=decreasePaidAmount,proto3" json:"decrease_paid_amount,omitempty"`
-	Estimated               *WorkbenchEstimatedOpportunity `protobuf:"bytes,16,opt,name=estimated,proto3" json:"estimated,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
-}
-
-func (x *WorkbenchCommissionSummary) Reset() {
-	*x = WorkbenchCommissionSummary{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkbenchCommissionSummary) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkbenchCommissionSummary) ProtoMessage() {}
-
-func (x *WorkbenchCommissionSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkbenchCommissionSummary.ProtoReflect.Descriptor instead.
-func (*WorkbenchCommissionSummary) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *WorkbenchCommissionSummary) GetBaseCurrency() string {
-	if x != nil {
-		return x.BaseCurrency
-	}
-	return ""
-}
-
-func (x *WorkbenchCommissionSummary) GetDraftCount() int32 {
-	if x != nil {
-		return x.DraftCount
-	}
-	return 0
-}
-
-func (x *WorkbenchCommissionSummary) GetDraftAmount() string {
-	if x != nil {
-		return x.DraftAmount
-	}
-	return ""
-}
-
-func (x *WorkbenchCommissionSummary) GetConfirmedCount() int32 {
-	if x != nil {
-		return x.ConfirmedCount
-	}
-	return 0
-}
-
-func (x *WorkbenchCommissionSummary) GetConfirmedAmount() string {
-	if x != nil {
-		return x.ConfirmedAmount
-	}
-	return ""
-}
-
-func (x *WorkbenchCommissionSummary) GetPaidCount() int32 {
-	if x != nil {
-		return x.PaidCount
-	}
-	return 0
-}
-
-func (x *WorkbenchCommissionSummary) GetPaidAmount() string {
-	if x != nil {
-		return x.PaidAmount
-	}
-	return ""
-}
-
-func (x *WorkbenchCommissionSummary) GetPaidAmountThisYear() string {
-	if x != nil {
-		return x.PaidAmountThisYear
-	}
-	return ""
-}
-
-func (x *WorkbenchCommissionSummary) GetPaidAmountThisMonth() string {
-	if x != nil {
-		return x.PaidAmountThisMonth
-	}
-	return ""
-}
-
-func (x *WorkbenchCommissionSummary) GetDecreaseDraftCount() int32 {
-	if x != nil {
-		return x.DecreaseDraftCount
-	}
-	return 0
-}
-
-func (x *WorkbenchCommissionSummary) GetDecreaseDraftAmount() string {
-	if x != nil {
-		return x.DecreaseDraftAmount
-	}
-	return ""
-}
-
-func (x *WorkbenchCommissionSummary) GetDecreaseConfirmedCount() int32 {
-	if x != nil {
-		return x.DecreaseConfirmedCount
-	}
-	return 0
-}
-
-func (x *WorkbenchCommissionSummary) GetDecreaseConfirmedAmount() string {
-	if x != nil {
-		return x.DecreaseConfirmedAmount
-	}
-	return ""
-}
-
-func (x *WorkbenchCommissionSummary) GetDecreasePaidCount() int32 {
-	if x != nil {
-		return x.DecreasePaidCount
-	}
-	return 0
-}
-
-func (x *WorkbenchCommissionSummary) GetDecreasePaidAmount() string {
-	if x != nil {
-		return x.DecreasePaidAmount
-	}
-	return ""
-}
-
-func (x *WorkbenchCommissionSummary) GetEstimated() *WorkbenchEstimatedOpportunity {
-	if x != nil {
-		return x.Estimated
-	}
-	return nil
-}
-
-// WorkbenchEstimatedOpportunity 是「预计可计提」摘要：本人已有可计算的有效应收
-// 核销/对冲来源，且来源归属日期能唯一匹配本人对应身份的有效方案与员工分配，
-// 但尚无对应有效基础提成单。estimated_amount 为按现有提成口径的估算值，
-// 不得并入已确认或已发金额；has_more 为真时表示候选超出服务端有界扫描上限，
-// 金额仅为不完整下界，页面应提示而非当作精确合计。
-type WorkbenchEstimatedOpportunity struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	OpportunityCount int32                  `protobuf:"varint,1,opt,name=opportunity_count,json=opportunityCount,proto3" json:"opportunity_count,omitempty"`
-	EstimatedAmount  string                 `protobuf:"bytes,2,opt,name=estimated_amount,json=estimatedAmount,proto3" json:"estimated_amount,omitempty"`
-	HasMore          bool                   `protobuf:"varint,3,opt,name=has_more,json=hasMore,proto3" json:"has_more,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *WorkbenchEstimatedOpportunity) Reset() {
-	*x = WorkbenchEstimatedOpportunity{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkbenchEstimatedOpportunity) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkbenchEstimatedOpportunity) ProtoMessage() {}
-
-func (x *WorkbenchEstimatedOpportunity) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkbenchEstimatedOpportunity.ProtoReflect.Descriptor instead.
-func (*WorkbenchEstimatedOpportunity) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *WorkbenchEstimatedOpportunity) GetOpportunityCount() int32 {
-	if x != nil {
-		return x.OpportunityCount
-	}
-	return 0
-}
-
-func (x *WorkbenchEstimatedOpportunity) GetEstimatedAmount() string {
-	if x != nil {
-		return x.EstimatedAmount
-	}
-	return ""
-}
-
-func (x *WorkbenchEstimatedOpportunity) GetHasMore() bool {
-	if x != nil {
-		return x.HasMore
-	}
-	return false
-}
-
 type WorkbenchRecentOrder struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	OrderId           string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
@@ -845,7 +298,7 @@ type WorkbenchRecentOrder struct {
 
 func (x *WorkbenchRecentOrder) Reset() {
 	*x = WorkbenchRecentOrder{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[8]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -857,7 +310,7 @@ func (x *WorkbenchRecentOrder) String() string {
 func (*WorkbenchRecentOrder) ProtoMessage() {}
 
 func (x *WorkbenchRecentOrder) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[8]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -870,7 +323,7 @@ func (x *WorkbenchRecentOrder) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkbenchRecentOrder.ProtoReflect.Descriptor instead.
 func (*WorkbenchRecentOrder) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{8}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *WorkbenchRecentOrder) GetOrderId() string {
@@ -942,7 +395,7 @@ type WorkbenchTodoSummary struct {
 
 func (x *WorkbenchTodoSummary) Reset() {
 	*x = WorkbenchTodoSummary{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[9]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -954,7 +407,7 @@ func (x *WorkbenchTodoSummary) String() string {
 func (*WorkbenchTodoSummary) ProtoMessage() {}
 
 func (x *WorkbenchTodoSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[9]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -967,7 +420,7 @@ func (x *WorkbenchTodoSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkbenchTodoSummary.ProtoReflect.Descriptor instead.
 func (*WorkbenchTodoSummary) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{9}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *WorkbenchTodoSummary) GetUnbilledFeeCount() int32 {
@@ -991,12 +444,10 @@ type WorkbenchFinanceSummary struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	CanReadCommission   bool                   `protobuf:"varint,1,opt,name=can_read_commission,json=canReadCommission,proto3" json:"can_read_commission,omitempty"`
 	CanManageCommission bool                   `protobuf:"varint,2,opt,name=can_manage_commission,json=canManageCommission,proto3" json:"can_manage_commission,omitempty"`
-	// confirmed_commission_count 是当前组织已确认待发提成数量（组织范围）。
-	ConfirmedCommissionCount int32 `protobuf:"varint,3,opt,name=confirmed_commission_count,json=confirmedCommissionCount,proto3" json:"confirmed_commission_count,omitempty"`
-	// pending_decrease_count 是当前组织已确认、尚未执行的冲减建议数量。
-	PendingDecreaseCount           int32                              `protobuf:"varint,4,opt,name=pending_decrease_count,json=pendingDecreaseCount,proto3" json:"pending_decrease_count,omitempty"`
-	PendingCorrectionApprovalCount int32                              `protobuf:"varint,8,opt,name=pending_correction_approval_count,json=pendingCorrectionApprovalCount,proto3" json:"pending_correction_approval_count,omitempty"`
-	PendingCorrectionApprovals     []*WorkbenchCorrectionApprovalItem `protobuf:"bytes,9,rep,name=pending_correction_approvals,json=pendingCorrectionApprovals,proto3" json:"pending_correction_approvals,omitempty"`
+	// 当前公司待财务审批的月度提成申请数量。
+	PendingCommissionApplicationCount int32                              `protobuf:"varint,11,opt,name=pending_commission_application_count,json=pendingCommissionApplicationCount,proto3" json:"pending_commission_application_count,omitempty"`
+	PendingCorrectionApprovalCount    int32                              `protobuf:"varint,8,opt,name=pending_correction_approval_count,json=pendingCorrectionApprovalCount,proto3" json:"pending_correction_approval_count,omitempty"`
+	PendingCorrectionApprovals        []*WorkbenchCorrectionApprovalItem `protobuf:"bytes,9,rep,name=pending_correction_approvals,json=pendingCorrectionApprovals,proto3" json:"pending_correction_approvals,omitempty"`
 	// correction_approvals_truncated 为真时表示 PENDING 候选超出服务端有界扫描
 	// 上限，计数仅为已扫描部分的下界。
 	CorrectionApprovalsTruncated bool `protobuf:"varint,10,opt,name=correction_approvals_truncated,json=correctionApprovalsTruncated,proto3" json:"correction_approvals_truncated,omitempty"`
@@ -1006,7 +457,7 @@ type WorkbenchFinanceSummary struct {
 
 func (x *WorkbenchFinanceSummary) Reset() {
 	*x = WorkbenchFinanceSummary{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[10]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1018,7 +469,7 @@ func (x *WorkbenchFinanceSummary) String() string {
 func (*WorkbenchFinanceSummary) ProtoMessage() {}
 
 func (x *WorkbenchFinanceSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[10]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1031,7 +482,7 @@ func (x *WorkbenchFinanceSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkbenchFinanceSummary.ProtoReflect.Descriptor instead.
 func (*WorkbenchFinanceSummary) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{10}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *WorkbenchFinanceSummary) GetCanReadCommission() bool {
@@ -1048,16 +499,9 @@ func (x *WorkbenchFinanceSummary) GetCanManageCommission() bool {
 	return false
 }
 
-func (x *WorkbenchFinanceSummary) GetConfirmedCommissionCount() int32 {
+func (x *WorkbenchFinanceSummary) GetPendingCommissionApplicationCount() int32 {
 	if x != nil {
-		return x.ConfirmedCommissionCount
-	}
-	return 0
-}
-
-func (x *WorkbenchFinanceSummary) GetPendingDecreaseCount() int32 {
-	if x != nil {
-		return x.PendingDecreaseCount
+		return x.PendingCommissionApplicationCount
 	}
 	return 0
 }
@@ -1102,7 +546,7 @@ type WorkbenchCorrectionApprovalItem struct {
 
 func (x *WorkbenchCorrectionApprovalItem) Reset() {
 	*x = WorkbenchCorrectionApprovalItem{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[11]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1114,7 +558,7 @@ func (x *WorkbenchCorrectionApprovalItem) String() string {
 func (*WorkbenchCorrectionApprovalItem) ProtoMessage() {}
 
 func (x *WorkbenchCorrectionApprovalItem) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[11]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1127,7 +571,7 @@ func (x *WorkbenchCorrectionApprovalItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkbenchCorrectionApprovalItem.ProtoReflect.Descriptor instead.
 func (*WorkbenchCorrectionApprovalItem) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{11}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *WorkbenchCorrectionApprovalItem) GetRequestId() string {
@@ -1207,422 +651,6 @@ func (x *WorkbenchCorrectionApprovalItem) GetBusinessType() string {
 	return ""
 }
 
-type ListMyCommissionsRequest struct {
-	state              protoimpl.MessageState     `protogen:"open.v1"`
-	Page               int32                      `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize           int32                      `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	Status             *WorkbenchCommissionStatus `protobuf:"varint,3,opt,name=status,proto3,enum=workbench.v1.WorkbenchCommissionStatus,oneof" json:"status,omitempty"`
-	CommissionDateFrom *string                    `protobuf:"bytes,4,opt,name=commission_date_from,json=commissionDateFrom,proto3,oneof" json:"commission_date_from,omitempty"`
-	CommissionDateTo   *string                    `protobuf:"bytes,5,opt,name=commission_date_to,json=commissionDateTo,proto3,oneof" json:"commission_date_to,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
-}
-
-func (x *ListMyCommissionsRequest) Reset() {
-	*x = ListMyCommissionsRequest{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[12]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListMyCommissionsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListMyCommissionsRequest) ProtoMessage() {}
-
-func (x *ListMyCommissionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[12]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListMyCommissionsRequest.ProtoReflect.Descriptor instead.
-func (*ListMyCommissionsRequest) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{12}
-}
-
-func (x *ListMyCommissionsRequest) GetPage() int32 {
-	if x != nil {
-		return x.Page
-	}
-	return 0
-}
-
-func (x *ListMyCommissionsRequest) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
-func (x *ListMyCommissionsRequest) GetStatus() WorkbenchCommissionStatus {
-	if x != nil && x.Status != nil {
-		return *x.Status
-	}
-	return WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_UNSPECIFIED
-}
-
-func (x *ListMyCommissionsRequest) GetCommissionDateFrom() string {
-	if x != nil && x.CommissionDateFrom != nil {
-		return *x.CommissionDateFrom
-	}
-	return ""
-}
-
-func (x *ListMyCommissionsRequest) GetCommissionDateTo() string {
-	if x != nil && x.CommissionDateTo != nil {
-		return *x.CommissionDateTo
-	}
-	return ""
-}
-
-type ListMyCommissionsResponse struct {
-	state         protoimpl.MessageState   `protogen:"open.v1"`
-	Success       bool                     `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
-	Code          int32                    `protobuf:"varint,2,opt,name=code,proto3" json:"code,omitempty"`
-	Message       string                   `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
-	TraceId       string                   `protobuf:"bytes,4,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
-	Total         int64                    `protobuf:"varint,5,opt,name=total,proto3" json:"total,omitempty"`
-	Page          int32                    `protobuf:"varint,6,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                    `protobuf:"varint,7,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	Data          []*WorkbenchMyCommission `protobuf:"bytes,8,rep,name=data,proto3" json:"data,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListMyCommissionsResponse) Reset() {
-	*x = ListMyCommissionsResponse{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[13]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListMyCommissionsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListMyCommissionsResponse) ProtoMessage() {}
-
-func (x *ListMyCommissionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[13]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListMyCommissionsResponse.ProtoReflect.Descriptor instead.
-func (*ListMyCommissionsResponse) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{13}
-}
-
-func (x *ListMyCommissionsResponse) GetSuccess() bool {
-	if x != nil {
-		return x.Success
-	}
-	return false
-}
-
-func (x *ListMyCommissionsResponse) GetCode() int32 {
-	if x != nil {
-		return x.Code
-	}
-	return 0
-}
-
-func (x *ListMyCommissionsResponse) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-func (x *ListMyCommissionsResponse) GetTraceId() string {
-	if x != nil {
-		return x.TraceId
-	}
-	return ""
-}
-
-func (x *ListMyCommissionsResponse) GetTotal() int64 {
-	if x != nil {
-		return x.Total
-	}
-	return 0
-}
-
-func (x *ListMyCommissionsResponse) GetPage() int32 {
-	if x != nil {
-		return x.Page
-	}
-	return 0
-}
-
-func (x *ListMyCommissionsResponse) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
-func (x *ListMyCommissionsResponse) GetData() []*WorkbenchMyCommission {
-	if x != nil {
-		return x.Data
-	}
-	return nil
-}
-
-type WorkbenchMyCommission struct {
-	state            protoimpl.MessageState             `protogen:"open.v1"`
-	Id               string                             `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	CommissionNo     string                             `protobuf:"bytes,2,opt,name=commission_no,json=commissionNo,proto3" json:"commission_no,omitempty"`
-	Status           WorkbenchCommissionStatus          `protobuf:"varint,3,opt,name=status,proto3,enum=workbench.v1.WorkbenchCommissionStatus" json:"status,omitempty"`
-	PersonnelRole    string                             `protobuf:"bytes,4,opt,name=personnel_role,json=personnelRole,proto3" json:"personnel_role,omitempty"`
-	RuleName         *string                            `protobuf:"bytes,5,opt,name=rule_name,json=ruleName,proto3,oneof" json:"rule_name,omitempty"`
-	CalculationBasis *string                            `protobuf:"bytes,6,opt,name=calculation_basis,json=calculationBasis,proto3,oneof" json:"calculation_basis,omitempty"`
-	BaseCurrency     string                             `protobuf:"bytes,7,opt,name=base_currency,json=baseCurrency,proto3" json:"base_currency,omitempty"`
-	CommissionAmount string                             `protobuf:"bytes,8,opt,name=commission_amount,json=commissionAmount,proto3" json:"commission_amount,omitempty"`
-	CommissionDate   string                             `protobuf:"bytes,9,opt,name=commission_date,json=commissionDate,proto3" json:"commission_date,omitempty"`
-	VerificationNo   *string                            `protobuf:"bytes,10,opt,name=verification_no,json=verificationNo,proto3,oneof" json:"verification_no,omitempty"`
-	NettingNo        *string                            `protobuf:"bytes,11,opt,name=netting_no,json=nettingNo,proto3,oneof" json:"netting_no,omitempty"`
-	CreatedAt        string                             `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	Adjustments      []*WorkbenchMyCommissionAdjustment `protobuf:"bytes,13,rep,name=adjustments,proto3" json:"adjustments,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *WorkbenchMyCommission) Reset() {
-	*x = WorkbenchMyCommission{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[14]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkbenchMyCommission) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkbenchMyCommission) ProtoMessage() {}
-
-func (x *WorkbenchMyCommission) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[14]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkbenchMyCommission.ProtoReflect.Descriptor instead.
-func (*WorkbenchMyCommission) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{14}
-}
-
-func (x *WorkbenchMyCommission) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommission) GetCommissionNo() string {
-	if x != nil {
-		return x.CommissionNo
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommission) GetStatus() WorkbenchCommissionStatus {
-	if x != nil {
-		return x.Status
-	}
-	return WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_UNSPECIFIED
-}
-
-func (x *WorkbenchMyCommission) GetPersonnelRole() string {
-	if x != nil {
-		return x.PersonnelRole
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommission) GetRuleName() string {
-	if x != nil && x.RuleName != nil {
-		return *x.RuleName
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommission) GetCalculationBasis() string {
-	if x != nil && x.CalculationBasis != nil {
-		return *x.CalculationBasis
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommission) GetBaseCurrency() string {
-	if x != nil {
-		return x.BaseCurrency
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommission) GetCommissionAmount() string {
-	if x != nil {
-		return x.CommissionAmount
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommission) GetCommissionDate() string {
-	if x != nil {
-		return x.CommissionDate
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommission) GetVerificationNo() string {
-	if x != nil && x.VerificationNo != nil {
-		return *x.VerificationNo
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommission) GetNettingNo() string {
-	if x != nil && x.NettingNo != nil {
-		return *x.NettingNo
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommission) GetCreatedAt() string {
-	if x != nil {
-		return x.CreatedAt
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommission) GetAdjustments() []*WorkbenchMyCommissionAdjustment {
-	if x != nil {
-		return x.Adjustments
-	}
-	return nil
-}
-
-type WorkbenchMyCommissionAdjustment struct {
-	state         protoimpl.MessageState    `protogen:"open.v1"`
-	Id            string                    `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	AdjustmentNo  string                    `protobuf:"bytes,2,opt,name=adjustment_no,json=adjustmentNo,proto3" json:"adjustment_no,omitempty"`
-	Direction     string                    `protobuf:"bytes,3,opt,name=direction,proto3" json:"direction,omitempty"`
-	Status        WorkbenchCommissionStatus `protobuf:"varint,4,opt,name=status,proto3,enum=workbench.v1.WorkbenchCommissionStatus" json:"status,omitempty"`
-	Amount        string                    `protobuf:"bytes,5,opt,name=amount,proto3" json:"amount,omitempty"`
-	Reason        string                    `protobuf:"bytes,6,opt,name=reason,proto3" json:"reason,omitempty"`
-	CreatedAt     string                    `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	SourceType    string                    `protobuf:"bytes,8,opt,name=source_type,json=sourceType,proto3" json:"source_type,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkbenchMyCommissionAdjustment) Reset() {
-	*x = WorkbenchMyCommissionAdjustment{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[15]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkbenchMyCommissionAdjustment) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkbenchMyCommissionAdjustment) ProtoMessage() {}
-
-func (x *WorkbenchMyCommissionAdjustment) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[15]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkbenchMyCommissionAdjustment.ProtoReflect.Descriptor instead.
-func (*WorkbenchMyCommissionAdjustment) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{15}
-}
-
-func (x *WorkbenchMyCommissionAdjustment) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommissionAdjustment) GetAdjustmentNo() string {
-	if x != nil {
-		return x.AdjustmentNo
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommissionAdjustment) GetDirection() string {
-	if x != nil {
-		return x.Direction
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommissionAdjustment) GetStatus() WorkbenchCommissionStatus {
-	if x != nil {
-		return x.Status
-	}
-	return WorkbenchCommissionStatus_WORKBENCH_COMMISSION_STATUS_UNSPECIFIED
-}
-
-func (x *WorkbenchMyCommissionAdjustment) GetAmount() string {
-	if x != nil {
-		return x.Amount
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommissionAdjustment) GetReason() string {
-	if x != nil {
-		return x.Reason
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommissionAdjustment) GetCreatedAt() string {
-	if x != nil {
-		return x.CreatedAt
-	}
-	return ""
-}
-
-func (x *WorkbenchMyCommissionAdjustment) GetSourceType() string {
-	if x != nil {
-		return x.SourceType
-	}
-	return ""
-}
-
 type ListMyReceivablesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Page          int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
@@ -1633,7 +661,7 @@ type ListMyReceivablesRequest struct {
 
 func (x *ListMyReceivablesRequest) Reset() {
 	*x = ListMyReceivablesRequest{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[16]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1645,7 +673,7 @@ func (x *ListMyReceivablesRequest) String() string {
 func (*ListMyReceivablesRequest) ProtoMessage() {}
 
 func (x *ListMyReceivablesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[16]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1658,7 +686,7 @@ func (x *ListMyReceivablesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyReceivablesRequest.ProtoReflect.Descriptor instead.
 func (*ListMyReceivablesRequest) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{16}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListMyReceivablesRequest) GetPage() int32 {
@@ -1691,7 +719,7 @@ type ListMyReceivablesResponse struct {
 
 func (x *ListMyReceivablesResponse) Reset() {
 	*x = ListMyReceivablesResponse{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[17]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1703,7 +731,7 @@ func (x *ListMyReceivablesResponse) String() string {
 func (*ListMyReceivablesResponse) ProtoMessage() {}
 
 func (x *ListMyReceivablesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[17]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1716,7 +744,7 @@ func (x *ListMyReceivablesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyReceivablesResponse.ProtoReflect.Descriptor instead.
 func (*ListMyReceivablesResponse) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{17}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListMyReceivablesResponse) GetSuccess() bool {
@@ -1795,7 +823,7 @@ type WorkbenchMyReceivable struct {
 
 func (x *WorkbenchMyReceivable) Reset() {
 	*x = WorkbenchMyReceivable{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[18]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1807,7 +835,7 @@ func (x *WorkbenchMyReceivable) String() string {
 func (*WorkbenchMyReceivable) ProtoMessage() {}
 
 func (x *WorkbenchMyReceivable) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[18]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1820,7 +848,7 @@ func (x *WorkbenchMyReceivable) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkbenchMyReceivable.ProtoReflect.Descriptor instead.
 func (*WorkbenchMyReceivable) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{18}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *WorkbenchMyReceivable) GetBillId() string {
@@ -1903,7 +931,7 @@ type ListMyRecentOrdersRequest struct {
 
 func (x *ListMyRecentOrdersRequest) Reset() {
 	*x = ListMyRecentOrdersRequest{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[19]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1915,7 +943,7 @@ func (x *ListMyRecentOrdersRequest) String() string {
 func (*ListMyRecentOrdersRequest) ProtoMessage() {}
 
 func (x *ListMyRecentOrdersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[19]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1928,7 +956,7 @@ func (x *ListMyRecentOrdersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyRecentOrdersRequest.ProtoReflect.Descriptor instead.
 func (*ListMyRecentOrdersRequest) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{19}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListMyRecentOrdersRequest) GetPage() int32 {
@@ -1961,7 +989,7 @@ type ListMyRecentOrdersResponse struct {
 
 func (x *ListMyRecentOrdersResponse) Reset() {
 	*x = ListMyRecentOrdersResponse{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[20]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1973,7 +1001,7 @@ func (x *ListMyRecentOrdersResponse) String() string {
 func (*ListMyRecentOrdersResponse) ProtoMessage() {}
 
 func (x *ListMyRecentOrdersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[20]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1986,7 +1014,7 @@ func (x *ListMyRecentOrdersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyRecentOrdersResponse.ProtoReflect.Descriptor instead.
 func (*ListMyRecentOrdersResponse) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{20}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListMyRecentOrdersResponse) GetSuccess() bool {
@@ -2045,303 +1073,6 @@ func (x *ListMyRecentOrdersResponse) GetData() []*WorkbenchRecentOrder {
 	return nil
 }
 
-type ListMyApplicationCandidatesRequest struct {
-	state    protoimpl.MessageState `protogen:"open.v1"`
-	Page     int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// 按提成归属月过滤（YYYY-MM）；缺省返回全部可申请候选（截至上一自然月末）。
-	CommissionMonth *string `protobuf:"bytes,3,opt,name=commission_month,json=commissionMonth,proto3,oneof" json:"commission_month,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *ListMyApplicationCandidatesRequest) Reset() {
-	*x = ListMyApplicationCandidatesRequest{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[21]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListMyApplicationCandidatesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListMyApplicationCandidatesRequest) ProtoMessage() {}
-
-func (x *ListMyApplicationCandidatesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[21]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListMyApplicationCandidatesRequest.ProtoReflect.Descriptor instead.
-func (*ListMyApplicationCandidatesRequest) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{21}
-}
-
-func (x *ListMyApplicationCandidatesRequest) GetPage() int32 {
-	if x != nil {
-		return x.Page
-	}
-	return 0
-}
-
-func (x *ListMyApplicationCandidatesRequest) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
-func (x *ListMyApplicationCandidatesRequest) GetCommissionMonth() string {
-	if x != nil && x.CommissionMonth != nil {
-		return *x.CommissionMonth
-	}
-	return ""
-}
-
-type ListMyApplicationCandidatesResponse struct {
-	state         protoimpl.MessageState           `protogen:"open.v1"`
-	Success       bool                             `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
-	Code          int32                            `protobuf:"varint,2,opt,name=code,proto3" json:"code,omitempty"`
-	Message       string                           `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
-	TraceId       string                           `protobuf:"bytes,4,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
-	Total         int64                            `protobuf:"varint,5,opt,name=total,proto3" json:"total,omitempty"`
-	Page          int32                            `protobuf:"varint,6,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                            `protobuf:"varint,7,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	Data          []*WorkbenchApplicationCandidate `protobuf:"bytes,8,rep,name=data,proto3" json:"data,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListMyApplicationCandidatesResponse) Reset() {
-	*x = ListMyApplicationCandidatesResponse{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[22]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListMyApplicationCandidatesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListMyApplicationCandidatesResponse) ProtoMessage() {}
-
-func (x *ListMyApplicationCandidatesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[22]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListMyApplicationCandidatesResponse.ProtoReflect.Descriptor instead.
-func (*ListMyApplicationCandidatesResponse) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{22}
-}
-
-func (x *ListMyApplicationCandidatesResponse) GetSuccess() bool {
-	if x != nil {
-		return x.Success
-	}
-	return false
-}
-
-func (x *ListMyApplicationCandidatesResponse) GetCode() int32 {
-	if x != nil {
-		return x.Code
-	}
-	return 0
-}
-
-func (x *ListMyApplicationCandidatesResponse) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-func (x *ListMyApplicationCandidatesResponse) GetTraceId() string {
-	if x != nil {
-		return x.TraceId
-	}
-	return ""
-}
-
-func (x *ListMyApplicationCandidatesResponse) GetTotal() int64 {
-	if x != nil {
-		return x.Total
-	}
-	return 0
-}
-
-func (x *ListMyApplicationCandidatesResponse) GetPage() int32 {
-	if x != nil {
-		return x.Page
-	}
-	return 0
-}
-
-func (x *ListMyApplicationCandidatesResponse) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
-func (x *ListMyApplicationCandidatesResponse) GetData() []*WorkbenchApplicationCandidate {
-	if x != nil {
-		return x.Data
-	}
-	return nil
-}
-
-// WorkbenchApplicationCandidate 是单条可申请提成候选：以核销/对冲来源为身份
-// （恰好一个非空），金额为按现有提成口径的服务端计算值，尚未生成的提成事实
-// 以提交申请时受控创建为准；候选不携带 commission_id。
-type WorkbenchApplicationCandidate struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	VerificationId *string                `protobuf:"bytes,1,opt,name=verification_id,json=verificationId,proto3,oneof" json:"verification_id,omitempty"`
-	VerificationNo *string                `protobuf:"bytes,2,opt,name=verification_no,json=verificationNo,proto3,oneof" json:"verification_no,omitempty"`
-	NettingId      *string                `protobuf:"bytes,3,opt,name=netting_id,json=nettingId,proto3,oneof" json:"netting_id,omitempty"`
-	NettingNo      *string                `protobuf:"bytes,4,opt,name=netting_no,json=nettingNo,proto3,oneof" json:"netting_no,omitempty"`
-	// 提成归属日期（YYYY-MM-DD）：核销日期或对冲确认日期。
-	CommissionDate      string  `protobuf:"bytes,5,opt,name=commission_date,json=commissionDate,proto3" json:"commission_date,omitempty"`
-	PersonnelRole       string  `protobuf:"bytes,6,opt,name=personnel_role,json=personnelRole,proto3" json:"personnel_role,omitempty"`
-	RuleId              *string `protobuf:"bytes,7,opt,name=rule_id,json=ruleId,proto3,oneof" json:"rule_id,omitempty"`
-	RuleName            *string `protobuf:"bytes,8,opt,name=rule_name,json=ruleName,proto3,oneof" json:"rule_name,omitempty"`
-	CalculationBasis    *string `protobuf:"bytes,9,opt,name=calculation_basis,json=calculationBasis,proto3,oneof" json:"calculation_basis,omitempty"`
-	BaseCurrency        string  `protobuf:"bytes,10,opt,name=base_currency,json=baseCurrency,proto3" json:"base_currency,omitempty"`
-	CommissionAmount    string  `protobuf:"bytes,11,opt,name=commission_amount,json=commissionAmount,proto3" json:"commission_amount,omitempty"`
-	CnyCommissionAmount string  `protobuf:"bytes,12,opt,name=cny_commission_amount,json=cnyCommissionAmount,proto3" json:"cny_commission_amount,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
-}
-
-func (x *WorkbenchApplicationCandidate) Reset() {
-	*x = WorkbenchApplicationCandidate{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[23]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkbenchApplicationCandidate) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkbenchApplicationCandidate) ProtoMessage() {}
-
-func (x *WorkbenchApplicationCandidate) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[23]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkbenchApplicationCandidate.ProtoReflect.Descriptor instead.
-func (*WorkbenchApplicationCandidate) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{23}
-}
-
-func (x *WorkbenchApplicationCandidate) GetVerificationId() string {
-	if x != nil && x.VerificationId != nil {
-		return *x.VerificationId
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationCandidate) GetVerificationNo() string {
-	if x != nil && x.VerificationNo != nil {
-		return *x.VerificationNo
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationCandidate) GetNettingId() string {
-	if x != nil && x.NettingId != nil {
-		return *x.NettingId
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationCandidate) GetNettingNo() string {
-	if x != nil && x.NettingNo != nil {
-		return *x.NettingNo
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationCandidate) GetCommissionDate() string {
-	if x != nil {
-		return x.CommissionDate
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationCandidate) GetPersonnelRole() string {
-	if x != nil {
-		return x.PersonnelRole
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationCandidate) GetRuleId() string {
-	if x != nil && x.RuleId != nil {
-		return *x.RuleId
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationCandidate) GetRuleName() string {
-	if x != nil && x.RuleName != nil {
-		return *x.RuleName
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationCandidate) GetCalculationBasis() string {
-	if x != nil && x.CalculationBasis != nil {
-		return *x.CalculationBasis
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationCandidate) GetBaseCurrency() string {
-	if x != nil {
-		return x.BaseCurrency
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationCandidate) GetCommissionAmount() string {
-	if x != nil {
-		return x.CommissionAmount
-	}
-	return ""
-}
-
-func (x *WorkbenchApplicationCandidate) GetCnyCommissionAmount() string {
-	if x != nil {
-		return x.CnyCommissionAmount
-	}
-	return ""
-}
-
 type SubmitMyCommissionApplicationRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -2350,7 +1081,7 @@ type SubmitMyCommissionApplicationRequest struct {
 
 func (x *SubmitMyCommissionApplicationRequest) Reset() {
 	*x = SubmitMyCommissionApplicationRequest{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[24]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2362,7 +1093,7 @@ func (x *SubmitMyCommissionApplicationRequest) String() string {
 func (*SubmitMyCommissionApplicationRequest) ProtoMessage() {}
 
 func (x *SubmitMyCommissionApplicationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[24]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2375,7 +1106,7 @@ func (x *SubmitMyCommissionApplicationRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use SubmitMyCommissionApplicationRequest.ProtoReflect.Descriptor instead.
 func (*SubmitMyCommissionApplicationRequest) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{24}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{12}
 }
 
 type SubmitMyCommissionApplicationResponse struct {
@@ -2391,7 +1122,7 @@ type SubmitMyCommissionApplicationResponse struct {
 
 func (x *SubmitMyCommissionApplicationResponse) Reset() {
 	*x = SubmitMyCommissionApplicationResponse{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[25]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2403,7 +1134,7 @@ func (x *SubmitMyCommissionApplicationResponse) String() string {
 func (*SubmitMyCommissionApplicationResponse) ProtoMessage() {}
 
 func (x *SubmitMyCommissionApplicationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[25]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2416,7 +1147,7 @@ func (x *SubmitMyCommissionApplicationResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use SubmitMyCommissionApplicationResponse.ProtoReflect.Descriptor instead.
 func (*SubmitMyCommissionApplicationResponse) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{25}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *SubmitMyCommissionApplicationResponse) GetSuccess() bool {
@@ -2466,7 +1197,7 @@ type ResubmitMyCommissionApplicationRequest struct {
 
 func (x *ResubmitMyCommissionApplicationRequest) Reset() {
 	*x = ResubmitMyCommissionApplicationRequest{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[26]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2478,7 +1209,7 @@ func (x *ResubmitMyCommissionApplicationRequest) String() string {
 func (*ResubmitMyCommissionApplicationRequest) ProtoMessage() {}
 
 func (x *ResubmitMyCommissionApplicationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[26]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2491,7 +1222,7 @@ func (x *ResubmitMyCommissionApplicationRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use ResubmitMyCommissionApplicationRequest.ProtoReflect.Descriptor instead.
 func (*ResubmitMyCommissionApplicationRequest) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{26}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ResubmitMyCommissionApplicationRequest) GetApplicationId() string {
@@ -2521,7 +1252,7 @@ type ResubmitMyCommissionApplicationResponse struct {
 
 func (x *ResubmitMyCommissionApplicationResponse) Reset() {
 	*x = ResubmitMyCommissionApplicationResponse{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[27]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2533,7 +1264,7 @@ func (x *ResubmitMyCommissionApplicationResponse) String() string {
 func (*ResubmitMyCommissionApplicationResponse) ProtoMessage() {}
 
 func (x *ResubmitMyCommissionApplicationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[27]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2546,7 +1277,7 @@ func (x *ResubmitMyCommissionApplicationResponse) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use ResubmitMyCommissionApplicationResponse.ProtoReflect.Descriptor instead.
 func (*ResubmitMyCommissionApplicationResponse) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{27}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ResubmitMyCommissionApplicationResponse) GetSuccess() bool {
@@ -2595,7 +1326,7 @@ type ListMyCommissionApplicationsRequest struct {
 
 func (x *ListMyCommissionApplicationsRequest) Reset() {
 	*x = ListMyCommissionApplicationsRequest{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[28]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2607,7 +1338,7 @@ func (x *ListMyCommissionApplicationsRequest) String() string {
 func (*ListMyCommissionApplicationsRequest) ProtoMessage() {}
 
 func (x *ListMyCommissionApplicationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[28]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2620,7 +1351,7 @@ func (x *ListMyCommissionApplicationsRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use ListMyCommissionApplicationsRequest.ProtoReflect.Descriptor instead.
 func (*ListMyCommissionApplicationsRequest) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{28}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListMyCommissionApplicationsRequest) GetPage() int32 {
@@ -2660,7 +1391,7 @@ type ListMyCommissionApplicationsResponse struct {
 
 func (x *ListMyCommissionApplicationsResponse) Reset() {
 	*x = ListMyCommissionApplicationsResponse{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[29]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2672,7 +1403,7 @@ func (x *ListMyCommissionApplicationsResponse) String() string {
 func (*ListMyCommissionApplicationsResponse) ProtoMessage() {}
 
 func (x *ListMyCommissionApplicationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[29]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2685,7 +1416,7 @@ func (x *ListMyCommissionApplicationsResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use ListMyCommissionApplicationsResponse.ProtoReflect.Descriptor instead.
 func (*ListMyCommissionApplicationsResponse) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{29}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListMyCommissionApplicationsResponse) GetSuccess() bool {
@@ -2754,7 +1485,7 @@ type WorkbenchMyCommissionApplication struct {
 	CoverageTo               string                               `protobuf:"bytes,3,opt,name=coverage_to,json=coverageTo,proto3" json:"coverage_to,omitempty"`
 	Status                   WorkbenchCommissionApplicationStatus `protobuf:"varint,4,opt,name=status,proto3,enum=workbench.v1.WorkbenchCommissionApplicationStatus" json:"status,omitempty"`
 	Version                  uint64                               `protobuf:"varint,5,opt,name=version,proto3" json:"version,omitempty"`
-	CommissionCount          int32                                `protobuf:"varint,6,opt,name=commission_count,json=commissionCount,proto3" json:"commission_count,omitempty"`
+	LineCount                int32                                `protobuf:"varint,6,opt,name=line_count,json=lineCount,proto3" json:"line_count,omitempty"`
 	BaseCurrency             string                               `protobuf:"bytes,7,opt,name=base_currency,json=baseCurrency,proto3" json:"base_currency,omitempty"`
 	TotalCommissionAmount    string                               `protobuf:"bytes,8,opt,name=total_commission_amount,json=totalCommissionAmount,proto3" json:"total_commission_amount,omitempty"`
 	TotalCnyCommissionAmount string                               `protobuf:"bytes,9,opt,name=total_cny_commission_amount,json=totalCnyCommissionAmount,proto3" json:"total_cny_commission_amount,omitempty"`
@@ -2763,13 +1494,14 @@ type WorkbenchMyCommissionApplication struct {
 	DecisionReason           *string                              `protobuf:"bytes,12,opt,name=decision_reason,json=decisionReason,proto3,oneof" json:"decision_reason,omitempty"`
 	CreatedAt                string                               `protobuf:"bytes,13,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt                string                               `protobuf:"bytes,14,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	PaidAt                   *string                              `protobuf:"bytes,15,opt,name=paid_at,json=paidAt,proto3,oneof" json:"paid_at,omitempty"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
 
 func (x *WorkbenchMyCommissionApplication) Reset() {
 	*x = WorkbenchMyCommissionApplication{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[30]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2781,7 +1513,7 @@ func (x *WorkbenchMyCommissionApplication) String() string {
 func (*WorkbenchMyCommissionApplication) ProtoMessage() {}
 
 func (x *WorkbenchMyCommissionApplication) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[30]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2794,7 +1526,7 @@ func (x *WorkbenchMyCommissionApplication) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkbenchMyCommissionApplication.ProtoReflect.Descriptor instead.
 func (*WorkbenchMyCommissionApplication) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{30}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *WorkbenchMyCommissionApplication) GetId() string {
@@ -2832,9 +1564,9 @@ func (x *WorkbenchMyCommissionApplication) GetVersion() uint64 {
 	return 0
 }
 
-func (x *WorkbenchMyCommissionApplication) GetCommissionCount() int32 {
+func (x *WorkbenchMyCommissionApplication) GetLineCount() int32 {
 	if x != nil {
-		return x.CommissionCount
+		return x.LineCount
 	}
 	return 0
 }
@@ -2895,6 +1627,13 @@ func (x *WorkbenchMyCommissionApplication) GetUpdatedAt() string {
 	return ""
 }
 
+func (x *WorkbenchMyCommissionApplication) GetPaidAt() string {
+	if x != nil && x.PaidAt != nil {
+		return *x.PaidAt
+	}
+	return ""
+}
+
 type GetMyCommissionApplicationRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -2904,7 +1643,7 @@ type GetMyCommissionApplicationRequest struct {
 
 func (x *GetMyCommissionApplicationRequest) Reset() {
 	*x = GetMyCommissionApplicationRequest{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[31]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2916,7 +1655,7 @@ func (x *GetMyCommissionApplicationRequest) String() string {
 func (*GetMyCommissionApplicationRequest) ProtoMessage() {}
 
 func (x *GetMyCommissionApplicationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[31]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2929,7 +1668,7 @@ func (x *GetMyCommissionApplicationRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GetMyCommissionApplicationRequest.ProtoReflect.Descriptor instead.
 func (*GetMyCommissionApplicationRequest) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{31}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetMyCommissionApplicationRequest) GetId() string {
@@ -2952,7 +1691,7 @@ type GetMyCommissionApplicationResponse struct {
 
 func (x *GetMyCommissionApplicationResponse) Reset() {
 	*x = GetMyCommissionApplicationResponse{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[32]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2964,7 +1703,7 @@ func (x *GetMyCommissionApplicationResponse) String() string {
 func (*GetMyCommissionApplicationResponse) ProtoMessage() {}
 
 func (x *GetMyCommissionApplicationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[32]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2977,7 +1716,7 @@ func (x *GetMyCommissionApplicationResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use GetMyCommissionApplicationResponse.ProtoReflect.Descriptor instead.
 func (*GetMyCommissionApplicationResponse) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{32}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GetMyCommissionApplicationResponse) GetSuccess() bool {
@@ -3016,16 +1755,16 @@ func (x *GetMyCommissionApplicationResponse) GetData() *WorkbenchMyCommissionApp
 }
 
 type WorkbenchMyCommissionApplicationDetail struct {
-	state         protoimpl.MessageState            `protogen:"open.v1"`
-	Application   *WorkbenchMyCommissionApplication `protobuf:"bytes,1,opt,name=application,proto3" json:"application,omitempty"`
-	Lines         []*WorkbenchMyApplicationLine     `protobuf:"bytes,2,rep,name=lines,proto3" json:"lines,omitempty"`
+	state         protoimpl.MessageState                 `protogen:"open.v1"`
+	Application   *WorkbenchMyCommissionApplication      `protobuf:"bytes,1,opt,name=application,proto3" json:"application,omitempty"`
+	Lines         []*v1.FinanceCommissionApplicationLine `protobuf:"bytes,2,rep,name=lines,proto3" json:"lines,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *WorkbenchMyCommissionApplicationDetail) Reset() {
 	*x = WorkbenchMyCommissionApplicationDetail{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[33]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3037,7 +1776,7 @@ func (x *WorkbenchMyCommissionApplicationDetail) String() string {
 func (*WorkbenchMyCommissionApplicationDetail) ProtoMessage() {}
 
 func (x *WorkbenchMyCommissionApplicationDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[33]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3050,7 +1789,7 @@ func (x *WorkbenchMyCommissionApplicationDetail) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use WorkbenchMyCommissionApplicationDetail.ProtoReflect.Descriptor instead.
 func (*WorkbenchMyCommissionApplicationDetail) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{33}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *WorkbenchMyCommissionApplicationDetail) GetApplication() *WorkbenchMyCommissionApplication {
@@ -3060,7 +1799,7 @@ func (x *WorkbenchMyCommissionApplicationDetail) GetApplication() *WorkbenchMyCo
 	return nil
 }
 
-func (x *WorkbenchMyCommissionApplicationDetail) GetLines() []*WorkbenchMyApplicationLine {
+func (x *WorkbenchMyCommissionApplicationDetail) GetLines() []*v1.FinanceCommissionApplicationLine {
 	if x != nil {
 		return x.Lines
 	}
@@ -3089,7 +1828,7 @@ type WorkbenchMyApplicationLine struct {
 
 func (x *WorkbenchMyApplicationLine) Reset() {
 	*x = WorkbenchMyApplicationLine{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[34]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3101,7 +1840,7 @@ func (x *WorkbenchMyApplicationLine) String() string {
 func (*WorkbenchMyApplicationLine) ProtoMessage() {}
 
 func (x *WorkbenchMyApplicationLine) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[34]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3114,7 +1853,7 @@ func (x *WorkbenchMyApplicationLine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkbenchMyApplicationLine.ProtoReflect.Descriptor instead.
 func (*WorkbenchMyApplicationLine) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{34}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *WorkbenchMyApplicationLine) GetId() string {
@@ -3212,7 +1951,7 @@ type ListMyUnbilledFeesRequest struct {
 
 func (x *ListMyUnbilledFeesRequest) Reset() {
 	*x = ListMyUnbilledFeesRequest{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[35]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3224,7 +1963,7 @@ func (x *ListMyUnbilledFeesRequest) String() string {
 func (*ListMyUnbilledFeesRequest) ProtoMessage() {}
 
 func (x *ListMyUnbilledFeesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[35]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3237,7 +1976,7 @@ func (x *ListMyUnbilledFeesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyUnbilledFeesRequest.ProtoReflect.Descriptor instead.
 func (*ListMyUnbilledFeesRequest) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{35}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListMyUnbilledFeesRequest) GetPage() int32 {
@@ -3270,7 +2009,7 @@ type ListMyUnbilledFeesResponse struct {
 
 func (x *ListMyUnbilledFeesResponse) Reset() {
 	*x = ListMyUnbilledFeesResponse{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[36]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3282,7 +2021,7 @@ func (x *ListMyUnbilledFeesResponse) String() string {
 func (*ListMyUnbilledFeesResponse) ProtoMessage() {}
 
 func (x *ListMyUnbilledFeesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[36]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3295,7 +2034,7 @@ func (x *ListMyUnbilledFeesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyUnbilledFeesResponse.ProtoReflect.Descriptor instead.
 func (*ListMyUnbilledFeesResponse) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{36}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListMyUnbilledFeesResponse) GetSuccess() bool {
@@ -3379,7 +2118,7 @@ type WorkbenchUnbilledFee struct {
 
 func (x *WorkbenchUnbilledFee) Reset() {
 	*x = WorkbenchUnbilledFee{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[37]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3391,7 +2130,7 @@ func (x *WorkbenchUnbilledFee) String() string {
 func (*WorkbenchUnbilledFee) ProtoMessage() {}
 
 func (x *WorkbenchUnbilledFee) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[37]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3404,7 +2143,7 @@ func (x *WorkbenchUnbilledFee) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkbenchUnbilledFee.ProtoReflect.Descriptor instead.
 func (*WorkbenchUnbilledFee) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{37}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *WorkbenchUnbilledFee) GetFeeId() string {
@@ -3529,7 +2268,7 @@ type ListMyOpenAbnormalCasesRequest struct {
 
 func (x *ListMyOpenAbnormalCasesRequest) Reset() {
 	*x = ListMyOpenAbnormalCasesRequest{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[38]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3541,7 +2280,7 @@ func (x *ListMyOpenAbnormalCasesRequest) String() string {
 func (*ListMyOpenAbnormalCasesRequest) ProtoMessage() {}
 
 func (x *ListMyOpenAbnormalCasesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[38]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3554,7 +2293,7 @@ func (x *ListMyOpenAbnormalCasesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyOpenAbnormalCasesRequest.ProtoReflect.Descriptor instead.
 func (*ListMyOpenAbnormalCasesRequest) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{38}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ListMyOpenAbnormalCasesRequest) GetPage() int32 {
@@ -3587,7 +2326,7 @@ type ListMyOpenAbnormalCasesResponse struct {
 
 func (x *ListMyOpenAbnormalCasesResponse) Reset() {
 	*x = ListMyOpenAbnormalCasesResponse{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[39]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3599,7 +2338,7 @@ func (x *ListMyOpenAbnormalCasesResponse) String() string {
 func (*ListMyOpenAbnormalCasesResponse) ProtoMessage() {}
 
 func (x *ListMyOpenAbnormalCasesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[39]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3612,7 +2351,7 @@ func (x *ListMyOpenAbnormalCasesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyOpenAbnormalCasesResponse.ProtoReflect.Descriptor instead.
 func (*ListMyOpenAbnormalCasesResponse) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{39}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ListMyOpenAbnormalCasesResponse) GetSuccess() bool {
@@ -3692,7 +2431,7 @@ type WorkbenchOpenAbnormalCase struct {
 
 func (x *WorkbenchOpenAbnormalCase) Reset() {
 	*x = WorkbenchOpenAbnormalCase{}
-	mi := &file_workbench_v1_workbench_proto_msgTypes[40]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3704,7 +2443,7 @@ func (x *WorkbenchOpenAbnormalCase) String() string {
 func (*WorkbenchOpenAbnormalCase) ProtoMessage() {}
 
 func (x *WorkbenchOpenAbnormalCase) ProtoReflect() protoreflect.Message {
-	mi := &file_workbench_v1_workbench_proto_msgTypes[40]
+	mi := &file_workbench_v1_workbench_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3717,7 +2456,7 @@ func (x *WorkbenchOpenAbnormalCase) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkbenchOpenAbnormalCase.ProtoReflect.Descriptor instead.
 func (*WorkbenchOpenAbnormalCase) Descriptor() ([]byte, []int) {
-	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{40}
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *WorkbenchOpenAbnormalCase) GetId() string {
@@ -3804,74 +2543,371 @@ func (x *WorkbenchOpenAbnormalCase) GetBusinessWriteBlockedReason() string {
 	return ""
 }
 
+type PreviewMyCommissionApplicationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewMyCommissionApplicationRequest) Reset() {
+	*x = PreviewMyCommissionApplicationRequest{}
+	mi := &file_workbench_v1_workbench_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewMyCommissionApplicationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewMyCommissionApplicationRequest) ProtoMessage() {}
+
+func (x *PreviewMyCommissionApplicationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workbench_v1_workbench_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewMyCommissionApplicationRequest.ProtoReflect.Descriptor instead.
+func (*PreviewMyCommissionApplicationRequest) Descriptor() ([]byte, []int) {
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{29}
+}
+
+type PreviewMyCommissionApplicationResponse struct {
+	state         protoimpl.MessageState        `protogen:"open.v1"`
+	Success       bool                          `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	Code          int32                         `protobuf:"varint,2,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                        `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
+	TraceId       string                        `protobuf:"bytes,4,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *v1.FinanceCommissionEstimate `protobuf:"bytes,5,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewMyCommissionApplicationResponse) Reset() {
+	*x = PreviewMyCommissionApplicationResponse{}
+	mi := &file_workbench_v1_workbench_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewMyCommissionApplicationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewMyCommissionApplicationResponse) ProtoMessage() {}
+
+func (x *PreviewMyCommissionApplicationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workbench_v1_workbench_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewMyCommissionApplicationResponse.ProtoReflect.Descriptor instead.
+func (*PreviewMyCommissionApplicationResponse) Descriptor() ([]byte, []int) {
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *PreviewMyCommissionApplicationResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *PreviewMyCommissionApplicationResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *PreviewMyCommissionApplicationResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *PreviewMyCommissionApplicationResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *PreviewMyCommissionApplicationResponse) GetData() *v1.FinanceCommissionEstimate {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type GetMyCommissionEstimateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMyCommissionEstimateRequest) Reset() {
+	*x = GetMyCommissionEstimateRequest{}
+	mi := &file_workbench_v1_workbench_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMyCommissionEstimateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMyCommissionEstimateRequest) ProtoMessage() {}
+
+func (x *GetMyCommissionEstimateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workbench_v1_workbench_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMyCommissionEstimateRequest.ProtoReflect.Descriptor instead.
+func (*GetMyCommissionEstimateRequest) Descriptor() ([]byte, []int) {
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{31}
+}
+
+type GetMyCommissionEstimateResponse struct {
+	state         protoimpl.MessageState        `protogen:"open.v1"`
+	Success       bool                          `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	Code          int32                         `protobuf:"varint,2,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                        `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
+	TraceId       string                        `protobuf:"bytes,4,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *v1.FinanceCommissionEstimate `protobuf:"bytes,5,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMyCommissionEstimateResponse) Reset() {
+	*x = GetMyCommissionEstimateResponse{}
+	mi := &file_workbench_v1_workbench_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMyCommissionEstimateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMyCommissionEstimateResponse) ProtoMessage() {}
+
+func (x *GetMyCommissionEstimateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workbench_v1_workbench_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMyCommissionEstimateResponse.ProtoReflect.Descriptor instead.
+func (*GetMyCommissionEstimateResponse) Descriptor() ([]byte, []int) {
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *GetMyCommissionEstimateResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *GetMyCommissionEstimateResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *GetMyCommissionEstimateResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *GetMyCommissionEstimateResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *GetMyCommissionEstimateResponse) GetData() *v1.FinanceCommissionEstimate {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type DeleteMyCommissionApplicationRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	ExpectedVersion uint64                 `protobuf:"varint,2,opt,name=expected_version,json=expectedVersion,proto3" json:"expected_version,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *DeleteMyCommissionApplicationRequest) Reset() {
+	*x = DeleteMyCommissionApplicationRequest{}
+	mi := &file_workbench_v1_workbench_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteMyCommissionApplicationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteMyCommissionApplicationRequest) ProtoMessage() {}
+
+func (x *DeleteMyCommissionApplicationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workbench_v1_workbench_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteMyCommissionApplicationRequest.ProtoReflect.Descriptor instead.
+func (*DeleteMyCommissionApplicationRequest) Descriptor() ([]byte, []int) {
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *DeleteMyCommissionApplicationRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *DeleteMyCommissionApplicationRequest) GetExpectedVersion() uint64 {
+	if x != nil {
+		return x.ExpectedVersion
+	}
+	return 0
+}
+
+type DeleteMyCommissionApplicationResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	Code          int32                  `protobuf:"varint,2,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
+	TraceId       string                 `protobuf:"bytes,4,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteMyCommissionApplicationResponse) Reset() {
+	*x = DeleteMyCommissionApplicationResponse{}
+	mi := &file_workbench_v1_workbench_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteMyCommissionApplicationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteMyCommissionApplicationResponse) ProtoMessage() {}
+
+func (x *DeleteMyCommissionApplicationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workbench_v1_workbench_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteMyCommissionApplicationResponse.ProtoReflect.Descriptor instead.
+func (*DeleteMyCommissionApplicationResponse) Descriptor() ([]byte, []int) {
+	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *DeleteMyCommissionApplicationResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *DeleteMyCommissionApplicationResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *DeleteMyCommissionApplicationResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *DeleteMyCommissionApplicationResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
 var File_workbench_v1_workbench_proto protoreflect.FileDescriptor
 
 const file_workbench_v1_workbench_proto_rawDesc = "" +
 	"\n" +
-	"\x1cworkbench/v1/workbench.proto\x12\fworkbench.v1\x1a\x16access/v1/access.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\"\x1d\n" +
+	"\x1cworkbench/v1/workbench.proto\x12\fworkbench.v1\x1a\x16access/v1/access.proto\x1a\x1bfinance/v1/settlement.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\"\x1d\n" +
 	"\x1bGetWorkbenchOverviewRequest\"\xbd\x01\n" +
 	"\x1cGetWorkbenchOverviewResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x12\x19\n" +
 	"\btrace_id\x18\x04 \x01(\tR\atraceId\x12:\n" +
-	"\x04data\x18\x05 \x01(\v2&.workbench.v1.GetWorkbenchOverviewDataR\x04data\"\xec\x04\n" +
+	"\x04data\x18\x05 \x01(\v2&.workbench.v1.GetWorkbenchOverviewDataR\x04data\"\xec\x03\n" +
 	"\x18GetWorkbenchOverviewData\x12F\n" +
 	"\x1ahas_commission_eligibility\x18\x01 \x01(\bB\x03\xe0A\x02H\x00R\x18hasCommissionEligibility\x88\x01\x01\x123\n" +
 	"\x13next_effective_date\x18\x02 \x01(\tH\x01R\x11nextEffectiveDate\x88\x01\x01\x12#\n" +
-	"\rbase_currency\x18\x03 \x01(\tR\fbaseCurrency\x12W\n" +
-	"\x12commission_summary\x18\x04 \x01(\v2(.workbench.v1.WorkbenchCommissionSummaryR\x11commissionSummary\x12G\n" +
+	"\rbase_currency\x18\x03 \x01(\tR\fbaseCurrency\x12G\n" +
 	"\rrecent_orders\x18\x05 \x03(\v2\".workbench.v1.WorkbenchRecentOrderR\frecentOrders\x128\n" +
 	"\x05todos\x18\x06 \x01(\v2\".workbench.v1.WorkbenchTodoSummaryR\x05todos\x12?\n" +
-	"\afinance\x18\a \x01(\v2%.workbench.v1.WorkbenchFinanceSummaryR\afinance\x12Z\n" +
-	"\x13application_summary\x18\b \x01(\v2).workbench.v1.WorkbenchApplicationSummaryR\x12applicationSummaryB\x1d\n" +
+	"\afinance\x18\a \x01(\v2%.workbench.v1.WorkbenchFinanceSummaryR\afinanceB\x1d\n" +
 	"\x1b_has_commission_eligibilityB\x16\n" +
-	"\x14_next_effective_date\"\xba\x03\n" +
-	"\x1bWorkbenchApplicationSummary\x12#\n" +
-	"\rbase_currency\x18\x01 \x01(\tR\fbaseCurrency\x12I\n" +
-	"\fapply_groups\x18\x02 \x03(\v2&.workbench.v1.WorkbenchApplyMonthGroupR\vapplyGroups\x12-\n" +
-	"\x12accumulating_count\x18\x03 \x01(\x05R\x11accumulatingCount\x12/\n" +
-	"\x13accumulating_amount\x18\x04 \x01(\tR\x12accumulatingAmount\x120\n" +
-	"\x14pending_review_count\x18\x05 \x01(\x05R\x12pendingReviewCount\x12%\n" +
-	"\x0eapproved_count\x18\x06 \x01(\x05R\rapprovedCount\x12[\n" +
-	"\x12latest_application\x18\a \x01(\v2'.workbench.v1.WorkbenchApplicationBriefH\x00R\x11latestApplication\x88\x01\x01B\x15\n" +
-	"\x13_latest_application\"\x9d\x01\n" +
-	"\x18WorkbenchApplyMonthGroup\x12)\n" +
-	"\x10commission_month\x18\x01 \x01(\tR\x0fcommissionMonth\x12)\n" +
-	"\x10commission_count\x18\x02 \x01(\x05R\x0fcommissionCount\x12+\n" +
-	"\x11commission_amount\x18\x03 \x01(\tR\x10commissionAmount\"\xc1\x02\n" +
-	"\x19WorkbenchApplicationBrief\x12%\n" +
-	"\x0eapplication_id\x18\x01 \x01(\tR\rapplicationId\x12+\n" +
-	"\x11application_month\x18\x02 \x01(\tR\x10applicationMonth\x12J\n" +
-	"\x06status\x18\x03 \x01(\x0e22.workbench.v1.WorkbenchCommissionApplicationStatusR\x06status\x12)\n" +
-	"\x10commission_count\x18\x04 \x01(\x05R\x0fcommissionCount\x126\n" +
-	"\x17total_commission_amount\x18\x05 \x01(\tR\x15totalCommissionAmount\x12!\n" +
-	"\fsubmitted_at\x18\x06 \x01(\tR\vsubmittedAt\"\x8a\x06\n" +
-	"\x1aWorkbenchCommissionSummary\x12#\n" +
-	"\rbase_currency\x18\x01 \x01(\tR\fbaseCurrency\x12\x1f\n" +
-	"\vdraft_count\x18\x02 \x01(\x05R\n" +
-	"draftCount\x12!\n" +
-	"\fdraft_amount\x18\x03 \x01(\tR\vdraftAmount\x12'\n" +
-	"\x0fconfirmed_count\x18\x04 \x01(\x05R\x0econfirmedCount\x12)\n" +
-	"\x10confirmed_amount\x18\x05 \x01(\tR\x0fconfirmedAmount\x12\x1d\n" +
-	"\n" +
-	"paid_count\x18\x06 \x01(\x05R\tpaidCount\x12\x1f\n" +
-	"\vpaid_amount\x18\a \x01(\tR\n" +
-	"paidAmount\x121\n" +
-	"\x15paid_amount_this_year\x18\b \x01(\tR\x12paidAmountThisYear\x123\n" +
-	"\x16paid_amount_this_month\x18\t \x01(\tR\x13paidAmountThisMonth\x120\n" +
-	"\x14decrease_draft_count\x18\n" +
-	" \x01(\x05R\x12decreaseDraftCount\x122\n" +
-	"\x15decrease_draft_amount\x18\v \x01(\tR\x13decreaseDraftAmount\x128\n" +
-	"\x18decrease_confirmed_count\x18\f \x01(\x05R\x16decreaseConfirmedCount\x12:\n" +
-	"\x19decrease_confirmed_amount\x18\r \x01(\tR\x17decreaseConfirmedAmount\x12.\n" +
-	"\x13decrease_paid_count\x18\x0e \x01(\x05R\x11decreasePaidCount\x120\n" +
-	"\x14decrease_paid_amount\x18\x0f \x01(\tR\x12decreasePaidAmount\x12I\n" +
-	"\testimated\x18\x10 \x01(\v2+.workbench.v1.WorkbenchEstimatedOpportunityR\testimated\"\x92\x01\n" +
-	"\x1dWorkbenchEstimatedOpportunity\x12+\n" +
-	"\x11opportunity_count\x18\x01 \x01(\x05R\x10opportunityCount\x12)\n" +
-	"\x10estimated_amount\x18\x02 \x01(\tR\x0festimatedAmount\x12\x19\n" +
-	"\bhas_more\x18\x03 \x01(\bR\ahasMore\"\xa4\x02\n" +
+	"\x14_next_effective_dateJ\x04\b\x04\x10\x05J\x04\b\b\x10\tR\x12commission_summaryR\x13application_summary\"\xa4\x02\n" +
 	"\x14WorkbenchRecentOrder\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x19\n" +
 	"\border_no\x18\x02 \x01(\tR\aorderNo\x12#\n" +
@@ -3886,16 +2922,15 @@ const file_workbench_v1_workbench_proto_rawDesc = "" +
 	"created_at\x18\b \x01(\tR\tcreatedAt\"\x8b\x01\n" +
 	"\x14WorkbenchTodoSummary\x12,\n" +
 	"\x12unbilled_fee_count\x18\x06 \x01(\x05R\x10unbilledFeeCount\x12.\n" +
-	"\x13open_abnormal_count\x18\x02 \x01(\x05R\x11openAbnormalCountJ\x04\b\x01\x10\x02R\x0fdraft_fee_count\"\xe6\x04\n" +
+	"\x13open_abnormal_count\x18\x02 \x01(\x05R\x11openAbnormalCountJ\x04\b\x01\x10\x02R\x0fdraft_fee_count\"\x83\x05\n" +
 	"\x17WorkbenchFinanceSummary\x12.\n" +
 	"\x13can_read_commission\x18\x01 \x01(\bR\x11canReadCommission\x122\n" +
-	"\x15can_manage_commission\x18\x02 \x01(\bR\x13canManageCommission\x12<\n" +
-	"\x1aconfirmed_commission_count\x18\x03 \x01(\x05R\x18confirmedCommissionCount\x124\n" +
-	"\x16pending_decrease_count\x18\x04 \x01(\x05R\x14pendingDecreaseCount\x12I\n" +
+	"\x15can_manage_commission\x18\x02 \x01(\bR\x13canManageCommission\x12O\n" +
+	"$pending_commission_application_count\x18\v \x01(\x05R!pendingCommissionApplicationCount\x12I\n" +
 	"!pending_correction_approval_count\x18\b \x01(\x05R\x1ependingCorrectionApprovalCount\x12o\n" +
 	"\x1cpending_correction_approvals\x18\t \x03(\v2-.workbench.v1.WorkbenchCorrectionApprovalItemR\x1apendingCorrectionApprovals\x12D\n" +
 	"\x1ecorrection_approvals_truncated\x18\n" +
-	" \x01(\bR\x1ccorrectionApprovalsTruncatedJ\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bR!pending_supplement_approval_countR\x1cpending_supplement_approvalsR\x1esupplement_approvals_truncated\"\xec\x02\n" +
+	" \x01(\bR\x1ccorrectionApprovalsTruncatedJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bR\x1aconfirmed_commission_countR\x16pending_decrease_countR!pending_supplement_approval_countR\x1cpending_supplement_approvalsR\x1esupplement_approvals_truncated\"\xec\x02\n" +
 	"\x1fWorkbenchCorrectionApprovalItem\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x19\n" +
@@ -3909,58 +2944,7 @@ const file_workbench_v1_workbench_proto_rawDesc = "" +
 	"\x11requested_by_name\x18\t \x01(\tR\x0frequestedByName\x12!\n" +
 	"\frequested_at\x18\n" +
 	" \x01(\tR\vrequestedAt\x12#\n" +
-	"\rbusiness_type\x18\v \x01(\tR\fbusinessType\"\xb6\x02\n" +
-	"\x18ListMyCommissionsRequest\x12\x12\n" +
-	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12D\n" +
-	"\x06status\x18\x03 \x01(\x0e2'.workbench.v1.WorkbenchCommissionStatusH\x00R\x06status\x88\x01\x01\x125\n" +
-	"\x14commission_date_from\x18\x04 \x01(\tH\x01R\x12commissionDateFrom\x88\x01\x01\x121\n" +
-	"\x12commission_date_to\x18\x05 \x01(\tH\x02R\x10commissionDateTo\x88\x01\x01B\t\n" +
-	"\a_statusB\x17\n" +
-	"\x15_commission_date_fromB\x15\n" +
-	"\x13_commission_date_to\"\xfe\x01\n" +
-	"\x19ListMyCommissionsResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
-	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\x12\x19\n" +
-	"\btrace_id\x18\x04 \x01(\tR\atraceId\x12\x14\n" +
-	"\x05total\x18\x05 \x01(\x03R\x05total\x12\x12\n" +
-	"\x04page\x18\x06 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\a \x01(\x05R\bpageSize\x127\n" +
-	"\x04data\x18\b \x03(\v2#.workbench.v1.WorkbenchMyCommissionR\x04data\"\x8c\x05\n" +
-	"\x15WorkbenchMyCommission\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
-	"\rcommission_no\x18\x02 \x01(\tR\fcommissionNo\x12?\n" +
-	"\x06status\x18\x03 \x01(\x0e2'.workbench.v1.WorkbenchCommissionStatusR\x06status\x12%\n" +
-	"\x0epersonnel_role\x18\x04 \x01(\tR\rpersonnelRole\x12 \n" +
-	"\trule_name\x18\x05 \x01(\tH\x00R\bruleName\x88\x01\x01\x120\n" +
-	"\x11calculation_basis\x18\x06 \x01(\tH\x01R\x10calculationBasis\x88\x01\x01\x12#\n" +
-	"\rbase_currency\x18\a \x01(\tR\fbaseCurrency\x12+\n" +
-	"\x11commission_amount\x18\b \x01(\tR\x10commissionAmount\x12'\n" +
-	"\x0fcommission_date\x18\t \x01(\tR\x0ecommissionDate\x12,\n" +
-	"\x0fverification_no\x18\n" +
-	" \x01(\tH\x02R\x0everificationNo\x88\x01\x01\x12\"\n" +
-	"\n" +
-	"netting_no\x18\v \x01(\tH\x03R\tnettingNo\x88\x01\x01\x12\x1d\n" +
-	"\n" +
-	"created_at\x18\f \x01(\tR\tcreatedAt\x12O\n" +
-	"\vadjustments\x18\r \x03(\v2-.workbench.v1.WorkbenchMyCommissionAdjustmentR\vadjustmentsB\f\n" +
-	"\n" +
-	"_rule_nameB\x14\n" +
-	"\x12_calculation_basisB\x12\n" +
-	"\x10_verification_noB\r\n" +
-	"\v_netting_no\"\xa5\x02\n" +
-	"\x1fWorkbenchMyCommissionAdjustment\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
-	"\radjustment_no\x18\x02 \x01(\tR\fadjustmentNo\x12\x1c\n" +
-	"\tdirection\x18\x03 \x01(\tR\tdirection\x12?\n" +
-	"\x06status\x18\x04 \x01(\x0e2'.workbench.v1.WorkbenchCommissionStatusR\x06status\x12\x16\n" +
-	"\x06amount\x18\x05 \x01(\tR\x06amount\x12\x16\n" +
-	"\x06reason\x18\x06 \x01(\tR\x06reason\x12\x1d\n" +
-	"\n" +
-	"created_at\x18\a \x01(\tR\tcreatedAt\x12\x1f\n" +
-	"\vsource_type\x18\b \x01(\tR\n" +
-	"sourceType\"K\n" +
+	"\rbusiness_type\x18\v \x01(\tR\fbusinessType\"K\n" +
 	"\x18ListMyReceivablesRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\"\xfe\x01\n" +
@@ -3999,46 +2983,7 @@ const file_workbench_v1_workbench_proto_rawDesc = "" +
 	"\x05total\x18\x05 \x01(\x03R\x05total\x12\x12\n" +
 	"\x04page\x18\x06 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\a \x01(\x05R\bpageSize\x126\n" +
-	"\x04data\x18\b \x03(\v2\".workbench.v1.WorkbenchRecentOrderR\x04data\"\x9a\x01\n" +
-	"\"ListMyApplicationCandidatesRequest\x12\x12\n" +
-	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12.\n" +
-	"\x10commission_month\x18\x03 \x01(\tH\x00R\x0fcommissionMonth\x88\x01\x01B\x13\n" +
-	"\x11_commission_month\"\x90\x02\n" +
-	"#ListMyApplicationCandidatesResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
-	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\x12\x19\n" +
-	"\btrace_id\x18\x04 \x01(\tR\atraceId\x12\x14\n" +
-	"\x05total\x18\x05 \x01(\x03R\x05total\x12\x12\n" +
-	"\x04page\x18\x06 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\a \x01(\x05R\bpageSize\x12?\n" +
-	"\x04data\x18\b \x03(\v2+.workbench.v1.WorkbenchApplicationCandidateR\x04data\"\x81\x05\n" +
-	"\x1dWorkbenchApplicationCandidate\x12,\n" +
-	"\x0fverification_id\x18\x01 \x01(\tH\x00R\x0everificationId\x88\x01\x01\x12,\n" +
-	"\x0fverification_no\x18\x02 \x01(\tH\x01R\x0everificationNo\x88\x01\x01\x12\"\n" +
-	"\n" +
-	"netting_id\x18\x03 \x01(\tH\x02R\tnettingId\x88\x01\x01\x12\"\n" +
-	"\n" +
-	"netting_no\x18\x04 \x01(\tH\x03R\tnettingNo\x88\x01\x01\x12'\n" +
-	"\x0fcommission_date\x18\x05 \x01(\tR\x0ecommissionDate\x12%\n" +
-	"\x0epersonnel_role\x18\x06 \x01(\tR\rpersonnelRole\x12\x1c\n" +
-	"\arule_id\x18\a \x01(\tH\x04R\x06ruleId\x88\x01\x01\x12 \n" +
-	"\trule_name\x18\b \x01(\tH\x05R\bruleName\x88\x01\x01\x120\n" +
-	"\x11calculation_basis\x18\t \x01(\tH\x06R\x10calculationBasis\x88\x01\x01\x12#\n" +
-	"\rbase_currency\x18\n" +
-	" \x01(\tR\fbaseCurrency\x12+\n" +
-	"\x11commission_amount\x18\v \x01(\tR\x10commissionAmount\x122\n" +
-	"\x15cny_commission_amount\x18\f \x01(\tR\x13cnyCommissionAmountB\x12\n" +
-	"\x10_verification_idB\x12\n" +
-	"\x10_verification_noB\r\n" +
-	"\v_netting_idB\r\n" +
-	"\v_netting_noB\n" +
-	"\n" +
-	"\b_rule_idB\f\n" +
-	"\n" +
-	"_rule_nameB\x14\n" +
-	"\x12_calculation_basis\"&\n" +
+	"\x04data\x18\b \x03(\v2\".workbench.v1.WorkbenchRecentOrderR\x04data\"&\n" +
 	"$SubmitMyCommissionApplicationRequest\"\xce\x01\n" +
 	"%SubmitMyCommissionApplicationResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
@@ -4068,15 +3013,16 @@ const file_workbench_v1_workbench_proto_rawDesc = "" +
 	"\x05total\x18\x05 \x01(\x03R\x05total\x12\x12\n" +
 	"\x04page\x18\x06 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\a \x01(\x05R\bpageSize\x12B\n" +
-	"\x04data\x18\b \x03(\v2..workbench.v1.WorkbenchMyCommissionApplicationR\x04data\"\x83\x05\n" +
+	"\x04data\x18\b \x03(\v2..workbench.v1.WorkbenchMyCommissionApplicationR\x04data\"\xa1\x05\n" +
 	" WorkbenchMyCommissionApplication\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12+\n" +
 	"\x11application_month\x18\x02 \x01(\tR\x10applicationMonth\x12\x1f\n" +
 	"\vcoverage_to\x18\x03 \x01(\tR\n" +
 	"coverageTo\x12J\n" +
 	"\x06status\x18\x04 \x01(\x0e22.workbench.v1.WorkbenchCommissionApplicationStatusR\x06status\x12\x18\n" +
-	"\aversion\x18\x05 \x01(\x04R\aversion\x12)\n" +
-	"\x10commission_count\x18\x06 \x01(\x05R\x0fcommissionCount\x12#\n" +
+	"\aversion\x18\x05 \x01(\x04R\aversion\x12\x1d\n" +
+	"\n" +
+	"line_count\x18\x06 \x01(\x05R\tlineCount\x12#\n" +
 	"\rbase_currency\x18\a \x01(\tR\fbaseCurrency\x126\n" +
 	"\x17total_commission_amount\x18\b \x01(\tR\x15totalCommissionAmount\x12=\n" +
 	"\x1btotal_cny_commission_amount\x18\t \x01(\tR\x18totalCnyCommissionAmount\x12!\n" +
@@ -4088,9 +3034,12 @@ const file_workbench_v1_workbench_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\r \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x0e \x01(\tR\tupdatedAtB\r\n" +
+	"updated_at\x18\x0e \x01(\tR\tupdatedAt\x12\x1c\n" +
+	"\apaid_at\x18\x0f \x01(\tH\x02R\x06paidAt\x88\x01\x01B\r\n" +
 	"\v_decided_atB\x12\n" +
-	"\x10_decision_reason\"8\n" +
+	"\x10_decision_reasonB\n" +
+	"\n" +
+	"\b_paid_at\"8\n" +
 	"!GetMyCommissionApplicationRequest\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x02R\x02id\"\xd1\x01\n" +
 	"\"GetMyCommissionApplicationResponse\x12\x18\n" +
@@ -4098,10 +3047,10 @@ const file_workbench_v1_workbench_proto_rawDesc = "" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x12\x19\n" +
 	"\btrace_id\x18\x04 \x01(\tR\atraceId\x12H\n" +
-	"\x04data\x18\x05 \x01(\v24.workbench.v1.WorkbenchMyCommissionApplicationDetailR\x04data\"\xba\x01\n" +
+	"\x04data\x18\x05 \x01(\v24.workbench.v1.WorkbenchMyCommissionApplicationDetailR\x04data\"\xbe\x01\n" +
 	"&WorkbenchMyCommissionApplicationDetail\x12P\n" +
-	"\vapplication\x18\x01 \x01(\v2..workbench.v1.WorkbenchMyCommissionApplicationR\vapplication\x12>\n" +
-	"\x05lines\x18\x02 \x03(\v2(.workbench.v1.WorkbenchMyApplicationLineR\x05lines\"\xb3\x04\n" +
+	"\vapplication\x18\x01 \x01(\v2..workbench.v1.WorkbenchMyCommissionApplicationR\vapplication\x12B\n" +
+	"\x05lines\x18\x02 \x03(\v2,.finance.v1.FinanceCommissionApplicationLineR\x05lines\"\xb3\x04\n" +
 	"\x1aWorkbenchMyApplicationLine\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
 	"\rcommission_id\x18\x02 \x01(\tR\fcommissionId\x12'\n" +
@@ -4179,26 +3128,44 @@ const file_workbench_v1_workbench_proto_rawDesc = "" +
 	"\x12abnormal_case_name\x18\n" +
 	" \x01(\tR\x10abnormalCaseName\x12\x1b\n" +
 	"\tmarked_at\x18\v \x01(\tR\bmarkedAt\x12A\n" +
-	"\x1dbusiness_write_blocked_reason\x18\f \x01(\tR\x1abusinessWriteBlockedReason*\xeb\x01\n" +
-	"\x19WorkbenchCommissionStatus\x12+\n" +
-	"'WORKBENCH_COMMISSION_STATUS_UNSPECIFIED\x10\x00\x12%\n" +
-	"!WORKBENCH_COMMISSION_STATUS_DRAFT\x10\x01\x12)\n" +
-	"%WORKBENCH_COMMISSION_STATUS_CONFIRMED\x10\x02\x12$\n" +
-	" WORKBENCH_COMMISSION_STATUS_PAID\x10\x03\x12)\n" +
-	"%WORKBENCH_COMMISSION_STATUS_CANCELLED\x10\x04*\x87\x02\n" +
+	"\x1dbusiness_write_blocked_reason\x18\f \x01(\tR\x1abusinessWriteBlockedReason\"'\n" +
+	"%PreviewMyCommissionApplicationRequest\"\xc6\x01\n" +
+	"&PreviewMyCommissionApplicationResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\x12\x19\n" +
+	"\btrace_id\x18\x04 \x01(\tR\atraceId\x129\n" +
+	"\x04data\x18\x05 \x01(\v2%.finance.v1.FinanceCommissionEstimateR\x04data\" \n" +
+	"\x1eGetMyCommissionEstimateRequest\"\xbf\x01\n" +
+	"\x1fGetMyCommissionEstimateResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\x12\x19\n" +
+	"\btrace_id\x18\x04 \x01(\tR\atraceId\x129\n" +
+	"\x04data\x18\x05 \x01(\v2%.finance.v1.FinanceCommissionEstimateR\x04data\"a\n" +
+	"$DeleteMyCommissionApplicationRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12)\n" +
+	"\x10expected_version\x18\x02 \x01(\x04R\x0fexpectedVersion\"\x8a\x01\n" +
+	"%DeleteMyCommissionApplicationResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\x12\x19\n" +
+	"\btrace_id\x18\x04 \x01(\tR\atraceId*\xb9\x02\n" +
 	"$WorkbenchCommissionApplicationStatus\x127\n" +
 	"3WORKBENCH_COMMISSION_APPLICATION_STATUS_UNSPECIFIED\x10\x00\x12:\n" +
 	"6WORKBENCH_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW\x10\x01\x124\n" +
 	"0WORKBENCH_COMMISSION_APPLICATION_STATUS_REJECTED\x10\x02\x124\n" +
-	"0WORKBENCH_COMMISSION_APPLICATION_STATUS_APPROVED\x10\x032\xa5\x0f\n" +
+	"0WORKBENCH_COMMISSION_APPLICATION_STATUS_APPROVED\x10\x03\x120\n" +
+	",WORKBENCH_COMMISSION_APPLICATION_STATUS_PAID\x10\x042\x97\x11\n" +
 	"\x10WorkbenchService\x12\x97\x01\n" +
 	"\x14GetWorkbenchOverview\x12).workbench.v1.GetWorkbenchOverviewRequest\x1a*.workbench.v1.GetWorkbenchOverviewResponse\"(\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/workbench/overview\x12\x94\x01\n" +
-	"\x11ListMyCommissions\x12&.workbench.v1.ListMyCommissionsRequest\x1a'.workbench.v1.ListMyCommissionsResponse\".\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02\"\x12 /api/v1/workbench/my-commissions\x12\x94\x01\n" +
 	"\x11ListMyReceivables\x12&.workbench.v1.ListMyReceivablesRequest\x1a'.workbench.v1.ListMyReceivablesResponse\".\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02\"\x12 /api/v1/workbench/my-receivables\x12\x99\x01\n" +
 	"\x12ListMyRecentOrders\x12'.workbench.v1.ListMyRecentOrdersRequest\x1a(.workbench.v1.ListMyRecentOrdersResponse\"0\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02$\x12\"/api/v1/workbench/my-recent-orders\x12\x99\x01\n" +
 	"\x12ListMyUnbilledFees\x12'.workbench.v1.ListMyUnbilledFeesRequest\x1a(.workbench.v1.ListMyUnbilledFeesResponse\"0\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02$\x12\"/api/v1/workbench/my-unbilled-fees\x12\xae\x01\n" +
-	"\x17ListMyOpenAbnormalCases\x12,.workbench.v1.ListMyOpenAbnormalCasesRequest\x1a-.workbench.v1.ListMyOpenAbnormalCasesResponse\"6\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02*\x12(/api/v1/workbench/my-open-abnormal-cases\x12\xba\x01\n" +
-	"\x1bListMyApplicationCandidates\x120.workbench.v1.ListMyApplicationCandidatesRequest\x1a1.workbench.v1.ListMyApplicationCandidatesResponse\"6\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02*\x12(/api/v1/workbench/application-candidates\x12\xcb\x01\n" +
+	"\x17ListMyOpenAbnormalCases\x12,.workbench.v1.ListMyOpenAbnormalCasesRequest\x1a-.workbench.v1.ListMyOpenAbnormalCasesResponse\"6\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02*\x12(/api/v1/workbench/my-open-abnormal-cases\x12\xcc\x01\n" +
+	"\x1ePreviewMyCommissionApplication\x123.workbench.v1.PreviewMyCommissionApplicationRequest\x1a4.workbench.v1.PreviewMyCommissionApplicationResponse\"?\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x023\x121/api/v1/workbench/commission-applications/preview\x12\xab\x01\n" +
+	"\x17GetMyCommissionEstimate\x12,.workbench.v1.GetMyCommissionEstimateRequest\x1a-.workbench.v1.GetMyCommissionEstimateResponse\"3\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02'\x12%/api/v1/workbench/commission-estimate\x12\xc6\x01\n" +
+	"\x1dDeleteMyCommissionApplication\x122.workbench.v1.DeleteMyCommissionApplicationRequest\x1a3.workbench.v1.DeleteMyCommissionApplicationResponse\"<\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x020*./api/v1/workbench/commission-applications/{id}\x12\xcb\x01\n" +
 	"\x1dSubmitMyCommissionApplication\x122.workbench.v1.SubmitMyCommissionApplicationRequest\x1a3.workbench.v1.SubmitMyCommissionApplicationResponse\"A\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x025:\x01*\"0/api/v1/workbench/commission-applications/submit\x12\xd3\x01\n" +
 	"\x1fResubmitMyCommissionApplication\x124.workbench.v1.ResubmitMyCommissionApplicationRequest\x1a5.workbench.v1.ResubmitMyCommissionApplicationResponse\"C\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x027:\x01*\"2/api/v1/workbench/commission-applications/resubmit\x12\xbe\x01\n" +
 	"\x1cListMyCommissionApplications\x121.workbench.v1.ListMyCommissionApplicationsRequest\x1a2.workbench.v1.ListMyCommissionApplicationsResponse\"7\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02+\x12)/api/v1/workbench/commission-applications\x12\xbd\x01\n" +
@@ -4216,110 +3183,97 @@ func file_workbench_v1_workbench_proto_rawDescGZIP() []byte {
 	return file_workbench_v1_workbench_proto_rawDescData
 }
 
-var file_workbench_v1_workbench_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_workbench_v1_workbench_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_workbench_v1_workbench_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_workbench_v1_workbench_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_workbench_v1_workbench_proto_goTypes = []any{
-	(WorkbenchCommissionStatus)(0),                  // 0: workbench.v1.WorkbenchCommissionStatus
-	(WorkbenchCommissionApplicationStatus)(0),       // 1: workbench.v1.WorkbenchCommissionApplicationStatus
-	(*GetWorkbenchOverviewRequest)(nil),             // 2: workbench.v1.GetWorkbenchOverviewRequest
-	(*GetWorkbenchOverviewResponse)(nil),            // 3: workbench.v1.GetWorkbenchOverviewResponse
-	(*GetWorkbenchOverviewData)(nil),                // 4: workbench.v1.GetWorkbenchOverviewData
-	(*WorkbenchApplicationSummary)(nil),             // 5: workbench.v1.WorkbenchApplicationSummary
-	(*WorkbenchApplyMonthGroup)(nil),                // 6: workbench.v1.WorkbenchApplyMonthGroup
-	(*WorkbenchApplicationBrief)(nil),               // 7: workbench.v1.WorkbenchApplicationBrief
-	(*WorkbenchCommissionSummary)(nil),              // 8: workbench.v1.WorkbenchCommissionSummary
-	(*WorkbenchEstimatedOpportunity)(nil),           // 9: workbench.v1.WorkbenchEstimatedOpportunity
-	(*WorkbenchRecentOrder)(nil),                    // 10: workbench.v1.WorkbenchRecentOrder
-	(*WorkbenchTodoSummary)(nil),                    // 11: workbench.v1.WorkbenchTodoSummary
-	(*WorkbenchFinanceSummary)(nil),                 // 12: workbench.v1.WorkbenchFinanceSummary
-	(*WorkbenchCorrectionApprovalItem)(nil),         // 13: workbench.v1.WorkbenchCorrectionApprovalItem
-	(*ListMyCommissionsRequest)(nil),                // 14: workbench.v1.ListMyCommissionsRequest
-	(*ListMyCommissionsResponse)(nil),               // 15: workbench.v1.ListMyCommissionsResponse
-	(*WorkbenchMyCommission)(nil),                   // 16: workbench.v1.WorkbenchMyCommission
-	(*WorkbenchMyCommissionAdjustment)(nil),         // 17: workbench.v1.WorkbenchMyCommissionAdjustment
-	(*ListMyReceivablesRequest)(nil),                // 18: workbench.v1.ListMyReceivablesRequest
-	(*ListMyReceivablesResponse)(nil),               // 19: workbench.v1.ListMyReceivablesResponse
-	(*WorkbenchMyReceivable)(nil),                   // 20: workbench.v1.WorkbenchMyReceivable
-	(*ListMyRecentOrdersRequest)(nil),               // 21: workbench.v1.ListMyRecentOrdersRequest
-	(*ListMyRecentOrdersResponse)(nil),              // 22: workbench.v1.ListMyRecentOrdersResponse
-	(*ListMyApplicationCandidatesRequest)(nil),      // 23: workbench.v1.ListMyApplicationCandidatesRequest
-	(*ListMyApplicationCandidatesResponse)(nil),     // 24: workbench.v1.ListMyApplicationCandidatesResponse
-	(*WorkbenchApplicationCandidate)(nil),           // 25: workbench.v1.WorkbenchApplicationCandidate
-	(*SubmitMyCommissionApplicationRequest)(nil),    // 26: workbench.v1.SubmitMyCommissionApplicationRequest
-	(*SubmitMyCommissionApplicationResponse)(nil),   // 27: workbench.v1.SubmitMyCommissionApplicationResponse
-	(*ResubmitMyCommissionApplicationRequest)(nil),  // 28: workbench.v1.ResubmitMyCommissionApplicationRequest
-	(*ResubmitMyCommissionApplicationResponse)(nil), // 29: workbench.v1.ResubmitMyCommissionApplicationResponse
-	(*ListMyCommissionApplicationsRequest)(nil),     // 30: workbench.v1.ListMyCommissionApplicationsRequest
-	(*ListMyCommissionApplicationsResponse)(nil),    // 31: workbench.v1.ListMyCommissionApplicationsResponse
-	(*WorkbenchMyCommissionApplication)(nil),        // 32: workbench.v1.WorkbenchMyCommissionApplication
-	(*GetMyCommissionApplicationRequest)(nil),       // 33: workbench.v1.GetMyCommissionApplicationRequest
-	(*GetMyCommissionApplicationResponse)(nil),      // 34: workbench.v1.GetMyCommissionApplicationResponse
-	(*WorkbenchMyCommissionApplicationDetail)(nil),  // 35: workbench.v1.WorkbenchMyCommissionApplicationDetail
-	(*WorkbenchMyApplicationLine)(nil),              // 36: workbench.v1.WorkbenchMyApplicationLine
-	(*ListMyUnbilledFeesRequest)(nil),               // 37: workbench.v1.ListMyUnbilledFeesRequest
-	(*ListMyUnbilledFeesResponse)(nil),              // 38: workbench.v1.ListMyUnbilledFeesResponse
-	(*WorkbenchUnbilledFee)(nil),                    // 39: workbench.v1.WorkbenchUnbilledFee
-	(*ListMyOpenAbnormalCasesRequest)(nil),          // 40: workbench.v1.ListMyOpenAbnormalCasesRequest
-	(*ListMyOpenAbnormalCasesResponse)(nil),         // 41: workbench.v1.ListMyOpenAbnormalCasesResponse
-	(*WorkbenchOpenAbnormalCase)(nil),               // 42: workbench.v1.WorkbenchOpenAbnormalCase
+	(WorkbenchCommissionApplicationStatus)(0),       // 0: workbench.v1.WorkbenchCommissionApplicationStatus
+	(*GetWorkbenchOverviewRequest)(nil),             // 1: workbench.v1.GetWorkbenchOverviewRequest
+	(*GetWorkbenchOverviewResponse)(nil),            // 2: workbench.v1.GetWorkbenchOverviewResponse
+	(*GetWorkbenchOverviewData)(nil),                // 3: workbench.v1.GetWorkbenchOverviewData
+	(*WorkbenchRecentOrder)(nil),                    // 4: workbench.v1.WorkbenchRecentOrder
+	(*WorkbenchTodoSummary)(nil),                    // 5: workbench.v1.WorkbenchTodoSummary
+	(*WorkbenchFinanceSummary)(nil),                 // 6: workbench.v1.WorkbenchFinanceSummary
+	(*WorkbenchCorrectionApprovalItem)(nil),         // 7: workbench.v1.WorkbenchCorrectionApprovalItem
+	(*ListMyReceivablesRequest)(nil),                // 8: workbench.v1.ListMyReceivablesRequest
+	(*ListMyReceivablesResponse)(nil),               // 9: workbench.v1.ListMyReceivablesResponse
+	(*WorkbenchMyReceivable)(nil),                   // 10: workbench.v1.WorkbenchMyReceivable
+	(*ListMyRecentOrdersRequest)(nil),               // 11: workbench.v1.ListMyRecentOrdersRequest
+	(*ListMyRecentOrdersResponse)(nil),              // 12: workbench.v1.ListMyRecentOrdersResponse
+	(*SubmitMyCommissionApplicationRequest)(nil),    // 13: workbench.v1.SubmitMyCommissionApplicationRequest
+	(*SubmitMyCommissionApplicationResponse)(nil),   // 14: workbench.v1.SubmitMyCommissionApplicationResponse
+	(*ResubmitMyCommissionApplicationRequest)(nil),  // 15: workbench.v1.ResubmitMyCommissionApplicationRequest
+	(*ResubmitMyCommissionApplicationResponse)(nil), // 16: workbench.v1.ResubmitMyCommissionApplicationResponse
+	(*ListMyCommissionApplicationsRequest)(nil),     // 17: workbench.v1.ListMyCommissionApplicationsRequest
+	(*ListMyCommissionApplicationsResponse)(nil),    // 18: workbench.v1.ListMyCommissionApplicationsResponse
+	(*WorkbenchMyCommissionApplication)(nil),        // 19: workbench.v1.WorkbenchMyCommissionApplication
+	(*GetMyCommissionApplicationRequest)(nil),       // 20: workbench.v1.GetMyCommissionApplicationRequest
+	(*GetMyCommissionApplicationResponse)(nil),      // 21: workbench.v1.GetMyCommissionApplicationResponse
+	(*WorkbenchMyCommissionApplicationDetail)(nil),  // 22: workbench.v1.WorkbenchMyCommissionApplicationDetail
+	(*WorkbenchMyApplicationLine)(nil),              // 23: workbench.v1.WorkbenchMyApplicationLine
+	(*ListMyUnbilledFeesRequest)(nil),               // 24: workbench.v1.ListMyUnbilledFeesRequest
+	(*ListMyUnbilledFeesResponse)(nil),              // 25: workbench.v1.ListMyUnbilledFeesResponse
+	(*WorkbenchUnbilledFee)(nil),                    // 26: workbench.v1.WorkbenchUnbilledFee
+	(*ListMyOpenAbnormalCasesRequest)(nil),          // 27: workbench.v1.ListMyOpenAbnormalCasesRequest
+	(*ListMyOpenAbnormalCasesResponse)(nil),         // 28: workbench.v1.ListMyOpenAbnormalCasesResponse
+	(*WorkbenchOpenAbnormalCase)(nil),               // 29: workbench.v1.WorkbenchOpenAbnormalCase
+	(*PreviewMyCommissionApplicationRequest)(nil),   // 30: workbench.v1.PreviewMyCommissionApplicationRequest
+	(*PreviewMyCommissionApplicationResponse)(nil),  // 31: workbench.v1.PreviewMyCommissionApplicationResponse
+	(*GetMyCommissionEstimateRequest)(nil),          // 32: workbench.v1.GetMyCommissionEstimateRequest
+	(*GetMyCommissionEstimateResponse)(nil),         // 33: workbench.v1.GetMyCommissionEstimateResponse
+	(*DeleteMyCommissionApplicationRequest)(nil),    // 34: workbench.v1.DeleteMyCommissionApplicationRequest
+	(*DeleteMyCommissionApplicationResponse)(nil),   // 35: workbench.v1.DeleteMyCommissionApplicationResponse
+	(*v1.FinanceCommissionApplicationLine)(nil),     // 36: finance.v1.FinanceCommissionApplicationLine
+	(*v1.FinanceCommissionEstimate)(nil),            // 37: finance.v1.FinanceCommissionEstimate
 }
 var file_workbench_v1_workbench_proto_depIdxs = []int32{
-	4,  // 0: workbench.v1.GetWorkbenchOverviewResponse.data:type_name -> workbench.v1.GetWorkbenchOverviewData
-	8,  // 1: workbench.v1.GetWorkbenchOverviewData.commission_summary:type_name -> workbench.v1.WorkbenchCommissionSummary
-	10, // 2: workbench.v1.GetWorkbenchOverviewData.recent_orders:type_name -> workbench.v1.WorkbenchRecentOrder
-	11, // 3: workbench.v1.GetWorkbenchOverviewData.todos:type_name -> workbench.v1.WorkbenchTodoSummary
-	12, // 4: workbench.v1.GetWorkbenchOverviewData.finance:type_name -> workbench.v1.WorkbenchFinanceSummary
-	5,  // 5: workbench.v1.GetWorkbenchOverviewData.application_summary:type_name -> workbench.v1.WorkbenchApplicationSummary
-	6,  // 6: workbench.v1.WorkbenchApplicationSummary.apply_groups:type_name -> workbench.v1.WorkbenchApplyMonthGroup
-	7,  // 7: workbench.v1.WorkbenchApplicationSummary.latest_application:type_name -> workbench.v1.WorkbenchApplicationBrief
-	1,  // 8: workbench.v1.WorkbenchApplicationBrief.status:type_name -> workbench.v1.WorkbenchCommissionApplicationStatus
-	9,  // 9: workbench.v1.WorkbenchCommissionSummary.estimated:type_name -> workbench.v1.WorkbenchEstimatedOpportunity
-	13, // 10: workbench.v1.WorkbenchFinanceSummary.pending_correction_approvals:type_name -> workbench.v1.WorkbenchCorrectionApprovalItem
-	0,  // 11: workbench.v1.ListMyCommissionsRequest.status:type_name -> workbench.v1.WorkbenchCommissionStatus
-	16, // 12: workbench.v1.ListMyCommissionsResponse.data:type_name -> workbench.v1.WorkbenchMyCommission
-	0,  // 13: workbench.v1.WorkbenchMyCommission.status:type_name -> workbench.v1.WorkbenchCommissionStatus
-	17, // 14: workbench.v1.WorkbenchMyCommission.adjustments:type_name -> workbench.v1.WorkbenchMyCommissionAdjustment
-	0,  // 15: workbench.v1.WorkbenchMyCommissionAdjustment.status:type_name -> workbench.v1.WorkbenchCommissionStatus
-	20, // 16: workbench.v1.ListMyReceivablesResponse.data:type_name -> workbench.v1.WorkbenchMyReceivable
-	10, // 17: workbench.v1.ListMyRecentOrdersResponse.data:type_name -> workbench.v1.WorkbenchRecentOrder
-	25, // 18: workbench.v1.ListMyApplicationCandidatesResponse.data:type_name -> workbench.v1.WorkbenchApplicationCandidate
-	32, // 19: workbench.v1.SubmitMyCommissionApplicationResponse.data:type_name -> workbench.v1.WorkbenchMyCommissionApplication
-	32, // 20: workbench.v1.ResubmitMyCommissionApplicationResponse.data:type_name -> workbench.v1.WorkbenchMyCommissionApplication
-	1,  // 21: workbench.v1.ListMyCommissionApplicationsRequest.status:type_name -> workbench.v1.WorkbenchCommissionApplicationStatus
-	32, // 22: workbench.v1.ListMyCommissionApplicationsResponse.data:type_name -> workbench.v1.WorkbenchMyCommissionApplication
-	1,  // 23: workbench.v1.WorkbenchMyCommissionApplication.status:type_name -> workbench.v1.WorkbenchCommissionApplicationStatus
-	35, // 24: workbench.v1.GetMyCommissionApplicationResponse.data:type_name -> workbench.v1.WorkbenchMyCommissionApplicationDetail
-	32, // 25: workbench.v1.WorkbenchMyCommissionApplicationDetail.application:type_name -> workbench.v1.WorkbenchMyCommissionApplication
-	36, // 26: workbench.v1.WorkbenchMyCommissionApplicationDetail.lines:type_name -> workbench.v1.WorkbenchMyApplicationLine
-	39, // 27: workbench.v1.ListMyUnbilledFeesResponse.data:type_name -> workbench.v1.WorkbenchUnbilledFee
-	42, // 28: workbench.v1.ListMyOpenAbnormalCasesResponse.data:type_name -> workbench.v1.WorkbenchOpenAbnormalCase
-	2,  // 29: workbench.v1.WorkbenchService.GetWorkbenchOverview:input_type -> workbench.v1.GetWorkbenchOverviewRequest
-	14, // 30: workbench.v1.WorkbenchService.ListMyCommissions:input_type -> workbench.v1.ListMyCommissionsRequest
-	18, // 31: workbench.v1.WorkbenchService.ListMyReceivables:input_type -> workbench.v1.ListMyReceivablesRequest
-	21, // 32: workbench.v1.WorkbenchService.ListMyRecentOrders:input_type -> workbench.v1.ListMyRecentOrdersRequest
-	37, // 33: workbench.v1.WorkbenchService.ListMyUnbilledFees:input_type -> workbench.v1.ListMyUnbilledFeesRequest
-	40, // 34: workbench.v1.WorkbenchService.ListMyOpenAbnormalCases:input_type -> workbench.v1.ListMyOpenAbnormalCasesRequest
-	23, // 35: workbench.v1.WorkbenchService.ListMyApplicationCandidates:input_type -> workbench.v1.ListMyApplicationCandidatesRequest
-	26, // 36: workbench.v1.WorkbenchService.SubmitMyCommissionApplication:input_type -> workbench.v1.SubmitMyCommissionApplicationRequest
-	28, // 37: workbench.v1.WorkbenchService.ResubmitMyCommissionApplication:input_type -> workbench.v1.ResubmitMyCommissionApplicationRequest
-	30, // 38: workbench.v1.WorkbenchService.ListMyCommissionApplications:input_type -> workbench.v1.ListMyCommissionApplicationsRequest
-	33, // 39: workbench.v1.WorkbenchService.GetMyCommissionApplication:input_type -> workbench.v1.GetMyCommissionApplicationRequest
-	3,  // 40: workbench.v1.WorkbenchService.GetWorkbenchOverview:output_type -> workbench.v1.GetWorkbenchOverviewResponse
-	15, // 41: workbench.v1.WorkbenchService.ListMyCommissions:output_type -> workbench.v1.ListMyCommissionsResponse
-	19, // 42: workbench.v1.WorkbenchService.ListMyReceivables:output_type -> workbench.v1.ListMyReceivablesResponse
-	22, // 43: workbench.v1.WorkbenchService.ListMyRecentOrders:output_type -> workbench.v1.ListMyRecentOrdersResponse
-	38, // 44: workbench.v1.WorkbenchService.ListMyUnbilledFees:output_type -> workbench.v1.ListMyUnbilledFeesResponse
-	41, // 45: workbench.v1.WorkbenchService.ListMyOpenAbnormalCases:output_type -> workbench.v1.ListMyOpenAbnormalCasesResponse
-	24, // 46: workbench.v1.WorkbenchService.ListMyApplicationCandidates:output_type -> workbench.v1.ListMyApplicationCandidatesResponse
-	27, // 47: workbench.v1.WorkbenchService.SubmitMyCommissionApplication:output_type -> workbench.v1.SubmitMyCommissionApplicationResponse
-	29, // 48: workbench.v1.WorkbenchService.ResubmitMyCommissionApplication:output_type -> workbench.v1.ResubmitMyCommissionApplicationResponse
-	31, // 49: workbench.v1.WorkbenchService.ListMyCommissionApplications:output_type -> workbench.v1.ListMyCommissionApplicationsResponse
-	34, // 50: workbench.v1.WorkbenchService.GetMyCommissionApplication:output_type -> workbench.v1.GetMyCommissionApplicationResponse
-	40, // [40:51] is the sub-list for method output_type
-	29, // [29:40] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	3,  // 0: workbench.v1.GetWorkbenchOverviewResponse.data:type_name -> workbench.v1.GetWorkbenchOverviewData
+	4,  // 1: workbench.v1.GetWorkbenchOverviewData.recent_orders:type_name -> workbench.v1.WorkbenchRecentOrder
+	5,  // 2: workbench.v1.GetWorkbenchOverviewData.todos:type_name -> workbench.v1.WorkbenchTodoSummary
+	6,  // 3: workbench.v1.GetWorkbenchOverviewData.finance:type_name -> workbench.v1.WorkbenchFinanceSummary
+	7,  // 4: workbench.v1.WorkbenchFinanceSummary.pending_correction_approvals:type_name -> workbench.v1.WorkbenchCorrectionApprovalItem
+	10, // 5: workbench.v1.ListMyReceivablesResponse.data:type_name -> workbench.v1.WorkbenchMyReceivable
+	4,  // 6: workbench.v1.ListMyRecentOrdersResponse.data:type_name -> workbench.v1.WorkbenchRecentOrder
+	19, // 7: workbench.v1.SubmitMyCommissionApplicationResponse.data:type_name -> workbench.v1.WorkbenchMyCommissionApplication
+	19, // 8: workbench.v1.ResubmitMyCommissionApplicationResponse.data:type_name -> workbench.v1.WorkbenchMyCommissionApplication
+	0,  // 9: workbench.v1.ListMyCommissionApplicationsRequest.status:type_name -> workbench.v1.WorkbenchCommissionApplicationStatus
+	19, // 10: workbench.v1.ListMyCommissionApplicationsResponse.data:type_name -> workbench.v1.WorkbenchMyCommissionApplication
+	0,  // 11: workbench.v1.WorkbenchMyCommissionApplication.status:type_name -> workbench.v1.WorkbenchCommissionApplicationStatus
+	22, // 12: workbench.v1.GetMyCommissionApplicationResponse.data:type_name -> workbench.v1.WorkbenchMyCommissionApplicationDetail
+	19, // 13: workbench.v1.WorkbenchMyCommissionApplicationDetail.application:type_name -> workbench.v1.WorkbenchMyCommissionApplication
+	36, // 14: workbench.v1.WorkbenchMyCommissionApplicationDetail.lines:type_name -> finance.v1.FinanceCommissionApplicationLine
+	26, // 15: workbench.v1.ListMyUnbilledFeesResponse.data:type_name -> workbench.v1.WorkbenchUnbilledFee
+	29, // 16: workbench.v1.ListMyOpenAbnormalCasesResponse.data:type_name -> workbench.v1.WorkbenchOpenAbnormalCase
+	37, // 17: workbench.v1.PreviewMyCommissionApplicationResponse.data:type_name -> finance.v1.FinanceCommissionEstimate
+	37, // 18: workbench.v1.GetMyCommissionEstimateResponse.data:type_name -> finance.v1.FinanceCommissionEstimate
+	1,  // 19: workbench.v1.WorkbenchService.GetWorkbenchOverview:input_type -> workbench.v1.GetWorkbenchOverviewRequest
+	8,  // 20: workbench.v1.WorkbenchService.ListMyReceivables:input_type -> workbench.v1.ListMyReceivablesRequest
+	11, // 21: workbench.v1.WorkbenchService.ListMyRecentOrders:input_type -> workbench.v1.ListMyRecentOrdersRequest
+	24, // 22: workbench.v1.WorkbenchService.ListMyUnbilledFees:input_type -> workbench.v1.ListMyUnbilledFeesRequest
+	27, // 23: workbench.v1.WorkbenchService.ListMyOpenAbnormalCases:input_type -> workbench.v1.ListMyOpenAbnormalCasesRequest
+	30, // 24: workbench.v1.WorkbenchService.PreviewMyCommissionApplication:input_type -> workbench.v1.PreviewMyCommissionApplicationRequest
+	32, // 25: workbench.v1.WorkbenchService.GetMyCommissionEstimate:input_type -> workbench.v1.GetMyCommissionEstimateRequest
+	34, // 26: workbench.v1.WorkbenchService.DeleteMyCommissionApplication:input_type -> workbench.v1.DeleteMyCommissionApplicationRequest
+	13, // 27: workbench.v1.WorkbenchService.SubmitMyCommissionApplication:input_type -> workbench.v1.SubmitMyCommissionApplicationRequest
+	15, // 28: workbench.v1.WorkbenchService.ResubmitMyCommissionApplication:input_type -> workbench.v1.ResubmitMyCommissionApplicationRequest
+	17, // 29: workbench.v1.WorkbenchService.ListMyCommissionApplications:input_type -> workbench.v1.ListMyCommissionApplicationsRequest
+	20, // 30: workbench.v1.WorkbenchService.GetMyCommissionApplication:input_type -> workbench.v1.GetMyCommissionApplicationRequest
+	2,  // 31: workbench.v1.WorkbenchService.GetWorkbenchOverview:output_type -> workbench.v1.GetWorkbenchOverviewResponse
+	9,  // 32: workbench.v1.WorkbenchService.ListMyReceivables:output_type -> workbench.v1.ListMyReceivablesResponse
+	12, // 33: workbench.v1.WorkbenchService.ListMyRecentOrders:output_type -> workbench.v1.ListMyRecentOrdersResponse
+	25, // 34: workbench.v1.WorkbenchService.ListMyUnbilledFees:output_type -> workbench.v1.ListMyUnbilledFeesResponse
+	28, // 35: workbench.v1.WorkbenchService.ListMyOpenAbnormalCases:output_type -> workbench.v1.ListMyOpenAbnormalCasesResponse
+	31, // 36: workbench.v1.WorkbenchService.PreviewMyCommissionApplication:output_type -> workbench.v1.PreviewMyCommissionApplicationResponse
+	33, // 37: workbench.v1.WorkbenchService.GetMyCommissionEstimate:output_type -> workbench.v1.GetMyCommissionEstimateResponse
+	35, // 38: workbench.v1.WorkbenchService.DeleteMyCommissionApplication:output_type -> workbench.v1.DeleteMyCommissionApplicationResponse
+	14, // 39: workbench.v1.WorkbenchService.SubmitMyCommissionApplication:output_type -> workbench.v1.SubmitMyCommissionApplicationResponse
+	16, // 40: workbench.v1.WorkbenchService.ResubmitMyCommissionApplication:output_type -> workbench.v1.ResubmitMyCommissionApplicationResponse
+	18, // 41: workbench.v1.WorkbenchService.ListMyCommissionApplications:output_type -> workbench.v1.ListMyCommissionApplicationsResponse
+	21, // 42: workbench.v1.WorkbenchService.GetMyCommissionApplication:output_type -> workbench.v1.GetMyCommissionApplicationResponse
+	31, // [31:43] is the sub-list for method output_type
+	19, // [19:31] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_workbench_v1_workbench_proto_init() }
@@ -4328,22 +3282,17 @@ func file_workbench_v1_workbench_proto_init() {
 		return
 	}
 	file_workbench_v1_workbench_proto_msgTypes[2].OneofWrappers = []any{}
-	file_workbench_v1_workbench_proto_msgTypes[3].OneofWrappers = []any{}
-	file_workbench_v1_workbench_proto_msgTypes[12].OneofWrappers = []any{}
-	file_workbench_v1_workbench_proto_msgTypes[14].OneofWrappers = []any{}
+	file_workbench_v1_workbench_proto_msgTypes[9].OneofWrappers = []any{}
+	file_workbench_v1_workbench_proto_msgTypes[16].OneofWrappers = []any{}
 	file_workbench_v1_workbench_proto_msgTypes[18].OneofWrappers = []any{}
-	file_workbench_v1_workbench_proto_msgTypes[21].OneofWrappers = []any{}
-	file_workbench_v1_workbench_proto_msgTypes[23].OneofWrappers = []any{}
-	file_workbench_v1_workbench_proto_msgTypes[28].OneofWrappers = []any{}
-	file_workbench_v1_workbench_proto_msgTypes[30].OneofWrappers = []any{}
-	file_workbench_v1_workbench_proto_msgTypes[34].OneofWrappers = []any{}
+	file_workbench_v1_workbench_proto_msgTypes[22].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workbench_v1_workbench_proto_rawDesc), len(file_workbench_v1_workbench_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   41,
+			NumEnums:      1,
+			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -149,31 +149,11 @@ func TestFinanceNettingTransactionPostgres(t *testing.T) {
 		}
 	})
 
-	t.Run("并发确认两张草稿对冲恰好一个成功", func(t *testing.T) {
+	t.Run("并发创建两张对冲恰好一个成功", func(t *testing.T) {
 		fixture := newNettingPostgresFixture(t, data)
 		usecase := fixture.newUsecase()
-		first, err := usecase.Create(context.Background(), fixture.organizationID, fixture.actorID, fixture.input("confirm-a"))
-		if err != nil {
-			t.Fatalf("创建第一张对冲: %v", err)
-		}
-		second, err := usecase.Create(context.Background(), fixture.organizationID, fixture.actorID, fixture.input("confirm-b"))
-		if err != nil {
-			t.Fatalf("创建第二张对冲: %v", err)
-		}
-
-		start := make(chan struct{})
-		results := make(chan error, 2)
-		for _, netting := range []*biz.FinanceNetting{first, second} {
-			go func(target *biz.FinanceNetting) {
-				<-start
-				ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-				defer cancel()
-				_, confirmErr := usecase.Confirm(ctx, []uuid.UUID{fixture.organizationID}, fixture.actorUserID, target.ID, target.Version)
-				results <- confirmErr
-			}(netting)
-		}
-		close(start)
-		collected := []error{<-results, <-results}
+		results := createNettingsConcurrently(usecase, fixture.organizationID, fixture.actorID, fixture.input("first"), fixture.input("second"))
+		collected := []error{results[0].err, results[1].err}
 		successes, balanceRejected := 0, 0
 		for _, resultErr := range collected {
 			switch {
@@ -182,11 +162,11 @@ func TestFinanceNettingTransactionPostgres(t *testing.T) {
 			case errors.Is(resultErr, biz.ErrFinanceNettingBalance):
 				balanceRejected++
 			default:
-				t.Fatalf("并发确认出现意外错误: %v", resultErr)
+				t.Fatalf("并发创建出现意外错误: %v", resultErr)
 			}
 		}
 		if successes != 1 || balanceRejected != 1 {
-			t.Fatalf("并发确认结果 = 成功 %d、余额拒绝 %d，期望各 1", successes, balanceRejected)
+			t.Fatalf("并发创建结果 = 成功 %d、余额拒绝 %d，期望各 1", successes, balanceRejected)
 		}
 		receivableNetted, receivableUnverified := fixture.billBalance(t, fixture.receivableBillID)
 		payableNetted, _ := fixture.billBalance(t, fixture.payableBillID)

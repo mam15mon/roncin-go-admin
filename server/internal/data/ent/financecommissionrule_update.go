@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionrule"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionruleassignment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
@@ -216,21 +215,6 @@ func (_u *FinanceCommissionRuleUpdate) AddVersion(v int64) *FinanceCommissionRul
 	return _u
 }
 
-// AddCommissionIDs adds the "commissions" edge to the FinanceCommission entity by IDs.
-func (_u *FinanceCommissionRuleUpdate) AddCommissionIDs(ids ...uuid.UUID) *FinanceCommissionRuleUpdate {
-	_u.mutation.AddCommissionIDs(ids...)
-	return _u
-}
-
-// AddCommissions adds the "commissions" edges to the FinanceCommission entity.
-func (_u *FinanceCommissionRuleUpdate) AddCommissions(v ...*FinanceCommission) *FinanceCommissionRuleUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddCommissionIDs(ids...)
-}
-
 // AddAssignmentIDs adds the "assignments" edge to the FinanceCommissionRuleAssignment entity by IDs.
 func (_u *FinanceCommissionRuleUpdate) AddAssignmentIDs(ids ...uuid.UUID) *FinanceCommissionRuleUpdate {
 	_u.mutation.AddAssignmentIDs(ids...)
@@ -249,27 +233,6 @@ func (_u *FinanceCommissionRuleUpdate) AddAssignments(v ...*FinanceCommissionRul
 // Mutation returns the FinanceCommissionRuleMutation object of the builder.
 func (_u *FinanceCommissionRuleUpdate) Mutation() *FinanceCommissionRuleMutation {
 	return _u.mutation
-}
-
-// ClearCommissions clears all "commissions" edges to the FinanceCommission entity.
-func (_u *FinanceCommissionRuleUpdate) ClearCommissions() *FinanceCommissionRuleUpdate {
-	_u.mutation.ClearCommissions()
-	return _u
-}
-
-// RemoveCommissionIDs removes the "commissions" edge to FinanceCommission entities by IDs.
-func (_u *FinanceCommissionRuleUpdate) RemoveCommissionIDs(ids ...uuid.UUID) *FinanceCommissionRuleUpdate {
-	_u.mutation.RemoveCommissionIDs(ids...)
-	return _u
-}
-
-// RemoveCommissions removes "commissions" edges to FinanceCommission entities.
-func (_u *FinanceCommissionRuleUpdate) RemoveCommissions(v ...*FinanceCommission) *FinanceCommissionRuleUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveCommissionIDs(ids...)
 }
 
 // ClearAssignments clears all "assignments" edges to the FinanceCommissionRuleAssignment entity.
@@ -432,51 +395,6 @@ func (_u *FinanceCommissionRuleUpdate) sqlSave(ctx context.Context) (_node int, 
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
 		_spec.AddField(financecommissionrule.FieldVersion, field.TypeUint64, value)
-	}
-	if _u.mutation.CommissionsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financecommissionrule.CommissionsTable,
-			Columns: []string{financecommissionrule.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedCommissionsIDs(); len(nodes) > 0 && !_u.mutation.CommissionsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financecommissionrule.CommissionsTable,
-			Columns: []string{financecommissionrule.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CommissionsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financecommissionrule.CommissionsTable,
-			Columns: []string{financecommissionrule.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.AssignmentsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -728,21 +646,6 @@ func (_u *FinanceCommissionRuleUpdateOne) AddVersion(v int64) *FinanceCommission
 	return _u
 }
 
-// AddCommissionIDs adds the "commissions" edge to the FinanceCommission entity by IDs.
-func (_u *FinanceCommissionRuleUpdateOne) AddCommissionIDs(ids ...uuid.UUID) *FinanceCommissionRuleUpdateOne {
-	_u.mutation.AddCommissionIDs(ids...)
-	return _u
-}
-
-// AddCommissions adds the "commissions" edges to the FinanceCommission entity.
-func (_u *FinanceCommissionRuleUpdateOne) AddCommissions(v ...*FinanceCommission) *FinanceCommissionRuleUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddCommissionIDs(ids...)
-}
-
 // AddAssignmentIDs adds the "assignments" edge to the FinanceCommissionRuleAssignment entity by IDs.
 func (_u *FinanceCommissionRuleUpdateOne) AddAssignmentIDs(ids ...uuid.UUID) *FinanceCommissionRuleUpdateOne {
 	_u.mutation.AddAssignmentIDs(ids...)
@@ -761,27 +664,6 @@ func (_u *FinanceCommissionRuleUpdateOne) AddAssignments(v ...*FinanceCommission
 // Mutation returns the FinanceCommissionRuleMutation object of the builder.
 func (_u *FinanceCommissionRuleUpdateOne) Mutation() *FinanceCommissionRuleMutation {
 	return _u.mutation
-}
-
-// ClearCommissions clears all "commissions" edges to the FinanceCommission entity.
-func (_u *FinanceCommissionRuleUpdateOne) ClearCommissions() *FinanceCommissionRuleUpdateOne {
-	_u.mutation.ClearCommissions()
-	return _u
-}
-
-// RemoveCommissionIDs removes the "commissions" edge to FinanceCommission entities by IDs.
-func (_u *FinanceCommissionRuleUpdateOne) RemoveCommissionIDs(ids ...uuid.UUID) *FinanceCommissionRuleUpdateOne {
-	_u.mutation.RemoveCommissionIDs(ids...)
-	return _u
-}
-
-// RemoveCommissions removes "commissions" edges to FinanceCommission entities.
-func (_u *FinanceCommissionRuleUpdateOne) RemoveCommissions(v ...*FinanceCommission) *FinanceCommissionRuleUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveCommissionIDs(ids...)
 }
 
 // ClearAssignments clears all "assignments" edges to the FinanceCommissionRuleAssignment entity.
@@ -974,51 +856,6 @@ func (_u *FinanceCommissionRuleUpdateOne) sqlSave(ctx context.Context) (_node *F
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
 		_spec.AddField(financecommissionrule.FieldVersion, field.TypeUint64, value)
-	}
-	if _u.mutation.CommissionsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financecommissionrule.CommissionsTable,
-			Columns: []string{financecommissionrule.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedCommissionsIDs(); len(nodes) > 0 && !_u.mutation.CommissionsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financecommissionrule.CommissionsTable,
-			Columns: []string{financecommissionrule.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CommissionsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financecommissionrule.CommissionsTable,
-			Columns: []string{financecommissionrule.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.AssignmentsCleared() {
 		edge := &sqlgraph.EdgeSpec{

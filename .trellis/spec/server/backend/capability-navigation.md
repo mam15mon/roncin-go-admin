@@ -17,22 +17,21 @@
 | 进口本票承接服务 | `biz/order_import_handling.go`、`data/order_import_handling.go`（见 order-import-handling） | 固定五服务/不可变前后事件、Order版本及flow原子派生、SI真实单证快照与服务完结门禁 | 自定义流程平台、共享到达自动完成、镜像服务版本、服务成功自动放货/审核/核销 |
 | 海运改单/作废/模式切换 | `sea_document_change.go`、`order_shipping_document.go` | 改单历史、财务门禁、不可变版本 | 跳过 Preview 直接改单 |
 | 统一订单审核锁 | `order_lock.go` | 人工审核资料与费用快照、解锁审批、固定锁序；结算不自动锁 | 独立费用审核门禁、拼接角色审核资格 |
-| 订单费用 | `order_fee.go`、`order_fee_quantity_preview.go` | 未锁未建账的逐费写入、分批建账能力、事务内提成经济重算、来源数量建议 | 用整票状态拦截无关费用、把 canEdit 当删除权限 |
+| 订单费用 | `order_fee.go`、`order_fee_quantity_preview.go` | 未锁未建账的逐费写入、分批建账能力、来源数量建议 | 用整票状态拦截无关费用、把 canEdit 当删除权限 |
 | 费用摘要与补审 | `order_fee_review.go`、`order_fee_correction*.go` | 当前摘要/历史只读；锁后 ADD/REPLACE/VOID、源费账务回退、补审经济差额 | 恢复旧独立审核写状态；未回退账单直接更正；待审冻结整票建账 |
 | 提成不含税基数 | `finance_commission_lifecycle.go`（`CommissionNetBase`）、`finance_commission_economics.go` | 应收、应付、来源额度统一取不含税本位币；V4 版本守卫 | 新取值点直接用含税 `BaseCurrencyAmount`；并存 V3 公式 |
-| 提成实付登记 | `finance_commission_payment.go`、`finance_commission_lifecycle.go` | 原额与调整净发预览、实际金额、抵扣关联、独立执行保护 | 用累计权益净额代替历史实付；同一冲减重复少发及扣回 |
 | 六类财务列表筛选合计 | `finance_ledger_summary.go` 与各列表仓储接口 | 纯领域 matchedSummary，count等于total；data克隆完整筛选聚合原币/本币/未折算，见[契约](../../web/frontend/finance-ledger-snapshots.md) | 当前页代算全部、组织范围外聚合、把未折算null当零 |
 | 财务只读报表 | `finance_report.go`、`finance_report_types.go` | 经营双口径利润、真实收付、当前账龄、完整合计/月份与独立导出 | 本页代全部、核销金额代真实收付、历史余额冒充当前投影 |
 | 账单 | `finance_bill.go`、`finance_bill_batch.go`、`finance_bill_batch_operations.go` | 建账、逐组批量建账、固定费用币种边界；组内多票登记与多笔核销/差额原子编排，提交后读取完整进度 | 跨币种人工折算旁路；串联独立请求代替原子组合；共享事务内读取完整响应 |
-| 核销 | `finance_verification.go`、`finance_verification_shortfall.go` | 核销、反核销、汇兑损益及差额流水原子补录 | 绕过 idempotencyKey 重放 |
-| 对冲 | `finance_netting.go` | 应收应付对冲、汇差 | 独立实现汇差口径 |
-| 收付 | `finance_cashflow.go` | 收付款流水、散户出款账户刚性 | 散户出款走普通账户 |
-| 发票 | `finance_invoice.go`、`finance_invoice_registration.go`、`partner_invoice_profile.go` | `RegisterScoped` 多记录直登记、三层明确分配及手填税额；`RegisterWithinTransaction` 只写返回 ID 供建账组合；`ReviseRegistrations` 无有效核销/已确认对冲时修订并保存业务前后快照，原抬头快照逐票保留；`GetRevisionImpact` 全量跨账单影响；来源税率保留 optional 存在性；详情/列表/候选一致快照与完整检索，详见[登记契约](./finance-invoice-registration.md) | 修改他人组织发票；在写事务组完整响应；修订隐式撤销结算或使用其他票的同抬头快照 |
+| 核销 | `finance_verification.go`、`finance_verification_shortfall.go` | 即时核销、倒序删除、汇兑损益及差额流水原子补录 | 绕过 idempotencyKey 重放 |
+| 对冲 | `finance_netting.go` | 应收应付提交即抵销、倒序删除、汇差 | 独立实现汇差口径 |
+| 收付 | `finance_cashflow.go` | 流水保存即生效、无下游可删除、散户出款账户校验 | 散户出款走普通账户 |
+| 发票 | `finance_invoice.go`、`finance_invoice_registration.go`、`partner_invoice_profile.go` | `RegisterScoped` 多记录直登记、三层明确分配及手填税额；`RegisterWithinTransaction` 只写返回 ID 供建账组合；`ReviseRegistrations` 无核销或对冲时修订并保存业务前后快照，原抬头快照逐票保留；`GetRevisionImpact` 全量跨账单影响；来源税率保留 optional 存在性；详情/列表/候选一致快照与完整检索，详见[登记契约](./finance-invoice-registration.md) | 修改他人组织发票；在写事务组完整响应；修订隐式撤销结算或使用其他票的同抬头快照 |
 | 结算单位设置 | `settlement.go`、`finance_custom_setting.go` | 结算候选、自定义设置 | 信用判定复制第二套 |
 | 提成方案与分配 | `finance_commission_rules.go` | 方案区间、员工分配、资格门禁 | 实际区间允许重叠 |
-| 月度提成申请 | `finance_commission_application.go`、`finance_commission_lifecycle.go` | 自然月申请、整单批准/驳回、待审更正门禁与净额发放 | 把已发事实改写为当前权益；恢复提成财务锁 |
+| 月度提成申请 | `finance_commission_application.go`、`finance_commission_accrual.go` | 订单累计差额、自然月申请、整单审批、标记发放 | 把已发事实改写为当前权益；恢复提成财务锁 |
 | 汇率 | `exchange_rate.go`、`exchange_rate_import.go`、`exchange_rate_reminder.go` | 周汇率双轨、导入、到期提醒 | 自造第二套汇率容灾链 |
-| 费用汇率日期联动 | `order_fee.go`（`OrderRateDay`）、`exchange_rate.go`；`data/fee_rate_refresh.go` | 出口 ETD/进口 ETA 取汇率日；日期变化同事务重取非手工、无保护财务事实费用的周汇率，缺汇率整体回滚（见 [exchange-rate-single-rate](./exchange-rate-single-rate.md)） | 在写日期入口各自复制联动逻辑、联动中补锁订单或放宽提成闭包检查 |
+| 费用汇率日期联动 | `order_fee.go`（`OrderRateDay`）、`exchange_rate.go`；`data/fee_rate_refresh.go` | 出口 ETD/进口 ETA 取汇率日；日期变化同事务重取非手工、无保护财务事实费用的周汇率，缺汇率整体回滚（见 [exchange-rate-single-rate](./exchange-rate-single-rate.md)） | 在写日期入口各自复制联动逻辑、联动中补锁订单 |
 | 主数据 | `masterdata.go`、`industry_reference.go`、`reference_data.go`、`fee_catalog.go` | 公共船代全量维护与订单选择、船公司/港口/机场/行政区划、费目目录；船代补缺执行 `pnpm run sync:shipping-agents` | 绕过 B 型统一读取谓词 |
 | 往来单位档案 | `partner.go` | 档案、散客契约、角色黑名单、专用 UpdateRoles 身份维护 | 用不完整全量更新修改身份，误删子资料 |
 | 往来单位财务配置 | `partner_account.go`、`partner_contract.go`、`partner_credit.go`、`partner_settlement_rule.go`、`partner_shipping_preset.go`、`partner_attachment.go` | 账户、合同、信用、结算规则、运输预设、附件 | 信用口径与账单不一致 |

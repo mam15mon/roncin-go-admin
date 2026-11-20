@@ -2746,29 +2746,6 @@ func HasFeesWith(preds ...predicate.OrderFee) predicate.OrderFeeSupplementReques
 	})
 }
 
-// HasCommissionAdjustments applies the HasEdge predicate on the "commission_adjustments" edge.
-func HasCommissionAdjustments() predicate.OrderFeeSupplementRequest {
-	return predicate.OrderFeeSupplementRequest(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, CommissionAdjustmentsTable, CommissionAdjustmentsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasCommissionAdjustmentsWith applies the HasEdge predicate on the "commission_adjustments" edge with a given conditions (other predicates).
-func HasCommissionAdjustmentsWith(preds ...predicate.FinanceCommissionAdjustment) predicate.OrderFeeSupplementRequest {
-	return predicate.OrderFeeSupplementRequest(func(s *sql.Selector) {
-		step := newCommissionAdjustmentsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.OrderFeeSupplementRequest) predicate.OrderFeeSupplementRequest {
 	return predicate.OrderFeeSupplementRequest(sql.AndPredicates(predicates...))

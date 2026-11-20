@@ -1,11 +1,11 @@
 # 财务列表采纳快照与汇总范围
 
 ## 1. 适用范围
-费用、账单、发票、收付、核销、对冲、提成七类列表，以及复用底栏的整单费用页。修复当前页误称全部、业务指标乱序覆盖和领域字段错用；新增同类列表遵循本契约，不另造分页/请求/选择平台。
+费用、账单、发票、收付、核销、对冲六类列表，以及复用底栏的整单费用页。修复当前页误称全部、业务指标乱序覆盖和领域字段错用；新增同类列表遵循本契约，不另造分页/请求/选择平台。
 
 ## 2. 正式契约与公共边界
-- 七列表 List*Response 新增 `matchedSummary: FinanceLedgerMatchedSummary`，`count` 等于列表 `total`，`amounts` 是分页前全部匹配记录的方向/原币/本币金额桶。
-- 桶字段：`direction`（RECEIVABLE/PAYABLE，对冲无方向留空，提成无方向填提成状态 DRAFT/CONFIRMED/PAID/CANCELLED）、`currency`、decimal 字符串 `amount`、optional `baseCurrency/baseAmount`、`unconvertedCount`。
+- 六列表 List*Response 新增 `matchedSummary: FinanceLedgerMatchedSummary`，`count` 等于列表 `total`，`amounts` 是分页前全部匹配记录的方向/原币/本币金额桶。
+- 桶字段：`direction`（RECEIVABLE/PAYABLE，对冲无方向留空）、`currency`、decimal 字符串 `amount`、optional `baseCurrency/baseAmount`、`unconvertedCount`。
 - 业务 `summary` 仍负责有效费用/已确认/已开票等顶部指标；`matchedSummary` 与完整列表筛选一致，不再额外过滤业务状态。
 - 公共签名：`FinanceLedgerTemplate<T, TFilter, TSummary>` 接收
   `onAcceptedSnapshot(snapshot)`、`summaryConfig`、`selectionScope`；
@@ -23,17 +23,16 @@
    整单有效费用入口可称费用利润。收付/核销/对冲展示各自语义。
 5. 翻页、页大小和排序保留选择；已提交的筛选（含关键字、日期）或公司变化立即清空已选键和记录，未提交输入不清空。表头全选仅本页，跨页选中行共同计数和合计。
 6. 复用原生 preserveSelectedRowKeys，公共 onChange 必须与调用方组合，不能被对象 spread 覆盖。跨页缓存为用户已选快照，不声称后台实时重读；已采纳当前页同 ID 记录应刷新对应显示值。
-7. 顶部明确业务状态口径且跟随完整筛选。对冲与其他列表一致：先按全部列表条件过滤，再统计已确认金额；筛选草稿时已确认金额为零。
+7. 顶部明确业务状态口径且跟随完整筛选。收付、核销和对冲的全部现存记录均参与各自的完整筛选汇总。
 8. 首次失败不能显示伪造成功零汇总；已有成功快照则保留上次成功显示并提示错误，不因失败清空金额。
 9. 费用的财务进度沿用关联账单口径，开票与实际收付款分别判断。没有有效收付款
    核销时，纯对冲仍显示“未付款”；发生核销后，对冲后的剩余余额付清才显示
    “已付款”，否则为“部分付款”。对冲金额单列，不能称为核销或付款。共享文案、
    筛选、行配色和 CSV 一次同步，后台规则见[账单币种与付款进度](../../server/backend/finance-bill-currency.md)。
 
-## 提成台账汇总
+## 提成申请导出
 
-- `ListCommissionsResponse.matchedSummary` 按提成状态与提成本币分组：`amount` 为有效提成（原始提成 + 已确认/已发放调整，冲减取负；草稿和已取消调整不计），`baseCurrency` 固定 CNY、`baseAmount` 为 CNY 有效提成（调整按主单汇率快照逐单折算、保留 8 位后求和），与逐行 `effectiveCommissionAmount / cnyEffectiveCommissionAmount` 同口径。
-- 顶部指标为筛选提成笔数及待确认（草稿）、待发放（已确认）、已发放的 CNY 有效提成，直接取采纳快照中的 `matchedSummary`，不另建业务 `summary`；底栏按 待确认/待发放/已发放/已取消 分组。
+月度申请台账按员工、申请月和状态筛选。导出沿用这些筛选走专用服务端接口，在权限和公司范围内读取完整结果并写审计。详细规则见[提成月度累计结算](../../server/backend/finance-commission-lock.md)。
 
 ## 账单日常列表范围
 
@@ -45,7 +44,7 @@
 - 账单剩余未结金额显示为「待结算余额」，收付流水尚未分配的金额显示为「待分配资金」。表格、指标和 CSV 使用对应业务名称，金额取值及聚合口径沿用服务端投影。
 - 五态多选通过 `ListBillsRequest.businessStatuses[]` 由服务端在分页／汇总前筛选；同字段 OR，与其他条件 AND。无选择表示全部有效账单，查询、重置、隐藏条件与页签恢复遵循既有筛选设置规则；不得只在当前页删行。共享文案见 `features/finance/bill-status`，页面和 CSV 继续经薄映射 `getBillProgressStatus` 消费同一元数据。
 - 仅发生部分对冲但没有实际核销时仍展示「未核销」，不把对冲称为核销；票齐或免票且结清为「已完成」，零额沿用服务端规则。既有先核销后开票事实仍按当前待办展示；2026-11-18 用户决定后新增核销要求至少部分开票或有效免票，未开票候选不展示，直接提交同样拒绝。准入及事务规则见[账单财务契约](../../server/backend/finance-bill-currency.md#场景账单五态筛选与核销开票前置)。
-- 取消成功沿用 `actionRef.reload()` 刷新；关联费用释放后可重新建账。
+- 删除成功沿用 `actionRef.reload()` 刷新；关联费用释放后可重新建账。
 
 ## 4. 验证与错误矩阵
 | 场景 | 必须结果 |

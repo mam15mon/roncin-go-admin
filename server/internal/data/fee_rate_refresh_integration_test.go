@@ -17,7 +17,6 @@ import (
 	financebilllineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	financeinvoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	financeinvoicebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
-	financenettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	orderfeeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 )
@@ -270,7 +269,7 @@ func TestFeeRateRefreshMatrixPostgres(t *testing.T) {
 		})
 
 		netBill := billFee(orderID, "p-net", netted)
-		f.createNetting("rr-net", financenettingent.StatusCONFIRMED, netBill, "100", true)
+		f.createNetting("rr-net", "CONFIRMED", netBill, "100", true)
 
 		billFee(orderID, "p-free", free)
 

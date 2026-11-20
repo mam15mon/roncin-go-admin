@@ -2,6 +2,8 @@ package data
 
 import (
 	"context"
+
+	"github.com/go-kratos/kratos/v3/errors"
 	"slices"
 	"strings"
 	"time"
@@ -38,9 +40,6 @@ func (r *financeCashflowRepo) ListScoped(ctx context.Context, organizationIDs []
 	if f.Direction != "" {
 		p = append(p, cash.DirectionEQ(cash.Direction(f.Direction)))
 	}
-	if f.Status != "" {
-		p = append(p, cash.StatusEQ(cash.Status(f.Status)))
-	}
 	if f.SettlementPartyID != nil {
 		p = append(p, cash.SettlementPartyIDEQ(*f.SettlementPartyID))
 	}
@@ -62,9 +61,7 @@ func (r *financeCashflowRepo) ListScoped(ctx context.Context, organizationIDs []
 
 	n := int(matchedSummary.Count)
 	var e error
-	summaryPredicates := append([]predicate.FinanceCashflow{}, p...)
-	summaryPredicates = append(summaryPredicates, cash.StatusEQ(cash.StatusCONFIRMED))
-	summaryQuery := client.FinanceCashflow.Query().WithOrganization().Where(summaryPredicates...)
+	summaryQuery := q.Clone()
 	summaryRows := make([]financeCashflowSummaryRow, 0)
 	if e := summaryQuery.Clone().
 		GroupBy(cash.FieldDirection, cash.FieldBaseCurrency).
@@ -90,7 +87,7 @@ func (r *financeCashflowRepo) ListScoped(ctx context.Context, organizationIDs []
 		bucket.UnverifiedBaseAmount = bucket.ReceivableBaseAmount.Add(bucket.PayableBaseAmount)
 	}
 	allocations, e := client.FinanceVerificationAllocation.Query().
-		Where(allocation.ActiveEQ(true), allocation.HasCashflowWith(summaryPredicates...)).
+		Where(allocation.HasCashflowWith(p...)).
 		WithCashflow(func(query *ent.FinanceCashflowQuery) {
 			query.Select(cash.FieldID, cash.FieldBaseCurrency)
 		}).All(ctx)
@@ -165,7 +162,7 @@ func (r *financeCashflowRepo) enrichVerificationAmounts(ctx context.Context, cas
 	if clientErr != nil {
 		return clientErr
 	}
-	allocations, err := client.FinanceVerificationAllocation.Query().Where(allocation.CashflowIDIn(ids...), allocation.ActiveEQ(true)).WithVerification().Order(allocation.ByID()).All(ctx)
+	allocations, err := client.FinanceVerificationAllocation.Query().Where(allocation.CashflowIDIn(ids...)).WithVerification().Order(allocation.ByID()).All(ctx)
 	if err != nil {
 		return err
 	}
@@ -177,19 +174,16 @@ func (r *financeCashflowRepo) enrichVerificationAmounts(ctx context.Context, cas
 		}
 		cashflow := byID[item.CashflowID]
 		cashflow.VerifiedAmount = cashflow.VerifiedAmount.Add(amount)
-		// 取消与服务端拦截同口径：存在有效核销分摊即不能取消，列出需先反核销的单据。
 		if item.Edges.Verification != nil {
-			step := "反核销 " + item.Edges.Verification.VerificationNo
+			step := item.Edges.Verification.VerificationNo
 			if !slices.Contains(blocked[item.CashflowID], step) {
 				blocked[item.CashflowID] = append(blocked[item.CashflowID], step)
 			}
 		}
 	}
 	for _, cashflow := range cashflows {
-		cashflow.CancelBlockedReason = ""
-		if steps := blocked[cashflow.ID]; len(steps) > 0 {
-			cashflow.CancelBlockedReason = "请先" + strings.Join(steps, "、") + "，再取消流水"
-		}
+		cashflow.CanDelete = len(blocked[cashflow.ID]) == 0
+		cashflow.DeleteBlockedReason = cashflowDeletionReason(blocked[cashflow.ID])
 		cashflow.VerifiedAmount = cashflow.VerifiedAmount.Round(8)
 		cashflow.UnverifiedAmount = cashflow.Amount.Sub(cashflow.VerifiedAmount).Round(8)
 		if cashflow.UnverifiedAmount.IsNegative() {
@@ -212,7 +206,6 @@ func cashflowUnverifiedPredicate() predicate.FinanceCashflow {
 			builder.Ident(amount)
 			builder.WriteString(" > COALESCE((SELECT SUM(fva.amount) FROM finance_verification_allocations AS fva JOIN finance_verifications AS fv ON fv.id = fva.verification_id WHERE fva.cashflow_id = ")
 			builder.Ident(cashflowID)
-			builder.WriteString(" AND fva.active = TRUE AND fv.status = ").Arg(financeverification.StatusACTIVE)
 			builder.WriteString("), 0))")
 		}))
 	}
@@ -255,7 +248,7 @@ func (r *financeCashflowRepo) Create(ctx context.Context, v *biz.FinanceCashflow
 		if formatErr != nil {
 			return formatErr
 		}
-		_, saveErr := tx.FinanceCashflow.Create().SetID(v.ID).SetOrganizationID(v.OrganizationID).SetFlowNo(v.FlowNo).SetIdempotencyKey(v.IdempotencyKey).SetDirection(cash.Direction(v.Direction)).SetStatus(cash.StatusDRAFT).SetSettlementPartyID(v.SettlementPartyID).SetSettlementPartyName(v.SettlementPartyName).SetCurrency(v.Currency).SetAmount(v.Amount.StringFixed(8)).SetExchangeRate(v.ExchangeRate.StringFixed(8)).SetExchangeRateSource(cash.ExchangeRateSource(v.ExchangeRateSource)).SetExchangeRateDate(v.ExchangeRateDate).SetNillableExchangeRateSettingID(v.ExchangeRateSettingID).SetBaseCurrency(v.BaseCurrency).SetBaseAmount(v.BaseAmount.StringFixed(8)).SetTransactionDate(v.TransactionDate).SetOurAccount(v.OurAccount).SetNillableCounterpartyAccount(v.CounterpartyAccount).SetPaymentMethod(v.PaymentMethod).SetNillableBankReferenceNo(v.BankReferenceNo).SetNillableNote(v.Note).SetVersion(1).Save(ctx)
+		_, saveErr := tx.FinanceCashflow.Create().SetID(v.ID).SetOrganizationID(v.OrganizationID).SetFlowNo(v.FlowNo).SetIdempotencyKey(v.IdempotencyKey).SetDirection(cash.Direction(v.Direction)).SetSettlementPartyID(v.SettlementPartyID).SetSettlementPartyName(v.SettlementPartyName).SetCurrency(v.Currency).SetAmount(v.Amount.StringFixed(8)).SetExchangeRate(v.ExchangeRate.StringFixed(8)).SetExchangeRateSource(cash.ExchangeRateSource(v.ExchangeRateSource)).SetExchangeRateDate(v.ExchangeRateDate).SetNillableExchangeRateSettingID(v.ExchangeRateSettingID).SetBaseCurrency(v.BaseCurrency).SetBaseAmount(v.BaseAmount.StringFixed(8)).SetTransactionDate(v.TransactionDate).SetOurAccount(v.OurAccount).SetNillableCounterpartyAccount(v.CounterpartyAccount).SetPaymentMethod(v.PaymentMethod).SetNillableBankReferenceNo(v.BankReferenceNo).SetNillableNote(v.Note).SetVersion(1).Save(ctx)
 		if saveErr != nil {
 			return mapEntConstraint(saveErr, "financecashflow_organization_id_idempotency_key", biz.ErrFinanceCashflowIdempotencyConflict)
 		}
@@ -270,60 +263,48 @@ func (r *financeCashflowRepo) Create(ctx context.Context, v *biz.FinanceCashflow
 	return r.Get(ctx, v.OrganizationID, v.ID)
 }
 
-func (r *financeCashflowRepo) Confirm(ctx context.Context, org, id, actor uuid.UUID, v uint64, a *biz.AuditEvent) (*biz.FinanceCashflow, error) {
-	return r.transition(ctx, org, id, actor, v, "", true, a)
+func cashflowDeletionReason(verificationNos []string) string {
+	if len(verificationNos) == 0 {
+		return ""
+	}
+	slices.Sort(verificationNos)
+	return "请先删除核销 " + strings.Join(verificationNos, "、") + "，再删除流水"
 }
-func (r *financeCashflowRepo) Cancel(ctx context.Context, org, id, actor uuid.UUID, v uint64, reason string, a *biz.AuditEvent) (*biz.FinanceCashflow, error) {
-	return r.transition(ctx, org, id, actor, v, reason, false, a)
-}
-func (r *financeCashflowRepo) transition(ctx context.Context, org, id, actor uuid.UUID, v uint64, reason string, confirm bool, a *biz.AuditEvent) (*biz.FinanceCashflow, error) {
-	var written *biz.FinanceCashflow
-	e := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		x, queryErr := tx.FinanceCashflow.Query().Where(cash.IDEQ(id), cash.OrganizationIDEQ(org)).ForUpdate().Only(ctx)
-		if queryErr != nil {
-			return mapEntError(queryErr, biz.ErrFinanceCashflowNotFound, nil)
+
+func (r *financeCashflowRepo) Delete(ctx context.Context, organizationIDs []uuid.UUID, id, actor uuid.UUID, version uint64) error {
+	return r.data.WithTx(ctx, func(tx *ent.Tx) error {
+		item, err := tx.FinanceCashflow.Query().Where(cash.IDEQ(id), cash.OrganizationIDIn(organizationIDs...)).ForUpdate().Only(ctx)
+		if err != nil {
+			return mapEntError(err, biz.ErrFinanceCashflowNotFound, nil)
 		}
-		if x.Version != v {
+		if item.Version != version {
 			return biz.ErrFinanceCashflowVersionConflict
 		}
-		now := time.Now()
-		u := tx.FinanceCashflow.UpdateOneID(id).SetVersion(v + 1)
-		if confirm {
-			if x.Status != cash.StatusDRAFT {
-				return biz.ErrFinanceCashflowInvalidTransition
-			}
-			u.SetStatus(cash.StatusCONFIRMED).SetConfirmedAt(now).SetConfirmedBy(actor)
-		} else {
-			if x.Status == cash.StatusCANCELLED {
-				return biz.ErrFinanceCashflowInvalidTransition
-			}
-			used, checkErr := tx.FinanceVerificationAllocation.Query().Where(allocation.CashflowIDEQ(id), allocation.ActiveEQ(true)).Exist(ctx)
-			if checkErr != nil {
-				return checkErr
-			}
-			if used {
-				return biz.ErrFinanceCashflowInvalidTransition
-			}
-			u.SetStatus(cash.StatusCANCELLED).SetCancelledAt(now).SetCancelledBy(actor).SetCancellationReason(reason)
+		numbers, err := tx.FinanceVerification.Query().
+			Where(financeverification.HasAllocationsWith(allocation.CashflowIDEQ(id))).
+			Select(financeverification.FieldVerificationNo).Strings(ctx)
+		if err != nil {
+			return err
 		}
-		updated, saveErr := u.Save(ctx)
-		if saveErr != nil {
-			return saveErr
+		if reason := cashflowDeletionReason(numbers); reason != "" {
+			return errors.Conflict(biz.ErrFinanceCashflowDeleteBlocked.Reason, reason)
 		}
-		written, saveErr = cashflowToBiz(updated)
-		if saveErr != nil {
-			return saveErr
+		if err := tx.FinanceCashflow.DeleteOne(item).Exec(ctx); err != nil {
+			return mapEntError(err, biz.ErrFinanceCashflowNotFound, biz.ErrFinanceCashflowDeleteBlocked)
 		}
-		return writeAudit(ctx, tx.AuditLog, a)
+		return writeAudit(ctx, tx.AuditLog, &biz.AuditEvent{
+			OrganizationID: &item.OrganizationID, UserID: &actor,
+			Action: "finance.cashflow.delete", Result: "success",
+			ResourceType: "finance_cashflow", ResourceID: item.ID.String(),
+			Details: map[string]string{
+				"flow_no": item.FlowNo, "direction": string(item.Direction),
+				"settlement_party": item.SettlementPartyName, "currency": item.Currency, "amount": item.Amount,
+				"transaction_date": item.TransactionDate,
+			},
+		})
 	})
-	if e != nil {
-		return nil, e
-	}
-	if _, transactional := transactionFromContext(ctx); transactional {
-		return written, nil
-	}
-	return r.Get(ctx, org, id)
 }
+
 func cashflowToBiz(x *ent.FinanceCashflow) (*biz.FinanceCashflow, error) {
 	amount, e := decimalOf(x.Amount)
 	if e != nil {
@@ -337,7 +318,7 @@ func cashflowToBiz(x *ent.FinanceCashflow) (*biz.FinanceCashflow, error) {
 	if e != nil {
 		return nil, e
 	}
-	result := &biz.FinanceCashflow{ID: x.ID, OrganizationID: x.OrganizationID, FlowNo: x.FlowNo, IdempotencyKey: x.IdempotencyKey, Direction: biz.OrderFeeDirection(x.Direction), Status: biz.FinanceCashflowStatus(x.Status), SettlementPartyID: x.SettlementPartyID, SettlementPartyName: x.SettlementPartyName, Currency: x.Currency, Amount: amount, ExchangeRate: rate, ExchangeRateSource: string(x.ExchangeRateSource), ExchangeRateDate: x.ExchangeRateDate, ExchangeRateSettingID: x.ExchangeRateSettingID, BaseCurrency: x.BaseCurrency, BaseAmount: base, TransactionDate: x.TransactionDate, OurAccount: x.OurAccount, CounterpartyAccount: x.CounterpartyAccount, PaymentMethod: x.PaymentMethod, BankReferenceNo: x.BankReferenceNo, Note: x.Note, Version: x.Version, ConfirmedAt: x.ConfirmedAt, ConfirmedBy: x.ConfirmedBy, CancelledAt: x.CancelledAt, CancelledBy: x.CancelledBy, CancellationReason: x.CancellationReason, CreatedAt: x.CreatedAt, UpdatedAt: x.UpdatedAt}
+	result := &biz.FinanceCashflow{ID: x.ID, OrganizationID: x.OrganizationID, FlowNo: x.FlowNo, IdempotencyKey: x.IdempotencyKey, Direction: biz.OrderFeeDirection(x.Direction), SettlementPartyID: x.SettlementPartyID, SettlementPartyName: x.SettlementPartyName, Currency: x.Currency, Amount: amount, ExchangeRate: rate, ExchangeRateSource: string(x.ExchangeRateSource), ExchangeRateDate: x.ExchangeRateDate, ExchangeRateSettingID: x.ExchangeRateSettingID, BaseCurrency: x.BaseCurrency, BaseAmount: base, TransactionDate: x.TransactionDate, OurAccount: x.OurAccount, CounterpartyAccount: x.CounterpartyAccount, PaymentMethod: x.PaymentMethod, BankReferenceNo: x.BankReferenceNo, Note: x.Note, Version: x.Version, CreatedAt: x.CreatedAt, UpdatedAt: x.UpdatedAt}
 	if organization, edgeErr := x.Edges.OrganizationOrErr(); edgeErr == nil {
 		result.OrganizationName = organization.Name
 	}

@@ -37,7 +37,6 @@ var selectorSearchKeywordBackfills = []searchKeywordBackfillSpec{
 	{table: "finance_invoices", columns: []string{"settlement_party_name"}},
 	{table: "finance_nettings", columns: []string{"settlement_party_name"}},
 	{table: "finance_verifications", columns: []string{"settlement_party_name"}},
-	{table: "finance_commissions", columns: []string{"employee_name", "rule_name"}},
 	{table: "finance_commission_rules", columns: []string{"name"}},
 	{table: "partner_contacts", columns: []string{"name"}},
 	{table: "enterprise_resource_addresses", columns: []string{"address_detail", "contact_name"}},

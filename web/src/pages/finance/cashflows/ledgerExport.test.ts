@@ -15,7 +15,6 @@ describe('cashflows 台账导出字段', () => {
       createdAt: '2026-10-17T14:44:52Z',
       note: '备注,含"引号"\n第二行',
       direction: 'PAYABLE',
-      status: 2,
       flowNo: 'CF001',
       amount: '-15362.50000000',
       exchangeRate: '6.71830000',
@@ -38,7 +37,6 @@ describe('cashflows 台账导出字段', () => {
       创建时间: '2026-10-17 22:44:52',
       备注: '备注,含"引号"\n第二行',
       方向: '付款',
-      状态: '已确认',
       流水编号: 'CF001',
       金额: '-15362.50',
       结算汇率: '6.7183',
@@ -53,7 +51,7 @@ describe('cashflows 台账导出字段', () => {
     });
     expect(
       new Set(cashflowExportColumns.map((column) => column.header)).size,
-    ).toBe(18);
+    ).toBe(17);
     const csv = serializeCsv(
       [row, { ...row, currency: 'EUR', baseCurrency: 'HKD' }],
       cashflowExportColumns,

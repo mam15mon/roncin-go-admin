@@ -14,18 +14,10 @@ var (
 	ErrFinanceCashflowNotFound                      = errors.NotFound("FINANCE_CASHFLOW_NOT_FOUND", "收付流水不存在")
 	ErrFinanceCashflowInvalidArgument               = errors.BadRequest("FINANCE_CASHFLOW_INVALID_ARGUMENT", "收付流水字段不合法")
 	ErrFinanceCashflowVersionConflict               = errors.Conflict("FINANCE_CASHFLOW_VERSION_CONFLICT", "收付流水已被其他操作人修改")
-	ErrFinanceCashflowInvalidTransition             = errors.Conflict("FINANCE_CASHFLOW_INVALID_TRANSITION", "当前流水状态不允许执行该操作")
+	ErrFinanceCashflowDeleteBlocked                 = errors.Conflict("FINANCE_CASHFLOW_DELETE_BLOCKED", "流水已被核销占用")
 	ErrFinanceCashflowIdempotencyConflict           = errors.Conflict("FINANCE_CASHFLOW_IDEMPOTENCY_CONFLICT", "流水请求幂等键已被其他请求使用")
 	ErrFinanceCashflowRateOverrideForbidden         = errors.Forbidden("FINANCE_CASHFLOW_RATE_OVERRIDE_FORBIDDEN", "无权手工覆盖资金流水汇率")
 	ErrFinanceCashflowCasualSupplierAccountRequired = errors.BadRequest("FINANCE_CASHFLOW_CASUAL_SUPPLIER_ACCOUNT_REQUIRED", "向散客供应商出款时，对方收款账户为必填项")
-)
-
-type FinanceCashflowStatus string
-
-const (
-	FinanceCashflowDraft     FinanceCashflowStatus = "DRAFT"
-	FinanceCashflowConfirmed FinanceCashflowStatus = "CONFIRMED"
-	FinanceCashflowCancelled FinanceCashflowStatus = "CANCELLED"
 )
 
 type FinanceCashflow struct {
@@ -33,27 +25,23 @@ type FinanceCashflow struct {
 	FlowNo, IdempotencyKey                string
 	OrganizationName                      string
 	Direction                             OrderFeeDirection
-	Status                                FinanceCashflowStatus
 	SettlementPartyName, Currency         string
 	Amount, ExchangeRate, BaseAmount      decimal.Decimal
 	ExchangeRateSource, ExchangeRateDate  string
 	ExchangeRateSettingID                 *uuid.UUID
 	VerifiedAmount, UnverifiedAmount      decimal.Decimal
-	// CancelBlockedReason 为被有效核销占用、不能取消时需先反核销的单据，可取消时为空。
-	CancelBlockedReason                                      string
+	CanDelete                             bool
+	// DeleteBlockedReason 返回需先清除的核销依赖。
+	DeleteBlockedReason                                      string
 	BaseCurrency, TransactionDate, OurAccount, PaymentMethod string
 	CounterpartyAccount, BankReferenceNo, Note               *string
 	Version                                                  uint64
-	ConfirmedAt, CancelledAt                                 *time.Time
-	ConfirmedBy, CancelledBy                                 *uuid.UUID
-	CancellationReason                                       *string
 	CreatedAt, UpdatedAt                                     time.Time
 }
 type FinanceCashflowFilter struct {
 	Page, PageSize    int
 	Keyword           string
 	Direction         OrderFeeDirection
-	Status            FinanceCashflowStatus
 	SettlementPartyID *uuid.UUID
 	Currency          string
 	// OnlyUnverified 是仅供仓储内部使用的过滤条件（核销候选）：由数据库按
@@ -87,8 +75,7 @@ type FinanceCashflowRepo interface {
 	GetByIdempotencyKey(context.Context, uuid.UUID, string) (*FinanceCashflow, error)
 	ResolveParty(context.Context, uuid.UUID, uuid.UUID) (string, bool, error)
 	Create(context.Context, *FinanceCashflow, *AuditEvent) (*FinanceCashflow, error)
-	Confirm(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, uint64, *AuditEvent) (*FinanceCashflow, error)
-	Cancel(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, uint64, string, *AuditEvent) (*FinanceCashflow, error)
+	Delete(context.Context, []uuid.UUID, uuid.UUID, uuid.UUID, uint64) error
 }
 type FinanceCashflowUsecase struct {
 	repo         FinanceCashflowRepo
@@ -105,7 +92,7 @@ func (uc *FinanceCashflowUsecase) List(ctx context.Context, org uuid.UUID, f Fin
 func (uc *FinanceCashflowUsecase) ListScoped(ctx context.Context, organizationIDs []uuid.UUID, f FinanceCashflowFilter) (*FinanceCashflowListResult, error) {
 	f.Keyword = strings.TrimSpace(f.Keyword)
 	f.Currency = strings.ToUpper(strings.TrimSpace(f.Currency))
-	if !validFinanceOrganizationIDs(organizationIDs) || !ValidListPagination(f.Page, f.PageSize) || utf8.RuneCountInString(f.Keyword) > 100 || (f.Direction != "" && f.Direction != OrderFeeReceivable && f.Direction != OrderFeePayable) || (f.Status != "" && f.Status != FinanceCashflowDraft && f.Status != FinanceCashflowConfirmed && f.Status != FinanceCashflowCancelled) || (f.SettlementPartyID != nil && *f.SettlementPartyID == uuid.Nil) || (f.Currency != "" && !financeBillCurrencyPattern.MatchString(f.Currency)) {
+	if !validFinanceOrganizationIDs(organizationIDs) || !ValidListPagination(f.Page, f.PageSize) || utf8.RuneCountInString(f.Keyword) > 100 || (f.Direction != "" && f.Direction != OrderFeeReceivable && f.Direction != OrderFeePayable) || (f.SettlementPartyID != nil && *f.SettlementPartyID == uuid.Nil) || (f.Currency != "" && !financeBillCurrencyPattern.MatchString(f.Currency)) {
 		return nil, ErrFinanceCashflowInvalidArgument
 	}
 	return uc.repo.ListScoped(ctx, organizationIDs, f)
@@ -175,7 +162,7 @@ func (uc *FinanceCashflowUsecase) Create(ctx context.Context, org, actor uuid.UU
 	if in.Direction == OrderFeePayable && isCasual && (in.CounterpartyAccount == nil || strings.TrimSpace(*in.CounterpartyAccount) == "") {
 		return nil, ErrFinanceCashflowCasualSupplierAccountRequired
 	}
-	item := &FinanceCashflow{ID: uuid.Must(uuid.NewV7()), OrganizationID: org, IdempotencyKey: in.IdempotencyKey, Direction: in.Direction, Status: FinanceCashflowDraft, SettlementPartyID: in.SettlementPartyID, SettlementPartyName: name, Currency: in.Currency, Amount: in.Amount, ExchangeRate: resolvedRate, ExchangeRateSource: resolvedSource, ExchangeRateDate: in.TransactionDate, ExchangeRateSettingID: resolvedSettingID, BaseCurrency: in.BaseCurrency, BaseAmount: in.Amount.Mul(resolvedRate).RoundBank(8), TransactionDate: in.TransactionDate, OurAccount: in.OurAccount, PaymentMethod: in.PaymentMethod, CounterpartyAccount: in.CounterpartyAccount, BankReferenceNo: in.BankReferenceNo, Note: in.Note, Version: 1}
+	item := &FinanceCashflow{ID: uuid.Must(uuid.NewV7()), OrganizationID: org, IdempotencyKey: in.IdempotencyKey, Direction: in.Direction, SettlementPartyID: in.SettlementPartyID, SettlementPartyName: name, Currency: in.Currency, Amount: in.Amount, ExchangeRate: resolvedRate, ExchangeRateSource: resolvedSource, ExchangeRateDate: in.TransactionDate, ExchangeRateSettingID: resolvedSettingID, BaseCurrency: in.BaseCurrency, BaseAmount: in.Amount.Mul(resolvedRate).RoundBank(8), TransactionDate: in.TransactionDate, OurAccount: in.OurAccount, PaymentMethod: in.PaymentMethod, CounterpartyAccount: in.CounterpartyAccount, BankReferenceNo: in.BankReferenceNo, Note: in.Note, Version: 1}
 	created, e := uc.repo.Create(ctx, item, cashflowAudit(org, actor, item.ID, "finance.cashflow.create"))
 	if e == nil {
 		return created, nil
@@ -190,19 +177,13 @@ func (uc *FinanceCashflowUsecase) Create(ctx context.Context, org, actor uuid.UU
 func sameFinanceCashflowIntent(old *FinanceCashflow, in CreateFinanceCashflowInput) bool {
 	return old != nil && old.Direction == in.Direction && old.SettlementPartyID == in.SettlementPartyID && old.Currency == in.Currency && old.Amount.Equal(in.Amount) && (in.ExchangeRateOverride == nil || old.ExchangeRate.Equal(*in.ExchangeRateOverride)) && old.BaseCurrency == in.BaseCurrency && old.TransactionDate == in.TransactionDate && old.OurAccount == in.OurAccount && old.PaymentMethod == in.PaymentMethod && stringPointersEqual(old.CounterpartyAccount, in.CounterpartyAccount) && stringPointersEqual(old.BankReferenceNo, in.BankReferenceNo) && stringPointersEqual(old.Note, in.Note)
 }
-func (uc *FinanceCashflowUsecase) Confirm(ctx context.Context, org, actor, id uuid.UUID, v uint64) (*FinanceCashflow, error) {
-	if org == uuid.Nil || actor == uuid.Nil || id == uuid.Nil || v == 0 {
-		return nil, ErrFinanceCashflowInvalidArgument
+func (uc *FinanceCashflowUsecase) Delete(ctx context.Context, organizationIDs []uuid.UUID, actor, id uuid.UUID, version uint64) error {
+	if !validFinanceOrganizationIDs(organizationIDs) || actor == uuid.Nil || id == uuid.Nil || version == 0 {
+		return ErrFinanceCashflowInvalidArgument
 	}
-	return uc.repo.Confirm(ctx, org, id, actor, v, cashflowAudit(org, actor, id, "finance.cashflow.confirm"))
+	return uc.repo.Delete(ctx, organizationIDs, id, actor, version)
 }
-func (uc *FinanceCashflowUsecase) Cancel(ctx context.Context, org, actor, id uuid.UUID, v uint64, reason string) (*FinanceCashflow, error) {
-	reason = strings.TrimSpace(reason)
-	if org == uuid.Nil || actor == uuid.Nil || id == uuid.Nil || v == 0 || reason == "" || utf8.RuneCountInString(reason) > 500 {
-		return nil, ErrFinanceCashflowInvalidArgument
-	}
-	return uc.repo.Cancel(ctx, org, id, actor, v, reason, cashflowAudit(org, actor, id, "finance.cashflow.cancel"))
-}
+
 func cashflowAudit(org, actor, id uuid.UUID, action string) *AuditEvent {
 	return &AuditEvent{OrganizationID: &org, UserID: &actor, Action: action, Result: "success", ResourceType: "finance_cashflow", ResourceID: id.String()}
 }

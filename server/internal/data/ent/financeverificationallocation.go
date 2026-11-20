@@ -43,8 +43,6 @@ type FinanceVerificationAllocation struct {
 	CashflowBaseAmount string `json:"cashflow_base_amount,omitempty"`
 	// ExchangeGainLoss holds the value of the "exchange_gain_loss" field.
 	ExchangeGainLoss string `json:"exchange_gain_loss,omitempty"`
-	// Active holds the value of the "active" field.
-	Active bool `json:"active,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the FinanceVerificationAllocationQuery when eager-loading is set.
 	Edges        FinanceVerificationAllocationEdges `json:"edges"`
@@ -102,8 +100,6 @@ func (*FinanceVerificationAllocation) scanValues(columns []string) ([]any, error
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case financeverificationallocation.FieldActive:
-			values[i] = new(sql.NullBool)
 		case financeverificationallocation.FieldCashflowNo, financeverificationallocation.FieldBillNo, financeverificationallocation.FieldAmount, financeverificationallocation.FieldBillBaseAmount, financeverificationallocation.FieldCashflowBaseAmount, financeverificationallocation.FieldExchangeGainLoss:
 			values[i] = new(sql.NullString)
 		case financeverificationallocation.FieldCreatedAt, financeverificationallocation.FieldUpdatedAt:
@@ -197,12 +193,6 @@ func (_m *FinanceVerificationAllocation) assignValues(columns []string, values [
 			} else if value.Valid {
 				_m.ExchangeGainLoss = value.String
 			}
-		case financeverificationallocation.FieldActive:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field active", values[i])
-			} else if value.Valid {
-				_m.Active = value.Bool
-			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -286,9 +276,6 @@ func (_m *FinanceVerificationAllocation) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("exchange_gain_loss=")
 	builder.WriteString(_m.ExchangeGainLoss)
-	builder.WriteString(", ")
-	builder.WriteString("active=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Active))
 	builder.WriteByte(')')
 	return builder.String()
 }

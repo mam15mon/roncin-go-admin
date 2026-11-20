@@ -2,7 +2,8 @@ package data
 
 import (
 	"context"
-	"sort"
+	"slices"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
@@ -14,12 +15,7 @@ import (
 )
 
 // loadCommissionEconomicProjection 的账务归属只来自统一的行清偿重放。
-// override 是审批预览的有效叶子，历史链始终从完整费用事实读取。
-func loadCommissionEconomicProjection(ctx context.Context, client *ent.Client, orderID uuid.UUID, override []*biz.OrderFee) (*biz.CommissionEconomicOrderProjection, error) {
-	order, err := client.Order.Get(ctx, orderID)
-	if err != nil {
-		return nil, err
-	}
+func loadCommissionEconomicProjection(ctx context.Context, client *ent.Client, orderID uuid.UUID, until time.Time) (*biz.CommissionEconomicOrderProjection, error) {
 	raw, err := client.OrderFee.Query().Where(fee.OrderIDEQ(orderID)).WithSettlementParty().WithFinanceBillLines(effectiveBillLineFilter).Order(fee.ByID()).All(ctx)
 	if err != nil {
 		return nil, err
@@ -36,10 +32,6 @@ func loadCommissionEconomicProjection(ctx context.Context, client *ent.Client, o
 			current = append(current, f)
 		}
 	}
-	if override != nil {
-		current = append([]*biz.OrderFee(nil), override...)
-	}
-	sort.Slice(current, func(i, j int) bool { return current[i].ID.String() < current[j].ID.String() })
 	bills, err := client.FinanceBill.Query().Where(bill.HasLinesWith(billline.OrderIDEQ(orderID), billline.ActiveEQ(true)), bill.StatusIn(bill.StatusDRAFT, bill.StatusCONFIRMED)).WithLines().Order(bill.ByID()).All(ctx)
 	if err != nil {
 		return nil, err
@@ -76,5 +68,11 @@ func loadCommissionEconomicProjection(ctx context.Context, client *ent.Client, o
 	if err != nil {
 		return nil, err
 	}
-	return biz.ProjectCommissionEconomics(orderID, order.FeeContentVersion, all, current, bases, settlements)
+	// 截止日后的现金退款也留到后续月份，避免提前减少上月已实现回款。
+	for _, settlement := range settlements {
+		settlement.Contributions = slices.DeleteFunc(settlement.Contributions, func(item biz.FinanceSettlementContribution) bool {
+			return !item.EffectiveAt.Before(until)
+		})
+	}
+	return biz.ProjectCommissionEconomics(orderID, all, current, bases, settlements)
 }

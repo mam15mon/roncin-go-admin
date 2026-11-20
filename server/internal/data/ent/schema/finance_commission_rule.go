@@ -39,7 +39,7 @@ func (FinanceCommissionRule) Fields() []ent.Field {
 func (FinanceCommissionRule) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("organization", Organization.Type).Ref("finance_commission_rules").Field("organization_id").Unique().Required().Immutable(),
-		edge.To("commissions", FinanceCommission.Type),
+
 		// 员工分配必须保留历史引用：方案不可删除造成孤儿分配，外键显式 NO ACTION。
 		edge.To("assignments", FinanceCommissionRuleAssignment.Type).Annotations(entsql.OnDelete(entsql.NoAction)),
 	}

@@ -13,7 +13,6 @@ describe('通知动作目标边界', () => {
     `/orders/sea-import/${uuid}/fees`,
     `/orders/air-export/${uuid}/fees`,
     `/orders/air-import/${uuid}/fees`,
-    `/commission-adjustments/${uuid}/my-supplement-source`,
   ])('仅接受服务端固定业务路由 %s', (path) => {
     expect(notificationActionUrl('查看详情', `${origin}${path}`)).toBe(
       `${origin}${path}`,

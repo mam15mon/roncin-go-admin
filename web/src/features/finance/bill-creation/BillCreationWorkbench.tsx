@@ -91,7 +91,7 @@ export default function BillCreationWorkbench({
   onClose,
   onCreated,
 }: BillCreationWorkbenchProps) {
-  // 普通模式按组独立提交、可部分成功；对冲模式按方向生成原始账单叶子并整批原子生成草稿对冲结算单。
+  // 普通模式按组独立提交、可部分成功；对冲模式按方向生成原始账单叶子并整批原子生成生效对冲结算单。
   const groupingMode =
     mode === 'NETTING'
       ? BillGroupingMode.BILL_GROUPING_MODE_NETTING

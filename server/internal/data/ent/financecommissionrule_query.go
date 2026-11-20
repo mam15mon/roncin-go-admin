@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionrule"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionruleassignment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
@@ -29,7 +28,6 @@ type FinanceCommissionRuleQuery struct {
 	inters           []Interceptor
 	predicates       []predicate.FinanceCommissionRule
 	withOrganization *OrganizationQuery
-	withCommissions  *FinanceCommissionQuery
 	withAssignments  *FinanceCommissionRuleAssignmentQuery
 	modifiers        []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -83,28 +81,6 @@ func (_q *FinanceCommissionRuleQuery) QueryOrganization() *OrganizationQuery {
 			sqlgraph.From(financecommissionrule.Table, financecommissionrule.FieldID, selector),
 			sqlgraph.To(organization.Table, organization.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionrule.OrganizationTable, financecommissionrule.OrganizationColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryCommissions chains the current query on the "commissions" edge.
-func (_q *FinanceCommissionRuleQuery) QueryCommissions() *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionrule.Table, financecommissionrule.FieldID, selector),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, financecommissionrule.CommissionsTable, financecommissionrule.CommissionsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -327,7 +303,6 @@ func (_q *FinanceCommissionRuleQuery) Clone() *FinanceCommissionRuleQuery {
 		inters:           append([]Interceptor{}, _q.inters...),
 		predicates:       append([]predicate.FinanceCommissionRule{}, _q.predicates...),
 		withOrganization: _q.withOrganization.Clone(),
-		withCommissions:  _q.withCommissions.Clone(),
 		withAssignments:  _q.withAssignments.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
@@ -343,17 +318,6 @@ func (_q *FinanceCommissionRuleQuery) WithOrganization(opts ...func(*Organizatio
 		opt(query)
 	}
 	_q.withOrganization = query
-	return _q
-}
-
-// WithCommissions tells the query-builder to eager-load the nodes that are connected to
-// the "commissions" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FinanceCommissionRuleQuery) WithCommissions(opts ...func(*FinanceCommissionQuery)) *FinanceCommissionRuleQuery {
-	query := (&FinanceCommissionClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withCommissions = query
 	return _q
 }
 
@@ -446,9 +410,8 @@ func (_q *FinanceCommissionRuleQuery) sqlAll(ctx context.Context, hooks ...query
 	var (
 		nodes       = []*FinanceCommissionRule{}
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [2]bool{
 			_q.withOrganization != nil,
-			_q.withCommissions != nil,
 			_q.withAssignments != nil,
 		}
 	)
@@ -476,15 +439,6 @@ func (_q *FinanceCommissionRuleQuery) sqlAll(ctx context.Context, hooks ...query
 	if query := _q.withOrganization; query != nil {
 		if err := _q.loadOrganization(ctx, query, nodes, nil,
 			func(n *FinanceCommissionRule, e *Organization) { n.Edges.Organization = e }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withCommissions; query != nil {
-		if err := _q.loadCommissions(ctx, query, nodes,
-			func(n *FinanceCommissionRule) { n.Edges.Commissions = []*FinanceCommission{} },
-			func(n *FinanceCommissionRule, e *FinanceCommission) {
-				n.Edges.Commissions = append(n.Edges.Commissions, e)
-			}); err != nil {
 			return nil, err
 		}
 	}
@@ -526,39 +480,6 @@ func (_q *FinanceCommissionRuleQuery) loadOrganization(ctx context.Context, quer
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
-	}
-	return nil
-}
-func (_q *FinanceCommissionRuleQuery) loadCommissions(ctx context.Context, query *FinanceCommissionQuery, nodes []*FinanceCommissionRule, init func(*FinanceCommissionRule), assign func(*FinanceCommissionRule, *FinanceCommission)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[uuid.UUID]*FinanceCommissionRule)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(financecommission.FieldRuleID)
-	}
-	query.Where(predicate.FinanceCommission(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(financecommissionrule.CommissionsColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.RuleID
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "rule_id" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "rule_id" returned %v for node %v`, *fk, n.ID)
-		}
-		assign(node, n)
 	}
 	return nil
 }

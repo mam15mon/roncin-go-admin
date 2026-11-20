@@ -32,8 +32,12 @@ const (
 	FieldStatus = "status"
 	// FieldVersion holds the string denoting the version field in the database.
 	FieldVersion = "version"
-	// FieldCommissionCount holds the string denoting the commission_count field in the database.
-	FieldCommissionCount = "commission_count"
+	// FieldLineCount holds the string denoting the line_count field in the database.
+	FieldLineCount = "line_count"
+	// FieldPaidAt holds the string denoting the paid_at field in the database.
+	FieldPaidAt = "paid_at"
+	// FieldPaidBy holds the string denoting the paid_by field in the database.
+	FieldPaidBy = "paid_by"
 	// FieldBaseCurrency holds the string denoting the base_currency field in the database.
 	FieldBaseCurrency = "base_currency"
 	// FieldTotalCommissionAmount holds the string denoting the total_commission_amount field in the database.
@@ -110,7 +114,9 @@ var Columns = []string{
 	FieldCoverageTo,
 	FieldStatus,
 	FieldVersion,
-	FieldCommissionCount,
+	FieldLineCount,
+	FieldPaidAt,
+	FieldPaidBy,
 	FieldBaseCurrency,
 	FieldTotalCommissionAmount,
 	FieldTotalCnyCommissionAmount,
@@ -144,8 +150,8 @@ var (
 	CoverageToValidator func(string) error
 	// DefaultVersion holds the default value on creation for the "version" field.
 	DefaultVersion uint64
-	// CommissionCountValidator is a validator for the "commission_count" field. It is called by the builders before save.
-	CommissionCountValidator func(int) error
+	// LineCountValidator is a validator for the "line_count" field. It is called by the builders before save.
+	LineCountValidator func(int) error
 	// BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
 	BaseCurrencyValidator func(string) error
 	// DecisionReasonValidator is a validator for the "decision_reason" field. It is called by the builders before save.
@@ -165,6 +171,7 @@ const (
 	StatusPENDING_REVIEW Status = "PENDING_REVIEW"
 	StatusREJECTED       Status = "REJECTED"
 	StatusAPPROVED       Status = "APPROVED"
+	StatusPAID           Status = "PAID"
 )
 
 func (s Status) String() string {
@@ -174,7 +181,7 @@ func (s Status) String() string {
 // StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
 func StatusValidator(s Status) error {
 	switch s {
-	case StatusPENDING_REVIEW, StatusREJECTED, StatusAPPROVED:
+	case StatusPENDING_REVIEW, StatusREJECTED, StatusAPPROVED, StatusPAID:
 		return nil
 	default:
 		return fmt.Errorf("financecommissionapplication: invalid enum value for status field: %q", s)
@@ -229,9 +236,19 @@ func ByVersion(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVersion, opts...).ToFunc()
 }
 
-// ByCommissionCount orders the results by the commission_count field.
-func ByCommissionCount(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCommissionCount, opts...).ToFunc()
+// ByLineCount orders the results by the line_count field.
+func ByLineCount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLineCount, opts...).ToFunc()
+}
+
+// ByPaidAt orders the results by the paid_at field.
+func ByPaidAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPaidAt, opts...).ToFunc()
+}
+
+// ByPaidBy orders the results by the paid_by field.
+func ByPaidBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPaidBy, opts...).ToFunc()
 }
 
 // ByBaseCurrency orders the results by the base_currency field.

@@ -90,33 +90,10 @@ type OrderFeeCorrectionInput struct {
 	Reason             string
 	IdempotencyKey     string
 }
-type FeeCorrectionCommissionLineImpact struct {
-	CommissionID   uuid.UUID
-	CommissionNo   string
-	OrderID        uuid.UUID
-	EmployeeID     uuid.UUID
-	EmployeeName   string
-	BaseCurrency   string
-	OriginalAmount decimal.Decimal
-	CurrentAmount  decimal.Decimal
-	TargetAmount   decimal.Decimal
-	Difference     decimal.Decimal
-}
-type FeeCorrectionCommissionImpact struct {
-	Fingerprint string
-	Lines       []*FeeCorrectionCommissionLineImpact
-}
-
-// FeeCorrectionCommissionRepo 必须在共享事务内读取、锁定并复算；不得用空实现跳过提成。
-type FeeCorrectionCommissionRepo interface {
-	PreviewCorrectionImpact(context.Context, uuid.UUID, uuid.UUID, *OrderFeeCorrectionRequest, []*OrderFee, []*OrderFee) (*FeeCorrectionCommissionImpact, error)
-	ReconcileCorrectionImpact(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, *OrderFeeCorrectionRequest, *FeeCorrectionCommissionImpact) error
-}
 type OrderFeeCorrectionPreview struct {
 	Request              *OrderFeeCorrectionRequest
 	Before               *FeeReviewSnapshot
 	After                *FeeReviewSnapshot
-	CommissionImpact     *FeeCorrectionCommissionImpact
 	PreviewToken         string
 	FinancialFingerprint string
 }
@@ -144,6 +121,5 @@ func feeCorrectionHash(value any) string {
 type FeeCorrectionApprovalResult struct {
 	Current              FeeReviewSummary
 	Projected            FeeReviewSummary
-	CommissionImpact     *FeeCorrectionCommissionImpact
 	FinancialFingerprint string
 }

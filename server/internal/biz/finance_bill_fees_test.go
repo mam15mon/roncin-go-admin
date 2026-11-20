@@ -211,7 +211,7 @@ func TestNormalizeUpdateFinanceBillFees(t *testing.T) {
 }
 
 func TestFinanceBillFeesLockedErrorKeepsReason(t *testing.T) {
-	err := FinanceBillFeesLockedError([]FinanceBillFeeLockFact{FinanceBillFeeLockInvoice, FinanceBillFeeLockNettingDraft})
+	err := FinanceBillFeesLockedError([]FinanceBillFeeLockFact{FinanceBillFeeLockInvoice, FinanceBillFeeLockNetting})
 	if !errors.Is(err, ErrFinanceBillFeesLocked) {
 		t.Fatalf("应保持 FEES_LOCKED 原因: %v", err)
 	}

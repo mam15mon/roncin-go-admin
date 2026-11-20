@@ -63,9 +63,7 @@ func (Organization) Edges() []ent.Edge {
 		edge.To("finance_cashflows", FinanceCashflow.Type),
 		edge.To("finance_verifications", FinanceVerification.Type),
 		edge.To("finance_nettings", FinanceNetting.Type),
-		edge.To("finance_commissions", FinanceCommission.Type),
-		edge.To("finance_commission_lines", FinanceCommissionLine.Type),
-		edge.To("finance_commission_adjustments", FinanceCommissionAdjustment.Type),
+
 		edge.To("finance_commission_rules", FinanceCommissionRule.Type),
 		// 提成方案员工分配保留历史审计引用：删除组织不得级联清空分配历史。
 		edge.To("finance_commission_rule_assignments", FinanceCommissionRuleAssignment.Type).Annotations(entsql.OnDelete(entsql.NoAction)),

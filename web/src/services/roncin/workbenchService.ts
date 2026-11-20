@@ -2,26 +2,6 @@
 /* eslint-disable */
 import { request } from "@/utils/requestClient";
 
-/** ListMyApplicationCandidates 返回本人截至上一自然月末、尚未进入任何申请的
- 合格提成候选，按提成归属月过滤并服务端分页；候选由服务端按现有计提口径
- 全量解析，不信任客户端传入的员工/组织/金额。 GET /api/v1/workbench/application-candidates */
-export async function workbenchServiceListMyApplicationCandidates(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.WorkbenchServiceListMyApplicationCandidatesParams,
-  options?: { [key: string]: any }
-) {
-  return request<API.ListMyApplicationCandidatesResponse>(
-    "/api/v1/workbench/application-candidates",
-    {
-      method: "GET",
-      params: {
-        ...params,
-      },
-      ...(options || {}),
-    }
-  );
-}
-
 /** ListMyCommissionApplications 返回本人月度提成申请历史，服务端分页并支持状态过滤。 GET /api/v1/workbench/commission-applications */
 export async function workbenchServiceListMyCommissionApplications(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
@@ -53,6 +33,38 @@ export async function workbenchServiceGetMyCommissionApplication(
     {
       method: "GET",
       params: { ...queryParams },
+      ...(options || {}),
+    }
+  );
+}
+
+/** 此处后端没有提供注释 DELETE /api/v1/workbench/commission-applications/${param0} */
+export async function workbenchServiceDeleteMyCommissionApplication(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.WorkbenchServiceDeleteMyCommissionApplicationParams,
+  options?: { [key: string]: any }
+) {
+  const { id: param0, ...queryParams } = params;
+  return request<API.DeleteMyCommissionApplicationResponse>(
+    `/api/v1/workbench/commission-applications/${param0}`,
+    {
+      method: "DELETE",
+      params: {
+        ...queryParams,
+      },
+      ...(options || {}),
+    }
+  );
+}
+
+/** 此处后端没有提供注释 GET /api/v1/workbench/commission-applications/preview */
+export async function workbenchServicePreviewMyCommissionApplication(options?: {
+  [key: string]: any;
+}) {
+  return request<API.PreviewMyCommissionApplicationResponse>(
+    "/api/v1/workbench/commission-applications/preview",
+    {
+      method: "GET",
       ...(options || {}),
     }
   );
@@ -100,19 +112,14 @@ export async function workbenchServiceSubmitMyCommissionApplication(
   );
 }
 
-/** ListMyCommissions 返回本人提成单与调整明细，服务端分页并支持状态/归属日期过滤。 GET /api/v1/workbench/my-commissions */
-export async function workbenchServiceListMyCommissions(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.WorkbenchServiceListMyCommissionsParams,
-  options?: { [key: string]: any }
-) {
-  return request<API.ListMyCommissionsResponse>(
-    "/api/v1/workbench/my-commissions",
+/** 此处后端没有提供注释 GET /api/v1/workbench/commission-estimate */
+export async function workbenchServiceGetMyCommissionEstimate(options?: {
+  [key: string]: any;
+}) {
+  return request<API.GetMyCommissionEstimateResponse>(
+    "/api/v1/workbench/commission-estimate",
     {
       method: "GET",
-      params: {
-        ...params,
-      },
       ...(options || {}),
     }
   );

@@ -12,8 +12,7 @@ import (
 	invoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	invoicelinkent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
 	allocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicefeeallocation"
-	nettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
-	verificationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
+
 	verificationallocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 )
 
@@ -127,18 +126,18 @@ func TestFeeLedgerPaymentProgressPostgres(t *testing.T) {
 				})
 			}
 			reversePayment := func(payment *ent.FinanceVerification) {
-				d.db.FinanceVerification.UpdateOneID(payment.ID).SetStatus(verificationent.StatusREVERSED).SetReversedAt(time.Now()).SetReversedBy(f.actorID).SetReversalReason("验证反核销后的付款进度").SaveX(ctx)
-				d.db.FinanceVerificationAllocation.Update().Where(verificationallocationent.VerificationIDEQ(payment.ID)).SetActive(false).SaveX(ctx)
+				d.db.FinanceVerificationAllocation.Delete().Where(verificationallocationent.VerificationIDEQ(payment.ID)).ExecX(ctx)
+				d.db.FinanceVerification.DeleteOneID(payment.ID).ExecX(ctx)
 			}
 			reverseNetting := func(netting *ent.FinanceNetting, allocation *ent.FinanceNettingAllocation) {
-				d.db.FinanceNetting.UpdateOneID(netting.ID).SetStatus(nettingent.StatusREVERSED).SetReversedAt(time.Now()).SetReversedBy(f.actorID).SetReversalReason("验证反对冲后的付款进度").SaveX(ctx)
-				d.db.FinanceNettingAllocation.UpdateOneID(allocation.ID).SetActive(false).SaveX(ctx)
+				d.db.FinanceNettingAllocation.DeleteOneID(allocation.ID).ExecX(ctx)
+				d.db.FinanceNetting.DeleteOneID(netting.ID).ExecX(ctx)
 			}
 
 			check("尚未结算", unpaid, "0", "0", "300")
-			netting, allocation := f.createNetting("payment-partial", nettingent.StatusCONFIRMED, bill, "200", true)
+			netting, allocation := f.createNetting("payment-partial", "CONFIRMED", bill, "200", true)
 			check("纯部分对冲仍未付款", unpaid, "0", "200", "100")
-			extraNetting, extraAllocation := f.createNetting("payment-full", nettingent.StatusCONFIRMED, bill, "100", true)
+			extraNetting, extraAllocation := f.createNetting("payment-full", "CONFIRMED", bill, "100", true)
 			check("纯全额对冲仍未付款", unpaid, "0", "300", "0")
 			reverseNetting(extraNetting, extraAllocation)
 			check("撤掉部分对冲仍未付款", unpaid, "0", "200", "100")

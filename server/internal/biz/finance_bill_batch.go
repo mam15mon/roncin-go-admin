@@ -220,6 +220,7 @@ func (uc *FinanceBillUsecase) buildConfiguredFinanceBillBatchPreviewForDate(ctx 
 		if buildErr != nil {
 			return nil, buildErr
 		}
+		bill.BatchGroupKey = group.GroupKey
 		group.preparedBill = bill
 		if account := accountSkeletons[group.GroupKey]; account != nil {
 			bill.SettlementAccountName = account.SettlementAccountName
@@ -243,6 +244,27 @@ func (uc *FinanceBillUsecase) buildConfiguredFinanceBillBatchPreviewForDate(ctx 
 	}
 	if input.GroupingPolicy.Mode == "NETTING" {
 		preview.NettingPairs = buildFinanceNettingPairs(preview.Groups)
+		bills := make([]*FinanceBill, 0, len(preview.Groups))
+		byBill := make(map[uuid.UUID]*FinanceBillBatchPreviewGroup, len(preview.Groups))
+		for _, group := range preview.Groups {
+			bill := group.preparedBill
+			bills = append(bills, bill)
+			byBill[bill.ID] = group
+			netting, remaining := decimal.Zero, group.TotalAmount
+			group.NettingAmount, group.AvailableAfterNetting = &netting, &remaining
+		}
+		nettings, err := planBatchFinanceNettings(organizationID, uuid.Must(uuid.NewV7()), "preview", bills)
+		if err != nil {
+			return nil, err
+		}
+		for _, item := range nettings {
+			for _, allocation := range item.Allocations {
+				group := byBill[allocation.BillID]
+				n := group.NettingAmount.Add(allocation.Amount)
+				remaining := group.TotalAmount.Sub(n)
+				group.NettingAmount, group.AvailableAfterNetting = &n, &remaining
+			}
+		}
 	}
 	return preview, nil
 }
@@ -491,7 +513,7 @@ func financeBillFeeByID(items []*FinanceBillableFee, id uuid.UUID) *OrderFee {
 // CreateBatch 按建账模式提交批量建账：
 //   - 普通模式（NORMAL）：批次头独立短事务写入，随后按 group_key 升序逐组独立 WithinTransaction；
 //     某组失败不回滚其他组，逐组结果写入 Groups。组与组串行处理，不同时持有跨组锁。
-//   - 对冲模式（NETTING）：双方账单与草稿对冲单依赖整批原子，批次头、全部账单和对冲单同一事务，
+//   - 对冲模式（NETTING）：双方账单与对冲单依赖整批原子，批次头、全部账单和对冲单同一事务，
 //     任一组失败整批返回错误。
 //
 // 同幂等键、同请求摘要重发：已成功的组按派生幂等键原样返回，失败的组重新尝试；
@@ -550,7 +572,7 @@ func (uc *FinanceBillUsecase) createNettingFinanceBillBatch(ctx context.Context,
 		if prepareErr != nil {
 			return financeBillBatchStepError(prepareErr, "", "BILL", 0)
 		}
-		// 对冲批次在同一事务内原子生成双方原始账单与对冲结算单；对冲单初始为草稿，需单独确认生效。
+		// 对冲批次在同一事务内原子生成双方原始账单与对冲结算单；全部分摊在事务内生效。
 		nettings, planErr := planBatchFinanceNettings(organizationID, batchID, input.IdempotencyKey, bills)
 		if planErr != nil {
 			return planErr

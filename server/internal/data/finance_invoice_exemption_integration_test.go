@@ -117,7 +117,7 @@ func TestFinanceInvoiceExemptionPostgres(t *testing.T) {
 		if got.Completed || got.InvoiceProgress != biz.FinanceBillInvoiceNone || !got.FeesLocked() || got.InvoiceExemptions[0].RevokedAt == nil || got.InvoiceExemptions[0].RevokedByName == "" || got.InvoiceExemptions[0].Version != 2 {
 			t.Fatalf("撤销必须保留历史且仍有核销就保持锁定: %+v", got)
 		}
-		if _, err := NewVerificationRepo(data).Reverse(ctx, f.organizationID, verification.ID, f.actorID, verification.Version, "撤销结算", &biz.AuditEvent{Action: "test.exempt.reverse", Result: "success"}); err != nil {
+		if err := NewVerificationRepo(data).Delete(ctx, f.organizationID, verification.ID, f.actorID, verification.Version, &biz.AuditEvent{Action: "test.exempt.reverse", Result: "success"}); err != nil {
 			t.Fatal(err)
 		}
 		got = get()

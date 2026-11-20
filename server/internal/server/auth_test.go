@@ -111,27 +111,26 @@ func TestFinanceBillPermissionUsesOnlyMatchingRoleScope(t *testing.T) {
 
 func TestScopedFinancePermissionWritesClassifiesAllMigratedPermissions(t *testing.T) {
 	tests := map[string]bool{
-		access.FinanceFeeRead:             false,
-		access.FinanceReportRead:          false,
-		access.FinanceBillRead:            false,
-		access.FinanceInvoiceRead:         false,
-		access.FinanceCashflowRead:        false,
-		access.FinanceVerificationRead:    false,
-		access.FinanceNettingRead:         false,
-		access.FinanceCommissionRead:      false,
-		access.FinanceCommissionExport:    false,
-		access.FinanceBillCreate:          true,
-		access.FinanceBillUpdate:          true,
-		access.FinanceInvoiceCreate:       true,
-		access.FinanceInvoiceUpdate:       true,
-		access.FinanceCashflowCreate:      true,
-		access.FinanceCashflowUpdate:      true,
-		access.FinanceVerificationCreate:  true,
-		access.FinanceVerificationReverse: true,
-		access.FinanceNettingCreate:       true,
-		access.FinanceNettingConfirm:      true,
-		access.FinanceNettingReverse:      true,
-		access.FinanceCommissionManage:    true,
+		access.FinanceFeeRead:            false,
+		access.FinanceReportRead:         false,
+		access.FinanceBillRead:           false,
+		access.FinanceInvoiceRead:        false,
+		access.FinanceCashflowRead:       false,
+		access.FinanceVerificationRead:   false,
+		access.FinanceNettingRead:        false,
+		access.FinanceCommissionRead:     false,
+		access.FinanceCommissionExport:   false,
+		access.FinanceBillCreate:         true,
+		access.FinanceBillUpdate:         true,
+		access.FinanceInvoiceCreate:      true,
+		access.FinanceInvoiceUpdate:      true,
+		access.FinanceCashflowCreate:     true,
+		access.FinanceCashflowUpdate:     true,
+		access.FinanceVerificationCreate: true,
+		access.FinanceVerificationDelete: true,
+		access.FinanceNettingCreate:      true,
+		access.FinanceNettingDelete:      true,
+		access.FinanceCommissionManage:   true,
 	}
 	for permission, wantWritable := range tests {
 		writable, known := scopedFinancePermissionWrites(permission)
@@ -181,7 +180,7 @@ func TestFinanceNettingPermissionResolvesAttachedOrganizationScope(t *testing.T)
 		},
 		RoleGrants: []biz.RoleGrant{
 			serverRoleGrant("netting-reader", biz.DataScopeOrganizationTree, []string{access.FinanceNettingRead}),
-			serverRoleGrant("netting-operator", biz.DataScopeOrganization, []string{access.FinanceNettingCreate, access.FinanceNettingConfirm, access.FinanceNettingReverse}),
+			serverRoleGrant("netting-operator", biz.DataScopeOrganization, []string{access.FinanceNettingCreate, access.FinanceNettingDelete}),
 		},
 	}
 	if !isScopedFinancePermission(access.FinanceNettingRead) {
@@ -197,7 +196,7 @@ func TestFinanceNettingPermissionResolvesAttachedOrganizationScope(t *testing.T)
 	}
 
 	// netting read 的读取范围不得进入任一 netting 写命令的可写目标组织（Service 层按此范围执行写入）。
-	for _, permission := range []string{access.FinanceNettingCreate, access.FinanceNettingConfirm, access.FinanceNettingReverse} {
+	for _, permission := range []string{access.FinanceNettingCreate, access.FinanceNettingDelete} {
 		writeRule := accessRule{permission: permission, scope: biz.DataScopeOrganization}
 		if !hasPermission(&financev1.CreateNettingRequest{}, principal, writeRule) {
 			t.Fatalf("netting 写命令应通过 %s 的网关粗门", permission)

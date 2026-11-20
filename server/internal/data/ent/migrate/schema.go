@@ -1831,7 +1831,6 @@ var (
 		{Name: "flow_no", Type: field.TypeString, Size: 64},
 		{Name: "idempotency_key", Type: field.TypeString, Size: 128},
 		{Name: "direction", Type: field.TypeEnum, Enums: []string{"RECEIVABLE", "PAYABLE"}},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"DRAFT", "CONFIRMED", "CANCELLED"}, Default: "DRAFT"},
 		{Name: "settlement_party_name", Type: field.TypeString, Size: 200},
 		{Name: "currency", Type: field.TypeString, Size: 3},
 		{Name: "amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
@@ -1848,13 +1847,8 @@ var (
 		{Name: "bank_reference_no", Type: field.TypeString, Nullable: true, Size: 100},
 		{Name: "note", Type: field.TypeString, Nullable: true, Size: 500},
 		{Name: "version", Type: field.TypeUint64, Default: 1},
-		{Name: "confirmed_at", Type: field.TypeTime, Nullable: true},
-		{Name: "cancelled_at", Type: field.TypeTime, Nullable: true},
-		{Name: "cancellation_reason", Type: field.TypeString, Nullable: true, Size: 500},
 		{Name: "organization_id", Type: field.TypeUUID},
 		{Name: "settlement_party_id", Type: field.TypeUUID},
-		{Name: "confirmed_by", Type: field.TypeUUID, Nullable: true},
-		{Name: "cancelled_by", Type: field.TypeUUID, Nullable: true},
 	}
 	// FinanceCashflowsTable holds the schema information for the "finance_cashflows" table.
 	FinanceCashflowsTable = &schema.Table{
@@ -1864,27 +1858,15 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "finance_cashflows_organizations_finance_cashflows",
-				Columns:    []*schema.Column{FinanceCashflowsColumns[27]},
+				Columns:    []*schema.Column{FinanceCashflowsColumns[23]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_cashflows_partners_finance_cashflows",
-				Columns:    []*schema.Column{FinanceCashflowsColumns[28]},
+				Columns:    []*schema.Column{FinanceCashflowsColumns[24]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_cashflows_users_confirmed_finance_cashflows",
-				Columns:    []*schema.Column{FinanceCashflowsColumns[29]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "finance_cashflows_users_cancelled_finance_cashflows",
-				Columns:    []*schema.Column{FinanceCashflowsColumns[30]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
 			},
 		},
 		Indexes: []*schema.Index{
@@ -1905,367 +1887,27 @@ var (
 			{
 				Name:    "financecashflow_organization_id_flow_no",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceCashflowsColumns[27], FinanceCashflowsColumns[4]},
+				Columns: []*schema.Column{FinanceCashflowsColumns[23], FinanceCashflowsColumns[4]},
 			},
 			{
 				Name:    "financecashflow_organization_id_idempotency_key",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceCashflowsColumns[27], FinanceCashflowsColumns[5]},
+				Columns: []*schema.Column{FinanceCashflowsColumns[23], FinanceCashflowsColumns[5]},
 			},
 			{
-				Name:    "financecashflow_organization_id_status_transaction_date",
+				Name:    "financecashflow_organization_id_transaction_date",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceCashflowsColumns[27], FinanceCashflowsColumns[7], FinanceCashflowsColumns[17]},
+				Columns: []*schema.Column{FinanceCashflowsColumns[23], FinanceCashflowsColumns[16]},
 			},
 			{
 				Name:    "financecashflow_settlement_party_id_direction_currency",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceCashflowsColumns[28], FinanceCashflowsColumns[6], FinanceCashflowsColumns[9]},
+				Columns: []*schema.Column{FinanceCashflowsColumns[24], FinanceCashflowsColumns[6], FinanceCashflowsColumns[8]},
 			},
 			{
 				Name:    "financecashflow_bank_reference_no",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceCashflowsColumns[21]},
-			},
-		},
-	}
-	// FinanceCommissionsColumns holds the columns for the "finance_commissions" table.
-	FinanceCommissionsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUUID},
-		{Name: "created_at", Type: field.TypeTime},
-		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "search_keywords", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "commission_no", Type: field.TypeString, Size: 64},
-		{Name: "idempotency_key", Type: field.TypeString, Size: 128},
-		{Name: "verification_no", Type: field.TypeString, Nullable: true, Size: 64},
-		{Name: "netting_no", Type: field.TypeString, Nullable: true, Size: 64},
-		{Name: "employee_name", Type: field.TypeString, Size: 100},
-		{Name: "customer_count", Type: field.TypeInt},
-		{Name: "order_count", Type: field.TypeInt},
-		{Name: "fee_count", Type: field.TypeInt},
-		{Name: "rule_name", Type: field.TypeString, Nullable: true, Size: 100},
-		{Name: "personnel_role", Type: field.TypeString, Nullable: true, Size: 20},
-		{Name: "calculation_basis", Type: field.TypeString, Nullable: true, Size: 30},
-		{Name: "rule_version", Type: field.TypeUint64, Default: 1},
-		{Name: "calculation_version", Type: field.TypeString, Size: 32, Default: "CUSTOMER_REALIZED_PROFIT_V2"},
-		{Name: "source_fingerprint", Type: field.TypeString, Size: 64, Default: ""},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"DRAFT", "CONFIRMED", "PAID", "CANCELLED"}, Default: "DRAFT"},
-		{Name: "base_currency", Type: field.TypeString, Size: 3},
-		{Name: "realized_revenue", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "allocated_cost", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "realized_profit", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "commission_base_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "rate_percent", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(7,4)"}},
-		{Name: "commission_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "commission_date", Type: field.TypeString, Size: 10},
-		{Name: "cny_exchange_rate", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(18,8)"}},
-		{Name: "cny_exchange_rate_source", Type: field.TypeEnum, Enums: []string{"BASE_CURRENCY", "DERIVED"}},
-		{Name: "cny_exchange_rate_date", Type: field.TypeString, Size: 10},
-		{Name: "cny_exchange_rate_setting_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "cny_commission_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "adjustment_sequence", Type: field.TypeUint64, Default: 0},
-		{Name: "note", Type: field.TypeString, Nullable: true, Size: 500},
-		{Name: "version", Type: field.TypeUint64, Default: 1},
-		{Name: "confirmed_at", Type: field.TypeTime, Nullable: true},
-		{Name: "paid_amount", Type: field.TypeString, Nullable: true, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "payment_key", Type: field.TypeString, Nullable: true, Size: 128},
-		{Name: "payment_fingerprint", Type: field.TypeString, Nullable: true, Size: 64},
-		{Name: "payment_snapshot", Type: field.TypeString, Nullable: true},
-		{Name: "paid_at", Type: field.TypeTime, Nullable: true},
-		{Name: "cancelled_at", Type: field.TypeTime, Nullable: true},
-		{Name: "cancellation_reason", Type: field.TypeString, Nullable: true, Size: 500},
-		{Name: "rule_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "netting_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "verification_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "organization_id", Type: field.TypeUUID},
-		{Name: "employee_id", Type: field.TypeUUID},
-		{Name: "confirmed_by", Type: field.TypeUUID, Nullable: true},
-		{Name: "paid_by", Type: field.TypeUUID, Nullable: true},
-		{Name: "cancelled_by", Type: field.TypeUUID, Nullable: true},
-	}
-	// FinanceCommissionsTable holds the schema information for the "finance_commissions" table.
-	FinanceCommissionsTable = &schema.Table{
-		Name:       "finance_commissions",
-		Columns:    FinanceCommissionsColumns,
-		PrimaryKey: []*schema.Column{FinanceCommissionsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "finance_commissions_finance_commission_rules_commissions",
-				Columns:    []*schema.Column{FinanceCommissionsColumns[43]},
-				RefColumns: []*schema.Column{FinanceCommissionRulesColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "finance_commissions_finance_nettings_commissions",
-				Columns:    []*schema.Column{FinanceCommissionsColumns[44]},
-				RefColumns: []*schema.Column{FinanceNettingsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "finance_commissions_finance_verifications_commissions",
-				Columns:    []*schema.Column{FinanceCommissionsColumns[45]},
-				RefColumns: []*schema.Column{FinanceVerificationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "finance_commissions_organizations_finance_commissions",
-				Columns:    []*schema.Column{FinanceCommissionsColumns[46]},
-				RefColumns: []*schema.Column{OrganizationsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_commissions_users_finance_commissions",
-				Columns:    []*schema.Column{FinanceCommissionsColumns[47]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_commissions_users_confirmed_finance_commissions",
-				Columns:    []*schema.Column{FinanceCommissionsColumns[48]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "finance_commissions_users_paid_finance_commissions",
-				Columns:    []*schema.Column{FinanceCommissionsColumns[49]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "finance_commissions_users_cancelled_finance_commissions",
-				Columns:    []*schema.Column{FinanceCommissionsColumns[50]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "financecommission_updated_at",
-				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionsColumns[2]},
-			},
-			{
-				Name:    "finance_commissions_search_keywords_trgm",
-				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionsColumns[3]},
-				Annotation: &entsql.IndexAnnotation{
-					OpClass: "gin_trgm_ops",
-					Type:    "GIN",
-				},
-			},
-			{
-				Name:    "financecommission_organization_id_commission_no",
-				Unique:  true,
-				Columns: []*schema.Column{FinanceCommissionsColumns[46], FinanceCommissionsColumns[4]},
-			},
-			{
-				Name:    "financecommission_organization_id_idempotency_key",
-				Unique:  true,
-				Columns: []*schema.Column{FinanceCommissionsColumns[46], FinanceCommissionsColumns[5]},
-			},
-			{
-				Name:    "finance_commissions_verification_active_unique",
-				Unique:  true,
-				Columns: []*schema.Column{FinanceCommissionsColumns[46], FinanceCommissionsColumns[45], FinanceCommissionsColumns[47], FinanceCommissionsColumns[13]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "status <> 'CANCELLED' AND verification_id IS NOT NULL",
-				},
-			},
-			{
-				Name:    "finance_commissions_netting_active_unique",
-				Unique:  true,
-				Columns: []*schema.Column{FinanceCommissionsColumns[46], FinanceCommissionsColumns[44], FinanceCommissionsColumns[47], FinanceCommissionsColumns[13]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "status <> 'CANCELLED' AND netting_id IS NOT NULL",
-				},
-			},
-			{
-				Name:    "financecommission_source_employee_status",
-				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionsColumns[45], FinanceCommissionsColumns[47], FinanceCommissionsColumns[18]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "verification_id IS NOT NULL",
-				},
-			},
-			{
-				Name:    "financecommission_netting_employee_status",
-				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionsColumns[44], FinanceCommissionsColumns[47], FinanceCommissionsColumns[18]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "netting_id IS NOT NULL",
-				},
-			},
-			{
-				Name:    "financecommission_organization_id_commission_date",
-				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionsColumns[46], FinanceCommissionsColumns[26]},
-			},
-			{
-				Name:    "financecommission_organization_id_status_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionsColumns[46], FinanceCommissionsColumns[18], FinanceCommissionsColumns[1]},
-			},
-		},
-	}
-	// FinanceCommissionAdjustmentsColumns holds the columns for the "finance_commission_adjustments" table.
-	FinanceCommissionAdjustmentsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUUID},
-		{Name: "created_at", Type: field.TypeTime},
-		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "adjustment_no", Type: field.TypeString, Size: 80},
-		{Name: "idempotency_key", Type: field.TypeString, Size: 128},
-		{Name: "commission_no", Type: field.TypeString, Size: 64},
-		{Name: "order_no", Type: field.TypeString, Size: 64},
-		{Name: "employee_name", Type: field.TypeString, Size: 100},
-		{Name: "source_type", Type: field.TypeEnum, Enums: []string{"MANUAL", "VERIFICATION_REVERSAL", "NETTING_REVERSAL", "LOCKED_FEE_SUPPLEMENT", "FEE_CORRECTION", "ECONOMIC_REALLOCATION", "FEE_MUTATION"}, Default: "MANUAL"},
-		{Name: "direction", Type: field.TypeEnum, Enums: []string{"INCREASE", "DECREASE"}},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"DRAFT", "CONFIRMED", "PAID", "CANCELLED"}, Default: "DRAFT"},
-		{Name: "base_currency", Type: field.TypeString, Size: 3},
-		{Name: "amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "reason", Type: field.TypeString, Size: 500},
-		{Name: "note", Type: field.TypeString, Nullable: true, Size: 500},
-		{Name: "version", Type: field.TypeUint64, Default: 1},
-		{Name: "confirmed_at", Type: field.TypeTime, Nullable: true},
-		{Name: "execution_method", Type: field.TypeEnum, Nullable: true, Enums: []string{"OFFSET_WITH_PARENT", "SEPARATE"}},
-		{Name: "parent_payment_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "paid_at", Type: field.TypeTime, Nullable: true},
-		{Name: "cancelled_at", Type: field.TypeTime, Nullable: true},
-		{Name: "cancellation_reason", Type: field.TypeString, Nullable: true, Size: 500},
-		{Name: "commission_id", Type: field.TypeUUID},
-		{Name: "source_netting_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "source_verification_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "order_id", Type: field.TypeUUID},
-		{Name: "source_fee_correction_request_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "superseded_by_fee_correction_request_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "source_fee_supplement_request_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "organization_id", Type: field.TypeUUID},
-		{Name: "employee_id", Type: field.TypeUUID},
-		{Name: "confirmed_by", Type: field.TypeUUID, Nullable: true},
-		{Name: "paid_by", Type: field.TypeUUID, Nullable: true},
-		{Name: "cancelled_by", Type: field.TypeUUID, Nullable: true},
-	}
-	// FinanceCommissionAdjustmentsTable holds the schema information for the "finance_commission_adjustments" table.
-	FinanceCommissionAdjustmentsTable = &schema.Table{
-		Name:       "finance_commission_adjustments",
-		Columns:    FinanceCommissionAdjustmentsColumns,
-		PrimaryKey: []*schema.Column{FinanceCommissionAdjustmentsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "finance_commission_adjustments_finance_commissions_adjustments",
-				Columns:    []*schema.Column{FinanceCommissionAdjustmentsColumns[22]},
-				RefColumns: []*schema.Column{FinanceCommissionsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_commission_adjustments_finance_nettings_commission_economic_adjustments",
-				Columns:    []*schema.Column{FinanceCommissionAdjustmentsColumns[23]},
-				RefColumns: []*schema.Column{FinanceNettingsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_commission_adjustments_finance_verifications_commission_reversal_adjustments",
-				Columns:    []*schema.Column{FinanceCommissionAdjustmentsColumns[24]},
-				RefColumns: []*schema.Column{FinanceVerificationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "finance_commission_adjustments_orders_finance_commission_adjustments",
-				Columns:    []*schema.Column{FinanceCommissionAdjustmentsColumns[25]},
-				RefColumns: []*schema.Column{OrdersColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_commission_adjustments_order_fee_correction_requests_commission_adjustments",
-				Columns:    []*schema.Column{FinanceCommissionAdjustmentsColumns[26]},
-				RefColumns: []*schema.Column{OrderFeeCorrectionRequestsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_commission_adjustments_order_fee_correction_requests_superseded_commission_adjustments",
-				Columns:    []*schema.Column{FinanceCommissionAdjustmentsColumns[27]},
-				RefColumns: []*schema.Column{OrderFeeCorrectionRequestsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_commission_adjustments_order_fee_supplement_requests_commission_adjustments",
-				Columns:    []*schema.Column{FinanceCommissionAdjustmentsColumns[28]},
-				RefColumns: []*schema.Column{OrderFeeSupplementRequestsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_commission_adjustments_organizations_finance_commission_adjustments",
-				Columns:    []*schema.Column{FinanceCommissionAdjustmentsColumns[29]},
-				RefColumns: []*schema.Column{OrganizationsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_commission_adjustments_users_finance_commission_adjustments",
-				Columns:    []*schema.Column{FinanceCommissionAdjustmentsColumns[30]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_commission_adjustments_users_confirmed_finance_commission_adjustments",
-				Columns:    []*schema.Column{FinanceCommissionAdjustmentsColumns[31]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "finance_commission_adjustments_users_paid_finance_commission_adjustments",
-				Columns:    []*schema.Column{FinanceCommissionAdjustmentsColumns[32]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "finance_commission_adjustments_users_cancelled_finance_commission_adjustments",
-				Columns:    []*schema.Column{FinanceCommissionAdjustmentsColumns[33]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "financecommissionadjustment_updated_at",
-				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionAdjustmentsColumns[2]},
-			},
-			{
-				Name:    "financecommissionadjustment_organization_id_adjustment_no",
-				Unique:  true,
-				Columns: []*schema.Column{FinanceCommissionAdjustmentsColumns[29], FinanceCommissionAdjustmentsColumns[3]},
-			},
-			{
-				Name:    "financecommissionadjustment_organization_id_idempotency_key",
-				Unique:  true,
-				Columns: []*schema.Column{FinanceCommissionAdjustmentsColumns[29], FinanceCommissionAdjustmentsColumns[4]},
-			},
-			{
-				Name:    "financecommissionadjustment_commission_id_status_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionAdjustmentsColumns[22], FinanceCommissionAdjustmentsColumns[10], FinanceCommissionAdjustmentsColumns[1]},
-			},
-			{
-				Name:    "financecommissionadjustment_order_id_status",
-				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionAdjustmentsColumns[25], FinanceCommissionAdjustmentsColumns[10]},
-			},
-			{
-				Name:    "financecommissionadjustment_commission_id_order_id_source_type_source_verification_id",
-				Unique:  true,
-				Columns: []*schema.Column{FinanceCommissionAdjustmentsColumns[22], FinanceCommissionAdjustmentsColumns[25], FinanceCommissionAdjustmentsColumns[8], FinanceCommissionAdjustmentsColumns[24]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "source_type <> 'ECONOMIC_REALLOCATION'",
-				},
-			},
-			{
-				Name:    "financecommissionadjustment_commission_id_order_id_source_fee_correction_request_id",
-				Unique:  true,
-				Columns: []*schema.Column{FinanceCommissionAdjustmentsColumns[22], FinanceCommissionAdjustmentsColumns[25], FinanceCommissionAdjustmentsColumns[26]},
-			},
-			{
-				Name:    "financecommissionadjustment_commission_id_order_id_source_type_source_fee_supplement_request_id",
-				Unique:  true,
-				Columns: []*schema.Column{FinanceCommissionAdjustmentsColumns[22], FinanceCommissionAdjustmentsColumns[25], FinanceCommissionAdjustmentsColumns[8], FinanceCommissionAdjustmentsColumns[28]},
+				Columns: []*schema.Column{FinanceCashflowsColumns[20]},
 			},
 		},
 	}
@@ -2276,9 +1918,11 @@ var (
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "application_month", Type: field.TypeString, Size: 7},
 		{Name: "coverage_to", Type: field.TypeString, Size: 10},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING_REVIEW", "REJECTED", "APPROVED"}, Default: "PENDING_REVIEW"},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING_REVIEW", "REJECTED", "APPROVED", "PAID"}, Default: "PENDING_REVIEW"},
 		{Name: "version", Type: field.TypeUint64, Default: 1},
-		{Name: "commission_count", Type: field.TypeInt},
+		{Name: "line_count", Type: field.TypeInt},
+		{Name: "paid_at", Type: field.TypeTime, Nullable: true},
+		{Name: "paid_by", Type: field.TypeUUID, Nullable: true},
 		{Name: "base_currency", Type: field.TypeString, Size: 3},
 		{Name: "total_commission_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
 		{Name: "total_cny_commission_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
@@ -2298,25 +1942,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "finance_commission_applications_organizations_finance_commission_applications",
-				Columns:    []*schema.Column{FinanceCommissionApplicationsColumns[14]},
+				Columns:    []*schema.Column{FinanceCommissionApplicationsColumns[16]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_commission_applications_users_finance_commission_applications",
-				Columns:    []*schema.Column{FinanceCommissionApplicationsColumns[15]},
+				Columns:    []*schema.Column{FinanceCommissionApplicationsColumns[17]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_commission_applications_users_submitted_finance_commission_applications",
-				Columns:    []*schema.Column{FinanceCommissionApplicationsColumns[16]},
+				Columns:    []*schema.Column{FinanceCommissionApplicationsColumns[18]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_commission_applications_users_decided_finance_commission_applications",
-				Columns:    []*schema.Column{FinanceCommissionApplicationsColumns[17]},
+				Columns:    []*schema.Column{FinanceCommissionApplicationsColumns[19]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -2330,17 +1974,17 @@ var (
 			{
 				Name:    "financecommissionapplication_organization_id_employee_id_application_month",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceCommissionApplicationsColumns[14], FinanceCommissionApplicationsColumns[15], FinanceCommissionApplicationsColumns[3]},
+				Columns: []*schema.Column{FinanceCommissionApplicationsColumns[16], FinanceCommissionApplicationsColumns[17], FinanceCommissionApplicationsColumns[3]},
 			},
 			{
 				Name:    "financecommissionapplication_organization_id_employee_id_status",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionApplicationsColumns[14], FinanceCommissionApplicationsColumns[15], FinanceCommissionApplicationsColumns[5]},
+				Columns: []*schema.Column{FinanceCommissionApplicationsColumns[16], FinanceCommissionApplicationsColumns[17], FinanceCommissionApplicationsColumns[5]},
 			},
 			{
 				Name:    "financecommissionapplication_organization_id_application_month",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionApplicationsColumns[14], FinanceCommissionApplicationsColumns[3]},
+				Columns: []*schema.Column{FinanceCommissionApplicationsColumns[16], FinanceCommissionApplicationsColumns[3]},
 			},
 		},
 	}
@@ -2349,22 +1993,23 @@ var (
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "commission_date", Type: field.TypeString, Size: 10},
-		{Name: "verification_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "verification_no", Type: field.TypeString, Nullable: true, Size: 64},
-		{Name: "netting_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "netting_no", Type: field.TypeString, Nullable: true, Size: 64},
-		{Name: "personnel_role", Type: field.TypeString, Size: 20},
-		{Name: "rule_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "rule_version", Type: field.TypeUint64, Default: 1},
-		{Name: "rule_name", Type: field.TypeString, Nullable: true, Size: 100},
-		{Name: "calculation_basis", Type: field.TypeString, Nullable: true, Size: 30},
+		{Name: "line_type", Type: field.TypeEnum, Enums: []string{"ORDER", "MANUAL"}},
+		{Name: "order_no", Type: field.TypeString, Default: ""},
+		{Name: "personnel_role", Type: field.TypeString, Default: ""},
 		{Name: "base_currency", Type: field.TypeString, Size: 3},
-		{Name: "commission_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "cny_commission_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "source_fingerprint", Type: field.TypeString, Size: 64, Default: ""},
-		{Name: "commission_id", Type: field.TypeUUID},
+		{Name: "rules_snapshot", Type: field.TypeString, Default: "[]"},
+		{Name: "manual_reason", Type: field.TypeString, Default: ""},
+		{Name: "commission_amount", Type: field.TypeString, Default: "0", SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
+		{Name: "cny_commission_amount", Type: field.TypeString, Default: "0", SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
+		{Name: "cny_exchange_rate", Type: field.TypeString, Default: "0", SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
+		{Name: "cumulative_amount", Type: field.TypeString, Default: "0", SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
+		{Name: "previously_applied_amount", Type: field.TypeString, Default: "0", SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
+		{Name: "receivable_snapshot", Type: field.TypeString, Default: "0", SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
+		{Name: "payable_snapshot", Type: field.TypeString, Default: "0", SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
+		{Name: "realized_revenue_snapshot", Type: field.TypeString, Default: "0", SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
 		{Name: "application_id", Type: field.TypeUUID},
+		{Name: "manual_adjustment_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "order_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "organization_id", Type: field.TypeUUID},
 		{Name: "employee_id", Type: field.TypeUUID},
 	}
@@ -2375,26 +2020,32 @@ var (
 		PrimaryKey: []*schema.Column{FinanceCommissionApplicationLinesColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "finance_commission_application_lines_finance_commissions_application_lines",
-				Columns:    []*schema.Column{FinanceCommissionApplicationLinesColumns[17]},
-				RefColumns: []*schema.Column{FinanceCommissionsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
 				Symbol:     "finance_commission_application_lines_finance_commission_applications_lines",
-				Columns:    []*schema.Column{FinanceCommissionApplicationLinesColumns[18]},
+				Columns:    []*schema.Column{FinanceCommissionApplicationLinesColumns[17]},
 				RefColumns: []*schema.Column{FinanceCommissionApplicationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
-				Symbol:     "finance_commission_application_lines_organizations_finance_commission_application_lines",
+				Symbol:     "finance_commission_application_lines_finance_commission_manual_adjustments_application_lines",
+				Columns:    []*schema.Column{FinanceCommissionApplicationLinesColumns[18]},
+				RefColumns: []*schema.Column{FinanceCommissionManualAdjustmentsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "finance_commission_application_lines_orders_finance_commission_application_lines",
 				Columns:    []*schema.Column{FinanceCommissionApplicationLinesColumns[19]},
+				RefColumns: []*schema.Column{OrdersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "finance_commission_application_lines_organizations_finance_commission_application_lines",
+				Columns:    []*schema.Column{FinanceCommissionApplicationLinesColumns[20]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_commission_application_lines_users_finance_commission_application_lines",
-				Columns:    []*schema.Column{FinanceCommissionApplicationLinesColumns[20]},
+				Columns:    []*schema.Column{FinanceCommissionApplicationLinesColumns[21]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2406,111 +2057,56 @@ var (
 				Columns: []*schema.Column{FinanceCommissionApplicationLinesColumns[2]},
 			},
 			{
-				Name:    "financecommissionapplicationline_application_id_commission_id",
-				Unique:  true,
-				Columns: []*schema.Column{FinanceCommissionApplicationLinesColumns[18], FinanceCommissionApplicationLinesColumns[17]},
-			},
-			{
-				Name:    "financecommissionapplicationline_commission_id",
-				Unique:  true,
+				Name:    "financecommissionapplicationline_application_id",
+				Unique:  false,
 				Columns: []*schema.Column{FinanceCommissionApplicationLinesColumns[17]},
 			},
 			{
-				Name:    "financecommissionapplicationline_organization_id_employee_id",
+				Name:    "financecommissionapplicationline_order_id",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionApplicationLinesColumns[19], FinanceCommissionApplicationLinesColumns[20]},
+				Columns: []*schema.Column{FinanceCommissionApplicationLinesColumns[19]},
+			},
+			{
+				Name:    "financecommissionapplicationline_organization_id_employee_id_personnel_role_order_id",
+				Unique:  false,
+				Columns: []*schema.Column{FinanceCommissionApplicationLinesColumns[20], FinanceCommissionApplicationLinesColumns[21], FinanceCommissionApplicationLinesColumns[5], FinanceCommissionApplicationLinesColumns[19]},
+			},
+			{
+				Name:    "financecommissionapplicationline_manual_adjustment_id",
+				Unique:  true,
+				Columns: []*schema.Column{FinanceCommissionApplicationLinesColumns[18]},
 			},
 		},
 	}
-	// FinanceCommissionLinesColumns holds the columns for the "finance_commission_lines" table.
-	FinanceCommissionLinesColumns = []*schema.Column{
+	// FinanceCommissionManualAdjustmentsColumns holds the columns for the "finance_commission_manual_adjustments" table.
+	FinanceCommissionManualAdjustmentsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "order_no", Type: field.TypeString, Size: 64},
-		{Name: "order_date", Type: field.TypeString, Size: 32},
-		{Name: "customer_id", Type: field.TypeUUID},
-		{Name: "customer_code", Type: field.TypeString, Size: 64},
-		{Name: "customer_name", Type: field.TypeString, Size: 200},
-		{Name: "personnel_assignment_id", Type: field.TypeUUID},
-		{Name: "personnel_organization_id", Type: field.TypeUUID},
-		{Name: "personnel_assigned_at", Type: field.TypeTime},
-		{Name: "fee_count", Type: field.TypeInt},
-		{Name: "fee_snapshot", Type: field.TypeString, Default: "[]", SchemaType: map[string]string{"postgres": "jsonb"}},
-		{Name: "fee_content_version_snapshot", Type: field.TypeUint64, Default: 1},
-		{Name: "realization_snapshot", Type: field.TypeString, Default: "{}", SchemaType: map[string]string{"postgres": "jsonb"}},
-		{Name: "employee_id", Type: field.TypeUUID},
-		{Name: "employee_name", Type: field.TypeString, Size: 100},
-		{Name: "personnel_role", Type: field.TypeString, Size: 20},
-		{Name: "calculation_basis", Type: field.TypeString, Size: 30},
-		{Name: "base_currency", Type: field.TypeString, Size: 3},
-		{Name: "realized_revenue", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "allocated_cost", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "realized_profit", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "commission_base_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "rate_percent", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(7,4)"}},
-		{Name: "commission_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "total_receivable_snapshot", Type: field.TypeString, Nullable: true, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "total_payable_snapshot", Type: field.TypeString, Nullable: true, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "snapshot_status", Type: field.TypeEnum, Nullable: true, Enums: []string{"READY", "UNAVAILABLE"}},
-		{Name: "snapshot_source", Type: field.TypeEnum, Nullable: true, Enums: []string{"NATIVE", "MIGRATED"}},
-		{Name: "snapshot_backfill_version", Type: field.TypeString, Nullable: true, Size: 64},
-		{Name: "snapshot_evidence_hash", Type: field.TypeString, Nullable: true, Size: 64},
-		{Name: "snapshot_unavailable_reason_code", Type: field.TypeString, Nullable: true, Size: 64},
-		{Name: "commission_id", Type: field.TypeUUID},
-		{Name: "order_id", Type: field.TypeUUID},
 		{Name: "organization_id", Type: field.TypeUUID},
+		{Name: "idempotency_key", Type: field.TypeString, Size: 128},
+		{Name: "employee_id", Type: field.TypeUUID},
+		{Name: "created_by", Type: field.TypeUUID},
+		{Name: "direction", Type: field.TypeEnum, Enums: []string{"INCREASE", "DECREASE"}},
+		{Name: "amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
+		{Name: "base_currency", Type: field.TypeString, Size: 3},
+		{Name: "reason", Type: field.TypeString, Size: 500},
 	}
-	// FinanceCommissionLinesTable holds the schema information for the "finance_commission_lines" table.
-	FinanceCommissionLinesTable = &schema.Table{
-		Name:       "finance_commission_lines",
-		Columns:    FinanceCommissionLinesColumns,
-		PrimaryKey: []*schema.Column{FinanceCommissionLinesColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "finance_commission_lines_finance_commissions_lines",
-				Columns:    []*schema.Column{FinanceCommissionLinesColumns[33]},
-				RefColumns: []*schema.Column{FinanceCommissionsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_commission_lines_orders_finance_commission_lines",
-				Columns:    []*schema.Column{FinanceCommissionLinesColumns[34]},
-				RefColumns: []*schema.Column{OrdersColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_commission_lines_organizations_finance_commission_lines",
-				Columns:    []*schema.Column{FinanceCommissionLinesColumns[35]},
-				RefColumns: []*schema.Column{OrganizationsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
+	// FinanceCommissionManualAdjustmentsTable holds the schema information for the "finance_commission_manual_adjustments" table.
+	FinanceCommissionManualAdjustmentsTable = &schema.Table{
+		Name:       "finance_commission_manual_adjustments",
+		Columns:    FinanceCommissionManualAdjustmentsColumns,
+		PrimaryKey: []*schema.Column{FinanceCommissionManualAdjustmentsColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "financecommissionline_updated_at",
+				Name:    "financecommissionmanualadjustment_updated_at",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionLinesColumns[2]},
+				Columns: []*schema.Column{FinanceCommissionManualAdjustmentsColumns[2]},
 			},
 			{
-				Name:    "financecommissionline_commission_id_order_id",
+				Name:    "financecommissionmanualadjustment_organization_id_idempotency_key",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceCommissionLinesColumns[33], FinanceCommissionLinesColumns[34]},
-			},
-			{
-				Name:    "financecommissionline_organization_id_employee_id",
-				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionLinesColumns[35], FinanceCommissionLinesColumns[15]},
-			},
-			{
-				Name:    "financecommissionline_order_id",
-				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionLinesColumns[34]},
-			},
-			{
-				Name:    "financecommissionline_order_id_employee_id",
-				Unique:  false,
-				Columns: []*schema.Column{FinanceCommissionLinesColumns[34], FinanceCommissionLinesColumns[15]},
+				Columns: []*schema.Column{FinanceCommissionManualAdjustmentsColumns[3], FinanceCommissionManualAdjustmentsColumns[4]},
 			},
 		},
 	}
@@ -3151,7 +2747,6 @@ var (
 		{Name: "netting_no", Type: field.TypeString, Size: 64},
 		{Name: "idempotency_key", Type: field.TypeString, Size: 128},
 		{Name: "request_hash", Type: field.TypeString, Size: 64},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"DRAFT", "CONFIRMED", "CANCELLED", "REVERSED"}, Default: "DRAFT"},
 		{Name: "settlement_party_name", Type: field.TypeString, Size: 200},
 		{Name: "currency", Type: field.TypeString, Size: 3},
 		{Name: "amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
@@ -3161,18 +2756,11 @@ var (
 		{Name: "exchange_gain_loss", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
 		{Name: "note", Type: field.TypeString, Nullable: true, Size: 500},
 		{Name: "version", Type: field.TypeUint64, Default: 1},
-		{Name: "confirmed_at", Type: field.TypeTime, Nullable: true},
-		{Name: "cancelled_at", Type: field.TypeTime, Nullable: true},
-		{Name: "cancellation_reason", Type: field.TypeString, Nullable: true, Size: 500},
-		{Name: "reversed_at", Type: field.TypeTime, Nullable: true},
-		{Name: "reversal_reason", Type: field.TypeString, Nullable: true, Size: 500},
+		{Name: "effective_at", Type: field.TypeTime},
 		{Name: "batch_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "correction_request_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "organization_id", Type: field.TypeUUID},
 		{Name: "settlement_party_id", Type: field.TypeUUID},
-		{Name: "confirmed_by", Type: field.TypeUUID, Nullable: true},
-		{Name: "cancelled_by", Type: field.TypeUUID, Nullable: true},
-		{Name: "reversed_by", Type: field.TypeUUID, Nullable: true},
 	}
 	// FinanceNettingsTable holds the schema information for the "finance_nettings" table.
 	FinanceNettingsTable = &schema.Table{
@@ -3182,45 +2770,27 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "finance_nettings_finance_bill_batches_nettings",
-				Columns:    []*schema.Column{FinanceNettingsColumns[22]},
+				Columns:    []*schema.Column{FinanceNettingsColumns[17]},
 				RefColumns: []*schema.Column{FinanceBillBatchesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "finance_nettings_order_fee_correction_requests_nettings",
-				Columns:    []*schema.Column{FinanceNettingsColumns[23]},
+				Columns:    []*schema.Column{FinanceNettingsColumns[18]},
 				RefColumns: []*schema.Column{OrderFeeCorrectionRequestsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_nettings_organizations_finance_nettings",
-				Columns:    []*schema.Column{FinanceNettingsColumns[24]},
+				Columns:    []*schema.Column{FinanceNettingsColumns[19]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_nettings_partners_finance_nettings",
-				Columns:    []*schema.Column{FinanceNettingsColumns[25]},
+				Columns:    []*schema.Column{FinanceNettingsColumns[20]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_nettings_users_confirmed_finance_nettings",
-				Columns:    []*schema.Column{FinanceNettingsColumns[26]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "finance_nettings_users_cancelled_finance_nettings",
-				Columns:    []*schema.Column{FinanceNettingsColumns[27]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "finance_nettings_users_reversed_finance_nettings",
-				Columns:    []*schema.Column{FinanceNettingsColumns[28]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
 			},
 		},
 		Indexes: []*schema.Index{
@@ -3241,27 +2811,27 @@ var (
 			{
 				Name:    "financenetting_organization_id_netting_no",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceNettingsColumns[24], FinanceNettingsColumns[4]},
+				Columns: []*schema.Column{FinanceNettingsColumns[19], FinanceNettingsColumns[4]},
 			},
 			{
 				Name:    "financenetting_organization_id_idempotency_key",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceNettingsColumns[24], FinanceNettingsColumns[5]},
+				Columns: []*schema.Column{FinanceNettingsColumns[19], FinanceNettingsColumns[5]},
 			},
 			{
-				Name:    "financenetting_organization_id_status_created_at",
+				Name:    "financenetting_organization_id_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceNettingsColumns[24], FinanceNettingsColumns[7], FinanceNettingsColumns[1]},
+				Columns: []*schema.Column{FinanceNettingsColumns[19], FinanceNettingsColumns[1]},
 			},
 			{
 				Name:    "financenetting_settlement_party_id_currency",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceNettingsColumns[25], FinanceNettingsColumns[9]},
+				Columns: []*schema.Column{FinanceNettingsColumns[20], FinanceNettingsColumns[8]},
 			},
 			{
 				Name:    "financenetting_batch_id",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceNettingsColumns[22]},
+				Columns: []*schema.Column{FinanceNettingsColumns[17]},
 			},
 		},
 	}
@@ -3274,7 +2844,6 @@ var (
 		{Name: "direction", Type: field.TypeEnum, Enums: []string{"RECEIVABLE", "PAYABLE"}},
 		{Name: "amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
 		{Name: "base_currency_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "active", Type: field.TypeBool, Default: false},
 		{Name: "bill_id", Type: field.TypeUUID},
 		{Name: "netting_id", Type: field.TypeUUID},
 		{Name: "source_fee_id", Type: field.TypeUUID, Nullable: true},
@@ -3287,19 +2856,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "finance_netting_allocations_finance_bills_netting_allocations",
-				Columns:    []*schema.Column{FinanceNettingAllocationsColumns[8]},
+				Columns:    []*schema.Column{FinanceNettingAllocationsColumns[7]},
 				RefColumns: []*schema.Column{FinanceBillsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_netting_allocations_finance_nettings_allocations",
-				Columns:    []*schema.Column{FinanceNettingAllocationsColumns[9]},
+				Columns:    []*schema.Column{FinanceNettingAllocationsColumns[8]},
 				RefColumns: []*schema.Column{FinanceNettingsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_netting_allocations_order_fees_correction_netting_allocations",
-				Columns:    []*schema.Column{FinanceNettingAllocationsColumns[10]},
+				Columns:    []*schema.Column{FinanceNettingAllocationsColumns[9]},
 				RefColumns: []*schema.Column{OrderFeesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3311,19 +2880,19 @@ var (
 				Columns: []*schema.Column{FinanceNettingAllocationsColumns[2]},
 			},
 			{
-				Name:    "financenettingallocation_netting_id_active",
+				Name:    "financenettingallocation_netting_id",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceNettingAllocationsColumns[9], FinanceNettingAllocationsColumns[7]},
+				Columns: []*schema.Column{FinanceNettingAllocationsColumns[8]},
 			},
 			{
-				Name:    "financenettingallocation_bill_id_active",
+				Name:    "financenettingallocation_bill_id",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceNettingAllocationsColumns[8], FinanceNettingAllocationsColumns[7]},
+				Columns: []*schema.Column{FinanceNettingAllocationsColumns[7]},
 			},
 			{
 				Name:    "netting_allocation_pair_unique",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceNettingAllocationsColumns[9], FinanceNettingAllocationsColumns[8]},
+				Columns: []*schema.Column{FinanceNettingAllocationsColumns[8], FinanceNettingAllocationsColumns[7]},
 			},
 		},
 	}
@@ -3335,7 +2904,6 @@ var (
 		{Name: "search_keywords", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "verification_no", Type: field.TypeString, Size: 64},
 		{Name: "idempotency_key", Type: field.TypeString, Size: 128},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"ACTIVE", "REVERSED"}, Default: "ACTIVE"},
 		{Name: "direction", Type: field.TypeEnum, Enums: []string{"RECEIVABLE", "PAYABLE"}},
 		{Name: "settlement_party_name", Type: field.TypeString, Size: 200},
 		{Name: "currency", Type: field.TypeString, Size: 3},
@@ -3348,11 +2916,8 @@ var (
 		{Name: "verification_date", Type: field.TypeString, Size: 10},
 		{Name: "note", Type: field.TypeString, Nullable: true, Size: 500},
 		{Name: "version", Type: field.TypeUint64, Default: 1},
-		{Name: "reversed_at", Type: field.TypeTime, Nullable: true},
-		{Name: "reversal_reason", Type: field.TypeString, Nullable: true, Size: 500},
 		{Name: "organization_id", Type: field.TypeUUID},
 		{Name: "settlement_party_id", Type: field.TypeUUID},
-		{Name: "reversed_by", Type: field.TypeUUID, Nullable: true},
 	}
 	// FinanceVerificationsTable holds the schema information for the "finance_verifications" table.
 	FinanceVerificationsTable = &schema.Table{
@@ -3362,21 +2927,15 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "finance_verifications_organizations_finance_verifications",
-				Columns:    []*schema.Column{FinanceVerificationsColumns[21]},
+				Columns:    []*schema.Column{FinanceVerificationsColumns[18]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_verifications_partners_finance_verifications",
-				Columns:    []*schema.Column{FinanceVerificationsColumns[22]},
+				Columns:    []*schema.Column{FinanceVerificationsColumns[19]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_verifications_users_reversed_finance_verifications",
-				Columns:    []*schema.Column{FinanceVerificationsColumns[23]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
 			},
 		},
 		Indexes: []*schema.Index{
@@ -3397,17 +2956,17 @@ var (
 			{
 				Name:    "financeverification_organization_id_verification_no",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceVerificationsColumns[21], FinanceVerificationsColumns[4]},
+				Columns: []*schema.Column{FinanceVerificationsColumns[18], FinanceVerificationsColumns[4]},
 			},
 			{
 				Name:    "financeverification_organization_id_idempotency_key",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceVerificationsColumns[21], FinanceVerificationsColumns[5]},
+				Columns: []*schema.Column{FinanceVerificationsColumns[18], FinanceVerificationsColumns[5]},
 			},
 			{
-				Name:    "financeverification_organization_id_status_verification_date",
+				Name:    "financeverification_organization_id_verification_date",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceVerificationsColumns[21], FinanceVerificationsColumns[6], FinanceVerificationsColumns[16]},
+				Columns: []*schema.Column{FinanceVerificationsColumns[18], FinanceVerificationsColumns[15]},
 			},
 		},
 	}
@@ -3422,7 +2981,6 @@ var (
 		{Name: "bill_base_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
 		{Name: "cashflow_base_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
 		{Name: "exchange_gain_loss", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
-		{Name: "active", Type: field.TypeBool, Default: true},
 		{Name: "bill_id", Type: field.TypeUUID},
 		{Name: "cashflow_id", Type: field.TypeUUID},
 		{Name: "verification_id", Type: field.TypeUUID},
@@ -3435,19 +2993,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "finance_verification_allocations_finance_bills_verification_allocations",
-				Columns:    []*schema.Column{FinanceVerificationAllocationsColumns[10]},
+				Columns:    []*schema.Column{FinanceVerificationAllocationsColumns[9]},
 				RefColumns: []*schema.Column{FinanceBillsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_verification_allocations_finance_cashflows_verification_allocations",
-				Columns:    []*schema.Column{FinanceVerificationAllocationsColumns[11]},
+				Columns:    []*schema.Column{FinanceVerificationAllocationsColumns[10]},
 				RefColumns: []*schema.Column{FinanceCashflowsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_verification_allocations_finance_verifications_allocations",
-				Columns:    []*schema.Column{FinanceVerificationAllocationsColumns[12]},
+				Columns:    []*schema.Column{FinanceVerificationAllocationsColumns[11]},
 				RefColumns: []*schema.Column{FinanceVerificationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3459,24 +3017,24 @@ var (
 				Columns: []*schema.Column{FinanceVerificationAllocationsColumns[2]},
 			},
 			{
-				Name:    "financeverificationallocation_verification_id_active",
+				Name:    "financeverificationallocation_verification_id",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceVerificationAllocationsColumns[12], FinanceVerificationAllocationsColumns[9]},
+				Columns: []*schema.Column{FinanceVerificationAllocationsColumns[11]},
 			},
 			{
-				Name:    "financeverificationallocation_cashflow_id_active",
+				Name:    "financeverificationallocation_cashflow_id",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceVerificationAllocationsColumns[11], FinanceVerificationAllocationsColumns[9]},
+				Columns: []*schema.Column{FinanceVerificationAllocationsColumns[10]},
 			},
 			{
-				Name:    "financeverificationallocation_bill_id_active",
+				Name:    "financeverificationallocation_bill_id",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceVerificationAllocationsColumns[10], FinanceVerificationAllocationsColumns[9]},
+				Columns: []*schema.Column{FinanceVerificationAllocationsColumns[9]},
 			},
 			{
 				Name:    "verification_allocation_pair_unique",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceVerificationAllocationsColumns[12], FinanceVerificationAllocationsColumns[11], FinanceVerificationAllocationsColumns[10]},
+				Columns: []*schema.Column{FinanceVerificationAllocationsColumns[11], FinanceVerificationAllocationsColumns[10], FinanceVerificationAllocationsColumns[9]},
 			},
 		},
 	}
@@ -3604,7 +3162,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"DINGTALK"}},
-		{Name: "template", Type: field.TypeEnum, Enums: []string{"ORDER_PERSONNEL_ASSIGNED", "USER_AUTHORIZED", "DINGTALK_REGISTRATION_PENDING", "DINGTALK_REGISTRATION_REJECTED", "DINGTALK_INVITATION_ACTIVATED", "EXCHANGE_RATE_WEEKLY_REMINDER", "FEE_SUPPLEMENT_APPROVAL_PENDING", "COMMISSION_DECREASE_SUGGESTED", "FEE_REVIEW_PENDING", "FEE_REVIEW_RESULT"}},
+		{Name: "template", Type: field.TypeEnum, Enums: []string{"ORDER_PERSONNEL_ASSIGNED", "USER_AUTHORIZED", "DINGTALK_REGISTRATION_PENDING", "DINGTALK_REGISTRATION_REJECTED", "DINGTALK_INVITATION_ACTIVATED", "EXCHANGE_RATE_WEEKLY_REMINDER", "FEE_SUPPLEMENT_APPROVAL_PENDING", "FEE_REVIEW_PENDING", "FEE_REVIEW_RESULT"}},
 		{Name: "resource_type", Type: field.TypeString, Size: 64},
 		{Name: "resource_id", Type: field.TypeUUID},
 		{Name: "reference_code", Type: field.TypeString, Nullable: true, Size: 64},
@@ -7841,11 +7399,9 @@ var (
 		FinanceBillBatchesTable,
 		FinanceBillLinesTable,
 		FinanceCashflowsTable,
-		FinanceCommissionsTable,
-		FinanceCommissionAdjustmentsTable,
 		FinanceCommissionApplicationsTable,
 		FinanceCommissionApplicationLinesTable,
-		FinanceCommissionLinesTable,
+		FinanceCommissionManualAdjustmentsTable,
 		FinanceCommissionRulesTable,
 		FinanceCommissionRuleAssignmentsTable,
 		FinanceCustomSettingsTable,
@@ -8018,66 +7574,29 @@ func init() {
 	FinanceBillLinesTable.ForeignKeys[2].RefTable = OrderFeesTable
 	FinanceCashflowsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	FinanceCashflowsTable.ForeignKeys[1].RefTable = PartnersTable
-	FinanceCashflowsTable.ForeignKeys[2].RefTable = UsersTable
-	FinanceCashflowsTable.ForeignKeys[3].RefTable = UsersTable
-	FinanceCommissionsTable.ForeignKeys[0].RefTable = FinanceCommissionRulesTable
-	FinanceCommissionsTable.ForeignKeys[1].RefTable = FinanceNettingsTable
-	FinanceCommissionsTable.ForeignKeys[2].RefTable = FinanceVerificationsTable
-	FinanceCommissionsTable.ForeignKeys[3].RefTable = OrganizationsTable
-	FinanceCommissionsTable.ForeignKeys[4].RefTable = UsersTable
-	FinanceCommissionsTable.ForeignKeys[5].RefTable = UsersTable
-	FinanceCommissionsTable.ForeignKeys[6].RefTable = UsersTable
-	FinanceCommissionsTable.ForeignKeys[7].RefTable = UsersTable
-	FinanceCommissionAdjustmentsTable.ForeignKeys[0].RefTable = FinanceCommissionsTable
-	FinanceCommissionAdjustmentsTable.ForeignKeys[1].RefTable = FinanceNettingsTable
-	FinanceCommissionAdjustmentsTable.ForeignKeys[2].RefTable = FinanceVerificationsTable
-	FinanceCommissionAdjustmentsTable.ForeignKeys[3].RefTable = OrdersTable
-	FinanceCommissionAdjustmentsTable.ForeignKeys[4].RefTable = OrderFeeCorrectionRequestsTable
-	FinanceCommissionAdjustmentsTable.ForeignKeys[5].RefTable = OrderFeeCorrectionRequestsTable
-	FinanceCommissionAdjustmentsTable.ForeignKeys[6].RefTable = OrderFeeSupplementRequestsTable
-	FinanceCommissionAdjustmentsTable.ForeignKeys[7].RefTable = OrganizationsTable
-	FinanceCommissionAdjustmentsTable.ForeignKeys[8].RefTable = UsersTable
-	FinanceCommissionAdjustmentsTable.ForeignKeys[9].RefTable = UsersTable
-	FinanceCommissionAdjustmentsTable.ForeignKeys[10].RefTable = UsersTable
-	FinanceCommissionAdjustmentsTable.ForeignKeys[11].RefTable = UsersTable
-	FinanceCommissionAdjustmentsTable.Annotation = &entsql.Annotation{}
-	FinanceCommissionAdjustmentsTable.Annotation.Checks = map[string]string{
-		"commission_adjustment_amount_positive":           "amount > 0",
-		"commission_adjustment_direction_check":           "direction IN ('INCREASE', 'DECREASE')",
-		"commission_adjustment_execution_check":           "(execution_method IS NULL AND parent_payment_id IS NULL) OR (execution_method = 'OFFSET_WITH_PARENT' AND parent_payment_id = commission_id) OR (execution_method = 'SEPARATE' AND parent_payment_id IS NULL)",
-		"commission_adjustment_source_correction_check":   "(source_type = 'FEE_CORRECTION' AND source_fee_correction_request_id IS NOT NULL) OR (source_type <> 'FEE_CORRECTION' AND source_fee_correction_request_id IS NULL)",
-		"commission_adjustment_source_fee_mutation_check": "source_type <> 'FEE_MUTATION' OR (source_verification_id IS NULL AND source_netting_id IS NULL)",
-		"commission_adjustment_source_reallocation_check": "source_type <> 'ECONOMIC_REALLOCATION' OR ((source_verification_id IS NOT NULL AND source_netting_id IS NULL) OR (source_verification_id IS NULL AND source_netting_id IS NOT NULL))",
-		"commission_adjustment_source_supplement_check":   "(source_type = 'LOCKED_FEE_SUPPLEMENT' AND source_fee_supplement_request_id IS NOT NULL) OR (source_type <> 'LOCKED_FEE_SUPPLEMENT' AND source_fee_supplement_request_id IS NULL)",
-		"commission_adjustment_source_type_check":         "source_type IN ('MANUAL', 'VERIFICATION_REVERSAL', 'NETTING_REVERSAL', 'LOCKED_FEE_SUPPLEMENT','FEE_CORRECTION','ECONOMIC_REALLOCATION','FEE_MUTATION')",
-		"commission_adjustment_status_check":              "status IN ('DRAFT', 'CONFIRMED', 'PAID', 'CANCELLED')",
-	}
 	FinanceCommissionApplicationsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	FinanceCommissionApplicationsTable.ForeignKeys[1].RefTable = UsersTable
 	FinanceCommissionApplicationsTable.ForeignKeys[2].RefTable = UsersTable
 	FinanceCommissionApplicationsTable.ForeignKeys[3].RefTable = UsersTable
 	FinanceCommissionApplicationsTable.Annotation = &entsql.Annotation{}
 	FinanceCommissionApplicationsTable.Annotation.Checks = map[string]string{
-		"finance_commission_applications_commission_count_non_negative":            "commission_count >= 0",
-		"finance_commission_applications_status_check":                             "status IN ('PENDING_REVIEW', 'REJECTED', 'APPROVED')",
+		"finance_commission_applications_commission_count_non_negative":            "line_count >= 0",
+		"finance_commission_applications_status_check":                             "status IN ('PENDING_REVIEW', 'REJECTED', 'APPROVED', 'PAID')",
 		"finance_commission_applications_total_cny_commission_amount_non_negative": "total_cny_commission_amount >= 0",
 		"finance_commission_applications_total_commission_amount_non_negative":     "total_commission_amount >= 0",
 	}
-	FinanceCommissionApplicationLinesTable.ForeignKeys[0].RefTable = FinanceCommissionsTable
-	FinanceCommissionApplicationLinesTable.ForeignKeys[1].RefTable = FinanceCommissionApplicationsTable
-	FinanceCommissionApplicationLinesTable.ForeignKeys[2].RefTable = OrganizationsTable
-	FinanceCommissionApplicationLinesTable.ForeignKeys[3].RefTable = UsersTable
+	FinanceCommissionApplicationLinesTable.ForeignKeys[0].RefTable = FinanceCommissionApplicationsTable
+	FinanceCommissionApplicationLinesTable.ForeignKeys[1].RefTable = FinanceCommissionManualAdjustmentsTable
+	FinanceCommissionApplicationLinesTable.ForeignKeys[2].RefTable = OrdersTable
+	FinanceCommissionApplicationLinesTable.ForeignKeys[3].RefTable = OrganizationsTable
+	FinanceCommissionApplicationLinesTable.ForeignKeys[4].RefTable = UsersTable
 	FinanceCommissionApplicationLinesTable.Annotation = &entsql.Annotation{}
 	FinanceCommissionApplicationLinesTable.Annotation.Checks = map[string]string{
-		"finance_commission_application_lines_cny_commission_amount_non_negative": "cny_commission_amount >= 0",
-		"finance_commission_application_lines_commission_amount_non_negative":     "commission_amount >= 0",
+		"commission_application_line_kind": "(line_type='ORDER' AND order_id IS NOT NULL AND manual_adjustment_id IS NULL) OR (line_type='MANUAL' AND order_id IS NULL AND manual_adjustment_id IS NOT NULL)",
 	}
-	FinanceCommissionLinesTable.ForeignKeys[0].RefTable = FinanceCommissionsTable
-	FinanceCommissionLinesTable.ForeignKeys[1].RefTable = OrdersTable
-	FinanceCommissionLinesTable.ForeignKeys[2].RefTable = OrganizationsTable
-	FinanceCommissionLinesTable.Annotation = &entsql.Annotation{}
-	FinanceCommissionLinesTable.Annotation.Checks = map[string]string{
-		"finance_commission_lines_snapshot_consistency_check": "(snapshot_status IS NULL AND total_receivable_snapshot IS NULL AND total_payable_snapshot IS NULL AND snapshot_source IS NULL AND snapshot_backfill_version IS NULL AND snapshot_evidence_hash IS NULL AND snapshot_unavailable_reason_code IS NULL) OR (snapshot_status = 'READY' AND total_receivable_snapshot IS NOT NULL AND total_payable_snapshot IS NOT NULL AND snapshot_unavailable_reason_code IS NULL AND snapshot_source IS NOT NULL AND ((snapshot_source = 'NATIVE' AND snapshot_backfill_version IS NULL AND snapshot_evidence_hash IS NULL) OR (snapshot_source = 'MIGRATED' AND snapshot_backfill_version IS NOT NULL AND snapshot_evidence_hash IS NOT NULL))) OR (snapshot_status = 'UNAVAILABLE' AND total_receivable_snapshot IS NULL AND total_payable_snapshot IS NULL AND snapshot_source IS NULL AND snapshot_backfill_version IS NULL AND snapshot_evidence_hash IS NULL AND snapshot_unavailable_reason_code IS NOT NULL)",
+	FinanceCommissionManualAdjustmentsTable.Annotation = &entsql.Annotation{}
+	FinanceCommissionManualAdjustmentsTable.Annotation.Checks = map[string]string{
+		"commission_manual_amount_positive": "amount > 0",
 	}
 	FinanceCommissionRulesTable.ForeignKeys[0].RefTable = OrganizationsTable
 	FinanceCommissionRuleAssignmentsTable.ForeignKeys[0].RefTable = FinanceCommissionRulesTable
@@ -8123,15 +7642,11 @@ func init() {
 	FinanceNettingsTable.ForeignKeys[1].RefTable = OrderFeeCorrectionRequestsTable
 	FinanceNettingsTable.ForeignKeys[2].RefTable = OrganizationsTable
 	FinanceNettingsTable.ForeignKeys[3].RefTable = PartnersTable
-	FinanceNettingsTable.ForeignKeys[4].RefTable = UsersTable
-	FinanceNettingsTable.ForeignKeys[5].RefTable = UsersTable
-	FinanceNettingsTable.ForeignKeys[6].RefTable = UsersTable
 	FinanceNettingsTable.Annotation = &entsql.Annotation{}
 	FinanceNettingsTable.Annotation.Checks = map[string]string{
 		"financenetting_amount_positive":                  "amount > 0",
 		"financenetting_base_amount_non_negative":         "base_currency_amount >= 0",
 		"financenetting_payable_base_amount_non_negative": "payable_base_amount >= 0",
-		"financenetting_status_check":                     "status IN ('DRAFT', 'CONFIRMED', 'CANCELLED', 'REVERSED')",
 	}
 	FinanceNettingAllocationsTable.ForeignKeys[0].RefTable = FinanceBillsTable
 	FinanceNettingAllocationsTable.ForeignKeys[1].RefTable = FinanceNettingsTable
@@ -8143,7 +7658,6 @@ func init() {
 	}
 	FinanceVerificationsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	FinanceVerificationsTable.ForeignKeys[1].RefTable = PartnersTable
-	FinanceVerificationsTable.ForeignKeys[2].RefTable = UsersTable
 	FinanceVerificationAllocationsTable.ForeignKeys[0].RefTable = FinanceBillsTable
 	FinanceVerificationAllocationsTable.ForeignKeys[1].RefTable = FinanceCashflowsTable
 	FinanceVerificationAllocationsTable.ForeignKeys[2].RefTable = FinanceVerificationsTable
@@ -8157,7 +7671,7 @@ func init() {
 	NotificationDeliveriesTable.ForeignKeys[1].RefTable = UsersTable
 	NotificationDeliveriesTable.Annotation = &entsql.Annotation{}
 	NotificationDeliveriesTable.Annotation.Checks = map[string]string{
-		"notification_deliveries_template_check": "template IN ('ORDER_PERSONNEL_ASSIGNED', 'USER_AUTHORIZED', 'DINGTALK_REGISTRATION_PENDING', 'DINGTALK_REGISTRATION_REJECTED', 'DINGTALK_INVITATION_ACTIVATED', 'EXCHANGE_RATE_WEEKLY_REMINDER', 'FEE_SUPPLEMENT_APPROVAL_PENDING', 'COMMISSION_DECREASE_SUGGESTED', 'FEE_REVIEW_PENDING', 'FEE_REVIEW_RESULT')",
+		"notification_deliveries_template_check": "template IN ('ORDER_PERSONNEL_ASSIGNED', 'USER_AUTHORIZED', 'DINGTALK_REGISTRATION_PENDING', 'DINGTALK_REGISTRATION_REJECTED', 'DINGTALK_INVITATION_ACTIVATED', 'EXCHANGE_RATE_WEEKLY_REMINDER', 'FEE_SUPPLEMENT_APPROVAL_PENDING', 'FEE_REVIEW_PENDING', 'FEE_REVIEW_RESULT')",
 	}
 	NumberRulesTable.ForeignKeys[0].RefTable = OrganizationsTable
 	NumberSequencesTable.ForeignKeys[0].RefTable = NumberRulesTable

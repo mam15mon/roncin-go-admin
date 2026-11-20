@@ -4,10 +4,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router';
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
-import CommissionOverviewCard from './CommissionOverviewCard';
 import FinanceSummaryCard from './FinanceSummaryCard';
 import MyApplicationCard from './MyApplicationCard';
-import MyCommissionModal from './MyCommissionModal';
 import MyReceivablesModal from './MyReceivablesModal';
 import MyTodosModal from './MyTodosModal';
 import { useWorkbenchOverview } from './useWorkbenchOverview';
@@ -40,7 +38,6 @@ function CompanyWorkbench() {
     user?.currentOrganization?.id,
   );
 
-  const [commissionModalOpen, setCommissionModalOpen] = useState(false);
   const [receivablesModalOpen, setReceivablesModalOpen] = useState(false);
   const [todoKind, setTodoKind] = useState<WorkbenchTodoKind>();
   const todoAccess = useWorkbenchTodoAccess();
@@ -105,21 +102,12 @@ function CompanyWorkbench() {
         ) : data ? (
           <>
             {showCommission ? (
-              <>
-                <CommissionOverviewCard
-                  data={data}
-                  onOpenCommissions={() => setCommissionModalOpen(true)}
-                  onOpenReceivables={() => setReceivablesModalOpen(true)}
-                />
-                <MyApplicationCard
-                  summary={data.applicationSummary}
-                  estimated={data.commissionSummary?.estimated}
-                  currency={
-                    data.baseCurrency || data.commissionSummary?.baseCurrency
-                  }
-                  onOverviewRefresh={reload}
-                />
-              </>
+              <Space orientation="vertical" style={{ width: '100%' }}>
+                <MyApplicationCard onOverviewRefresh={reload} />
+                <Button onClick={() => setReceivablesModalOpen(true)}>
+                  在途回款
+                </Button>
+              </Space>
             ) : null}
 
             {finance ? <FinanceSummaryCard finance={finance} /> : null}
@@ -145,13 +133,6 @@ function CompanyWorkbench() {
         </div>
       </Space>
 
-      {commissionModalOpen ? (
-        <MyCommissionModal
-          open
-          baseCurrency={data?.baseCurrency}
-          onClose={() => setCommissionModalOpen(false)}
-        />
-      ) : null}
       {receivablesModalOpen ? (
         <MyReceivablesModal
           open

@@ -129,32 +129,19 @@ service SettlementService {
   rpc ListCashflows(ListCashflowsRequest) returns (ListCashflowsResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.cashflow.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/cashflows"}; }
   rpc ListFinanceSettlementPartyOptions(ListFinanceSettlementPartyOptionsRequest) returns (ListFinanceSettlementPartyOptionsResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED}; option (google.api.http) = {get: "/api/v1/finance/settlement-party-options"}; }
   rpc CreateCashflow(CreateCashflowRequest) returns (CreateCashflowResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.cashflow.create" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/cashflows" body: "*"}; }
-  rpc ConfirmCashflow(ConfirmCashflowRequest) returns (ConfirmCashflowResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.cashflow.update" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/cashflows/{id}/confirm" body: "*"}; }
-  rpc CancelCashflow(CancelCashflowRequest) returns (CancelCashflowResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.cashflow.update" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/cashflows/{id}/cancel" body: "*"}; }
+  rpc DeleteCashflow(DeleteCashflowRequest) returns (DeleteCashflowResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.cashflow.update" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {delete: "/api/v1/finance/cashflows/{id}"}; }
   rpc ListVerificationCashflowCandidates(ListVerificationCashflowCandidatesRequest) returns (ListVerificationCashflowCandidatesResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.verification.create" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/verifications/cashflow-candidates"}; }
   rpc ListVerificationBillCandidates(ListVerificationBillCandidatesRequest) returns (ListVerificationBillCandidatesResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.verification.create" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/verifications/bill-candidates"}; }
   rpc ListVerifications(ListVerificationsRequest) returns (ListVerificationsResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.verification.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/verifications"}; }
-  rpc ListCommissionVerificationCandidates(ListCommissionVerificationCandidatesRequest) returns (ListCommissionVerificationCandidatesResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commissions/verification-candidates"}; }
-  // ListCommissionNettingCandidates 为对冲提成提供已确认且存在应收分摊的对冲单候选，按 commission.manage 可写组织过滤。
-  rpc ListCommissionNettingCandidates(ListCommissionNettingCandidatesRequest) returns (ListCommissionNettingCandidatesResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commissions/netting-candidates"}; }
   rpc CreateVerification(CreateVerificationRequest) returns (CreateVerificationResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.verification.create" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/verifications" body: "*"}; }
-  rpc ReverseVerification(ReverseVerificationRequest) returns (ReverseVerificationResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.verification.reverse" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/verifications/{id}/reverse" body: "*"}; }
-  // 对冲单：按组织、结算单位和账单币种预览双方未结余额，创建、确认、取消与反转同币种抵销。
+  rpc DeleteVerification(DeleteVerificationRequest) returns (DeleteVerificationResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.verification.delete" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {delete: "/api/v1/finance/verifications/{id}"}; }
+  // 对冲单：按组织、结算单位和账单币种预览双方未结余额，提交即生效，按同账单结算顺序删除。
   rpc ListNettings(ListNettingsRequest) returns (ListNettingsResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.netting.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/nettings"}; }
   rpc PreviewNetting(PreviewNettingRequest) returns (PreviewNettingResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.netting.create" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/nettings/preview" body: "*"}; }
   rpc CreateNetting(CreateNettingRequest) returns (CreateNettingResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.netting.create" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/nettings" body: "*"}; }
   rpc GetNetting(GetNettingRequest) returns (GetNettingResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.netting.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/nettings/{id}"}; }
-  rpc ConfirmNetting(ConfirmNettingRequest) returns (ConfirmNettingResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.netting.confirm" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/nettings/{id}/confirm" body: "*"}; }
-  rpc CancelNetting(CancelNettingRequest) returns (CancelNettingResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.netting.reverse" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/nettings/{id}/cancel" body: "*"}; }
-  rpc ReverseNetting(ReverseNettingRequest) returns (ReverseNettingResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.netting.reverse" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/nettings/{id}/reverse" body: "*"}; }
-  rpc ListCommissions(ListCommissionsRequest) returns (ListCommissionsResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commissions"}; }
-  rpc ExportCommissions(ExportCommissionsRequest) returns (ExportCommissionsResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.export" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commissions/export"}; }
+  rpc DeleteNetting(DeleteNettingRequest) returns (DeleteNettingResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.netting.delete" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {delete: "/api/v1/finance/nettings/{id}"}; }
   rpc ListCommissionEmployees(ListCommissionEmployeesRequest) returns (ListCommissionEmployeesResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commissions/employees"}; }
-  // ListCommissionCandidates 按来源单发现「员工 + 人员身份 + 已解析方案」的计提
-  // 候选：来源二选一，服务端按来源订单提成归属与归属日期自动解析唯一有效方案，
-  // 不再接受客户端指定规则。按 commission.manage 可写组织过滤。
-  rpc ListCommissionCandidates(ListCommissionCandidatesRequest) returns (ListCommissionCandidatesResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commissions/candidates"}; }
-  rpc GetCommission(GetCommissionRequest) returns (GetCommissionResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commissions/{id}"}; }
   rpc ListCommissionRules(ListCommissionRulesRequest) returns (ListCommissionRulesResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commission-rules"}; }
   rpc CreateCommissionRule(CreateCommissionRuleRequest) returns (CreateCommissionRuleResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.configure" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commission-rules" body: "*"}; }
   rpc UpdateCommissionRule(UpdateCommissionRuleRequest) returns (UpdateCommissionRuleResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.configure" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {put: "/api/v1/finance/commission-rules/{id}" body: "*"}; }
@@ -166,21 +153,12 @@ service SettlementService {
   // CopyCommissionRule 实现【复制为新方案】：新方案以当天或未来日期生效，源方案
   // 终止日衔接为新方案生效日前一日。按 commission.manage 可写组织过滤。
   rpc CopyCommissionRule(CopyCommissionRuleRequest) returns (CopyCommissionRuleResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.configure" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commission-rules/{id}/copy" body: "*"}; }
-  rpc PreviewCommission(PreviewCommissionRequest) returns (PreviewCommissionResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commissions/preview" body: "*"}; }
-  rpc CreateCommission(CreateCommissionRequest) returns (CreateCommissionResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commissions" body: "*"}; }
-  rpc ConfirmCommission(ConfirmCommissionRequest) returns (ConfirmCommissionResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commissions/{id}/confirm" body: "*"}; }
-  rpc PreviewCommissionPayment(PreviewCommissionPaymentRequest) returns (PreviewCommissionPaymentResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commissions/{id}/payment-preview" body: "*"}; }
-  rpc MarkCommissionPaid(MarkCommissionPaidRequest) returns (MarkCommissionPaidResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commissions/{id}/paid" body: "*"}; }
-  rpc CancelCommission(CancelCommissionRequest) returns (CancelCommissionResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commissions/{id}/cancel" body: "*"}; }
-  rpc CreateCommissionAdjustment(CreateCommissionAdjustmentRequest) returns (CreateCommissionAdjustmentResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commissions/{commission_id}/adjustments" body: "*"}; }
-  rpc ConfirmCommissionAdjustment(ConfirmCommissionAdjustmentRequest) returns (ConfirmCommissionAdjustmentResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commission-adjustments/{id}/confirm" body: "*"}; }
-  rpc MarkCommissionAdjustmentPaid(MarkCommissionAdjustmentPaidRequest) returns (MarkCommissionAdjustmentPaidResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commission-adjustments/{id}/paid" body: "*"}; }
-  rpc CancelCommissionAdjustment(CancelCommissionAdjustmentRequest) returns (CancelCommissionAdjustmentResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commission-adjustments/{id}/cancel" body: "*"}; }
-  // ListCommissionAdjustments 财务调整列表：服务端分页，支持状态、来源、员工与
-  // 订单号/提成号关键字过滤，默认 created_at 倒序；组织范围按 commission.read 解析。
-  rpc ListCommissionAdjustments(ListCommissionAdjustmentsRequest) returns (ListCommissionAdjustmentsResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commission-adjustments"}; }
-  // 月度提成申请：财务按员工申请批次整单处理。列表与详情沿用目标组织
-  // commission.read；批准与驳回沿用 commission.manage 并按当前组织实时鉴权。
+  rpc MarkCommissionApplicationsPaid(MarkCommissionApplicationsPaidRequest) returns (MarkCommissionApplicationsPaidResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commission-applications/paid" body: "*"}; }
+  rpc GetEmployeeCommissionEstimate(GetEmployeeCommissionEstimateRequest) returns (GetEmployeeCommissionEstimateResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commission-estimate"}; }
+  rpc ListCommissionManualAdjustments(ListCommissionManualAdjustmentsRequest) returns (ListCommissionManualAdjustmentsResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commission-manual-adjustments"}; }
+  rpc CreateCommissionManualAdjustment(CreateCommissionManualAdjustmentRequest) returns (CreateCommissionManualAdjustmentResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commission-manual-adjustments" body: "*"}; }
+  rpc DeleteCommissionManualAdjustment(DeleteCommissionManualAdjustmentRequest) returns (DeleteCommissionManualAdjustmentResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {delete: "/api/v1/finance/commission-manual-adjustments/{id}"}; }
+  rpc ExportCommissionApplications(ExportCommissionApplicationsRequest) returns (ExportCommissionApplicationsResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.export" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commission-applications/export"}; }
   // ListCommissionApplications 组织内申请批次列表：按员工/状态/提交月过滤，服务端分页。
   rpc ListCommissionApplications(ListCommissionApplicationsRequest) returns (ListCommissionApplicationsResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.read" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {get: "/api/v1/finance/commission-applications"}; }
   // GetCommissionApplication 单张申请详情：申请头审计字段与明细快照下钻。
@@ -188,14 +166,8 @@ service SettlementService {
   // ApproveCommissionApplication 整单批准：expected_version 防并发审批；批准只
   // 确认申请内提成计算结果，不代表银行付款或工资发放。
   rpc ApproveCommissionApplication(ApproveCommissionApplicationRequest) returns (ApproveCommissionApplicationResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commission-applications/{id}/approve" body: "*"}; }
-  // RejectCommissionApplication 整单驳回：原因必填；驳回后员工只能在原申请上重提，
-  // 不产生同月替代申请。
+  // RejectCommissionApplication 整单驳回：原因必填；员工可删除申请或按原提交月重新计算。
   rpc RejectCommissionApplication(RejectCommissionApplicationRequest) returns (RejectCommissionApplicationResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commission-applications/{id}/reject" body: "*"}; }
-  // GetMyFeeSupplementAdjustmentSource 员工本人专属冲减来源最小详情：只返回
-  // employee_id 等于当前用户且具备组织成员关系的补录冲减调整的订单号、原提成号、
-  // 补录费用摘要、建议金额、状态与生成时间；不要求组织级 commission.read，
-  // 查询他人调整稳定返回不存在，不泄露记录事实。
-  rpc GetMyFeeSupplementAdjustmentSource(GetMyFeeSupplementAdjustmentSourceRequest) returns (GetMyFeeSupplementAdjustmentSourceResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED}; option (google.api.http) = {get: "/api/v1/finance/commission-adjustments/{id}/my-supplement-source"}; }
 }
 
 enum FinanceBillStatus {
@@ -235,14 +207,13 @@ enum FinanceBillInvoiceProgress {
 }
 
 // 阻止账单增删费用的有效财务事实类型。
-// NETTING 为已确认对冲；NETTING_DRAFT 为草稿对冲，只阻止增删费用，不限制账单字段修改。
-// INVOICE_EXEMPTION 为无需发票标记的扩展位，发票任务落地标记模型前不会出现。
 enum FinanceBillFeeLockFact {
   FINANCE_BILL_FEE_LOCK_FACT_UNSPECIFIED = 0;
   FINANCE_BILL_FEE_LOCK_FACT_INVOICE = 1;
   FINANCE_BILL_FEE_LOCK_FACT_VERIFICATION = 2;
   FINANCE_BILL_FEE_LOCK_FACT_NETTING = 3;
-  FINANCE_BILL_FEE_LOCK_FACT_NETTING_DRAFT = 4;
+  reserved 4;
+  reserved "FINANCE_BILL_FEE_LOCK_FACT_NETTING_DRAFT";
   FINANCE_BILL_FEE_LOCK_FACT_INVOICE_EXEMPTION = 5;
 }
 
@@ -254,34 +225,6 @@ enum FinanceInvoiceStatus {
   FINANCE_INVOICE_STATUS_RED_FLUSHED = 4;
 }
 
-enum FinanceCashflowStatus {
-  FINANCE_CASHFLOW_STATUS_UNSPECIFIED = 0;
-  FINANCE_CASHFLOW_STATUS_DRAFT = 1;
-  FINANCE_CASHFLOW_STATUS_CONFIRMED = 2;
-  FINANCE_CASHFLOW_STATUS_CANCELLED = 3;
-}
-
-enum FinanceVerificationStatus {
-  FINANCE_VERIFICATION_STATUS_UNSPECIFIED = 0;
-  FINANCE_VERIFICATION_STATUS_ACTIVE = 1;
-  FINANCE_VERIFICATION_STATUS_REVERSED = 2;
-}
-
-enum FinanceNettingStatus {
-  FINANCE_NETTING_STATUS_UNSPECIFIED = 0;
-  FINANCE_NETTING_STATUS_DRAFT = 1;
-  FINANCE_NETTING_STATUS_CONFIRMED = 2;
-  FINANCE_NETTING_STATUS_CANCELLED = 3;
-  FINANCE_NETTING_STATUS_REVERSED = 4;
-}
-
-enum FinanceCommissionStatus {
-  FINANCE_COMMISSION_STATUS_UNSPECIFIED = 0;
-  FINANCE_COMMISSION_STATUS_DRAFT = 1;
-  FINANCE_COMMISSION_STATUS_CONFIRMED = 2;
-  FINANCE_COMMISSION_STATUS_PAID = 3;
-  FINANCE_COMMISSION_STATUS_CANCELLED = 4;
-}
 
 enum FeeLedgerFinancialProgress {
   FEE_LEDGER_FINANCIAL_PROGRESS_UNSPECIFIED = 0;
@@ -790,6 +733,8 @@ message BillBatchPreviewGroup {
   string group_token = 26;
   // 服务端自动维护的北京时间业务创建日期；费用增删成功时更新，开票后冻结。
   string bill_date = 27;
+  optional string netting_amount = 35;
+  optional string available_after_netting = 36;
 }
 
 message PreviewBillBatchResponse {
@@ -1039,24 +984,23 @@ message ListInvoiceProfilesForBillResponse { bool success = 1; int32 code = 2; s
 message GetInvoiceResponse { bool success = 1; int32 code = 2; string message = 3; FinanceInvoice data = 4; string trace_id = 5; }
 message CancelInvoiceResponse { bool success = 1; int32 code = 2; string message = 3; FinanceInvoice data = 4; string trace_id = 5; }
 message RedFlushInvoiceResponse { bool success = 1; int32 code = 2; string message = 3; FinanceInvoice data = 4; string trace_id = 5; }
-message ListCashflowsRequest { int32 page=1; int32 page_size=2; optional string keyword=3; optional string direction=4; optional FinanceCashflowStatus status=5; optional string settlement_party_id=6; optional string currency=7; optional string organization_id=8; }
+message ListCashflowsRequest { int32 page=1; int32 page_size=2; optional string keyword=3; optional string direction=4; reserved 5; optional string settlement_party_id=6; optional string currency=7; optional string organization_id=8; }
 message CreateCashflowRequest { string direction=1 [(google.api.field_behavior)=REQUIRED]; string settlement_party_id=2 [(google.api.field_behavior)=REQUIRED]; string currency=3 [(google.api.field_behavior)=REQUIRED]; string amount=4 [(google.api.field_behavior)=REQUIRED]; optional string exchange_rate=5; string base_currency=6; string transaction_date=7 [(google.api.field_behavior)=REQUIRED]; string our_account=8 [(google.api.field_behavior)=REQUIRED]; optional string counterparty_account=9; string payment_method=10 [(google.api.field_behavior)=REQUIRED]; optional string bank_reference_no=11; optional string note=12; string idempotency_key=13 [(google.api.field_behavior)=REQUIRED]; string organization_id=14 [(google.api.field_behavior)=REQUIRED]; }
-message ConfirmCashflowRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
-message CancelCashflowRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; string reason=3 [(google.api.field_behavior)=REQUIRED]; }
-message FinanceCashflow { string id=1; string flow_no=2; string direction=3; FinanceCashflowStatus status=4; string settlement_party_id=5; string settlement_party_name=6; string currency=7; string amount=8; string exchange_rate=9; string base_currency=10; string base_amount=11; string transaction_date=12; string our_account=13; optional string counterparty_account=14; string payment_method=15; optional string bank_reference_no=16; optional string note=17; uint64 version=18; optional string confirmed_at=19; optional string cancelled_at=20; optional string cancellation_reason=21; string created_at=22; string updated_at=23; string verified_amount=24; string unverified_amount=25; string exchange_rate_source=26; string exchange_rate_date=27; optional string exchange_rate_setting_id=28; string organization_id=29; string organization_name=30;
-  // cancel_blocked_reason 为流水已被有效核销占用、不能取消时需先反核销的单据（如「请先反核销 WO001，再取消流水」）；可取消或已取消时为空。
-  string cancel_blocked_reason = 31;
+message DeleteCashflowRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
+message FinanceCashflow { string id=1; string flow_no=2; string direction=3; reserved 4, 19 to 21; string settlement_party_id=5; string settlement_party_name=6; string currency=7; string amount=8; string exchange_rate=9; string base_currency=10; string base_amount=11; string transaction_date=12; string our_account=13; optional string counterparty_account=14; string payment_method=15; optional string bank_reference_no=16; optional string note=17; uint64 version=18; string created_at=22; string updated_at=23; string verified_amount=24; string unverified_amount=25; string exchange_rate_source=26; string exchange_rate_date=27; optional string exchange_rate_setting_id=28; string organization_id=29; string organization_name=30;
+  // 删除受阻时返回需先处理的核销单号。
+  string delete_blocked_reason = 31;
+  bool can_delete = 32;
 }
 message ListCashflowsResponse { bool success=1; int32 code=2; string message=3; repeated FinanceCashflow data=4; int64 total=5; string trace_id=6; FinanceCashflowSummary summary=7;
   FinanceLedgerMatchedSummary matched_summary = 8;
 }
 message FinanceCashflowSummary { repeated FinanceBaseCurrencyAmount amounts_by_base_currency=1; }
 message CreateCashflowResponse { bool success=1; int32 code=2; string message=3; FinanceCashflow data=4; string trace_id=5; }
-message ConfirmCashflowResponse { bool success=1; int32 code=2; string message=3; FinanceCashflow data=4; string trace_id=5; }
-message CancelCashflowResponse { bool success=1; int32 code=2; string message=3; FinanceCashflow data=4; string trace_id=5; }
+message DeleteCashflowResponse { bool success=1; int32 code=2; string message=3; string trace_id=4; }
 // cashflow_id 为空时引用本次 shortfall_cashflow，仅组合核销入口允许。
 message VerificationAllocationInput { string cashflow_id=1; string bill_id=2 [(google.api.field_behavior)=REQUIRED]; string amount=3 [(google.api.field_behavior)=REQUIRED]; }
-message ListVerificationsRequest { int32 page=1; int32 page_size=2; optional string keyword=3; optional FinanceVerificationStatus status=4; optional string organization_id=5; }
+message ListVerificationsRequest { int32 page=1; int32 page_size=2; optional string keyword=3; reserved 4; reserved "status"; optional string organization_id=5; }
 message ListCommissionVerificationCandidatesRequest { string organization_id=1 [(google.api.field_behavior)=REQUIRED]; int32 page=2; int32 page_size=3; optional string keyword=4; }
 message ListCommissionVerificationCandidatesResponse { bool success=1; int32 code=2; string message=3; repeated FinanceVerification data=4; int64 total=5; string trace_id=6; }
 message ListCommissionNettingCandidatesRequest { string organization_id=1 [(google.api.field_behavior)=REQUIRED]; int32 page=2; int32 page_size=3; optional string keyword=4; }
@@ -1098,19 +1042,19 @@ message VerificationShortfallCashflow {
   optional string exchange_rate = 12;
 }
 message CreateVerificationRequest { repeated VerificationAllocationInput allocations=1 [(google.api.field_behavior)=REQUIRED]; string verification_date=2 [(google.api.field_behavior)=REQUIRED]; optional string note=3; string idempotency_key=4 [(google.api.field_behavior)=REQUIRED]; VerificationShortfallCashflow shortfall_cashflow=5; }
-message ReverseVerificationRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; string reason=3 [(google.api.field_behavior)=REQUIRED]; }
-message FinanceVerificationAllocation { string id=1; string cashflow_id=2; string bill_id=3; string cashflow_no=4; string bill_no=5; string amount=6; bool active=7; string bill_base_amount=8; string cashflow_base_amount=9; reserved 10; reserved "write_off_base_amount"; string exchange_gain_loss=11; }
-message FinanceVerification { string id=1; string verification_no=2; FinanceVerificationStatus status=3; string direction=4; string settlement_party_id=5; string settlement_party_name=6; string currency=7; string amount=8; string verification_date=9; optional string note=10; uint64 version=11; optional string reversed_at=12; optional string reversal_reason=13; repeated FinanceVerificationAllocation allocations=14; string created_at=15; string base_currency=16; reserved 17; reserved "exchange_rate"; reserved 18; reserved "exchange_rate_source"; reserved 19; reserved "exchange_rate_date"; reserved 20; reserved "exchange_rate_setting_id"; string base_amount=21; string bill_base_amount=22; string cashflow_base_amount=23; string exchange_gain_loss=24; string organization_id=25; string organization_name=26; }
+message DeleteVerificationRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
+message FinanceVerificationAllocation { string id=1; string cashflow_id=2; string bill_id=3; string cashflow_no=4; string bill_no=5; string amount=6; reserved 7; reserved "active"; string bill_base_amount=8; string cashflow_base_amount=9; reserved 10; reserved "write_off_base_amount"; string exchange_gain_loss=11; }
+message FinanceVerification { string id=1; string verification_no=2; reserved 3; reserved "status"; string direction=4; string settlement_party_id=5; string settlement_party_name=6; string currency=7; string amount=8; string verification_date=9; optional string note=10; uint64 version=11; reserved 12,13; reserved "reversed_at", "reversal_reason"; repeated FinanceVerificationAllocation allocations=14; string created_at=15; string base_currency=16; reserved 17; reserved "exchange_rate"; reserved 18; reserved "exchange_rate_source"; reserved 19; reserved "exchange_rate_date"; reserved 20; reserved "exchange_rate_setting_id"; string base_amount=21; string bill_base_amount=22; string cashflow_base_amount=23; string exchange_gain_loss=24; string organization_id=25; string organization_name=26; bool can_delete=27; string delete_blocked_reason=28; }
 message ListVerificationsResponse { bool success=1; int32 code=2; string message=3; repeated FinanceVerification data=4; int64 total=5; string trace_id=6; FinanceVerificationSummary summary=7;
   FinanceLedgerMatchedSummary matched_summary = 8;
 }
 message FinanceVerificationSummary { repeated FinanceBaseCurrencyAmount amounts_by_base_currency=1; }
 message CreateVerificationResponse { bool success=1; int32 code=2; string message=3; FinanceVerification data=4; string trace_id=5; }
-message ReverseVerificationResponse { bool success=1; int32 code=2; string message=3; FinanceVerification data=4; string trace_id=5; }
+message DeleteVerificationResponse { bool success=1; int32 code=2; string message=3; string trace_id=5; }
 
-message FinanceNettingAllocation { string id=1; string bill_id=2; string bill_no=3; string direction=4; string amount=5; string base_currency_amount=6; bool active=7; optional string source_fee_id=8; }
+message FinanceNettingAllocation { string id=1; string bill_id=2; string bill_no=3; string direction=4; string amount=5; string base_currency_amount=6; reserved 7; reserved "active"; optional string source_fee_id=8; }
 // FinanceNetting 只保存双方共同账单币种的抵销金额，不产生混合币种总额。
-message FinanceNetting { string id=1; string netting_no=2; FinanceNettingStatus status=3; string settlement_party_id=4; string settlement_party_name=5; string currency=6; string amount=7; string base_currency=8; string base_currency_amount=9; optional string note=10; uint64 version=11; repeated FinanceNettingAllocation allocations=12; string created_at=13; string updated_at=14; optional string confirmed_at=15; optional string cancelled_at=16; optional string cancellation_reason=17; optional string reversed_at=18; optional string reversal_reason=19; string organization_id=20; string organization_name=21; optional string batch_id=22; optional string batch_no=23; string payable_base_amount=24; string exchange_gain_loss=25; optional string correction_request_id=26; }
+message FinanceNetting { string id=1; string netting_no=2; reserved 3, 16 to 19; string settlement_party_id=4; string settlement_party_name=5; string currency=6; string amount=7; string base_currency=8; string base_currency_amount=9; optional string note=10; uint64 version=11; repeated FinanceNettingAllocation allocations=12; string created_at=13; string updated_at=14; string effective_at=15; string organization_id=20; string organization_name=21; optional string batch_id=22; optional string batch_no=23; string payable_base_amount=24; string exchange_gain_loss=25; optional string correction_request_id=26; bool can_delete=27; string delete_blocked_reason=28; }
 message FinanceNettingBillBalance { string bill_id=1; string bill_no=2; string bill_date=3; string total_amount=4; string verified_amount=5; string netted_amount=6; string available_amount=7; uint64 version=8; }
 message FinanceNettingPreview { string organization_id=1; string organization_name=2; string settlement_party_id=3; string settlement_party_name=4; string currency=5; repeated FinanceNettingBillBalance receivable_bills=6; repeated FinanceNettingBillBalance payable_bills=7; string receivable_available_amount=8; string payable_available_amount=9; string offset_amount=10; string net_receivable_amount=11; string net_payable_amount=12; }
 message PreviewNettingRequest { string organization_id=1 [(google.api.field_behavior)=REQUIRED]; string settlement_party_id=2 [(google.api.field_behavior)=REQUIRED]; string currency=3 [(google.api.field_behavior)=REQUIRED]; }
@@ -1118,33 +1062,17 @@ message PreviewNettingResponse { bool success=1; int32 code=2; string message=3;
 message NettingBillExpectedVersion { string bill_id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
 message CreateNettingRequest { string organization_id=1 [(google.api.field_behavior)=REQUIRED]; repeated NettingBillExpectedVersion bills=2 [(google.api.field_behavior)=REQUIRED]; optional string note=3; string idempotency_key=4 [(google.api.field_behavior)=REQUIRED]; }
 message CreateNettingResponse { bool success=1; int32 code=2; string message=3; FinanceNetting data=4; string trace_id=5; }
-message ConfirmNettingRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
-message ConfirmNettingResponse { bool success=1; int32 code=2; string message=3; FinanceNetting data=4; string trace_id=5; }
-message CancelNettingRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; string reason=3 [(google.api.field_behavior)=REQUIRED]; }
-message CancelNettingResponse { bool success=1; int32 code=2; string message=3; FinanceNetting data=4; string trace_id=5; }
-message ReverseNettingRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; string reason=3 [(google.api.field_behavior)=REQUIRED]; }
-message ReverseNettingResponse { bool success=1; int32 code=2; string message=3; FinanceNetting data=4; string trace_id=5; }
-message ListNettingsRequest { int32 page=1; int32 page_size=2; optional string keyword=3; optional FinanceNettingStatus status=4; optional string settlement_party_id=5; optional string currency=6; optional string organization_id=7; }
+message DeleteNettingRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
+message DeleteNettingResponse { bool success=1; int32 code=2; string message=3; string trace_id=4; }
+message ListNettingsRequest { int32 page=1; int32 page_size=2; optional string keyword=3; reserved 4; optional string settlement_party_id=5; optional string currency=6; optional string organization_id=7; }
 message FinanceNettingBaseCurrencyAmount { string base_currency=1; string netting_base_amount=2; }
-message FinanceNettingSummary { repeated FinanceNettingBaseCurrencyAmount amounts_by_base_currency=1; int64 confirmed_count=2; }
+message FinanceNettingSummary { repeated FinanceNettingBaseCurrencyAmount amounts_by_base_currency=1; reserved 2; reserved "confirmed_count"; }
 message ListNettingsResponse { bool success=1; int32 code=2; string message=3; repeated FinanceNetting data=4; int64 total=5; string trace_id=6; FinanceNettingSummary summary=7;
   FinanceLedgerMatchedSummary matched_summary = 8;
 }
 message GetNettingRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; }
 message GetNettingResponse { bool success=1; int32 code=2; string message=3; FinanceNetting data=4; string trace_id=5; }
-message ListCommissionsRequest { int32 page=1; int32 page_size=2; optional string keyword=3; optional FinanceCommissionStatus status=4; optional string commission_date_from=5; optional string commission_date_to=6; optional string organization_id=7; }
-message GetCommissionRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; }
 message ListCommissionEmployeesRequest { int32 page=1; int32 page_size=2; optional string keyword=3; optional string organization_id=4; }
-message ListCommissionCandidatesRequest {
-  // 来源二选一：核销与对冲恰好提供一个，同时缺失或同时提供返回参数错误；
-  // 候选不再接受客户端 rule_id，服务端按来源归属日期自动解析唯一有效方案。
-  optional string verification_id=1;
-  optional string netting_id=2;
-  int32 page=3;
-  int32 page_size=4;
-  optional string keyword=5;
-  string organization_id=6 [(google.api.field_behavior)=REQUIRED];
-}
 message CommissionEmployeeOption { string id=1; string display_name=2; }
 message ListCommissionEmployeesResponse { bool success=1; int32 code=2; string message=3; repeated CommissionEmployeeOption data=4; string trace_id=5; int64 total=6; int32 page=7; int32 page_size=8; }
 message ListCommissionRulesRequest { int32 page=1; int32 page_size=2; optional string keyword=3; optional string personnel_role=4; optional bool enabled=5; optional string organization_id=6; optional string employee_id=7; }
@@ -1170,41 +1098,14 @@ message UpdateCommissionRuleResponse { bool success=1; int32 code=2; string mess
 message AssignCommissionRuleEmployeesResponse { bool success=1; int32 code=2; string message=3; FinanceCommissionRule data=4; string trace_id=5; }
 message RemoveCommissionRuleEmployeesResponse { bool success=1; int32 code=2; string message=3; FinanceCommissionRule data=4; string trace_id=5; }
 message CopyCommissionRuleResponse { bool success=1; int32 code=2; string message=3; FinanceCommissionRule data=4; string trace_id=5; }
-// PreviewCommissionRequest / CreateCommissionRequest 的来源二选一：
-// verification_id 与 netting_id 恰好提供一个，同时缺失或同时提供返回参数错误；
-// 不再接受客户端 rule_id，服务端按来源归属日期、员工与人员身份自动解析唯一
-// 有效方案与员工分配，响应返回实际命中的规则 ID/名称/版本。
-message PreviewCommissionRequest { optional string verification_id=1; string employee_id=2 [(google.api.field_behavior)=REQUIRED]; string personnel_role=3 [(google.api.field_behavior)=REQUIRED]; optional string netting_id=4; string organization_id=5 [(google.api.field_behavior)=REQUIRED]; }
-message CreateCommissionRequest { optional string verification_id=1; string employee_id=2 [(google.api.field_behavior)=REQUIRED]; reserved 3; optional string note=4; string idempotency_key=5 [(google.api.field_behavior)=REQUIRED]; string personnel_role=6 [(google.api.field_behavior)=REQUIRED]; optional string netting_id=7; string organization_id=8 [(google.api.field_behavior)=REQUIRED]; }
-message ConfirmCommissionRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
-message MarkCommissionPaidRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; string preview_token=3 [(google.api.field_behavior)=REQUIRED]; string actual_amount=4 [(google.api.field_behavior)=REQUIRED]; string idempotency_key=5 [(google.api.field_behavior)=REQUIRED]; }
-message PreviewCommissionPaymentRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
-message CommissionPaymentAdjustment { string id=1; uint64 version=2; string direction=3; string amount=4; string adjustment_no=5; }
-message CommissionPaymentPreview { string commission_id=1; uint64 version=2; string base_currency=3; string original_amount=4; string adjustment_amount=5; string actual_amount=6; string preview_token=7; repeated CommissionPaymentAdjustment adjustments=8; bool offset_settlement=9; }
-message PreviewCommissionPaymentResponse { bool success=1; int32 code=2; string message=3; CommissionPaymentPreview data=4; string trace_id=5; }
-message CancelCommissionRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; string reason=3 [(google.api.field_behavior)=REQUIRED]; }
-message CreateCommissionAdjustmentRequest { string commission_id=1 [(google.api.field_behavior)=REQUIRED]; string order_id=2 [(google.api.field_behavior)=REQUIRED]; string direction=3 [(google.api.field_behavior)=REQUIRED]; string amount=4 [(google.api.field_behavior)=REQUIRED]; string reason=5 [(google.api.field_behavior)=REQUIRED]; optional string note=6; string idempotency_key=7 [(google.api.field_behavior)=REQUIRED]; }
-message ConfirmCommissionAdjustmentRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
-message MarkCommissionAdjustmentPaidRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
-message CancelCommissionAdjustmentRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; string reason=3 [(google.api.field_behavior)=REQUIRED]; }
-message ListCommissionAdjustmentsRequest { int32 page=1; int32 page_size=2; optional string keyword=3; optional FinanceCommissionStatus status=4; optional string source_type=5; optional string employee_id=6; optional string organization_id=7; }
-message MyFeeSupplementAdjustmentSource { string adjustment_id=1; string adjustment_no=2; string order_no=3; string commission_no=4; FinanceCommissionStatus status=5; string suggested_amount=6; string base_currency=7; string created_at=8; string fee_code=9; string fee_name=10; string fee_currency=11; string fee_total_amount=12; string fee_base_currency=13; string fee_base_currency_amount=14; string supplement_reason=16; string source_type=17; string direction=18; optional string source_reference_id=19; optional string source_no=20; }
-message CommissionFeeDetail { string fee_id=1; string direction=2; string fee_code=3; string fee_name=4; string settlement_party_id=5; string settlement_party_name=6; string currency=7; string total_amount=8; string exchange_rate=9; string base_currency=10; string base_currency_amount=11; reserved 12, 13; reserved "status"; }
-message FinanceCommissionLine { string id=1; string order_id=2; string order_no=3; string employee_id=4; string employee_name=5; string personnel_role=6; string calculation_basis=7; string base_currency=8; string realized_revenue=9; string allocated_cost=10; string realized_profit=11; string rate_percent=12; string commission_amount=13; string personnel_organization_id=14; string personnel_assigned_at=15; string order_date=16; string customer_id=17; string customer_code=18; string customer_name=19; string commission_base_amount=20; string customer_assignment_id=21; string customer_assignment_organization_id=22; string customer_assigned_at=23; int32 fee_count=24; repeated CommissionFeeDetail fees=25; }
-message CommissionCalculation { optional string verification_id=1; optional string verification_no=2; string employee_id=3; string employee_name=4; string rule_id=5; string rule_name=6; string personnel_role=7; string calculation_basis=8; uint64 rule_version=9; string calculation_version=10; string base_currency=11; string realized_revenue=12; string allocated_cost=13; string realized_profit=14; string rate_percent=15; string commission_amount=16; repeated FinanceCommissionLine lines=17; int32 customer_count=18; int32 order_count=19; int32 fee_count=20; string commission_base_amount=21; string cny_exchange_rate=22; string cny_exchange_rate_source=23; string cny_exchange_rate_date=24; optional string cny_exchange_rate_setting_id=25; string cny_commission_amount=26; optional string netting_id=27; optional string netting_no=28; }
-// CommissionCandidateSummary 是按来源自动解析出的单个「员工 + 人员身份 + 已解析
-// 方案」候选：rule_* 字段为服务端按来源归属日期命中的唯一有效方案投影。
-message CommissionCandidateSummary { string employee_id=1; string employee_name=2; string personnel_role=3; int32 customer_count=4; int32 order_count=5; int32 fee_count=6; string base_currency=7; string realized_revenue=8; string allocated_cost=9; string realized_profit=10; string commission_base_amount=11; string rate_percent=12; string commission_amount=13; string rule_id=14; string rule_name=15; string calculation_basis=16; uint64 rule_version=17; }
-message ListCommissionCandidatesResponse { bool success=1; int32 code=2; string message=3; repeated CommissionCandidateSummary data=4; int64 total=5; string trace_id=6; int32 page=7; int32 page_size=8; }
-message FinanceCommissionAdjustment { string id=1; string adjustment_no=2; string commission_id=3; string commission_no=4; string order_id=5; string order_no=6; string employee_id=7; string employee_name=8; string direction=9; FinanceCommissionStatus status=10; string base_currency=11; string amount=12; string reason=13; optional string note=14; uint64 version=15; optional string confirmed_at=16; optional string paid_at=17; optional string cancelled_at=18; optional string cancellation_reason=19; string created_at=20; string updated_at=21; string source_type=22; optional string source_verification_id=23; string organization_id=24; string organization_name=25; optional string confirmed_by=26; optional string paid_by=27; optional string cancelled_by=28; optional string execution_method=29; optional string parent_payment_id=30; bool can_execute=31; optional string execution_blocked_reason=32; optional string source_fee_correction_request_id=33; optional string source_fee_supplement_request_id=34; optional string source_economic_verification_id=35; optional string source_economic_netting_id=36; }
-
 // FinanceCommissionApplicationStatus 是月度提成申请状态，与申请头 CHECK 同源：
-// PENDING_REVIEW=财务待审；REJECTED=整单驳回（原申请可重提）；APPROVED=整单批准。
+// 依次表示待审批、已驳回、已批准和已发放。
 enum FinanceCommissionApplicationStatus {
   FINANCE_COMMISSION_APPLICATION_STATUS_UNSPECIFIED = 0;
   FINANCE_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW = 1;
   FINANCE_COMMISSION_APPLICATION_STATUS_REJECTED = 2;
   FINANCE_COMMISSION_APPLICATION_STATUS_APPROVED = 3;
+  FINANCE_COMMISSION_APPLICATION_STATUS_PAID = 4;
 }
 
 message ListCommissionApplicationsRequest {
@@ -1216,6 +1117,21 @@ message ListCommissionApplicationsRequest {
   optional string application_month=5;
   optional string organization_id=6;
 }
+// 导出当前公司完整筛选结果，由服务端记录导出审计。
+message ExportCommissionApplicationsRequest {
+  optional string employee_id = 1;
+  optional FinanceCommissionApplicationStatus status = 2;
+  optional string application_month = 3;
+  optional string organization_id = 4;
+}
+message ExportCommissionApplicationsResponse {
+  bool success = 1;
+  int32 code = 2;
+  string message = 3;
+  repeated FinanceCommissionApplication data = 4;
+  string trace_id = 5;
+}
+
 // FinanceCommissionApplication 是申请批次头投影：金额与覆盖月份为提交当时
 // 快照；员工姓名按 employee_id 服务端解析，供财务列表展示。
 message FinanceCommissionApplication {
@@ -1224,7 +1140,7 @@ message FinanceCommissionApplication {
   string coverage_to=3;
   FinanceCommissionApplicationStatus status=4;
   uint64 version=5;
-  int32 commission_count=6;
+  int32 line_count=6;
   string base_currency=7;
   string total_commission_amount=8;
   string total_cny_commission_amount=9;
@@ -1239,32 +1155,34 @@ message FinanceCommissionApplication {
   string organization_name=18;
   string created_at=19;
   string updated_at=20;
+  optional string paid_at=21;
+  optional string paid_by=22;
 }
 message ListCommissionApplicationsResponse { bool success=1; int32 code=2; string message=3; repeated FinanceCommissionApplication data=4; int64 total=5; string trace_id=6; int32 page=7; int32 page_size=8; }
 message GetCommissionApplicationRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; }
 message FinanceCommissionApplicationDetail { FinanceCommissionApplication application=1; repeated FinanceCommissionApplicationLine lines=2; }
-// FinanceCommissionApplicationLine 是申请明细快照投影：来源、方案、计算口径与
-// 金额为提交当时事实；commission_no 服务端按提成单解析，供下钻定位。
+// FinanceCommissionApplicationLine 保存订单累计差额或本次纳入的手工奖惩。
 message FinanceCommissionApplicationLine {
+  reserved 3 to 9, 11 to 14, 18;
   string id=1;
   string application_id=2;
-  string commission_id=3;
-  string commission_no=4;
-  string commission_date=5;
-  optional string verification_id=6;
-  optional string verification_no=7;
-  optional string netting_id=8;
-  optional string netting_no=9;
   string personnel_role=10;
-  optional string rule_id=11;
-  uint64 rule_version=12;
-  optional string rule_name=13;
-  optional string calculation_basis=14;
   string base_currency=15;
   string commission_amount=16;
   string cny_commission_amount=17;
-  string source_fingerprint=18;
   string created_at=19;
+  string line_type=20;
+  optional string order_id=21;
+  optional string order_no=22;
+  optional string cumulative_amount=23;
+  optional string previously_applied_amount=24;
+  optional string rules_snapshot=25;
+  optional string manual_adjustment_id=26;
+  string cny_exchange_rate=27;
+  optional string receivable_snapshot=28;
+  optional string payable_snapshot=29;
+  optional string realized_revenue_snapshot=30;
+  optional string manual_reason=31;
 }
 message GetCommissionApplicationResponse { bool success=1; int32 code=2; string message=3; FinanceCommissionApplicationDetail data=4; string trace_id=5; }
 message ApproveCommissionApplicationRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
@@ -1282,29 +1200,6 @@ enum FinanceOrganizationPurpose {
 message FinanceSettlementPartyOption { string id = 1; string code = 2; string name = 3; bool is_casual = 4; bool credit_exceeded = 5; }
 message ListFinanceSettlementPartyOptionsRequest { FinanceOrganizationPurpose purpose = 1 [(google.api.field_behavior) = REQUIRED]; string organization_id = 2 [(google.api.field_behavior) = REQUIRED]; optional string keyword = 3; int32 page = 4; int32 page_size = 5; }
 message ListFinanceSettlementPartyOptionsResponse { bool success = 1; int32 code = 2; string message = 3; repeated FinanceSettlementPartyOption data = 4; int64 total = 5; string trace_id = 6; }
-message FinanceCommission { string id=1; string commission_no=2; optional string verification_id=3; optional string verification_no=4; string employee_id=5; string employee_name=6; FinanceCommissionStatus status=7; string base_currency=8; string realized_revenue=9; string allocated_cost=10; string realized_profit=11; string rate_percent=12; string commission_amount=13; optional string note=14; uint64 version=15; optional string confirmed_at=16; optional string paid_at=17; optional string cancelled_at=18; optional string cancellation_reason=19; string created_at=20; string updated_at=21; optional string rule_id=22; optional string rule_name=23; optional string personnel_role=24; optional string calculation_basis=25; uint64 rule_version=26; string calculation_version=27; repeated FinanceCommissionLine lines=28; repeated FinanceCommissionAdjustment adjustments=29; string adjustment_amount=30; string effective_commission_amount=31; int32 customer_count=32; int32 order_count=33; int32 fee_count=34; string commission_base_amount=35; string commission_date=36; string cny_exchange_rate=37; string cny_exchange_rate_source=38; string cny_exchange_rate_date=39; optional string cny_exchange_rate_setting_id=40; string cny_commission_amount=41; string cny_adjustment_amount=42; string cny_effective_commission_amount=43; string organization_id=44; string organization_name=45; optional string confirmed_by=46; optional string paid_by=47; optional string cancelled_by=48; optional string netting_id=49; optional string netting_no=50; optional string paid_amount=51; }
-message ExportCommissionsRequest { optional string keyword=1; optional FinanceCommissionStatus status=2; optional string commission_date_from=3; optional string commission_date_to=4; optional string organization_id=5; }
-// CommissionExportItem 是提成导出的扁平 DTO，金额为本位币与 CNY 双口径，
-// CNY 调整与有效金额为与列表一致的动态汇总。
-message CommissionExportItem { string commission_no=1; FinanceCommissionStatus status=2; optional string verification_no=3; string commission_date=4; string employee_name=5; string personnel_role=6; string rule_name=7; string calculation_basis=8; string rate_percent=9; string base_currency=10; string created_at=11; string commission_amount=12; string cny_commission_amount=13; string adjustment_amount=14; string cny_adjustment_amount=15; string effective_commission_amount=16; string cny_effective_commission_amount=17; string organization_id=18; string organization_name=19; optional string netting_no=20; }
-message ExportCommissionsResponse { bool success=1; int32 code=2; string message=3; repeated CommissionExportItem data=4; string trace_id=5; }
-// matched_summary 按提成状态分组：direction 填提成状态（DRAFT/CONFIRMED/PAID/CANCELLED），
-// currency 为提成本币、amount 为有效提成（含已确认/已发放调整），base 为 CNY 有效提成。
-message ListCommissionsResponse { bool success=1; int32 code=2; string message=3; repeated FinanceCommission data=4; int64 total=5; string trace_id=6; FinanceLedgerMatchedSummary matched_summary=7; }
-message PreviewCommissionResponse { bool success=1; int32 code=2; string message=3; CommissionCalculation data=4; string trace_id=5; }
-message CreateCommissionResponse { bool success=1; int32 code=2; string message=3; FinanceCommission data=4; string trace_id=5; }
-message GetCommissionResponse { bool success=1; int32 code=2; string message=3; FinanceCommission data=4; string trace_id=5; }
-message ConfirmCommissionResponse { bool success=1; int32 code=2; string message=3; FinanceCommission data=4; string trace_id=5; }
-message MarkCommissionPaidResponse { bool success=1; int32 code=2; string message=3; FinanceCommission data=4; string trace_id=5; }
-message CancelCommissionResponse { bool success=1; int32 code=2; string message=3; FinanceCommission data=4; string trace_id=5; }
-message CreateCommissionAdjustmentResponse { bool success=1; int32 code=2; string message=3; FinanceCommissionAdjustment data=4; string trace_id=5; }
-message ConfirmCommissionAdjustmentResponse { bool success=1; int32 code=2; string message=3; FinanceCommissionAdjustment data=4; string trace_id=5; }
-message MarkCommissionAdjustmentPaidResponse { bool success=1; int32 code=2; string message=3; FinanceCommissionAdjustment data=4; string trace_id=5; }
-message CancelCommissionAdjustmentResponse { bool success=1; int32 code=2; string message=3; FinanceCommissionAdjustment data=4; string trace_id=5; }
-message ListCommissionAdjustmentsResponse { bool success=1; int32 code=2; string message=3; repeated FinanceCommissionAdjustment data=4; int64 total=5; string trace_id=6; int32 page=7; int32 page_size=8; }
-message GetMyFeeSupplementAdjustmentSourceRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; }
-message GetMyFeeSupplementAdjustmentSourceResponse { bool success=1; int32 code=2; string message=3; MyFeeSupplementAdjustmentSource data=4; string trace_id=5; }
-
 // 发票登记逐层金额由财务明确填写，税额不按来源税率自动重算。
 message InvoiceRegistrationFeeInput { string order_fee_id = 1 [(google.api.field_behavior) = REQUIRED]; string amount = 2 [(google.api.field_behavior) = REQUIRED]; string tax_amount = 3 [(google.api.field_behavior) = REQUIRED]; }
 message InvoiceRegistrationAllocationInput { string bill_id = 1 [(google.api.field_behavior) = REQUIRED]; uint64 expected_version = 2 [(google.api.field_behavior) = REQUIRED]; string amount = 3 [(google.api.field_behavior) = REQUIRED]; repeated InvoiceRegistrationFeeInput fees = 4; }
@@ -1325,3 +1220,37 @@ message GetInvoiceRevisionImpactResponse { bool success = 1; int32 code = 2; str
 
 message ListInvoiceProfilesForPartyRequest { string settlement_party_id = 1 [(google.api.field_behavior) = REQUIRED]; }
 message ListInvoiceProfilesForPartyResponse { bool success = 1; int32 code = 2; string message = 3; FinanceInvoiceProfilesForBill data = 4; string trace_id = 5; }
+
+
+message FinanceCommissionEstimate {
+  string coverage_to=1;
+  string base_currency=2;
+  string total_commission_amount=3;
+  string total_cny_commission_amount=4;
+  repeated FinanceCommissionApplicationLine lines=5;
+}
+message CommissionApplicationPaymentItem { string id=1; uint64 expected_version=2; }
+message MarkCommissionApplicationsPaidRequest { repeated CommissionApplicationPaymentItem items=1; }
+message MarkCommissionApplicationsPaidResponse { bool success=1; int32 code=2; string message=3; repeated FinanceCommissionApplication data=4; string trace_id=5; }
+message GetEmployeeCommissionEstimateRequest { string employee_id=1; string organization_id=2; }
+message GetEmployeeCommissionEstimateResponse { bool success=1; int32 code=2; string message=3; FinanceCommissionEstimate data=4; string trace_id=5; }
+
+message FinanceCommissionManualAdjustment {
+  string id=1;
+  string organization_id=2;
+  string employee_id=3;
+  string employee_name=4;
+  string direction=5;
+  string amount=6;
+  string base_currency=7;
+  string reason=8;
+  string created_at=9;
+  uint64 version=10;
+  bool can_delete=11;
+}
+message ListCommissionManualAdjustmentsRequest { int32 page=1; int32 page_size=2; string organization_id=3; optional string employee_id=4; }
+message ListCommissionManualAdjustmentsResponse { bool success=1; int32 code=2; string message=3; repeated FinanceCommissionManualAdjustment data=4; int64 total=5; string trace_id=6; int32 page=7; int32 page_size=8; }
+message CreateCommissionManualAdjustmentRequest { string organization_id=1; string employee_id=2; string direction=3; string amount=4; string reason=5; string idempotency_key=6; }
+message CreateCommissionManualAdjustmentResponse { bool success=1; int32 code=2; string message=3; FinanceCommissionManualAdjustment data=4; string trace_id=5; }
+message DeleteCommissionManualAdjustmentRequest { string id=1; uint64 expected_version=2; }
+message DeleteCommissionManualAdjustmentResponse { bool success=1; int32 code=2; string message=3; string trace_id=4; }

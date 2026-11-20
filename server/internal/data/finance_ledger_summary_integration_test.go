@@ -56,7 +56,7 @@ func TestFinanceLedgerMatchedSummaryPostgres(t *testing.T) {
 			if _, err := withTestFinanceBillSettlementAccountSnapshot(b, fixture.accountID, "CNY").Save(ctx); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := data.db.FinanceCashflow.Create().SetOrganizationID(fixture.organizationID).SetFlowNo(key).SetIdempotencyKey(key).SetDirection(cash.DirectionRECEIVABLE).SetStatus(cash.StatusDRAFT).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("筛选汇总").SetCurrency(row.currency).SetAmount(row.amount).SetExchangeRate("7").SetExchangeRateSource(cash.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).SetBaseCurrency(row.base).SetBaseAmount(row.baseAmount).SetTransactionDate(financeBillIntegrationDate).SetOurAccount("测试账户").SetPaymentMethod("BANK_TRANSFER").Save(ctx); err != nil {
+			if _, err := data.db.FinanceCashflow.Create().SetOrganizationID(fixture.organizationID).SetFlowNo(key).SetIdempotencyKey(key).SetDirection(cash.DirectionRECEIVABLE).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("筛选汇总").SetCurrency(row.currency).SetAmount(row.amount).SetExchangeRate("7").SetExchangeRateSource(cash.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).SetBaseCurrency(row.base).SetBaseAmount(row.baseAmount).SetTransactionDate(financeBillIntegrationDate).SetOurAccount("测试账户").SetPaymentMethod("BANK_TRANSFER").Save(ctx); err != nil {
 				t.Fatal(err)
 			}
 			inv := data.db.FinanceInvoice.Create().SetOrganizationID(fixture.organizationID).SetRecordNo(key).SetIdempotencyKey(key).SetDirection(invoice.DirectionRECEIVABLE).SetInvoiceType(invoice.InvoiceTypeDIGITAL_NORMAL).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("筛选汇总").SetCurrency(row.currency).SetBaseCurrency(row.base).SetTotalAmount(row.amount).SetNetAmount(row.amount).SetTaxAmount("0").SetBillCount(1)
@@ -66,17 +66,13 @@ func TestFinanceLedgerMatchedSummaryPostgres(t *testing.T) {
 			if _, err := inv.Save(ctx); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := data.db.FinanceVerification.Create().SetOrganizationID(fixture.organizationID).SetVerificationNo(key).SetIdempotencyKey(key).SetStatus(verification.StatusREVERSED).SetReversedAt(time.Now()).SetReversedBy(fixture.actorID).SetReversalReason("筛选汇总回归").SetDirection(verification.DirectionRECEIVABLE).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("筛选汇总").SetCurrency(row.currency).SetAmount(row.amount).SetBaseCurrency(row.base).SetBaseAmount(row.baseAmount).SetBillBaseAmount(row.baseAmount).SetCashflowBaseAmount(row.baseAmount).SetExchangeGainLoss("0").SetVerificationDate(financeBillIntegrationDate).Save(ctx); err != nil {
+			if _, err := data.db.FinanceVerification.Create().SetOrganizationID(fixture.organizationID).SetVerificationNo(key).SetIdempotencyKey(key).SetDirection(verification.DirectionRECEIVABLE).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("筛选汇总").SetCurrency(row.currency).SetAmount(row.amount).SetBaseCurrency(row.base).SetBaseAmount(row.baseAmount).SetBillBaseAmount(row.baseAmount).SetCashflowBaseAmount(row.baseAmount).SetExchangeGainLoss("0").SetVerificationDate(financeBillIntegrationDate).Save(ctx); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := data.db.FinanceNetting.Create().SetOrganizationID(fixture.organizationID).SetNettingNo(key).SetIdempotencyKey(key).SetRequestHash(key).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("筛选汇总").SetCurrency(row.currency).SetAmount(row.amount).SetBaseCurrency(row.base).SetBaseCurrencyAmount(row.baseAmount).SetPayableBaseAmount(row.baseAmount).SetExchangeGainLoss("0").Save(ctx); err != nil {
+			if _, err := data.db.FinanceNetting.Create().SetOrganizationID(fixture.organizationID).SetNettingNo(key).SetEffectiveAt(time.Now()).SetIdempotencyKey(key).SetRequestHash(key).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("筛选汇总").SetCurrency(row.currency).SetAmount(row.amount).SetBaseCurrency(row.base).SetBaseCurrencyAmount(row.baseAmount).SetPayableBaseAmount(row.baseAmount).SetExchangeGainLoss("0").Save(ctx); err != nil {
 				t.Fatal(err)
 			}
 		}
-	}
-	// 同组织另有已确认对冲：筛选草稿时顶部不得继续计入这笔已确认金额。
-	if _, err := data.db.FinanceNetting.Create().SetOrganizationID(f.organizationID).SetNettingNo("CONFIRMED-" + f.suffix).SetIdempotencyKey("CONFIRMED-" + f.suffix).SetRequestHash("CONFIRMED-" + f.suffix).SetStatus(netting.StatusCONFIRMED).SetConfirmedAt(time.Now()).SetConfirmedBy(f.actorID).SetSettlementPartyID(f.partnerID).SetSettlementPartyName("筛选汇总").SetCurrency("USD").SetAmount("5").SetBaseCurrency("CNY").SetBaseCurrencyAmount("35").SetPayableBaseAmount("35").SetExchangeGainLoss("0").Save(ctx); err != nil {
-		t.Fatal(err)
 	}
 	lists := []struct {
 		name string
@@ -118,13 +114,11 @@ func TestFinanceLedgerMatchedSummaryPostgres(t *testing.T) {
 			return r.MatchedSummary, r.Total, nil
 		}},
 		{"对冲", func(page int) (biz.FinanceLedgerMatchedSummary, int64, error) {
-			r, e := NewFinanceNettingRepo(data).List(ctx, []uuid.UUID{f.organizationID}, biz.FinanceNettingFilter{Page: page, PageSize: 1, Status: biz.FinanceNettingDraft})
+			r, e := NewFinanceNettingRepo(data).List(ctx, []uuid.UUID{f.organizationID}, biz.FinanceNettingFilter{Page: page, PageSize: 1})
 			if e != nil {
 				return biz.FinanceLedgerMatchedSummary{}, 0, e
 			}
-			if r.Summary.ConfirmedCount != 0 || len(r.Summary.AmountsByBaseCurrency) != 0 {
-				t.Fatal("草稿筛选不应包含已确认顶部金额")
-			}
+
 			return r.MatchedSummary, r.Total, nil
 		}},
 	}

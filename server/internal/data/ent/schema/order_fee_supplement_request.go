@@ -105,7 +105,6 @@ func (OrderFeeSupplementRequest) Edges() []ent.Edge {
 		// 审批生成的一对一费用与关联冲减调整必须保留历史引用：申请不可删除，
 		// 外键显式 NO ACTION，禁止删除申请造成孤儿费用或孤儿调整。
 		edge.To("fees", OrderFee.Type).Annotations(entsql.OnDelete(entsql.NoAction)),
-		edge.To("commission_adjustments", FinanceCommissionAdjustment.Type).Annotations(entsql.OnDelete(entsql.NoAction)),
 	}
 }
 

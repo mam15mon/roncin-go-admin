@@ -15,13 +15,14 @@ import (
 )
 
 var (
+	ErrFinanceNettingDeleteBlocked       = errors.Conflict("FINANCE_NETTING_DELETE_BLOCKED", "存在更晚的结算，请先删除")
 	ErrFinanceNettingNotFound            = errors.NotFound("FINANCE_NETTING_NOT_FOUND", "对冲单不存在")
 	ErrFinanceNettingInvalid             = errors.BadRequest("FINANCE_NETTING_INVALID", "对冲参数不合法")
 	ErrFinanceNettingMismatch            = errors.BadRequest("FINANCE_NETTING_MISMATCH", "对冲账单必须属于同一组织、同一结算单位并具有相同账单币种，或不在当前权限范围内")
 	ErrFinanceNettingDirection           = errors.BadRequest("FINANCE_NETTING_DIRECTION", "对冲需至少包含一张应收账单和一张应付账单")
 	ErrFinanceNettingBalance             = errors.Conflict("FINANCE_NETTING_BALANCE", "账单可用余额不足以完成本次对冲")
 	ErrFinanceNettingTransition          = errors.Conflict("FINANCE_NETTING_TRANSITION", "当前对冲状态不允许执行该操作")
-	ErrFinanceNettingBillNotConfirmed    = errors.Conflict("FINANCE_NETTING_BILL_NOT_CONFIRMED", "来源账单必须均为已确认状态方可确认对冲单")
+	ErrFinanceNettingBillNotConfirmed    = errors.Conflict("FINANCE_NETTING_BILL_NOT_CONFIRMED", "来源账单必须均已生效才可创建对冲")
 	ErrFinanceNettingVersionConflict     = errors.Conflict("FINANCE_NETTING_VERSION_CONFLICT", "对冲单已被其他操作人修改，请刷新后重试")
 	ErrFinanceNettingBillVersionConflict = errors.Conflict("FINANCE_NETTING_BILL_VERSION_CONFLICT", "来源账单已被其他操作人修改，请刷新后重试")
 	ErrFinanceNettingIdempotency         = errors.Conflict("FINANCE_NETTING_IDEMPOTENCY", "对冲请求幂等键已被其他请求使用")
@@ -33,16 +34,7 @@ var (
 // 预览加载与计划校验共用同一上限，避免预览静默截断。
 const MaxFinanceNettingBills = 500
 
-type FinanceNettingStatus string
-
-const (
-	FinanceNettingDraft     FinanceNettingStatus = "DRAFT"
-	FinanceNettingConfirmed FinanceNettingStatus = "CONFIRMED"
-	FinanceNettingCancelled FinanceNettingStatus = "CANCELLED"
-	FinanceNettingReversed  FinanceNettingStatus = "REVERSED"
-)
-
-// FinanceNettingAllocation 是对冲确认后在原始账单上形成的抵销分摊；只有 active 分摊参与可用余额。
+// FinanceNettingAllocation 是在原始账单上形成的抵销分摊。
 type FinanceNettingAllocation struct {
 	SourceFeeID        *uuid.UUID
 	ID                 uuid.UUID
@@ -52,41 +44,36 @@ type FinanceNettingAllocation struct {
 	Direction          OrderFeeDirection
 	Amount             decimal.Decimal
 	BaseCurrencyAmount decimal.Decimal
-	Active             bool
 }
 
 // FinanceNetting 只保存双方共同账单币种的抵销金额，不保存对冲汇率，也不产生混合币种总额。
 // BaseCurrencyAmount 语义固化为应收侧抵销本位币；PayableBaseAmount 为应付侧抵销本位币，
 // ExchangeGainLoss 为应付侧减应收侧的对冲汇差（同币种同汇率时为 0，可为负）。
 type FinanceNetting struct {
-	CorrectionRequestID  *uuid.UUID
-	ID                   uuid.UUID
-	OrganizationID       uuid.UUID
-	OrganizationName     string
-	BatchID              *uuid.UUID
-	BatchNo              string
-	NettingNo            string
-	IdempotencyKey       string
-	RequestHash          string
-	Status               FinanceNettingStatus
-	SettlementPartyID    uuid.UUID
-	SettlementPartyName  string
-	Currency             string
-	Amount               decimal.Decimal
-	BaseCurrency         string
-	BaseCurrencyAmount   decimal.Decimal
-	PayableBaseAmount    decimal.Decimal
-	ExchangeGainLoss     decimal.Decimal
-	Note                 *string
-	Version              uint64
-	ConfirmedAt          *time.Time
-	ConfirmedBy          *uuid.UUID
-	CancelledAt          *time.Time
-	CancelledBy          *uuid.UUID
-	CancellationReason   *string
-	ReversedAt           *time.Time
-	ReversedBy           *uuid.UUID
-	ReversalReason       *string
+	CorrectionRequestID *uuid.UUID
+	ID                  uuid.UUID
+	OrganizationID      uuid.UUID
+	OrganizationName    string
+	BatchID             *uuid.UUID
+	BatchNo             string
+	NettingNo           string
+	IdempotencyKey      string
+	RequestHash         string
+
+	SettlementPartyID   uuid.UUID
+	SettlementPartyName string
+	Currency            string
+	Amount              decimal.Decimal
+	BaseCurrency        string
+	BaseCurrencyAmount  decimal.Decimal
+	PayableBaseAmount   decimal.Decimal
+	ExchangeGainLoss    decimal.Decimal
+	Note                *string
+	Version             uint64
+
+	EffectiveAt          time.Time
+	CanDelete            bool
+	DeleteBlockedReason  string
 	Allocations          []*FinanceNettingAllocation
 	CreatedAt, UpdatedAt time.Time
 }
@@ -156,9 +143,9 @@ type CreateFinanceNettingInput struct {
 }
 
 type FinanceNettingFilter struct {
-	Page, PageSize    int
-	Keyword           string
-	Status            FinanceNettingStatus
+	Page, PageSize int
+	Keyword        string
+
 	SettlementPartyID *uuid.UUID
 	Currency          string
 }
@@ -172,7 +159,6 @@ type FinanceNettingListResult struct {
 
 type FinanceNettingSummary struct {
 	AmountsByBaseCurrency []FinanceNettingBaseCurrencyAmount
-	ConfirmedCount        int64
 }
 
 type FinanceNettingBaseCurrencyAmount struct {
@@ -190,9 +176,7 @@ type FinanceNettingRepo interface {
 	// LockNetting 在共享事务内锁定对冲单本体（含分摊）。
 	LockNetting(ctx context.Context, organizationIDs []uuid.UUID, id uuid.UUID) (*FinanceNetting, error)
 	Create(ctx context.Context, organizationID, actorID uuid.UUID, netting *FinanceNetting, audit *AuditEvent) (*FinanceNetting, error)
-	Confirm(ctx context.Context, organizationID, actorID, id uuid.UUID, expectedVersion uint64, audit *AuditEvent) (*FinanceNetting, error)
-	Cancel(ctx context.Context, organizationID, actorID, id uuid.UUID, expectedVersion uint64, reason string, audit *AuditEvent) (*FinanceNetting, error)
-	Reverse(ctx context.Context, organizationID, actorID, id uuid.UUID, expectedVersion uint64, reason string, audit *AuditEvent) (*FinanceNetting, error)
+	Delete(ctx context.Context, organizationIDs []uuid.UUID, actorID, id uuid.UUID, expectedVersion uint64) error
 }
 
 type FinanceNettingUsecase struct {
@@ -209,9 +193,6 @@ func (uc *FinanceNettingUsecase) List(ctx context.Context, organizationIDs []uui
 	filter.Keyword = strings.TrimSpace(filter.Keyword)
 	filter.Currency = strings.ToUpper(strings.TrimSpace(filter.Currency))
 	if !validFinanceBillOrganizationIDs(organizationIDs) || !ValidListPagination(filter.Page, filter.PageSize) || utf8.RuneCountInString(filter.Keyword) > 100 {
-		return nil, ErrFinanceNettingInvalid
-	}
-	if filter.Status != "" && filter.Status != FinanceNettingDraft && filter.Status != FinanceNettingConfirmed && filter.Status != FinanceNettingCancelled && filter.Status != FinanceNettingReversed {
 		return nil, ErrFinanceNettingInvalid
 	}
 	if filter.Currency != "" && !financeBillCurrencyPattern.MatchString(filter.Currency) {
@@ -350,7 +331,9 @@ func PlanFinanceNetting(bills []*FinanceNettingBill, expectedVersions []FinanceN
 		return nil, ErrFinanceNettingBalance
 	}
 	sorted := append([]*FinanceNettingBill(nil), bills...)
-	sort.Slice(sorted, func(i, j int) bool { return sorted[i].ID.String() < sorted[j].ID.String() })
+	sort.Slice(sorted, func(i, j int) bool {
+		return sorted[i].ID.String() < sorted[j].ID.String()
+	})
 	for _, direction := range []OrderFeeDirection{OrderFeeReceivable, OrderFeePayable} {
 		remaining := plan.Amount
 		for _, bill := range sorted {
@@ -384,8 +367,8 @@ func PlanFinanceNetting(bills []*FinanceNettingBill, expectedVersions []FinanceN
 	return plan, nil
 }
 
-// ValidateFinanceNettingConfirmation 在确认事务内复核每条分摊：账单有效、同单位同币种且可用余额充足。
-func ValidateFinanceNettingConfirmation(netting *FinanceNetting, bills []*FinanceNettingBill) error {
+// ValidateFinanceNettingActivation 在确认事务内复核每条分摊：账单有效、同单位同币种且可用余额充足。
+func ValidateFinanceNettingActivation(netting *FinanceNetting, bills []*FinanceNettingBill) error {
 	if netting == nil || len(netting.Allocations) == 0 || len(bills) == 0 {
 		return ErrFinanceNettingInvalid
 	}
@@ -466,7 +449,7 @@ func (uc *FinanceNettingUsecase) Create(ctx context.Context, organizationID, act
 		id := uuid.Must(uuid.NewV7())
 		netting := &FinanceNetting{
 			CorrectionRequestID: plan.CorrectionRequestID, ID: id, OrganizationID: organizationID, IdempotencyKey: input.IdempotencyKey, RequestHash: requestHash,
-			Status: FinanceNettingDraft, SettlementPartyID: plan.SettlementPartyID, SettlementPartyName: plan.SettlementPartyName,
+			SettlementPartyID: plan.SettlementPartyID, SettlementPartyName: plan.SettlementPartyName,
 			Currency: plan.Currency, Amount: plan.Amount, BaseCurrency: plan.BaseCurrency, BaseCurrencyAmount: plan.BaseCurrencyAmount,
 			PayableBaseAmount: plan.PayableBaseAmount, ExchangeGainLoss: plan.ExchangeGainLoss,
 			Note: input.Note, Version: 1,
@@ -489,67 +472,11 @@ func (uc *FinanceNettingUsecase) Create(ctx context.Context, organizationID, act
 	return nil, err
 }
 
-func (uc *FinanceNettingUsecase) Confirm(ctx context.Context, organizationIDs []uuid.UUID, actorID, id uuid.UUID, expectedVersion uint64) (*FinanceNetting, error) {
+func (uc *FinanceNettingUsecase) Delete(ctx context.Context, organizationIDs []uuid.UUID, actorID, id uuid.UUID, expectedVersion uint64) error {
 	if !validFinanceBillOrganizationIDs(organizationIDs) || actorID == uuid.Nil || id == uuid.Nil || expectedVersion == 0 {
-		return nil, ErrFinanceNettingInvalid
+		return ErrFinanceNettingInvalid
 	}
-	existing, err := uc.repo.Get(ctx, organizationIDs, id)
-	if err != nil {
-		return nil, err
-	}
-	err = uc.transactor.WithinTransaction(ctx, func(txCtx context.Context) error {
-		netting, transactionErr := uc.repo.LockNetting(txCtx, organizationIDs, id)
-		if transactionErr != nil {
-			return transactionErr
-		}
-		if netting.Version != expectedVersion {
-			return ErrFinanceNettingVersionConflict
-		}
-		if netting.Status != FinanceNettingDraft {
-			return ErrFinanceNettingTransition
-		}
-		billIDs := make([]uuid.UUID, 0, len(netting.Allocations))
-		for _, allocation := range netting.Allocations {
-			billIDs = append(billIDs, allocation.BillID)
-		}
-		bills, transactionErr := uc.repo.LockNettingBills(txCtx, existing.OrganizationID, billIDs)
-		if transactionErr != nil {
-			return transactionErr
-		}
-		if transactionErr = ValidateFinanceNettingConfirmation(netting, bills); transactionErr != nil {
-			return transactionErr
-		}
-		_, transactionErr = uc.repo.Confirm(txCtx, existing.OrganizationID, actorID, id, expectedVersion, financeNettingAudit(existing.OrganizationID, actorID, id, "finance.netting.confirm"))
-		return transactionErr
-	})
-	if err != nil {
-		return nil, err
-	}
-	return uc.repo.Get(ctx, organizationIDs, id)
-}
-
-func (uc *FinanceNettingUsecase) Cancel(ctx context.Context, organizationIDs []uuid.UUID, actorID, id uuid.UUID, expectedVersion uint64, reason string) (*FinanceNetting, error) {
-	reason = strings.TrimSpace(reason)
-	if !validFinanceBillOrganizationIDs(organizationIDs) || actorID == uuid.Nil || id == uuid.Nil || expectedVersion == 0 || reason == "" || utf8.RuneCountInString(reason) > 500 {
-		return nil, ErrFinanceNettingInvalid
-	}
-	existing, err := uc.repo.Get(ctx, organizationIDs, id)
-	if err != nil {
-		return nil, err
-	}
-	return uc.repo.Cancel(ctx, existing.OrganizationID, actorID, id, expectedVersion, reason, financeNettingAudit(existing.OrganizationID, actorID, id, "finance.netting.cancel"))
-}
-
-func (uc *FinanceNettingUsecase) Reverse(ctx context.Context, organizationIDs []uuid.UUID, actorID, id uuid.UUID, expectedVersion uint64, reason string) (*FinanceNetting, error) {
-	reason = strings.TrimSpace(reason)
-	if !validFinanceBillOrganizationIDs(organizationIDs) || actorID == uuid.Nil || id == uuid.Nil || expectedVersion == 0 || reason == "" || utf8.RuneCountInString(reason) > 500 {
-		return nil, ErrFinanceNettingInvalid
-	}
-	existing, err := uc.Get(ctx, organizationIDs, id)
-	if err != nil {
-		return nil, err
-	}
-	return uc.repo.Reverse(ctx, existing.OrganizationID, actorID, id, expectedVersion, reason, financeNettingAudit(existing.OrganizationID, actorID, id, "finance.netting.reverse"))
+	return uc.repo.Delete(ctx, organizationIDs, actorID, id, expectedVersion)
 }
 
 func financeNettingRequestHash(input CreateFinanceNettingInput) string {
@@ -566,7 +493,7 @@ func financeNettingRequestHash(input CreateFinanceNettingInput) string {
 	return financeSHA256(builder.String())
 }
 
-// planBatchFinanceNettings 为对冲建账批次按“结算单位 + 账单币种”生成草稿对冲结算单。
+// planBatchFinanceNettings 为对冲建账批次按“结算单位 + 账单币种”生成对冲结算单。
 // 输入是同事务内新建的原始账单（未核销、未对冲），可用余额即账单总额；
 // 抵销额为双方总额较小值，分摊按账单主键稳定顺序贪心填充，与独立创建口径一致。
 func planBatchFinanceNettings(organizationID, batchID uuid.UUID, batchKey string, bills []*FinanceBill) ([]*FinanceNetting, error) {
@@ -615,8 +542,8 @@ func planBatchFinanceNettings(organizationID, batchID uuid.UUID, batchKey string
 		}
 		netting := &FinanceNetting{
 			CorrectionRequestID: pair.correctionRequestID, ID: uuid.Must(uuid.NewV7()), OrganizationID: organizationID, BatchID: &batchID,
-			IdempotencyKey: financeBillBatchNettingKey(batchKey, pair.settlementPartyID, pair.currency),
-			Status:         FinanceNettingDraft, SettlementPartyID: pair.settlementPartyID, SettlementPartyName: pair.settlementPartyName,
+			IdempotencyKey:    financeBillBatchNettingKey(batchKey, pair.settlementPartyID, pair.currency),
+			SettlementPartyID: pair.settlementPartyID, SettlementPartyName: pair.settlementPartyName,
 			Currency: pair.currency, BaseCurrency: pair.base, Version: 1,
 			Allocations: make([]*FinanceNettingAllocation, 0, len(pair.receivable)+len(pair.payable)),
 		}
@@ -639,7 +566,12 @@ func planBatchFinanceNettings(organizationID, batchID uuid.UUID, batchKey string
 				directionBills = pair.payable
 			}
 			sorted := append([]*FinanceBill(nil), directionBills...)
-			sort.Slice(sorted, func(i, j int) bool { return sorted[i].ID.String() < sorted[j].ID.String() })
+			sort.Slice(sorted, func(i, j int) bool {
+				if sorted[i].BatchGroupKey != sorted[j].BatchGroupKey {
+					return sorted[i].BatchGroupKey < sorted[j].BatchGroupKey
+				}
+				return sorted[i].ID.String() < sorted[j].ID.String()
+			})
 			remaining := netting.Amount
 			for _, bill := range sorted {
 				if !remaining.IsPositive() {

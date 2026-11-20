@@ -481,35 +481,22 @@ const cashflowResponse = await request('/api/v1/finance/cashflows', {
     idempotencyKey: `acc-fc-cashflow-${stamp}`,
   }),
 });
-const draftCashflow = cashflowResponse.data;
-assert(draftCashflow?.id, '资金流水创建失败');
-assert(draftCashflow.currency === 'EUR', `流水币种应为 EUR，实际 ${draftCashflow.currency}`);
-assert(draftCashflow.amount === '40.00000000', `流水金额应为 40.00000000，实际 ${draftCashflow.amount}`);
-assert(draftCashflow.baseCurrency === 'USD', `流水本位币应为 USD，实际 ${draftCashflow.baseCurrency}`);
-assert(draftCashflow.exchangeRate === '1.25000000', `流水系统汇率应为 1.25000000，实际 ${draftCashflow.exchangeRate}`);
-assert(draftCashflow.exchangeRateSource === 'WEEKLY', `流水汇率来源应为 WEEKLY，实际 ${draftCashflow.exchangeRateSource}`);
-assert(draftCashflow.exchangeRateDate === today, `流水汇率日期应为 ${today}，实际 ${draftCashflow.exchangeRateDate}`);
+const cashflow = cashflowResponse.data;
+assert(cashflow?.id, '资金流水创建失败');
+assert(cashflow.currency === 'EUR', `流水币种应为 EUR，实际 ${cashflow.currency}`);
+assert(cashflow.amount === '40.00000000', `流水金额应为 40.00000000，实际 ${cashflow.amount}`);
+assert(cashflow.baseCurrency === 'USD', `流水本位币应为 USD，实际 ${cashflow.baseCurrency}`);
+assert(cashflow.exchangeRate === '1.25000000', `流水系统汇率应为 1.25000000，实际 ${cashflow.exchangeRate}`);
+assert(cashflow.exchangeRateSource === 'WEEKLY', `流水汇率来源应为 WEEKLY，实际 ${cashflow.exchangeRateSource}`);
+assert(cashflow.exchangeRateDate === today, `流水汇率日期应为 ${today}，实际 ${cashflow.exchangeRateDate}`);
 assert(
-  draftCashflow.exchangeRateSettingId === createdRateSettings.SETTLEMENT.id,
+  cashflow.exchangeRateSettingId === createdRateSettings.SETTLEMENT.id,
   '流水汇率 setting ID 未匹配 SETTLEMENT 配置',
 );
 assert(
-  draftCashflow.baseAmount === '50.00000000',
-  `流水折算本币应为 50.00000000 USD，实际 ${draftCashflow.baseAmount}`,
+  cashflow.baseAmount === '50.00000000',
+  `流水折算本币应为 50.00000000 USD，实际 ${cashflow.baseAmount}`,
 );
-
-const confirmedCashflowResponse = await request(
-  `/api/v1/finance/cashflows/${draftCashflow.id}/confirm`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      id: draftCashflow.id,
-      expectedVersion: draftCashflow.version,
-    }),
-  },
-);
-const confirmedCashflow = confirmedCashflowResponse.data;
-assert(confirmedCashflow?.status === 2, '资金流水确认失败');
 
 // 11. 执行 EUR 核销（40 EUR @ 1.30 = 52.00000000 USD）
 const verificationResponse = await request('/api/v1/finance/verifications', {
@@ -517,7 +504,7 @@ const verificationResponse = await request('/api/v1/finance/verifications', {
   body: JSON.stringify({
     allocations: [
       {
-        cashflowId: confirmedCashflow.id,
+        cashflowId: cashflow.id,
         billId: confirmedBill.id,
         amount: '40.00000000',
       },
@@ -574,112 +561,15 @@ const commissionRuleResponse = await request(
 const commissionRule = commissionRuleResponse.data;
 assert(commissionRule?.id, '提成规则创建失败');
 
-// 13. 提成预览与创建断言
-const commissionPreviewResponse = await request(
-  '/api/v1/finance/commissions/preview',
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      verificationId: verification.id,
-      employeeId: me.data.id,
-      personnelRole: 'SALES',
-    organizationId: me.data.currentOrganization.id,
-    }),
-  },
-);
-const previewCommission = commissionPreviewResponse.data;
-assert(previewCommission?.lines?.length === 1, '提成预览明细数不为 1');
-assert(previewCommission.lines[0].orderId === order.id, '提成预览明细 orderId 不符');
-assert(previewCommission.baseCurrency === 'USD', `提成预览本位币应为 USD，实际 ${previewCommission.baseCurrency}`);
-assert(
-  previewCommission.realizedRevenue === '48.00000000',
-  `提成已实现收入应为 48.00000000 USD，实际 ${previewCommission.realizedRevenue}`,
-);
-assert(
-  previewCommission.allocatedCost === '0.00000000',
-  `提成分摊成本应为 0.00000000 USD，实际 ${previewCommission.allocatedCost}`,
-);
-assert(
-  previewCommission.realizedProfit === '48.00000000',
-  `提成已实现利润应为 48.00000000 USD，实际 ${previewCommission.realizedProfit}`,
-);
-assert(
-  previewCommission.commissionAmount === '4.80000000',
-  `USD 提成金额应为 4.80000000 USD，实际 ${previewCommission.commissionAmount}`,
-);
-assert(
-  previewCommission.cnyExchangeRate === '1.00000000',
-  `原币记账口径的提成快照恒等汇率应为 1.00000000，实际 ${previewCommission.cnyExchangeRate}`,
-);
-assert(
-  previewCommission.cnyExchangeRateSource === 'BASE_CURRENCY',
-  `提成快照来源应为 BASE_CURRENCY，实际 ${previewCommission.cnyExchangeRateSource}`,
-);
-assert(
-  previewCommission.cnyExchangeRateDate === today,
-  `CNY 汇率日期应为 ${today}，实际 ${previewCommission.cnyExchangeRateDate}`,
-);
-assert(
-  !previewCommission.cnyExchangeRateSettingId,
-  '原币记账提成快照不应关联另一个币种的自然周汇率设置',
-);
-assert(
-  previewCommission.cnyCommissionAmount === '4.80000000',
-  `恒等提成快照金额应为 4.80000000，实际 ${previewCommission.cnyCommissionAmount}`,
-);
+// 13. 本月累计预估使用公司的 CNY→USD 周汇率倒数。
+await createRate('CNY', '0.12500000');
+const estimate = (await request('/api/v1/workbench/commission-estimate')).data;
+const commissionLine = estimate.lines?.find((line) => line.orderId === order.id);
+assert(estimate.baseCurrency === 'USD' && commissionLine, '订单提成预估未按 USD 本位币返回');
+assert(commissionLine.realizedRevenueSnapshot === '48.00000000', '预估不含税已实现收入应为 48 USD');
+assert(commissionLine.commissionAmount === '4.80000000', '预估本位币提成应为 4.8 USD');
+assert(commissionLine.cnyExchangeRate === '8.00000000' && commissionLine.cnyCommissionAmount === '38.40000000', '提成应按 1 USD = 8 CNY 记折算快照');
 
-// 创建提成草稿
-const commissionCreateResponse = await request(
-  '/api/v1/finance/commissions',
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      verificationId: verification.id,
-      employeeId: me.data.id,
-      personnelRole: 'SALES',
-    organizationId: me.data.currentOrganization.id,
-      note: '外币提成全链路自动验收创建',
-      idempotencyKey: `acc-fc-commission-${stamp}`,
-    }),
-  },
-);
-const createdCommission = commissionCreateResponse.data;
-assert(createdCommission?.id && createdCommission?.commissionNo, '提成创建失败');
-assert(createdCommission.baseCurrency === 'USD', `创建提成本位币应为 USD，实际 ${createdCommission.baseCurrency}`);
-assert(
-  createdCommission.realizedRevenue === '48.00000000',
-  `创建提成已实现收入应为 48.00000000 USD，实际 ${createdCommission.realizedRevenue}`,
-);
-assert(
-  createdCommission.commissionAmount === '4.80000000',
-  `创建 USD 提成金额应为 4.80000000 USD，实际 ${createdCommission.commissionAmount}`,
-);
-assert(
-  createdCommission.cnyExchangeRate === '1.00000000',
-  `创建提成恒等汇率应为 1.00000000，实际 ${createdCommission.cnyExchangeRate}`,
-);
-assert(
-  createdCommission.cnyExchangeRateSource === 'BASE_CURRENCY',
-  `创建提成快照来源应为 BASE_CURRENCY，实际 ${createdCommission.cnyExchangeRateSource}`,
-);
-assert(
-  createdCommission.cnyExchangeRateDate === today,
-  `创建提成 CNY 汇率日期应为 ${today}，实际 ${createdCommission.cnyExchangeRateDate}`,
-);
-assert(
-  !createdCommission.cnyExchangeRateSettingId,
-  '创建提成快照不应关联另一个币种的自然周汇率设置',
-);
-assert(
-  createdCommission.cnyCommissionAmount === '4.80000000',
-  `创建提成恒等快照金额应为 4.80000000，实际 ${createdCommission.cnyCommissionAmount}`,
-);
-
-// 14. 详情重读持久化快照
-const commissionDetailResponse = await request(
-  `/api/v1/finance/commissions/${createdCommission.id}`,
-);
-const persistedCommission = commissionDetailResponse.data;
 const persistedSnapshots = await Promise.all([
   request(`/api/v1/orders/${order.id}/fees`),
   request(`/api/v1/finance/bills/${confirmedBill.id}`),
@@ -689,21 +579,9 @@ const persistedSnapshots = await Promise.all([
 assert(persistedSnapshots[0].data.find((item) => item.id === fee.id)?.exchangeRate === '1.10000000', '自然周汇率更新不得改写费用1.1快照');
 assert(persistedSnapshots[1].data.exchangeRate === '1.20000000', '自然周汇率更新不得改写账单1.2快照');
 assert(persistedSnapshots[2].data.exchangeRate === '1.22000000', '自然周汇率更新不得改写发票1.22快照');
-assert(persistedSnapshots[3].data.find((item) => item.id === confirmedCashflow.id)?.exchangeRate === '1.25000000', '收款流水1.25快照应持久化');
-assert(verification.allocations.length === 1 && verification.allocations[0].billId === confirmedBill.id && verification.allocations[0].cashflowId === confirmedCashflow.id, '外币核销必须关联本次账单与资金流水');
+assert(persistedSnapshots[3].data.find((item) => item.id === cashflow.id)?.exchangeRate === '1.25000000', '收款流水1.25快照应持久化');
+assert(verification.allocations.length === 1 && verification.allocations[0].billId === confirmedBill.id && verification.allocations[0].cashflowId === cashflow.id, '外币核销必须关联本次账单与资金流水');
 assert(verification.allocations[0].billBaseAmount === '48.00000000' && verification.allocations[0].cashflowBaseAmount === '50.00000000' && verification.allocations[0].exchangeGainLoss === '2.00000000', '行级核销分摊须保留48/50/2的八位精度快照');
-assert(persistedCommission.lines.length === 1 && persistedCommission.lines[0].orderId === order.id && persistedCommission.lines[0].fees.some((item) => item.feeId === fee.id), '外币提成必须追溯本次订单费用');
-
-assert(
-  persistedCommission.commissionAmount === '4.80000000' &&
-    persistedCommission.cnyExchangeRate === '1.00000000' &&
-    persistedCommission.cnyExchangeRateSource === 'BASE_CURRENCY' &&
-    persistedCommission.cnyExchangeRateDate === today &&
-    !persistedCommission.cnyExchangeRateSettingId &&
-    persistedCommission.cnyCommissionAmount === '4.80000000',
-  '持久化提成详情快照重读不一致',
-);
-
 const compositeWorkflow = await verifyCompositeFinanceWorkflow(request, { organizationId: me.data.currentOrganization.id, orderId: order.id, orderNo: order.orderNo, settlementPartyId: customer.id, feeSettingId: feeSetting.id, billingUnitId: billingUnit.id, currency: 'EUR', settlementAccountId: settlementAccount.id, invoiceProfileId: profile.id, activityDate: today, stamp });
 console.log('USD 本位币 EUR 业务币外币财务全链路 API 连续验收通过。');
 console.log(
@@ -731,21 +609,19 @@ console.log(
       invoiceTaxNo: issuedInvoice.taxInvoiceNo,
       invoiceExchangeRate: issuedInvoice.exchangeRate,
       invoiceBaseAmountUSD: issuedInvoice.baseCurrencyAmount,
-      cashflowNo: confirmedCashflow.flowNo,
-      cashflowAmountEUR: confirmedCashflow.amount,
-      cashflowExchangeRate: confirmedCashflow.exchangeRate,
-      cashflowBaseAmountUSD: confirmedCashflow.baseAmount,
+      cashflowNo: cashflow.flowNo,
+      cashflowAmountEUR: cashflow.amount,
+      cashflowExchangeRate: cashflow.exchangeRate,
+      cashflowBaseAmountUSD: cashflow.baseAmount,
       verificationNo: verification.verificationNo,
       verificationAmountEUR: verification.amount,
       verificationBaseAmountUSD: verification.baseAmount,
       billBaseAmountUSD_Allocated: verification.billBaseAmount,
       cashflowBaseAmountUSD_Allocated: verification.cashflowBaseAmount,
       exchangeGainLossUSD: verification.exchangeGainLoss,
-      commissionNo: createdCommission.commissionNo,
-      commissionAmountUSD: createdCommission.commissionAmount,
-      commissionSnapshotIdentityRate: createdCommission.cnyExchangeRate,
-      cnyExchangeRateSource: createdCommission.cnyExchangeRateSource,
-      cnyCommissionAmount: createdCommission.cnyCommissionAmount,
+      commissionAmountUSD: commissionLine.commissionAmount,
+      cnyExchangeRate: commissionLine.cnyExchangeRate,
+      cnyCommissionAmount: commissionLine.cnyCommissionAmount,
       persistedSnapshotVerified: true,
     },
     null,

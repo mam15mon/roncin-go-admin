@@ -22,7 +22,7 @@ func (s *SettlementService) ListCashflows(ctx context.Context, r *v1.ListCashflo
 	if err != nil {
 		return nil, err
 	}
-	f := biz.FinanceCashflowFilter{Page: page, PageSize: pageSize, Keyword: financeOptionalString(r.Keyword), Direction: biz.OrderFeeDirection(strings.ToUpper(financeOptionalString(r.Direction))), Status: financeCashflowStatusFromAPI(r.Status), Currency: strings.ToUpper(financeOptionalString(r.Currency))}
+	f := biz.FinanceCashflowFilter{Page: page, PageSize: pageSize, Keyword: financeOptionalString(r.Keyword), Direction: biz.OrderFeeDirection(strings.ToUpper(financeOptionalString(r.Direction))), Currency: strings.ToUpper(financeOptionalString(r.Currency))}
 	if r.SettlementPartyId != nil && strings.TrimSpace(*r.SettlementPartyId) != "" {
 		id, err := uuid.Parse(strings.TrimSpace(*r.SettlementPartyId))
 		if err != nil {
@@ -96,47 +96,24 @@ func (s *SettlementService) CreateCashflow(ctx context.Context, r *v1.CreateCash
 	}
 	return ok(ctx, &v1.CreateCashflowResponse{Data: cashflowToAPI(x)}), nil
 }
-func (s *SettlementService) ConfirmCashflow(ctx context.Context, r *v1.ConfirmCashflowRequest) (*v1.ConfirmCashflowResponse, error) {
-	p, id, e := financePrincipalAndID(ctx, r.GetId())
-	if e != nil {
-		return nil, e
+func (s *SettlementService) DeleteCashflow(ctx context.Context, r *v1.DeleteCashflowRequest) (*v1.DeleteCashflowResponse, error) {
+	p, id, err := financePrincipalAndID(ctx, r.GetId())
+	if err != nil {
+		return nil, err
 	}
-	organizationIDs, scopeErr := organizationIDsForPermission(p, access.FinanceCashflowUpdate, true)
-	if scopeErr != nil {
-		return nil, scopeErr
+	organizationIDs, err := organizationIDsForPermission(p, access.FinanceCashflowUpdate, true)
+	if err != nil {
+		return nil, err
 	}
-	item, e := s.cashflowUsecase.GetScoped(ctx, organizationIDs, id)
-	if e != nil {
-		return nil, e
+	if err := s.cashflowUsecase.Delete(ctx, organizationIDs, p.UserID, id, r.GetExpectedVersion()); err != nil {
+		return nil, err
 	}
-	x, e := s.cashflowUsecase.Confirm(ctx, item.OrganizationID, p.UserID, id, r.GetExpectedVersion())
-	if e != nil {
-		return nil, e
-	}
-	return ok(ctx, &v1.ConfirmCashflowResponse{Data: cashflowToAPI(x)}), nil
+	return ok(ctx, &v1.DeleteCashflowResponse{}), nil
 }
-func (s *SettlementService) CancelCashflow(ctx context.Context, r *v1.CancelCashflowRequest) (*v1.CancelCashflowResponse, error) {
-	p, id, e := financePrincipalAndID(ctx, r.GetId())
-	if e != nil {
-		return nil, e
-	}
-	organizationIDs, scopeErr := organizationIDsForPermission(p, access.FinanceCashflowUpdate, true)
-	if scopeErr != nil {
-		return nil, scopeErr
-	}
-	item, e := s.cashflowUsecase.GetScoped(ctx, organizationIDs, id)
-	if e != nil {
-		return nil, e
-	}
-	x, e := s.cashflowUsecase.Cancel(ctx, item.OrganizationID, p.UserID, id, r.GetExpectedVersion(), r.GetReason())
-	if e != nil {
-		return nil, e
-	}
-	return ok(ctx, &v1.CancelCashflowResponse{Data: cashflowToAPI(x)}), nil
-}
+
 func cashflowToAPI(x *biz.FinanceCashflow) *v1.FinanceCashflow {
 	if x == nil {
 		return nil
 	}
-	return &v1.FinanceCashflow{CancelBlockedReason: x.CancelBlockedReason, Id: x.ID.String(), FlowNo: x.FlowNo, Direction: string(x.Direction), Status: financeCashflowStatusToAPI(x.Status), OrganizationId: x.OrganizationID.String(), OrganizationName: x.OrganizationName, SettlementPartyId: x.SettlementPartyID.String(), SettlementPartyName: x.SettlementPartyName, Currency: x.Currency, Amount: x.Amount.StringFixed(8), ExchangeRate: x.ExchangeRate.StringFixed(8), ExchangeRateSource: x.ExchangeRateSource, ExchangeRateDate: x.ExchangeRateDate, ExchangeRateSettingId: uuidStringPtr(x.ExchangeRateSettingID), BaseCurrency: x.BaseCurrency, BaseAmount: x.BaseAmount.StringFixed(8), TransactionDate: x.TransactionDate, OurAccount: x.OurAccount, CounterpartyAccount: x.CounterpartyAccount, PaymentMethod: x.PaymentMethod, BankReferenceNo: x.BankReferenceNo, Note: x.Note, Version: x.Version, ConfirmedAt: financeTime(x.ConfirmedAt), CancelledAt: financeTime(x.CancelledAt), CancellationReason: x.CancellationReason, CreatedAt: x.CreatedAt.UTC().Format(time.RFC3339), UpdatedAt: x.UpdatedAt.UTC().Format(time.RFC3339), VerifiedAmount: x.VerifiedAmount.StringFixed(8), UnverifiedAmount: x.UnverifiedAmount.StringFixed(8)}
+	return &v1.FinanceCashflow{CanDelete: x.CanDelete, DeleteBlockedReason: x.DeleteBlockedReason, Id: x.ID.String(), FlowNo: x.FlowNo, Direction: string(x.Direction), OrganizationId: x.OrganizationID.String(), OrganizationName: x.OrganizationName, SettlementPartyId: x.SettlementPartyID.String(), SettlementPartyName: x.SettlementPartyName, Currency: x.Currency, Amount: x.Amount.StringFixed(8), ExchangeRate: x.ExchangeRate.StringFixed(8), ExchangeRateSource: x.ExchangeRateSource, ExchangeRateDate: x.ExchangeRateDate, ExchangeRateSettingId: uuidStringPtr(x.ExchangeRateSettingID), BaseCurrency: x.BaseCurrency, BaseAmount: x.BaseAmount.StringFixed(8), TransactionDate: x.TransactionDate, OurAccount: x.OurAccount, CounterpartyAccount: x.CounterpartyAccount, PaymentMethod: x.PaymentMethod, BankReferenceNo: x.BankReferenceNo, Note: x.Note, Version: x.Version, CreatedAt: x.CreatedAt.UTC().Format(time.RFC3339), UpdatedAt: x.UpdatedAt.UTC().Format(time.RFC3339), VerifiedAmount: x.VerifiedAmount.StringFixed(8), UnverifiedAmount: x.UnverifiedAmount.StringFixed(8)}
 }

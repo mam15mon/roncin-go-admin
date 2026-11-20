@@ -2,6 +2,8 @@ package data
 
 import (
 	"context"
+	applicationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplication"
+	manualent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionmanualadjustment"
 	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
@@ -10,14 +12,10 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	bill "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	billline "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
-	commission "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	adjustment "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
+
 	rule "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionrule"
 	assignment "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionruleassignment"
-	nettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
-	nettingalloc "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
-	verification "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
-	allocation "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
+
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	attribution "github.com/roncin/roncin-go-admin/server/internal/data/ent/ordercommissionattribution"
 	fee "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
@@ -27,7 +25,6 @@ import (
 	partnerent "github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
-	"github.com/shopspring/decimal"
 )
 
 // workbenchRepo 工作台读模型仓储：全部查询只读、限定当前工作区组织与当前用户，
@@ -100,14 +97,6 @@ func (r *workbenchRepo) GetOverview(ctx context.Context, scope biz.WorkbenchScop
 	}
 	overview.Finance = finance
 
-	// 门禁为假：不查询也不返回本人提成金额模块。
-	if eligible {
-		summary, summaryErr := r.workbenchCommissionSummary(ctx, client, scope, overview.BaseCurrency)
-		if summaryErr != nil {
-			return nil, summaryErr
-		}
-		overview.CommissionSummary = summary
-	}
 	return overview, nil
 }
 
@@ -146,134 +135,18 @@ func (r *workbenchRepo) workbenchEligibilityFacts(ctx context.Context, client *e
 			facts.ActiveWindows = append(facts.ActiveWindows, window)
 		}
 	}
-	facts.HasCommissionHistory, err = client.FinanceCommission.Query().Where(
-		commission.OrganizationIDEQ(scope.OrganizationID),
-		commission.EmployeeIDEQ(scope.UserID),
-		commission.StatusIn(commission.StatusDRAFT, commission.StatusCONFIRMED, commission.StatusPAID),
+	facts.HasCommissionHistory, err = client.FinanceCommissionApplication.Query().Where(
+		applicationent.OrganizationIDEQ(scope.OrganizationID), applicationent.EmployeeIDEQ(scope.UserID),
 	).Exist(ctx)
 	if err != nil {
 		return facts, err
 	}
-	facts.HasAdjustmentHistory, err = client.FinanceCommissionAdjustment.Query().Where(
-		adjustment.OrganizationIDEQ(scope.OrganizationID),
-		adjustment.EmployeeIDEQ(scope.UserID),
-		adjustment.StatusIn(adjustment.StatusDRAFT, adjustment.StatusCONFIRMED, adjustment.StatusPAID),
+	facts.HasAdjustmentHistory, err = client.FinanceCommissionManualAdjustment.Query().Where(
+		manualent.OrganizationIDEQ(scope.OrganizationID), manualent.EmployeeIDEQ(scope.UserID),
 	).Exist(ctx)
 	return facts, err
 }
 
-// workbenchCommissionSummary 按状态分桶统计本人提成与 DECREASE 调整：单组织
-// 本位币口径，数据库侧聚合；CANCELLED 不参与任何桶。
-func (r *workbenchRepo) workbenchCommissionSummary(ctx context.Context, client *ent.Client, scope biz.WorkbenchScope, baseCurrency string) (*biz.WorkbenchCommissionSummary, error) {
-	summary := &biz.WorkbenchCommissionSummary{BaseCurrency: baseCurrency}
-	var err error
-	personalCommissionPredicates := []predicate.FinanceCommission{
-		commission.OrganizationIDEQ(scope.OrganizationID),
-		commission.EmployeeIDEQ(scope.UserID),
-		commission.StatusNEQ(commission.StatusCANCELLED),
-	}
-	commissionRows := make([]workbenchStatusAmountRow, 0)
-	if err := client.FinanceCommission.Query().Where(personalCommissionPredicates...).
-		GroupBy(commission.FieldStatus).
-		Aggregate(ent.As(ent.Count(), "count"), ent.As(ent.Sum(commission.FieldCommissionAmount), "total")).
-		Scan(ctx, &commissionRows); err != nil {
-		return nil, err
-	}
-	if err := applyWorkbenchStatusAmounts(commissionRows, map[string]func(int, decimal.Decimal){
-		string(commission.StatusDRAFT):     func(count int, total decimal.Decimal) { summary.DraftCount, summary.DraftAmount = count, total },
-		string(commission.StatusCONFIRMED): func(count int, total decimal.Decimal) { summary.ConfirmedCount, summary.ConfirmedAmount = count, total },
-		string(commission.StatusPAID):      func(count int, total decimal.Decimal) { summary.PaidCount, summary.PaidAmount = count, total },
-	}); err != nil {
-		return nil, err
-	}
-
-	yearStart, monthStart := biz.WorkbenchPaidPeriodRange(scope.Now)
-	paidWindowPredicates := func(since time.Time) []predicate.FinanceCommission {
-		return append(append([]predicate.FinanceCommission{}, personalCommissionPredicates...),
-			commission.StatusEQ(commission.StatusPAID),
-			commission.PaidAtGTE(since),
-		)
-	}
-	if summary.PaidThisYear, err = workbenchSumCommissions(ctx, client, paidWindowPredicates(yearStart)); err != nil {
-		return nil, err
-	}
-	if summary.PaidThisMonth, err = workbenchSumCommissions(ctx, client, paidWindowPredicates(monthStart)); err != nil {
-		return nil, err
-	}
-
-	decreasePredicates := []predicate.FinanceCommissionAdjustment{
-		adjustment.OrganizationIDEQ(scope.OrganizationID),
-		adjustment.EmployeeIDEQ(scope.UserID),
-		adjustment.DirectionEQ(adjustment.DirectionDECREASE),
-		adjustment.StatusNEQ(adjustment.StatusCANCELLED),
-	}
-	decreaseRows := make([]workbenchStatusAmountRow, 0)
-	if err := client.FinanceCommissionAdjustment.Query().Where(decreasePredicates...).
-		GroupBy(adjustment.FieldStatus).
-		Aggregate(ent.As(ent.Count(), "count"), ent.As(ent.Sum(adjustment.FieldAmount), "total")).
-		Scan(ctx, &decreaseRows); err != nil {
-		return nil, err
-	}
-	if err := applyWorkbenchStatusAmounts(decreaseRows, map[string]func(int, decimal.Decimal){
-		string(adjustment.StatusDRAFT): func(count int, total decimal.Decimal) {
-			summary.DecreaseDraftCount, summary.DecreaseDraftAmount = count, total
-		},
-		string(adjustment.StatusCONFIRMED): func(count int, total decimal.Decimal) {
-			summary.DecreaseConfirmedCount, summary.DecreaseConfirmedAmount = count, total
-		},
-		string(adjustment.StatusPAID): func(count int, total decimal.Decimal) {
-			summary.DecreasePaidCount, summary.DecreasePaidAmount = count, total
-		},
-	}); err != nil {
-		return nil, err
-	}
-
-	estimated, err := r.workbenchEstimatedOpportunity(ctx, client, scope)
-	if err != nil {
-		return nil, err
-	}
-	// 无任何可靠机会时不返回估算结构，前端据此显示「暂无法估算」而不是零金额。
-	if estimated.OpportunityCount == 0 {
-		estimated = nil
-	}
-	summary.Estimated = estimated
-	return summary, nil
-}
-
-// applyWorkbenchStatusAmounts 把按状态聚合行写入对应分桶。
-func applyWorkbenchStatusAmounts(rows []workbenchStatusAmountRow, sink map[string]func(int, decimal.Decimal)) error {
-	for _, row := range rows {
-		apply, ok := sink[row.Status]
-		if !ok {
-			continue
-		}
-		total, err := decimalOf(row.Total)
-		if err != nil {
-			return err
-		}
-		apply(row.Count, total)
-	}
-	return nil
-}
-
-// workbenchSumCommissions 按谓词求提成金额合计（本位币口径）。
-// 无匹配行时 SQL 聚合返回单行 NULL，按零处理。
-func workbenchSumCommissions(ctx context.Context, client *ent.Client, predicates []predicate.FinanceCommission) (decimal.Decimal, error) {
-	rows := make([]workbenchStatusAmountRow, 0)
-	if err := client.FinanceCommission.Query().Where(predicates...).
-		Aggregate(ent.As(ent.Sum(commission.FieldCommissionAmount), "total")).
-		Scan(ctx, &rows); err != nil {
-		return decimal.Zero, err
-	}
-	if len(rows) == 0 || rows[0].Total == "" {
-		return decimal.Zero, nil
-	}
-	return decimalOf(rows[0].Total)
-}
-
-// workbenchReceivableOrderPredicates 是「本人提成归属 + 有效应收费用」的订单
-// 谓词：与计提候选发现保持同一口径（存在本人提成归属，且订单存在 UNBILLED/
-// BILLED 应收费用），复用现有计提来源校验语义。
 func workbenchAttributedOrderPredicate(scope biz.WorkbenchScope) predicate.Order {
 	return orderent.And(
 		orderent.HasCommissionAttributionsWith(attribution.EmployeeIDEQ(scope.UserID)),
@@ -289,153 +162,11 @@ func workbenchAttributedOrderPredicate(scope biz.WorkbenchScope) predicate.Order
 // 解析口径（来源归属日期唯一命中本人对应身份的已启用方案与未取消分配）试算，
 // 已存在本人对应身份有效提成的来源不再是机会。扫描有界：超出上限的来源不参与
 // 金额合计，只以 HasMore 标记为不完整下界。
-func (r *workbenchRepo) workbenchEstimatedOpportunity(ctx context.Context, client *ent.Client, scope biz.WorkbenchScope) (*biz.WorkbenchEstimatedOpportunity, error) {
-	result := &biz.WorkbenchEstimatedOpportunity{}
-	store := commissionStoreFromClient(client)
 
-	attributedOrder := workbenchAttributedOrderPredicate(scope)
-	verificationPredicates := []predicate.FinanceVerification{
-		verification.OrganizationIDEQ(scope.OrganizationID),
-		verification.StatusEQ(verification.StatusACTIVE),
-		verification.DirectionEQ(verification.DirectionRECEIVABLE),
-		verification.HasAllocationsWith(allocation.ActiveEQ(true), allocation.HasBillWith(
-			bill.HasLinesWith(billline.ActiveEQ(true), billline.HasOrderFeeWith(fee.DirectionEQ(fee.DirectionRECEIVABLE), fee.EconomicEffectEQ(fee.EconomicEffectINCREASE)), billline.HasOrderWith(attributedOrder)),
-		)),
-	}
-	nettingPredicates := []predicate.FinanceNetting{
-		nettingent.OrganizationIDEQ(scope.OrganizationID),
-		nettingent.StatusEQ(nettingent.StatusCONFIRMED),
-		nettingent.CorrectionRequestIDIsNil(),
-		nettingent.ConfirmedAtNotNil(),
-		nettingent.HasAllocationsWith(
-			nettingalloc.ActiveEQ(true),
-			nettingalloc.DirectionEQ(nettingalloc.DirectionRECEIVABLE),
-			nettingalloc.HasBillWith(bill.HasLinesWith(billline.ActiveEQ(true), billline.HasOrderFeeWith(fee.DirectionEQ(fee.DirectionRECEIVABLE), fee.EconomicEffectEQ(fee.EconomicEffectINCREASE)), billline.HasOrderWith(attributedOrder))),
-		),
-	}
-	verificationTotal, err := client.FinanceVerification.Query().Where(verificationPredicates...).Count(ctx)
-	if err != nil {
-		return nil, err
-	}
-	nettingTotal, err := client.FinanceNetting.Query().Where(nettingPredicates...).Count(ctx)
-	if err != nil {
-		return nil, err
-	}
-	verificationItems, err := client.FinanceVerification.Query().Where(verificationPredicates...).
-		Order(verification.ByCreatedAt(entsql.OrderDesc()), verification.ByID(entsql.OrderDesc())).
-		Limit(biz.WorkbenchEstimatedScanLimit).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	nettingItems, err := client.FinanceNetting.Query().Where(nettingPredicates...).
-		Order(nettingent.ByCreatedAt(entsql.OrderDesc()), nettingent.ByID(entsql.OrderDesc())).
-		Limit(biz.WorkbenchEstimatedScanLimit).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	result.HasMore = verificationTotal+nettingTotal > len(verificationItems)+len(nettingItems)
-
-	employee, err := store.users.Query().Where(user.IDEQ(scope.UserID)).Only(ctx)
-	if err != nil {
-		if ent.IsNotFound(err) {
-			return result, nil
-		}
-		return nil, err
-	}
-
-	// 逐来源按既有计提口径试算；解析失败、来源不可计算等「无可靠估算条件」的
-	// 组合静默跳过，其余错误原样外传。
-	skipped := map[error]bool{biz.ErrCommissionRuleNotResolved: true, biz.ErrCommissionSource: true, biz.ErrCommissionEmployeeRole: true}
-	process := func(verificationID, nettingID uuid.UUID, commissionDate string) error {
-		source, sourceErr := loadCommissionCalculationSource(ctx, store, scope.OrganizationID, verificationID, nettingID, false)
-		if sourceErr != nil {
-			if skipped[sourceErr] {
-				return nil
-			}
-			return sourceErr
-		}
-		attributions, attributionErr := store.attributions.Query().Where(
-			attribution.OrganizationIDEQ(scope.OrganizationID),
-			attribution.OrderIDIn(source.orderIDs...),
-			attribution.EmployeeIDEQ(scope.UserID),
-		).Order(attribution.ByID()).All(ctx)
-		if attributionErr != nil {
-			return attributionErr
-		}
-		roles := make([]biz.CommissionPersonnelRole, 0, 2)
-		roleSeen := make(map[biz.CommissionPersonnelRole]struct{}, 2)
-		for _, item := range attributions {
-			role := biz.CommissionPersonnelRole(item.PersonnelRole)
-			if _, exists := roleSeen[role]; exists {
-				continue
-			}
-			roleSeen[role] = struct{}{}
-			roles = append(roles, role)
-		}
-		for _, role := range roles {
-			roleAttributions := make([]*ent.OrderCommissionAttribution, 0, len(attributions))
-			for _, item := range attributions {
-				if biz.CommissionPersonnelRole(item.PersonnelRole) == role {
-					roleAttributions = append(roleAttributions, item)
-				}
-			}
-			hasCommission, existErr := workbenchHasActiveCommission(ctx, client, scope, verificationID, nettingID, role)
-			if existErr != nil {
-				return existErr
-			}
-			if hasCommission {
-				continue
-			}
-			ruleItem, assignmentItem, resolveErr := resolveCommissionRuleForDate(ctx, store, scope.OrganizationID, scope.UserID, role, commissionDate, false)
-			if resolveErr != nil {
-				if skipped[resolveErr] {
-					continue
-				}
-				return resolveErr
-			}
-			calculation, calculateErr := calculateCommissionFromSource(source, ruleItem, assignmentItem, employee, roleAttributions)
-			if calculateErr != nil {
-				if skipped[calculateErr] {
-					continue
-				}
-				return calculateErr
-			}
-			result.OpportunityCount++
-			result.EstimatedAmount = result.EstimatedAmount.Add(calculation.CommissionAmount).Round(8)
-		}
-		return nil
-	}
-	for _, item := range verificationItems {
-		if processErr := process(item.ID, uuid.Nil, item.VerificationDate); processErr != nil {
-			return nil, processErr
-		}
-	}
-	for _, item := range nettingItems {
-		if item.ConfirmedAt == nil {
-			continue
-		}
-		if processErr := process(uuid.Nil, item.ID, item.ConfirmedAt.UTC().Format("2006-01-02")); processErr != nil {
-			return nil, processErr
-		}
-	}
-	return result, nil
-}
+// 逐来源按既有计提口径试算；解析失败、来源不可计算等「无可靠估算条件」的
+// 组合静默跳过，其余错误原样外传。
 
 // workbenchHasActiveCommission 判断本人对应身份在该来源上是否已有非取消提成单。
-func workbenchHasActiveCommission(ctx context.Context, client *ent.Client, scope biz.WorkbenchScope, verificationID, nettingID uuid.UUID, role biz.CommissionPersonnelRole) (bool, error) {
-	predicates := []predicate.FinanceCommission{
-		commission.OrganizationIDEQ(scope.OrganizationID),
-		commission.EmployeeIDEQ(scope.UserID),
-		commission.PersonnelRoleEQ(string(role)),
-		commission.StatusNEQ(commission.StatusCANCELLED),
-	}
-	if verificationID != uuid.Nil {
-		predicates = append(predicates, commission.VerificationIDEQ(verificationID))
-	} else {
-		predicates = append(predicates, commission.NettingIDEQ(nettingID))
-	}
-	return client.FinanceCommission.Query().Where(predicates...).Exist(ctx)
-}
 
 // workbenchMyOrderIDs 解析「本人真实协作 ∩ 当前组织」的订单 ID 集合：先按
 // user_id + organization_id 索引取协作人员行的 order_id，再以订单主键批量定位
@@ -576,24 +307,11 @@ func (r *workbenchRepo) workbenchFinanceSummary(ctx context.Context, client *ent
 		CanManageCommission: scope.CommissionManageable,
 	}
 	if scope.CommissionReadable {
-		confirmedCount, err := client.FinanceCommission.Query().Where(
-			commission.OrganizationIDEQ(scope.OrganizationID),
-			commission.StatusEQ(commission.StatusCONFIRMED),
-		).Count(ctx)
+		count, err := client.FinanceCommissionApplication.Query().Where(applicationent.OrganizationIDEQ(scope.OrganizationID), applicationent.StatusEQ(applicationent.StatusPENDING_REVIEW)).Count(ctx)
 		if err != nil {
 			return nil, err
 		}
-		summary.ConfirmedCommissionCount = confirmedCount
-		pendingDecreaseCount, err := client.FinanceCommissionAdjustment.Query().Where(
-			adjustment.OrganizationIDEQ(scope.OrganizationID),
-			adjustment.DirectionEQ(adjustment.DirectionDECREASE),
-			adjustment.StatusEQ(adjustment.StatusCONFIRMED),
-			adjustment.SourceTypeIn(adjustment.SourceTypeLOCKED_FEE_SUPPLEMENT, adjustment.SourceTypeFEE_CORRECTION, adjustment.SourceTypeECONOMIC_REALLOCATION),
-		).Count(ctx)
-		if err != nil {
-			return nil, err
-		}
-		summary.PendingDecreaseCount = pendingDecreaseCount
+		summary.PendingCommissionApplicationCount = count
 	}
 
 	requests, err := client.OrderFeeCorrectionRequest.Query().Where(
@@ -662,80 +380,6 @@ func workbenchDisplayName(item *ent.User) string {
 
 // ListMyCommissions 返回本人提成单与调整明细分页：组织 + 本人固定在查询条件中，
 // 状态与归属日期过滤在数据库侧完成；按归属日期与创建时间倒序稳定排序。
-func (r *workbenchRepo) ListMyCommissions(ctx context.Context, scope biz.WorkbenchScope, f biz.WorkbenchCommissionFilter) (*biz.PagedList[*biz.WorkbenchMyCommission], error) {
-	client, err := r.data.client(ctx)
-	if err != nil {
-		return nil, err
-	}
-	predicates := []predicate.FinanceCommission{
-		commission.OrganizationIDEQ(scope.OrganizationID),
-		commission.EmployeeIDEQ(scope.UserID),
-	}
-	if f.Status != "" {
-		predicates = append(predicates, commission.StatusEQ(commission.Status(f.Status)))
-	}
-	if f.CommissionDateFrom != "" {
-		predicates = append(predicates, commission.CommissionDateGTE(f.CommissionDateFrom))
-	}
-	if f.CommissionDateTo != "" {
-		predicates = append(predicates, commission.CommissionDateLTE(f.CommissionDateTo))
-	}
-	query := client.FinanceCommission.Query().Where(predicates...).WithAdjustments(func(adjustmentQuery *ent.FinanceCommissionAdjustmentQuery) {
-		adjustmentQuery.Order(adjustment.ByCreatedAt(entsql.OrderDesc()), adjustment.ByID(entsql.OrderDesc()))
-	})
-	return paginate(ctx, func(ctx context.Context) (int, error) {
-		return query.Clone().Count(ctx)
-	}, func(ctx context.Context, offset, limit int) ([]*ent.FinanceCommission, error) {
-		return query.Order(
-			commission.ByCommissionDate(entsql.OrderDesc()),
-			commission.ByCreatedAt(entsql.OrderDesc()),
-			commission.ByID(entsql.OrderDesc()),
-		).Offset(offset).Limit(limit).All(ctx)
-	}, f.Page, f.PageSize, workbenchMyCommissionToBiz)
-}
-
-func workbenchMyCommissionToBiz(item *ent.FinanceCommission) (*biz.WorkbenchMyCommission, error) {
-	amount, err := decimalOf(item.CommissionAmount)
-	if err != nil {
-		return nil, err
-	}
-	personnelRole := ""
-	if item.PersonnelRole != nil {
-		personnelRole = *item.PersonnelRole
-	}
-	result := &biz.WorkbenchMyCommission{
-		ID:               item.ID,
-		CommissionNo:     item.CommissionNo,
-		Status:           biz.CommissionStatus(item.Status),
-		PersonnelRole:    biz.CommissionPersonnelRole(personnelRole),
-		RuleName:         item.RuleName,
-		CalculationBasis: item.CalculationBasis,
-		BaseCurrency:     item.BaseCurrency,
-		CommissionAmount: amount,
-		CommissionDate:   item.CommissionDate,
-		VerificationNo:   item.VerificationNo,
-		NettingNo:        item.NettingNo,
-		CreatedAt:        item.CreatedAt,
-		Adjustments:      make([]*biz.WorkbenchMyCommissionAdjustment, 0, len(item.Edges.Adjustments)),
-	}
-	for _, adjustmentItem := range item.Edges.Adjustments {
-		adjustmentAmount, err := decimalOf(adjustmentItem.Amount)
-		if err != nil {
-			return nil, err
-		}
-		result.Adjustments = append(result.Adjustments, &biz.WorkbenchMyCommissionAdjustment{
-			ID:           adjustmentItem.ID,
-			AdjustmentNo: adjustmentItem.AdjustmentNo,
-			Direction:    biz.CommissionAdjustmentDirection(adjustmentItem.Direction),
-			SourceType:   biz.CommissionAdjustmentSourceType(adjustmentItem.SourceType),
-			Status:       biz.CommissionStatus(adjustmentItem.Status),
-			Amount:       adjustmentAmount,
-			Reason:       adjustmentItem.Reason,
-			CreatedAt:    adjustmentItem.CreatedAt,
-		})
-	}
-	return result, nil
-}
 
 // ListMyReceivables 返回与本人提成归属相关的已确认应收未结项分页：
 // 未结谓词与账单台账共用同一 SQL 口径；未结余额、逾期天数经与账单列表相同的

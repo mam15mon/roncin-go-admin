@@ -4,7 +4,7 @@ import type {
   FinanceLedgerMatchedSummary,
   FinanceLedgerSummaryConfig,
 } from '@/components/ui/finance-ledger-template';
-import { FinanceCommissionStatus, OrderFeeDirection } from '@/enums.generated';
+import { OrderFeeDirection } from '@/enums.generated';
 
 const receivableGroups = [
   { direction: 'RECEIVABLE', label: '应收', color: '#1677ff' },
@@ -134,31 +134,6 @@ export const orderFeeSummaryConfig: FinanceLedgerSummaryConfig<API.OrderFee> = {
       row.baseCurrencyAmount,
     ),
 };
-
-/** 提成无收付方向，汇总按服务端状态代码分组；金额为有效提成，本币侧为 CNY。 */
-const commissionStatusCode: Record<number, string> = {
-  [FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_DRAFT]: 'DRAFT',
-  [FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_CONFIRMED]: 'CONFIRMED',
-  [FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_PAID]: 'PAID',
-  [FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_CANCELLED]: 'CANCELLED',
-};
-export const commissionLedgerSummaryConfig: FinanceLedgerSummaryConfig<API.FinanceCommission> =
-  {
-    groups: [
-      { direction: 'DRAFT', label: '待确认' },
-      { direction: 'CONFIRMED', label: '待发放', color: '#1677ff' },
-      { direction: 'PAID', label: '已发放', color: '#389e0d' },
-      { direction: 'CANCELLED', label: '已取消', color: '#8c8c8c' },
-    ],
-    projectRow: (row) =>
-      projectAmount(
-        row.status === undefined ? undefined : commissionStatusCode[row.status],
-        row.baseCurrency,
-        row.effectiveCommissionAmount,
-        'CNY',
-        row.cnyEffectiveCommissionAmount,
-      ),
-  };
 
 /** 正式列表契约必须返回完整匹配汇总，不能退回本页或业务有效金额。 */
 export function mapMatchedSummary(

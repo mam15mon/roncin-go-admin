@@ -60,11 +60,7 @@ func correctionRequestToAPI(r *biz.OrderFeeCorrectionRequest) *v1.OrderFeeCorrec
 	if r.ApprovalResult != nil {
 		out.ApprovedCurrentSummary = feeReviewSummaryToAPI(&r.ApprovalResult.Current)
 		out.ApprovedProjectedSummary = feeReviewSummaryToAPI(&r.ApprovalResult.Projected)
-		if r.ApprovalResult.CommissionImpact != nil {
-			for _, line := range r.ApprovalResult.CommissionImpact.Lines {
-				out.CommissionImpacts = append(out.CommissionImpacts, correctionCommissionImpactToAPI(line))
-			}
-		}
+
 	}
 	return out
 }
@@ -74,9 +70,7 @@ func correctionPreviewToAPI(p *biz.OrderFeeCorrectionPreview) *v1.OrderFeeCorrec
 		value := p.After.Summary.ProfitRate.StringFixed(8)
 		out.ProjectedProfitRate = &value
 	}
-	for _, line := range p.CommissionImpact.Lines {
-		out.CommissionImpacts = append(out.CommissionImpacts, correctionCommissionImpactToAPI(line))
-	}
+
 	return out
 }
 func parseCorrectionTarget(t *v1.OrderFeeCorrectionTarget) (*biz.OrderFee, error) {
@@ -277,8 +271,4 @@ func (s *OrderFeeService) WithdrawOrderFeeCorrection(ctx context.Context, r *v1.
 		return nil, err
 	}
 	return ok(ctx, &v1.WithdrawOrderFeeCorrectionResponse{Success: true, Data: correctionRequestToAPI(data)}), nil
-}
-
-func correctionCommissionImpactToAPI(line *biz.FeeCorrectionCommissionLineImpact) *v1.FeeCorrectionCommissionImpactData {
-	return &v1.FeeCorrectionCommissionImpactData{CommissionId: line.CommissionID.String(), CommissionNo: line.CommissionNo, OrderId: line.OrderID.String(), EmployeeId: line.EmployeeID.String(), EmployeeName: line.EmployeeName, BaseCurrency: line.BaseCurrency, OriginalAmount: line.OriginalAmount.StringFixed(8), CurrentAmount: line.CurrentAmount.StringFixed(8), TargetAmount: line.TargetAmount.StringFixed(8), Difference: line.Difference.StringFixed(8)}
 }

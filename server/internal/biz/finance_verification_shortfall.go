@@ -68,7 +68,7 @@ func (u *VerificationUsecase) createWithCashflow(ctx context.Context, org, actor
 		if err := u.repo.LockCashflows(txCtx, org, cashflowIDs); err != nil {
 			return err
 		}
-		// Create 优先按意图重放原流水，不依赖当下汇率配置。已有成功核销重试不再次确认流水。
+		// Create 优先按意图重放原流水，不依赖当下汇率配置。已有成功核销重试沿用原流水。
 		cashflow, err := cashflowUsecase.Create(txCtx, org, actor, cashflowInput, canOverrideExchangeRate)
 		if err != nil {
 			return err
@@ -93,12 +93,6 @@ func (u *VerificationUsecase) createWithCashflow(ctx context.Context, org, actor
 			}
 			result = old
 			return nil
-		}
-		if cashflow.Status != FinanceCashflowDraft {
-			return ErrFinanceCashflowInvalidTransition
-		}
-		if _, err := cashflowUsecase.Confirm(txCtx, org, actor, cashflow.ID, cashflow.Version); err != nil {
-			return err
 		}
 		result, err = u.create(txCtx, org, actor, mapped, false)
 		return err

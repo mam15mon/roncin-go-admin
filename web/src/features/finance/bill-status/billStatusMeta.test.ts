@@ -23,22 +23,12 @@ describe('账单状态映射', () => {
 });
 
 describe('账单费用锁定事实', () => {
-  it('草稿对冲只锁定费用增删，不保护账单字段', () => {
-    const draftOnly = {
-      feeLockFacts: [
-        FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_NETTING_DRAFT,
-      ],
+  it('已有对冲同时锁定费用和账单字段', () => {
+    const bill = {
+      feeLockFacts: [FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_NETTING],
     };
-    expect(isBillFieldProtected(draftOnly)).toBe(false);
-    expect(billFeeLockFactLabels(draftOnly)).toEqual(['草稿对冲']);
-    expect(
-      isBillFieldProtected({
-        feeLockFacts: [
-          FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_NETTING_DRAFT,
-          FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_INVOICE,
-        ],
-      }),
-    ).toBe(true);
+    expect(isBillFieldProtected(bill)).toBe(true);
+    expect(billFeeLockFactLabels(bill)).toEqual(['对冲']);
   });
 
   it('省略锁定事实视为无事实', () => {

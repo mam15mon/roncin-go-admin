@@ -116,8 +116,6 @@ const (
 	EdgeDecidedByUser = "decided_by_user"
 	// EdgeFees holds the string denoting the fees edge name in mutations.
 	EdgeFees = "fees"
-	// EdgeCommissionAdjustments holds the string denoting the commission_adjustments edge name in mutations.
-	EdgeCommissionAdjustments = "commission_adjustments"
 	// Table holds the table name of the orderfeesupplementrequest in the database.
 	Table = "order_fee_supplement_requests"
 	// OrganizationTable is the table that holds the organization relation/edge.
@@ -155,13 +153,6 @@ const (
 	FeesInverseTable = "order_fees"
 	// FeesColumn is the table column denoting the fees relation/edge.
 	FeesColumn = "supplement_request_id"
-	// CommissionAdjustmentsTable is the table that holds the commission_adjustments relation/edge.
-	CommissionAdjustmentsTable = "finance_commission_adjustments"
-	// CommissionAdjustmentsInverseTable is the table name for the FinanceCommissionAdjustment entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommissionadjustment" package.
-	CommissionAdjustmentsInverseTable = "finance_commission_adjustments"
-	// CommissionAdjustmentsColumn is the table column denoting the commission_adjustments relation/edge.
-	CommissionAdjustmentsColumn = "source_fee_supplement_request_id"
 )
 
 // Columns holds all SQL columns for orderfeesupplementrequest fields.
@@ -646,20 +637,6 @@ func ByFees(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newFeesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
-
-// ByCommissionAdjustmentsCount orders the results by commission_adjustments count.
-func ByCommissionAdjustmentsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCommissionAdjustmentsStep(), opts...)
-	}
-}
-
-// ByCommissionAdjustments orders the results by commission_adjustments terms.
-func ByCommissionAdjustments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCommissionAdjustmentsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
 func newOrganizationStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -693,12 +670,5 @@ func newFeesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(FeesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, FeesTable, FeesColumn),
-	)
-}
-func newCommissionAdjustmentsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CommissionAdjustmentsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CommissionAdjustmentsTable, CommissionAdjustmentsColumn),
 	)
 }

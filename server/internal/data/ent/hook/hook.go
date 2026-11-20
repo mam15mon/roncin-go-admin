@@ -417,30 +417,6 @@ func (f FinanceCashflowFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FinanceCashflowMutation", m)
 }
 
-// The FinanceCommissionFunc type is an adapter to allow the use of ordinary
-// function as FinanceCommission mutator.
-type FinanceCommissionFunc func(context.Context, *ent.FinanceCommissionMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f FinanceCommissionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.FinanceCommissionMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FinanceCommissionMutation", m)
-}
-
-// The FinanceCommissionAdjustmentFunc type is an adapter to allow the use of ordinary
-// function as FinanceCommissionAdjustment mutator.
-type FinanceCommissionAdjustmentFunc func(context.Context, *ent.FinanceCommissionAdjustmentMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f FinanceCommissionAdjustmentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.FinanceCommissionAdjustmentMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FinanceCommissionAdjustmentMutation", m)
-}
-
 // The FinanceCommissionApplicationFunc type is an adapter to allow the use of ordinary
 // function as FinanceCommissionApplication mutator.
 type FinanceCommissionApplicationFunc func(context.Context, *ent.FinanceCommissionApplicationMutation) (ent.Value, error)
@@ -465,16 +441,16 @@ func (f FinanceCommissionApplicationLineFunc) Mutate(ctx context.Context, m ent.
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FinanceCommissionApplicationLineMutation", m)
 }
 
-// The FinanceCommissionLineFunc type is an adapter to allow the use of ordinary
-// function as FinanceCommissionLine mutator.
-type FinanceCommissionLineFunc func(context.Context, *ent.FinanceCommissionLineMutation) (ent.Value, error)
+// The FinanceCommissionManualAdjustmentFunc type is an adapter to allow the use of ordinary
+// function as FinanceCommissionManualAdjustment mutator.
+type FinanceCommissionManualAdjustmentFunc func(context.Context, *ent.FinanceCommissionManualAdjustmentMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f FinanceCommissionLineFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.FinanceCommissionLineMutation); ok {
+func (f FinanceCommissionManualAdjustmentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.FinanceCommissionManualAdjustmentMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FinanceCommissionLineMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FinanceCommissionManualAdjustmentMutation", m)
 }
 
 // The FinanceCommissionRuleFunc type is an adapter to allow the use of ordinary

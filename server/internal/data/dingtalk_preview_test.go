@@ -60,7 +60,7 @@ func TestDingTalkPrepareMessageIsOfflineAndMatchesSend(t *testing.T) {
 func TestDingTalkPrepareMessageAllowsOnlyControlledSiteActions(t *testing.T) {
 	const orderID = "00000000-0000-4000-8000-000000000001"
 	const origin = "https://admin.example.com"
-	for _, path := range []string{"/welcome", "/orders", "/finance/exchange-rates", "/orders/sea-export/" + orderID + "/fees", "/orders/air-export/" + orderID + "/fees", "/commission-adjustments/" + orderID + "/my-supplement-source"} {
+	for _, path := range []string{"/welcome", "/orders", "/finance/exchange-rates", "/orders/sea-export/" + orderID + "/fees", "/orders/air-export/" + orderID + "/fees"} {
 		t.Run(path, func(t *testing.T) {
 			p := &dingTalkIdentityProvider{redirectURI: origin + "/callback"}
 			m, err := p.PrepareMessage(biz.DingTalkMessage{Title: "标题", Text: "正文", ActionTitle: "查看详情", ActionPath: path})

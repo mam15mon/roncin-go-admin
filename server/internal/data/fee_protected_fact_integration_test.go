@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	verificationallocent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	"os"
 	"testing"
 	"time"
@@ -11,8 +12,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	financeinvoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	financeinvoicebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
-	financenettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
-	financeverificationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
 )
 
 // TestFeeHasProtectedFinanceFactPostgres 验证账单级受保护财务事实判定：
@@ -127,27 +126,15 @@ func TestFeeHasProtectedFinanceFactPostgres(t *testing.T) {
 		v := f.createActiveVerification("ver-reversed", "100", func(id uuid.UUID) []*ent.FinanceVerificationAllocationCreate {
 			return []*ent.FinanceVerificationAllocationCreate{f.verificationAllocationCreate(id, cash2, bill2, "100")}
 		})
-		// 反转：核销单置 REVERSED，分摊失效。
-		v.Update().SetStatus(financeverificationent.StatusREVERSED).SetReversedAt(time.Now()).SetReversedBy(f.actorID).SetReversalReason("测试").ExecX(ctx)
-		data.db.FinanceVerificationAllocation.Update().SetActive(false).ExecX(ctx)
-		expect("已反核销", feeID2, false)
-		// 单独校验父单已反转但分摊仍活动也不保护（父单状态是判定条件）。
-		data.db.FinanceVerificationAllocation.Update().SetActive(true).ExecX(ctx)
-		expect("核销单已反转", feeID2, false)
-		expect("有效核销仍受保护", feeID, true)
+		data.db.FinanceVerificationAllocation.Delete().Where(verificationallocent.VerificationIDEQ(v.ID)).ExecX(ctx)
+		data.db.FinanceVerification.DeleteOneID(v.ID).ExecX(ctx)
+		expect("已删除核销", feeID2, false)
 	})
 	t.Run("对冲状态", func(t *testing.T) {
 		feeID, bill := newBilledFee("net-confirmed")
-		f.createNetting("net-confirmed", financenettingent.StatusCONFIRMED, bill, "100", true)
+		f.createNetting("net-confirmed", "CONFIRMED", bill, "100", true)
 		expect("已确认对冲", feeID, true)
 
-		feeID2, bill2 := newBilledFee("net-draft")
-		f.createNetting("net-draft", financenettingent.StatusDRAFT, bill2, "100", false)
-		expect("草稿对冲", feeID2, false)
-
-		feeID3, bill3 := newBilledFee("net-reversed")
-		f.createNetting("net-reversed", financenettingent.StatusREVERSED, bill3, "100", false)
-		expect("已反转对冲", feeID3, false)
 	})
 	t.Run("账单级判定与已取消账单", func(t *testing.T) {
 		feeA, bill := newBilledFee("bill-level")

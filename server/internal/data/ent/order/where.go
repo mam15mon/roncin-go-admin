@@ -4826,6 +4826,29 @@ func OperationNotesContainsFold(v string) predicate.Order {
 	return predicate.Order(sql.FieldContainsFold(FieldOperationNotes, v))
 }
 
+// HasFinanceCommissionApplicationLines applies the HasEdge predicate on the "finance_commission_application_lines" edge.
+func HasFinanceCommissionApplicationLines() predicate.Order {
+	return predicate.Order(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, FinanceCommissionApplicationLinesTable, FinanceCommissionApplicationLinesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasFinanceCommissionApplicationLinesWith applies the HasEdge predicate on the "finance_commission_application_lines" edge with a given conditions (other predicates).
+func HasFinanceCommissionApplicationLinesWith(preds ...predicate.FinanceCommissionApplicationLine) predicate.Order {
+	return predicate.Order(func(s *sql.Selector) {
+		step := newFinanceCommissionApplicationLinesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasOrganization applies the HasEdge predicate on the "organization" edge.
 func HasOrganization() predicate.Order {
 	return predicate.Order(func(s *sql.Selector) {
@@ -5232,52 +5255,6 @@ func HasFinanceBillLines() predicate.Order {
 func HasFinanceBillLinesWith(preds ...predicate.FinanceBillLine) predicate.Order {
 	return predicate.Order(func(s *sql.Selector) {
 		step := newFinanceBillLinesStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasFinanceCommissionLines applies the HasEdge predicate on the "finance_commission_lines" edge.
-func HasFinanceCommissionLines() predicate.Order {
-	return predicate.Order(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, FinanceCommissionLinesTable, FinanceCommissionLinesColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasFinanceCommissionLinesWith applies the HasEdge predicate on the "finance_commission_lines" edge with a given conditions (other predicates).
-func HasFinanceCommissionLinesWith(preds ...predicate.FinanceCommissionLine) predicate.Order {
-	return predicate.Order(func(s *sql.Selector) {
-		step := newFinanceCommissionLinesStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasFinanceCommissionAdjustments applies the HasEdge predicate on the "finance_commission_adjustments" edge.
-func HasFinanceCommissionAdjustments() predicate.Order {
-	return predicate.Order(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, FinanceCommissionAdjustmentsTable, FinanceCommissionAdjustmentsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasFinanceCommissionAdjustmentsWith applies the HasEdge predicate on the "finance_commission_adjustments" edge with a given conditions (other predicates).
-func HasFinanceCommissionAdjustmentsWith(preds ...predicate.FinanceCommissionAdjustment) predicate.Order {
-	return predicate.Order(func(s *sql.Selector) {
-		step := newFinanceCommissionAdjustmentsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

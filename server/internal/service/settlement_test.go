@@ -226,29 +226,6 @@ func TestFinanceStatusEnumConversions(t *testing.T) {
 		t.Fatalf("发票 API 状态 = %v", got)
 	}
 
-	cashflow := v1.FinanceCashflowStatus_FINANCE_CASHFLOW_STATUS_CONFIRMED
-	if got := financeCashflowStatusFromAPI(&cashflow); got != biz.FinanceCashflowConfirmed {
-		t.Fatalf("资金流水状态 = %q", got)
-	}
-	if got := financeCashflowStatusToAPI(biz.FinanceCashflowDraft); got != v1.FinanceCashflowStatus_FINANCE_CASHFLOW_STATUS_DRAFT {
-		t.Fatalf("资金流水 API 状态 = %v", got)
-	}
-
-	verification := v1.FinanceVerificationStatus_FINANCE_VERIFICATION_STATUS_REVERSED
-	if got := financeVerificationStatusFromAPI(&verification); got != biz.VerificationReversed {
-		t.Fatalf("核销状态 = %q", got)
-	}
-	if got := financeVerificationStatusToAPI(biz.VerificationActive); got != v1.FinanceVerificationStatus_FINANCE_VERIFICATION_STATUS_ACTIVE {
-		t.Fatalf("核销 API 状态 = %v", got)
-	}
-
-	commission := v1.FinanceCommissionStatus_FINANCE_COMMISSION_STATUS_PAID
-	if got := financeCommissionStatusFromAPI(&commission); got != biz.CommissionPaid {
-		t.Fatalf("提成状态 = %q", got)
-	}
-	if got := financeCommissionStatusToAPI(biz.CommissionConfirmed); got != v1.FinanceCommissionStatus_FINANCE_COMMISSION_STATUS_CONFIRMED {
-		t.Fatalf("提成 API 状态 = %v", got)
-	}
 }
 
 func TestFinanceStatusEnumConversionsKeepEmptyFilter(t *testing.T) {
@@ -257,15 +234,6 @@ func TestFinanceStatusEnumConversionsKeepEmptyFilter(t *testing.T) {
 	}
 	if got := financeInvoiceStatusFromAPI(nil); got != "" {
 		t.Fatalf("空发票筛选 = %q", got)
-	}
-	if got := financeCashflowStatusFromAPI(nil); got != "" {
-		t.Fatalf("空流水筛选 = %q", got)
-	}
-	if got := financeVerificationStatusFromAPI(nil); got != "" {
-		t.Fatalf("空核销筛选 = %q", got)
-	}
-	if got := financeCommissionStatusFromAPI(nil); got != "" {
-		t.Fatalf("空提成筛选 = %q", got)
 	}
 }
 
@@ -572,7 +540,7 @@ func TestFinanceBillProgressProjectionToAPI(t *testing.T) {
 	item := &biz.FinanceBill{
 		ID: uuid.New(), Status: biz.FinanceBillConfirmed,
 		SettlementProgress: biz.FinanceBillSettlementSettled, InvoiceProgress: biz.FinanceBillInvoiceNotRequired, Completed: true,
-		FeeLockFacts: []biz.FinanceBillFeeLockFact{biz.FinanceBillFeeLockInvoice, biz.FinanceBillFeeLockNettingDraft},
+		FeeLockFacts: []biz.FinanceBillFeeLockFact{biz.FinanceBillFeeLockInvoice, biz.FinanceBillFeeLockNetting},
 	}
 	converted := financeBillToAPI(item)
 	if converted.SettlementProgress != v1.FinanceBillSettlementProgress_FINANCE_BILL_SETTLEMENT_PROGRESS_SETTLED ||
@@ -581,7 +549,7 @@ func TestFinanceBillProgressProjectionToAPI(t *testing.T) {
 	}
 	if !converted.FeesLocked || len(converted.FeeLockFacts) != 2 ||
 		converted.FeeLockFacts[0] != v1.FinanceBillFeeLockFact_FINANCE_BILL_FEE_LOCK_FACT_INVOICE ||
-		converted.FeeLockFacts[1] != v1.FinanceBillFeeLockFact_FINANCE_BILL_FEE_LOCK_FACT_NETTING_DRAFT {
+		converted.FeeLockFacts[1] != v1.FinanceBillFeeLockFact_FINANCE_BILL_FEE_LOCK_FACT_NETTING {
 		t.Fatalf("费用锁定投影 = %v %v", converted.FeesLocked, converted.FeeLockFacts)
 	}
 	// 未经投影的账单（建账响应）保持零值，不伪造进度。

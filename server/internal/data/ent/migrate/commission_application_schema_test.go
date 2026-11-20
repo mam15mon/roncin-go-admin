@@ -8,9 +8,9 @@ import (
 
 // TestCommissionApplicationSchemaMetadata 在生成迁移元数据层面断言月度提成申请
 // 头/明细表的约束真相源：
-//  1. 组织/员工/申请头/提成单等历史引用外键删除策略为 NO ACTION，禁止删除造成
+//  1. 组织、员工、申请头、订单和奖惩等历史引用外键删除策略为 NO ACTION，禁止删除造成
 //     历史申请断链；决策人是可逆审计引用（SET NULL）；
-//  2. 月度唯一键「组织 + 员工 + 申请月」与明细「申请 + 提成」「提成全局唯一」
+//  2. 月度唯一键「组织 + 员工 + 申请月」与明细的奖惩唯一引用
 //     索引存在且唯一；
 //  3. 本人/财务隔离查询索引存在。
 func TestCommissionApplicationSchemaMetadata(t *testing.T) {
@@ -34,7 +34,8 @@ func TestCommissionApplicationSchemaMetadata(t *testing.T) {
 
 	t.Run("申请明细历史引用外键全部 NO ACTION", func(t *testing.T) {
 		for _, symbol := range []string{
-			"finance_commission_application_lines_finance_commissions_application_lines",
+			"finance_commission_application_lines_orders_finance_commission_application_lines",
+			"finance_commission_application_lines_finance_commission_manual_adjustments_application_lines",
 			"finance_commission_application_lines_finance_commission_applications_lines",
 			"finance_commission_application_lines_organizations_finance_commission_application_lines",
 			"finance_commission_application_lines_users_finance_commission_application_lines",
@@ -79,21 +80,24 @@ func TestCommissionApplicationSchemaMetadata(t *testing.T) {
 			columns []string
 		}{
 			{
-				// 申请内明细一一对应；application_id 前导同时支撑详情下钻。
-				name:    "financecommissionapplicationline_application_id_commission_id",
+				name:    "financecommissionapplicationline_manual_adjustment_id",
 				unique:  true,
-				columns: []string{"application_id", "commission_id"},
+				columns: []string{"manual_adjustment_id"},
 			},
 			{
-				// 一个提成事实至多进入一张申请：被驳回也不回流公共池。
-				name:    "financecommissionapplicationline_commission_id",
-				unique:  true,
-				columns: []string{"commission_id"},
-			},
-			{
-				name:    "financecommissionapplicationline_organization_id_employee_id",
+				name:    "financecommissionapplicationline_organization_id_employee_id_personnel_role_order_id",
 				unique:  false,
-				columns: []string{"organization_id", "employee_id"},
+				columns: []string{"organization_id", "employee_id", "personnel_role", "order_id"},
+			},
+			{
+				name:    "financecommissionapplicationline_application_id",
+				unique:  false,
+				columns: []string{"application_id"},
+			},
+			{
+				name:    "financecommissionapplicationline_order_id",
+				unique:  false,
+				columns: []string{"order_id"},
 			},
 		}
 		assertTableIndexes(t, FinanceCommissionApplicationLinesTable, cases)
@@ -111,7 +115,7 @@ func TestCommissionApplicationSchemaMetadata(t *testing.T) {
 			t.Fatalf("申请头 status 默认值 = %v，期望 PENDING_REVIEW", status.Default)
 		}
 		// 决策审计与驳回原因由业务层成对写入，列允许为空。
-		for _, name := range []string{"decided_at", "decided_by", "decision_reason"} {
+		for _, name := range []string{"decided_at", "decided_by", "decision_reason", "paid_at", "paid_by"} {
 			if column := requireColumn(t, FinanceCommissionApplicationsColumns, name); !column.Nullable {
 				t.Fatalf("申请头 %s 应允许为空", name)
 			}
@@ -119,7 +123,7 @@ func TestCommissionApplicationSchemaMetadata(t *testing.T) {
 	})
 
 	t.Run("申请明细快照列不可变且金额非空", func(t *testing.T) {
-		for _, name := range []string{"commission_id", "application_id", "commission_date", "personnel_role", "base_currency", "commission_amount", "cny_commission_amount"} {
+		for _, name := range []string{"application_id", "line_type", "personnel_role", "rules_snapshot", "cumulative_amount", "previously_applied_amount", "base_currency", "commission_amount", "cny_commission_amount"} {
 			column := requireColumn(t, FinanceCommissionApplicationLinesColumns, name)
 			if column.Nullable {
 				t.Fatalf("申请明细 %s 不允许为空", name)

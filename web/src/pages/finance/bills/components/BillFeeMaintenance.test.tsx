@@ -114,7 +114,7 @@ describe('账单费用维护', () => {
         feesLocked: true,
         feeLockFacts: [
           FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_INVOICE,
-          FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_NETTING_DRAFT,
+          FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_NETTING,
         ],
       }),
     );
@@ -125,7 +125,7 @@ describe('账单费用维护', () => {
     fireEvent.mouseEnter(add.parentElement as HTMLElement);
     expect(
       await screen.findByText(
-        '账单已有发票、草稿对冲，不能增删费用。如需调整费用，请先撤销对应的发票、核销或对冲记录。',
+        '账单已有发票、对冲，不能增删费用。如需调整费用，请先撤销对应的发票、核销或对冲记录。',
       ),
     ).toBeInTheDocument();
     for (const button of removeButtons()) expect(button).toBeDisabled();

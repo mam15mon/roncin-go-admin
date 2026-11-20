@@ -13,10 +13,7 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoiceexemption"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
+
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
 )
 
@@ -26,19 +23,11 @@ import (
 //
 //   - 发票：活动开票关联且发票状态为 DRAFT 或 ISSUED（CANCELLED、RED_FLUSHED 不算）；
 //
-//   - 核销：活动核销分摊且核销单为 ACTIVE；
-//
-//   - 对冲：活动对冲分摊且对冲单为 CONFIRMED（草稿对冲不算）。
+//   - 核销、对冲：存在即生效并保护对应账单。
 //
 //   - 免票：存在未撤销的无需发票决定。
 //
-// 口径分层（同一组事实，按用途取舍）：
-//   - 受保护事实（本谓词）：费用汇率联动与账单字段修改共用，草稿对冲不计入；
-//   - 费用锁定事实（loadFinanceBillFeeLockFacts）：增删账单费用使用，在受保护事实之上追加草稿对冲，
-//     因为草稿对冲确认时按账单当前快照重算分摊，费用集合变化会使已配对的抵销失真。
-//
-// 调用方须已按「订单 → 费用」固定锁序持有目标订单行锁：发票创建/开具、核销创建/反转、
-// 对冲确认/反转、建账等写路径均先按主键升序锁 Order，故锁内重读即为最新事实。
+// 调用方须已按固定顺序锁住关联订单。建账、开票、核销与对冲写入也锁关联订单。
 // 必须通过 Data.client(ctx) 或事务内 client 传入，禁止直连连接池。
 func feeHasProtectedFinanceFact(ctx context.Context, client *ent.Client, feeID uuid.UUID) (bool, error) {
 	return client.FinanceBill.Query().
@@ -78,14 +67,8 @@ func protectedFinanceFactPredicate() predicate.FinanceBill {
 			financeinvoicebill.ActiveEQ(true),
 			financeinvoicebill.HasInvoiceWith(financeinvoice.StatusIn(financeinvoice.StatusDRAFT, financeinvoice.StatusISSUED)),
 		),
-		financebill.HasVerificationAllocationsWith(
-			financeverificationallocation.ActiveEQ(true),
-			financeverificationallocation.HasVerificationWith(financeverification.StatusEQ(financeverification.StatusACTIVE)),
-		),
-		financebill.HasNettingAllocationsWith(
-			financenettingallocation.ActiveEQ(true),
-			financenettingallocation.HasNettingWith(financenetting.StatusEQ(financenetting.StatusCONFIRMED)),
-		),
+		financebill.HasVerificationAllocations(),
+		financebill.HasNettingAllocations(),
 	)
 }
 
@@ -99,13 +82,8 @@ func billFeeLockFacts(ctx context.Context, client *ent.Client, billID uuid.UUID)
 	return facts[billID], nil
 }
 
-// loadFinanceBillFeeLockFacts 批量读取账单的费用锁定事实与有效发票登记额，固定 5 次查询、无逐行 N+1：
-//   - INVOICE：活动开票关联且发票为 DRAFT/ISSUED；同一查询累计登记额（开票进度的 invoiced）；
-//   - VERIFICATION：活动核销分摊且核销单 ACTIVE；
-//   - NETTING：活动对冲分摊且对冲单 CONFIRMED；
-//   - NETTING_DRAFT：对冲单为 DRAFT 的分摊（草稿分摊未激活，与删除账单的依赖口径一致）。
-//
-// 前三类与 protectedFinanceFactPredicate 同源；事实按 biz.FinanceBillFeeLockFactOrder 排序。
+// loadFinanceBillFeeLockFacts 批量读取账单的费用锁定事实与有效发票登记额。
+// 查询与 protectedFinanceFactPredicate 同源，事实按 biz.FinanceBillFeeLockFactOrder 排序。
 func loadFinanceBillFeeLockFacts(ctx context.Context, client *ent.Client, billIDs []uuid.UUID) (map[uuid.UUID][]biz.FinanceBillFeeLockFact, map[uuid.UUID]decimal.Decimal, error) {
 	facts := make(map[uuid.UUID][]biz.FinanceBillFeeLockFact, len(billIDs))
 	invoiced := make(map[uuid.UUID]decimal.Decimal, len(billIDs))
@@ -143,17 +121,8 @@ func loadFinanceBillFeeLockFacts(ctx context.Context, client *ent.Client, billID
 		predicate predicate.FinanceBill
 	}{
 		{biz.FinanceBillFeeLockInvoiceExemption, financebill.HasInvoiceExemptionsWith(financeinvoiceexemption.RevokedAtIsNil())},
-		{biz.FinanceBillFeeLockVerification, financebill.HasVerificationAllocationsWith(
-			financeverificationallocation.ActiveEQ(true),
-			financeverificationallocation.HasVerificationWith(financeverification.StatusEQ(financeverification.StatusACTIVE)),
-		)},
-		{biz.FinanceBillFeeLockNetting, financebill.HasNettingAllocationsWith(
-			financenettingallocation.ActiveEQ(true),
-			financenettingallocation.HasNettingWith(financenetting.StatusEQ(financenetting.StatusCONFIRMED)),
-		)},
-		{biz.FinanceBillFeeLockNettingDraft, financebill.HasNettingAllocationsWith(
-			financenettingallocation.HasNettingWith(financenetting.StatusEQ(financenetting.StatusDRAFT)),
-		)},
+		{biz.FinanceBillFeeLockVerification, financebill.HasVerificationAllocations()},
+		{biz.FinanceBillFeeLockNetting, financebill.HasNettingAllocations()},
 	}
 	for _, item := range factQueries {
 		ids, queryErr := client.FinanceBill.Query().Where(financebill.IDIn(billIDs...), item.predicate).IDs(ctx)

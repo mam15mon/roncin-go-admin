@@ -9,7 +9,7 @@ import (
 )
 
 // enrichFeeLedgerBalances 批量重放相关账单的完整行集合，避免按当前页费用分摊整张账单金额。
-// 核销、对冲和反转复用资金结算的唯一投影；列表与整单详情保持相同余额口径。
+// 核销与对冲复用资金结算的唯一投影；列表与整单详情保持相同余额口径。
 func enrichFeeLedgerBalances(ctx context.Context, client *ent.Client, items []*biz.FeeLedgerItem, fees []*ent.OrderFee) error {
 	billIDs := make([]uuid.UUID, 0)
 	seen := make(map[uuid.UUID]bool)
@@ -40,9 +40,6 @@ func enrichFeeLedgerBalances(ctx context.Context, client *ent.Client, items []*b
 		}
 		item.UnverifiedAmount = settlement.RemainingAmount
 		for _, contribution := range settlement.Contributions {
-			if contribution.ReversedAt != nil {
-				continue
-			}
 			if contribution.SourceType == "VERIFICATION" {
 				item.VerifiedAmount = item.VerifiedAmount.Add(contribution.Amount)
 			} else if contribution.SourceType == "NETTING" {

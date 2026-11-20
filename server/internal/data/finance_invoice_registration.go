@@ -21,9 +21,9 @@ import (
 	commandent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicecommand"
 	exemptionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoiceexemption"
 	allocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicefeeallocation"
-	nettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
+
 	nettingallocent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
-	verificationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
+
 	verificationallocent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
 )
@@ -185,8 +185,8 @@ func (r *financeInvoiceRepo) LockRegistrationBills(ctx context.Context, scope []
 
 func assertInvoiceBillsHaveNoSettlement(ctx context.Context, client *ent.Client, billIDs []uuid.UUID) error {
 	exists, err := client.FinanceBill.Query().Where(billent.IDIn(billIDs...), billent.Or(
-		billent.HasVerificationAllocationsWith(verificationallocent.ActiveEQ(true), verificationallocent.HasVerificationWith(verificationent.StatusEQ(verificationent.StatusACTIVE))),
-		billent.HasNettingAllocationsWith(nettingallocent.ActiveEQ(true), nettingallocent.HasNettingWith(nettingent.StatusEQ(nettingent.StatusCONFIRMED))),
+		billent.HasVerificationAllocationsWith(),
+		billent.HasNettingAllocations(),
 	)).Exist(ctx)
 	if err != nil {
 		return err
@@ -198,7 +198,7 @@ func assertInvoiceBillsHaveNoSettlement(ctx context.Context, client *ent.Client,
 }
 
 // enrichInvoiceReverseBlockers 批量投影已开具发票不能作废/红冲的原因：关联有效账单存在有效核销
-// 或已确认对冲时列出需先回退的单据。口径与 assertInvoiceBillsHaveNoSettlement 一致，查询次数与发票数无关。
+// 或对冲时列出需先回退的单据。口径与 assertInvoiceBillsHaveNoSettlement 一致，查询次数与发票数无关。
 func enrichInvoiceReverseBlockers(ctx context.Context, client *ent.Client, invoices []*biz.FinanceInvoice) error {
 	billIDs := []uuid.UUID{}
 	seenBill := map[uuid.UUID]bool{}
@@ -218,19 +218,19 @@ func enrichInvoiceReverseBlockers(ctx context.Context, client *ent.Client, invoi
 		return nil
 	}
 	actions := map[uuid.UUID][]string{}
-	verifications, err := client.FinanceVerificationAllocation.Query().Where(verificationallocent.BillIDIn(billIDs...), verificationallocent.ActiveEQ(true), verificationallocent.HasVerificationWith(verificationent.StatusEQ(verificationent.StatusACTIVE))).WithVerification().Order(verificationallocent.ByID()).All(ctx)
+	verifications, err := client.FinanceVerificationAllocation.Query().Where(verificationallocent.BillIDIn(billIDs...)).WithVerification().Order(verificationallocent.ByID()).All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, link := range verifications {
-		actions[link.BillID] = append(actions[link.BillID], "反核销 "+link.Edges.Verification.VerificationNo)
+		actions[link.BillID] = append(actions[link.BillID], "删除核销 "+link.Edges.Verification.VerificationNo)
 	}
-	nettings, err := client.FinanceNettingAllocation.Query().Where(nettingallocent.BillIDIn(billIDs...), nettingallocent.ActiveEQ(true), nettingallocent.HasNettingWith(nettingent.StatusEQ(nettingent.StatusCONFIRMED))).WithNetting().Order(nettingallocent.ByID()).All(ctx)
+	nettings, err := client.FinanceNettingAllocation.Query().Where(nettingallocent.BillIDIn(billIDs...)).WithNetting().Order(nettingallocent.ByID()).All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, link := range nettings {
-		actions[link.BillID] = append(actions[link.BillID], "反对冲 "+link.Edges.Netting.NettingNo)
+		actions[link.BillID] = append(actions[link.BillID], "删除对冲 "+link.Edges.Netting.NettingNo)
 	}
 	for _, item := range invoices {
 		if item.Status != biz.FinanceInvoiceIssued {
@@ -554,7 +554,7 @@ func (r *financeInvoiceRepo) GetRevisionImpact(ctx context.Context, scope []uuid
 }
 func loadInvoiceSettlementDependencies(ctx context.Context, client *ent.Client, billIDs []uuid.UUID) ([]*biz.FinanceInvoiceSettlementDependency, error) {
 	out := []*biz.FinanceInvoiceSettlementDependency{}
-	verifications, err := client.FinanceVerificationAllocation.Query().Where(verificationallocent.BillIDIn(billIDs...), verificationallocent.ActiveEQ(true), verificationallocent.HasVerificationWith(verificationent.StatusEQ(verificationent.StatusACTIVE))).WithVerification().All(ctx)
+	verifications, err := client.FinanceVerificationAllocation.Query().Where(verificationallocent.BillIDIn(billIDs...)).WithVerification().All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -569,7 +569,7 @@ func loadInvoiceSettlementDependencies(ctx context.Context, client *ent.Client, 
 		}
 		out = append(out, &biz.FinanceInvoiceSettlementDependency{ID: parent.ID, BillID: a.BillID, Kind: "VERIFICATION", DocumentNo: parent.VerificationNo, BillNo: a.BillNo, Currency: parent.Currency, Amount: v})
 	}
-	nettings, err := client.FinanceNettingAllocation.Query().Where(nettingallocent.BillIDIn(billIDs...), nettingallocent.ActiveEQ(true), nettingallocent.HasNettingWith(nettingent.StatusEQ(nettingent.StatusCONFIRMED))).WithNetting().All(ctx)
+	nettings, err := client.FinanceNettingAllocation.Query().Where(nettingallocent.BillIDIn(billIDs...)).WithNetting().All(ctx)
 	if err != nil {
 		return nil, err
 	}

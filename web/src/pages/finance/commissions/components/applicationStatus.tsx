@@ -3,7 +3,7 @@ import { FinanceCommissionApplicationStatus } from '@/enums.generated';
 
 /**
  * 财务侧月度申请状态文案：使用财务独立枚举（禁止借用工作台枚举）。
- * 待审批≠已批准，驳回后员工只能在原申请上重提。
+ * 待审批≠已批准，驳回后员工可删除或重新提交。
  */
 export const financeApplicationStatusMeta: Record<
   number,
@@ -15,6 +15,8 @@ export const financeApplicationStatusMeta: Record<
     { text: '已驳回', color: 'error' },
   [FinanceCommissionApplicationStatus.FINANCE_COMMISSION_APPLICATION_STATUS_APPROVED]:
     { text: '已批准', color: 'success' },
+  [FinanceCommissionApplicationStatus.FINANCE_COMMISSION_APPLICATION_STATUS_PAID]:
+    { text: '已发放', color: 'blue' },
 };
 
 export function applicationStatusTag(status?: number) {
@@ -37,5 +39,10 @@ export const APPLICATION_STATUS_FILTER_OPTIONS = [
     label: '已批准',
     value:
       FinanceCommissionApplicationStatus.FINANCE_COMMISSION_APPLICATION_STATUS_APPROVED,
+  },
+  {
+    label: '已发放',
+    value:
+      FinanceCommissionApplicationStatus.FINANCE_COMMISSION_APPLICATION_STATUS_PAID,
   },
 ];

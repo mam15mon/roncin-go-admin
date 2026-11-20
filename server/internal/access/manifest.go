@@ -61,11 +61,10 @@ const (
 	FinanceCashflowUpdate      = "system.finance.cashflow.update"
 	FinanceVerificationRead    = "system.finance.verification.read"
 	FinanceVerificationCreate  = "system.finance.verification.create"
-	FinanceVerificationReverse = "system.finance.verification.reverse"
+	FinanceVerificationDelete  = "system.finance.verification.delete"
 	FinanceNettingRead         = "system.finance.netting.read"
 	FinanceNettingCreate       = "system.finance.netting.create"
-	FinanceNettingConfirm      = "system.finance.netting.confirm"
-	FinanceNettingReverse      = "system.finance.netting.reverse"
+	FinanceNettingDelete       = "system.finance.netting.delete"
 	FinanceCommissionRead      = "system.finance.commission.read"
 	FinanceCommissionConfigure = "system.finance.commission.configure"
 	FinanceCommissionManage    = "system.finance.commission.manage"
@@ -235,14 +234,13 @@ var manifest = append([]Permission{
 	{Key: FinanceInvoiceExempt, Name: "账单免票管理", Group: "费用管理 · 开票", Description: "填写原因标记或撤销账单无需发票决定", Requires: []string{FinanceBillRead}},
 	{Key: FinanceCashflowRead, Name: "查看收付", Group: "费用管理 · 收付", Description: "查看银行流水和收付款单"},
 	{Key: FinanceCashflowCreate, Name: "登记收付", Group: "费用管理 · 收付", Description: "登记银行流水和收付款单", Requires: []string{FinanceCashflowRead}},
-	{Key: FinanceCashflowUpdate, Name: "处理收付", Group: "费用管理 · 收付", Description: "认领、确认或冲销收付款单", Requires: []string{FinanceCashflowRead}},
+	{Key: FinanceCashflowUpdate, Name: "处理收付", Group: "费用管理 · 收付", Description: "删除未被核销引用的收付款流水", Requires: []string{FinanceCashflowRead}},
 	{Key: FinanceVerificationRead, Name: "查看核销", Group: "费用管理 · 核销", Description: "查看账单与收付款核销记录"},
 	{Key: FinanceVerificationCreate, Name: "执行核销", Group: "费用管理 · 核销", Description: "将收付款金额分配到应收应付账单", Requires: []string{FinanceVerificationRead}},
-	{Key: FinanceVerificationReverse, Name: "反核销", Group: "费用管理 · 核销", Description: "按原因撤销有效核销分配", Requires: []string{FinanceVerificationRead}},
+	{Key: FinanceVerificationDelete, Name: "删除核销", Group: "费用管理 · 核销", Description: "删除无后续结算的核销并释放分配", Requires: []string{FinanceVerificationRead}},
 	{Key: FinanceNettingRead, Name: "查看对冲", Group: "费用管理 · 对冲", Description: "查看同币种应收应付对冲结算单"},
 	{Key: FinanceNettingCreate, Name: "创建对冲", Group: "费用管理 · 对冲", Description: "按结算单位和账单币种创建同币种对冲抵销", Requires: []string{FinanceNettingRead}},
-	{Key: FinanceNettingConfirm, Name: "确认对冲", Group: "费用管理 · 对冲", Description: "确认对冲单并在双方账单形成抵销分摊", Requires: []string{FinanceNettingRead}},
-	{Key: FinanceNettingReverse, Name: "取消或反转对冲", Group: "费用管理 · 对冲", Description: "取消未生效对冲单或反转已确认对冲并恢复账单余额", Requires: []string{FinanceNettingRead}},
+	{Key: FinanceNettingDelete, Name: "删除对冲", Group: "费用管理 · 对冲", Description: "删除没有后续结算依赖的对冲并恢复账单余额", Requires: []string{FinanceNettingRead}},
 	{Key: FinanceCommissionRead, Name: "查看提成", Group: "费用管理 · 提成", Description: "查看单票毛利和人员提成结果"},
 	{Key: FinanceCommissionConfigure, Name: "配置提成方案", Group: "费用管理 · 提成", Description: "维护提成方案与员工分配", Requires: []string{FinanceCommissionRead}},
 	{Key: FinanceCommissionManage, Name: "办理提成", Group: "费用管理 · 提成", Description: "计算、确认、支付提成及审批提成申请", Requires: []string{FinanceCommissionRead}},

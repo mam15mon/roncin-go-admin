@@ -82,16 +82,12 @@ type Tx struct {
 	FinanceBillLine *FinanceBillLineClient
 	// FinanceCashflow is the client for interacting with the FinanceCashflow builders.
 	FinanceCashflow *FinanceCashflowClient
-	// FinanceCommission is the client for interacting with the FinanceCommission builders.
-	FinanceCommission *FinanceCommissionClient
-	// FinanceCommissionAdjustment is the client for interacting with the FinanceCommissionAdjustment builders.
-	FinanceCommissionAdjustment *FinanceCommissionAdjustmentClient
 	// FinanceCommissionApplication is the client for interacting with the FinanceCommissionApplication builders.
 	FinanceCommissionApplication *FinanceCommissionApplicationClient
 	// FinanceCommissionApplicationLine is the client for interacting with the FinanceCommissionApplicationLine builders.
 	FinanceCommissionApplicationLine *FinanceCommissionApplicationLineClient
-	// FinanceCommissionLine is the client for interacting with the FinanceCommissionLine builders.
-	FinanceCommissionLine *FinanceCommissionLineClient
+	// FinanceCommissionManualAdjustment is the client for interacting with the FinanceCommissionManualAdjustment builders.
+	FinanceCommissionManualAdjustment *FinanceCommissionManualAdjustmentClient
 	// FinanceCommissionRule is the client for interacting with the FinanceCommissionRule builders.
 	FinanceCommissionRule *FinanceCommissionRuleClient
 	// FinanceCommissionRuleAssignment is the client for interacting with the FinanceCommissionRuleAssignment builders.
@@ -419,11 +415,9 @@ func (tx *Tx) init() {
 	tx.FinanceBillBatch = NewFinanceBillBatchClient(tx.config)
 	tx.FinanceBillLine = NewFinanceBillLineClient(tx.config)
 	tx.FinanceCashflow = NewFinanceCashflowClient(tx.config)
-	tx.FinanceCommission = NewFinanceCommissionClient(tx.config)
-	tx.FinanceCommissionAdjustment = NewFinanceCommissionAdjustmentClient(tx.config)
 	tx.FinanceCommissionApplication = NewFinanceCommissionApplicationClient(tx.config)
 	tx.FinanceCommissionApplicationLine = NewFinanceCommissionApplicationLineClient(tx.config)
-	tx.FinanceCommissionLine = NewFinanceCommissionLineClient(tx.config)
+	tx.FinanceCommissionManualAdjustment = NewFinanceCommissionManualAdjustmentClient(tx.config)
 	tx.FinanceCommissionRule = NewFinanceCommissionRuleClient(tx.config)
 	tx.FinanceCommissionRuleAssignment = NewFinanceCommissionRuleAssignmentClient(tx.config)
 	tx.FinanceCustomSetting = NewFinanceCustomSettingClient(tx.config)

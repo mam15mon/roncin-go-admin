@@ -1,4 +1,4 @@
-import { requireSuccessfulBillBatch, invoiceRegistrationForBills, withAcceptanceSystemWorkspace, prepareAcceptanceCompany, verifyDraftFeeBillLifecycle } from './acceptance-finance-fixtures.mjs';
+import { requireSuccessfulBillBatch, invoiceRegistrationForBills, withAcceptanceSystemWorkspace, prepareAcceptanceCompany, verifyFeeBillDeletionLifecycle } from './acceptance-finance-fixtures.mjs';
 
 const baseURL = (
   process.env.RONCIN_ACCEPTANCE_BASE_URL || 'http://127.0.0.1:8000'
@@ -102,18 +102,12 @@ const receiptPaymentRule = rules.data?.find(
     item.documentType === 5 ||
     item.documentType === 'DOCUMENT_TYPE_RECEIPT_PAYMENT',
 );
-const commissionNumberRule = rules.data?.find(
-  (item) =>
-    item.documentType === 13 ||
-    item.documentType === 'DOCUMENT_TYPE_COMMISSION',
-);
 assert(me.data?.id, '当前登录用户缺少用户编号');
 assert(me.data?.currentOrganization?.id, '当前登录用户没有可用组织');
 assert(billRule?.enabled, '当前组织没有启用的账单编号规则');
 assert(batchRule?.enabled, '当前组织没有启用的账单批次编号规则');
 assert(writeOffRule?.enabled, '当前组织没有启用的核销编号规则');
 assert(receiptPaymentRule?.enabled, '当前组织没有启用的收付编号规则');
-assert(commissionNumberRule?.enabled, '当前组织没有启用的提成编号规则');
 
 if (!apply) {
   console.log(
@@ -317,7 +311,7 @@ for (const [index, price] of ['100.00', '25.00'].entries()) {
 }
 
 const feeIds = createdFees.map((fee) => fee.id);
-const draftLifecycle = await verifyDraftFeeBillLifecycle(request, raw, {
+const billLifecycle = await verifyFeeBillDeletionLifecycle(request, raw, {
   organizationId: me.data.currentOrganization.id, orderInput, settlementAccountId: settlementAccount.id, stamp,
   feeInput: { direction: 1, settlementPartyId: settlementParty.id, quantity: '1', unitPrice: '7.25', currency: options.baseCurrency, feeSettingId: feeSetting.id, billingUnitId: feeSetting.defaultBillingUnitId, taxInclusive: true },
 });
@@ -685,33 +679,14 @@ const cashflowBResponse = await request('/api/v1/finance/cashflows', {
   ),
 });
 const cashflowB = cashflowBResponse.data;
-const [confirmedCashflowAResponse, confirmedCashflowBResponse] =
-  await Promise.all([
-    request(`/api/v1/finance/cashflows/${cashflowA.id}/confirm`, {
-      method: 'POST',
-      body: JSON.stringify({
-        id: cashflowA.id,
-        expectedVersion: cashflowA.version,
-      }),
-    }),
-    request(`/api/v1/finance/cashflows/${cashflowB.id}/confirm`, {
-      method: 'POST',
-      body: JSON.stringify({
-        id: cashflowB.id,
-        expectedVersion: cashflowB.version,
-      }),
-    }),
-  ]);
-const confirmedCashflowA = confirmedCashflowAResponse.data;
-const confirmedCashflowB = confirmedCashflowBResponse.data;
 const filteredCashflows = await request(
-  `/api/v1/finance/cashflows?page=1&pageSize=200&status=FINANCE_CASHFLOW_STATUS_CONFIRMED&direction=RECEIVABLE&settlementPartyId=${customer.id}&currency=${confirmedBill.currency}`,
+  `/api/v1/finance/cashflows?page=1&pageSize=200&direction=RECEIVABLE&settlementPartyId=${customer.id}&currency=${confirmedBill.currency}`,
 );
 assert(
-  [confirmedCashflowA.id, confirmedCashflowB.id].every((id) =>
+  [cashflowA.id, cashflowB.id].every((id) =>
     filteredCashflows.data.some((item) => item.id === id),
   ),
-  '核销候选条件未返回刚确认的资金流水',
+  '核销候选条件未返回刚保存的资金流水',
 );
 assert(
   filteredCashflows.data.every(
@@ -735,7 +710,7 @@ const concurrentVerifications = await Promise.all([
     method: 'POST',
     body: JSON.stringify(
       verificationBody(
-        confirmedCashflowA.id,
+        cashflowA.id,
         '40.00000000',
         sharedVerificationKey,
       ),
@@ -745,7 +720,7 @@ const concurrentVerifications = await Promise.all([
     method: 'POST',
     body: JSON.stringify(
       verificationBody(
-        confirmedCashflowA.id,
+        cashflowA.id,
         '40.00000000',
         sharedVerificationKey,
       ),
@@ -787,363 +762,17 @@ const commissionRuleResponse = await request(
     }),
   },
 );
-let commissionRule = commissionRuleResponse.data;
-const commissionPreview = await request('/api/v1/finance/commissions/preview', {
-  method: 'POST',
-  body: JSON.stringify({
-    verificationId: verificationA.id,
-    employeeId: me.data.id,
-    personnelRole: 'SALES',
-    organizationId: me.data.currentOrganization.id,
-  }),
-});
-assert(
-  commissionPreview.data?.lines?.length === 1,
-  '提成预览未返回逐订单计算明细',
-);
-assert(
-  commissionPreview.data.lines[0].orderId === order.id,
-  '提成预览明细未归属到验收订单',
-);
-assert(
-  commissionPreview.data.commissionAmount === '4.00000000',
-  `40 元回款按 10% 毛利提成应为 4 元，实际 ${commissionPreview.data.commissionAmount}`,
-);
-assert(
-  commissionPreview.data.cnyExchangeRate === '1.00000000' &&
-    commissionPreview.data.cnyExchangeRateSource === 'BASE_CURRENCY' &&
-    commissionPreview.data.cnyCommissionAmount === '4.00000000',
-  '提成预览未固化正确的 CNY 快照（BASE_CURRENCY/1.00000000）及等额 CNY 金额',
-);
-const firstCommissionBody = {
-  verificationId: verificationA.id,
-  employeeId: me.data.id,
-  personnelRole: 'SALES',
-    organizationId: me.data.currentOrganization.id,
-  note: '验证来源变化拦截',
-  idempotencyKey: `acc-fin-commission-${stamp}-stale`,
-};
-const concurrentCommissions = await Promise.all([
-  raw('/api/v1/finance/commissions', {
-    method: 'POST',
-    body: JSON.stringify(firstCommissionBody),
-  }),
-  raw('/api/v1/finance/commissions', {
-    method: 'POST',
-    body: JSON.stringify(firstCommissionBody),
-  }),
-]);
-assert(
-  concurrentCommissions.every((item) => item.response.ok),
-  '相同幂等键的并发提成请求必须全部重放为成功响应',
-);
-assert(
-  concurrentCommissions[0].body.data?.id ===
-    concurrentCommissions[1].body.data?.id,
-  '相同幂等键的并发提成请求未返回同一提成草稿',
-);
-const firstCommission = concurrentCommissions[0].body.data;
-const firstCommissionDetail = await request(
-  `/api/v1/finance/commissions/${firstCommission.id}`,
-);
-assert(
-  firstCommissionDetail.data?.lines?.length === 1 &&
-    firstCommissionDetail.data.lines[0].commissionAmount === '4.00000000',
-  '提成草稿未固化逐订单计算快照',
-);
-assert(
-  firstCommissionDetail.data.lines[0].personnelOrganizationId ===
-    me.data.currentOrganization.id &&
-    firstCommissionDetail.data.lines[0].personnelAssignedAt,
-  '提成草稿未固化人员组织和指派时间快照',
-);
-assert(
-  firstCommissionDetail.data.cnyExchangeRate === '1.00000000' &&
-    firstCommissionDetail.data.cnyExchangeRateSource === 'BASE_CURRENCY' &&
-    firstCommissionDetail.data.cnyCommissionAmount === '4.00000000',
-  '提成草稿未固化 CNY 汇率快照（BASE_CURRENCY/1.00000000）',
-);
-
-// 已生效方案及已建账费用均禁止原地修改经济参数；改备注不应使草稿过期。
-const updatedRuleResponse = await request(`/api/v1/finance/commission-rules/${commissionRule.id}`, {
-  method: 'PUT', body: JSON.stringify({ id: commissionRule.id, expectedVersion: commissionRule.version,
-    rule: { name: commissionRule.name, personnelRole: commissionRule.personnelRole,
-      calculationBasis: commissionRule.calculationBasis, ratePercent: commissionRule.ratePercent,
-      effectiveFrom: commissionRule.effectiveFrom, effectiveTo: commissionRule.effectiveTo,
-      enabled: commissionRule.enabled, employeeIds: [me.data.id], note: '只改备注不得改变来源指纹' } }),
-});
-commissionRule = updatedRuleResponse.data;
-assert(commissionRule.version > firstCommission.ruleVersion, '备注更新必须递增方案版本');
-const staleConfirmation = await raw(
-  `/api/v1/finance/commissions/${firstCommission.id}/confirm`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      id: firstCommission.id,
-      expectedVersion: firstCommission.version,
-    }),
-  },
-);
-assert(
-  staleConfirmation.response.ok && staleConfirmation.body.data?.status === 2,
-  '方案非经济备注变化后旧提成草稿应可确认，指纹不得纳入规则版本',
-);
-await request(`/api/v1/finance/commissions/${firstCommission.id}/cancel`, {
-  method: 'POST',
-  body: JSON.stringify({
-    id: firstCommission.id,
-    expectedVersion: staleConfirmation.body.data.version,
-    reason: '验证备注不影响来源后取消首笔提成',
-  }),
-});
-
-const refreshedPreview = await request('/api/v1/finance/commissions/preview', {
-  method: 'POST',
-  body: JSON.stringify({
-    verificationId: verificationA.id,
-    employeeId: me.data.id,
-    personnelRole: 'SALES',
-    organizationId: me.data.currentOrganization.id,
-  }),
-});
-assert(
-  refreshedPreview.data?.ruleVersion === commissionRule.version,
-  '重新预览未使用当前有效提成规则版本',
-);
-assert(
-  refreshedPreview.data.cnyExchangeRate === '1.00000000' &&
-    refreshedPreview.data.cnyExchangeRateSource === 'BASE_CURRENCY' &&
-    refreshedPreview.data.cnyCommissionAmount === '4.00000000',
-  '重新预览未返回正确的 CNY 快照',
-);
-const refreshedCommissionResponse = await request(
-  '/api/v1/finance/commissions',
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      verificationId: verificationA.id,
-      employeeId: me.data.id,
-      personnelRole: 'SALES',
-      organizationId: me.data.currentOrganization.id,
-      note: '验证来源一致时正常确认',
-      idempotencyKey: `acc-fin-commission-${stamp}-confirmed`,
-    }),
-  },
-);
-const refreshedCommission = refreshedCommissionResponse.data;
-const draftFeeBeforeCloseResponse = await request(
-  `/api/v1/orders/${order.id}/fees`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      orderId: order.id,
-      direction: 1,
-      settlementPartyId: settlementParty.id,
-      quantity: '1',
-      unitPrice: '1.00',
-      currency: options.baseCurrency,
-      feeSettingId: feeSetting.id,
-      billingUnitId: feeSetting.defaultBillingUnitId,
-      idempotencyKey: `acc-fin-fee-${stamp}-draft-before-close`,
-      taxInclusive: true,
-      note: '验证存在草稿费用时不得关账',
-    }),
-  },
-);
-const draftFeeBeforeClose = draftFeeBeforeCloseResponse.data;
-const closeWithDraftFee = await raw(
-  `/api/v1/finance/commissions/${refreshedCommission.id}/confirm`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      id: refreshedCommission.id,
-      expectedVersion: refreshedCommission.version,
-    }),
-  },
-);
-assert(
-  closeWithDraftFee.response.status === 409 &&
-    closeWithDraftFee.body.reason === 'FINANCE_COMMISSION_SOURCE_CHANGED',
-  '追加未建账费用后旧草稿来源指纹必须失效',
-);
-await request(`/api/v1/finance/commissions/${refreshedCommission.id}/cancel`, { method: 'POST', body: JSON.stringify({ id: refreshedCommission.id, expectedVersion: refreshedCommission.version, reason: '来源变化后取消旧草稿' }) });
-const unbilledPreview = await request('/api/v1/finance/commissions/preview', { method: 'POST', body: JSON.stringify({ verificationId: verificationA.id, employeeId: me.data.id, personnelRole: 'SALES', organizationId: me.data.currentOrganization.id }) });
-assert(unbilledPreview.data?.feeCount === 3, '未建账费用应进入提成来源预览');
-const unbilledCommission = (await request('/api/v1/finance/commissions', { method: 'POST', body: JSON.stringify({ verificationId: verificationA.id, employeeId: me.data.id, personnelRole: 'SALES', organizationId: me.data.currentOrganization.id, idempotencyKey: `acc-fin-unbilled-${stamp}` }) })).data;
-const unbilledClose = await raw(`/api/v1/finance/commissions/${unbilledCommission.id}/confirm`, { method: 'POST', body: JSON.stringify({ id: unbilledCommission.id, expectedVersion: unbilledCommission.version }) });
-assert(unbilledClose.response.status === 409 && unbilledClose.body.reason === 'FINANCE_COMMISSION_UNCONFIRMED_FEES', '来源一致但有未建账费用时必须拒绝确认提成');
-await request(`/api/v1/finance/commissions/${unbilledCommission.id}/cancel`, { method: 'POST', body: JSON.stringify({ id: unbilledCommission.id, expectedVersion: unbilledCommission.version, reason: '未建账费用门禁验收后取消草稿' }) });
-await request(
-  `/api/v1/orders/${order.id}/fees/${draftFeeBeforeClose.id}?expectedVersion=${draftFeeBeforeClose.version}&reason=${encodeURIComponent('完成草稿费用关账拦截验收')}`,
-  {
-    method: 'DELETE',
-  },
-);
-const finalPreview = await request('/api/v1/finance/commissions/preview', { method: 'POST', body: JSON.stringify({ verificationId: verificationA.id, employeeId: me.data.id, personnelRole: 'SALES', organizationId: me.data.currentOrganization.id }) });
-assert(finalPreview.data?.commissionAmount === '4.00000000' && finalPreview.data?.feeCount === 2, '清除临时费用后经济预览必须回到原值');
-const finalCommission = (await request('/api/v1/finance/commissions', { method: 'POST', body: JSON.stringify({ verificationId: verificationA.id, employeeId: me.data.id, personnelRole: 'SALES', organizationId: me.data.currentOrganization.id, idempotencyKey: `acc-fin-final-${stamp}` }) })).data;
-const confirmedCommissionResponse = await request(`/api/v1/finance/commissions/${finalCommission.id}/confirm`, { method: 'POST', body: JSON.stringify({ id: finalCommission.id, expectedVersion: finalCommission.version }) });
-const confirmedCommission = confirmedCommissionResponse.data;
-assert(confirmedCommission.status === 2, '提成草稿确认失败');
-const orderLockAfterConfirm = await request(`/api/v1/orders/${order.id}/lock-state`);
-assert(
-  orderLockAfterConfirm.data?.orderId === order.id && orderLockAfterConfirm.data.isLocked !== true,
-  '提成确认不得自动建立人工订单审核锁',
-);
-const addFeeAfterClose = await raw(`/api/v1/orders/${order.id}/fees`, {
-  method: 'POST',
-  body: JSON.stringify({
-    orderId: order.id,
-    direction: 1,
-    settlementPartyId: settlementParty.id,
-    quantity: '1',
-    unitPrice: '1.00',
-    currency: options.baseCurrency,
-    feeSettingId: feeSetting.id,
-    billingUnitId: feeSetting.defaultBillingUnitId,
-    idempotencyKey: `acc-fin-fee-${stamp}-after-close`,
-    taxInclusive: true,
-    note: '验证提成确认不增加已退役的财务锁',
-  }),
-});
-assert(
-  addFeeAfterClose.response.ok && addFeeAfterClose.body.data?.id && addFeeAfterClose.body.data.totalAmount === '1.00000000',
-  '未人工锁单时提成确认不得阻止新增未建账费用',
-);
-const temporaryFeeAfterConfirm = addFeeAfterClose.body.data;
-await request(`/api/v1/orders/${order.id}/fees/${temporaryFeeAfterConfirm.id}?expectedVersion=${temporaryFeeAfterConfirm.version}&reason=${encodeURIComponent('完成无额外财务锁验收后移除独立临时费用')}`, { method: 'DELETE' });
-const afterTemporaryFeeRemoval = (await request(`/api/v1/orders/${order.id}/fees`)).data;
-assert(!afterTemporaryFeeRemoval.some((item) => item.id === temporaryFeeAfterConfirm.id), '临时未建账费用须按正常规则移除，不影响后续手工提成调整样例');
-
-const adjustmentBody = {
-  commissionId: confirmedCommission.id,
-  orderId: order.id,
-  direction: 'INCREASE',
-  amount: '1.25000000',
-  reason: '验收确认后补提',
-  note: '原始提成保持不变',
-  idempotencyKey: `acc-fin-commission-adjustment-${stamp}-shared`,
-};
-const concurrentAdjustments = await Promise.all([
-  raw(`/api/v1/finance/commissions/${confirmedCommission.id}/adjustments`, {
-    method: 'POST',
-    body: JSON.stringify(adjustmentBody),
-  }),
-  raw(`/api/v1/finance/commissions/${confirmedCommission.id}/adjustments`, {
-    method: 'POST',
-    body: JSON.stringify(adjustmentBody),
-  }),
-]);
-assert(
-  concurrentAdjustments.every((item) => item.response.ok) &&
-    concurrentAdjustments[0].body.data?.id ===
-      concurrentAdjustments[1].body.data?.id,
-  '相同幂等键的并发提成调整未重放为同一记录',
-);
-const adjustmentDraft = concurrentAdjustments[0].body.data;
-const confirmedAdjustmentResponse = await request(
-  `/api/v1/finance/commission-adjustments/${adjustmentDraft.id}/confirm`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      id: adjustmentDraft.id,
-      expectedVersion: adjustmentDraft.version,
-    }),
-  },
-);
-const confirmedAdjustment = confirmedAdjustmentResponse.data;
-const commissionAfterAdjustment = await request(
-  `/api/v1/finance/commissions/${confirmedCommission.id}`,
-);
-assert(
-  commissionAfterAdjustment.data.commissionAmount === '4.00000000' &&
-    commissionAfterAdjustment.data.adjustmentAmount === '1.25000000' &&
-    commissionAfterAdjustment.data.effectiveCommissionAmount === '5.25000000',
-  '提成调整不得改写原始金额，且必须正确形成有效提成',
-);
-assert(
-  commissionAfterAdjustment.data.cnyCommissionAmount === '4.00000000' &&
-    commissionAfterAdjustment.data.cnyAdjustmentAmount === '1.25000000' &&
-    commissionAfterAdjustment.data.cnyEffectiveCommissionAmount === '5.25000000',
-  '提成调整后 CNY 口径金额未与本位币保持一致',
-);
-const cancelParentWithAdjustment = await raw(
-  `/api/v1/finance/commissions/${confirmedCommission.id}/cancel`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      id: confirmedCommission.id,
-      expectedVersion: commissionAfterAdjustment.data.version,
-      reason: '验证存在有效调整时禁止取消原提成',
-    }),
-  },
-);
-assert(
-  cancelParentWithAdjustment.response.status === 409 &&
-    cancelParentWithAdjustment.body.reason === 'FINANCE_COMMISSION_TRANSITION',
-  '存在有效调整时必须禁止取消原提成',
-);
-const parentAfterBlockedCancellation = (await request(`/api/v1/finance/commissions/${confirmedCommission.id}`)).data;
-assert(parentAfterBlockedCancellation.status === 2 && parentAfterBlockedCancellation.version === commissionAfterAdjustment.data.version && parentAfterBlockedCancellation.adjustmentAmount === '1.25000000', '禁止取消原提成时必须保留当前版本、确认状态与有效调整事实');
-await request(
-  `/api/v1/finance/commission-adjustments/${confirmedAdjustment.id}/cancel`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      id: confirmedAdjustment.id,
-      expectedVersion: confirmedAdjustment.version,
-      reason: '验收结束后取消调整',
-    }),
-  },
-);
-const excessiveDecreaseResponse = await request(
-  `/api/v1/finance/commissions/${confirmedCommission.id}/adjustments`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      commissionId: confirmedCommission.id,
-      orderId: order.id,
-      direction: 'DECREASE',
-      amount: '100.00000000',
-      reason: '验证冲减不得超过有效提成',
-      idempotencyKey: `acc-fin-commission-adjustment-${stamp}-excessive`,
-    }),
-  },
-);
-const excessiveDecrease = excessiveDecreaseResponse.data;
-const excessiveDecreaseConfirmation = await raw(
-  `/api/v1/finance/commission-adjustments/${excessiveDecrease.id}/confirm`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      id: excessiveDecrease.id,
-      expectedVersion: excessiveDecrease.version,
-    }),
-  },
-);
-assert(
-  excessiveDecreaseConfirmation.response.status === 409 &&
-    excessiveDecreaseConfirmation.body.reason ===
-      'FINANCE_COMMISSION_ADJUSTMENT_EXCEEDS',
-  '冲减后有效提成小于零时必须返回明确冲突',
-);
-await request(
-  `/api/v1/finance/commission-adjustments/${excessiveDecrease.id}/cancel`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      id: excessiveDecrease.id,
-      expectedVersion: excessiveDecrease.version,
-      reason: '验收结束后取消超额冲减草稿',
-    }),
-  },
-);
+assert(commissionRuleResponse.data?.id, '创建提成方案失败');
+const monthlyEstimate = (await request('/api/v1/workbench/commission-estimate')).data;
+const monthlyLine = monthlyEstimate.lines?.find((line) => line.orderId === order.id);
+assert(monthlyLine?.commissionAmount === '4.00000000', '40 元回款按 10% 应累计 4 元提成');
+const orderLockBeforeDelete = await request(`/api/v1/orders/${order.id}/lock-state`);
 
 const overAllocated = await raw('/api/v1/finance/verifications', {
   method: 'POST',
   body: JSON.stringify(
     verificationBody(
-      confirmedCashflowB.id,
+      cashflowB.id,
       '85.00000001',
       `acc-fin-verification-${stamp}-over`,
     ),
@@ -1159,7 +788,7 @@ const verificationBResponse = await request('/api/v1/finance/verifications', {
   method: 'POST',
   body: JSON.stringify(
     verificationBody(
-      confirmedCashflowB.id,
+      cashflowB.id,
       '85.00000000',
       `acc-fin-verification-${stamp}-b`,
     ),
@@ -1173,7 +802,7 @@ await assertFeeFinancialProgress(
 
 const balancesAfterFullVerification = await Promise.all([
   request(
-    '/api/v1/finance/cashflows?page=1&pageSize=200&status=FINANCE_CASHFLOW_STATUS_CONFIRMED',
+    '/api/v1/finance/cashflows?page=1&pageSize=200',
   ),
   request(
     '/api/v1/finance/bills?page=1&pageSize=200&status=FINANCE_BILL_STATUS_CONFIRMED',
@@ -1182,7 +811,7 @@ const balancesAfterFullVerification = await Promise.all([
 const cashflowsAfterFullVerification = balancesAfterFullVerification[0].data;
 const billsAfterFullVerification = balancesAfterFullVerification[1].data;
 assert(
-  [confirmedCashflowA.id, confirmedCashflowB.id].every(
+  [cashflowA.id, cashflowB.id].every(
     (id) =>
       cashflowsAfterFullVerification.find((item) => item.id === id)
         ?.unverifiedAmount === '0.00000000',
@@ -1195,93 +824,59 @@ assert(
   '账单完成核销后仍存在未核销余额',
 );
 
-const cancelAllocatedCashflow = await raw(
-  `/api/v1/finance/cashflows/${confirmedCashflowB.id}/cancel`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      id: confirmedCashflowB.id,
-      expectedVersion: confirmedCashflowB.version,
-      reason: '有效核销期间取消测试',
-    }),
-  },
+const deleteAllocatedCashflow = await raw(
+  `/api/v1/finance/cashflows/${cashflowB.id}?expectedVersion=${cashflowB.version}`,
+  { method: 'DELETE' },
 );
 assert(
-  cancelAllocatedCashflow.response.status === 409 &&
-    cancelAllocatedCashflow.body.reason ===
-      'FINANCE_CASHFLOW_INVALID_TRANSITION',
-  '存在有效核销时必须禁止取消资金流水',
+  deleteAllocatedCashflow.response.status === 409 &&
+    deleteAllocatedCashflow.body.reason === 'FINANCE_CASHFLOW_DELETE_BLOCKED',
+  '核销引用应阻止删除流水',
 );
-
-await request(`/api/v1/finance/verifications/${verificationB.id}/reverse`, {
-  method: 'POST',
-  body: JSON.stringify({
-    id: verificationB.id,
-    expectedVersion: verificationB.version,
-    reason: '验证反核销释放余额',
-  }),
-});
-await assertFeeFinancialProgress(
-  'INVOICED_PARTIALLY_VERIFIED',
-  '反核销第二笔后应恢复为已开票部分核销',
-);
-const cancelledCashflowBResponse = await request(
-  `/api/v1/finance/cashflows/${confirmedCashflowB.id}/cancel`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      id: confirmedCashflowB.id,
-      expectedVersion: confirmedCashflowB.version,
-      reason: '反核销后取消资金流水验收',
-    }),
-  },
+const deleteOlderVerification = await raw(
+  `/api/v1/finance/verifications/${verificationA.id}?expectedVersion=${verificationA.version}`,
+  { method: 'DELETE' },
 );
 assert(
-  cancelledCashflowBResponse.data?.status === 3,
-  '反核销后资金流水仍无法取消',
+  deleteOlderVerification.response.status === 409 &&
+    deleteOlderVerification.body.reason === 'FINANCE_VERIFICATION_DELETE_BLOCKED',
+  '同账单较早的核销必须等待后续结算删除',
 );
-await request(`/api/v1/finance/verifications/${verificationA.id}/reverse`, {
-  method: 'POST',
-  body: JSON.stringify({
-    id: verificationA.id,
-    expectedVersion: verificationA.version,
-    reason: '验证全部反核销恢复余额及自动反冲未支付提成',
-  }),
-});
-const autoCancelledCommissionResponse = await request(
-  `/api/v1/finance/commissions/${confirmedCommission.id}`,
-);
+await request(`/api/v1/finance/verifications/${verificationB.id}?expectedVersion=${verificationB.version}`, { method: 'DELETE' });
+await assertFeeFinancialProgress('INVOICED_PARTIALLY_VERIFIED', '删除后续核销后恢复部分核销');
+await request(`/api/v1/finance/cashflows/${cashflowB.id}?expectedVersion=${cashflowB.version}`, { method: 'DELETE' });
+await request(`/api/v1/finance/verifications/${verificationA.id}?expectedVersion=${verificationA.version}`, { method: 'DELETE' });
+const estimateAfterDelete = (await request('/api/v1/workbench/commission-estimate')).data;
+assert(!estimateAfterDelete.lines?.some((line) => line.orderId === order.id), '删完未申请的回款后预估订单差额归零');
+const orderLockAfterDelete = await request(`/api/v1/orders/${order.id}/lock-state`);
 assert(
-  autoCancelledCommissionResponse.data?.status === 4,
-  `反核销后关联未支付提成应自动变为 CANCELLED(4)，实际 ${autoCancelledCommissionResponse.data?.status}`,
-);
-const orderLockAfterReverse = await request(`/api/v1/orders/${order.id}/lock-state`);
-assert(
-  orderLockAfterReverse.data?.orderId === order.id && orderLockAfterReverse.data.isLocked !== true && (orderLockAfterReverse.data.lockGeneration ?? '0') === (orderLockAfterConfirm.data.lockGeneration ?? '0'),
-  '反核销及提成反冲不得自动变更人工订单审核锁或锁周期',
+  orderLockAfterDelete.data?.orderId === order.id &&
+    orderLockAfterDelete.data.isLocked !== true &&
+    (orderLockAfterDelete.data.lockGeneration ?? '0') === (orderLockBeforeDelete.data.lockGeneration ?? '0'),
+  '删除核销保持人工审核锁与锁周期',
 );
 await assertFeeFinancialProgress(
   'INVOICED_UNVERIFIED',
-  '全部反核销后应恢复为已开票未核销',
+  '全部删除核销后应恢复为已开票未核销',
 );
-const balancesAfterReverse = await Promise.all([
+const balancesAfterDelete = await Promise.all([
   request('/api/v1/finance/cashflows?page=1&pageSize=200'),
   request(
     '/api/v1/finance/bills?page=1&pageSize=200&status=FINANCE_BILL_STATUS_CONFIRMED',
   ),
 ]);
 assert(
-  balancesAfterReverse[0].data.find((item) => item.id === confirmedCashflowA.id)
+  balancesAfterDelete[0].data.find((item) => item.id === cashflowA.id)
     ?.unverifiedAmount === '40.00000000',
-  '反核销后资金余额未恢复',
+  '删除核销后资金余额未恢复',
 );
 assert(
-  balancesAfterReverse[1].data.find((item) => item.id === confirmedBill.id)
+  balancesAfterDelete[1].data.find((item) => item.id === confirmedBill.id)
     ?.unverifiedAmount === '125.00000000',
-  '全部反核销后账单余额未恢复',
+  '全部删除核销后账单余额未恢复',
 );
 
-console.log('费用、账单、开票、收付、核销、提成关账与调整真实 API 闭环验收通过。');
+console.log('费用、账单、开票、收付、核销、提成预估与倒序删除真实 API 闭环验收通过。');
 console.log(
   JSON.stringify(
     {
@@ -1300,27 +895,17 @@ console.log(
       competingKeyConflictVerified: true,
       idempotentRetryVerified: true,
       defaultProfileProtectionVerified: true,
-      draftLifecycle,
-      cashflowNos: [confirmedCashflowA.flowNo, confirmedCashflowB.flowNo],
+      billLifecycle,
+      cashflowNos: [cashflowA.flowNo, cashflowB.flowNo],
       verificationNos: [
         verificationA.verificationNo,
         verificationB.verificationNo,
       ],
       cashflowConcurrentIdempotencyVerified: true,
       verificationConcurrentIdempotencyVerified: true,
-      commissionNo: finalCommission.commissionNo,
-      commissionPreviewLineCount: refreshedPreview.data.lines.length,
-      commissionSourceChangeRejected: true,
-      commissionConcurrentIdempotencyVerified: true,
-      commissionDetailSnapshotVerified: true,
-      commissionAutoReversalOnVerificationReverseVerified: true,
-      commissionFinanceLockVerified: true,
-      commissionDraftFeeCloseRejected: true,
-      commissionAdjustmentIdempotencyVerified: true,
-      commissionAdjustmentEffectiveAmountVerified: true,
-      commissionCnySnapshotVerified: true,
-      commissionAdjustmentCancellationProtectionVerified: true,
-      commissionAdjustmentOverDecreaseRejected: true,
+      monthlyCommissionEstimate: monthlyLine.commissionAmount,
+      settlementDeleteOrderVerified: true,
+      cashflowDependencyVerified: true,
       overAllocationRejected: true,
       reverseBalanceRecoveryVerified: true,
       cashflowCandidateFilterVerified: true,

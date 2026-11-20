@@ -422,23 +422,13 @@ const wrongCashflowResponse = await request('/api/v1/finance/cashflows', {
     idempotencyKey: `acc-ap-wrong-cashflow-${stamp}`,
   }),
 });
-const confirmedWrongCashflowResponse = await request(
-  `/api/v1/finance/cashflows/${wrongCashflowResponse.data.id}/confirm`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      id: wrongCashflowResponse.data.id,
-      expectedVersion: wrongCashflowResponse.data.version,
-    }),
-  },
-);
-const confirmedWrongCashflow = confirmedWrongCashflowResponse.data;
+const savedWrongCashflow = wrongCashflowResponse.data;
 const mismatchResult = await raw('/api/v1/finance/verifications', {
   method: 'POST',
   body: JSON.stringify({
     allocations: [
       {
-        cashflowId: confirmedWrongCashflow.id,
+        cashflowId: savedWrongCashflow.id,
         billId: confirmedBill.id,
         amount: '88.00000000',
       },
@@ -453,13 +443,8 @@ assert(
     mismatchResult.body.reason === 'FINANCE_VERIFICATION_MISMATCH',
   `应收流水核销应付账单未被明确拒绝：HTTP ${mismatchResult.response.status} ${mismatchResult.body.reason || mismatchResult.body.message || ''}`,
 );
-await request(`/api/v1/finance/cashflows/${confirmedWrongCashflow.id}/cancel`, {
-  method: 'POST',
-  body: JSON.stringify({
-    id: confirmedWrongCashflow.id,
-    expectedVersion: confirmedWrongCashflow.version,
-    reason: '收付方向隔离验收完成',
-  }),
+await request(`/api/v1/finance/cashflows/${savedWrongCashflow.id}?expectedVersion=${savedWrongCashflow.version}`, {
+  method: 'DELETE',
 });
 
 const cashflowResponse = await request('/api/v1/finance/cashflows', {
@@ -481,24 +466,14 @@ const cashflowResponse = await request('/api/v1/finance/cashflows', {
     idempotencyKey: `acc-ap-cashflow-${stamp}`,
   }),
 });
-const confirmedCashflowResponse = await request(
-  `/api/v1/finance/cashflows/${cashflowResponse.data.id}/confirm`,
-  {
-    method: 'POST',
-    body: JSON.stringify({
-      id: cashflowResponse.data.id,
-      expectedVersion: cashflowResponse.data.version,
-    }),
-  },
-);
-const confirmedCashflow = confirmedCashflowResponse.data;
-assert(confirmedCashflow?.direction === 'PAYABLE', '付款流水未保存为应付方向');
+const savedCashflow = cashflowResponse.data;
+assert(savedCashflow?.direction === 'PAYABLE', '付款流水未保存为应付方向');
 const payableCashflows = await request(
-  `/api/v1/finance/cashflows?page=1&pageSize=200&status=FINANCE_CASHFLOW_STATUS_CONFIRMED&direction=PAYABLE&settlementPartyId=${supplier.id}&currency=${confirmedBill.currency}`,
+  `/api/v1/finance/cashflows?page=1&pageSize=200&direction=PAYABLE&settlementPartyId=${supplier.id}&currency=${confirmedBill.currency}`,
 );
 assert(
-  payableCashflows.data?.some((item) => item.id === confirmedCashflow.id),
-  '应付资金流水筛选未返回刚确认的付款',
+  payableCashflows.data?.some((item) => item.id === savedCashflow.id),
+  '应付资金流水筛选未返回刚保存的付款',
 );
 
 const verificationResponse = await request('/api/v1/finance/verifications', {
@@ -506,7 +481,7 @@ const verificationResponse = await request('/api/v1/finance/verifications', {
   body: JSON.stringify({
     allocations: [
       {
-        cashflowId: confirmedCashflow.id,
+        cashflowId: savedCashflow.id,
         billId: confirmedBill.id,
         amount: '88.00000000',
       },
@@ -530,7 +505,7 @@ const [feesAfterVerification, billsAfterVerification, cashflowsAfterVerification
       `/api/v1/finance/bills?page=1&pageSize=200&status=FINANCE_BILL_STATUS_CONFIRMED&direction=PAYABLE&settlementPartyId=${supplier.id}`,
     ),
     request(
-      `/api/v1/finance/cashflows?page=1&pageSize=200&status=FINANCE_CASHFLOW_STATUS_CONFIRMED&direction=PAYABLE&settlementPartyId=${supplier.id}`,
+      `/api/v1/finance/cashflows?page=1&pageSize=200&direction=PAYABLE&settlementPartyId=${supplier.id}`,
     ),
   ]);
 assert(
@@ -545,7 +520,7 @@ assert(
 );
 assert(
   cashflowsAfterVerification.data?.find(
-    (item) => item.id === confirmedCashflow.id,
+    (item) => item.id === savedCashflow.id,
   )?.unverifiedAmount === '0.00000000',
   '应付全额核销后付款未核销余额不为零',
 );
@@ -561,8 +536,8 @@ console.log(
       feeDirection: 'PAYABLE',
       billNo: confirmedBill.billNo,
       billDirection: confirmedBill.direction,
-      cashflowNo: confirmedCashflow.flowNo,
-      cashflowDirection: confirmedCashflow.direction,
+      cashflowNo: savedCashflow.flowNo,
+      cashflowDirection: savedCashflow.direction,
       verificationNo: verification.verificationNo,
       verificationDirection: verification.direction,
       directionMismatchRejected: true,

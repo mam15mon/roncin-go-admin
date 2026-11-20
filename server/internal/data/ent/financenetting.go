@@ -15,7 +15,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeecorrectionrequest"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 )
 
 // FinanceNetting is the model entity for the FinanceNetting schema.
@@ -41,8 +40,6 @@ type FinanceNetting struct {
 	RequestHash string `json:"request_hash,omitempty"`
 	// BatchID holds the value of the "batch_id" field.
 	BatchID *uuid.UUID `json:"batch_id,omitempty"`
-	// Status holds the value of the "status" field.
-	Status financenetting.Status `json:"status,omitempty"`
 	// SettlementPartyID holds the value of the "settlement_party_id" field.
 	SettlementPartyID uuid.UUID `json:"settlement_party_id,omitempty"`
 	// SettlementPartyName holds the value of the "settlement_party_name" field.
@@ -63,22 +60,8 @@ type FinanceNetting struct {
 	Note *string `json:"note,omitempty"`
 	// Version holds the value of the "version" field.
 	Version uint64 `json:"version,omitempty"`
-	// ConfirmedAt holds the value of the "confirmed_at" field.
-	ConfirmedAt *time.Time `json:"confirmed_at,omitempty"`
-	// ConfirmedBy holds the value of the "confirmed_by" field.
-	ConfirmedBy *uuid.UUID `json:"confirmed_by,omitempty"`
-	// CancelledAt holds the value of the "cancelled_at" field.
-	CancelledAt *time.Time `json:"cancelled_at,omitempty"`
-	// CancelledBy holds the value of the "cancelled_by" field.
-	CancelledBy *uuid.UUID `json:"cancelled_by,omitempty"`
-	// CancellationReason holds the value of the "cancellation_reason" field.
-	CancellationReason *string `json:"cancellation_reason,omitempty"`
-	// ReversedAt holds the value of the "reversed_at" field.
-	ReversedAt *time.Time `json:"reversed_at,omitempty"`
-	// ReversedBy holds the value of the "reversed_by" field.
-	ReversedBy *uuid.UUID `json:"reversed_by,omitempty"`
-	// ReversalReason holds the value of the "reversal_reason" field.
-	ReversalReason *string `json:"reversal_reason,omitempty"`
+	// EffectiveAt holds the value of the "effective_at" field.
+	EffectiveAt time.Time `json:"effective_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the FinanceNettingQuery when eager-loading is set.
 	Edges        FinanceNettingEdges `json:"edges"`
@@ -89,27 +72,17 @@ type FinanceNetting struct {
 type FinanceNettingEdges struct {
 	// CorrectionRequest holds the value of the correction_request edge.
 	CorrectionRequest *OrderFeeCorrectionRequest `json:"correction_request,omitempty"`
-	// CommissionEconomicAdjustments holds the value of the commission_economic_adjustments edge.
-	CommissionEconomicAdjustments []*FinanceCommissionAdjustment `json:"commission_economic_adjustments,omitempty"`
 	// Organization holds the value of the organization edge.
 	Organization *Organization `json:"organization,omitempty"`
 	// SettlementParty holds the value of the settlement_party edge.
 	SettlementParty *Partner `json:"settlement_party,omitempty"`
 	// Batch holds the value of the batch edge.
 	Batch *FinanceBillBatch `json:"batch,omitempty"`
-	// ConfirmedByUser holds the value of the confirmed_by_user edge.
-	ConfirmedByUser *User `json:"confirmed_by_user,omitempty"`
-	// CancelledByUser holds the value of the cancelled_by_user edge.
-	CancelledByUser *User `json:"cancelled_by_user,omitempty"`
-	// ReversedByUser holds the value of the reversed_by_user edge.
-	ReversedByUser *User `json:"reversed_by_user,omitempty"`
 	// Allocations holds the value of the allocations edge.
 	Allocations []*FinanceNettingAllocation `json:"allocations,omitempty"`
-	// Commissions holds the value of the commissions edge.
-	Commissions []*FinanceCommission `json:"commissions,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [10]bool
+	loadedTypes [5]bool
 }
 
 // CorrectionRequestOrErr returns the CorrectionRequest value or an error if the edge
@@ -123,21 +96,12 @@ func (e FinanceNettingEdges) CorrectionRequestOrErr() (*OrderFeeCorrectionReques
 	return nil, &NotLoadedError{edge: "correction_request"}
 }
 
-// CommissionEconomicAdjustmentsOrErr returns the CommissionEconomicAdjustments value or an error if the edge
-// was not loaded in eager-loading.
-func (e FinanceNettingEdges) CommissionEconomicAdjustmentsOrErr() ([]*FinanceCommissionAdjustment, error) {
-	if e.loadedTypes[1] {
-		return e.CommissionEconomicAdjustments, nil
-	}
-	return nil, &NotLoadedError{edge: "commission_economic_adjustments"}
-}
-
 // OrganizationOrErr returns the Organization value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e FinanceNettingEdges) OrganizationOrErr() (*Organization, error) {
 	if e.Organization != nil {
 		return e.Organization, nil
-	} else if e.loadedTypes[2] {
+	} else if e.loadedTypes[1] {
 		return nil, &NotFoundError{label: organization.Label}
 	}
 	return nil, &NotLoadedError{edge: "organization"}
@@ -148,7 +112,7 @@ func (e FinanceNettingEdges) OrganizationOrErr() (*Organization, error) {
 func (e FinanceNettingEdges) SettlementPartyOrErr() (*Partner, error) {
 	if e.SettlementParty != nil {
 		return e.SettlementParty, nil
-	} else if e.loadedTypes[3] {
+	} else if e.loadedTypes[2] {
 		return nil, &NotFoundError{label: partner.Label}
 	}
 	return nil, &NotLoadedError{edge: "settlement_party"}
@@ -159,61 +123,19 @@ func (e FinanceNettingEdges) SettlementPartyOrErr() (*Partner, error) {
 func (e FinanceNettingEdges) BatchOrErr() (*FinanceBillBatch, error) {
 	if e.Batch != nil {
 		return e.Batch, nil
-	} else if e.loadedTypes[4] {
+	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: financebillbatch.Label}
 	}
 	return nil, &NotLoadedError{edge: "batch"}
 }
 
-// ConfirmedByUserOrErr returns the ConfirmedByUser value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e FinanceNettingEdges) ConfirmedByUserOrErr() (*User, error) {
-	if e.ConfirmedByUser != nil {
-		return e.ConfirmedByUser, nil
-	} else if e.loadedTypes[5] {
-		return nil, &NotFoundError{label: user.Label}
-	}
-	return nil, &NotLoadedError{edge: "confirmed_by_user"}
-}
-
-// CancelledByUserOrErr returns the CancelledByUser value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e FinanceNettingEdges) CancelledByUserOrErr() (*User, error) {
-	if e.CancelledByUser != nil {
-		return e.CancelledByUser, nil
-	} else if e.loadedTypes[6] {
-		return nil, &NotFoundError{label: user.Label}
-	}
-	return nil, &NotLoadedError{edge: "cancelled_by_user"}
-}
-
-// ReversedByUserOrErr returns the ReversedByUser value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e FinanceNettingEdges) ReversedByUserOrErr() (*User, error) {
-	if e.ReversedByUser != nil {
-		return e.ReversedByUser, nil
-	} else if e.loadedTypes[7] {
-		return nil, &NotFoundError{label: user.Label}
-	}
-	return nil, &NotLoadedError{edge: "reversed_by_user"}
-}
-
 // AllocationsOrErr returns the Allocations value or an error if the edge
 // was not loaded in eager-loading.
 func (e FinanceNettingEdges) AllocationsOrErr() ([]*FinanceNettingAllocation, error) {
-	if e.loadedTypes[8] {
+	if e.loadedTypes[4] {
 		return e.Allocations, nil
 	}
 	return nil, &NotLoadedError{edge: "allocations"}
-}
-
-// CommissionsOrErr returns the Commissions value or an error if the edge
-// was not loaded in eager-loading.
-func (e FinanceNettingEdges) CommissionsOrErr() ([]*FinanceCommission, error) {
-	if e.loadedTypes[9] {
-		return e.Commissions, nil
-	}
-	return nil, &NotLoadedError{edge: "commissions"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -221,13 +143,13 @@ func (*FinanceNetting) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case financenetting.FieldCorrectionRequestID, financenetting.FieldBatchID, financenetting.FieldConfirmedBy, financenetting.FieldCancelledBy, financenetting.FieldReversedBy:
+		case financenetting.FieldCorrectionRequestID, financenetting.FieldBatchID:
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case financenetting.FieldVersion:
 			values[i] = new(sql.NullInt64)
-		case financenetting.FieldSearchKeywords, financenetting.FieldNettingNo, financenetting.FieldIdempotencyKey, financenetting.FieldRequestHash, financenetting.FieldStatus, financenetting.FieldSettlementPartyName, financenetting.FieldCurrency, financenetting.FieldAmount, financenetting.FieldBaseCurrency, financenetting.FieldBaseCurrencyAmount, financenetting.FieldPayableBaseAmount, financenetting.FieldExchangeGainLoss, financenetting.FieldNote, financenetting.FieldCancellationReason, financenetting.FieldReversalReason:
+		case financenetting.FieldSearchKeywords, financenetting.FieldNettingNo, financenetting.FieldIdempotencyKey, financenetting.FieldRequestHash, financenetting.FieldSettlementPartyName, financenetting.FieldCurrency, financenetting.FieldAmount, financenetting.FieldBaseCurrency, financenetting.FieldBaseCurrencyAmount, financenetting.FieldPayableBaseAmount, financenetting.FieldExchangeGainLoss, financenetting.FieldNote:
 			values[i] = new(sql.NullString)
-		case financenetting.FieldCreatedAt, financenetting.FieldUpdatedAt, financenetting.FieldConfirmedAt, financenetting.FieldCancelledAt, financenetting.FieldReversedAt:
+		case financenetting.FieldCreatedAt, financenetting.FieldUpdatedAt, financenetting.FieldEffectiveAt:
 			values[i] = new(sql.NullTime)
 		case financenetting.FieldID, financenetting.FieldOrganizationID, financenetting.FieldSettlementPartyID:
 			values[i] = new(uuid.UUID)
@@ -308,12 +230,6 @@ func (_m *FinanceNetting) assignValues(columns []string, values []any) error {
 				_m.BatchID = new(uuid.UUID)
 				*_m.BatchID = *value.S.(*uuid.UUID)
 			}
-		case financenetting.FieldStatus:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field status", values[i])
-			} else if value.Valid {
-				_m.Status = financenetting.Status(value.String)
-			}
 		case financenetting.FieldSettlementPartyID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field settlement_party_id", values[i])
@@ -375,61 +291,11 @@ func (_m *FinanceNetting) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Version = uint64(value.Int64)
 			}
-		case financenetting.FieldConfirmedAt:
+		case financenetting.FieldEffectiveAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field confirmed_at", values[i])
+				return fmt.Errorf("unexpected type %T for field effective_at", values[i])
 			} else if value.Valid {
-				_m.ConfirmedAt = new(time.Time)
-				*_m.ConfirmedAt = value.Time
-			}
-		case financenetting.FieldConfirmedBy:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field confirmed_by", values[i])
-			} else if value.Valid {
-				_m.ConfirmedBy = new(uuid.UUID)
-				*_m.ConfirmedBy = *value.S.(*uuid.UUID)
-			}
-		case financenetting.FieldCancelledAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field cancelled_at", values[i])
-			} else if value.Valid {
-				_m.CancelledAt = new(time.Time)
-				*_m.CancelledAt = value.Time
-			}
-		case financenetting.FieldCancelledBy:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field cancelled_by", values[i])
-			} else if value.Valid {
-				_m.CancelledBy = new(uuid.UUID)
-				*_m.CancelledBy = *value.S.(*uuid.UUID)
-			}
-		case financenetting.FieldCancellationReason:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field cancellation_reason", values[i])
-			} else if value.Valid {
-				_m.CancellationReason = new(string)
-				*_m.CancellationReason = value.String
-			}
-		case financenetting.FieldReversedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field reversed_at", values[i])
-			} else if value.Valid {
-				_m.ReversedAt = new(time.Time)
-				*_m.ReversedAt = value.Time
-			}
-		case financenetting.FieldReversedBy:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field reversed_by", values[i])
-			} else if value.Valid {
-				_m.ReversedBy = new(uuid.UUID)
-				*_m.ReversedBy = *value.S.(*uuid.UUID)
-			}
-		case financenetting.FieldReversalReason:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field reversal_reason", values[i])
-			} else if value.Valid {
-				_m.ReversalReason = new(string)
-				*_m.ReversalReason = value.String
+				_m.EffectiveAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -449,11 +315,6 @@ func (_m *FinanceNetting) QueryCorrectionRequest() *OrderFeeCorrectionRequestQue
 	return NewFinanceNettingClient(_m.config).QueryCorrectionRequest(_m)
 }
 
-// QueryCommissionEconomicAdjustments queries the "commission_economic_adjustments" edge of the FinanceNetting entity.
-func (_m *FinanceNetting) QueryCommissionEconomicAdjustments() *FinanceCommissionAdjustmentQuery {
-	return NewFinanceNettingClient(_m.config).QueryCommissionEconomicAdjustments(_m)
-}
-
 // QueryOrganization queries the "organization" edge of the FinanceNetting entity.
 func (_m *FinanceNetting) QueryOrganization() *OrganizationQuery {
 	return NewFinanceNettingClient(_m.config).QueryOrganization(_m)
@@ -469,29 +330,9 @@ func (_m *FinanceNetting) QueryBatch() *FinanceBillBatchQuery {
 	return NewFinanceNettingClient(_m.config).QueryBatch(_m)
 }
 
-// QueryConfirmedByUser queries the "confirmed_by_user" edge of the FinanceNetting entity.
-func (_m *FinanceNetting) QueryConfirmedByUser() *UserQuery {
-	return NewFinanceNettingClient(_m.config).QueryConfirmedByUser(_m)
-}
-
-// QueryCancelledByUser queries the "cancelled_by_user" edge of the FinanceNetting entity.
-func (_m *FinanceNetting) QueryCancelledByUser() *UserQuery {
-	return NewFinanceNettingClient(_m.config).QueryCancelledByUser(_m)
-}
-
-// QueryReversedByUser queries the "reversed_by_user" edge of the FinanceNetting entity.
-func (_m *FinanceNetting) QueryReversedByUser() *UserQuery {
-	return NewFinanceNettingClient(_m.config).QueryReversedByUser(_m)
-}
-
 // QueryAllocations queries the "allocations" edge of the FinanceNetting entity.
 func (_m *FinanceNetting) QueryAllocations() *FinanceNettingAllocationQuery {
 	return NewFinanceNettingClient(_m.config).QueryAllocations(_m)
-}
-
-// QueryCommissions queries the "commissions" edge of the FinanceNetting entity.
-func (_m *FinanceNetting) QueryCommissions() *FinanceCommissionQuery {
-	return NewFinanceNettingClient(_m.config).QueryCommissions(_m)
 }
 
 // Update returns a builder for updating this FinanceNetting.
@@ -548,9 +389,6 @@ func (_m *FinanceNetting) String() string {
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
-	builder.WriteString("status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Status))
-	builder.WriteString(", ")
 	builder.WriteString("settlement_party_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SettlementPartyID))
 	builder.WriteString(", ")
@@ -583,45 +421,8 @@ func (_m *FinanceNetting) String() string {
 	builder.WriteString("version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Version))
 	builder.WriteString(", ")
-	if v := _m.ConfirmedAt; v != nil {
-		builder.WriteString("confirmed_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.ConfirmedBy; v != nil {
-		builder.WriteString("confirmed_by=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.CancelledAt; v != nil {
-		builder.WriteString("cancelled_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.CancelledBy; v != nil {
-		builder.WriteString("cancelled_by=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.CancellationReason; v != nil {
-		builder.WriteString("cancellation_reason=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	if v := _m.ReversedAt; v != nil {
-		builder.WriteString("reversed_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.ReversedBy; v != nil {
-		builder.WriteString("reversed_by=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.ReversalReason; v != nil {
-		builder.WriteString("reversal_reason=")
-		builder.WriteString(*v)
-	}
+	builder.WriteString("effective_at=")
+	builder.WriteString(_m.EffectiveAt.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

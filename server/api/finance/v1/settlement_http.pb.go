@@ -19,35 +19,29 @@ const _ = http.SupportPackageIsVersion3
 
 const OperationSettlementServiceApproveCommissionApplication = "/finance.v1.SettlementService/ApproveCommissionApplication"
 const OperationSettlementServiceAssignCommissionRuleEmployees = "/finance.v1.SettlementService/AssignCommissionRuleEmployees"
-const OperationSettlementServiceCancelCashflow = "/finance.v1.SettlementService/CancelCashflow"
-const OperationSettlementServiceCancelCommission = "/finance.v1.SettlementService/CancelCommission"
-const OperationSettlementServiceCancelCommissionAdjustment = "/finance.v1.SettlementService/CancelCommissionAdjustment"
 const OperationSettlementServiceCancelInvoice = "/finance.v1.SettlementService/CancelInvoice"
-const OperationSettlementServiceCancelNetting = "/finance.v1.SettlementService/CancelNetting"
-const OperationSettlementServiceConfirmCashflow = "/finance.v1.SettlementService/ConfirmCashflow"
-const OperationSettlementServiceConfirmCommission = "/finance.v1.SettlementService/ConfirmCommission"
-const OperationSettlementServiceConfirmCommissionAdjustment = "/finance.v1.SettlementService/ConfirmCommissionAdjustment"
-const OperationSettlementServiceConfirmNetting = "/finance.v1.SettlementService/ConfirmNetting"
 const OperationSettlementServiceCopyCommissionRule = "/finance.v1.SettlementService/CopyCommissionRule"
 const OperationSettlementServiceCreateBill = "/finance.v1.SettlementService/CreateBill"
 const OperationSettlementServiceCreateBillBatch = "/finance.v1.SettlementService/CreateBillBatch"
 const OperationSettlementServiceCreateCashflow = "/finance.v1.SettlementService/CreateCashflow"
-const OperationSettlementServiceCreateCommission = "/finance.v1.SettlementService/CreateCommission"
-const OperationSettlementServiceCreateCommissionAdjustment = "/finance.v1.SettlementService/CreateCommissionAdjustment"
+const OperationSettlementServiceCreateCommissionManualAdjustment = "/finance.v1.SettlementService/CreateCommissionManualAdjustment"
 const OperationSettlementServiceCreateCommissionRule = "/finance.v1.SettlementService/CreateCommissionRule"
 const OperationSettlementServiceCreateNetting = "/finance.v1.SettlementService/CreateNetting"
 const OperationSettlementServiceCreateVerification = "/finance.v1.SettlementService/CreateVerification"
 const OperationSettlementServiceDeleteBill = "/finance.v1.SettlementService/DeleteBill"
-const OperationSettlementServiceExportCommissions = "/finance.v1.SettlementService/ExportCommissions"
+const OperationSettlementServiceDeleteCashflow = "/finance.v1.SettlementService/DeleteCashflow"
+const OperationSettlementServiceDeleteCommissionManualAdjustment = "/finance.v1.SettlementService/DeleteCommissionManualAdjustment"
+const OperationSettlementServiceDeleteNetting = "/finance.v1.SettlementService/DeleteNetting"
+const OperationSettlementServiceDeleteVerification = "/finance.v1.SettlementService/DeleteVerification"
+const OperationSettlementServiceExportCommissionApplications = "/finance.v1.SettlementService/ExportCommissionApplications"
 const OperationSettlementServiceGetBill = "/finance.v1.SettlementService/GetBill"
 const OperationSettlementServiceGetBilledFeeEditPolicy = "/finance.v1.SettlementService/GetBilledFeeEditPolicy"
-const OperationSettlementServiceGetCommission = "/finance.v1.SettlementService/GetCommission"
 const OperationSettlementServiceGetCommissionApplication = "/finance.v1.SettlementService/GetCommissionApplication"
 const OperationSettlementServiceGetCreditLimitControlPolicy = "/finance.v1.SettlementService/GetCreditLimitControlPolicy"
+const OperationSettlementServiceGetEmployeeCommissionEstimate = "/finance.v1.SettlementService/GetEmployeeCommissionEstimate"
 const OperationSettlementServiceGetFeeLedgerOrderDetail = "/finance.v1.SettlementService/GetFeeLedgerOrderDetail"
 const OperationSettlementServiceGetInvoice = "/finance.v1.SettlementService/GetInvoice"
 const OperationSettlementServiceGetInvoiceRevisionImpact = "/finance.v1.SettlementService/GetInvoiceRevisionImpact"
-const OperationSettlementServiceGetMyFeeSupplementAdjustmentSource = "/finance.v1.SettlementService/GetMyFeeSupplementAdjustmentSource"
 const OperationSettlementServiceGetNetting = "/finance.v1.SettlementService/GetNetting"
 const OperationSettlementServiceListBillCreationCandidates = "/finance.v1.SettlementService/ListBillCreationCandidates"
 const OperationSettlementServiceListBillFeeCandidates = "/finance.v1.SettlementService/ListBillFeeCandidates"
@@ -55,14 +49,10 @@ const OperationSettlementServiceListBillSettlementAccountCandidates = "/finance.
 const OperationSettlementServiceListBillSettlementAccountUpdateCandidates = "/finance.v1.SettlementService/ListBillSettlementAccountUpdateCandidates"
 const OperationSettlementServiceListBills = "/finance.v1.SettlementService/ListBills"
 const OperationSettlementServiceListCashflows = "/finance.v1.SettlementService/ListCashflows"
-const OperationSettlementServiceListCommissionAdjustments = "/finance.v1.SettlementService/ListCommissionAdjustments"
 const OperationSettlementServiceListCommissionApplications = "/finance.v1.SettlementService/ListCommissionApplications"
-const OperationSettlementServiceListCommissionCandidates = "/finance.v1.SettlementService/ListCommissionCandidates"
 const OperationSettlementServiceListCommissionEmployees = "/finance.v1.SettlementService/ListCommissionEmployees"
-const OperationSettlementServiceListCommissionNettingCandidates = "/finance.v1.SettlementService/ListCommissionNettingCandidates"
+const OperationSettlementServiceListCommissionManualAdjustments = "/finance.v1.SettlementService/ListCommissionManualAdjustments"
 const OperationSettlementServiceListCommissionRules = "/finance.v1.SettlementService/ListCommissionRules"
-const OperationSettlementServiceListCommissionVerificationCandidates = "/finance.v1.SettlementService/ListCommissionVerificationCandidates"
-const OperationSettlementServiceListCommissions = "/finance.v1.SettlementService/ListCommissions"
 const OperationSettlementServiceListFeeLedger = "/finance.v1.SettlementService/ListFeeLedger"
 const OperationSettlementServiceListFinanceSettlementPartyOptions = "/finance.v1.SettlementService/ListFinanceSettlementPartyOptions"
 const OperationSettlementServiceListInvoiceCreationBills = "/finance.v1.SettlementService/ListInvoiceCreationBills"
@@ -73,18 +63,13 @@ const OperationSettlementServiceListNettings = "/finance.v1.SettlementService/Li
 const OperationSettlementServiceListVerificationBillCandidates = "/finance.v1.SettlementService/ListVerificationBillCandidates"
 const OperationSettlementServiceListVerificationCashflowCandidates = "/finance.v1.SettlementService/ListVerificationCashflowCandidates"
 const OperationSettlementServiceListVerifications = "/finance.v1.SettlementService/ListVerifications"
-const OperationSettlementServiceMarkCommissionAdjustmentPaid = "/finance.v1.SettlementService/MarkCommissionAdjustmentPaid"
-const OperationSettlementServiceMarkCommissionPaid = "/finance.v1.SettlementService/MarkCommissionPaid"
+const OperationSettlementServiceMarkCommissionApplicationsPaid = "/finance.v1.SettlementService/MarkCommissionApplicationsPaid"
 const OperationSettlementServicePreviewBillBatch = "/finance.v1.SettlementService/PreviewBillBatch"
-const OperationSettlementServicePreviewCommission = "/finance.v1.SettlementService/PreviewCommission"
-const OperationSettlementServicePreviewCommissionPayment = "/finance.v1.SettlementService/PreviewCommissionPayment"
 const OperationSettlementServicePreviewNetting = "/finance.v1.SettlementService/PreviewNetting"
 const OperationSettlementServiceRedFlushInvoice = "/finance.v1.SettlementService/RedFlushInvoice"
 const OperationSettlementServiceRegisterInvoices = "/finance.v1.SettlementService/RegisterInvoices"
 const OperationSettlementServiceRejectCommissionApplication = "/finance.v1.SettlementService/RejectCommissionApplication"
 const OperationSettlementServiceRemoveCommissionRuleEmployees = "/finance.v1.SettlementService/RemoveCommissionRuleEmployees"
-const OperationSettlementServiceReverseNetting = "/finance.v1.SettlementService/ReverseNetting"
-const OperationSettlementServiceReverseVerification = "/finance.v1.SettlementService/ReverseVerification"
 const OperationSettlementServiceReviseInvoiceRegistrations = "/finance.v1.SettlementService/ReviseInvoiceRegistrations"
 const OperationSettlementServiceRevokeBillInvoiceExemption = "/finance.v1.SettlementService/RevokeBillInvoiceExemption"
 const OperationSettlementServiceSetBillInvoiceExemption = "/finance.v1.SettlementService/SetBillInvoiceExemption"
@@ -102,45 +87,35 @@ type SettlementServiceHTTPServer interface {
 	// 增删入口：expected_version 防并发覆盖；已生效方案只允许当天或未来的变更生效日，
 	// 不物理删除历史分配。按 commission.manage 可写组织过滤。
 	AssignCommissionRuleEmployees(context.Context, *AssignCommissionRuleEmployeesRequest) (*AssignCommissionRuleEmployeesResponse, error)
-	CancelCashflow(context.Context, *CancelCashflowRequest) (*CancelCashflowResponse, error)
-	CancelCommission(context.Context, *CancelCommissionRequest) (*CancelCommissionResponse, error)
-	CancelCommissionAdjustment(context.Context, *CancelCommissionAdjustmentRequest) (*CancelCommissionAdjustmentResponse, error)
 	CancelInvoice(context.Context, *CancelInvoiceRequest) (*CancelInvoiceResponse, error)
-	CancelNetting(context.Context, *CancelNettingRequest) (*CancelNettingResponse, error)
-	ConfirmCashflow(context.Context, *ConfirmCashflowRequest) (*ConfirmCashflowResponse, error)
-	ConfirmCommission(context.Context, *ConfirmCommissionRequest) (*ConfirmCommissionResponse, error)
-	ConfirmCommissionAdjustment(context.Context, *ConfirmCommissionAdjustmentRequest) (*ConfirmCommissionAdjustmentResponse, error)
-	ConfirmNetting(context.Context, *ConfirmNettingRequest) (*ConfirmNettingResponse, error)
 	// CopyCommissionRule CopyCommissionRule 实现【复制为新方案】：新方案以当天或未来日期生效，源方案
 	// 终止日衔接为新方案生效日前一日。按 commission.manage 可写组织过滤。
 	CopyCommissionRule(context.Context, *CopyCommissionRuleRequest) (*CopyCommissionRuleResponse, error)
 	CreateBill(context.Context, *CreateBillRequest) (*CreateBillResponse, error)
 	CreateBillBatch(context.Context, *CreateBillBatchRequest) (*CreateBillBatchResponse, error)
 	CreateCashflow(context.Context, *CreateCashflowRequest) (*CreateCashflowResponse, error)
-	CreateCommission(context.Context, *CreateCommissionRequest) (*CreateCommissionResponse, error)
-	CreateCommissionAdjustment(context.Context, *CreateCommissionAdjustmentRequest) (*CreateCommissionAdjustmentResponse, error)
+	CreateCommissionManualAdjustment(context.Context, *CreateCommissionManualAdjustmentRequest) (*CreateCommissionManualAdjustmentResponse, error)
 	CreateCommissionRule(context.Context, *CreateCommissionRuleRequest) (*CreateCommissionRuleResponse, error)
 	CreateNetting(context.Context, *CreateNettingRequest) (*CreateNettingResponse, error)
 	CreateVerification(context.Context, *CreateVerificationRequest) (*CreateVerificationResponse, error)
 	// DeleteBill DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
 	DeleteBill(context.Context, *DeleteBillRequest) (*DeleteBillResponse, error)
-	ExportCommissions(context.Context, *ExportCommissionsRequest) (*ExportCommissionsResponse, error)
+	DeleteCashflow(context.Context, *DeleteCashflowRequest) (*DeleteCashflowResponse, error)
+	DeleteCommissionManualAdjustment(context.Context, *DeleteCommissionManualAdjustmentRequest) (*DeleteCommissionManualAdjustmentResponse, error)
+	DeleteNetting(context.Context, *DeleteNettingRequest) (*DeleteNettingResponse, error)
+	DeleteVerification(context.Context, *DeleteVerificationRequest) (*DeleteVerificationResponse, error)
+	ExportCommissionApplications(context.Context, *ExportCommissionApplicationsRequest) (*ExportCommissionApplicationsResponse, error)
 	GetBill(context.Context, *GetBillRequest) (*GetBillResponse, error)
 	// GetBilledFeeEditPolicy GetBilledFeeEditPolicy 获取账单创建后的费用修改策略。
 	GetBilledFeeEditPolicy(context.Context, *GetBilledFeeEditPolicyRequest) (*GetBilledFeeEditPolicyResponse, error)
-	GetCommission(context.Context, *GetCommissionRequest) (*GetCommissionResponse, error)
 	// GetCommissionApplication GetCommissionApplication 单张申请详情：申请头审计字段与明细快照下钻。
 	GetCommissionApplication(context.Context, *GetCommissionApplicationRequest) (*GetCommissionApplicationResponse, error)
 	// GetCreditLimitControlPolicy GetCreditLimitControlPolicy 获取往来单位信用额度管控策略。
 	GetCreditLimitControlPolicy(context.Context, *GetCreditLimitControlPolicyRequest) (*GetCreditLimitControlPolicyResponse, error)
+	GetEmployeeCommissionEstimate(context.Context, *GetEmployeeCommissionEstimateRequest) (*GetEmployeeCommissionEstimateResponse, error)
 	GetFeeLedgerOrderDetail(context.Context, *GetFeeLedgerOrderDetailRequest) (*GetFeeLedgerOrderDetailResponse, error)
 	GetInvoice(context.Context, *GetInvoiceRequest) (*GetInvoiceResponse, error)
 	GetInvoiceRevisionImpact(context.Context, *GetInvoiceRevisionImpactRequest) (*GetInvoiceRevisionImpactResponse, error)
-	// GetMyFeeSupplementAdjustmentSource GetMyFeeSupplementAdjustmentSource 员工本人专属冲减来源最小详情：只返回
-	// employee_id 等于当前用户且具备组织成员关系的补录冲减调整的订单号、原提成号、
-	// 补录费用摘要、建议金额、状态与生成时间；不要求组织级 commission.read，
-	// 查询他人调整稳定返回不存在，不泄露记录事实。
-	GetMyFeeSupplementAdjustmentSource(context.Context, *GetMyFeeSupplementAdjustmentSourceRequest) (*GetMyFeeSupplementAdjustmentSourceResponse, error)
 	GetNetting(context.Context, *GetNettingRequest) (*GetNettingResponse, error)
 	ListBillCreationCandidates(context.Context, *ListBillCreationCandidatesRequest) (*ListBillCreationCandidatesResponse, error)
 	// ListBillFeeCandidates ListBillFeeCandidates 返回可加入指定账单的未建账费用：同公司、同收付方向、同币种与本币、同结算单位，
@@ -150,23 +125,11 @@ type SettlementServiceHTTPServer interface {
 	ListBillSettlementAccountUpdateCandidates(context.Context, *ListBillSettlementAccountUpdateCandidatesRequest) (*ListBillSettlementAccountUpdateCandidatesResponse, error)
 	ListBills(context.Context, *ListBillsRequest) (*ListBillsResponse, error)
 	ListCashflows(context.Context, *ListCashflowsRequest) (*ListCashflowsResponse, error)
-	// ListCommissionAdjustments ListCommissionAdjustments 财务调整列表：服务端分页，支持状态、来源、员工与
-	// 订单号/提成号关键字过滤，默认 created_at 倒序；组织范围按 commission.read 解析。
-	ListCommissionAdjustments(context.Context, *ListCommissionAdjustmentsRequest) (*ListCommissionAdjustmentsResponse, error)
-	// ListCommissionApplications 月度提成申请：财务按员工申请批次整单处理。列表与详情沿用目标组织
-	// commission.read；批准与驳回沿用 commission.manage 并按当前组织实时鉴权。
-	// ListCommissionApplications 组织内申请批次列表：按员工/状态/提交月过滤，服务端分页。
+	// ListCommissionApplications ListCommissionApplications 组织内申请批次列表：按员工/状态/提交月过滤，服务端分页。
 	ListCommissionApplications(context.Context, *ListCommissionApplicationsRequest) (*ListCommissionApplicationsResponse, error)
-	// ListCommissionCandidates ListCommissionCandidates 按来源单发现「员工 + 人员身份 + 已解析方案」的计提
-	// 候选：来源二选一，服务端按来源订单提成归属与归属日期自动解析唯一有效方案，
-	// 不再接受客户端指定规则。按 commission.manage 可写组织过滤。
-	ListCommissionCandidates(context.Context, *ListCommissionCandidatesRequest) (*ListCommissionCandidatesResponse, error)
 	ListCommissionEmployees(context.Context, *ListCommissionEmployeesRequest) (*ListCommissionEmployeesResponse, error)
-	// ListCommissionNettingCandidates ListCommissionNettingCandidates 为对冲提成提供已确认且存在应收分摊的对冲单候选，按 commission.manage 可写组织过滤。
-	ListCommissionNettingCandidates(context.Context, *ListCommissionNettingCandidatesRequest) (*ListCommissionNettingCandidatesResponse, error)
+	ListCommissionManualAdjustments(context.Context, *ListCommissionManualAdjustmentsRequest) (*ListCommissionManualAdjustmentsResponse, error)
 	ListCommissionRules(context.Context, *ListCommissionRulesRequest) (*ListCommissionRulesResponse, error)
-	ListCommissionVerificationCandidates(context.Context, *ListCommissionVerificationCandidatesRequest) (*ListCommissionVerificationCandidatesResponse, error)
-	ListCommissions(context.Context, *ListCommissionsRequest) (*ListCommissionsResponse, error)
 	// ListFeeLedger ListFeeLedger 获取当前组织全部业务线的应收应付费用总台账。
 	ListFeeLedger(context.Context, *ListFeeLedgerRequest) (*ListFeeLedgerResponse, error)
 	ListFinanceSettlementPartyOptions(context.Context, *ListFinanceSettlementPartyOptionsRequest) (*ListFinanceSettlementPartyOptionsResponse, error)
@@ -174,25 +137,19 @@ type SettlementServiceHTTPServer interface {
 	ListInvoiceProfilesForBill(context.Context, *ListInvoiceProfilesForBillRequest) (*ListInvoiceProfilesForBillResponse, error)
 	ListInvoiceProfilesForParty(context.Context, *ListInvoiceProfilesForPartyRequest) (*ListInvoiceProfilesForPartyResponse, error)
 	ListInvoices(context.Context, *ListInvoicesRequest) (*ListInvoicesResponse, error)
-	// ListNettings 对冲单：按组织、结算单位和账单币种预览双方未结余额，创建、确认、取消与反转同币种抵销。
+	// ListNettings 对冲单：按组织、结算单位和账单币种预览双方未结余额，提交即生效，按同账单结算顺序删除。
 	ListNettings(context.Context, *ListNettingsRequest) (*ListNettingsResponse, error)
 	ListVerificationBillCandidates(context.Context, *ListVerificationBillCandidatesRequest) (*ListVerificationBillCandidatesResponse, error)
 	ListVerificationCashflowCandidates(context.Context, *ListVerificationCashflowCandidatesRequest) (*ListVerificationCashflowCandidatesResponse, error)
 	ListVerifications(context.Context, *ListVerificationsRequest) (*ListVerificationsResponse, error)
-	MarkCommissionAdjustmentPaid(context.Context, *MarkCommissionAdjustmentPaidRequest) (*MarkCommissionAdjustmentPaidResponse, error)
-	MarkCommissionPaid(context.Context, *MarkCommissionPaidRequest) (*MarkCommissionPaidResponse, error)
+	MarkCommissionApplicationsPaid(context.Context, *MarkCommissionApplicationsPaidRequest) (*MarkCommissionApplicationsPaidResponse, error)
 	PreviewBillBatch(context.Context, *PreviewBillBatchRequest) (*PreviewBillBatchResponse, error)
-	PreviewCommission(context.Context, *PreviewCommissionRequest) (*PreviewCommissionResponse, error)
-	PreviewCommissionPayment(context.Context, *PreviewCommissionPaymentRequest) (*PreviewCommissionPaymentResponse, error)
 	PreviewNetting(context.Context, *PreviewNettingRequest) (*PreviewNettingResponse, error)
 	RedFlushInvoice(context.Context, *RedFlushInvoiceRequest) (*RedFlushInvoiceResponse, error)
 	RegisterInvoices(context.Context, *RegisterInvoicesRequest) (*RegisterInvoicesResponse, error)
-	// RejectCommissionApplication RejectCommissionApplication 整单驳回：原因必填；驳回后员工只能在原申请上重提，
-	// 不产生同月替代申请。
+	// RejectCommissionApplication RejectCommissionApplication 整单驳回：原因必填；员工可删除申请或按原提交月重新计算。
 	RejectCommissionApplication(context.Context, *RejectCommissionApplicationRequest) (*RejectCommissionApplicationResponse, error)
 	RemoveCommissionRuleEmployees(context.Context, *RemoveCommissionRuleEmployeesRequest) (*RemoveCommissionRuleEmployeesResponse, error)
-	ReverseNetting(context.Context, *ReverseNettingRequest) (*ReverseNettingResponse, error)
-	ReverseVerification(context.Context, *ReverseVerificationRequest) (*ReverseVerificationResponse, error)
 	ReviseInvoiceRegistrations(context.Context, *ReviseInvoiceRegistrationsRequest) (*ReviseInvoiceRegistrationsResponse, error)
 	RevokeBillInvoiceExemption(context.Context, *RevokeBillInvoiceExemptionRequest) (*RevokeBillInvoiceExemptionResponse, error)
 	// SetBillInvoiceExemption 免票与撤销保留独立决定及原因，不产生虚构发票或核销事实。
@@ -243,49 +200,34 @@ func RegisterSettlementServiceHTTPServer(s *http.Server, srv SettlementServiceHT
 	r.Handle("GET", "/api/v1/finance/cashflows", _SettlementService_ListCashflows0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/settlement-party-options", _SettlementService_ListFinanceSettlementPartyOptions0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/cashflows", _SettlementService_CreateCashflow0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/cashflows/{id}/confirm", _SettlementService_ConfirmCashflow0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/cashflows/{id}/cancel", _SettlementService_CancelCashflow0_HTTP_Handler(srv))
+	r.Handle("DELETE", "/api/v1/finance/cashflows/{id}", _SettlementService_DeleteCashflow0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/verifications/cashflow-candidates", _SettlementService_ListVerificationCashflowCandidates0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/verifications/bill-candidates", _SettlementService_ListVerificationBillCandidates0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/verifications", _SettlementService_ListVerifications0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/commissions/verification-candidates", _SettlementService_ListCommissionVerificationCandidates0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/commissions/netting-candidates", _SettlementService_ListCommissionNettingCandidates0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/verifications", _SettlementService_CreateVerification0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/verifications/{id}/reverse", _SettlementService_ReverseVerification0_HTTP_Handler(srv))
+	r.Handle("DELETE", "/api/v1/finance/verifications/{id}", _SettlementService_DeleteVerification0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/nettings", _SettlementService_ListNettings0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/nettings/preview", _SettlementService_PreviewNetting0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/nettings", _SettlementService_CreateNetting0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/nettings/{id}", _SettlementService_GetNetting0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/nettings/{id}/confirm", _SettlementService_ConfirmNetting0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/nettings/{id}/cancel", _SettlementService_CancelNetting0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/nettings/{id}/reverse", _SettlementService_ReverseNetting0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/commissions", _SettlementService_ListCommissions0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/commissions/export", _SettlementService_ExportCommissions0_HTTP_Handler(srv))
+	r.Handle("DELETE", "/api/v1/finance/nettings/{id}", _SettlementService_DeleteNetting0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/commissions/employees", _SettlementService_ListCommissionEmployees0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/commissions/candidates", _SettlementService_ListCommissionCandidates0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/commissions/{id}", _SettlementService_GetCommission0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/commission-rules", _SettlementService_ListCommissionRules0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/commission-rules", _SettlementService_CreateCommissionRule0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/finance/commission-rules/{id}", _SettlementService_UpdateCommissionRule0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/commission-rules/{id}/employees/assign", _SettlementService_AssignCommissionRuleEmployees0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/commission-rules/{id}/employees/remove", _SettlementService_RemoveCommissionRuleEmployees0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/commission-rules/{id}/copy", _SettlementService_CopyCommissionRule0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/commissions/preview", _SettlementService_PreviewCommission0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/commissions", _SettlementService_CreateCommission0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/commissions/{id}/confirm", _SettlementService_ConfirmCommission0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/commissions/{id}/payment-preview", _SettlementService_PreviewCommissionPayment0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/commissions/{id}/paid", _SettlementService_MarkCommissionPaid0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/commissions/{id}/cancel", _SettlementService_CancelCommission0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/commissions/{commission_id}/adjustments", _SettlementService_CreateCommissionAdjustment0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/commission-adjustments/{id}/confirm", _SettlementService_ConfirmCommissionAdjustment0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/commission-adjustments/{id}/paid", _SettlementService_MarkCommissionAdjustmentPaid0_HTTP_Handler(srv))
-	r.Handle("POST", "/api/v1/finance/commission-adjustments/{id}/cancel", _SettlementService_CancelCommissionAdjustment0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/commission-adjustments", _SettlementService_ListCommissionAdjustments0_HTTP_Handler(srv))
+	r.Handle("POST", "/api/v1/finance/commission-applications/paid", _SettlementService_MarkCommissionApplicationsPaid0_HTTP_Handler(srv))
+	r.Handle("GET", "/api/v1/finance/commission-estimate", _SettlementService_GetEmployeeCommissionEstimate0_HTTP_Handler(srv))
+	r.Handle("GET", "/api/v1/finance/commission-manual-adjustments", _SettlementService_ListCommissionManualAdjustments0_HTTP_Handler(srv))
+	r.Handle("POST", "/api/v1/finance/commission-manual-adjustments", _SettlementService_CreateCommissionManualAdjustment0_HTTP_Handler(srv))
+	r.Handle("DELETE", "/api/v1/finance/commission-manual-adjustments/{id}", _SettlementService_DeleteCommissionManualAdjustment0_HTTP_Handler(srv))
+	r.Handle("GET", "/api/v1/finance/commission-applications/export", _SettlementService_ExportCommissionApplications0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/commission-applications", _SettlementService_ListCommissionApplications0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/commission-applications/{id}", _SettlementService_GetCommissionApplication0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/commission-applications/{id}/approve", _SettlementService_ApproveCommissionApplication0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/commission-applications/{id}/reject", _SettlementService_RejectCommissionApplication0_HTTP_Handler(srv))
-	r.Handle("GET", "/api/v1/finance/commission-adjustments/{id}/my-supplement-source", _SettlementService_GetMyFeeSupplementAdjustmentSource0_HTTP_Handler(srv))
 }
 
 func _SettlementService_ListFeeLedger0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
@@ -951,46 +893,24 @@ func _SettlementService_CreateCashflow0_HTTP_Handler(srv SettlementServiceHTTPSe
 	}
 }
 
-func _SettlementService_ConfirmCashflow0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
+func _SettlementService_DeleteCashflow0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ConfirmCashflowRequest
-		if err := ctx.Bind(&in); err != nil {
+		var in DeleteCashflowRequest
+		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationSettlementServiceConfirmCashflow)
+		http.SetOperation(ctx, OperationSettlementServiceDeleteCashflow)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ConfirmCashflow(ctx, req.(*ConfirmCashflowRequest))
+			return srv.DeleteCashflow(ctx, req.(*DeleteCashflowRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ConfirmCashflowResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_CancelCashflow0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CancelCashflowRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceCancelCashflow)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CancelCashflow(ctx, req.(*CancelCashflowRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CancelCashflowResponse)
+		reply := out.(*DeleteCashflowResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1052,44 +972,6 @@ func _SettlementService_ListVerifications0_HTTP_Handler(srv SettlementServiceHTT
 	}
 }
 
-func _SettlementService_ListCommissionVerificationCandidates0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListCommissionVerificationCandidatesRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceListCommissionVerificationCandidates)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListCommissionVerificationCandidates(ctx, req.(*ListCommissionVerificationCandidatesRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListCommissionVerificationCandidatesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_ListCommissionNettingCandidates0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListCommissionNettingCandidatesRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceListCommissionNettingCandidates)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListCommissionNettingCandidates(ctx, req.(*ListCommissionNettingCandidatesRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListCommissionNettingCandidatesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
 func _SettlementService_CreateVerification0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in CreateVerificationRequest
@@ -1109,24 +991,24 @@ func _SettlementService_CreateVerification0_HTTP_Handler(srv SettlementServiceHT
 	}
 }
 
-func _SettlementService_ReverseVerification0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
+func _SettlementService_DeleteVerification0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ReverseVerificationRequest
-		if err := ctx.Bind(&in); err != nil {
+		var in DeleteVerificationRequest
+		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationSettlementServiceReverseVerification)
+		http.SetOperation(ctx, OperationSettlementServiceDeleteVerification)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ReverseVerification(ctx, req.(*ReverseVerificationRequest))
+			return srv.DeleteVerification(ctx, req.(*DeleteVerificationRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ReverseVerificationResponse)
+		reply := out.(*DeleteVerificationResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1210,106 +1092,24 @@ func _SettlementService_GetNetting0_HTTP_Handler(srv SettlementServiceHTTPServer
 	}
 }
 
-func _SettlementService_ConfirmNetting0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
+func _SettlementService_DeleteNetting0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ConfirmNettingRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceConfirmNetting)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ConfirmNetting(ctx, req.(*ConfirmNettingRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ConfirmNettingResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_CancelNetting0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CancelNettingRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceCancelNetting)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CancelNetting(ctx, req.(*CancelNettingRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CancelNettingResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_ReverseNetting0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ReverseNettingRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceReverseNetting)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ReverseNetting(ctx, req.(*ReverseNettingRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ReverseNettingResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_ListCommissions0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListCommissionsRequest
+		var in DeleteNettingRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationSettlementServiceListCommissions)
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSettlementServiceDeleteNetting)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListCommissions(ctx, req.(*ListCommissionsRequest))
+			return srv.DeleteNetting(ctx, req.(*DeleteNettingRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ListCommissionsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_ExportCommissions0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ExportCommissionsRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceExportCommissions)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ExportCommissions(ctx, req.(*ExportCommissionsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ExportCommissionsResponse)
+		reply := out.(*DeleteNettingResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1329,47 +1129,6 @@ func _SettlementService_ListCommissionEmployees0_HTTP_Handler(srv SettlementServ
 			return err
 		}
 		reply := out.(*ListCommissionEmployeesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_ListCommissionCandidates0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListCommissionCandidatesRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceListCommissionCandidates)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListCommissionCandidates(ctx, req.(*ListCommissionCandidatesRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListCommissionCandidatesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_GetCommission0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetCommissionRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceGetCommission)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetCommission(ctx, req.(*GetCommissionRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetCommissionResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1500,235 +1259,119 @@ func _SettlementService_CopyCommissionRule0_HTTP_Handler(srv SettlementServiceHT
 	}
 }
 
-func _SettlementService_PreviewCommission0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
+func _SettlementService_MarkCommissionApplicationsPaid0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in PreviewCommissionRequest
+		var in MarkCommissionApplicationsPaidRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationSettlementServicePreviewCommission)
+		http.SetOperation(ctx, OperationSettlementServiceMarkCommissionApplicationsPaid)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.PreviewCommission(ctx, req.(*PreviewCommissionRequest))
+			return srv.MarkCommissionApplicationsPaid(ctx, req.(*MarkCommissionApplicationsPaidRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*PreviewCommissionResponse)
+		reply := out.(*MarkCommissionApplicationsPaidResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _SettlementService_CreateCommission0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
+func _SettlementService_GetEmployeeCommissionEstimate0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in CreateCommissionRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceCreateCommission)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateCommission(ctx, req.(*CreateCommissionRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CreateCommissionResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_ConfirmCommission0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ConfirmCommissionRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceConfirmCommission)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ConfirmCommission(ctx, req.(*ConfirmCommissionRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ConfirmCommissionResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_PreviewCommissionPayment0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PreviewCommissionPaymentRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServicePreviewCommissionPayment)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.PreviewCommissionPayment(ctx, req.(*PreviewCommissionPaymentRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*PreviewCommissionPaymentResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_MarkCommissionPaid0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in MarkCommissionPaidRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceMarkCommissionPaid)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.MarkCommissionPaid(ctx, req.(*MarkCommissionPaidRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MarkCommissionPaidResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_CancelCommission0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CancelCommissionRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceCancelCommission)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CancelCommission(ctx, req.(*CancelCommissionRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CancelCommissionResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_CreateCommissionAdjustment0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CreateCommissionAdjustmentRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceCreateCommissionAdjustment)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateCommissionAdjustment(ctx, req.(*CreateCommissionAdjustmentRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CreateCommissionAdjustmentResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_ConfirmCommissionAdjustment0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ConfirmCommissionAdjustmentRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceConfirmCommissionAdjustment)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ConfirmCommissionAdjustment(ctx, req.(*ConfirmCommissionAdjustmentRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ConfirmCommissionAdjustmentResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_MarkCommissionAdjustmentPaid0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in MarkCommissionAdjustmentPaidRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceMarkCommissionAdjustmentPaid)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.MarkCommissionAdjustmentPaid(ctx, req.(*MarkCommissionAdjustmentPaidRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MarkCommissionAdjustmentPaidResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_CancelCommissionAdjustment0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CancelCommissionAdjustmentRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceCancelCommissionAdjustment)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CancelCommissionAdjustment(ctx, req.(*CancelCommissionAdjustmentRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CancelCommissionAdjustmentResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _SettlementService_ListCommissionAdjustments0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListCommissionAdjustmentsRequest
+		var in GetEmployeeCommissionEstimateRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationSettlementServiceListCommissionAdjustments)
+		http.SetOperation(ctx, OperationSettlementServiceGetEmployeeCommissionEstimate)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListCommissionAdjustments(ctx, req.(*ListCommissionAdjustmentsRequest))
+			return srv.GetEmployeeCommissionEstimate(ctx, req.(*GetEmployeeCommissionEstimateRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ListCommissionAdjustmentsResponse)
+		reply := out.(*GetEmployeeCommissionEstimateResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _SettlementService_ListCommissionManualAdjustments0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListCommissionManualAdjustmentsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSettlementServiceListCommissionManualAdjustments)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListCommissionManualAdjustments(ctx, req.(*ListCommissionManualAdjustmentsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListCommissionManualAdjustmentsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _SettlementService_CreateCommissionManualAdjustment0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CreateCommissionManualAdjustmentRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSettlementServiceCreateCommissionManualAdjustment)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateCommissionManualAdjustment(ctx, req.(*CreateCommissionManualAdjustmentRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*CreateCommissionManualAdjustmentResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _SettlementService_DeleteCommissionManualAdjustment0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteCommissionManualAdjustmentRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSettlementServiceDeleteCommissionManualAdjustment)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteCommissionManualAdjustment(ctx, req.(*DeleteCommissionManualAdjustmentRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*DeleteCommissionManualAdjustmentResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _SettlementService_ExportCommissionApplications0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ExportCommissionApplicationsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSettlementServiceExportCommissionApplications)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ExportCommissionApplications(ctx, req.(*ExportCommissionApplicationsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ExportCommissionApplicationsResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1818,28 +1461,6 @@ func _SettlementService_RejectCommissionApplication0_HTTP_Handler(srv Settlement
 	}
 }
 
-func _SettlementService_GetMyFeeSupplementAdjustmentSource0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetMyFeeSupplementAdjustmentSourceRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationSettlementServiceGetMyFeeSupplementAdjustmentSource)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetMyFeeSupplementAdjustmentSource(ctx, req.(*GetMyFeeSupplementAdjustmentSourceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetMyFeeSupplementAdjustmentSourceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
 type SettlementServiceHTTPClient interface {
 	// ApproveCommissionApplication ApproveCommissionApplication 整单批准：expected_version 防并发审批；批准只
 	// 确认申请内提成计算结果，不代表银行付款或工资发放。
@@ -1848,45 +1469,35 @@ type SettlementServiceHTTPClient interface {
 	// 增删入口：expected_version 防并发覆盖；已生效方案只允许当天或未来的变更生效日，
 	// 不物理删除历史分配。按 commission.manage 可写组织过滤。
 	AssignCommissionRuleEmployees(ctx context.Context, req *AssignCommissionRuleEmployeesRequest, opts ...http.CallOption) (rsp *AssignCommissionRuleEmployeesResponse, err error)
-	CancelCashflow(ctx context.Context, req *CancelCashflowRequest, opts ...http.CallOption) (rsp *CancelCashflowResponse, err error)
-	CancelCommission(ctx context.Context, req *CancelCommissionRequest, opts ...http.CallOption) (rsp *CancelCommissionResponse, err error)
-	CancelCommissionAdjustment(ctx context.Context, req *CancelCommissionAdjustmentRequest, opts ...http.CallOption) (rsp *CancelCommissionAdjustmentResponse, err error)
 	CancelInvoice(ctx context.Context, req *CancelInvoiceRequest, opts ...http.CallOption) (rsp *CancelInvoiceResponse, err error)
-	CancelNetting(ctx context.Context, req *CancelNettingRequest, opts ...http.CallOption) (rsp *CancelNettingResponse, err error)
-	ConfirmCashflow(ctx context.Context, req *ConfirmCashflowRequest, opts ...http.CallOption) (rsp *ConfirmCashflowResponse, err error)
-	ConfirmCommission(ctx context.Context, req *ConfirmCommissionRequest, opts ...http.CallOption) (rsp *ConfirmCommissionResponse, err error)
-	ConfirmCommissionAdjustment(ctx context.Context, req *ConfirmCommissionAdjustmentRequest, opts ...http.CallOption) (rsp *ConfirmCommissionAdjustmentResponse, err error)
-	ConfirmNetting(ctx context.Context, req *ConfirmNettingRequest, opts ...http.CallOption) (rsp *ConfirmNettingResponse, err error)
 	// CopyCommissionRule CopyCommissionRule 实现【复制为新方案】：新方案以当天或未来日期生效，源方案
 	// 终止日衔接为新方案生效日前一日。按 commission.manage 可写组织过滤。
 	CopyCommissionRule(ctx context.Context, req *CopyCommissionRuleRequest, opts ...http.CallOption) (rsp *CopyCommissionRuleResponse, err error)
 	CreateBill(ctx context.Context, req *CreateBillRequest, opts ...http.CallOption) (rsp *CreateBillResponse, err error)
 	CreateBillBatch(ctx context.Context, req *CreateBillBatchRequest, opts ...http.CallOption) (rsp *CreateBillBatchResponse, err error)
 	CreateCashflow(ctx context.Context, req *CreateCashflowRequest, opts ...http.CallOption) (rsp *CreateCashflowResponse, err error)
-	CreateCommission(ctx context.Context, req *CreateCommissionRequest, opts ...http.CallOption) (rsp *CreateCommissionResponse, err error)
-	CreateCommissionAdjustment(ctx context.Context, req *CreateCommissionAdjustmentRequest, opts ...http.CallOption) (rsp *CreateCommissionAdjustmentResponse, err error)
+	CreateCommissionManualAdjustment(ctx context.Context, req *CreateCommissionManualAdjustmentRequest, opts ...http.CallOption) (rsp *CreateCommissionManualAdjustmentResponse, err error)
 	CreateCommissionRule(ctx context.Context, req *CreateCommissionRuleRequest, opts ...http.CallOption) (rsp *CreateCommissionRuleResponse, err error)
 	CreateNetting(ctx context.Context, req *CreateNettingRequest, opts ...http.CallOption) (rsp *CreateNettingResponse, err error)
 	CreateVerification(ctx context.Context, req *CreateVerificationRequest, opts ...http.CallOption) (rsp *CreateVerificationResponse, err error)
 	// DeleteBill DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
 	DeleteBill(ctx context.Context, req *DeleteBillRequest, opts ...http.CallOption) (rsp *DeleteBillResponse, err error)
-	ExportCommissions(ctx context.Context, req *ExportCommissionsRequest, opts ...http.CallOption) (rsp *ExportCommissionsResponse, err error)
+	DeleteCashflow(ctx context.Context, req *DeleteCashflowRequest, opts ...http.CallOption) (rsp *DeleteCashflowResponse, err error)
+	DeleteCommissionManualAdjustment(ctx context.Context, req *DeleteCommissionManualAdjustmentRequest, opts ...http.CallOption) (rsp *DeleteCommissionManualAdjustmentResponse, err error)
+	DeleteNetting(ctx context.Context, req *DeleteNettingRequest, opts ...http.CallOption) (rsp *DeleteNettingResponse, err error)
+	DeleteVerification(ctx context.Context, req *DeleteVerificationRequest, opts ...http.CallOption) (rsp *DeleteVerificationResponse, err error)
+	ExportCommissionApplications(ctx context.Context, req *ExportCommissionApplicationsRequest, opts ...http.CallOption) (rsp *ExportCommissionApplicationsResponse, err error)
 	GetBill(ctx context.Context, req *GetBillRequest, opts ...http.CallOption) (rsp *GetBillResponse, err error)
 	// GetBilledFeeEditPolicy GetBilledFeeEditPolicy 获取账单创建后的费用修改策略。
 	GetBilledFeeEditPolicy(ctx context.Context, req *GetBilledFeeEditPolicyRequest, opts ...http.CallOption) (rsp *GetBilledFeeEditPolicyResponse, err error)
-	GetCommission(ctx context.Context, req *GetCommissionRequest, opts ...http.CallOption) (rsp *GetCommissionResponse, err error)
 	// GetCommissionApplication GetCommissionApplication 单张申请详情：申请头审计字段与明细快照下钻。
 	GetCommissionApplication(ctx context.Context, req *GetCommissionApplicationRequest, opts ...http.CallOption) (rsp *GetCommissionApplicationResponse, err error)
 	// GetCreditLimitControlPolicy GetCreditLimitControlPolicy 获取往来单位信用额度管控策略。
 	GetCreditLimitControlPolicy(ctx context.Context, req *GetCreditLimitControlPolicyRequest, opts ...http.CallOption) (rsp *GetCreditLimitControlPolicyResponse, err error)
+	GetEmployeeCommissionEstimate(ctx context.Context, req *GetEmployeeCommissionEstimateRequest, opts ...http.CallOption) (rsp *GetEmployeeCommissionEstimateResponse, err error)
 	GetFeeLedgerOrderDetail(ctx context.Context, req *GetFeeLedgerOrderDetailRequest, opts ...http.CallOption) (rsp *GetFeeLedgerOrderDetailResponse, err error)
 	GetInvoice(ctx context.Context, req *GetInvoiceRequest, opts ...http.CallOption) (rsp *GetInvoiceResponse, err error)
 	GetInvoiceRevisionImpact(ctx context.Context, req *GetInvoiceRevisionImpactRequest, opts ...http.CallOption) (rsp *GetInvoiceRevisionImpactResponse, err error)
-	// GetMyFeeSupplementAdjustmentSource GetMyFeeSupplementAdjustmentSource 员工本人专属冲减来源最小详情：只返回
-	// employee_id 等于当前用户且具备组织成员关系的补录冲减调整的订单号、原提成号、
-	// 补录费用摘要、建议金额、状态与生成时间；不要求组织级 commission.read，
-	// 查询他人调整稳定返回不存在，不泄露记录事实。
-	GetMyFeeSupplementAdjustmentSource(ctx context.Context, req *GetMyFeeSupplementAdjustmentSourceRequest, opts ...http.CallOption) (rsp *GetMyFeeSupplementAdjustmentSourceResponse, err error)
 	GetNetting(ctx context.Context, req *GetNettingRequest, opts ...http.CallOption) (rsp *GetNettingResponse, err error)
 	ListBillCreationCandidates(ctx context.Context, req *ListBillCreationCandidatesRequest, opts ...http.CallOption) (rsp *ListBillCreationCandidatesResponse, err error)
 	// ListBillFeeCandidates ListBillFeeCandidates 返回可加入指定账单的未建账费用：同公司、同收付方向、同币种与本币、同结算单位，
@@ -1896,23 +1507,11 @@ type SettlementServiceHTTPClient interface {
 	ListBillSettlementAccountUpdateCandidates(ctx context.Context, req *ListBillSettlementAccountUpdateCandidatesRequest, opts ...http.CallOption) (rsp *ListBillSettlementAccountUpdateCandidatesResponse, err error)
 	ListBills(ctx context.Context, req *ListBillsRequest, opts ...http.CallOption) (rsp *ListBillsResponse, err error)
 	ListCashflows(ctx context.Context, req *ListCashflowsRequest, opts ...http.CallOption) (rsp *ListCashflowsResponse, err error)
-	// ListCommissionAdjustments ListCommissionAdjustments 财务调整列表：服务端分页，支持状态、来源、员工与
-	// 订单号/提成号关键字过滤，默认 created_at 倒序；组织范围按 commission.read 解析。
-	ListCommissionAdjustments(ctx context.Context, req *ListCommissionAdjustmentsRequest, opts ...http.CallOption) (rsp *ListCommissionAdjustmentsResponse, err error)
-	// ListCommissionApplications 月度提成申请：财务按员工申请批次整单处理。列表与详情沿用目标组织
-	// commission.read；批准与驳回沿用 commission.manage 并按当前组织实时鉴权。
-	// ListCommissionApplications 组织内申请批次列表：按员工/状态/提交月过滤，服务端分页。
+	// ListCommissionApplications ListCommissionApplications 组织内申请批次列表：按员工/状态/提交月过滤，服务端分页。
 	ListCommissionApplications(ctx context.Context, req *ListCommissionApplicationsRequest, opts ...http.CallOption) (rsp *ListCommissionApplicationsResponse, err error)
-	// ListCommissionCandidates ListCommissionCandidates 按来源单发现「员工 + 人员身份 + 已解析方案」的计提
-	// 候选：来源二选一，服务端按来源订单提成归属与归属日期自动解析唯一有效方案，
-	// 不再接受客户端指定规则。按 commission.manage 可写组织过滤。
-	ListCommissionCandidates(ctx context.Context, req *ListCommissionCandidatesRequest, opts ...http.CallOption) (rsp *ListCommissionCandidatesResponse, err error)
 	ListCommissionEmployees(ctx context.Context, req *ListCommissionEmployeesRequest, opts ...http.CallOption) (rsp *ListCommissionEmployeesResponse, err error)
-	// ListCommissionNettingCandidates ListCommissionNettingCandidates 为对冲提成提供已确认且存在应收分摊的对冲单候选，按 commission.manage 可写组织过滤。
-	ListCommissionNettingCandidates(ctx context.Context, req *ListCommissionNettingCandidatesRequest, opts ...http.CallOption) (rsp *ListCommissionNettingCandidatesResponse, err error)
+	ListCommissionManualAdjustments(ctx context.Context, req *ListCommissionManualAdjustmentsRequest, opts ...http.CallOption) (rsp *ListCommissionManualAdjustmentsResponse, err error)
 	ListCommissionRules(ctx context.Context, req *ListCommissionRulesRequest, opts ...http.CallOption) (rsp *ListCommissionRulesResponse, err error)
-	ListCommissionVerificationCandidates(ctx context.Context, req *ListCommissionVerificationCandidatesRequest, opts ...http.CallOption) (rsp *ListCommissionVerificationCandidatesResponse, err error)
-	ListCommissions(ctx context.Context, req *ListCommissionsRequest, opts ...http.CallOption) (rsp *ListCommissionsResponse, err error)
 	// ListFeeLedger ListFeeLedger 获取当前组织全部业务线的应收应付费用总台账。
 	ListFeeLedger(ctx context.Context, req *ListFeeLedgerRequest, opts ...http.CallOption) (rsp *ListFeeLedgerResponse, err error)
 	ListFinanceSettlementPartyOptions(ctx context.Context, req *ListFinanceSettlementPartyOptionsRequest, opts ...http.CallOption) (rsp *ListFinanceSettlementPartyOptionsResponse, err error)
@@ -1920,25 +1519,19 @@ type SettlementServiceHTTPClient interface {
 	ListInvoiceProfilesForBill(ctx context.Context, req *ListInvoiceProfilesForBillRequest, opts ...http.CallOption) (rsp *ListInvoiceProfilesForBillResponse, err error)
 	ListInvoiceProfilesForParty(ctx context.Context, req *ListInvoiceProfilesForPartyRequest, opts ...http.CallOption) (rsp *ListInvoiceProfilesForPartyResponse, err error)
 	ListInvoices(ctx context.Context, req *ListInvoicesRequest, opts ...http.CallOption) (rsp *ListInvoicesResponse, err error)
-	// ListNettings 对冲单：按组织、结算单位和账单币种预览双方未结余额，创建、确认、取消与反转同币种抵销。
+	// ListNettings 对冲单：按组织、结算单位和账单币种预览双方未结余额，提交即生效，按同账单结算顺序删除。
 	ListNettings(ctx context.Context, req *ListNettingsRequest, opts ...http.CallOption) (rsp *ListNettingsResponse, err error)
 	ListVerificationBillCandidates(ctx context.Context, req *ListVerificationBillCandidatesRequest, opts ...http.CallOption) (rsp *ListVerificationBillCandidatesResponse, err error)
 	ListVerificationCashflowCandidates(ctx context.Context, req *ListVerificationCashflowCandidatesRequest, opts ...http.CallOption) (rsp *ListVerificationCashflowCandidatesResponse, err error)
 	ListVerifications(ctx context.Context, req *ListVerificationsRequest, opts ...http.CallOption) (rsp *ListVerificationsResponse, err error)
-	MarkCommissionAdjustmentPaid(ctx context.Context, req *MarkCommissionAdjustmentPaidRequest, opts ...http.CallOption) (rsp *MarkCommissionAdjustmentPaidResponse, err error)
-	MarkCommissionPaid(ctx context.Context, req *MarkCommissionPaidRequest, opts ...http.CallOption) (rsp *MarkCommissionPaidResponse, err error)
+	MarkCommissionApplicationsPaid(ctx context.Context, req *MarkCommissionApplicationsPaidRequest, opts ...http.CallOption) (rsp *MarkCommissionApplicationsPaidResponse, err error)
 	PreviewBillBatch(ctx context.Context, req *PreviewBillBatchRequest, opts ...http.CallOption) (rsp *PreviewBillBatchResponse, err error)
-	PreviewCommission(ctx context.Context, req *PreviewCommissionRequest, opts ...http.CallOption) (rsp *PreviewCommissionResponse, err error)
-	PreviewCommissionPayment(ctx context.Context, req *PreviewCommissionPaymentRequest, opts ...http.CallOption) (rsp *PreviewCommissionPaymentResponse, err error)
 	PreviewNetting(ctx context.Context, req *PreviewNettingRequest, opts ...http.CallOption) (rsp *PreviewNettingResponse, err error)
 	RedFlushInvoice(ctx context.Context, req *RedFlushInvoiceRequest, opts ...http.CallOption) (rsp *RedFlushInvoiceResponse, err error)
 	RegisterInvoices(ctx context.Context, req *RegisterInvoicesRequest, opts ...http.CallOption) (rsp *RegisterInvoicesResponse, err error)
-	// RejectCommissionApplication RejectCommissionApplication 整单驳回：原因必填；驳回后员工只能在原申请上重提，
-	// 不产生同月替代申请。
+	// RejectCommissionApplication RejectCommissionApplication 整单驳回：原因必填；员工可删除申请或按原提交月重新计算。
 	RejectCommissionApplication(ctx context.Context, req *RejectCommissionApplicationRequest, opts ...http.CallOption) (rsp *RejectCommissionApplicationResponse, err error)
 	RemoveCommissionRuleEmployees(ctx context.Context, req *RemoveCommissionRuleEmployeesRequest, opts ...http.CallOption) (rsp *RemoveCommissionRuleEmployeesResponse, err error)
-	ReverseNetting(ctx context.Context, req *ReverseNettingRequest, opts ...http.CallOption) (rsp *ReverseNettingResponse, err error)
-	ReverseVerification(ctx context.Context, req *ReverseVerificationRequest, opts ...http.CallOption) (rsp *ReverseVerificationResponse, err error)
 	ReviseInvoiceRegistrations(ctx context.Context, req *ReviseInvoiceRegistrationsRequest, opts ...http.CallOption) (rsp *ReviseInvoiceRegistrationsResponse, err error)
 	RevokeBillInvoiceExemption(ctx context.Context, req *RevokeBillInvoiceExemptionRequest, opts ...http.CallOption) (rsp *RevokeBillInvoiceExemptionResponse, err error)
 	// SetBillInvoiceExemption 免票与撤销保留独立决定及原因，不产生虚构发票或核销事实。
@@ -2001,57 +1594,6 @@ func (c *SettlementServiceHTTPClientImpl) AssignCommissionRuleEmployees(ctx cont
 	return &out, nil
 }
 
-func (c *SettlementServiceHTTPClientImpl) CancelCashflow(ctx context.Context, in *CancelCashflowRequest, opts ...http.CallOption) (*CancelCashflowResponse, error) {
-	var out CancelCashflowResponse
-	pattern := "/api/v1/finance/cashflows/{id}/cancel"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceCancelCashflow),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) CancelCommission(ctx context.Context, in *CancelCommissionRequest, opts ...http.CallOption) (*CancelCommissionResponse, error) {
-	var out CancelCommissionResponse
-	pattern := "/api/v1/finance/commissions/{id}/cancel"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceCancelCommission),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) CancelCommissionAdjustment(ctx context.Context, in *CancelCommissionAdjustmentRequest, opts ...http.CallOption) (*CancelCommissionAdjustmentResponse, error) {
-	var out CancelCommissionAdjustmentResponse
-	pattern := "/api/v1/finance/commission-adjustments/{id}/cancel"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceCancelCommissionAdjustment),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 func (c *SettlementServiceHTTPClientImpl) CancelInvoice(ctx context.Context, in *CancelInvoiceRequest, opts ...http.CallOption) (*CancelInvoiceResponse, error) {
 	var out CancelInvoiceResponse
 	pattern := "/api/v1/finance/invoices/{id}/cancel"
@@ -2060,91 +1602,6 @@ func (c *SettlementServiceHTTPClientImpl) CancelInvoice(ctx context.Context, in 
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationSettlementServiceCancelInvoice),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) CancelNetting(ctx context.Context, in *CancelNettingRequest, opts ...http.CallOption) (*CancelNettingResponse, error) {
-	var out CancelNettingResponse
-	pattern := "/api/v1/finance/nettings/{id}/cancel"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceCancelNetting),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) ConfirmCashflow(ctx context.Context, in *ConfirmCashflowRequest, opts ...http.CallOption) (*ConfirmCashflowResponse, error) {
-	var out ConfirmCashflowResponse
-	pattern := "/api/v1/finance/cashflows/{id}/confirm"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceConfirmCashflow),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) ConfirmCommission(ctx context.Context, in *ConfirmCommissionRequest, opts ...http.CallOption) (*ConfirmCommissionResponse, error) {
-	var out ConfirmCommissionResponse
-	pattern := "/api/v1/finance/commissions/{id}/confirm"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceConfirmCommission),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) ConfirmCommissionAdjustment(ctx context.Context, in *ConfirmCommissionAdjustmentRequest, opts ...http.CallOption) (*ConfirmCommissionAdjustmentResponse, error) {
-	var out ConfirmCommissionAdjustmentResponse
-	pattern := "/api/v1/finance/commission-adjustments/{id}/confirm"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceConfirmCommissionAdjustment),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) ConfirmNetting(ctx context.Context, in *ConfirmNettingRequest, opts ...http.CallOption) (*ConfirmNettingResponse, error) {
-	var out ConfirmNettingResponse
-	pattern := "/api/v1/finance/nettings/{id}/confirm"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceConfirmNetting),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -2224,31 +1681,14 @@ func (c *SettlementServiceHTTPClientImpl) CreateCashflow(ctx context.Context, in
 	return &out, nil
 }
 
-func (c *SettlementServiceHTTPClientImpl) CreateCommission(ctx context.Context, in *CreateCommissionRequest, opts ...http.CallOption) (*CreateCommissionResponse, error) {
-	var out CreateCommissionResponse
-	pattern := "/api/v1/finance/commissions"
+func (c *SettlementServiceHTTPClientImpl) CreateCommissionManualAdjustment(ctx context.Context, in *CreateCommissionManualAdjustmentRequest, opts ...http.CallOption) (*CreateCommissionManualAdjustmentResponse, error) {
+	var out CreateCommissionManualAdjustmentResponse
+	pattern := "/api/v1/finance/commission-manual-adjustments"
 	path := http.BuildPath(pattern, in)
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceCreateCommission),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) CreateCommissionAdjustment(ctx context.Context, in *CreateCommissionAdjustmentRequest, opts ...http.CallOption) (*CreateCommissionAdjustmentResponse, error) {
-	var out CreateCommissionAdjustmentResponse
-	pattern := "/api/v1/finance/commissions/{commission_id}/adjustments"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceCreateCommissionAdjustment),
+		http.Operation(OperationSettlementServiceCreateCommissionManualAdjustment),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -2326,13 +1766,77 @@ func (c *SettlementServiceHTTPClientImpl) DeleteBill(ctx context.Context, in *De
 	return &out, nil
 }
 
-func (c *SettlementServiceHTTPClientImpl) ExportCommissions(ctx context.Context, in *ExportCommissionsRequest, opts ...http.CallOption) (*ExportCommissionsResponse, error) {
-	var out ExportCommissionsResponse
-	pattern := "/api/v1/finance/commissions/export"
+func (c *SettlementServiceHTTPClientImpl) DeleteCashflow(ctx context.Context, in *DeleteCashflowRequest, opts ...http.CallOption) (*DeleteCashflowResponse, error) {
+	var out DeleteCashflowResponse
+	pattern := "/api/v1/finance/cashflows/{id}"
 	path := http.BuildPath(pattern, in, http.WithQueryParams())
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
-		http.Operation(OperationSettlementServiceExportCommissions),
+		http.Operation(OperationSettlementServiceDeleteCashflow),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *SettlementServiceHTTPClientImpl) DeleteCommissionManualAdjustment(ctx context.Context, in *DeleteCommissionManualAdjustmentRequest, opts ...http.CallOption) (*DeleteCommissionManualAdjustmentResponse, error) {
+	var out DeleteCommissionManualAdjustmentResponse
+	pattern := "/api/v1/finance/commission-manual-adjustments/{id}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationSettlementServiceDeleteCommissionManualAdjustment),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *SettlementServiceHTTPClientImpl) DeleteNetting(ctx context.Context, in *DeleteNettingRequest, opts ...http.CallOption) (*DeleteNettingResponse, error) {
+	var out DeleteNettingResponse
+	pattern := "/api/v1/finance/nettings/{id}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationSettlementServiceDeleteNetting),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *SettlementServiceHTTPClientImpl) DeleteVerification(ctx context.Context, in *DeleteVerificationRequest, opts ...http.CallOption) (*DeleteVerificationResponse, error) {
+	var out DeleteVerificationResponse
+	pattern := "/api/v1/finance/verifications/{id}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationSettlementServiceDeleteVerification),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *SettlementServiceHTTPClientImpl) ExportCommissionApplications(ctx context.Context, in *ExportCommissionApplicationsRequest, opts ...http.CallOption) (*ExportCommissionApplicationsResponse, error) {
+	var out ExportCommissionApplicationsResponse
+	pattern := "/api/v1/finance/commission-applications/export"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationSettlementServiceExportCommissionApplications),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
@@ -2375,22 +1879,6 @@ func (c *SettlementServiceHTTPClientImpl) GetBilledFeeEditPolicy(ctx context.Con
 	return &out, nil
 }
 
-func (c *SettlementServiceHTTPClientImpl) GetCommission(ctx context.Context, in *GetCommissionRequest, opts ...http.CallOption) (*GetCommissionResponse, error) {
-	var out GetCommissionResponse
-	pattern := "/api/v1/finance/commissions/{id}"
-	path := http.BuildPath(pattern, in, http.WithQueryParams())
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.Operation(OperationSettlementServiceGetCommission),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // GetCommissionApplication GetCommissionApplication 单张申请详情：申请头审计字段与明细快照下钻。
 func (c *SettlementServiceHTTPClientImpl) GetCommissionApplication(ctx context.Context, in *GetCommissionApplicationRequest, opts ...http.CallOption) (*GetCommissionApplicationResponse, error) {
 	var out GetCommissionApplicationResponse
@@ -2416,6 +1904,22 @@ func (c *SettlementServiceHTTPClientImpl) GetCreditLimitControlPolicy(ctx contex
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationSettlementServiceGetCreditLimitControlPolicy),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *SettlementServiceHTTPClientImpl) GetEmployeeCommissionEstimate(ctx context.Context, in *GetEmployeeCommissionEstimateRequest, opts ...http.CallOption) (*GetEmployeeCommissionEstimateResponse, error) {
+	var out GetEmployeeCommissionEstimateResponse
+	pattern := "/api/v1/finance/commission-estimate"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationSettlementServiceGetEmployeeCommissionEstimate),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
@@ -2464,26 +1968,6 @@ func (c *SettlementServiceHTTPClientImpl) GetInvoiceRevisionImpact(ctx context.C
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationSettlementServiceGetInvoiceRevisionImpact),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetMyFeeSupplementAdjustmentSource GetMyFeeSupplementAdjustmentSource 员工本人专属冲减来源最小详情：只返回
-// employee_id 等于当前用户且具备组织成员关系的补录冲减调整的订单号、原提成号、
-// 补录费用摘要、建议金额、状态与生成时间；不要求组织级 commission.read，
-// 查询他人调整稳定返回不存在，不泄露记录事实。
-func (c *SettlementServiceHTTPClientImpl) GetMyFeeSupplementAdjustmentSource(ctx context.Context, in *GetMyFeeSupplementAdjustmentSourceRequest, opts ...http.CallOption) (*GetMyFeeSupplementAdjustmentSourceResponse, error) {
-	var out GetMyFeeSupplementAdjustmentSourceResponse
-	pattern := "/api/v1/finance/commission-adjustments/{id}/my-supplement-source"
-	path := http.BuildPath(pattern, in, http.WithQueryParams())
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.Operation(OperationSettlementServiceGetMyFeeSupplementAdjustmentSource),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
@@ -2607,27 +2091,7 @@ func (c *SettlementServiceHTTPClientImpl) ListCashflows(ctx context.Context, in 
 	return &out, nil
 }
 
-// ListCommissionAdjustments ListCommissionAdjustments 财务调整列表：服务端分页，支持状态、来源、员工与
-// 订单号/提成号关键字过滤，默认 created_at 倒序；组织范围按 commission.read 解析。
-func (c *SettlementServiceHTTPClientImpl) ListCommissionAdjustments(ctx context.Context, in *ListCommissionAdjustmentsRequest, opts ...http.CallOption) (*ListCommissionAdjustmentsResponse, error) {
-	var out ListCommissionAdjustmentsResponse
-	pattern := "/api/v1/finance/commission-adjustments"
-	path := http.BuildPath(pattern, in, http.WithQueryParams())
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.Operation(OperationSettlementServiceListCommissionAdjustments),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListCommissionApplications 月度提成申请：财务按员工申请批次整单处理。列表与详情沿用目标组织
-// commission.read；批准与驳回沿用 commission.manage 并按当前组织实时鉴权。
-// ListCommissionApplications 组织内申请批次列表：按员工/状态/提交月过滤，服务端分页。
+// ListCommissionApplications ListCommissionApplications 组织内申请批次列表：按员工/状态/提交月过滤，服务端分页。
 func (c *SettlementServiceHTTPClientImpl) ListCommissionApplications(ctx context.Context, in *ListCommissionApplicationsRequest, opts ...http.CallOption) (*ListCommissionApplicationsResponse, error) {
 	var out ListCommissionApplicationsResponse
 	pattern := "/api/v1/finance/commission-applications"
@@ -2635,25 +2099,6 @@ func (c *SettlementServiceHTTPClientImpl) ListCommissionApplications(ctx context
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationSettlementServiceListCommissionApplications),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListCommissionCandidates ListCommissionCandidates 按来源单发现「员工 + 人员身份 + 已解析方案」的计提
-// 候选：来源二选一，服务端按来源订单提成归属与归属日期自动解析唯一有效方案，
-// 不再接受客户端指定规则。按 commission.manage 可写组织过滤。
-func (c *SettlementServiceHTTPClientImpl) ListCommissionCandidates(ctx context.Context, in *ListCommissionCandidatesRequest, opts ...http.CallOption) (*ListCommissionCandidatesResponse, error) {
-	var out ListCommissionCandidatesResponse
-	pattern := "/api/v1/finance/commissions/candidates"
-	path := http.BuildPath(pattern, in, http.WithQueryParams())
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.Operation(OperationSettlementServiceListCommissionCandidates),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
@@ -2679,14 +2124,13 @@ func (c *SettlementServiceHTTPClientImpl) ListCommissionEmployees(ctx context.Co
 	return &out, nil
 }
 
-// ListCommissionNettingCandidates ListCommissionNettingCandidates 为对冲提成提供已确认且存在应收分摊的对冲单候选，按 commission.manage 可写组织过滤。
-func (c *SettlementServiceHTTPClientImpl) ListCommissionNettingCandidates(ctx context.Context, in *ListCommissionNettingCandidatesRequest, opts ...http.CallOption) (*ListCommissionNettingCandidatesResponse, error) {
-	var out ListCommissionNettingCandidatesResponse
-	pattern := "/api/v1/finance/commissions/netting-candidates"
+func (c *SettlementServiceHTTPClientImpl) ListCommissionManualAdjustments(ctx context.Context, in *ListCommissionManualAdjustmentsRequest, opts ...http.CallOption) (*ListCommissionManualAdjustmentsResponse, error) {
+	var out ListCommissionManualAdjustmentsResponse
+	pattern := "/api/v1/finance/commission-manual-adjustments"
 	path := http.BuildPath(pattern, in, http.WithQueryParams())
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
-		http.Operation(OperationSettlementServiceListCommissionNettingCandidates),
+		http.Operation(OperationSettlementServiceListCommissionManualAdjustments),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
@@ -2703,38 +2147,6 @@ func (c *SettlementServiceHTTPClientImpl) ListCommissionRules(ctx context.Contex
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationSettlementServiceListCommissionRules),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) ListCommissionVerificationCandidates(ctx context.Context, in *ListCommissionVerificationCandidatesRequest, opts ...http.CallOption) (*ListCommissionVerificationCandidatesResponse, error) {
-	var out ListCommissionVerificationCandidatesResponse
-	pattern := "/api/v1/finance/commissions/verification-candidates"
-	path := http.BuildPath(pattern, in, http.WithQueryParams())
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.Operation(OperationSettlementServiceListCommissionVerificationCandidates),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) ListCommissions(ctx context.Context, in *ListCommissionsRequest, opts ...http.CallOption) (*ListCommissionsResponse, error) {
-	var out ListCommissionsResponse
-	pattern := "/api/v1/finance/commissions"
-	path := http.BuildPath(pattern, in, http.WithQueryParams())
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.Operation(OperationSettlementServiceListCommissions),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
@@ -2841,7 +2253,7 @@ func (c *SettlementServiceHTTPClientImpl) ListInvoices(ctx context.Context, in *
 	return &out, nil
 }
 
-// ListNettings 对冲单：按组织、结算单位和账单币种预览双方未结余额，创建、确认、取消与反转同币种抵销。
+// ListNettings 对冲单：按组织、结算单位和账单币种预览双方未结余额，提交即生效，按同账单结算顺序删除。
 func (c *SettlementServiceHTTPClientImpl) ListNettings(ctx context.Context, in *ListNettingsRequest, opts ...http.CallOption) (*ListNettingsResponse, error) {
 	var out ListNettingsResponse
 	pattern := "/api/v1/finance/nettings"
@@ -2906,31 +2318,14 @@ func (c *SettlementServiceHTTPClientImpl) ListVerifications(ctx context.Context,
 	return &out, nil
 }
 
-func (c *SettlementServiceHTTPClientImpl) MarkCommissionAdjustmentPaid(ctx context.Context, in *MarkCommissionAdjustmentPaidRequest, opts ...http.CallOption) (*MarkCommissionAdjustmentPaidResponse, error) {
-	var out MarkCommissionAdjustmentPaidResponse
-	pattern := "/api/v1/finance/commission-adjustments/{id}/paid"
+func (c *SettlementServiceHTTPClientImpl) MarkCommissionApplicationsPaid(ctx context.Context, in *MarkCommissionApplicationsPaidRequest, opts ...http.CallOption) (*MarkCommissionApplicationsPaidResponse, error) {
+	var out MarkCommissionApplicationsPaidResponse
+	pattern := "/api/v1/finance/commission-applications/paid"
 	path := http.BuildPath(pattern, in)
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceMarkCommissionAdjustmentPaid),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) MarkCommissionPaid(ctx context.Context, in *MarkCommissionPaidRequest, opts ...http.CallOption) (*MarkCommissionPaidResponse, error) {
-	var out MarkCommissionPaidResponse
-	pattern := "/api/v1/finance/commissions/{id}/paid"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceMarkCommissionPaid),
+		http.Operation(OperationSettlementServiceMarkCommissionApplicationsPaid),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -2948,40 +2343,6 @@ func (c *SettlementServiceHTTPClientImpl) PreviewBillBatch(ctx context.Context, 
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationSettlementServicePreviewBillBatch),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) PreviewCommission(ctx context.Context, in *PreviewCommissionRequest, opts ...http.CallOption) (*PreviewCommissionResponse, error) {
-	var out PreviewCommissionResponse
-	pattern := "/api/v1/finance/commissions/preview"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServicePreviewCommission),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) PreviewCommissionPayment(ctx context.Context, in *PreviewCommissionPaymentRequest, opts ...http.CallOption) (*PreviewCommissionPaymentResponse, error) {
-	var out PreviewCommissionPaymentResponse
-	pattern := "/api/v1/finance/commissions/{id}/payment-preview"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServicePreviewCommissionPayment),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -3042,8 +2403,7 @@ func (c *SettlementServiceHTTPClientImpl) RegisterInvoices(ctx context.Context, 
 	return &out, nil
 }
 
-// RejectCommissionApplication RejectCommissionApplication 整单驳回：原因必填；驳回后员工只能在原申请上重提，
-// 不产生同月替代申请。
+// RejectCommissionApplication RejectCommissionApplication 整单驳回：原因必填；员工可删除申请或按原提交月重新计算。
 func (c *SettlementServiceHTTPClientImpl) RejectCommissionApplication(ctx context.Context, in *RejectCommissionApplicationRequest, opts ...http.CallOption) (*RejectCommissionApplicationResponse, error) {
 	var out RejectCommissionApplicationResponse
 	pattern := "/api/v1/finance/commission-applications/{id}/reject"
@@ -3069,40 +2429,6 @@ func (c *SettlementServiceHTTPClientImpl) RemoveCommissionRuleEmployees(ctx cont
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationSettlementServiceRemoveCommissionRuleEmployees),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) ReverseNetting(ctx context.Context, in *ReverseNettingRequest, opts ...http.CallOption) (*ReverseNettingResponse, error) {
-	var out ReverseNettingResponse
-	pattern := "/api/v1/finance/nettings/{id}/reverse"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceReverseNetting),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *SettlementServiceHTTPClientImpl) ReverseVerification(ctx context.Context, in *ReverseVerificationRequest, opts ...http.CallOption) (*ReverseVerificationResponse, error) {
-	var out ReverseVerificationResponse
-	pattern := "/api/v1/finance/verifications/{id}/reverse"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationSettlementServiceReverseVerification),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)

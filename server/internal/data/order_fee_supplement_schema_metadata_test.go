@@ -24,15 +24,13 @@ type feeSupplementIndexSnapshot struct {
 }
 
 var feeSupplementFKSnapshots = map[string][]feeSupplementFKSnapshot{
-	"order_fees":                     snapshotFKs(migrate.OrderFeesTable),
-	"finance_commission_adjustments": snapshotFKs(migrate.FinanceCommissionAdjustmentsTable),
-	"order_fee_supplement_requests":  snapshotFKs(migrate.OrderFeeSupplementRequestsTable),
+	"order_fees":                    snapshotFKs(migrate.OrderFeesTable),
+	"order_fee_supplement_requests": snapshotFKs(migrate.OrderFeeSupplementRequestsTable),
 }
 
 var feeSupplementIndexSnapshots = map[string]feeSupplementIndexSnapshot{
-	"orderfee_supplement_request_id": snapshotIndex(migrate.OrderFeesTable, "orderfee_supplement_request_id"),
-	"financecommissionadjustment_commission_id_order_id_source_type_source_fee_supplement_request_id": snapshotIndex(migrate.FinanceCommissionAdjustmentsTable, "financecommissionadjustment_commission_id_order_id_source_type_source_fee_supplement_request_id"),
-	"orderfeesupplementrequest_organization_id_idempotency_key":                                       snapshotIndex(migrate.OrderFeeSupplementRequestsTable, "orderfeesupplementrequest_organization_id_idempotency_key"),
+	"orderfee_supplement_request_id":                            snapshotIndex(migrate.OrderFeesTable, "orderfee_supplement_request_id"),
+	"orderfeesupplementrequest_organization_id_idempotency_key": snapshotIndex(migrate.OrderFeeSupplementRequestsTable, "orderfeesupplementrequest_organization_id_idempotency_key"),
 }
 
 func snapshotFKs(table *entsqlschema.Table) []feeSupplementFKSnapshot {
@@ -78,12 +76,6 @@ func TestFeeSupplementSchemaFKMetadata(t *testing.T) {
 			name:     "order_fees 补录申请外键必须 NO ACTION",
 			table:    "order_fees",
 			symbol:   "order_fees_order_fee_supplement_requests_fees",
-			onDelete: entsqlschema.NoAction,
-		},
-		{
-			name:     "finance_commission_adjustments 补录申请外键必须 NO ACTION",
-			table:    "finance_commission_adjustments",
-			symbol:   "finance_commission_adjustments_order_fee_supplement_requests_commission_adjustments",
 			onDelete: entsqlschema.NoAction,
 		},
 		{
@@ -137,10 +129,6 @@ func TestFeeSupplementSourceUniqueIndexMetadata(t *testing.T) {
 		{
 			name:    "orderfee_supplement_request_id",
 			columns: []string{"supplement_request_id"},
-		},
-		{
-			name:    "financecommissionadjustment_commission_id_order_id_source_type_source_fee_supplement_request_id",
-			columns: []string{"commission_id", "order_id", "source_type", "source_fee_supplement_request_id"},
 		},
 		{
 			name:    "orderfeesupplementrequest_organization_id_idempotency_key",

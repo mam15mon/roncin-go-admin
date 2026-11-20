@@ -18,7 +18,7 @@ var (
 	ErrFeeReviewConflict          = errors.Conflict("FEE_REVIEW_CONFLICT", "费用或订单锁定状态已变化，请刷新后重试")
 	ErrFeeReviewForbidden         = errors.Forbidden("FEE_REVIEW_FORBIDDEN", "没有覆盖该订单组织的费用审核权限")
 	ErrFeeReviewFrozen            = errors.Conflict("FEE_REVIEW_FROZEN", "当前费用不能随拆票转移，请检查订单锁定状态")
-	ErrFeeReviewNotApproved       = errors.Conflict("FEE_REVIEW_NOT_APPROVED", "整票费用尚未有效批准，不能建账或处理提成")
+	ErrFeeReviewNotApproved       = errors.Conflict("FEE_REVIEW_NOT_APPROVED", "整票费用尚未有效批准，不能建账")
 	ErrFeeReviewPendingSupplement = errors.Conflict("FEE_REVIEW_PENDING_SUPPLEMENT", "存在待审核的费用补录，请先处理补录申请")
 	ErrFeeReviewNoApprover        = errors.Conflict("FEE_REVIEW_NO_APPROVER", "没有具备该订单费用审核资格的成员，请先配置角色权限")
 )

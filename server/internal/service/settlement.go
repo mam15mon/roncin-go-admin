@@ -178,66 +178,6 @@ func financeInvoiceStatusToAPI(value biz.FinanceInvoiceStatus) v1.FinanceInvoice
 	}
 }
 
-func financeCashflowStatusFromAPI(value *v1.FinanceCashflowStatus) biz.FinanceCashflowStatus {
-	if value == nil {
-		return ""
-	}
-	return biz.FinanceCashflowStatus(strings.TrimPrefix(value.String(), "FINANCE_CASHFLOW_STATUS_"))
-}
-
-func financeCashflowStatusToAPI(value biz.FinanceCashflowStatus) v1.FinanceCashflowStatus {
-	switch value {
-	case biz.FinanceCashflowDraft:
-		return v1.FinanceCashflowStatus_FINANCE_CASHFLOW_STATUS_DRAFT
-	case biz.FinanceCashflowConfirmed:
-		return v1.FinanceCashflowStatus_FINANCE_CASHFLOW_STATUS_CONFIRMED
-	case biz.FinanceCashflowCancelled:
-		return v1.FinanceCashflowStatus_FINANCE_CASHFLOW_STATUS_CANCELLED
-	default:
-		return v1.FinanceCashflowStatus_FINANCE_CASHFLOW_STATUS_UNSPECIFIED
-	}
-}
-
-func financeVerificationStatusFromAPI(value *v1.FinanceVerificationStatus) biz.VerificationStatus {
-	if value == nil {
-		return ""
-	}
-	return biz.VerificationStatus(strings.TrimPrefix(value.String(), "FINANCE_VERIFICATION_STATUS_"))
-}
-
-func financeVerificationStatusToAPI(value biz.VerificationStatus) v1.FinanceVerificationStatus {
-	switch value {
-	case biz.VerificationActive:
-		return v1.FinanceVerificationStatus_FINANCE_VERIFICATION_STATUS_ACTIVE
-	case biz.VerificationReversed:
-		return v1.FinanceVerificationStatus_FINANCE_VERIFICATION_STATUS_REVERSED
-	default:
-		return v1.FinanceVerificationStatus_FINANCE_VERIFICATION_STATUS_UNSPECIFIED
-	}
-}
-
-func financeCommissionStatusFromAPI(value *v1.FinanceCommissionStatus) biz.CommissionStatus {
-	if value == nil {
-		return ""
-	}
-	return biz.CommissionStatus(strings.TrimPrefix(value.String(), "FINANCE_COMMISSION_STATUS_"))
-}
-
-func financeCommissionStatusToAPI(value biz.CommissionStatus) v1.FinanceCommissionStatus {
-	switch value {
-	case biz.CommissionDraft:
-		return v1.FinanceCommissionStatus_FINANCE_COMMISSION_STATUS_DRAFT
-	case biz.CommissionConfirmed:
-		return v1.FinanceCommissionStatus_FINANCE_COMMISSION_STATUS_CONFIRMED
-	case biz.CommissionPaid:
-		return v1.FinanceCommissionStatus_FINANCE_COMMISSION_STATUS_PAID
-	case biz.CommissionCancelled:
-		return v1.FinanceCommissionStatus_FINANCE_COMMISSION_STATUS_CANCELLED
-	default:
-		return v1.FinanceCommissionStatus_FINANCE_COMMISSION_STATUS_UNSPECIFIED
-	}
-}
-
 func feeLedgerFinancialProgressFromAPI(value *v1.FeeLedgerFinancialProgress) biz.FeeLedgerFinancialProgress {
 	if value == nil {
 		return ""

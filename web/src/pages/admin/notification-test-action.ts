@@ -18,11 +18,7 @@ export function notificationActionUrl(
       ) ||
       Object.values(ORDER_BUSINESS_ROUTES).some((kind) =>
         new RegExp(`^/orders/${kind}/${uuid}/fees$`, 'i').test(url.pathname),
-      ) ||
-      new RegExp(
-        `^/commission-adjustments/${uuid}/my-supplement-source$`,
-        'i',
-      ).test(url.pathname);
+      );
     return /^https?:$/.test(url.protocol) &&
       url.hostname &&
       allowedPath &&

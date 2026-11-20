@@ -82,10 +82,6 @@ const (
 	EdgeSourceFee = "source_fee"
 	// EdgeNettings holds the string denoting the nettings edge name in mutations.
 	EdgeNettings = "nettings"
-	// EdgeCommissionAdjustments holds the string denoting the commission_adjustments edge name in mutations.
-	EdgeCommissionAdjustments = "commission_adjustments"
-	// EdgeSupersededCommissionAdjustments holds the string denoting the superseded_commission_adjustments edge name in mutations.
-	EdgeSupersededCommissionAdjustments = "superseded_commission_adjustments"
 	// EdgeGeneratedFees holds the string denoting the generated_fees edge name in mutations.
 	EdgeGeneratedFees = "generated_fees"
 	// EdgeSupersededFees holds the string denoting the superseded_fees edge name in mutations.
@@ -141,20 +137,6 @@ const (
 	NettingsInverseTable = "finance_nettings"
 	// NettingsColumn is the table column denoting the nettings relation/edge.
 	NettingsColumn = "correction_request_id"
-	// CommissionAdjustmentsTable is the table that holds the commission_adjustments relation/edge.
-	CommissionAdjustmentsTable = "finance_commission_adjustments"
-	// CommissionAdjustmentsInverseTable is the table name for the FinanceCommissionAdjustment entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommissionadjustment" package.
-	CommissionAdjustmentsInverseTable = "finance_commission_adjustments"
-	// CommissionAdjustmentsColumn is the table column denoting the commission_adjustments relation/edge.
-	CommissionAdjustmentsColumn = "source_fee_correction_request_id"
-	// SupersededCommissionAdjustmentsTable is the table that holds the superseded_commission_adjustments relation/edge.
-	SupersededCommissionAdjustmentsTable = "finance_commission_adjustments"
-	// SupersededCommissionAdjustmentsInverseTable is the table name for the FinanceCommissionAdjustment entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommissionadjustment" package.
-	SupersededCommissionAdjustmentsInverseTable = "finance_commission_adjustments"
-	// SupersededCommissionAdjustmentsColumn is the table column denoting the superseded_commission_adjustments relation/edge.
-	SupersededCommissionAdjustmentsColumn = "superseded_by_fee_correction_request_id"
 	// GeneratedFeesTable is the table that holds the generated_fees relation/edge.
 	GeneratedFeesTable = "order_fees"
 	// GeneratedFeesInverseTable is the table name for the OrderFee entity.
@@ -466,34 +448,6 @@ func ByNettings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByCommissionAdjustmentsCount orders the results by commission_adjustments count.
-func ByCommissionAdjustmentsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCommissionAdjustmentsStep(), opts...)
-	}
-}
-
-// ByCommissionAdjustments orders the results by commission_adjustments terms.
-func ByCommissionAdjustments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCommissionAdjustmentsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// BySupersededCommissionAdjustmentsCount orders the results by superseded_commission_adjustments count.
-func BySupersededCommissionAdjustmentsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newSupersededCommissionAdjustmentsStep(), opts...)
-	}
-}
-
-// BySupersededCommissionAdjustments orders the results by superseded_commission_adjustments terms.
-func BySupersededCommissionAdjustments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newSupersededCommissionAdjustmentsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByGeneratedFeesCount orders the results by generated_fees count.
 func ByGeneratedFeesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -568,20 +522,6 @@ func newNettingsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(NettingsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, NettingsTable, NettingsColumn),
-	)
-}
-func newCommissionAdjustmentsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CommissionAdjustmentsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CommissionAdjustmentsTable, CommissionAdjustmentsColumn),
-	)
-}
-func newSupersededCommissionAdjustmentsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(SupersededCommissionAdjustmentsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, SupersededCommissionAdjustmentsTable, SupersededCommissionAdjustmentsColumn),
 	)
 }
 func newGeneratedFeesStep() *sqlgraph.Step {

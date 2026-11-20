@@ -2,7 +2,6 @@ package biz
 
 import (
 	"context"
-	"strings"
 	"time"
 
 	"github.com/go-kratos/kratos/v3/errors"
@@ -116,9 +115,9 @@ func ResolveWorkbenchEligibility(facts WorkbenchEligibilityFacts, today string) 
 // WorkbenchPaidPeriodRange 返回本年/本月已发累计窗口起点（上海业务时区零点）。
 // 数据层以 paid_at >= 起点过滤 PAID 提成单。
 func WorkbenchPaidPeriodRange(now time.Time) (yearStart, monthStart time.Time) {
-	local := now.In(financeBusinessLocation)
-	yearStart = time.Date(local.Year(), 1, 1, 0, 0, 0, 0, financeBusinessLocation)
-	monthStart = time.Date(local.Year(), local.Month(), 1, 0, 0, 0, 0, financeBusinessLocation)
+	local := now.In(ExchangeRateBusinessLocation())
+	yearStart = time.Date(local.Year(), 1, 1, 0, 0, 0, 0, ExchangeRateBusinessLocation())
+	monthStart = time.Date(local.Year(), local.Month(), 1, 0, 0, 0, 0, ExchangeRateBusinessLocation())
 	return yearStart, monthStart
 }
 
@@ -129,44 +128,10 @@ type WorkbenchOverview struct {
 	BaseCurrency      string
 	// CommissionSummary 仅在门禁为真时由仓储填充；为假时保持 nil，
 	// 服务端不返回提成金额模块。
-	CommissionSummary *WorkbenchCommissionSummary
-	RecentOrders      []*WorkbenchRecentOrder
-	Todos             WorkbenchTodoSummary
+	RecentOrders []*WorkbenchRecentOrder
+	Todos        WorkbenchTodoSummary
 	// Finance 仅在当前用户对当前组织具备财务提成读取权限时由仓储填充。
 	Finance *WorkbenchFinanceSummary
-}
-
-// WorkbenchCommissionSummary 汇总本人提成与冲减分桶：全部金额为当前组织本位币，
-// 不同组织本位币不合计；CANCELLED 不计入任何有效金额。
-type WorkbenchCommissionSummary struct {
-	BaseCurrency string
-	// DRAFT=待财务确认；CONFIRMED=已确认待发；PAID=已发放。
-	DraftCount      int
-	DraftAmount     decimal.Decimal
-	ConfirmedCount  int
-	ConfirmedAmount decimal.Decimal
-	PaidCount       int
-	PaidAmount      decimal.Decimal
-	PaidThisYear    decimal.Decimal
-	PaidThisMonth   decimal.Decimal
-	// 冲减三阶段：DRAFT=待处理、尚未扣回；CONFIRMED=已确认、尚未实际扣回；
-	// PAID=已扣回。仅统计 DECREASE 调整单。
-	DecreaseDraftCount      int
-	DecreaseDraftAmount     decimal.Decimal
-	DecreaseConfirmedCount  int
-	DecreaseConfirmedAmount decimal.Decimal
-	DecreasePaidCount       int
-	DecreasePaidAmount      decimal.Decimal
-	// Estimated 是预计可计提机会摘要；无可靠估算时为 nil。
-	Estimated *WorkbenchEstimatedOpportunity
-}
-
-// WorkbenchEstimatedOpportunity 是预计可计提机会摘要：金额不是应发承诺，
-// HasMore 为真时金额只是有界扫描得到的不完整下界。
-type WorkbenchEstimatedOpportunity struct {
-	OpportunityCount int
-	EstimatedAmount  decimal.Decimal
-	HasMore          bool
 }
 
 // WorkbenchRecentOrder 是本人真实协作且有权读取的近期四类订单投影。
@@ -192,13 +157,12 @@ type WorkbenchTodoSummary struct {
 // WorkbenchFinanceSummary 是财务/审批摘要：只有计数、少量记录与权限标记，
 // 实际动作仍走原业务接口并重新鉴权。
 type WorkbenchFinanceSummary struct {
-	CanReadCommission              bool
-	CanManageCommission            bool
-	ConfirmedCommissionCount       int
-	PendingDecreaseCount           int
-	PendingCorrectionApprovalCount int
-	PendingCorrectionApprovals     []*WorkbenchCorrectionApprovalItem
-	CorrectionApprovalsTruncated   bool
+	CanReadCommission                 bool
+	CanManageCommission               bool
+	PendingCommissionApplicationCount int
+	PendingCorrectionApprovalCount    int
+	PendingCorrectionApprovals        []*WorkbenchCorrectionApprovalItem
+	CorrectionApprovalsTruncated      bool
 }
 
 // WorkbenchCorrectionApprovalItem 是当前用户实时有权审批的待审费用更正。
@@ -216,35 +180,6 @@ type WorkbenchCorrectionApprovalItem struct {
 	RequestedAt     time.Time
 }
 
-// WorkbenchMyCommission 是本人提成单下钻投影，附带本人调整明细。
-type WorkbenchMyCommission struct {
-	ID               uuid.UUID
-	CommissionNo     string
-	Status           CommissionStatus
-	PersonnelRole    CommissionPersonnelRole
-	RuleName         *string
-	CalculationBasis *string
-	BaseCurrency     string
-	CommissionAmount decimal.Decimal
-	CommissionDate   string
-	VerificationNo   *string
-	NettingNo        *string
-	CreatedAt        time.Time
-	Adjustments      []*WorkbenchMyCommissionAdjustment
-}
-
-// WorkbenchMyCommissionAdjustment 是本人调整单最小投影。
-type WorkbenchMyCommissionAdjustment struct {
-	SourceType   CommissionAdjustmentSourceType
-	ID           uuid.UUID
-	AdjustmentNo string
-	Direction    CommissionAdjustmentDirection
-	Status       CommissionStatus
-	Amount       decimal.Decimal
-	Reason       string
-	CreatedAt    time.Time
-}
-
 // WorkbenchMyReceivable 是与本人提成归属相关的已确认应收未结项投影；
 // 金额为账单原币，不同币种不合计。
 type WorkbenchMyReceivable struct {
@@ -258,14 +193,6 @@ type WorkbenchMyReceivable struct {
 	DueDate             *string
 	OverdueDays         int32
 	ConfirmedAt         time.Time
-}
-
-// WorkbenchCommissionFilter 是本人提成明细的服务端分页筛选。
-type WorkbenchCommissionFilter struct {
-	Page, PageSize     int
-	Status             CommissionStatus
-	CommissionDateFrom string
-	CommissionDateTo   string
 }
 
 // WorkbenchOrderFilter 是本人近期订单的服务端分页参数。
@@ -283,7 +210,6 @@ type WorkbenchReceivableFilter struct {
 // 全部查询只读且按上限有界。
 type WorkbenchRepo interface {
 	GetOverview(context.Context, WorkbenchScope) (*WorkbenchOverview, error)
-	ListMyCommissions(context.Context, WorkbenchScope, WorkbenchCommissionFilter) (*PagedList[*WorkbenchMyCommission], error)
 	ListMyReceivables(context.Context, WorkbenchScope, WorkbenchReceivableFilter) (*PagedList[*WorkbenchMyReceivable], error)
 	ListMyUnbilledFees(context.Context, WorkbenchScope, WorkbenchTodoFilter) (*PagedList[*WorkbenchUnbilledFee], error)
 	ListMyOpenAbnormalCases(context.Context, WorkbenchScope, WorkbenchTodoFilter) (*PagedList[*WorkbenchOpenAbnormalCase], error)
@@ -306,19 +232,6 @@ func (u *WorkbenchUsecase) GetOverview(ctx context.Context, scope WorkbenchScope
 		return nil, ErrWorkbenchInvalid
 	}
 	return u.repo.GetOverview(ctx, scope)
-}
-
-// ListMyCommissions 返回本人提成单与调整明细分页：状态限定提成四态，日期为
-// 归属日期闭区间过滤。
-func (u *WorkbenchUsecase) ListMyCommissions(ctx context.Context, scope WorkbenchScope, f WorkbenchCommissionFilter) (*PagedList[*WorkbenchMyCommission], error) {
-	f.CommissionDateFrom = strings.TrimSpace(f.CommissionDateFrom)
-	f.CommissionDateTo = strings.TrimSpace(f.CommissionDateTo)
-	if !validWorkbenchScope(scope) || !ValidListPagination(f.Page, f.PageSize) ||
-		(f.Status != "" && f.Status != CommissionDraft && f.Status != CommissionConfirmed && f.Status != CommissionPaid && f.Status != CommissionCancelled) ||
-		!validFinanceDateRange(f.CommissionDateFrom, f.CommissionDateTo) {
-		return nil, ErrWorkbenchInvalid
-	}
-	return u.repo.ListMyCommissions(ctx, scope, f)
 }
 
 // ListMyReceivables 返回与本人提成归属相关的已确认应收未结项分页。

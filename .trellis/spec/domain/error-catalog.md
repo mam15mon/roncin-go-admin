@@ -38,7 +38,7 @@
 | FEE_REVIEW_FORBIDDEN | 403 Forbidden | 没有覆盖该订单组织的费用审核权限 | order_fee_review.go | — |
 | FEE_REVIEW_FROZEN | 409 Conflict | 费用审核中或已批准，不能直接修改；请撤回或按流程申请补录 | order_fee_review.go | — |
 | FEE_REVIEW_INVALID_ARGUMENT | 400 Bad Request | 费用审核参数不合法 | order_fee_review.go | — |
-| FEE_REVIEW_NOT_APPROVED | 409 Conflict | 整票费用尚未有效批准，不能建账或处理提成 | order_fee_review.go | — |
+| FEE_REVIEW_NOT_APPROVED | 409 Conflict | 整票费用尚未有效批准，不能建账 | order_fee_review.go | — |
 | FEE_REVIEW_NO_APPROVER | 409 Conflict | 没有具备该订单费用审核资格的成员，请先配置角色权限 | order_fee_review.go | — |
 | FEE_REVIEW_PENDING_SUPPLEMENT | 409 Conflict | 存在待审核的费用补录，请先处理补录申请 | order_fee_review.go | — |
 | FEE_SUPPLEMENT_APPROVER_UNAVAILABLE | 409 Conflict | 当前没有具备费用审核权限且组织范围匹配的审批人，请先配置审批资格 | order_fee_supplement.go | — |
@@ -85,7 +85,6 @@
 | ORDER_FEE_CURRENCY_INVALID | 400 Bad Request | 币种必须是启用的 ISO 币种 | order_fee.go | — |
 | ORDER_FEE_EXCHANGE_RATE_OVERRIDE_FORBIDDEN | 403 Forbidden | 无权手工覆盖费用汇率 | order_fee.go | — |
 | ORDER_FEE_EXCHANGE_RATE_OVERRIDE_MISMATCH | 403 Forbidden | 订单应收与应付费用币种不一致或尚不完整，不能手工调整汇率 | order_fee.go | — |
-| ORDER_FEE_FINANCE_LOCKED | 409 Conflict | 订单已因确认或发放提成进入财务锁定，请通过提成调整记录处理后续差异 | order_fee.go | — |
 | ORDER_FEE_IDEMPOTENCY_CONFLICT | 409 Conflict | 费用请求幂等键已被使用 | order_fee.go | — |
 | ORDER_FEE_INVALID_ARGUMENT | 400 Bad Request | 订单费用字段不合法 | order_fee.go | — |
 | ORDER_FEE_NOT_FOUND | 404 Not Found | 订单费用不存在 | order_fee.go | — |
@@ -242,6 +241,7 @@
 | FINANCE_CASHFLOW_INVALID_TRANSITION | 409 Conflict | 当前流水状态不允许执行该操作 | finance_cashflow.go | — |
 | FINANCE_CASHFLOW_NOT_FOUND | 404 Not Found | 收付流水不存在 | finance_cashflow.go | — |
 | FINANCE_CASHFLOW_RATE_OVERRIDE_FORBIDDEN | 403 Forbidden | 无权手工覆盖资金流水汇率 | finance_cashflow.go | — |
+| FINANCE_CASHFLOW_DELETE_BLOCKED | 409 Conflict | 先删除引用该流水的核销 | finance_cashflow.go | — |
 | FINANCE_CASHFLOW_VERSION_CONFLICT | 409 Conflict | 收付流水已被其他操作人修改 | finance_cashflow.go | — |
 | FINANCE_CORRECTION_SETTLEMENT_REQUIRED | 409 Conflict | 已更正费用仍有原账余额，请先完成更正内部对冲 | finance_settlement_projection.go | — |
 | FINANCE_CUSTOM_SETTING_CONFLICT | 409 Conflict | 财务自定义设置已被更新，请刷新后重试 | finance_custom_setting.go | — |
@@ -257,7 +257,7 @@
 | FINANCE_INVOICE_NOT_FOUND | 404 Not Found | 开票记录不存在 | finance_invoice.go | — |
 | FINANCE_INVOICE_PROFILE_REQUIRED | 409 Conflict | 请选择该结算单位下启用且完整的开票抬头 | finance_invoice.go | ERROR_REASON_FINANCE_INVOICE_PROFILE_REQUIRED |
 | FINANCE_INVOICE_RED_NO_EXISTS | 409 Conflict | 红字发票号码已被其他开票记录使用 | finance_invoice.go | — |
-| FINANCE_INVOICE_SETTLEMENT_DEPENDENCY | 409 Conflict | 关联账单已有有效核销或已确认对冲，请先核对影响并按权限完成必要反向处理 | finance_invoice_registration.go | — |
+| FINANCE_INVOICE_SETTLEMENT_DEPENDENCY | 409 Conflict | 关联账单已有核销或对冲，请先核对影响并按权限完成必要反向处理 | finance_invoice_registration.go | — |
 | FINANCE_INVOICE_TAX_NO_EXISTS | 409 Conflict | 税控发票号码已被其他开票记录使用 | finance_invoice.go | — |
 | FINANCE_INVOICE_VERSION_CONFLICT | 409 Conflict | 开票记录已被其他操作人修改，请刷新后重试 | finance_invoice.go | — |
 | FINANCE_LEDGER_INVALID_ARGUMENT | 400 Bad Request | 费用台账查询条件不合法 | settlement.go | — |
@@ -272,6 +272,7 @@
 | FINANCE_NETTING_SINGLE_DIRECTION | 400 Bad Request | 对冲建账需在同一结算单位、同一账单币种下同时包含应收和应付费用，单方向费用请使用普通账单 | finance_netting.go | — |
 | FINANCE_NETTING_TOO_MANY_BILLS | 400 Bad Request | 同一结算单位与账单币种下的候选账单数量超过上限，请缩小范围后重试 | finance_netting.go | — |
 | FINANCE_NETTING_TRANSITION | 409 Conflict | 当前对冲状态不允许执行该操作 | finance_netting.go | — |
+| FINANCE_NETTING_DELETE_BLOCKED | 409 Conflict | 先删除账单上更晚的结算 | finance_netting.go | — |
 | FINANCE_NETTING_VERSION_CONFLICT | 409 Conflict | 对冲单已被其他操作人修改，请刷新后重试 | finance_netting.go | — |
 | FINANCE_REPORT_EXPORT_LIMIT | 400 Bad Request | 报表导出超过10000行，请缩小筛选范围 | finance_report.go | — |
 | FINANCE_REPORT_INVALID_ARGUMENT | 400 Bad Request | 报表筛选参数不合法 | finance_report.go | — |
@@ -282,7 +283,8 @@
 | FINANCE_VERIFICATION_INVOICE_REQUIRED | 409 Conflict | 账单尚未开票，请先登记发票后核销 | finance_verification.go | — |
 | FINANCE_VERIFICATION_MISMATCH | 400 Bad Request | 核销双方方向、结算单位或币种不一致 | finance_verification.go | — |
 | FINANCE_VERIFICATION_NOT_FOUND | 404 Not Found | 核销记录不存在 | finance_verification.go | — |
-| FINANCE_VERIFICATION_TRANSITION | 409 Conflict | 当前核销状态不允许该操作 | finance_verification.go | — |
+| FINANCE_VERIFICATION_DELETE_BLOCKED | 409 Conflict | 先删除账单上更晚的结算 | finance_verification.go | — |
+| FINANCE_VERIFICATION_VERSION_CONFLICT | 409 Conflict | 核销单已被更新，请刷新后重试 | finance_verification.go | — |
 | TAXABLE_SERVICE_NAME_EXISTS | 409 Conflict | 货物或应税劳务名称已存在 | fee_catalog.go | — |
 | TAXABLE_SERVICE_NOT_FOUND | 404 Not Found | 货物或应税劳务名称不存在 | fee_catalog.go | — |
 
@@ -290,30 +292,18 @@
 
 | 错误码 | 语义（HTTP 类别） | 中文消息 | 定义位置 | 关联 proto ErrorReason |
 | --- | --- | --- | --- | --- |
-| COMMISSION_BASE_CURRENCY_MISMATCH | 409 Conflict | 补录费用本位币与历史提成快照本位币不一致，不支持跨本位币换算 | finance_commission.go | — |
+| COMMISSION_BASE_CURRENCY_MISMATCH | 409 Conflict | 订单费用和提成使用的本位币不一致，请核对币种 | finance_commission.go | — |
 | COMMISSION_CALCULATION_VERSION_UNSUPPORTED | 409 Conflict | 提成计算版本不受支持，无法判定应付成本影响 | finance_commission.go | — |
-| COMMISSION_PAYMENT_EVIDENCE_REQUIRED | 409 Conflict | 缺少实际发放证据或存在旧独立执行记录，请先核对提成付款 | finance_commission.go | — |
-| COMMISSION_PENDING_FEE_SUPPLEMENT | 409 Conflict | 关联订单存在待审核补录，请处理后再确认或发放提成 | finance_commission.go | — |
-| COMMISSION_PENDING_INCREASE | 409 Conflict | 存在未执行的已确认增提，请先处理增提再反核销或反对冲 | finance_commission.go | — |
-| COMMISSION_SNAPSHOT_UNAVAILABLE | 409 Conflict | 历史提成复算快照不可用，无法处理锁后费用补录 | finance_commission.go | — |
-| FINANCE_COMMISSION_ADJUSTMENT_CANCEL_NOT_ALLOWED | 409 Conflict | 系统冲减建议确认或扣回后不允许取消 | finance_commission.go | ERROR_REASON_FINANCE_COMMISSION_ADJUSTMENT_CANCEL_NOT_ALLOWED |
-| FINANCE_COMMISSION_ADJUSTMENT_EXCEEDS | 409 Conflict | 冲减后的有效提成金额不能小于零 | finance_commission.go | ERROR_REASON_FINANCE_COMMISSION_ADJUSTMENT_EXCEEDS |
-| FINANCE_COMMISSION_ADJUSTMENT_INVALID | 400 Bad Request | 提成调整参数不合法 | finance_commission.go | — |
-| FINANCE_COMMISSION_ADJUSTMENT_NOT_FOUND | 404 Not Found | 提成调整记录不存在 | finance_commission.go | — |
-| FINANCE_COMMISSION_ADJUSTMENT_TRANSITION | 409 Conflict | 当前提成调整状态不允许该操作 | finance_commission.go | ERROR_REASON_FINANCE_COMMISSION_ADJUSTMENT_TRANSITION |
+| COMMISSION_SNAPSHOT_UNAVAILABLE | 409 Conflict | 订单经济快照不完整，请核对关联费用 | finance_commission.go | — |
 | FINANCE_COMMISSION_APPLICATION_CONFLICT | 409 Conflict | 该月申请已存在，请在申请详情中查看进度或重新提交 | finance_commission_application.go | — |
 | FINANCE_COMMISSION_APPLICATION_EMPLOYEE_INVALID | 409 Conflict | 当前用户不是当前组织的有效成员 | finance_commission_application.go | — |
 | FINANCE_COMMISSION_APPLICATION_EMPTY | 409 Conflict | 截至上一自然月末暂无可申请的合格提成 | finance_commission_application.go | — |
+| FINANCE_COMMISSION_APPLICATION_NEGATIVE | 409 Conflict | 本期应发为负，将在以后的申请中抵扣 | finance_commission_monthly.go | — |
+| FINANCE_COMMISSION_APPLICATION_EXPORT_LIMIT | 400 Bad Request | 提成申请导出超过10000行，请缩小筛选范围 | finance_commission_application.go | — |
 | FINANCE_COMMISSION_APPLICATION_INVALID | 400 Bad Request | 提成申请参数不合法 | finance_commission_application.go | — |
 | FINANCE_COMMISSION_APPLICATION_NOT_FOUND | 404 Not Found | 提成申请不存在 | finance_commission_application.go | — |
-| FINANCE_COMMISSION_APPLICATION_NO_VALID_LINES | 409 Conflict | 申请内已无有效明细，无法重新提交 | finance_commission_application.go | — |
-| FINANCE_COMMISSION_APPLICATION_SOURCE_CONFLICT | 409 Conflict | 部分提成事实已变化或已被占用，请刷新后重试 | finance_commission_application.go | — |
 | FINANCE_COMMISSION_APPLICATION_STATUS_CONFLICT | 409 Conflict | 该申请已被处理，请刷新后重试 | finance_commission_application.go | — |
-| FINANCE_COMMISSION_DUPLICATE | 409 Conflict | 该核销、员工与人员角色已存在未取消提成记录 | finance_commission.go | — |
-| FINANCE_COMMISSION_EMPLOYEE_ROLE | 409 Conflict | 所选员工未在客户档案中担任规则指定角色 | finance_commission.go | — |
-| FINANCE_COMMISSION_EXPORT_LIMIT | 400 Bad Request | 提成导出行数超过单次上限，请缩小筛选范围后重试 | finance_commission.go | — |
 | FINANCE_COMMISSION_INVALID | 400 Bad Request | 提成参数不合法 | finance_commission.go | — |
-| FINANCE_COMMISSION_NOT_FOUND | 404 Not Found | 提成记录不存在 | finance_commission.go | — |
 | FINANCE_COMMISSION_RULE_ASSIGNMENT_INVALID | 400 Bad Request | 提成方案员工分配参数不合法 | finance_commission.go | — |
 | FINANCE_COMMISSION_RULE_CONFLICT | 409 Conflict | 提成规则名称已存在或版本已变化 | finance_commission.go | ERROR_REASON_FINANCE_COMMISSION_RULE_CONFLICT |
 | FINANCE_COMMISSION_RULE_EMPLOYEE_INVALID | 409 Conflict | 所选员工不是当前组织的有效成员 | finance_commission.go | — |
@@ -327,9 +317,6 @@
 | FINANCE_COMMISSION_RULE_NOT_RESOLVED | 409 Conflict | 来源归属日期未唯一命中该员工该身份的有效提成方案与员工分配 | finance_commission.go | — |
 | FINANCE_COMMISSION_RULE_RETROACTIVE | 409 Conflict | 已生效方案的名单与区间变更只能选择当天或未来的生效日期 | finance_commission.go | — |
 | FINANCE_COMMISSION_SOURCE | 409 Conflict | 仅有效应收核销可计提，且必须存在可计算的已实现收入 | finance_commission.go | — |
-| FINANCE_COMMISSION_SOURCE_CHANGED | 409 Conflict | 提成来源数据已变化，请取消当前草稿并重新生成 | finance_commission.go | ERROR_REASON_FINANCE_COMMISSION_SOURCE_CHANGED |
-| FINANCE_COMMISSION_TRANSITION | 409 Conflict | 当前提成状态不允许该操作 | finance_commission.go | ERROR_REASON_FINANCE_COMMISSION_TRANSITION |
-| FINANCE_COMMISSION_UNCONFIRMED_FEES | 409 Conflict | 关联订单仍有未建账费用，请先建账或删除后再确认提成 | finance_commission.go | ERROR_REASON_FINANCE_COMMISSION_UNCONFIRMED_FEES |
 
 ## 往来单位
 

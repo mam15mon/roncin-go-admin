@@ -33,8 +33,8 @@ func agingReportSource(org uuid.UUID, f biz.FinanceReportFilter, today string) (
 	}
 	// 两种清偿各自按账单聚合，避免核销×对冲的直接联接把金额相乘。
 	source := `WITH bills AS (SELECT b.* FROM finance_bills b WHERE ` + q.sql() + `),
- verified AS (SELECT a.bill_id,SUM(a.amount) AS amount FROM finance_verification_allocations a JOIN finance_verifications v ON v.id=a.verification_id JOIN bills b ON b.id=a.bill_id WHERE a.active=TRUE AND v.status='ACTIVE' AND v.organization_id=b.organization_id GROUP BY a.bill_id),
- netted AS (SELECT a.bill_id,SUM(a.amount) AS amount FROM finance_netting_allocations a JOIN finance_nettings n ON n.id=a.netting_id JOIN bills b ON b.id=a.bill_id WHERE a.active=TRUE AND n.status='CONFIRMED' AND n.organization_id=b.organization_id GROUP BY a.bill_id),
+ verified AS (SELECT a.bill_id,SUM(a.amount) AS amount FROM finance_verification_allocations a JOIN finance_verifications v ON v.id=a.verification_id JOIN bills b ON b.id=a.bill_id WHERE v.organization_id=b.organization_id GROUP BY a.bill_id),
+ netted AS (SELECT a.bill_id,SUM(a.amount) AS amount FROM finance_netting_allocations a JOIN finance_nettings n ON n.id=a.netting_id JOIN bills b ON b.id=a.bill_id WHERE n.organization_id=b.organization_id GROUP BY a.bill_id),
  balances AS (SELECT b.*,COALESCE(v.amount,0)+COALESCE(n.amount,0) AS settled_amount,b.total_amount-COALESCE(v.amount,0)-COALESCE(n.amount,0) AS balance,
  NULLIF(b.due_date,'')::date AS due_day FROM bills b LEFT JOIN verified v ON v.bill_id=b.id LEFT JOIN netted n ON n.bill_id=b.id),
  aged AS (SELECT *,` + reportBankRound("balance*exchange_rate") + ` AS base_balance,

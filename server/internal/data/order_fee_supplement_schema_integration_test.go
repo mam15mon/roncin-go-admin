@@ -34,18 +34,6 @@ func TestFeeSupplementSchemaPostgres(t *testing.T) {
 				name:      "order_fee_supplement_requests_status_check",
 				fragments: []string{"PENDING", "APPROVED", "REJECTED", "WITHDRAWN"},
 			},
-			{
-				name:      "commission_adjustment_source_supplement_check",
-				fragments: []string{"LOCKED_FEE_SUPPLEMENT", "source_fee_supplement_request_id", "IS NOT NULL", "IS NULL"},
-			},
-			{
-				name:      "commission_adjustment_source_type_check",
-				fragments: []string{"MANUAL", "VERIFICATION_REVERSAL", "NETTING_REVERSAL", "LOCKED_FEE_SUPPLEMENT"},
-			},
-			{
-				name:      "finance_commission_lines_snapshot_consistency_check",
-				fragments: []string{"READY", "UNAVAILABLE", "NATIVE", "MIGRATED", "total_receivable_snapshot", "total_payable_snapshot", "snapshot_backfill_version", "snapshot_evidence_hash", "snapshot_unavailable_reason_code"},
-			},
 		}
 		for _, tc := range cases {
 			t.Run(tc.name, func(t *testing.T) {
@@ -73,7 +61,6 @@ func TestFeeSupplementSchemaPostgres(t *testing.T) {
 			column string
 		}{
 			{table: "order_fees", column: "supplement_request_id"},
-			{table: "finance_commission_adjustments", column: "source_fee_supplement_request_id"},
 			{table: "order_fee_supplement_requests", column: "order_id"},
 			{table: "order_fee_supplement_requests", column: "organization_id"},
 			{table: "order_fee_supplement_requests", column: "requested_by"},
@@ -115,10 +102,6 @@ func TestFeeSupplementSchemaPostgres(t *testing.T) {
 			{
 				table:     "order_fees",
 				fragments: []string{"supplement_request_id"},
-			},
-			{
-				table:     "finance_commission_adjustments",
-				fragments: []string{"commission_id", "order_id", "source_type", "source_fee_supplement_request_id"},
 			},
 		}
 		for _, tc := range cases {
@@ -235,112 +218,8 @@ func TestFeeSupplementSchemaPostgres(t *testing.T) {
 		})
 	})
 
-	t.Run("CHECK 强制调整来源与补录申请双向对应", func(t *testing.T) {
-		stmt := `INSERT INTO finance_commission_adjustments
-			("id","created_at","updated_at","organization_id","commission_id","order_id",
-			 "adjustment_no","idempotency_key","commission_no","order_no","employee_id",
-			 "employee_name","source_type","direction","status","base_currency","amount",
-			 "reason","version","source_fee_supplement_request_id")
-			VALUES ($1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,$2,$3,$4,
-				$5,$6,'C-1','SO-1',$7,
-				'集成测试',$8,'DECREASE','DRAFT','CNY',10,
-				'锁后补录冲减',1,$9)`
-		t.Run("LOCKED_FEE_SUPPLEMENT 缺少补录申请关联被拒绝", func(t *testing.T) {
-			_, err := data.sqlDB.ExecContext(ctx, stmt,
-				uuid.New(), uuid.New(), uuid.New(), uuid.New(),
-				"ADJ-IT-"+uuid.NewString()[:8], "it-adj-"+uuid.NewString(),
-				uuid.New(), "LOCKED_FEE_SUPPLEMENT", nil)
-			assertCheckViolation(t, err, "commission_adjustment_source_supplement_check")
-		})
-		t.Run("人工来源携带补录申请关联被拒绝", func(t *testing.T) {
-			_, err := data.sqlDB.ExecContext(ctx, stmt,
-				uuid.New(), uuid.New(), uuid.New(), uuid.New(),
-				"ADJ-IT-"+uuid.NewString()[:8], "it-adj-"+uuid.NewString(),
-				uuid.New(), "MANUAL", uuid.New())
-			assertCheckViolation(t, err, "commission_adjustment_source_supplement_check")
-		})
-	})
-
-	t.Run("CHECK 保证提成复算快照一致性", func(t *testing.T) {
-		stmt := `INSERT INTO finance_commission_lines
-			("id","created_at","updated_at","organization_id","commission_id","order_id",
-			 "order_no","order_date","customer_id","customer_code","customer_name",
-			 "personnel_assignment_id","personnel_organization_id","personnel_assigned_at",
-			 "fee_count","employee_id","employee_name","personnel_role","calculation_basis",
-			 "base_currency","realized_revenue","allocated_cost","realized_profit",
-			 "commission_base_amount","rate_percent","commission_amount",
-			 "total_receivable_snapshot","total_payable_snapshot","snapshot_status",
-			 "snapshot_source","snapshot_backfill_version","snapshot_evidence_hash",
-			 "snapshot_unavailable_reason_code")
-			VALUES ($1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,$2,$3,$4,
-				$5,'2026-09-18',$6,'CUS-1','集成测试客户',
-				$7,$8,CURRENT_TIMESTAMP,
-				1,$9,'集成测试','SALES','REALIZED_PROFIT',
-				'CNY',100,40,60,
-				60,5,3,
-				$10,$11,$12,$13,$14,$15,$16)`
-		cases := []struct {
-			name string
-			args []any
-		}{
-			{
-				name: "READY 缺少应付分母被拒绝",
-				args: []any{uuid.New(), uuid.New(), uuid.New(), uuid.New(), "SO-IT-" + uuid.NewString()[:8],
-					uuid.New(), uuid.New(), uuid.New(), uuid.New(),
-					strPtr("200"), nil, strPtr("READY"), strPtr("NATIVE"), nil, nil, nil},
-			},
-			{
-				name: "READY 携带不可用原因码被拒绝",
-				args: []any{uuid.New(), uuid.New(), uuid.New(), uuid.New(), "SO-IT-" + uuid.NewString()[:8],
-					uuid.New(), uuid.New(), uuid.New(), uuid.New(),
-					strPtr("200"), strPtr("80"), strPtr("READY"), strPtr("NATIVE"), nil, nil, strPtr("SNAPSHOT_MISSING")},
-			},
-			{
-				name: "READY+MIGRATED 缺少回填算法版本被拒绝",
-				args: []any{uuid.New(), uuid.New(), uuid.New(), uuid.New(), "SO-IT-" + uuid.NewString()[:8],
-					uuid.New(), uuid.New(), uuid.New(), uuid.New(),
-					strPtr("200"), strPtr("80"), strPtr("READY"), strPtr("MIGRATED"), nil, strPtr("hash"), nil},
-			},
-			{
-				name: "READY+NATIVE 伪填证据哈希被拒绝",
-				args: []any{uuid.New(), uuid.New(), uuid.New(), uuid.New(), "SO-IT-" + uuid.NewString()[:8],
-					uuid.New(), uuid.New(), uuid.New(), uuid.New(),
-					strPtr("200"), strPtr("80"), strPtr("READY"), strPtr("NATIVE"), nil, strPtr("hash"), nil},
-			},
-			{
-				name: "UNAVAILABLE 伪填估算分母被拒绝",
-				args: []any{uuid.New(), uuid.New(), uuid.New(), uuid.New(), "SO-IT-" + uuid.NewString()[:8],
-					uuid.New(), uuid.New(), uuid.New(), uuid.New(),
-					strPtr("200"), nil, strPtr("UNAVAILABLE"), nil, nil, nil, strPtr("SNAPSHOT_NOT_REPRODUCIBLE")},
-			},
-			{
-				name: "UNAVAILABLE 缺少原因码被拒绝",
-				args: []any{uuid.New(), uuid.New(), uuid.New(), uuid.New(), "SO-IT-" + uuid.NewString()[:8],
-					uuid.New(), uuid.New(), uuid.New(), uuid.New(),
-					nil, nil, strPtr("UNAVAILABLE"), nil, nil, nil, nil},
-			},
-			{
-				name: "READY 完全缺少分母被拒绝",
-				args: []any{uuid.New(), uuid.New(), uuid.New(), uuid.New(), "SO-IT-" + uuid.NewString()[:8],
-					uuid.New(), uuid.New(), uuid.New(), uuid.New(),
-					nil, nil, strPtr("READY"), strPtr("NATIVE"), nil, nil, nil},
-			},
-		}
-		for _, tc := range cases {
-			t.Run(tc.name, func(t *testing.T) {
-				_, err := data.sqlDB.ExecContext(ctx, stmt, tc.args...)
-				assertCheckViolation(t, err, "finance_commission_lines_snapshot_consistency_check")
-			})
-		}
-	})
 }
 
-func strPtr(s string) *string { return &s }
-
-func uint64Ptr(v uint64) *uint64 { return &v }
-
-// assertCheckViolation 断言写入因目标 CHECK 约束失败：CHECK 在外键触发器之前
-// 求值，夹具无需父表数据即可验证约束真实生效。
 func assertCheckViolation(t *testing.T, err error, constraint string) {
 	t.Helper()
 	if err == nil {

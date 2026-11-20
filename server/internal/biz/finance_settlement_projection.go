@@ -1,6 +1,8 @@
 package biz
 
 import (
+	"bytes"
+	"cmp"
 	"sort"
 	"time"
 
@@ -25,8 +27,21 @@ type FinanceSettlementEvent struct {
 	SourceFeeID                    *uuid.UUID
 	Amount                         decimal.Decimal
 	EffectiveAt                    time.Time
-	ReversedAt                     *time.Time
 	CorrectionRequestID            *uuid.UUID
+}
+
+// CompareFinanceSettlementEvents 定义账单行分摊与删除检查共用的结算顺序。
+func CompareFinanceSettlementEvents(a, b FinanceSettlementEvent) int {
+	if order := a.EffectiveAt.Compare(b.EffectiveAt); order != 0 {
+		return order
+	}
+	if order := cmp.Compare(a.SourceType, b.SourceType); order != 0 {
+		return order
+	}
+	if order := bytes.Compare(a.SourceID[:], b.SourceID[:]); order != 0 {
+		return order
+	}
+	return bytes.Compare(a.AllocationID[:], b.AllocationID[:])
 }
 
 type FinanceSettlementContribution struct {
@@ -36,7 +51,6 @@ type FinanceSettlementContribution struct {
 	EffectiveAt            time.Time
 	Amount                 decimal.Decimal
 	IsCorrectionSettlement bool
-	ReversedAt             *time.Time
 }
 
 type FinanceBillLineSettlement struct {
@@ -46,8 +60,7 @@ type FinanceBillLineSettlement struct {
 	Contributions                               []FinanceSettlementContribution
 }
 
-// ProjectFinanceBillLineSettlements 按真实发生时间重放分摊及反转。
-// 反转释放原分摊缓存，不改变随后事件已取得的行归属。
+// ProjectFinanceBillLineSettlements 按真实发生时间分摊现存的核销与对冲。
 func ProjectFinanceBillLineSettlements(lines []FinanceSettlementLine, events []FinanceSettlementEvent) ([]*FinanceBillLineSettlement, error) {
 	lines = append([]FinanceSettlementLine(nil), lines...)
 	result := make([]*FinanceBillLineSettlement, 0, len(lines))
@@ -62,61 +75,16 @@ func ProjectFinanceBillLineSettlements(lines []FinanceSettlementLine, events []F
 		byBill[line.BillID] = append(byBill[line.BillID], len(result))
 		result = append(result, &FinanceBillLineSettlement{BillID: line.BillID, BillLineID: line.ID, FeeID: line.FeeID, Direction: line.Direction, TotalAmount: line.TotalAmount, RemainingAmount: line.TotalAmount})
 	}
-	type action struct {
-		event   int
-		at      time.Time
-		reverse bool
-	}
-	actions := make([]action, 0, len(events)*2)
-	for i, e := range events {
+	events = append([]FinanceSettlementEvent(nil), events...)
+	for _, e := range events {
 		if e.AllocationID == uuid.Nil || !e.Amount.IsPositive() || e.EffectiveAt.IsZero() || (e.SourceType != "VERIFICATION" && e.SourceType != "NETTING") {
 			return nil, ErrFinanceSettlementProjection
 		}
-		actions = append(actions, action{i, e.EffectiveAt, false})
-		if e.ReversedAt != nil {
-			if e.ReversedAt.Before(e.EffectiveAt) {
-				return nil, ErrFinanceSettlementProjection
-			}
-			actions = append(actions, action{i, *e.ReversedAt, true})
-		}
 	}
-	sort.SliceStable(actions, func(i, j int) bool {
-		a, b := actions[i], actions[j]
-		if !a.at.Equal(b.at) {
-			return a.at.Before(b.at)
-		}
-		if a.reverse != b.reverse {
-			return !a.reverse
-		}
-		x, y := events[a.event], events[b.event]
-		if x.SourceType != y.SourceType {
-			return x.SourceType < y.SourceType
-		}
-		if x.SourceID != y.SourceID {
-			return x.SourceID.String() < y.SourceID.String()
-		}
-		return x.AllocationID.String() < y.AllocationID.String()
+	sort.SliceStable(events, func(i, j int) bool {
+		return CompareFinanceSettlementEvents(events[i], events[j]) < 0
 	})
-	type share struct {
-		line, contribution int
-		amount             decimal.Decimal
-	}
-	cache := make(map[int][]share)
-	for _, a := range actions {
-		e := events[a.event]
-		if a.reverse {
-			shares, ok := cache[a.event]
-			if !ok {
-				return nil, ErrFinanceSettlementProjection
-			}
-			for _, s := range shares {
-				r := result[s.line]
-				r.SettledAmount = r.SettledAmount.Sub(s.amount)
-				r.RemainingAmount = r.RemainingAmount.Add(s.amount)
-				r.Contributions[s.contribution].ReversedAt = e.ReversedAt
-			}
-			continue
-		}
+	for _, e := range events {
 		indices := make([]int, 0)
 		total := decimal.Zero
 		for _, idx := range byBill[e.BillID] {
@@ -124,7 +92,7 @@ func ProjectFinanceBillLineSettlements(lines []FinanceSettlementLine, events []F
 			if e.SourceFeeID != nil && r.FeeID != *e.SourceFeeID {
 				continue
 			}
-			if e.SourceFeeID == nil && lines[idx].SupersededAt != nil && !a.at.Before(*lines[idx].SupersededAt) && r.RemainingAmount.IsPositive() {
+			if e.SourceFeeID == nil && lines[idx].SupersededAt != nil && !e.EffectiveAt.Before(*lines[idx].SupersededAt) && r.RemainingAmount.IsPositive() {
 				return nil, ErrFinanceCorrectionSettlementRequired
 			}
 			if r.RemainingAmount.IsPositive() {
@@ -153,7 +121,6 @@ func ProjectFinanceBillLineSettlements(lines []FinanceSettlementLine, events []F
 			r := result[idx]
 			r.SettledAmount = r.SettledAmount.Add(amount)
 			r.RemainingAmount = r.RemainingAmount.Sub(amount)
-			cache[a.event] = append(cache[a.event], share{idx, len(r.Contributions), amount})
 			r.Contributions = append(r.Contributions, FinanceSettlementContribution{SourceType: e.SourceType, SourceID: e.SourceID, AllocationID: e.AllocationID, EffectiveAt: e.EffectiveAt, Amount: amount, CorrectionRequestID: e.CorrectionRequestID, IsCorrectionSettlement: e.CorrectionRequestID != nil})
 			remaining = remaining.Sub(amount)
 		}

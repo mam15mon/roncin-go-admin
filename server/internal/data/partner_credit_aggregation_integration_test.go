@@ -113,7 +113,6 @@ func (f *creditPartnerFixture) settleBill(key string, bill *ent.FinanceBill, amo
 		SetFlowNo("FLOW-" + key + "-" + f.suffix).
 		SetIdempotencyKey("cashflow-credit-" + key + "-" + f.suffix).
 		SetDirection(financecashflowent.DirectionRECEIVABLE).
-		SetStatus(financecashflowent.StatusCONFIRMED).
 		SetSettlementPartyID(bill.SettlementPartyID).
 		SetSettlementPartyName(bill.SettlementPartyName).
 		SetCurrency("CNY").
@@ -135,7 +134,6 @@ func (f *creditPartnerFixture) settleBill(key string, bill *ent.FinanceBill, amo
 		SetOrganizationID(f.organizationID).
 		SetVerificationNo("WO-" + key + "-" + f.suffix).
 		SetIdempotencyKey("verification-credit-" + key + "-" + f.suffix).
-		SetStatus(financeverificationent.StatusACTIVE).
 		SetDirection(financeverificationent.DirectionRECEIVABLE).
 		SetSettlementPartyID(bill.SettlementPartyID).
 		SetSettlementPartyName(bill.SettlementPartyName).
@@ -162,7 +160,6 @@ func (f *creditPartnerFixture) settleBill(key string, bill *ent.FinanceBill, amo
 		SetBillBaseAmount(amount8).
 		SetCashflowBaseAmount(amount8).
 		SetExchangeGainLoss("0.00000000").
-		SetActive(true).
 		Save(ctx); err != nil {
 		f.t.Fatalf("创建信用测试核销分摊 %s: %v", key, err)
 	}

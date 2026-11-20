@@ -81,11 +81,8 @@ type FinanceBillFeeLockFact string
 const (
 	FinanceBillFeeLockInvoice      FinanceBillFeeLockFact = "INVOICE"
 	FinanceBillFeeLockVerification FinanceBillFeeLockFact = "VERIFICATION"
-	// FinanceBillFeeLockNetting 为已确认对冲；同时属于账单字段与费用汇率联动的受保护事实。
+	// FinanceBillFeeLockNetting 为已生效对冲；同时属于账单字段与费用汇率联动的受保护事实。
 	FinanceBillFeeLockNetting FinanceBillFeeLockFact = "NETTING"
-	// FinanceBillFeeLockNettingDraft 为草稿对冲：只阻止增删费用（草稿确认时按账单快照重算分摊，
-	// 费用集合变化会使配对失真），不限制账单字段修改，也不阻止费用汇率联动。
-	FinanceBillFeeLockNettingDraft FinanceBillFeeLockFact = "NETTING_DRAFT"
 	// FinanceBillFeeLockInvoiceExemption 表示当前有效的整账单免票决定。
 	FinanceBillFeeLockInvoiceExemption FinanceBillFeeLockFact = "INVOICE_EXEMPTION"
 )
@@ -95,7 +92,6 @@ var FinanceBillFeeLockFactOrder = []FinanceBillFeeLockFact{
 	FinanceBillFeeLockInvoice,
 	FinanceBillFeeLockVerification,
 	FinanceBillFeeLockNetting,
-	FinanceBillFeeLockNettingDraft,
 	FinanceBillFeeLockInvoiceExemption,
 }
 

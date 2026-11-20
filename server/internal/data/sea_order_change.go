@@ -2,13 +2,14 @@ package data
 
 import (
 	"context"
+	applicationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplication"
 
 	"github.com/google/uuid"
 
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	financebilllineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
-	financecommissionlineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
+	financecommissionlineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	orderfeeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	seahousebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seahousebill"
@@ -158,8 +159,8 @@ func (r *seaOrderChangeRepo) GetChangeActions(ctx context.Context, organizationI
 	}
 
 	// 提成事实门禁
-	commissionCount, err := client.FinanceCommissionLine.Query().
-		Where(financecommissionlineent.OrderIDEQ(orderID)).
+	commissionCount, err := client.FinanceCommissionApplicationLine.Query().
+		Where(financecommissionlineent.OrderIDEQ(orderID), financecommissionlineent.HasApplicationWith(applicationent.StatusIn(applicationent.StatusPENDING_REVIEW, applicationent.StatusAPPROVED, applicationent.StatusPAID))).
 		Count(ctx)
 	if err != nil {
 		return nil, err
@@ -167,7 +168,7 @@ func (r *seaOrderChangeRepo) GetChangeActions(ctx context.Context, organizationI
 	if commissionCount > 0 {
 		actions.CanSplit = false
 		actions.CanReassign = false
-		msg := "订单已产生提成计算事实，不允许拆票或改配"
+		msg := "订单已纳入提成申请，不允许拆票或改配"
 		actions.SplitBlockedReasons = append(actions.SplitBlockedReasons, msg)
 		actions.ReassignBlockedReasons = append(actions.ReassignBlockedReasons, msg)
 	}

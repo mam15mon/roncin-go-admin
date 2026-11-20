@@ -17,16 +17,10 @@ var (
 	ErrVerificationInvalid         = errors.BadRequest("FINANCE_VERIFICATION_INVALID", "核销参数不合法")
 	ErrVerificationBalance         = errors.Conflict("FINANCE_VERIFICATION_BALANCE", "核销金额超过资金或账单未核销余额")
 	ErrVerificationMismatch        = errors.BadRequest("FINANCE_VERIFICATION_MISMATCH", "核销双方方向、结算单位或币种不一致")
-	ErrVerificationTransition      = errors.Conflict("FINANCE_VERIFICATION_TRANSITION", "当前核销状态不允许该操作")
+	ErrVerificationVersionConflict = errors.Conflict("FINANCE_VERIFICATION_VERSION_CONFLICT", "核销单已被更新，请刷新后重试")
+	ErrVerificationDeleteBlocked   = errors.Conflict("FINANCE_VERIFICATION_DELETE_BLOCKED", "存在更晚的结算，请先删除")
 	ErrVerificationIdempotency     = errors.Conflict("FINANCE_VERIFICATION_IDEMPOTENCY", "幂等键已用于不同的核销请求")
 	ErrVerificationInvoiceRequired = errors.Conflict("FINANCE_VERIFICATION_INVOICE_REQUIRED", "账单尚未开票，请先登记发票后核销")
-)
-
-type VerificationStatus string
-
-const (
-	VerificationActive   VerificationStatus = "ACTIVE"
-	VerificationReversed VerificationStatus = "REVERSED"
 )
 
 type VerificationAllocation struct {
@@ -35,13 +29,13 @@ type VerificationAllocation struct {
 	Amount                                 decimal.Decimal
 	BillBaseAmount, CashflowBaseAmount     decimal.Decimal
 	ExchangeGainLoss                       decimal.Decimal
-	Active                                 bool
 }
 type FinanceVerification struct {
 	ID, OrganizationID, SettlementPartyID uuid.UUID
 	VerificationNo, IdempotencyKey        string
 	OrganizationName                      string
-	Status                                VerificationStatus
+	CanDelete                             bool
+	DeleteBlockedReason                   string
 	Direction                             OrderFeeDirection
 	SettlementPartyName, Currency         string
 	Amount                                decimal.Decimal
@@ -51,9 +45,6 @@ type FinanceVerification struct {
 	VerificationDate                      string
 	Note                                  *string
 	Version                               uint64
-	ReversedAt                            *time.Time
-	ReversedBy                            *uuid.UUID
-	ReversalReason                        *string
 	Allocations                           []*VerificationAllocation
 	CreatedAt, UpdatedAt                  time.Time
 }
@@ -66,7 +57,6 @@ type CreateVerificationInput struct {
 type VerificationFilter struct {
 	Page, PageSize int
 	Keyword        string
-	Status         VerificationStatus
 	Direction      OrderFeeDirection
 }
 type VerificationListResult struct {
@@ -101,7 +91,7 @@ type VerificationRepo interface {
 	ListCashflowCandidates(context.Context, uuid.UUID, VerificationCreationCandidateFilter) (*FinanceCashflowListResult, error)
 	ListBillCandidates(context.Context, uuid.UUID, VerificationCreationCandidateFilter) (*FinanceBillListResult, error)
 	Create(context.Context, uuid.UUID, uuid.UUID, *FinanceVerification, *AuditEvent) (*FinanceVerification, error)
-	Reverse(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, uint64, string, *AuditEvent) (*FinanceVerification, error)
+	Delete(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, uint64, *AuditEvent) error
 }
 type VerificationUsecase struct {
 	repo         VerificationRepo
@@ -118,7 +108,7 @@ func (u *VerificationUsecase) List(ctx context.Context, org uuid.UUID, f Verific
 }
 func (u *VerificationUsecase) ListScoped(ctx context.Context, organizationIDs []uuid.UUID, f VerificationFilter) (*VerificationListResult, error) {
 	f.Keyword = strings.TrimSpace(f.Keyword)
-	if !validFinanceOrganizationIDs(organizationIDs) || !ValidListPagination(f.Page, f.PageSize) || (f.Status != "" && f.Status != VerificationActive && f.Status != VerificationReversed) || (f.Direction != "" && f.Direction != OrderFeeReceivable && f.Direction != OrderFeePayable) {
+	if !validFinanceOrganizationIDs(organizationIDs) || !ValidListPagination(f.Page, f.PageSize) || (f.Direction != "" && f.Direction != OrderFeeReceivable && f.Direction != OrderFeePayable) {
 		return nil, ErrVerificationInvalid
 	}
 	return u.repo.ListScoped(ctx, organizationIDs, f)
@@ -195,7 +185,7 @@ func (u *VerificationUsecase) create(ctx context.Context, org, actor uuid.UUID, 
 		return nil, ErrVerificationInvalid
 	}
 	id := uuid.Must(uuid.NewV7())
-	v := &FinanceVerification{ID: id, OrganizationID: org, IdempotencyKey: in.IdempotencyKey, Status: VerificationActive, VerificationDate: in.VerificationDate, Note: in.Note, Version: 1, Allocations: in.Allocations}
+	v := &FinanceVerification{ID: id, OrganizationID: org, IdempotencyKey: in.IdempotencyKey, VerificationDate: in.VerificationDate, Note: in.Note, Version: 1, Allocations: in.Allocations}
 	seen := make(map[string]struct{}, len(v.Allocations))
 	for _, a := range v.Allocations {
 		if a == nil || a.CashflowID == uuid.Nil || a.BillID == uuid.Nil || !validVerificationAmount(a.Amount) {
@@ -208,7 +198,6 @@ func (u *VerificationUsecase) create(ctx context.Context, org, actor uuid.UUID, 
 		seen[pair] = struct{}{}
 		a.ID = uuid.Must(uuid.NewV7())
 		a.VerificationID = id
-		a.Active = true
 		v.Amount = v.Amount.Add(a.Amount)
 	}
 	if !validVerificationAmount(v.Amount) {
@@ -308,12 +297,11 @@ func sameVerificationIntent(old *FinanceVerification, in CreateVerificationInput
 	}
 	return true
 }
-func (u *VerificationUsecase) Reverse(ctx context.Context, org, actor, id uuid.UUID, version uint64, reason string) (*FinanceVerification, error) {
-	reason = strings.TrimSpace(reason)
-	if org == uuid.Nil || actor == uuid.Nil || id == uuid.Nil || version == 0 || reason == "" || utf8.RuneCountInString(reason) > 500 {
-		return nil, ErrVerificationInvalid
+func (u *VerificationUsecase) Delete(ctx context.Context, org, actor, id uuid.UUID, version uint64) error {
+	if org == uuid.Nil || actor == uuid.Nil || id == uuid.Nil || version == 0 {
+		return ErrVerificationInvalid
 	}
-	return u.repo.Reverse(ctx, org, id, actor, version, reason, verifyAudit(org, actor, id, "finance.verification.reverse"))
+	return u.repo.Delete(ctx, org, id, actor, version, verifyAudit(org, actor, id, "finance.verification.delete"))
 }
 
 func verifyAudit(org, actor, id uuid.UUID, action string) *AuditEvent {

@@ -759,29 +759,6 @@ func HasOrganizationWith(preds ...predicate.Organization) predicate.FinanceCommi
 	})
 }
 
-// HasCommissions applies the HasEdge predicate on the "commissions" edge.
-func HasCommissions() predicate.FinanceCommissionRule {
-	return predicate.FinanceCommissionRule(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, CommissionsTable, CommissionsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasCommissionsWith applies the HasEdge predicate on the "commissions" edge with a given conditions (other predicates).
-func HasCommissionsWith(preds ...predicate.FinanceCommission) predicate.FinanceCommissionRule {
-	return predicate.FinanceCommissionRule(func(s *sql.Selector) {
-		step := newCommissionsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasAssignments applies the HasEdge predicate on the "assignments" edge.
 func HasAssignments() predicate.FinanceCommissionRule {
 	return predicate.FinanceCommissionRule(func(s *sql.Selector) {

@@ -27,8 +27,9 @@ import (
 	financebillbatchent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillbatch"
 	financebilllineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	financecashflowent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
-	financecommissionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
 	financecommissionapplicationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplication"
+	financecommissionapplicationlineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
+	financecommissionmanualadjustmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionmanualadjustment"
 	financecommissionruleent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionrule"
 	financecommissionruleassignmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionruleassignment"
 	financenettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
@@ -241,8 +242,8 @@ func printSeedSummary(sc *seedContext) {
 	fmt.Printf("✔ 海运订单: %d 票全生命周期订单 (草稿/订舱/配舱/拖车/截单/报关安排/放单/终止/结案，含锁定票、拼舱与主分单)\n", len(sc.orders))
 	fmt.Printf("✔ 空运订单: %d 票共享 MAWB 的独立 HAWB 样例，货量分别为 100kg/1.2m³ 与 300kg/0.6m³\n", len(sc.airOrders))
 	fmt.Printf("✔ 订单锁定与账单: 新建演示票录齐应收/应付后锁定订单，含已核销、部分核销+汇兑损益、美元确认、草稿、应付与批量建账批次\n")
-	fmt.Printf("✔ 订单锁治理: 核销自动锁+钉钉解锁审批(审批中)、人工锁定含单证版本快照、已批准费用的受控成本补录(待审+已批准)\n")
-	fmt.Printf("✔ 提成链路: 经营归属+核销计提台账(销售10%%/操作3%%)+月度申请(待审批/已审批)\n")
+	fmt.Printf("✔ 订单锁治理: 钉钉解锁审批(审批中)、人工锁定含单证版本快照、已批准费用的受控成本补录(待审+已批准)\n")
+	fmt.Printf("✔ 提成链路: 按订单累计(销售10%%/操作3%%)+月度申请(待审批/已批准/已发放)+手工奖惩\n")
 	fmt.Printf("✔ 单证操作: 拆票+整体改配(含ENDED关系)、共享箱守恒、HBL改单/作废重出、直单转主分单\n")
 	fmt.Printf("✔ 运营数据: 异常标记(未解决/已解决)、放单POD(待签/已签)、附件登记\n")
 	fmt.Println("==================================================")
@@ -1478,7 +1479,6 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 				SetFlowNo(flowNo).
 				SetIdempotencyKey("DEV-CF-" + flowNo).
 				SetDirection(financecashflowent.DirectionRECEIVABLE).
-				SetStatus(financecashflowent.StatusCONFIRMED).
 				SetSettlementPartyID(party1.ID).
 				SetSettlementPartyName(party1.LegalName).
 				SetCurrency("CNY").
@@ -1505,7 +1505,6 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 				SetOrganizationID(co.ID).
 				SetVerificationNo(vfNo).
 				SetIdempotencyKey("DEV-VF-" + vfNo).
-				SetStatus(financeverificationent.StatusACTIVE).
 				SetDirection(financeverificationent.DirectionRECEIVABLE).
 				SetSettlementPartyID(party1.ID).
 				SetSettlementPartyName(party1.LegalName).
@@ -1539,7 +1538,6 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 					SetBillBaseAmount("2800.00000000").
 					SetCashflowBaseAmount("2800.00000000").
 					SetExchangeGainLoss("0.00000000").
-					SetActive(true).
 					Save(ctx)
 			}
 		}
@@ -1623,7 +1621,6 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 				SetFlowNo(flowNo2).
 				SetIdempotencyKey("DEV-CF-" + flowNo2).
 				SetDirection(financecashflowent.DirectionRECEIVABLE).
-				SetStatus(financecashflowent.StatusCONFIRMED).
 				SetSettlementPartyID(party2.ID).
 				SetSettlementPartyName(party2.LegalName).
 				SetCurrency("USD").
@@ -1650,7 +1647,6 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 				SetOrganizationID(co.ID).
 				SetVerificationNo(vfNo2).
 				SetIdempotencyKey("DEV-VF-" + vfNo2).
-				SetStatus(financeverificationent.StatusACTIVE).
 				SetDirection(financeverificationent.DirectionRECEIVABLE).
 				SetSettlementPartyID(party2.ID).
 				SetSettlementPartyName(party2.LegalName).
@@ -1682,7 +1678,6 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 					SetBillBaseAmount("7250.00000000").
 					SetCashflowBaseAmount("7200.00000000").
 					SetExchangeGainLoss("50.00000000").
-					SetActive(true).
 					Save(ctx)
 			}
 		}
@@ -1824,9 +1819,9 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 		}
 	}
 
-	// 对冲草稿：勾选 CUST-ML-003 名下 1500 应收（AR26090003）与 1500 应付，
-	// 待财务复核后确认。
-	nettingNo := "NT26090001"
+	// 已生效演示对冲：勾选 CUST-ML-003 名下 1500 应收（AR26090003）与 1500 应付，
+	// 创建即抵扣双方账单。
+	nettingNo := "NT26090002"
 	nt, _ := tx.FinanceNetting.Query().Where(financenettingent.OrganizationIDEQ(co.ID), financenettingent.NettingNoEQ(nettingNo)).First(ctx)
 	arDraft, _ := tx.FinanceBill.Query().Where(financebillent.OrganizationIDEQ(co.ID), financebillent.BillNoEQ("AR26090003")).First(ctx)
 	apCustomer, _ := tx.FinanceBill.Query().Where(financebillent.OrganizationIDEQ(co.ID), financebillent.BillNoEQ(apBill2No)).First(ctx)
@@ -1835,8 +1830,8 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 			SetOrganizationID(co.ID).
 			SetNettingNo(nettingNo).
 			SetIdempotencyKey("DEV-NT-" + nettingNo).
-			SetRequestHash("DEVSEEDNT26090001").
-			SetStatus(financenettingent.StatusDRAFT).
+			SetRequestHash("DEVSEEDNT26090002").
+			SetEffectiveAt(time.Now().UTC()).
 			SetSettlementPartyID(party1.ID).
 			SetSettlementPartyName(party1.LegalName).
 			SetCurrency("CNY").
@@ -1845,7 +1840,7 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 			SetBaseCurrencyAmount("1500.00000000").
 			SetPayableBaseAmount("1500.00000000").
 			SetExchangeGainLoss("0.00000000").
-			SetNote("客户协载应付与应收运费对冲，待财务复核确认").
+			SetNote("客户协载应付与应收运费对冲，已生效").
 			Save(ctx)
 		if err != nil {
 			return fmt.Errorf("创建对冲 %s: %w", nettingNo, err)
@@ -1860,7 +1855,6 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 				SetDirection(financenettingallocationent.DirectionRECEIVABLE).
 				SetAmount("1500.00000000").
 				SetBaseCurrencyAmount("1500.00000000").
-				SetActive(true).
 				Save(ctx)
 			_, _ = tx.FinanceNettingAllocation.Create().
 				SetNettingID(createdNt.ID).
@@ -1869,7 +1863,6 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 				SetDirection(financenettingallocationent.DirectionPAYABLE).
 				SetAmount("1500.00000000").
 				SetBaseCurrencyAmount("1500.00000000").
-				SetActive(true).
 				Save(ctx)
 		}
 	}
@@ -2317,215 +2310,75 @@ func seedCommissionLedger(ctx context.Context, sc *seedContext) error {
 		}
 	}
 
-	vf, err := tx.FinanceVerification.Query().Where(
-		financeverificationent.OrganizationIDEQ(co.ID),
-		financeverificationent.VerificationNoEQ("VF-AR-26090001"),
-	).First(ctx)
-	if err != nil {
-		return fmt.Errorf("查询核销记录 VF-AR-26090001: %w", err)
+	// 月度申请独立于核销/对冲，演示涵盖待审、批准、发放与未纳入奖惩。
+	employee := sc.users["wangli"]
+	if employee == nil {
+		return nil
 	}
-	ord2 := sc.orders["SE26090002"]
-	if ord2 == nil {
-		return fmt.Errorf("缺少订单 SE26090002，无法注入提成台账")
-	}
-	cust, _ := tx.Partner.Get(ctx, ord2.CustomerID)
-
-	type commissionDef struct {
-		no         string
-		username   string
-		ruleName   string
-		rate       string
-		basis      string
-		personRole string
-	}
-	commissions := []commissionDef{
-		{no: "CM26090001", username: "zhangqiang", ruleName: "海运出口业务员毛利提成方案 (标准10%)", rate: "10.0000", basis: "REALIZED_PROFIT", personRole: "SALES"},
-		{no: "CM26090002", username: "liming", ruleName: "海运出口操作员单票提成方案 (3%)", rate: "3.0000", basis: "REALIZED_PROFIT", personRole: "OPERATOR"},
-	}
-
-	var salesPersonnel *ent.OrderPersonnel
-	if p, pErr := tx.OrderPersonnel.Query().Where(
-		orderpersonnelent.OrderIDEQ(ord2.ID), orderpersonnelent.RoleEQ(orderpersonnelent.RoleSALES),
-	).First(ctx); pErr == nil {
-		salesPersonnel = p
-	}
-	var operatorPersonnel *ent.OrderPersonnel
-	if p, pErr := tx.OrderPersonnel.Query().Where(
-		orderpersonnelent.OrderIDEQ(ord2.ID), orderpersonnelent.RoleEQ(orderpersonnelent.RoleOPERATOR),
-	).First(ctx); pErr == nil {
-		operatorPersonnel = p
-	}
-
-	for _, def := range commissions {
-		employee := sc.users[def.username]
-		if employee == nil {
-			return fmt.Errorf("缺少提成员工 %s", def.username)
-		}
-		rule, _ := tx.FinanceCommissionRule.Query().Where(
-			financecommissionruleent.OrganizationIDEQ(co.ID),
-			financecommissionruleent.NameEQ(def.ruleName),
-		).First(ctx)
-		personnel := salesPersonnel
-		if def.personRole == "OPERATOR" {
-			personnel = operatorPersonnel
-		}
-		if personnel == nil {
-			return fmt.Errorf("缺少订单 SE26090002 的 %s 协作人员", def.personRole)
-		}
-		amount := "280.00000000"
-		if def.rate == "3.0000" {
-			amount = "84.00000000"
-		}
-
-		cmExists, _ := tx.FinanceCommission.Query().Where(
-			financecommissionent.OrganizationIDEQ(co.ID),
-			financecommissionent.CommissionNoEQ(def.no),
-		).Exist(ctx)
-		if !cmExists {
-			created, cErr := tx.FinanceCommission.Create().
-				SetOrganizationID(co.ID).
-				SetCommissionNo(def.no).
-				SetIdempotencyKey("DEV-CM-" + def.no).
-				SetVerificationID(vf.ID).
-				SetVerificationNo(vf.VerificationNo).
-				SetEmployeeID(employee.ID).
-				SetEmployeeName(employee.DisplayName).
-				SetCustomerCount(1).
-				SetOrderCount(1).
-				SetFeeCount(3).
-				SetRuleID(rule.ID).
-				SetRuleName(rule.Name).
-				SetPersonnelRole(def.personRole).
-				SetCalculationBasis(def.basis).
-				SetSourceFingerprint("devseed").
-				SetStatus(financecommissionent.StatusCONFIRMED).
-				SetBaseCurrency("CNY").
-				SetRealizedRevenue("2800.00000000").
-				SetAllocatedCost("0.00000000").
-				SetRealizedProfit("2800.00000000").
-				SetCommissionBaseAmount("2800.00000000").
-				SetRatePercent(def.rate).
-				SetCommissionAmount(amount).
-				SetCommissionDate("2026-09-21").
-				SetCnyExchangeRate("1.00000000").
-				SetCnyExchangeRateSource(financecommissionent.CnyExchangeRateSourceBASE_CURRENCY).
-				SetCnyExchangeRateDate("2026-09-21").
-				SetCnyCommissionAmount(amount).
-				Save(ctx)
-			if cErr != nil {
-				return fmt.Errorf("创建提成台账 %s: %w", def.no, cErr)
-			}
-
-			if _, lErr := tx.FinanceCommissionLine.Create().
-				SetOrganizationID(co.ID).
-				SetCommissionID(created.ID).
-				SetOrderID(ord2.ID).
-				SetOrderNo(ord2.OrderNo).
-				SetOrderDate("2026-09-20").
-				SetCustomerID(ord2.CustomerID).
-				SetCustomerCode(strOr(cust.Code, "")).
-				SetCustomerName(cust.LegalName).
-				SetPersonnelAssignmentID(personnel.ID).
-				SetPersonnelOrganizationID(co.ID).
-				SetPersonnelAssignedAt(personnel.CreatedAt).
-				SetFeeCount(3).
-				SetEmployeeID(employee.ID).
-				SetEmployeeName(employee.DisplayName).
-				SetPersonnelRole(def.personRole).
-				SetCalculationBasis(def.basis).
-				SetBaseCurrency("CNY").
-				SetRealizedRevenue("2800.00000000").
-				SetAllocatedCost("0.00000000").
-				SetRealizedProfit("2800.00000000").
-				SetCommissionBaseAmount("2800.00000000").
-				SetRatePercent(def.rate).
-				SetCommissionAmount(amount).
-				Save(ctx); lErr != nil {
-				return fmt.Errorf("创建提成明细 %s: %w", def.no, lErr)
-			}
-		}
-	}
-
-	// 月度申请：张强 9 月申请待审批；李明 9 月申请已审批
-	type applicationDef struct {
-		username string
-		status   financecommissionapplicationent.Status
-		lineNo   string
-	}
-	applications := []applicationDef{
-		{username: "zhangqiang", status: financecommissionapplicationent.StatusPENDING_REVIEW, lineNo: "CM26090001"},
-		{username: "liming", status: financecommissionapplicationent.StatusAPPROVED, lineNo: "CM26090002"},
-	}
-	zhaofang := sc.users["zhaofang"]
-	for _, app := range applications {
-		employee := sc.users[app.username]
-		if employee == nil {
-			return fmt.Errorf("缺少申请员工 %s", app.username)
-		}
-		appExists, _ := tx.FinanceCommissionApplication.Query().Where(
+	for i, status := range []financecommissionapplicationent.Status{
+		financecommissionapplicationent.StatusPENDING_REVIEW,
+		financecommissionapplicationent.StatusAPPROVED,
+		financecommissionapplicationent.StatusPAID,
+	} {
+		month := fmt.Sprintf("2026-%02d", 9+i)
+		exists, err := tx.FinanceCommissionApplication.Query().Where(
 			financecommissionapplicationent.OrganizationIDEQ(co.ID),
 			financecommissionapplicationent.EmployeeIDEQ(employee.ID),
-			financecommissionapplicationent.ApplicationMonthEQ("2026-09"),
+			financecommissionapplicationent.ApplicationMonthEQ(month),
 		).Exist(ctx)
-		if appExists {
+		if err != nil {
+			return err
+		}
+		if exists {
 			continue
 		}
-		cm, cmErr := tx.FinanceCommission.Query().Where(
-			financecommissionent.OrganizationIDEQ(co.ID),
-			financecommissionent.CommissionNoEQ(app.lineNo),
-		).First(ctx)
-		if cmErr != nil {
-			return fmt.Errorf("查询提成 %s: %w", app.lineNo, cmErr)
+		now := time.Now().UTC()
+		created, err := tx.FinanceCommissionApplication.Create().
+			SetOrganizationID(co.ID).SetEmployeeID(employee.ID).
+			SetApplicationMonth(month).SetCoverageTo(time.Date(2026, time.Month(9+i), 1, 0, 0, 0, 0, time.UTC).AddDate(0, 0, -1).Format("2006-01-02")).
+			SetStatus(status).SetBaseCurrency("CNY").SetLineCount(1).
+			SetTotalCommissionAmount("100").SetTotalCnyCommissionAmount("100").
+			SetSubmittedAt(now).SetSubmittedBy(employee.ID).Save(ctx)
+		if err != nil {
+			return err
 		}
-
-		createdApp, aErr := tx.FinanceCommissionApplication.Create().
-			SetOrganizationID(co.ID).
-			SetEmployeeID(employee.ID).
-			SetApplicationMonth("2026-09").
-			SetCoverageTo("2026-09-30").
-			SetStatus(app.status).
-			SetCommissionCount(1).
-			SetBaseCurrency("CNY").
-			SetTotalCommissionAmount(cm.CommissionAmount).
-			SetTotalCnyCommissionAmount(cm.CnyCommissionAmount).
-			SetSubmittedAt(time.Now().UTC()).
-			SetSubmittedBy(employee.ID).
-			Save(ctx)
-		if aErr != nil {
-			return fmt.Errorf("创建月度提成申请 %s: %w", app.username, aErr)
-		}
-		if app.status == financecommissionapplicationent.StatusAPPROVED {
-			if _, err := createdApp.Update().
-				SetDecidedAt(time.Now().UTC()).
-				SetDecidedBy(zhaofang.ID).
-				SetDecisionReason("9月提成核对无误，同意发放").
-				Save(ctx); err != nil {
-				return fmt.Errorf("审批月度提成申请 %s: %w", app.username, err)
+		if status != financecommissionapplicationent.StatusPENDING_REVIEW {
+			update := tx.FinanceCommissionApplication.UpdateOneID(created.ID).SetDecidedAt(now).SetDecidedBy(sc.adminUser.ID)
+			if status == financecommissionapplicationent.StatusPAID {
+				update.SetPaidAt(now).SetPaidBy(sc.adminUser.ID)
+			}
+			if err := update.Exec(ctx); err != nil {
+				return err
 			}
 		}
-
-		if _, err := tx.FinanceCommissionApplicationLine.Create().
-			SetOrganizationID(co.ID).
-			SetEmployeeID(employee.ID).
-			SetApplicationID(createdApp.ID).
-			SetCommissionID(cm.ID).
-			SetCommissionDate(cm.CommissionDate).
-			SetVerificationID(vf.ID).
-			SetVerificationNo(vf.VerificationNo).
-			SetPersonnelRole(strOr(cm.PersonnelRole, "")).
-			SetRuleID(uuidOr(cm.RuleID, uuid.Nil)).
-			SetRuleVersion(cm.RuleVersion).
-			SetRuleName(strOr(cm.RuleName, "")).
-			SetCalculationBasis(strOr(cm.CalculationBasis, "")).
-			SetBaseCurrency("CNY").
-			SetCommissionAmount(cm.CommissionAmount).
-			SetCnyCommissionAmount(cm.CnyCommissionAmount).
-			SetSourceFingerprint("devseed").
-			Save(ctx); err != nil {
-			return fmt.Errorf("创建月度提成申请明细 %s: %w", app.username, err)
+		ord := sc.orders["SE26090001"]
+		if ord == nil {
+			continue
+		}
+		_, err = tx.FinanceCommissionApplicationLine.Create().
+			SetApplicationID(created.ID).SetOrganizationID(co.ID).SetEmployeeID(employee.ID).
+			SetLineType(financecommissionapplicationlineent.LineTypeORDER).
+			SetOrderID(ord.ID).SetOrderNo(ord.OrderNo).SetPersonnelRole("SALES").
+			SetBaseCurrency("CNY").SetCommissionAmount("100").SetCnyCommissionAmount("100").
+			SetCnyExchangeRate("1").SetCumulativeAmount(fmt.Sprint((i + 1) * 100)).
+			SetPreviouslyAppliedAmount(fmt.Sprint(i * 100)).Save(ctx)
+		if err != nil {
+			return err
 		}
 	}
-	return nil
+	exists, err := tx.FinanceCommissionManualAdjustment.Query().Where(
+		financecommissionmanualadjustmentent.OrganizationIDEQ(co.ID),
+		financecommissionmanualadjustmentent.ReasonEQ("演示月度业务奖励"),
+	).Exist(ctx)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		_, err = tx.FinanceCommissionManualAdjustment.Create().SetOrganizationID(co.ID).
+			SetEmployeeID(employee.ID).SetCreatedBy(sc.adminUser.ID).SetDirection(financecommissionmanualadjustmentent.DirectionINCREASE).
+			SetIdempotencyKey("DEV-MONTHLY-REWARD").SetAmount("50").SetBaseCurrency("CNY").SetReason("演示月度业务奖励").Save(ctx)
+	}
+	return err
 }
 
 func sortedOrderNos(orders map[string]*ent.Order) []string {

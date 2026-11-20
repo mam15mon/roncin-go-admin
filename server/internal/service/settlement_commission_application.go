@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
 
 	v1 "github.com/roncin/roncin-go-admin/server/api/finance/v1"
 	"github.com/roncin/roncin-go-admin/server/internal/access"
@@ -19,6 +20,10 @@ import (
 
 // ListCommissionApplications 财务申请批次列表：按员工/状态/提交月过滤，服务端分页。
 func (s *SettlementService) ListCommissionApplications(ctx context.Context, r *v1.ListCommissionApplicationsRequest) (*v1.ListCommissionApplicationsResponse, error) {
+	return s.listCommissionApplications(ctx, r)
+}
+
+func (s *SettlementService) listCommissionApplications(ctx context.Context, r *v1.ListCommissionApplicationsRequest) (*v1.ListCommissionApplicationsResponse, error) {
 	p, principalErr := biz.RequirePrincipal(ctx)
 	if principalErr != nil {
 		return nil, principalErr
@@ -27,24 +32,16 @@ func (s *SettlementService) ListCommissionApplications(ctx context.Context, r *v
 	if err != nil {
 		return nil, err
 	}
-	f := biz.CommissionApplicationFinanceFilter{
-		Page:             page,
-		PageSize:         pageSize,
-		Status:           commissionApplicationStatusFromAPI(r.Status),
-		ApplicationMonth: financeOptionalString(r.ApplicationMonth),
+	filter, err := commissionApplicationFinanceFilter(r.GetEmployeeId(), r.Status, r.ApplicationMonth)
+	if err != nil {
+		return nil, err
 	}
-	if rawEmployeeID := strings.TrimSpace(r.GetEmployeeId()); rawEmployeeID != "" {
-		employeeID, parseErr := uuid.Parse(rawEmployeeID)
-		if parseErr != nil {
-			return nil, biz.ErrCommissionApplicationInvalid
-		}
-		f.EmployeeID = employeeID
+	filter.Page, filter.PageSize = page, pageSize
+	organizationIDs, err := organizationIDsForRequestedOrganization(p, access.FinanceCommissionRead, false, r.OrganizationId)
+	if err != nil {
+		return nil, err
 	}
-	organizationIDs, scopeErr := organizationIDsForRequestedOrganization(p, access.FinanceCommissionRead, false, r.OrganizationId)
-	if scopeErr != nil {
-		return nil, scopeErr
-	}
-	result, err := s.commissionApplicationUsecase.ListForOrganization(ctx, organizationIDs, f)
+	result, err := s.commissionApplicationUsecase.ListForOrganization(ctx, organizationIDs, filter)
 	if err != nil {
 		return nil, err
 	}
@@ -56,6 +53,49 @@ func (s *SettlementService) ListCommissionApplications(ctx context.Context, r *v
 		Data: data, Total: int64(result.Total),
 		Page: int32(result.Page), PageSize: int32(result.PageSize),
 	}), nil
+}
+
+// ExportCommissionApplications 导出当前公司与筛选条件匹配的申请。
+func (s *SettlementService) ExportCommissionApplications(ctx context.Context, r *v1.ExportCommissionApplicationsRequest) (*v1.ExportCommissionApplicationsResponse, error) {
+	p, err := biz.RequirePrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	orgs, err := organizationIDsForRequestedOrganization(p, access.FinanceCommissionExport, false, r.OrganizationId)
+	if err != nil {
+		return nil, err
+	}
+	if !p.CanOperateBusiness() || !uuidIn(p.Organization.ID, orgs) || (r.GetOrganizationId() != "" && orgs[0] != p.Organization.ID) {
+		return nil, biz.ErrPermissionDenied
+	}
+	filter, err := commissionApplicationFinanceFilter(r.GetEmployeeId(), r.Status, r.ApplicationMonth)
+	if err != nil {
+		return nil, err
+	}
+	items, err := s.commissionApplicationUsecase.Export(ctx, p.Organization.ID, p.UserID, filter)
+	if err != nil {
+		return nil, err
+	}
+	data := make([]*v1.FinanceCommissionApplication, 0, len(items))
+	for _, item := range items {
+		data = append(data, commissionApplicationToAPI(item))
+	}
+	return ok(ctx, &v1.ExportCommissionApplicationsResponse{Data: data}), nil
+}
+
+func commissionApplicationFinanceFilter(employee string, status *v1.FinanceCommissionApplicationStatus, month *string) (biz.CommissionApplicationFinanceFilter, error) {
+	filter := biz.CommissionApplicationFinanceFilter{
+		Status:           commissionApplicationStatusFromAPI(status),
+		ApplicationMonth: financeOptionalString(month),
+	}
+	if employee = strings.TrimSpace(employee); employee != "" {
+		id, err := uuid.Parse(employee)
+		if err != nil || id == uuid.Nil {
+			return filter, biz.ErrCommissionApplicationInvalid
+		}
+		filter.EmployeeID = id
+	}
+	return filter, nil
 }
 
 // GetCommissionApplication 单张申请详情：申请头审计字段与明细快照下钻。
@@ -140,6 +180,8 @@ func commissionApplicationStatusToAPI(value biz.CommissionApplicationStatus) v1.
 		return v1.FinanceCommissionApplicationStatus_FINANCE_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW
 	case biz.CommissionApplicationRejected:
 		return v1.FinanceCommissionApplicationStatus_FINANCE_COMMISSION_APPLICATION_STATUS_REJECTED
+	case biz.CommissionApplicationPaid:
+		return v1.FinanceCommissionApplicationStatus_FINANCE_COMMISSION_APPLICATION_STATUS_PAID
 	case biz.CommissionApplicationApproved:
 		return v1.FinanceCommissionApplicationStatus_FINANCE_COMMISSION_APPLICATION_STATUS_APPROVED
 	default:
@@ -157,7 +199,9 @@ func commissionApplicationToAPI(x *biz.FinanceCommissionApplication) *v1.Finance
 		CoverageTo:               x.CoverageTo,
 		Status:                   commissionApplicationStatusToAPI(x.Status),
 		Version:                  x.Version,
-		CommissionCount:          int32(x.CommissionCount),
+		LineCount:                int32(x.LineCount),
+		PaidAt:                   financeTime(x.PaidAt),
+		PaidBy:                   uuidStringPtr(x.PaidBy),
 		BaseCurrency:             x.BaseCurrency,
 		TotalCommissionAmount:    x.TotalCommissionAmount.StringFixed(8),
 		TotalCnyCommissionAmount: x.TotalCNYCommissionAmount.StringFixed(8),
@@ -190,37 +234,167 @@ func commissionApplicationLineToAPI(x *biz.FinanceCommissionApplicationLine) *v1
 	if x == nil {
 		return nil
 	}
-	// 来源二选一：核销或对冲快照，恰好一组非空。
-	var verificationID, verificationNo, nettingID, nettingNo *string
-	if x.VerificationID != nil {
-		idValue := x.VerificationID.String()
-		verificationID = &idValue
-		verificationNo = x.VerificationNo
+	row := &v1.FinanceCommissionApplicationLine{
+		Id: x.ID.String(), ApplicationId: x.ApplicationID.String(),
+		LineType: x.LineType, OrderId: uuidStringPtr(x.OrderID),
+		ManualAdjustmentId: uuidStringPtr(x.ManualAdjustmentID),
+		PersonnelRole:      string(x.PersonnelRole), BaseCurrency: x.BaseCurrency,
+		CommissionAmount: x.CommissionAmount.StringFixed(8), CnyCommissionAmount: x.CNYCommissionAmount.StringFixed(8),
+		CnyExchangeRate: x.CNYExchangeRate.StringFixed(8),
 	}
-	if x.NettingID != nil {
-		idValue := x.NettingID.String()
-		nettingID = &idValue
-		nettingNo = x.NettingNo
+	if !x.CreatedAt.IsZero() {
+		row.CreatedAt = x.CreatedAt.UTC().Format(time.RFC3339)
 	}
-	return &v1.FinanceCommissionApplicationLine{
-		Id:                  x.ID.String(),
-		ApplicationId:       x.ApplicationID.String(),
-		CommissionId:        x.CommissionID.String(),
-		CommissionNo:        x.CommissionNo,
-		CommissionDate:      x.CommissionDate,
-		VerificationId:      verificationID,
-		VerificationNo:      verificationNo,
-		NettingId:           nettingID,
-		NettingNo:           nettingNo,
-		PersonnelRole:       string(x.PersonnelRole),
-		RuleId:              uuidStringPtr(x.RuleID),
-		RuleVersion:         x.RuleVersion,
-		RuleName:            x.RuleName,
-		CalculationBasis:    x.CalculationBasis,
-		BaseCurrency:        x.BaseCurrency,
-		CommissionAmount:    x.CommissionAmount.StringFixed(8),
-		CnyCommissionAmount: x.CNYCommissionAmount.StringFixed(8),
-		SourceFingerprint:   x.SourceFingerprint,
-		CreatedAt:           x.CreatedAt.UTC().Format(time.RFC3339),
+	if x.OrderID != nil {
+		row.OrderNo, row.RulesSnapshot = &x.OrderNo, &x.RulesSnapshot
+		row.CumulativeAmount = decimalTextPointer(x.CumulativeAmount)
+		row.PreviouslyAppliedAmount = decimalTextPointer(x.PreviouslyAppliedAmount)
+		row.ReceivableSnapshot = decimalTextPointer(x.ReceivableSnapshot)
+		row.PayableSnapshot = decimalTextPointer(x.PayableSnapshot)
+		row.RealizedRevenueSnapshot = decimalTextPointer(x.RealizedRevenueSnapshot)
 	}
+	if x.ManualAdjustmentID != nil {
+		row.ManualReason = &x.ManualReason
+	}
+	return row
+}
+
+func decimalTextPointer(value decimal.Decimal) *string {
+	result := value.StringFixed(8)
+	return &result
+}
+
+func commissionEstimateToAPI(x *biz.CommissionEstimate) *v1.FinanceCommissionEstimate {
+	lines := make([]*v1.FinanceCommissionApplicationLine, 0, len(x.Lines))
+	for _, line := range x.Lines {
+		lines = append(lines, commissionApplicationLineToAPI(line))
+	}
+	return &v1.FinanceCommissionEstimate{
+		CoverageTo: x.CoverageTo, BaseCurrency: x.BaseCurrency, Lines: lines,
+		TotalCommissionAmount:    x.TotalCommissionAmount.StringFixed(8),
+		TotalCnyCommissionAmount: x.TotalCNYCommissionAmount.StringFixed(8),
+	}
+}
+
+func (s *SettlementService) GetEmployeeCommissionEstimate(ctx context.Context, r *v1.GetEmployeeCommissionEstimateRequest) (*v1.GetEmployeeCommissionEstimateResponse, error) {
+	p, employeeID, err := commissionApplicationPrincipalAndID(ctx, r.GetEmployeeId())
+	if err != nil {
+		return nil, err
+	}
+	organizationID := r.GetOrganizationId()
+	orgs, err := organizationIDsForRequestedOrganization(p, access.FinanceCommissionRead, false, &organizationID)
+	if err != nil {
+		return nil, err
+	}
+	if len(orgs) != 1 {
+		return nil, biz.ErrCommissionApplicationInvalid
+	}
+	estimate, err := s.commissionApplicationUsecase.EstimateForEmployee(ctx, orgs[0], employeeID, time.Now())
+	if err != nil {
+		return nil, err
+	}
+	return ok(ctx, &v1.GetEmployeeCommissionEstimateResponse{Data: commissionEstimateToAPI(estimate)}), nil
+}
+
+func (s *SettlementService) MarkCommissionApplicationsPaid(ctx context.Context, r *v1.MarkCommissionApplicationsPaidRequest) (*v1.MarkCommissionApplicationsPaidResponse, error) {
+	p, err := biz.RequirePrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	orgs, err := organizationIDsForPermission(p, access.FinanceCommissionManage, true)
+	if err != nil {
+		return nil, err
+	}
+	if len(r.GetItems()) == 0 || len(r.GetItems()) > biz.MaxListPageSize {
+		return nil, biz.ErrCommissionApplicationInvalid
+	}
+	versions := make(map[uuid.UUID]uint64, len(r.GetItems()))
+	for _, item := range r.GetItems() {
+		id, parseErr := uuid.Parse(item.GetId())
+		if parseErr != nil || id == uuid.Nil || item.GetExpectedVersion() == 0 || versions[id] != 0 {
+			return nil, biz.ErrCommissionApplicationInvalid
+		}
+		versions[id] = item.GetExpectedVersion()
+	}
+	if err := s.commissionApplicationUsecase.MarkPaid(ctx, orgs, p.UserID, versions); err != nil {
+		return nil, err
+	}
+	return ok(ctx, &v1.MarkCommissionApplicationsPaidResponse{}), nil
+}
+
+func (s *SettlementService) ListCommissionManualAdjustments(ctx context.Context, r *v1.ListCommissionManualAdjustmentsRequest) (*v1.ListCommissionManualAdjustmentsResponse, error) {
+	p, err := biz.RequirePrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	organization := r.GetOrganizationId()
+	orgs, err := organizationIDsForRequestedOrganization(p, access.FinanceCommissionRead, false, &organization)
+	if err != nil {
+		return nil, err
+	}
+	page, size, err := listPageValues(r.GetPage(), r.GetPageSize(), biz.ErrCommissionApplicationInvalid)
+	if err != nil {
+		return nil, err
+	}
+	var employee uuid.UUID
+	if r.GetEmployeeId() != "" {
+		employee, err = uuid.Parse(r.GetEmployeeId())
+		if err != nil || employee == uuid.Nil {
+			return nil, biz.ErrCommissionApplicationInvalid
+		}
+	}
+	items, total, err := s.commissionApplicationUsecase.ListManual(ctx, orgs, employee, page, size)
+	if err != nil {
+		return nil, err
+	}
+	data := make([]*v1.FinanceCommissionManualAdjustment, 0, len(items))
+	for _, item := range items {
+		data = append(data, commissionManualToAPI(item))
+	}
+	return okList(ctx, &v1.ListCommissionManualAdjustmentsResponse{Data: data, Total: int64(total), Page: int32(page), PageSize: int32(size)}), nil
+}
+
+func commissionManualToAPI(x *biz.CommissionManualAdjustment) *v1.FinanceCommissionManualAdjustment {
+	return &v1.FinanceCommissionManualAdjustment{
+		Id: x.ID.String(), OrganizationId: x.OrganizationID.String(), EmployeeId: x.EmployeeID.String(),
+		EmployeeName: x.EmployeeName, CreatedAt: x.CreatedAt.UTC().Format(time.RFC3339),
+		Direction: x.Direction, Amount: x.Amount.StringFixed(8), Reason: x.Reason, BaseCurrency: x.BaseCurrency,
+		Version: x.Version, CanDelete: x.CanDelete,
+	}
+}
+
+func (s *SettlementService) CreateCommissionManualAdjustment(ctx context.Context, r *v1.CreateCommissionManualAdjustmentRequest) (*v1.CreateCommissionManualAdjustmentResponse, error) {
+	p, employee, err := commissionApplicationPrincipalAndID(ctx, r.GetEmployeeId())
+	if err != nil {
+		return nil, err
+	}
+	organization := r.GetOrganizationId()
+	orgs, err := organizationIDsForRequestedOrganization(p, access.FinanceCommissionManage, true, &organization)
+	if err != nil {
+		return nil, err
+	}
+	amount, err := decimal.NewFromString(r.GetAmount())
+	if err != nil || len(orgs) != 1 {
+		return nil, biz.ErrCommissionApplicationInvalid
+	}
+	item, err := s.commissionApplicationUsecase.CreateManual(ctx, orgs[0], p.UserID, employee, r.GetDirection(), amount, r.GetReason(), r.GetIdempotencyKey())
+	if err != nil {
+		return nil, err
+	}
+	return ok(ctx, &v1.CreateCommissionManualAdjustmentResponse{Data: commissionManualToAPI(item)}), nil
+}
+
+func (s *SettlementService) DeleteCommissionManualAdjustment(ctx context.Context, r *v1.DeleteCommissionManualAdjustmentRequest) (*v1.DeleteCommissionManualAdjustmentResponse, error) {
+	p, id, err := commissionApplicationPrincipalAndID(ctx, r.GetId())
+	if err != nil {
+		return nil, err
+	}
+	orgs, err := organizationIDsForPermission(p, access.FinanceCommissionManage, true)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.commissionApplicationUsecase.DeleteManual(ctx, orgs, p.UserID, id, r.GetExpectedVersion()); err != nil {
+		return nil, err
+	}
+	return ok(ctx, &v1.DeleteCommissionManualAdjustmentResponse{}), nil
 }

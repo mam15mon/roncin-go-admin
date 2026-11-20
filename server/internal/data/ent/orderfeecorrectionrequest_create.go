@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
@@ -369,36 +368,6 @@ func (_c *OrderFeeCorrectionRequestCreate) AddNettings(v ...*FinanceNetting) *Or
 		ids[i] = v[i].ID
 	}
 	return _c.AddNettingIDs(ids...)
-}
-
-// AddCommissionAdjustmentIDs adds the "commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (_c *OrderFeeCorrectionRequestCreate) AddCommissionAdjustmentIDs(ids ...uuid.UUID) *OrderFeeCorrectionRequestCreate {
-	_c.mutation.AddCommissionAdjustmentIDs(ids...)
-	return _c
-}
-
-// AddCommissionAdjustments adds the "commission_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_c *OrderFeeCorrectionRequestCreate) AddCommissionAdjustments(v ...*FinanceCommissionAdjustment) *OrderFeeCorrectionRequestCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddCommissionAdjustmentIDs(ids...)
-}
-
-// AddSupersededCommissionAdjustmentIDs adds the "superseded_commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (_c *OrderFeeCorrectionRequestCreate) AddSupersededCommissionAdjustmentIDs(ids ...uuid.UUID) *OrderFeeCorrectionRequestCreate {
-	_c.mutation.AddSupersededCommissionAdjustmentIDs(ids...)
-	return _c
-}
-
-// AddSupersededCommissionAdjustments adds the "superseded_commission_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_c *OrderFeeCorrectionRequestCreate) AddSupersededCommissionAdjustments(v ...*FinanceCommissionAdjustment) *OrderFeeCorrectionRequestCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddSupersededCommissionAdjustmentIDs(ids...)
 }
 
 // AddGeneratedFeeIDs adds the "generated_fees" edge to the OrderFee entity by IDs.
@@ -803,38 +772,6 @@ func (_c *OrderFeeCorrectionRequestCreate) createSpec() (*OrderFeeCorrectionRequ
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financenetting.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.CommissionAdjustmentsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   orderfeecorrectionrequest.CommissionAdjustmentsTable,
-			Columns: []string{orderfeecorrectionrequest.CommissionAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.SupersededCommissionAdjustmentsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   orderfeecorrectionrequest.SupersededCommissionAdjustmentsTable,
-			Columns: []string{orderfeecorrectionrequest.SupersededCommissionAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

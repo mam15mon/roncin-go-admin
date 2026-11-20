@@ -80,7 +80,7 @@ func (s *SettlementService) ListVerifications(ctx context.Context, r *v1.ListVer
 	if err != nil {
 		return nil, err
 	}
-	f := biz.VerificationFilter{Page: page, PageSize: pageSize, Keyword: financeOptionalString(r.Keyword), Status: financeVerificationStatusFromAPI(r.Status)}
+	f := biz.VerificationFilter{Page: page, PageSize: pageSize, Keyword: financeOptionalString(r.Keyword)}
 	organizationIDs, scopeErr := organizationIDsForRequestedOrganization(p, access.FinanceVerificationRead, false, r.OrganizationId)
 	if scopeErr != nil {
 		return nil, scopeErr
@@ -98,36 +98,6 @@ func (s *SettlementService) ListVerifications(ctx context.Context, r *v1.ListVer
 		Data:           data, Total: result.Total,
 		Summary: &v1.FinanceVerificationSummary{AmountsByBaseCurrency: financeBaseCurrencyAmountsToAPI(result.Summary.AmountsByBaseCurrency)},
 	}), nil
-}
-func (s *SettlementService) ListCommissionVerificationCandidates(ctx context.Context, r *v1.ListCommissionVerificationCandidatesRequest) (*v1.ListCommissionVerificationCandidatesResponse, error) {
-	p, err := biz.RequirePrincipal(ctx)
-	if err != nil {
-		return nil, err
-	}
-	raw := strings.TrimSpace(r.GetOrganizationId())
-	if raw == "" {
-		return nil, biz.ErrVerificationInvalid
-	}
-	ids, err := organizationIDsForRequestedOrganization(p, access.FinanceCommissionManage, true, &raw)
-	if err != nil {
-		return nil, err
-	}
-	if len(ids) != 1 {
-		return nil, biz.ErrVerificationInvalid
-	}
-	page, size, err := listPageValues(r.GetPage(), r.GetPageSize(), biz.ErrVerificationInvalid)
-	if err != nil {
-		return nil, err
-	}
-	result, err := s.verificationUsecase.ListScoped(ctx, ids, biz.VerificationFilter{Page: page, PageSize: size, Keyword: financeOptionalString(r.Keyword), Status: biz.VerificationActive, Direction: biz.OrderFeeReceivable})
-	if err != nil {
-		return nil, err
-	}
-	data := make([]*v1.FinanceVerification, 0, len(result.Items))
-	for _, x := range result.Items {
-		data = append(data, verificationToAPI(x))
-	}
-	return okList(ctx, &v1.ListCommissionVerificationCandidatesResponse{Data: data, Total: result.Total}), nil
 }
 func (s *SettlementService) CreateVerification(ctx context.Context, r *v1.CreateVerificationRequest) (*v1.CreateVerificationResponse, error) {
 	p, principalErr := biz.RequirePrincipal(ctx)
@@ -173,11 +143,9 @@ func (s *SettlementService) CreateVerification(ctx context.Context, r *v1.Create
 		if parseErr != nil || !uuidIn(organizationID, organizationIDs) {
 			return nil, biz.ErrPermissionDenied
 		}
-		for _, permission := range []string{access.FinanceCashflowCreate, access.FinanceCashflowUpdate} {
-			ids, err := organizationIDsForPermission(p, permission, true)
-			if err != nil || !uuidIn(organizationID, ids) {
-				return nil, biz.ErrPermissionDenied
-			}
+		ids, scopeErr := organizationIDsForPermission(p, access.FinanceCashflowCreate, true)
+		if scopeErr != nil || !uuidIn(organizationID, ids) {
+			return nil, biz.ErrPermissionDenied
 		}
 		partyID, parseErr := uuid.Parse(shortfall.GetSettlementPartyId())
 		if parseErr != nil {
@@ -221,24 +189,23 @@ func (s *SettlementService) CreateVerification(ctx context.Context, r *v1.Create
 	}
 	return ok(ctx, &v1.CreateVerificationResponse{Data: verificationToAPI(x)}), nil
 }
-func (s *SettlementService) ReverseVerification(ctx context.Context, r *v1.ReverseVerificationRequest) (*v1.ReverseVerificationResponse, error) {
-	p, id, e := financePrincipalAndID(ctx, r.GetId())
-	if e != nil {
-		return nil, e
+func (s *SettlementService) DeleteVerification(ctx context.Context, r *v1.DeleteVerificationRequest) (*v1.DeleteVerificationResponse, error) {
+	p, id, err := financePrincipalAndID(ctx, r.GetId())
+	if err != nil {
+		return nil, err
 	}
-	organizationIDs, scopeErr := organizationIDsForPermission(p, access.FinanceVerificationReverse, true)
-	if scopeErr != nil {
-		return nil, scopeErr
+	ids, err := organizationIDsForPermission(p, access.FinanceVerificationDelete, true)
+	if err != nil {
+		return nil, err
 	}
-	existing, e := s.verificationUsecase.GetScoped(ctx, organizationIDs, id)
-	if e != nil {
-		return nil, e
+	existing, err := s.verificationUsecase.GetScoped(ctx, ids, id)
+	if err != nil {
+		return nil, err
 	}
-	x, e := s.verificationUsecase.Reverse(ctx, existing.OrganizationID, p.UserID, id, r.GetExpectedVersion(), r.GetReason())
-	if e != nil {
-		return nil, e
+	if err := s.verificationUsecase.Delete(ctx, existing.OrganizationID, p.UserID, id, r.GetExpectedVersion()); err != nil {
+		return nil, err
 	}
-	return ok(ctx, &v1.ReverseVerificationResponse{Data: verificationToAPI(x)}), nil
+	return ok(ctx, &v1.DeleteVerificationResponse{}), nil
 }
 func verificationToAPI(x *biz.FinanceVerification) *v1.FinanceVerification {
 	if x == nil {
@@ -246,7 +213,7 @@ func verificationToAPI(x *biz.FinanceVerification) *v1.FinanceVerification {
 	}
 	as := make([]*v1.FinanceVerificationAllocation, 0, len(x.Allocations))
 	for _, a := range x.Allocations {
-		as = append(as, &v1.FinanceVerificationAllocation{Id: a.ID.String(), CashflowId: a.CashflowID.String(), BillId: a.BillID.String(), CashflowNo: a.CashflowNo, BillNo: a.BillNo, Amount: a.Amount.StringFixed(8), BillBaseAmount: a.BillBaseAmount.StringFixed(8), CashflowBaseAmount: a.CashflowBaseAmount.StringFixed(8), ExchangeGainLoss: a.ExchangeGainLoss.StringFixed(8), Active: a.Active})
+		as = append(as, &v1.FinanceVerificationAllocation{Id: a.ID.String(), CashflowId: a.CashflowID.String(), BillId: a.BillID.String(), CashflowNo: a.CashflowNo, BillNo: a.BillNo, Amount: a.Amount.StringFixed(8), BillBaseAmount: a.BillBaseAmount.StringFixed(8), CashflowBaseAmount: a.CashflowBaseAmount.StringFixed(8), ExchangeGainLoss: a.ExchangeGainLoss.StringFixed(8)})
 	}
-	return &v1.FinanceVerification{Id: x.ID.String(), VerificationNo: x.VerificationNo, Status: financeVerificationStatusToAPI(x.Status), Direction: string(x.Direction), OrganizationId: x.OrganizationID.String(), OrganizationName: x.OrganizationName, SettlementPartyId: x.SettlementPartyID.String(), SettlementPartyName: x.SettlementPartyName, Currency: x.Currency, Amount: x.Amount.StringFixed(8), BaseCurrency: x.BaseCurrency, BaseAmount: x.BaseAmount.StringFixed(8), BillBaseAmount: x.BillBaseAmount.StringFixed(8), CashflowBaseAmount: x.CashflowBaseAmount.StringFixed(8), ExchangeGainLoss: x.ExchangeGainLoss.StringFixed(8), VerificationDate: x.VerificationDate, Note: x.Note, Version: x.Version, ReversedAt: financeTime(x.ReversedAt), ReversalReason: x.ReversalReason, Allocations: as, CreatedAt: x.CreatedAt.UTC().Format(time.RFC3339)}
+	return &v1.FinanceVerification{CanDelete: x.CanDelete, DeleteBlockedReason: x.DeleteBlockedReason, Id: x.ID.String(), VerificationNo: x.VerificationNo, Direction: string(x.Direction), OrganizationId: x.OrganizationID.String(), OrganizationName: x.OrganizationName, SettlementPartyId: x.SettlementPartyID.String(), SettlementPartyName: x.SettlementPartyName, Currency: x.Currency, Amount: x.Amount.StringFixed(8), BaseCurrency: x.BaseCurrency, BaseAmount: x.BaseAmount.StringFixed(8), BillBaseAmount: x.BillBaseAmount.StringFixed(8), CashflowBaseAmount: x.CashflowBaseAmount.StringFixed(8), ExchangeGainLoss: x.ExchangeGainLoss.StringFixed(8), VerificationDate: x.VerificationDate, Note: x.Note, Version: x.Version, Allocations: as, CreatedAt: x.CreatedAt.UTC().Format(time.RFC3339)}
 }

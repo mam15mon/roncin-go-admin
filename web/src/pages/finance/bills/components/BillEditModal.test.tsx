@@ -355,18 +355,15 @@ describe('BillEditModal 受保护字段', () => {
     expect(screen.getByLabelText('备注')).not.toBeDisabled();
   });
 
-  it('仅草稿对冲（或省略锁定事实）时字段保持可编辑', async () => {
+  it('省略锁定事实时字段保持可编辑', async () => {
     mocks.accounts.mockResolvedValue({ data: [] });
     render(
       <EditHarness
         editing={{
-          id: 'bill-draft-netting',
+          id: 'bill-no-refs',
           billNo: 'BILL-D',
           currency: 'CNY',
           settlementAccountId: 'account-old',
-          feeLockFacts: [
-            FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_NETTING_DRAFT,
-          ],
         }}
       />,
     );

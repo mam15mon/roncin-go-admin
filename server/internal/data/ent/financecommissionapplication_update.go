@@ -72,24 +72,64 @@ func (_u *FinanceCommissionApplicationUpdate) AddVersion(v int64) *FinanceCommis
 	return _u
 }
 
-// SetCommissionCount sets the "commission_count" field.
-func (_u *FinanceCommissionApplicationUpdate) SetCommissionCount(v int) *FinanceCommissionApplicationUpdate {
-	_u.mutation.ResetCommissionCount()
-	_u.mutation.SetCommissionCount(v)
+// SetLineCount sets the "line_count" field.
+func (_u *FinanceCommissionApplicationUpdate) SetLineCount(v int) *FinanceCommissionApplicationUpdate {
+	_u.mutation.ResetLineCount()
+	_u.mutation.SetLineCount(v)
 	return _u
 }
 
-// SetNillableCommissionCount sets the "commission_count" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationUpdate) SetNillableCommissionCount(v *int) *FinanceCommissionApplicationUpdate {
+// SetNillableLineCount sets the "line_count" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationUpdate) SetNillableLineCount(v *int) *FinanceCommissionApplicationUpdate {
 	if v != nil {
-		_u.SetCommissionCount(*v)
+		_u.SetLineCount(*v)
 	}
 	return _u
 }
 
-// AddCommissionCount adds value to the "commission_count" field.
-func (_u *FinanceCommissionApplicationUpdate) AddCommissionCount(v int) *FinanceCommissionApplicationUpdate {
-	_u.mutation.AddCommissionCount(v)
+// AddLineCount adds value to the "line_count" field.
+func (_u *FinanceCommissionApplicationUpdate) AddLineCount(v int) *FinanceCommissionApplicationUpdate {
+	_u.mutation.AddLineCount(v)
+	return _u
+}
+
+// SetPaidAt sets the "paid_at" field.
+func (_u *FinanceCommissionApplicationUpdate) SetPaidAt(v time.Time) *FinanceCommissionApplicationUpdate {
+	_u.mutation.SetPaidAt(v)
+	return _u
+}
+
+// SetNillablePaidAt sets the "paid_at" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationUpdate) SetNillablePaidAt(v *time.Time) *FinanceCommissionApplicationUpdate {
+	if v != nil {
+		_u.SetPaidAt(*v)
+	}
+	return _u
+}
+
+// ClearPaidAt clears the value of the "paid_at" field.
+func (_u *FinanceCommissionApplicationUpdate) ClearPaidAt() *FinanceCommissionApplicationUpdate {
+	_u.mutation.ClearPaidAt()
+	return _u
+}
+
+// SetPaidBy sets the "paid_by" field.
+func (_u *FinanceCommissionApplicationUpdate) SetPaidBy(v uuid.UUID) *FinanceCommissionApplicationUpdate {
+	_u.mutation.SetPaidBy(v)
+	return _u
+}
+
+// SetNillablePaidBy sets the "paid_by" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationUpdate) SetNillablePaidBy(v *uuid.UUID) *FinanceCommissionApplicationUpdate {
+	if v != nil {
+		_u.SetPaidBy(*v)
+	}
+	return _u
+}
+
+// ClearPaidBy clears the value of the "paid_by" field.
+func (_u *FinanceCommissionApplicationUpdate) ClearPaidBy() *FinanceCommissionApplicationUpdate {
+	_u.mutation.ClearPaidBy()
 	return _u
 }
 
@@ -290,9 +330,9 @@ func (_u *FinanceCommissionApplicationUpdate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplication.status": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.CommissionCount(); ok {
-		if err := financecommissionapplication.CommissionCountValidator(v); err != nil {
-			return &ValidationError{Name: "commission_count", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplication.commission_count": %w`, err)}
+	if v, ok := _u.mutation.LineCount(); ok {
+		if err := financecommissionapplication.LineCountValidator(v); err != nil {
+			return &ValidationError{Name: "line_count", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplication.line_count": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.DecisionReason(); ok {
@@ -336,11 +376,23 @@ func (_u *FinanceCommissionApplicationUpdate) sqlSave(ctx context.Context) (_nod
 	if value, ok := _u.mutation.AddedVersion(); ok {
 		_spec.AddField(financecommissionapplication.FieldVersion, field.TypeUint64, value)
 	}
-	if value, ok := _u.mutation.CommissionCount(); ok {
-		_spec.SetField(financecommissionapplication.FieldCommissionCount, field.TypeInt, value)
+	if value, ok := _u.mutation.LineCount(); ok {
+		_spec.SetField(financecommissionapplication.FieldLineCount, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.AddedCommissionCount(); ok {
-		_spec.AddField(financecommissionapplication.FieldCommissionCount, field.TypeInt, value)
+	if value, ok := _u.mutation.AddedLineCount(); ok {
+		_spec.AddField(financecommissionapplication.FieldLineCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.PaidAt(); ok {
+		_spec.SetField(financecommissionapplication.FieldPaidAt, field.TypeTime, value)
+	}
+	if _u.mutation.PaidAtCleared() {
+		_spec.ClearField(financecommissionapplication.FieldPaidAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PaidBy(); ok {
+		_spec.SetField(financecommissionapplication.FieldPaidBy, field.TypeUUID, value)
+	}
+	if _u.mutation.PaidByCleared() {
+		_spec.ClearField(financecommissionapplication.FieldPaidBy, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.TotalCommissionAmount(); ok {
 		_spec.SetField(financecommissionapplication.FieldTotalCommissionAmount, field.TypeString, value)
@@ -495,24 +547,64 @@ func (_u *FinanceCommissionApplicationUpdateOne) AddVersion(v int64) *FinanceCom
 	return _u
 }
 
-// SetCommissionCount sets the "commission_count" field.
-func (_u *FinanceCommissionApplicationUpdateOne) SetCommissionCount(v int) *FinanceCommissionApplicationUpdateOne {
-	_u.mutation.ResetCommissionCount()
-	_u.mutation.SetCommissionCount(v)
+// SetLineCount sets the "line_count" field.
+func (_u *FinanceCommissionApplicationUpdateOne) SetLineCount(v int) *FinanceCommissionApplicationUpdateOne {
+	_u.mutation.ResetLineCount()
+	_u.mutation.SetLineCount(v)
 	return _u
 }
 
-// SetNillableCommissionCount sets the "commission_count" field if the given value is not nil.
-func (_u *FinanceCommissionApplicationUpdateOne) SetNillableCommissionCount(v *int) *FinanceCommissionApplicationUpdateOne {
+// SetNillableLineCount sets the "line_count" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationUpdateOne) SetNillableLineCount(v *int) *FinanceCommissionApplicationUpdateOne {
 	if v != nil {
-		_u.SetCommissionCount(*v)
+		_u.SetLineCount(*v)
 	}
 	return _u
 }
 
-// AddCommissionCount adds value to the "commission_count" field.
-func (_u *FinanceCommissionApplicationUpdateOne) AddCommissionCount(v int) *FinanceCommissionApplicationUpdateOne {
-	_u.mutation.AddCommissionCount(v)
+// AddLineCount adds value to the "line_count" field.
+func (_u *FinanceCommissionApplicationUpdateOne) AddLineCount(v int) *FinanceCommissionApplicationUpdateOne {
+	_u.mutation.AddLineCount(v)
+	return _u
+}
+
+// SetPaidAt sets the "paid_at" field.
+func (_u *FinanceCommissionApplicationUpdateOne) SetPaidAt(v time.Time) *FinanceCommissionApplicationUpdateOne {
+	_u.mutation.SetPaidAt(v)
+	return _u
+}
+
+// SetNillablePaidAt sets the "paid_at" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationUpdateOne) SetNillablePaidAt(v *time.Time) *FinanceCommissionApplicationUpdateOne {
+	if v != nil {
+		_u.SetPaidAt(*v)
+	}
+	return _u
+}
+
+// ClearPaidAt clears the value of the "paid_at" field.
+func (_u *FinanceCommissionApplicationUpdateOne) ClearPaidAt() *FinanceCommissionApplicationUpdateOne {
+	_u.mutation.ClearPaidAt()
+	return _u
+}
+
+// SetPaidBy sets the "paid_by" field.
+func (_u *FinanceCommissionApplicationUpdateOne) SetPaidBy(v uuid.UUID) *FinanceCommissionApplicationUpdateOne {
+	_u.mutation.SetPaidBy(v)
+	return _u
+}
+
+// SetNillablePaidBy sets the "paid_by" field if the given value is not nil.
+func (_u *FinanceCommissionApplicationUpdateOne) SetNillablePaidBy(v *uuid.UUID) *FinanceCommissionApplicationUpdateOne {
+	if v != nil {
+		_u.SetPaidBy(*v)
+	}
+	return _u
+}
+
+// ClearPaidBy clears the value of the "paid_by" field.
+func (_u *FinanceCommissionApplicationUpdateOne) ClearPaidBy() *FinanceCommissionApplicationUpdateOne {
+	_u.mutation.ClearPaidBy()
 	return _u
 }
 
@@ -726,9 +818,9 @@ func (_u *FinanceCommissionApplicationUpdateOne) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplication.status": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.CommissionCount(); ok {
-		if err := financecommissionapplication.CommissionCountValidator(v); err != nil {
-			return &ValidationError{Name: "commission_count", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplication.commission_count": %w`, err)}
+	if v, ok := _u.mutation.LineCount(); ok {
+		if err := financecommissionapplication.LineCountValidator(v); err != nil {
+			return &ValidationError{Name: "line_count", err: fmt.Errorf(`ent: validator failed for field "FinanceCommissionApplication.line_count": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.DecisionReason(); ok {
@@ -789,11 +881,23 @@ func (_u *FinanceCommissionApplicationUpdateOne) sqlSave(ctx context.Context) (_
 	if value, ok := _u.mutation.AddedVersion(); ok {
 		_spec.AddField(financecommissionapplication.FieldVersion, field.TypeUint64, value)
 	}
-	if value, ok := _u.mutation.CommissionCount(); ok {
-		_spec.SetField(financecommissionapplication.FieldCommissionCount, field.TypeInt, value)
+	if value, ok := _u.mutation.LineCount(); ok {
+		_spec.SetField(financecommissionapplication.FieldLineCount, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.AddedCommissionCount(); ok {
-		_spec.AddField(financecommissionapplication.FieldCommissionCount, field.TypeInt, value)
+	if value, ok := _u.mutation.AddedLineCount(); ok {
+		_spec.AddField(financecommissionapplication.FieldLineCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.PaidAt(); ok {
+		_spec.SetField(financecommissionapplication.FieldPaidAt, field.TypeTime, value)
+	}
+	if _u.mutation.PaidAtCleared() {
+		_spec.ClearField(financecommissionapplication.FieldPaidAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PaidBy(); ok {
+		_spec.SetField(financecommissionapplication.FieldPaidBy, field.TypeUUID, value)
+	}
+	if _u.mutation.PaidByCleared() {
+		_spec.ClearField(financecommissionapplication.FieldPaidBy, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.TotalCommissionAmount(); ok {
 		_spec.SetField(financecommissionapplication.FieldTotalCommissionAmount, field.TypeString, value)

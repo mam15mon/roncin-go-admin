@@ -37,8 +37,6 @@ const (
 	FieldCashflowBaseAmount = "cashflow_base_amount"
 	// FieldExchangeGainLoss holds the string denoting the exchange_gain_loss field in the database.
 	FieldExchangeGainLoss = "exchange_gain_loss"
-	// FieldActive holds the string denoting the active field in the database.
-	FieldActive = "active"
 	// EdgeVerification holds the string denoting the verification edge name in mutations.
 	EdgeVerification = "verification"
 	// EdgeCashflow holds the string denoting the cashflow edge name in mutations.
@@ -84,7 +82,6 @@ var Columns = []string{
 	FieldBillBaseAmount,
 	FieldCashflowBaseAmount,
 	FieldExchangeGainLoss,
-	FieldActive,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -108,8 +105,6 @@ var (
 	CashflowNoValidator func(string) error
 	// BillNoValidator is a validator for the "bill_no" field. It is called by the builders before save.
 	BillNoValidator func(string) error
-	// DefaultActive holds the default value on creation for the "active" field.
-	DefaultActive bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
@@ -175,11 +170,6 @@ func ByCashflowBaseAmount(opts ...sql.OrderTermOption) OrderOption {
 // ByExchangeGainLoss orders the results by the exchange_gain_loss field.
 func ByExchangeGainLoss(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExchangeGainLoss, opts...).ToFunc()
-}
-
-// ByActive orders the results by the active field.
-func ByActive(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldActive, opts...).ToFunc()
 }
 
 // ByVerificationField orders the results by verification field.

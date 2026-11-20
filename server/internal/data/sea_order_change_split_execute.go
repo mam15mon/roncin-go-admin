@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	applicationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplication"
 	"strings"
 	"time"
 
@@ -13,7 +14,7 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	financebilllineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
-	financecommissionlineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
+	financecommissionlineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	orderattachmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderattachment"
 	ordercargoitement "github.com/roncin/roncin-go-admin/server/internal/data/ent/ordercargoitem"
@@ -633,8 +634,8 @@ func (r *seaOrderChangeRepo) ExecuteSplit(ctx context.Context, organizationID, a
 			return biz.ErrSeaOrderSplitBlocked
 		}
 
-		hasCommission, err := tx.FinanceCommissionLine.Query().
-			Where(financecommissionlineent.OrderIDEQ(sourceOrder.ID)).
+		hasCommission, err := tx.FinanceCommissionApplicationLine.Query().
+			Where(financecommissionlineent.OrderIDEQ(sourceOrder.ID), financecommissionlineent.HasApplicationWith(applicationent.StatusIn(applicationent.StatusPENDING_REVIEW, applicationent.StatusAPPROVED, applicationent.StatusPAID))).
 			Exist(ctx)
 		if err != nil {
 			return err

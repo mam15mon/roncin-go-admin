@@ -103,14 +103,14 @@ func financeBillableFeeFromEnt(item *ent.OrderFee) (*biz.FinanceBillableFee, err
 
 // UpdateFees 为账单增加与移除费用，固定锁序（design 3.2）：
 //  1. 无锁预读账单有效行所属订单与增删费用所属订单，取并集；
-//  2. lockBillEconomicOrders 展开提成父订单闭包、升序 FOR UPDATE 并复核闭包；
+//  2. lockBillEconomicOrders 按主键升序锁定来源订单；
 //  3. 账单 FOR UPDATE，校验版本与状态，复核有效行集合未漂移；
-//  4. 锁内读取费用锁定事实（发票、核销、已确认对冲、草稿对冲），命中即拒绝；
+//  4. 锁内读取费用锁定事实（有效发票、核销、对冲），命中即拒绝；
 //  5. 增删费用按主键升序 FOR UPDATE，再锁账单有效行；
 //  6. 逐项复核后写入：停用移除行、插入新行、按账单汇率重算头与行、fee_count、预计开票金额、账单与费用 version+1；
-//  7. 提成经济重算与审计。
+//  7. 写入审计。
 //
-// 与发票、核销、对冲确认、删除账单、费用汇率联动等写路径一样先锁订单再锁账单，不引入反向等待。
+// 与发票、核销、对冲和账单删除采用相同的订单、账单加锁顺序。
 func (r *financeBillRepo) UpdateFees(ctx context.Context, organizationIDs []uuid.UUID, input biz.UpdateFinanceBillFeesInput, audit *biz.AuditEvent) error {
 	return r.data.WithTx(ctx, func(tx *ent.Tx) error {
 		client := tx.Client()
@@ -295,16 +295,7 @@ func (r *financeBillRepo) UpdateFees(ctx context.Context, organizationIDs []uuid
 		if affected != len(changedFeeIDs) {
 			return biz.ErrFinanceBillFeeInvalid
 		}
-		orderIDs := make([]uuid.UUID, 0, len(lines)+len(fees))
-		for _, line := range lines {
-			orderIDs = append(orderIDs, line.OrderID)
-		}
-		for _, fee := range fees {
-			orderIDs = append(orderIDs, fee.OrderID)
-		}
-		if err := reconcileBillEconomics(ctx, client, organizationID, orderIDs, billEconomicActor(audit), biz.CommissionEconomicTrigger{Kind: "BILL_FEE_UPDATE", ID: bill.ID, Version: newVersion}); err != nil {
-			return err
-		}
+
 		return writeAudit(ctx, tx.AuditLog, audit)
 	})
 }

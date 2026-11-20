@@ -118,7 +118,7 @@ func TestFeeCorrectionRejectsInvalidIdentityRateBeforeCreatingRequest(t *testing
 			source.ID, source.Version = uuid.New(), 1
 			repo := &identityCorrectionRepoStub{fees: []*OrderFee{source, {ID: uuid.New(), Direction: OrderFeePayable, Currency: "CNY"}}}
 			feeUC := NewOrderFeeUsecase(&orderFeeAddCaptureRepoStub{}, NewExchangeRateUsecase(&exchangeRateRepoStub{rateContext: &ExchangeRateContext{OwnerOrganizationID: org, BaseCurrency: "CNY"}}, nil), nil, newReminderModeCreditControl(), nil)
-			uc := NewOrderFeeCorrectionUsecase(repo, feeUC, nil, inlineTransactor{})
+			uc := NewOrderFeeCorrectionUsecase(repo, feeUC, inlineTransactor{})
 			manual := decimal.NewFromInt(7)
 			after := validOrderFeeForTest()
 			after.ExchangeRateOverride = &manual

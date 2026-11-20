@@ -50,11 +50,9 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillbatch"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplication"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionmanualadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionrule"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionruleassignment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecustomsetting"
@@ -213,16 +211,12 @@ type Client struct {
 	FinanceBillLine *FinanceBillLineClient
 	// FinanceCashflow is the client for interacting with the FinanceCashflow builders.
 	FinanceCashflow *FinanceCashflowClient
-	// FinanceCommission is the client for interacting with the FinanceCommission builders.
-	FinanceCommission *FinanceCommissionClient
-	// FinanceCommissionAdjustment is the client for interacting with the FinanceCommissionAdjustment builders.
-	FinanceCommissionAdjustment *FinanceCommissionAdjustmentClient
 	// FinanceCommissionApplication is the client for interacting with the FinanceCommissionApplication builders.
 	FinanceCommissionApplication *FinanceCommissionApplicationClient
 	// FinanceCommissionApplicationLine is the client for interacting with the FinanceCommissionApplicationLine builders.
 	FinanceCommissionApplicationLine *FinanceCommissionApplicationLineClient
-	// FinanceCommissionLine is the client for interacting with the FinanceCommissionLine builders.
-	FinanceCommissionLine *FinanceCommissionLineClient
+	// FinanceCommissionManualAdjustment is the client for interacting with the FinanceCommissionManualAdjustment builders.
+	FinanceCommissionManualAdjustment *FinanceCommissionManualAdjustmentClient
 	// FinanceCommissionRule is the client for interacting with the FinanceCommissionRule builders.
 	FinanceCommissionRule *FinanceCommissionRuleClient
 	// FinanceCommissionRuleAssignment is the client for interacting with the FinanceCommissionRuleAssignment builders.
@@ -430,11 +424,9 @@ func (c *Client) init() {
 	c.FinanceBillBatch = NewFinanceBillBatchClient(c.config)
 	c.FinanceBillLine = NewFinanceBillLineClient(c.config)
 	c.FinanceCashflow = NewFinanceCashflowClient(c.config)
-	c.FinanceCommission = NewFinanceCommissionClient(c.config)
-	c.FinanceCommissionAdjustment = NewFinanceCommissionAdjustmentClient(c.config)
 	c.FinanceCommissionApplication = NewFinanceCommissionApplicationClient(c.config)
 	c.FinanceCommissionApplicationLine = NewFinanceCommissionApplicationLineClient(c.config)
-	c.FinanceCommissionLine = NewFinanceCommissionLineClient(c.config)
+	c.FinanceCommissionManualAdjustment = NewFinanceCommissionManualAdjustmentClient(c.config)
 	c.FinanceCommissionRule = NewFinanceCommissionRuleClient(c.config)
 	c.FinanceCommissionRuleAssignment = NewFinanceCommissionRuleAssignmentClient(c.config)
 	c.FinanceCustomSetting = NewFinanceCustomSettingClient(c.config)
@@ -606,128 +598,126 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:                              ctx,
-		config:                           cfg,
-		AdministrativeRegion:             NewAdministrativeRegionClient(cfg),
-		AirHouseWaybill:                  NewAirHouseWaybillClient(cfg),
-		AirHouseWaybillVersion:           NewAirHouseWaybillVersionClient(cfg),
-		AirMasterWaybill:                 NewAirMasterWaybillClient(cfg),
-		AirMasterWaybillHistory:          NewAirMasterWaybillHistoryClient(cfg),
-		AirMasterWaybillOrderLink:        NewAirMasterWaybillOrderLinkClient(cfg),
-		AirWeightConfirmation:            NewAirWeightConfirmationClient(cfg),
-		Airline:                          NewAirlineClient(cfg),
-		Airport:                          NewAirportClient(cfg),
-		AuditLog:                         NewAuditLogClient(cfg),
-		BackgroundTask:                   NewBackgroundTaskClient(cfg),
-		BillingUnit:                      NewBillingUnitClient(cfg),
-		Currency:                         NewCurrencyClient(cfg),
-		DingTalkApprovalDispatch:         NewDingTalkApprovalDispatchClient(cfg),
-		DingTalkApprovalInboxEvent:       NewDingTalkApprovalInboxEventClient(cfg),
-		DingTalkDirectorySync:            NewDingTalkDirectorySyncClient(cfg),
-		DingTalkInvitation:               NewDingTalkInvitationClient(cfg),
-		EnterpriseResource:               NewEnterpriseResourceClient(cfg),
-		EnterpriseResourceAddress:        NewEnterpriseResourceAddressClient(cfg),
-		EnterpriseResourceAddressType:    NewEnterpriseResourceAddressTypeClient(cfg),
-		EnterpriseResourceAssignee:       NewEnterpriseResourceAssigneeClient(cfg),
-		EnterpriseResourceImage:          NewEnterpriseResourceImageClient(cfg),
-		EnterpriseResourcePartner:        NewEnterpriseResourcePartnerClient(cfg),
-		EnterpriseResourceParty:          NewEnterpriseResourcePartyClient(cfg),
-		EnterpriseResourceRemark:         NewEnterpriseResourceRemarkClient(cfg),
-		EnterpriseResourceShippingText:   NewEnterpriseResourceShippingTextClient(cfg),
-		ExchangeRateImportBatch:          NewExchangeRateImportBatchClient(cfg),
-		ExchangeRateSetting:              NewExchangeRateSettingClient(cfg),
-		FeeSetting:                       NewFeeSettingClient(cfg),
-		FeeSettingTemplate:               NewFeeSettingTemplateClient(cfg),
-		FinanceBill:                      NewFinanceBillClient(cfg),
-		FinanceBillBatch:                 NewFinanceBillBatchClient(cfg),
-		FinanceBillLine:                  NewFinanceBillLineClient(cfg),
-		FinanceCashflow:                  NewFinanceCashflowClient(cfg),
-		FinanceCommission:                NewFinanceCommissionClient(cfg),
-		FinanceCommissionAdjustment:      NewFinanceCommissionAdjustmentClient(cfg),
-		FinanceCommissionApplication:     NewFinanceCommissionApplicationClient(cfg),
-		FinanceCommissionApplicationLine: NewFinanceCommissionApplicationLineClient(cfg),
-		FinanceCommissionLine:            NewFinanceCommissionLineClient(cfg),
-		FinanceCommissionRule:            NewFinanceCommissionRuleClient(cfg),
-		FinanceCommissionRuleAssignment:  NewFinanceCommissionRuleAssignmentClient(cfg),
-		FinanceCustomSetting:             NewFinanceCustomSettingClient(cfg),
-		FinanceInvoice:                   NewFinanceInvoiceClient(cfg),
-		FinanceInvoiceBill:               NewFinanceInvoiceBillClient(cfg),
-		FinanceInvoiceCommand:            NewFinanceInvoiceCommandClient(cfg),
-		FinanceInvoiceExemption:          NewFinanceInvoiceExemptionClient(cfg),
-		FinanceInvoiceFeeAllocation:      NewFinanceInvoiceFeeAllocationClient(cfg),
-		FinanceInvoiceLine:               NewFinanceInvoiceLineClient(cfg),
-		FinanceInvoiceRevision:           NewFinanceInvoiceRevisionClient(cfg),
-		FinanceNetting:                   NewFinanceNettingClient(cfg),
-		FinanceNettingAllocation:         NewFinanceNettingAllocationClient(cfg),
-		FinanceVerification:              NewFinanceVerificationClient(cfg),
-		FinanceVerificationAllocation:    NewFinanceVerificationAllocationClient(cfg),
-		LoginRateLimitBucket:             NewLoginRateLimitBucketClient(cfg),
-		MasterDataItem:                   NewMasterDataItemClient(cfg),
-		Membership:                       NewMembershipClient(cfg),
-		NotificationDelivery:             NewNotificationDeliveryClient(cfg),
-		NumberRule:                       NewNumberRuleClient(cfg),
-		NumberSequence:                   NewNumberSequenceClient(cfg),
-		ObjectStorageDeletion:            NewObjectStorageDeletionClient(cfg),
-		Order:                            NewOrderClient(cfg),
-		OrderAbnormalCase:                NewOrderAbnormalCaseClient(cfg),
-		OrderAttachment:                  NewOrderAttachmentClient(cfg),
-		OrderAttachmentAsset:             NewOrderAttachmentAssetClient(cfg),
-		OrderCargoCategory:               NewOrderCargoCategoryClient(cfg),
-		OrderCargoItem:                   NewOrderCargoItemClient(cfg),
-		OrderCommissionAttribution:       NewOrderCommissionAttributionClient(cfg),
-		OrderContainer:                   NewOrderContainerClient(cfg),
-		OrderContainerRequest:            NewOrderContainerRequestClient(cfg),
-		OrderFee:                         NewOrderFeeClient(cfg),
-		OrderFeeCorrectionRequest:        NewOrderFeeCorrectionRequestClient(cfg),
-		OrderFeeReviewEvent:              NewOrderFeeReviewEventClient(cfg),
-		OrderFeeSupplementRequest:        NewOrderFeeSupplementRequestClient(cfg),
-		OrderImportHandling:              NewOrderImportHandlingClient(cfg),
-		OrderImportHandlingEvent:         NewOrderImportHandlingEventClient(cfg),
-		OrderLifecycleEvent:              NewOrderLifecycleEventClient(cfg),
-		OrderLockHouseBillSnapshot:       NewOrderLockHouseBillSnapshotClient(cfg),
-		OrderLockRecord:                  NewOrderLockRecordClient(cfg),
-		OrderPersonnel:                   NewOrderPersonnelClient(cfg),
-		OrderReleasePod:                  NewOrderReleasePodClient(cfg),
-		OrderShippingDocument:            NewOrderShippingDocumentClient(cfg),
-		OrderUnlockApproverCandidate:     NewOrderUnlockApproverCandidateClient(cfg),
-		OrderUnlockRequest:               NewOrderUnlockRequestClient(cfg),
-		Organization:                     NewOrganizationClient(cfg),
-		Partner:                          NewPartnerClient(cfg),
-		PartnerAccount:                   NewPartnerAccountClient(cfg),
-		PartnerAlias:                     NewPartnerAliasClient(cfg),
-		PartnerAssignment:                NewPartnerAssignmentClient(cfg),
-		PartnerAttachment:                NewPartnerAttachmentClient(cfg),
-		PartnerContact:                   NewPartnerContactClient(cfg),
-		PartnerContract:                  NewPartnerContractClient(cfg),
-		PartnerInvoiceProfile:            NewPartnerInvoiceProfileClient(cfg),
-		PartnerProfile:                   NewPartnerProfileClient(cfg),
-		PartnerRole:                      NewPartnerRoleClient(cfg),
-		PartnerSettlementRule:            NewPartnerSettlementRuleClient(cfg),
-		PasskeyCredential:                NewPasskeyCredentialClient(cfg),
-		PasswordResetChallenge:           NewPasswordResetChallengeClient(cfg),
-		Permission:                       NewPermissionClient(cfg),
-		Port:                             NewPortClient(cfg),
-		Role:                             NewRoleClient(cfg),
-		RoleAssignment:                   NewRoleAssignmentClient(cfg),
-		SeaDocumentModeChangeEvent:       NewSeaDocumentModeChangeEventClient(cfg),
-		SeaDocumentVoidEvent:             NewSeaDocumentVoidEventClient(cfg),
-		SeaHouseBill:                     NewSeaHouseBillClient(cfg),
-		SeaHouseBillVersion:              NewSeaHouseBillVersionClient(cfg),
-		SeaMasterBill:                    NewSeaMasterBillClient(cfg),
-		SeaMasterBillOrderLink:           NewSeaMasterBillOrderLinkClient(cfg),
-		SeaMasterBillVersion:             NewSeaMasterBillVersionClient(cfg),
-		SeaOrderReassignmentEvent:        NewSeaOrderReassignmentEventClient(cfg),
-		SeaOrderSplitEvent:               NewSeaOrderSplitEventClient(cfg),
-		SeaOrderSplitResult:              NewSeaOrderSplitResultClient(cfg),
-		SeaSharedContainer:               NewSeaSharedContainerClient(cfg),
-		SeaSharedContainerAllocation:     NewSeaSharedContainerAllocationClient(cfg),
-		SeaTransportExecution:            NewSeaTransportExecutionClient(cfg),
-		SeaTransportExecutionVersion:     NewSeaTransportExecutionVersionClient(cfg),
-		Session:                          NewSessionClient(cfg),
-		ShippingLine:                     NewShippingLineClient(cfg),
-		ShippingLineContainerPrefix:      NewShippingLineContainerPrefixClient(cfg),
-		TaxableService:                   NewTaxableServiceClient(cfg),
-		User:                             NewUserClient(cfg),
+		ctx:                               ctx,
+		config:                            cfg,
+		AdministrativeRegion:              NewAdministrativeRegionClient(cfg),
+		AirHouseWaybill:                   NewAirHouseWaybillClient(cfg),
+		AirHouseWaybillVersion:            NewAirHouseWaybillVersionClient(cfg),
+		AirMasterWaybill:                  NewAirMasterWaybillClient(cfg),
+		AirMasterWaybillHistory:           NewAirMasterWaybillHistoryClient(cfg),
+		AirMasterWaybillOrderLink:         NewAirMasterWaybillOrderLinkClient(cfg),
+		AirWeightConfirmation:             NewAirWeightConfirmationClient(cfg),
+		Airline:                           NewAirlineClient(cfg),
+		Airport:                           NewAirportClient(cfg),
+		AuditLog:                          NewAuditLogClient(cfg),
+		BackgroundTask:                    NewBackgroundTaskClient(cfg),
+		BillingUnit:                       NewBillingUnitClient(cfg),
+		Currency:                          NewCurrencyClient(cfg),
+		DingTalkApprovalDispatch:          NewDingTalkApprovalDispatchClient(cfg),
+		DingTalkApprovalInboxEvent:        NewDingTalkApprovalInboxEventClient(cfg),
+		DingTalkDirectorySync:             NewDingTalkDirectorySyncClient(cfg),
+		DingTalkInvitation:                NewDingTalkInvitationClient(cfg),
+		EnterpriseResource:                NewEnterpriseResourceClient(cfg),
+		EnterpriseResourceAddress:         NewEnterpriseResourceAddressClient(cfg),
+		EnterpriseResourceAddressType:     NewEnterpriseResourceAddressTypeClient(cfg),
+		EnterpriseResourceAssignee:        NewEnterpriseResourceAssigneeClient(cfg),
+		EnterpriseResourceImage:           NewEnterpriseResourceImageClient(cfg),
+		EnterpriseResourcePartner:         NewEnterpriseResourcePartnerClient(cfg),
+		EnterpriseResourceParty:           NewEnterpriseResourcePartyClient(cfg),
+		EnterpriseResourceRemark:          NewEnterpriseResourceRemarkClient(cfg),
+		EnterpriseResourceShippingText:    NewEnterpriseResourceShippingTextClient(cfg),
+		ExchangeRateImportBatch:           NewExchangeRateImportBatchClient(cfg),
+		ExchangeRateSetting:               NewExchangeRateSettingClient(cfg),
+		FeeSetting:                        NewFeeSettingClient(cfg),
+		FeeSettingTemplate:                NewFeeSettingTemplateClient(cfg),
+		FinanceBill:                       NewFinanceBillClient(cfg),
+		FinanceBillBatch:                  NewFinanceBillBatchClient(cfg),
+		FinanceBillLine:                   NewFinanceBillLineClient(cfg),
+		FinanceCashflow:                   NewFinanceCashflowClient(cfg),
+		FinanceCommissionApplication:      NewFinanceCommissionApplicationClient(cfg),
+		FinanceCommissionApplicationLine:  NewFinanceCommissionApplicationLineClient(cfg),
+		FinanceCommissionManualAdjustment: NewFinanceCommissionManualAdjustmentClient(cfg),
+		FinanceCommissionRule:             NewFinanceCommissionRuleClient(cfg),
+		FinanceCommissionRuleAssignment:   NewFinanceCommissionRuleAssignmentClient(cfg),
+		FinanceCustomSetting:              NewFinanceCustomSettingClient(cfg),
+		FinanceInvoice:                    NewFinanceInvoiceClient(cfg),
+		FinanceInvoiceBill:                NewFinanceInvoiceBillClient(cfg),
+		FinanceInvoiceCommand:             NewFinanceInvoiceCommandClient(cfg),
+		FinanceInvoiceExemption:           NewFinanceInvoiceExemptionClient(cfg),
+		FinanceInvoiceFeeAllocation:       NewFinanceInvoiceFeeAllocationClient(cfg),
+		FinanceInvoiceLine:                NewFinanceInvoiceLineClient(cfg),
+		FinanceInvoiceRevision:            NewFinanceInvoiceRevisionClient(cfg),
+		FinanceNetting:                    NewFinanceNettingClient(cfg),
+		FinanceNettingAllocation:          NewFinanceNettingAllocationClient(cfg),
+		FinanceVerification:               NewFinanceVerificationClient(cfg),
+		FinanceVerificationAllocation:     NewFinanceVerificationAllocationClient(cfg),
+		LoginRateLimitBucket:              NewLoginRateLimitBucketClient(cfg),
+		MasterDataItem:                    NewMasterDataItemClient(cfg),
+		Membership:                        NewMembershipClient(cfg),
+		NotificationDelivery:              NewNotificationDeliveryClient(cfg),
+		NumberRule:                        NewNumberRuleClient(cfg),
+		NumberSequence:                    NewNumberSequenceClient(cfg),
+		ObjectStorageDeletion:             NewObjectStorageDeletionClient(cfg),
+		Order:                             NewOrderClient(cfg),
+		OrderAbnormalCase:                 NewOrderAbnormalCaseClient(cfg),
+		OrderAttachment:                   NewOrderAttachmentClient(cfg),
+		OrderAttachmentAsset:              NewOrderAttachmentAssetClient(cfg),
+		OrderCargoCategory:                NewOrderCargoCategoryClient(cfg),
+		OrderCargoItem:                    NewOrderCargoItemClient(cfg),
+		OrderCommissionAttribution:        NewOrderCommissionAttributionClient(cfg),
+		OrderContainer:                    NewOrderContainerClient(cfg),
+		OrderContainerRequest:             NewOrderContainerRequestClient(cfg),
+		OrderFee:                          NewOrderFeeClient(cfg),
+		OrderFeeCorrectionRequest:         NewOrderFeeCorrectionRequestClient(cfg),
+		OrderFeeReviewEvent:               NewOrderFeeReviewEventClient(cfg),
+		OrderFeeSupplementRequest:         NewOrderFeeSupplementRequestClient(cfg),
+		OrderImportHandling:               NewOrderImportHandlingClient(cfg),
+		OrderImportHandlingEvent:          NewOrderImportHandlingEventClient(cfg),
+		OrderLifecycleEvent:               NewOrderLifecycleEventClient(cfg),
+		OrderLockHouseBillSnapshot:        NewOrderLockHouseBillSnapshotClient(cfg),
+		OrderLockRecord:                   NewOrderLockRecordClient(cfg),
+		OrderPersonnel:                    NewOrderPersonnelClient(cfg),
+		OrderReleasePod:                   NewOrderReleasePodClient(cfg),
+		OrderShippingDocument:             NewOrderShippingDocumentClient(cfg),
+		OrderUnlockApproverCandidate:      NewOrderUnlockApproverCandidateClient(cfg),
+		OrderUnlockRequest:                NewOrderUnlockRequestClient(cfg),
+		Organization:                      NewOrganizationClient(cfg),
+		Partner:                           NewPartnerClient(cfg),
+		PartnerAccount:                    NewPartnerAccountClient(cfg),
+		PartnerAlias:                      NewPartnerAliasClient(cfg),
+		PartnerAssignment:                 NewPartnerAssignmentClient(cfg),
+		PartnerAttachment:                 NewPartnerAttachmentClient(cfg),
+		PartnerContact:                    NewPartnerContactClient(cfg),
+		PartnerContract:                   NewPartnerContractClient(cfg),
+		PartnerInvoiceProfile:             NewPartnerInvoiceProfileClient(cfg),
+		PartnerProfile:                    NewPartnerProfileClient(cfg),
+		PartnerRole:                       NewPartnerRoleClient(cfg),
+		PartnerSettlementRule:             NewPartnerSettlementRuleClient(cfg),
+		PasskeyCredential:                 NewPasskeyCredentialClient(cfg),
+		PasswordResetChallenge:            NewPasswordResetChallengeClient(cfg),
+		Permission:                        NewPermissionClient(cfg),
+		Port:                              NewPortClient(cfg),
+		Role:                              NewRoleClient(cfg),
+		RoleAssignment:                    NewRoleAssignmentClient(cfg),
+		SeaDocumentModeChangeEvent:        NewSeaDocumentModeChangeEventClient(cfg),
+		SeaDocumentVoidEvent:              NewSeaDocumentVoidEventClient(cfg),
+		SeaHouseBill:                      NewSeaHouseBillClient(cfg),
+		SeaHouseBillVersion:               NewSeaHouseBillVersionClient(cfg),
+		SeaMasterBill:                     NewSeaMasterBillClient(cfg),
+		SeaMasterBillOrderLink:            NewSeaMasterBillOrderLinkClient(cfg),
+		SeaMasterBillVersion:              NewSeaMasterBillVersionClient(cfg),
+		SeaOrderReassignmentEvent:         NewSeaOrderReassignmentEventClient(cfg),
+		SeaOrderSplitEvent:                NewSeaOrderSplitEventClient(cfg),
+		SeaOrderSplitResult:               NewSeaOrderSplitResultClient(cfg),
+		SeaSharedContainer:                NewSeaSharedContainerClient(cfg),
+		SeaSharedContainerAllocation:      NewSeaSharedContainerAllocationClient(cfg),
+		SeaTransportExecution:             NewSeaTransportExecutionClient(cfg),
+		SeaTransportExecutionVersion:      NewSeaTransportExecutionVersionClient(cfg),
+		Session:                           NewSessionClient(cfg),
+		ShippingLine:                      NewShippingLineClient(cfg),
+		ShippingLineContainerPrefix:       NewShippingLineContainerPrefixClient(cfg),
+		TaxableService:                    NewTaxableServiceClient(cfg),
+		User:                              NewUserClient(cfg),
 	}, nil
 }
 
@@ -745,128 +735,126 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:                              ctx,
-		config:                           cfg,
-		AdministrativeRegion:             NewAdministrativeRegionClient(cfg),
-		AirHouseWaybill:                  NewAirHouseWaybillClient(cfg),
-		AirHouseWaybillVersion:           NewAirHouseWaybillVersionClient(cfg),
-		AirMasterWaybill:                 NewAirMasterWaybillClient(cfg),
-		AirMasterWaybillHistory:          NewAirMasterWaybillHistoryClient(cfg),
-		AirMasterWaybillOrderLink:        NewAirMasterWaybillOrderLinkClient(cfg),
-		AirWeightConfirmation:            NewAirWeightConfirmationClient(cfg),
-		Airline:                          NewAirlineClient(cfg),
-		Airport:                          NewAirportClient(cfg),
-		AuditLog:                         NewAuditLogClient(cfg),
-		BackgroundTask:                   NewBackgroundTaskClient(cfg),
-		BillingUnit:                      NewBillingUnitClient(cfg),
-		Currency:                         NewCurrencyClient(cfg),
-		DingTalkApprovalDispatch:         NewDingTalkApprovalDispatchClient(cfg),
-		DingTalkApprovalInboxEvent:       NewDingTalkApprovalInboxEventClient(cfg),
-		DingTalkDirectorySync:            NewDingTalkDirectorySyncClient(cfg),
-		DingTalkInvitation:               NewDingTalkInvitationClient(cfg),
-		EnterpriseResource:               NewEnterpriseResourceClient(cfg),
-		EnterpriseResourceAddress:        NewEnterpriseResourceAddressClient(cfg),
-		EnterpriseResourceAddressType:    NewEnterpriseResourceAddressTypeClient(cfg),
-		EnterpriseResourceAssignee:       NewEnterpriseResourceAssigneeClient(cfg),
-		EnterpriseResourceImage:          NewEnterpriseResourceImageClient(cfg),
-		EnterpriseResourcePartner:        NewEnterpriseResourcePartnerClient(cfg),
-		EnterpriseResourceParty:          NewEnterpriseResourcePartyClient(cfg),
-		EnterpriseResourceRemark:         NewEnterpriseResourceRemarkClient(cfg),
-		EnterpriseResourceShippingText:   NewEnterpriseResourceShippingTextClient(cfg),
-		ExchangeRateImportBatch:          NewExchangeRateImportBatchClient(cfg),
-		ExchangeRateSetting:              NewExchangeRateSettingClient(cfg),
-		FeeSetting:                       NewFeeSettingClient(cfg),
-		FeeSettingTemplate:               NewFeeSettingTemplateClient(cfg),
-		FinanceBill:                      NewFinanceBillClient(cfg),
-		FinanceBillBatch:                 NewFinanceBillBatchClient(cfg),
-		FinanceBillLine:                  NewFinanceBillLineClient(cfg),
-		FinanceCashflow:                  NewFinanceCashflowClient(cfg),
-		FinanceCommission:                NewFinanceCommissionClient(cfg),
-		FinanceCommissionAdjustment:      NewFinanceCommissionAdjustmentClient(cfg),
-		FinanceCommissionApplication:     NewFinanceCommissionApplicationClient(cfg),
-		FinanceCommissionApplicationLine: NewFinanceCommissionApplicationLineClient(cfg),
-		FinanceCommissionLine:            NewFinanceCommissionLineClient(cfg),
-		FinanceCommissionRule:            NewFinanceCommissionRuleClient(cfg),
-		FinanceCommissionRuleAssignment:  NewFinanceCommissionRuleAssignmentClient(cfg),
-		FinanceCustomSetting:             NewFinanceCustomSettingClient(cfg),
-		FinanceInvoice:                   NewFinanceInvoiceClient(cfg),
-		FinanceInvoiceBill:               NewFinanceInvoiceBillClient(cfg),
-		FinanceInvoiceCommand:            NewFinanceInvoiceCommandClient(cfg),
-		FinanceInvoiceExemption:          NewFinanceInvoiceExemptionClient(cfg),
-		FinanceInvoiceFeeAllocation:      NewFinanceInvoiceFeeAllocationClient(cfg),
-		FinanceInvoiceLine:               NewFinanceInvoiceLineClient(cfg),
-		FinanceInvoiceRevision:           NewFinanceInvoiceRevisionClient(cfg),
-		FinanceNetting:                   NewFinanceNettingClient(cfg),
-		FinanceNettingAllocation:         NewFinanceNettingAllocationClient(cfg),
-		FinanceVerification:              NewFinanceVerificationClient(cfg),
-		FinanceVerificationAllocation:    NewFinanceVerificationAllocationClient(cfg),
-		LoginRateLimitBucket:             NewLoginRateLimitBucketClient(cfg),
-		MasterDataItem:                   NewMasterDataItemClient(cfg),
-		Membership:                       NewMembershipClient(cfg),
-		NotificationDelivery:             NewNotificationDeliveryClient(cfg),
-		NumberRule:                       NewNumberRuleClient(cfg),
-		NumberSequence:                   NewNumberSequenceClient(cfg),
-		ObjectStorageDeletion:            NewObjectStorageDeletionClient(cfg),
-		Order:                            NewOrderClient(cfg),
-		OrderAbnormalCase:                NewOrderAbnormalCaseClient(cfg),
-		OrderAttachment:                  NewOrderAttachmentClient(cfg),
-		OrderAttachmentAsset:             NewOrderAttachmentAssetClient(cfg),
-		OrderCargoCategory:               NewOrderCargoCategoryClient(cfg),
-		OrderCargoItem:                   NewOrderCargoItemClient(cfg),
-		OrderCommissionAttribution:       NewOrderCommissionAttributionClient(cfg),
-		OrderContainer:                   NewOrderContainerClient(cfg),
-		OrderContainerRequest:            NewOrderContainerRequestClient(cfg),
-		OrderFee:                         NewOrderFeeClient(cfg),
-		OrderFeeCorrectionRequest:        NewOrderFeeCorrectionRequestClient(cfg),
-		OrderFeeReviewEvent:              NewOrderFeeReviewEventClient(cfg),
-		OrderFeeSupplementRequest:        NewOrderFeeSupplementRequestClient(cfg),
-		OrderImportHandling:              NewOrderImportHandlingClient(cfg),
-		OrderImportHandlingEvent:         NewOrderImportHandlingEventClient(cfg),
-		OrderLifecycleEvent:              NewOrderLifecycleEventClient(cfg),
-		OrderLockHouseBillSnapshot:       NewOrderLockHouseBillSnapshotClient(cfg),
-		OrderLockRecord:                  NewOrderLockRecordClient(cfg),
-		OrderPersonnel:                   NewOrderPersonnelClient(cfg),
-		OrderReleasePod:                  NewOrderReleasePodClient(cfg),
-		OrderShippingDocument:            NewOrderShippingDocumentClient(cfg),
-		OrderUnlockApproverCandidate:     NewOrderUnlockApproverCandidateClient(cfg),
-		OrderUnlockRequest:               NewOrderUnlockRequestClient(cfg),
-		Organization:                     NewOrganizationClient(cfg),
-		Partner:                          NewPartnerClient(cfg),
-		PartnerAccount:                   NewPartnerAccountClient(cfg),
-		PartnerAlias:                     NewPartnerAliasClient(cfg),
-		PartnerAssignment:                NewPartnerAssignmentClient(cfg),
-		PartnerAttachment:                NewPartnerAttachmentClient(cfg),
-		PartnerContact:                   NewPartnerContactClient(cfg),
-		PartnerContract:                  NewPartnerContractClient(cfg),
-		PartnerInvoiceProfile:            NewPartnerInvoiceProfileClient(cfg),
-		PartnerProfile:                   NewPartnerProfileClient(cfg),
-		PartnerRole:                      NewPartnerRoleClient(cfg),
-		PartnerSettlementRule:            NewPartnerSettlementRuleClient(cfg),
-		PasskeyCredential:                NewPasskeyCredentialClient(cfg),
-		PasswordResetChallenge:           NewPasswordResetChallengeClient(cfg),
-		Permission:                       NewPermissionClient(cfg),
-		Port:                             NewPortClient(cfg),
-		Role:                             NewRoleClient(cfg),
-		RoleAssignment:                   NewRoleAssignmentClient(cfg),
-		SeaDocumentModeChangeEvent:       NewSeaDocumentModeChangeEventClient(cfg),
-		SeaDocumentVoidEvent:             NewSeaDocumentVoidEventClient(cfg),
-		SeaHouseBill:                     NewSeaHouseBillClient(cfg),
-		SeaHouseBillVersion:              NewSeaHouseBillVersionClient(cfg),
-		SeaMasterBill:                    NewSeaMasterBillClient(cfg),
-		SeaMasterBillOrderLink:           NewSeaMasterBillOrderLinkClient(cfg),
-		SeaMasterBillVersion:             NewSeaMasterBillVersionClient(cfg),
-		SeaOrderReassignmentEvent:        NewSeaOrderReassignmentEventClient(cfg),
-		SeaOrderSplitEvent:               NewSeaOrderSplitEventClient(cfg),
-		SeaOrderSplitResult:              NewSeaOrderSplitResultClient(cfg),
-		SeaSharedContainer:               NewSeaSharedContainerClient(cfg),
-		SeaSharedContainerAllocation:     NewSeaSharedContainerAllocationClient(cfg),
-		SeaTransportExecution:            NewSeaTransportExecutionClient(cfg),
-		SeaTransportExecutionVersion:     NewSeaTransportExecutionVersionClient(cfg),
-		Session:                          NewSessionClient(cfg),
-		ShippingLine:                     NewShippingLineClient(cfg),
-		ShippingLineContainerPrefix:      NewShippingLineContainerPrefixClient(cfg),
-		TaxableService:                   NewTaxableServiceClient(cfg),
-		User:                             NewUserClient(cfg),
+		ctx:                               ctx,
+		config:                            cfg,
+		AdministrativeRegion:              NewAdministrativeRegionClient(cfg),
+		AirHouseWaybill:                   NewAirHouseWaybillClient(cfg),
+		AirHouseWaybillVersion:            NewAirHouseWaybillVersionClient(cfg),
+		AirMasterWaybill:                  NewAirMasterWaybillClient(cfg),
+		AirMasterWaybillHistory:           NewAirMasterWaybillHistoryClient(cfg),
+		AirMasterWaybillOrderLink:         NewAirMasterWaybillOrderLinkClient(cfg),
+		AirWeightConfirmation:             NewAirWeightConfirmationClient(cfg),
+		Airline:                           NewAirlineClient(cfg),
+		Airport:                           NewAirportClient(cfg),
+		AuditLog:                          NewAuditLogClient(cfg),
+		BackgroundTask:                    NewBackgroundTaskClient(cfg),
+		BillingUnit:                       NewBillingUnitClient(cfg),
+		Currency:                          NewCurrencyClient(cfg),
+		DingTalkApprovalDispatch:          NewDingTalkApprovalDispatchClient(cfg),
+		DingTalkApprovalInboxEvent:        NewDingTalkApprovalInboxEventClient(cfg),
+		DingTalkDirectorySync:             NewDingTalkDirectorySyncClient(cfg),
+		DingTalkInvitation:                NewDingTalkInvitationClient(cfg),
+		EnterpriseResource:                NewEnterpriseResourceClient(cfg),
+		EnterpriseResourceAddress:         NewEnterpriseResourceAddressClient(cfg),
+		EnterpriseResourceAddressType:     NewEnterpriseResourceAddressTypeClient(cfg),
+		EnterpriseResourceAssignee:        NewEnterpriseResourceAssigneeClient(cfg),
+		EnterpriseResourceImage:           NewEnterpriseResourceImageClient(cfg),
+		EnterpriseResourcePartner:         NewEnterpriseResourcePartnerClient(cfg),
+		EnterpriseResourceParty:           NewEnterpriseResourcePartyClient(cfg),
+		EnterpriseResourceRemark:          NewEnterpriseResourceRemarkClient(cfg),
+		EnterpriseResourceShippingText:    NewEnterpriseResourceShippingTextClient(cfg),
+		ExchangeRateImportBatch:           NewExchangeRateImportBatchClient(cfg),
+		ExchangeRateSetting:               NewExchangeRateSettingClient(cfg),
+		FeeSetting:                        NewFeeSettingClient(cfg),
+		FeeSettingTemplate:                NewFeeSettingTemplateClient(cfg),
+		FinanceBill:                       NewFinanceBillClient(cfg),
+		FinanceBillBatch:                  NewFinanceBillBatchClient(cfg),
+		FinanceBillLine:                   NewFinanceBillLineClient(cfg),
+		FinanceCashflow:                   NewFinanceCashflowClient(cfg),
+		FinanceCommissionApplication:      NewFinanceCommissionApplicationClient(cfg),
+		FinanceCommissionApplicationLine:  NewFinanceCommissionApplicationLineClient(cfg),
+		FinanceCommissionManualAdjustment: NewFinanceCommissionManualAdjustmentClient(cfg),
+		FinanceCommissionRule:             NewFinanceCommissionRuleClient(cfg),
+		FinanceCommissionRuleAssignment:   NewFinanceCommissionRuleAssignmentClient(cfg),
+		FinanceCustomSetting:              NewFinanceCustomSettingClient(cfg),
+		FinanceInvoice:                    NewFinanceInvoiceClient(cfg),
+		FinanceInvoiceBill:                NewFinanceInvoiceBillClient(cfg),
+		FinanceInvoiceCommand:             NewFinanceInvoiceCommandClient(cfg),
+		FinanceInvoiceExemption:           NewFinanceInvoiceExemptionClient(cfg),
+		FinanceInvoiceFeeAllocation:       NewFinanceInvoiceFeeAllocationClient(cfg),
+		FinanceInvoiceLine:                NewFinanceInvoiceLineClient(cfg),
+		FinanceInvoiceRevision:            NewFinanceInvoiceRevisionClient(cfg),
+		FinanceNetting:                    NewFinanceNettingClient(cfg),
+		FinanceNettingAllocation:          NewFinanceNettingAllocationClient(cfg),
+		FinanceVerification:               NewFinanceVerificationClient(cfg),
+		FinanceVerificationAllocation:     NewFinanceVerificationAllocationClient(cfg),
+		LoginRateLimitBucket:              NewLoginRateLimitBucketClient(cfg),
+		MasterDataItem:                    NewMasterDataItemClient(cfg),
+		Membership:                        NewMembershipClient(cfg),
+		NotificationDelivery:              NewNotificationDeliveryClient(cfg),
+		NumberRule:                        NewNumberRuleClient(cfg),
+		NumberSequence:                    NewNumberSequenceClient(cfg),
+		ObjectStorageDeletion:             NewObjectStorageDeletionClient(cfg),
+		Order:                             NewOrderClient(cfg),
+		OrderAbnormalCase:                 NewOrderAbnormalCaseClient(cfg),
+		OrderAttachment:                   NewOrderAttachmentClient(cfg),
+		OrderAttachmentAsset:              NewOrderAttachmentAssetClient(cfg),
+		OrderCargoCategory:                NewOrderCargoCategoryClient(cfg),
+		OrderCargoItem:                    NewOrderCargoItemClient(cfg),
+		OrderCommissionAttribution:        NewOrderCommissionAttributionClient(cfg),
+		OrderContainer:                    NewOrderContainerClient(cfg),
+		OrderContainerRequest:             NewOrderContainerRequestClient(cfg),
+		OrderFee:                          NewOrderFeeClient(cfg),
+		OrderFeeCorrectionRequest:         NewOrderFeeCorrectionRequestClient(cfg),
+		OrderFeeReviewEvent:               NewOrderFeeReviewEventClient(cfg),
+		OrderFeeSupplementRequest:         NewOrderFeeSupplementRequestClient(cfg),
+		OrderImportHandling:               NewOrderImportHandlingClient(cfg),
+		OrderImportHandlingEvent:          NewOrderImportHandlingEventClient(cfg),
+		OrderLifecycleEvent:               NewOrderLifecycleEventClient(cfg),
+		OrderLockHouseBillSnapshot:        NewOrderLockHouseBillSnapshotClient(cfg),
+		OrderLockRecord:                   NewOrderLockRecordClient(cfg),
+		OrderPersonnel:                    NewOrderPersonnelClient(cfg),
+		OrderReleasePod:                   NewOrderReleasePodClient(cfg),
+		OrderShippingDocument:             NewOrderShippingDocumentClient(cfg),
+		OrderUnlockApproverCandidate:      NewOrderUnlockApproverCandidateClient(cfg),
+		OrderUnlockRequest:                NewOrderUnlockRequestClient(cfg),
+		Organization:                      NewOrganizationClient(cfg),
+		Partner:                           NewPartnerClient(cfg),
+		PartnerAccount:                    NewPartnerAccountClient(cfg),
+		PartnerAlias:                      NewPartnerAliasClient(cfg),
+		PartnerAssignment:                 NewPartnerAssignmentClient(cfg),
+		PartnerAttachment:                 NewPartnerAttachmentClient(cfg),
+		PartnerContact:                    NewPartnerContactClient(cfg),
+		PartnerContract:                   NewPartnerContractClient(cfg),
+		PartnerInvoiceProfile:             NewPartnerInvoiceProfileClient(cfg),
+		PartnerProfile:                    NewPartnerProfileClient(cfg),
+		PartnerRole:                       NewPartnerRoleClient(cfg),
+		PartnerSettlementRule:             NewPartnerSettlementRuleClient(cfg),
+		PasskeyCredential:                 NewPasskeyCredentialClient(cfg),
+		PasswordResetChallenge:            NewPasswordResetChallengeClient(cfg),
+		Permission:                        NewPermissionClient(cfg),
+		Port:                              NewPortClient(cfg),
+		Role:                              NewRoleClient(cfg),
+		RoleAssignment:                    NewRoleAssignmentClient(cfg),
+		SeaDocumentModeChangeEvent:        NewSeaDocumentModeChangeEventClient(cfg),
+		SeaDocumentVoidEvent:              NewSeaDocumentVoidEventClient(cfg),
+		SeaHouseBill:                      NewSeaHouseBillClient(cfg),
+		SeaHouseBillVersion:               NewSeaHouseBillVersionClient(cfg),
+		SeaMasterBill:                     NewSeaMasterBillClient(cfg),
+		SeaMasterBillOrderLink:            NewSeaMasterBillOrderLinkClient(cfg),
+		SeaMasterBillVersion:              NewSeaMasterBillVersionClient(cfg),
+		SeaOrderReassignmentEvent:         NewSeaOrderReassignmentEventClient(cfg),
+		SeaOrderSplitEvent:                NewSeaOrderSplitEventClient(cfg),
+		SeaOrderSplitResult:               NewSeaOrderSplitResultClient(cfg),
+		SeaSharedContainer:                NewSeaSharedContainerClient(cfg),
+		SeaSharedContainerAllocation:      NewSeaSharedContainerAllocationClient(cfg),
+		SeaTransportExecution:             NewSeaTransportExecutionClient(cfg),
+		SeaTransportExecutionVersion:      NewSeaTransportExecutionVersionClient(cfg),
+		Session:                           NewSessionClient(cfg),
+		ShippingLine:                      NewShippingLineClient(cfg),
+		ShippingLineContainerPrefix:       NewShippingLineContainerPrefixClient(cfg),
+		TaxableService:                    NewTaxableServiceClient(cfg),
+		User:                              NewUserClient(cfg),
 	}, nil
 }
 
@@ -907,12 +895,11 @@ func (c *Client) Use(hooks ...Hook) {
 		c.EnterpriseResourceParty, c.EnterpriseResourceRemark,
 		c.EnterpriseResourceShippingText, c.ExchangeRateImportBatch,
 		c.ExchangeRateSetting, c.FeeSetting, c.FeeSettingTemplate, c.FinanceBill,
-		c.FinanceBillBatch, c.FinanceBillLine, c.FinanceCashflow, c.FinanceCommission,
-		c.FinanceCommissionAdjustment, c.FinanceCommissionApplication,
-		c.FinanceCommissionApplicationLine, c.FinanceCommissionLine,
-		c.FinanceCommissionRule, c.FinanceCommissionRuleAssignment,
-		c.FinanceCustomSetting, c.FinanceInvoice, c.FinanceInvoiceBill,
-		c.FinanceInvoiceCommand, c.FinanceInvoiceExemption,
+		c.FinanceBillBatch, c.FinanceBillLine, c.FinanceCashflow,
+		c.FinanceCommissionApplication, c.FinanceCommissionApplicationLine,
+		c.FinanceCommissionManualAdjustment, c.FinanceCommissionRule,
+		c.FinanceCommissionRuleAssignment, c.FinanceCustomSetting, c.FinanceInvoice,
+		c.FinanceInvoiceBill, c.FinanceInvoiceCommand, c.FinanceInvoiceExemption,
 		c.FinanceInvoiceFeeAllocation, c.FinanceInvoiceLine, c.FinanceInvoiceRevision,
 		c.FinanceNetting, c.FinanceNettingAllocation, c.FinanceVerification,
 		c.FinanceVerificationAllocation, c.LoginRateLimitBucket, c.MasterDataItem,
@@ -956,12 +943,11 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.EnterpriseResourceParty, c.EnterpriseResourceRemark,
 		c.EnterpriseResourceShippingText, c.ExchangeRateImportBatch,
 		c.ExchangeRateSetting, c.FeeSetting, c.FeeSettingTemplate, c.FinanceBill,
-		c.FinanceBillBatch, c.FinanceBillLine, c.FinanceCashflow, c.FinanceCommission,
-		c.FinanceCommissionAdjustment, c.FinanceCommissionApplication,
-		c.FinanceCommissionApplicationLine, c.FinanceCommissionLine,
-		c.FinanceCommissionRule, c.FinanceCommissionRuleAssignment,
-		c.FinanceCustomSetting, c.FinanceInvoice, c.FinanceInvoiceBill,
-		c.FinanceInvoiceCommand, c.FinanceInvoiceExemption,
+		c.FinanceBillBatch, c.FinanceBillLine, c.FinanceCashflow,
+		c.FinanceCommissionApplication, c.FinanceCommissionApplicationLine,
+		c.FinanceCommissionManualAdjustment, c.FinanceCommissionRule,
+		c.FinanceCommissionRuleAssignment, c.FinanceCustomSetting, c.FinanceInvoice,
+		c.FinanceInvoiceBill, c.FinanceInvoiceCommand, c.FinanceInvoiceExemption,
 		c.FinanceInvoiceFeeAllocation, c.FinanceInvoiceLine, c.FinanceInvoiceRevision,
 		c.FinanceNetting, c.FinanceNettingAllocation, c.FinanceVerification,
 		c.FinanceVerificationAllocation, c.LoginRateLimitBucket, c.MasterDataItem,
@@ -1061,16 +1047,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.FinanceBillLine.mutate(ctx, m)
 	case *FinanceCashflowMutation:
 		return c.FinanceCashflow.mutate(ctx, m)
-	case *FinanceCommissionMutation:
-		return c.FinanceCommission.mutate(ctx, m)
-	case *FinanceCommissionAdjustmentMutation:
-		return c.FinanceCommissionAdjustment.mutate(ctx, m)
 	case *FinanceCommissionApplicationMutation:
 		return c.FinanceCommissionApplication.mutate(ctx, m)
 	case *FinanceCommissionApplicationLineMutation:
 		return c.FinanceCommissionApplicationLine.mutate(ctx, m)
-	case *FinanceCommissionLineMutation:
-		return c.FinanceCommissionLine.mutate(ctx, m)
+	case *FinanceCommissionManualAdjustmentMutation:
+		return c.FinanceCommissionManualAdjustment.mutate(ctx, m)
 	case *FinanceCommissionRuleMutation:
 		return c.FinanceCommissionRule.mutate(ctx, m)
 	case *FinanceCommissionRuleAssignmentMutation:
@@ -6915,38 +6897,6 @@ func (c *FinanceCashflowClient) QuerySettlementParty(_m *FinanceCashflow) *Partn
 	return query
 }
 
-// QueryConfirmedByUser queries the confirmed_by_user edge of a FinanceCashflow.
-func (c *FinanceCashflowClient) QueryConfirmedByUser(_m *FinanceCashflow) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecashflow.Table, financecashflow.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecashflow.ConfirmedByUserTable, financecashflow.ConfirmedByUserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCancelledByUser queries the cancelled_by_user edge of a FinanceCashflow.
-func (c *FinanceCashflowClient) QueryCancelledByUser(_m *FinanceCashflow) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecashflow.Table, financecashflow.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecashflow.CancelledByUserTable, financecashflow.CancelledByUserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryVerificationAllocations queries the verification_allocations edge of a FinanceCashflow.
 func (c *FinanceCashflowClient) QueryVerificationAllocations(_m *FinanceCashflow) *FinanceVerificationAllocationQuery {
 	query := (&FinanceVerificationAllocationClient{config: c.config}).Query()
@@ -6986,641 +6936,6 @@ func (c *FinanceCashflowClient) mutate(ctx context.Context, m *FinanceCashflowMu
 		return (&FinanceCashflowDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown FinanceCashflow mutation op: %q", m.Op())
-	}
-}
-
-// FinanceCommissionClient is a client for the FinanceCommission schema.
-type FinanceCommissionClient struct {
-	config
-}
-
-// NewFinanceCommissionClient returns a client for the FinanceCommission from the given config.
-func NewFinanceCommissionClient(c config) *FinanceCommissionClient {
-	return &FinanceCommissionClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `financecommission.Hooks(f(g(h())))`.
-func (c *FinanceCommissionClient) Use(hooks ...Hook) {
-	c.hooks.FinanceCommission = append(c.hooks.FinanceCommission, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `financecommission.Intercept(f(g(h())))`.
-func (c *FinanceCommissionClient) Intercept(interceptors ...Interceptor) {
-	c.inters.FinanceCommission = append(c.inters.FinanceCommission, interceptors...)
-}
-
-// Create returns a builder for creating a FinanceCommission entity.
-func (c *FinanceCommissionClient) Create() *FinanceCommissionCreate {
-	mutation := newFinanceCommissionMutation(c.config, OpCreate)
-	return &FinanceCommissionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of FinanceCommission entities.
-func (c *FinanceCommissionClient) CreateBulk(builders ...*FinanceCommissionCreate) *FinanceCommissionCreateBulk {
-	return &FinanceCommissionCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *FinanceCommissionClient) MapCreateBulk(slice any, setFunc func(*FinanceCommissionCreate, int)) *FinanceCommissionCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &FinanceCommissionCreateBulk{err: fmt.Errorf("calling to FinanceCommissionClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*FinanceCommissionCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &FinanceCommissionCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for FinanceCommission.
-func (c *FinanceCommissionClient) Update() *FinanceCommissionUpdate {
-	mutation := newFinanceCommissionMutation(c.config, OpUpdate)
-	return &FinanceCommissionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *FinanceCommissionClient) UpdateOne(_m *FinanceCommission) *FinanceCommissionUpdateOne {
-	mutation := newFinanceCommissionMutation(c.config, OpUpdateOne, withFinanceCommission(_m))
-	return &FinanceCommissionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *FinanceCommissionClient) UpdateOneID(id uuid.UUID) *FinanceCommissionUpdateOne {
-	mutation := newFinanceCommissionMutation(c.config, OpUpdateOne, withFinanceCommissionID(id))
-	return &FinanceCommissionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for FinanceCommission.
-func (c *FinanceCommissionClient) Delete() *FinanceCommissionDelete {
-	mutation := newFinanceCommissionMutation(c.config, OpDelete)
-	return &FinanceCommissionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *FinanceCommissionClient) DeleteOne(_m *FinanceCommission) *FinanceCommissionDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *FinanceCommissionClient) DeleteOneID(id uuid.UUID) *FinanceCommissionDeleteOne {
-	builder := c.Delete().Where(financecommission.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &FinanceCommissionDeleteOne{builder}
-}
-
-// Query returns a query builder for FinanceCommission.
-func (c *FinanceCommissionClient) Query() *FinanceCommissionQuery {
-	return &FinanceCommissionQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeFinanceCommission},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a FinanceCommission entity by its id.
-func (c *FinanceCommissionClient) Get(ctx context.Context, id uuid.UUID) (*FinanceCommission, error) {
-	return c.Query().Where(financecommission.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *FinanceCommissionClient) GetX(ctx context.Context, id uuid.UUID) *FinanceCommission {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryOrganization queries the organization edge of a FinanceCommission.
-func (c *FinanceCommissionClient) QueryOrganization(_m *FinanceCommission) *OrganizationQuery {
-	query := (&OrganizationClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommission.Table, financecommission.FieldID, id),
-			sqlgraph.To(organization.Table, organization.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommission.OrganizationTable, financecommission.OrganizationColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryVerification queries the verification edge of a FinanceCommission.
-func (c *FinanceCommissionClient) QueryVerification(_m *FinanceCommission) *FinanceVerificationQuery {
-	query := (&FinanceVerificationClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommission.Table, financecommission.FieldID, id),
-			sqlgraph.To(financeverification.Table, financeverification.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommission.VerificationTable, financecommission.VerificationColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryNetting queries the netting edge of a FinanceCommission.
-func (c *FinanceCommissionClient) QueryNetting(_m *FinanceCommission) *FinanceNettingQuery {
-	query := (&FinanceNettingClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommission.Table, financecommission.FieldID, id),
-			sqlgraph.To(financenetting.Table, financenetting.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommission.NettingTable, financecommission.NettingColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryEmployee queries the employee edge of a FinanceCommission.
-func (c *FinanceCommissionClient) QueryEmployee(_m *FinanceCommission) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommission.Table, financecommission.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommission.EmployeeTable, financecommission.EmployeeColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryRule queries the rule edge of a FinanceCommission.
-func (c *FinanceCommissionClient) QueryRule(_m *FinanceCommission) *FinanceCommissionRuleQuery {
-	query := (&FinanceCommissionRuleClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommission.Table, financecommission.FieldID, id),
-			sqlgraph.To(financecommissionrule.Table, financecommissionrule.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommission.RuleTable, financecommission.RuleColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryConfirmedByUser queries the confirmed_by_user edge of a FinanceCommission.
-func (c *FinanceCommissionClient) QueryConfirmedByUser(_m *FinanceCommission) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommission.Table, financecommission.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommission.ConfirmedByUserTable, financecommission.ConfirmedByUserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryPaidByUser queries the paid_by_user edge of a FinanceCommission.
-func (c *FinanceCommissionClient) QueryPaidByUser(_m *FinanceCommission) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommission.Table, financecommission.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommission.PaidByUserTable, financecommission.PaidByUserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCancelledByUser queries the cancelled_by_user edge of a FinanceCommission.
-func (c *FinanceCommissionClient) QueryCancelledByUser(_m *FinanceCommission) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommission.Table, financecommission.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommission.CancelledByUserTable, financecommission.CancelledByUserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryLines queries the lines edge of a FinanceCommission.
-func (c *FinanceCommissionClient) QueryLines(_m *FinanceCommission) *FinanceCommissionLineQuery {
-	query := (&FinanceCommissionLineClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommission.Table, financecommission.FieldID, id),
-			sqlgraph.To(financecommissionline.Table, financecommissionline.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, financecommission.LinesTable, financecommission.LinesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryAdjustments queries the adjustments edge of a FinanceCommission.
-func (c *FinanceCommissionClient) QueryAdjustments(_m *FinanceCommission) *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommission.Table, financecommission.FieldID, id),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, financecommission.AdjustmentsTable, financecommission.AdjustmentsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryApplicationLines queries the application_lines edge of a FinanceCommission.
-func (c *FinanceCommissionClient) QueryApplicationLines(_m *FinanceCommission) *FinanceCommissionApplicationLineQuery {
-	query := (&FinanceCommissionApplicationLineClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommission.Table, financecommission.FieldID, id),
-			sqlgraph.To(financecommissionapplicationline.Table, financecommissionapplicationline.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, financecommission.ApplicationLinesTable, financecommission.ApplicationLinesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *FinanceCommissionClient) Hooks() []Hook {
-	hooks := c.hooks.FinanceCommission
-	return append(hooks[:len(hooks):len(hooks)], financecommission.Hooks[:]...)
-}
-
-// Interceptors returns the client interceptors.
-func (c *FinanceCommissionClient) Interceptors() []Interceptor {
-	return c.inters.FinanceCommission
-}
-
-func (c *FinanceCommissionClient) mutate(ctx context.Context, m *FinanceCommissionMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&FinanceCommissionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&FinanceCommissionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&FinanceCommissionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&FinanceCommissionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown FinanceCommission mutation op: %q", m.Op())
-	}
-}
-
-// FinanceCommissionAdjustmentClient is a client for the FinanceCommissionAdjustment schema.
-type FinanceCommissionAdjustmentClient struct {
-	config
-}
-
-// NewFinanceCommissionAdjustmentClient returns a client for the FinanceCommissionAdjustment from the given config.
-func NewFinanceCommissionAdjustmentClient(c config) *FinanceCommissionAdjustmentClient {
-	return &FinanceCommissionAdjustmentClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `financecommissionadjustment.Hooks(f(g(h())))`.
-func (c *FinanceCommissionAdjustmentClient) Use(hooks ...Hook) {
-	c.hooks.FinanceCommissionAdjustment = append(c.hooks.FinanceCommissionAdjustment, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `financecommissionadjustment.Intercept(f(g(h())))`.
-func (c *FinanceCommissionAdjustmentClient) Intercept(interceptors ...Interceptor) {
-	c.inters.FinanceCommissionAdjustment = append(c.inters.FinanceCommissionAdjustment, interceptors...)
-}
-
-// Create returns a builder for creating a FinanceCommissionAdjustment entity.
-func (c *FinanceCommissionAdjustmentClient) Create() *FinanceCommissionAdjustmentCreate {
-	mutation := newFinanceCommissionAdjustmentMutation(c.config, OpCreate)
-	return &FinanceCommissionAdjustmentCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of FinanceCommissionAdjustment entities.
-func (c *FinanceCommissionAdjustmentClient) CreateBulk(builders ...*FinanceCommissionAdjustmentCreate) *FinanceCommissionAdjustmentCreateBulk {
-	return &FinanceCommissionAdjustmentCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *FinanceCommissionAdjustmentClient) MapCreateBulk(slice any, setFunc func(*FinanceCommissionAdjustmentCreate, int)) *FinanceCommissionAdjustmentCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &FinanceCommissionAdjustmentCreateBulk{err: fmt.Errorf("calling to FinanceCommissionAdjustmentClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*FinanceCommissionAdjustmentCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &FinanceCommissionAdjustmentCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) Update() *FinanceCommissionAdjustmentUpdate {
-	mutation := newFinanceCommissionAdjustmentMutation(c.config, OpUpdate)
-	return &FinanceCommissionAdjustmentUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *FinanceCommissionAdjustmentClient) UpdateOne(_m *FinanceCommissionAdjustment) *FinanceCommissionAdjustmentUpdateOne {
-	mutation := newFinanceCommissionAdjustmentMutation(c.config, OpUpdateOne, withFinanceCommissionAdjustment(_m))
-	return &FinanceCommissionAdjustmentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *FinanceCommissionAdjustmentClient) UpdateOneID(id uuid.UUID) *FinanceCommissionAdjustmentUpdateOne {
-	mutation := newFinanceCommissionAdjustmentMutation(c.config, OpUpdateOne, withFinanceCommissionAdjustmentID(id))
-	return &FinanceCommissionAdjustmentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) Delete() *FinanceCommissionAdjustmentDelete {
-	mutation := newFinanceCommissionAdjustmentMutation(c.config, OpDelete)
-	return &FinanceCommissionAdjustmentDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *FinanceCommissionAdjustmentClient) DeleteOne(_m *FinanceCommissionAdjustment) *FinanceCommissionAdjustmentDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *FinanceCommissionAdjustmentClient) DeleteOneID(id uuid.UUID) *FinanceCommissionAdjustmentDeleteOne {
-	builder := c.Delete().Where(financecommissionadjustment.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &FinanceCommissionAdjustmentDeleteOne{builder}
-}
-
-// Query returns a query builder for FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) Query() *FinanceCommissionAdjustmentQuery {
-	return &FinanceCommissionAdjustmentQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeFinanceCommissionAdjustment},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a FinanceCommissionAdjustment entity by its id.
-func (c *FinanceCommissionAdjustmentClient) Get(ctx context.Context, id uuid.UUID) (*FinanceCommissionAdjustment, error) {
-	return c.Query().Where(financecommissionadjustment.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *FinanceCommissionAdjustmentClient) GetX(ctx context.Context, id uuid.UUID) *FinanceCommissionAdjustment {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryOrganization queries the organization edge of a FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) QueryOrganization(_m *FinanceCommissionAdjustment) *OrganizationQuery {
-	query := (&OrganizationClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionadjustment.Table, financecommissionadjustment.FieldID, id),
-			sqlgraph.To(organization.Table, organization.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionadjustment.OrganizationTable, financecommissionadjustment.OrganizationColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCommission queries the commission edge of a FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) QueryCommission(_m *FinanceCommissionAdjustment) *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionadjustment.Table, financecommissionadjustment.FieldID, id),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionadjustment.CommissionTable, financecommissionadjustment.CommissionColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryOrder queries the order edge of a FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) QueryOrder(_m *FinanceCommissionAdjustment) *OrderQuery {
-	query := (&OrderClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionadjustment.Table, financecommissionadjustment.FieldID, id),
-			sqlgraph.To(order.Table, order.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionadjustment.OrderTable, financecommissionadjustment.OrderColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryEmployee queries the employee edge of a FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) QueryEmployee(_m *FinanceCommissionAdjustment) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionadjustment.Table, financecommissionadjustment.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionadjustment.EmployeeTable, financecommissionadjustment.EmployeeColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QuerySourceVerification queries the source_verification edge of a FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) QuerySourceVerification(_m *FinanceCommissionAdjustment) *FinanceVerificationQuery {
-	query := (&FinanceVerificationClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionadjustment.Table, financecommissionadjustment.FieldID, id),
-			sqlgraph.To(financeverification.Table, financeverification.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionadjustment.SourceVerificationTable, financecommissionadjustment.SourceVerificationColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QuerySourceFeeSupplementRequest queries the source_fee_supplement_request edge of a FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) QuerySourceFeeSupplementRequest(_m *FinanceCommissionAdjustment) *OrderFeeSupplementRequestQuery {
-	query := (&OrderFeeSupplementRequestClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionadjustment.Table, financecommissionadjustment.FieldID, id),
-			sqlgraph.To(orderfeesupplementrequest.Table, orderfeesupplementrequest.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionadjustment.SourceFeeSupplementRequestTable, financecommissionadjustment.SourceFeeSupplementRequestColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QuerySourceFeeCorrectionRequest queries the source_fee_correction_request edge of a FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) QuerySourceFeeCorrectionRequest(_m *FinanceCommissionAdjustment) *OrderFeeCorrectionRequestQuery {
-	query := (&OrderFeeCorrectionRequestClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionadjustment.Table, financecommissionadjustment.FieldID, id),
-			sqlgraph.To(orderfeecorrectionrequest.Table, orderfeecorrectionrequest.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionadjustment.SourceFeeCorrectionRequestTable, financecommissionadjustment.SourceFeeCorrectionRequestColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QuerySupersededByFeeCorrectionRequest queries the superseded_by_fee_correction_request edge of a FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) QuerySupersededByFeeCorrectionRequest(_m *FinanceCommissionAdjustment) *OrderFeeCorrectionRequestQuery {
-	query := (&OrderFeeCorrectionRequestClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionadjustment.Table, financecommissionadjustment.FieldID, id),
-			sqlgraph.To(orderfeecorrectionrequest.Table, orderfeecorrectionrequest.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionadjustment.SupersededByFeeCorrectionRequestTable, financecommissionadjustment.SupersededByFeeCorrectionRequestColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QuerySourceNetting queries the source_netting edge of a FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) QuerySourceNetting(_m *FinanceCommissionAdjustment) *FinanceNettingQuery {
-	query := (&FinanceNettingClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionadjustment.Table, financecommissionadjustment.FieldID, id),
-			sqlgraph.To(financenetting.Table, financenetting.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionadjustment.SourceNettingTable, financecommissionadjustment.SourceNettingColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryConfirmedByUser queries the confirmed_by_user edge of a FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) QueryConfirmedByUser(_m *FinanceCommissionAdjustment) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionadjustment.Table, financecommissionadjustment.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionadjustment.ConfirmedByUserTable, financecommissionadjustment.ConfirmedByUserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryPaidByUser queries the paid_by_user edge of a FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) QueryPaidByUser(_m *FinanceCommissionAdjustment) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionadjustment.Table, financecommissionadjustment.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionadjustment.PaidByUserTable, financecommissionadjustment.PaidByUserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCancelledByUser queries the cancelled_by_user edge of a FinanceCommissionAdjustment.
-func (c *FinanceCommissionAdjustmentClient) QueryCancelledByUser(_m *FinanceCommissionAdjustment) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionadjustment.Table, financecommissionadjustment.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionadjustment.CancelledByUserTable, financecommissionadjustment.CancelledByUserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *FinanceCommissionAdjustmentClient) Hooks() []Hook {
-	return c.hooks.FinanceCommissionAdjustment
-}
-
-// Interceptors returns the client interceptors.
-func (c *FinanceCommissionAdjustmentClient) Interceptors() []Interceptor {
-	return c.inters.FinanceCommissionAdjustment
-}
-
-func (c *FinanceCommissionAdjustmentClient) mutate(ctx context.Context, m *FinanceCommissionAdjustmentMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&FinanceCommissionAdjustmentCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&FinanceCommissionAdjustmentUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&FinanceCommissionAdjustmentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&FinanceCommissionAdjustmentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown FinanceCommissionAdjustment mutation op: %q", m.Op())
 	}
 }
 
@@ -7993,15 +7308,31 @@ func (c *FinanceCommissionApplicationLineClient) QueryApplication(_m *FinanceCom
 	return query
 }
 
-// QueryCommission queries the commission edge of a FinanceCommissionApplicationLine.
-func (c *FinanceCommissionApplicationLineClient) QueryCommission(_m *FinanceCommissionApplicationLine) *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: c.config}).Query()
+// QueryOrder queries the order edge of a FinanceCommissionApplicationLine.
+func (c *FinanceCommissionApplicationLineClient) QueryOrder(_m *FinanceCommissionApplicationLine) *OrderQuery {
+	query := (&OrderClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(financecommissionapplicationline.Table, financecommissionapplicationline.FieldID, id),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionapplicationline.CommissionTable, financecommissionapplicationline.CommissionColumn),
+			sqlgraph.To(order.Table, order.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionapplicationline.OrderTable, financecommissionapplicationline.OrderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryManualAdjustment queries the manual_adjustment edge of a FinanceCommissionApplicationLine.
+func (c *FinanceCommissionApplicationLineClient) QueryManualAdjustment(_m *FinanceCommissionApplicationLine) *FinanceCommissionManualAdjustmentQuery {
+	query := (&FinanceCommissionManualAdjustmentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(financecommissionapplicationline.Table, financecommissionapplicationline.FieldID, id),
+			sqlgraph.To(financecommissionmanualadjustment.Table, financecommissionmanualadjustment.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionapplicationline.ManualAdjustmentTable, financecommissionapplicationline.ManualAdjustmentColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -8034,107 +7365,107 @@ func (c *FinanceCommissionApplicationLineClient) mutate(ctx context.Context, m *
 	}
 }
 
-// FinanceCommissionLineClient is a client for the FinanceCommissionLine schema.
-type FinanceCommissionLineClient struct {
+// FinanceCommissionManualAdjustmentClient is a client for the FinanceCommissionManualAdjustment schema.
+type FinanceCommissionManualAdjustmentClient struct {
 	config
 }
 
-// NewFinanceCommissionLineClient returns a client for the FinanceCommissionLine from the given config.
-func NewFinanceCommissionLineClient(c config) *FinanceCommissionLineClient {
-	return &FinanceCommissionLineClient{config: c}
+// NewFinanceCommissionManualAdjustmentClient returns a client for the FinanceCommissionManualAdjustment from the given config.
+func NewFinanceCommissionManualAdjustmentClient(c config) *FinanceCommissionManualAdjustmentClient {
+	return &FinanceCommissionManualAdjustmentClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `financecommissionline.Hooks(f(g(h())))`.
-func (c *FinanceCommissionLineClient) Use(hooks ...Hook) {
-	c.hooks.FinanceCommissionLine = append(c.hooks.FinanceCommissionLine, hooks...)
+// A call to `Use(f, g, h)` equals to `financecommissionmanualadjustment.Hooks(f(g(h())))`.
+func (c *FinanceCommissionManualAdjustmentClient) Use(hooks ...Hook) {
+	c.hooks.FinanceCommissionManualAdjustment = append(c.hooks.FinanceCommissionManualAdjustment, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `financecommissionline.Intercept(f(g(h())))`.
-func (c *FinanceCommissionLineClient) Intercept(interceptors ...Interceptor) {
-	c.inters.FinanceCommissionLine = append(c.inters.FinanceCommissionLine, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `financecommissionmanualadjustment.Intercept(f(g(h())))`.
+func (c *FinanceCommissionManualAdjustmentClient) Intercept(interceptors ...Interceptor) {
+	c.inters.FinanceCommissionManualAdjustment = append(c.inters.FinanceCommissionManualAdjustment, interceptors...)
 }
 
-// Create returns a builder for creating a FinanceCommissionLine entity.
-func (c *FinanceCommissionLineClient) Create() *FinanceCommissionLineCreate {
-	mutation := newFinanceCommissionLineMutation(c.config, OpCreate)
-	return &FinanceCommissionLineCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a FinanceCommissionManualAdjustment entity.
+func (c *FinanceCommissionManualAdjustmentClient) Create() *FinanceCommissionManualAdjustmentCreate {
+	mutation := newFinanceCommissionManualAdjustmentMutation(c.config, OpCreate)
+	return &FinanceCommissionManualAdjustmentCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of FinanceCommissionLine entities.
-func (c *FinanceCommissionLineClient) CreateBulk(builders ...*FinanceCommissionLineCreate) *FinanceCommissionLineCreateBulk {
-	return &FinanceCommissionLineCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of FinanceCommissionManualAdjustment entities.
+func (c *FinanceCommissionManualAdjustmentClient) CreateBulk(builders ...*FinanceCommissionManualAdjustmentCreate) *FinanceCommissionManualAdjustmentCreateBulk {
+	return &FinanceCommissionManualAdjustmentCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *FinanceCommissionLineClient) MapCreateBulk(slice any, setFunc func(*FinanceCommissionLineCreate, int)) *FinanceCommissionLineCreateBulk {
+func (c *FinanceCommissionManualAdjustmentClient) MapCreateBulk(slice any, setFunc func(*FinanceCommissionManualAdjustmentCreate, int)) *FinanceCommissionManualAdjustmentCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &FinanceCommissionLineCreateBulk{err: fmt.Errorf("calling to FinanceCommissionLineClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &FinanceCommissionManualAdjustmentCreateBulk{err: fmt.Errorf("calling to FinanceCommissionManualAdjustmentClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*FinanceCommissionLineCreate, rv.Len())
+	builders := make([]*FinanceCommissionManualAdjustmentCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &FinanceCommissionLineCreateBulk{config: c.config, builders: builders}
+	return &FinanceCommissionManualAdjustmentCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for FinanceCommissionLine.
-func (c *FinanceCommissionLineClient) Update() *FinanceCommissionLineUpdate {
-	mutation := newFinanceCommissionLineMutation(c.config, OpUpdate)
-	return &FinanceCommissionLineUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for FinanceCommissionManualAdjustment.
+func (c *FinanceCommissionManualAdjustmentClient) Update() *FinanceCommissionManualAdjustmentUpdate {
+	mutation := newFinanceCommissionManualAdjustmentMutation(c.config, OpUpdate)
+	return &FinanceCommissionManualAdjustmentUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *FinanceCommissionLineClient) UpdateOne(_m *FinanceCommissionLine) *FinanceCommissionLineUpdateOne {
-	mutation := newFinanceCommissionLineMutation(c.config, OpUpdateOne, withFinanceCommissionLine(_m))
-	return &FinanceCommissionLineUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *FinanceCommissionManualAdjustmentClient) UpdateOne(_m *FinanceCommissionManualAdjustment) *FinanceCommissionManualAdjustmentUpdateOne {
+	mutation := newFinanceCommissionManualAdjustmentMutation(c.config, OpUpdateOne, withFinanceCommissionManualAdjustment(_m))
+	return &FinanceCommissionManualAdjustmentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *FinanceCommissionLineClient) UpdateOneID(id uuid.UUID) *FinanceCommissionLineUpdateOne {
-	mutation := newFinanceCommissionLineMutation(c.config, OpUpdateOne, withFinanceCommissionLineID(id))
-	return &FinanceCommissionLineUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *FinanceCommissionManualAdjustmentClient) UpdateOneID(id uuid.UUID) *FinanceCommissionManualAdjustmentUpdateOne {
+	mutation := newFinanceCommissionManualAdjustmentMutation(c.config, OpUpdateOne, withFinanceCommissionManualAdjustmentID(id))
+	return &FinanceCommissionManualAdjustmentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for FinanceCommissionLine.
-func (c *FinanceCommissionLineClient) Delete() *FinanceCommissionLineDelete {
-	mutation := newFinanceCommissionLineMutation(c.config, OpDelete)
-	return &FinanceCommissionLineDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for FinanceCommissionManualAdjustment.
+func (c *FinanceCommissionManualAdjustmentClient) Delete() *FinanceCommissionManualAdjustmentDelete {
+	mutation := newFinanceCommissionManualAdjustmentMutation(c.config, OpDelete)
+	return &FinanceCommissionManualAdjustmentDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *FinanceCommissionLineClient) DeleteOne(_m *FinanceCommissionLine) *FinanceCommissionLineDeleteOne {
+func (c *FinanceCommissionManualAdjustmentClient) DeleteOne(_m *FinanceCommissionManualAdjustment) *FinanceCommissionManualAdjustmentDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *FinanceCommissionLineClient) DeleteOneID(id uuid.UUID) *FinanceCommissionLineDeleteOne {
-	builder := c.Delete().Where(financecommissionline.ID(id))
+func (c *FinanceCommissionManualAdjustmentClient) DeleteOneID(id uuid.UUID) *FinanceCommissionManualAdjustmentDeleteOne {
+	builder := c.Delete().Where(financecommissionmanualadjustment.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &FinanceCommissionLineDeleteOne{builder}
+	return &FinanceCommissionManualAdjustmentDeleteOne{builder}
 }
 
-// Query returns a query builder for FinanceCommissionLine.
-func (c *FinanceCommissionLineClient) Query() *FinanceCommissionLineQuery {
-	return &FinanceCommissionLineQuery{
+// Query returns a query builder for FinanceCommissionManualAdjustment.
+func (c *FinanceCommissionManualAdjustmentClient) Query() *FinanceCommissionManualAdjustmentQuery {
+	return &FinanceCommissionManualAdjustmentQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeFinanceCommissionLine},
+		ctx:    &QueryContext{Type: TypeFinanceCommissionManualAdjustment},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a FinanceCommissionLine entity by its id.
-func (c *FinanceCommissionLineClient) Get(ctx context.Context, id uuid.UUID) (*FinanceCommissionLine, error) {
-	return c.Query().Where(financecommissionline.ID(id)).Only(ctx)
+// Get returns a FinanceCommissionManualAdjustment entity by its id.
+func (c *FinanceCommissionManualAdjustmentClient) Get(ctx context.Context, id uuid.UUID) (*FinanceCommissionManualAdjustment, error) {
+	return c.Query().Where(financecommissionmanualadjustment.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *FinanceCommissionLineClient) GetX(ctx context.Context, id uuid.UUID) *FinanceCommissionLine {
+func (c *FinanceCommissionManualAdjustmentClient) GetX(ctx context.Context, id uuid.UUID) *FinanceCommissionManualAdjustment {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -8142,47 +7473,15 @@ func (c *FinanceCommissionLineClient) GetX(ctx context.Context, id uuid.UUID) *F
 	return obj
 }
 
-// QueryOrganization queries the organization edge of a FinanceCommissionLine.
-func (c *FinanceCommissionLineClient) QueryOrganization(_m *FinanceCommissionLine) *OrganizationQuery {
-	query := (&OrganizationClient{config: c.config}).Query()
+// QueryApplicationLines queries the application_lines edge of a FinanceCommissionManualAdjustment.
+func (c *FinanceCommissionManualAdjustmentClient) QueryApplicationLines(_m *FinanceCommissionManualAdjustment) *FinanceCommissionApplicationLineQuery {
+	query := (&FinanceCommissionApplicationLineClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionline.Table, financecommissionline.FieldID, id),
-			sqlgraph.To(organization.Table, organization.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionline.OrganizationTable, financecommissionline.OrganizationColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCommission queries the commission edge of a FinanceCommissionLine.
-func (c *FinanceCommissionLineClient) QueryCommission(_m *FinanceCommissionLine) *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionline.Table, financecommissionline.FieldID, id),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionline.CommissionTable, financecommissionline.CommissionColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryOrder queries the order edge of a FinanceCommissionLine.
-func (c *FinanceCommissionLineClient) QueryOrder(_m *FinanceCommissionLine) *OrderQuery {
-	query := (&OrderClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionline.Table, financecommissionline.FieldID, id),
-			sqlgraph.To(order.Table, order.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionline.OrderTable, financecommissionline.OrderColumn),
+			sqlgraph.From(financecommissionmanualadjustment.Table, financecommissionmanualadjustment.FieldID, id),
+			sqlgraph.To(financecommissionapplicationline.Table, financecommissionapplicationline.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, financecommissionmanualadjustment.ApplicationLinesTable, financecommissionmanualadjustment.ApplicationLinesColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -8191,27 +7490,27 @@ func (c *FinanceCommissionLineClient) QueryOrder(_m *FinanceCommissionLine) *Ord
 }
 
 // Hooks returns the client hooks.
-func (c *FinanceCommissionLineClient) Hooks() []Hook {
-	return c.hooks.FinanceCommissionLine
+func (c *FinanceCommissionManualAdjustmentClient) Hooks() []Hook {
+	return c.hooks.FinanceCommissionManualAdjustment
 }
 
 // Interceptors returns the client interceptors.
-func (c *FinanceCommissionLineClient) Interceptors() []Interceptor {
-	return c.inters.FinanceCommissionLine
+func (c *FinanceCommissionManualAdjustmentClient) Interceptors() []Interceptor {
+	return c.inters.FinanceCommissionManualAdjustment
 }
 
-func (c *FinanceCommissionLineClient) mutate(ctx context.Context, m *FinanceCommissionLineMutation) (Value, error) {
+func (c *FinanceCommissionManualAdjustmentClient) mutate(ctx context.Context, m *FinanceCommissionManualAdjustmentMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&FinanceCommissionLineCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&FinanceCommissionManualAdjustmentCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&FinanceCommissionLineUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&FinanceCommissionManualAdjustmentUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&FinanceCommissionLineUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&FinanceCommissionManualAdjustmentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&FinanceCommissionLineDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&FinanceCommissionManualAdjustmentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown FinanceCommissionLine mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown FinanceCommissionManualAdjustment mutation op: %q", m.Op())
 	}
 }
 
@@ -8332,22 +7631,6 @@ func (c *FinanceCommissionRuleClient) QueryOrganization(_m *FinanceCommissionRul
 			sqlgraph.From(financecommissionrule.Table, financecommissionrule.FieldID, id),
 			sqlgraph.To(organization.Table, organization.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionrule.OrganizationTable, financecommissionrule.OrganizationColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCommissions queries the commissions edge of a FinanceCommissionRule.
-func (c *FinanceCommissionRuleClient) QueryCommissions(_m *FinanceCommissionRule) *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecommissionrule.Table, financecommissionrule.FieldID, id),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, financecommissionrule.CommissionsTable, financecommissionrule.CommissionsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -10183,22 +9466,6 @@ func (c *FinanceNettingClient) QueryCorrectionRequest(_m *FinanceNetting) *Order
 	return query
 }
 
-// QueryCommissionEconomicAdjustments queries the commission_economic_adjustments edge of a FinanceNetting.
-func (c *FinanceNettingClient) QueryCommissionEconomicAdjustments(_m *FinanceNetting) *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financenetting.Table, financenetting.FieldID, id),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, financenetting.CommissionEconomicAdjustmentsTable, financenetting.CommissionEconomicAdjustmentsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryOrganization queries the organization edge of a FinanceNetting.
 func (c *FinanceNettingClient) QueryOrganization(_m *FinanceNetting) *OrganizationQuery {
 	query := (&OrganizationClient{config: c.config}).Query()
@@ -10247,54 +9514,6 @@ func (c *FinanceNettingClient) QueryBatch(_m *FinanceNetting) *FinanceBillBatchQ
 	return query
 }
 
-// QueryConfirmedByUser queries the confirmed_by_user edge of a FinanceNetting.
-func (c *FinanceNettingClient) QueryConfirmedByUser(_m *FinanceNetting) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financenetting.Table, financenetting.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financenetting.ConfirmedByUserTable, financenetting.ConfirmedByUserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCancelledByUser queries the cancelled_by_user edge of a FinanceNetting.
-func (c *FinanceNettingClient) QueryCancelledByUser(_m *FinanceNetting) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financenetting.Table, financenetting.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financenetting.CancelledByUserTable, financenetting.CancelledByUserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryReversedByUser queries the reversed_by_user edge of a FinanceNetting.
-func (c *FinanceNettingClient) QueryReversedByUser(_m *FinanceNetting) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financenetting.Table, financenetting.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financenetting.ReversedByUserTable, financenetting.ReversedByUserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryAllocations queries the allocations edge of a FinanceNetting.
 func (c *FinanceNettingClient) QueryAllocations(_m *FinanceNetting) *FinanceNettingAllocationQuery {
 	query := (&FinanceNettingAllocationClient{config: c.config}).Query()
@@ -10304,22 +9523,6 @@ func (c *FinanceNettingClient) QueryAllocations(_m *FinanceNetting) *FinanceNett
 			sqlgraph.From(financenetting.Table, financenetting.FieldID, id),
 			sqlgraph.To(financenettingallocation.Table, financenettingallocation.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, financenetting.AllocationsTable, financenetting.AllocationsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCommissions queries the commissions edge of a FinanceNetting.
-func (c *FinanceNettingClient) QueryCommissions(_m *FinanceNetting) *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financenetting.Table, financenetting.FieldID, id),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, financenetting.CommissionsTable, financenetting.CommissionsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -10674,22 +9877,6 @@ func (c *FinanceVerificationClient) QuerySettlementParty(_m *FinanceVerification
 	return query
 }
 
-// QueryReversedByUser queries the reversed_by_user edge of a FinanceVerification.
-func (c *FinanceVerificationClient) QueryReversedByUser(_m *FinanceVerification) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financeverification.Table, financeverification.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financeverification.ReversedByUserTable, financeverification.ReversedByUserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryAllocations queries the allocations edge of a FinanceVerification.
 func (c *FinanceVerificationClient) QueryAllocations(_m *FinanceVerification) *FinanceVerificationAllocationQuery {
 	query := (&FinanceVerificationAllocationClient{config: c.config}).Query()
@@ -10699,38 +9886,6 @@ func (c *FinanceVerificationClient) QueryAllocations(_m *FinanceVerification) *F
 			sqlgraph.From(financeverification.Table, financeverification.FieldID, id),
 			sqlgraph.To(financeverificationallocation.Table, financeverificationallocation.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, financeverification.AllocationsTable, financeverification.AllocationsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCommissions queries the commissions edge of a FinanceVerification.
-func (c *FinanceVerificationClient) QueryCommissions(_m *FinanceVerification) *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financeverification.Table, financeverification.FieldID, id),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, financeverification.CommissionsTable, financeverification.CommissionsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCommissionReversalAdjustments queries the commission_reversal_adjustments edge of a FinanceVerification.
-func (c *FinanceVerificationClient) QueryCommissionReversalAdjustments(_m *FinanceVerification) *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financeverification.Table, financeverification.FieldID, id),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, financeverification.CommissionReversalAdjustmentsTable, financeverification.CommissionReversalAdjustmentsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -12161,6 +11316,22 @@ func (c *OrderClient) GetX(ctx context.Context, id uuid.UUID) *Order {
 	return obj
 }
 
+// QueryFinanceCommissionApplicationLines queries the finance_commission_application_lines edge of a Order.
+func (c *OrderClient) QueryFinanceCommissionApplicationLines(_m *Order) *FinanceCommissionApplicationLineQuery {
+	query := (&FinanceCommissionApplicationLineClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(order.Table, order.FieldID, id),
+			sqlgraph.To(financecommissionapplicationline.Table, financecommissionapplicationline.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, order.FinanceCommissionApplicationLinesTable, order.FinanceCommissionApplicationLinesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryOrganization queries the organization edge of a Order.
 func (c *OrderClient) QueryOrganization(_m *Order) *OrganizationQuery {
 	query := (&OrganizationClient{config: c.config}).Query()
@@ -12442,38 +11613,6 @@ func (c *OrderClient) QueryFinanceBillLines(_m *Order) *FinanceBillLineQuery {
 			sqlgraph.From(order.Table, order.FieldID, id),
 			sqlgraph.To(financebillline.Table, financebillline.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, order.FinanceBillLinesTable, order.FinanceBillLinesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryFinanceCommissionLines queries the finance_commission_lines edge of a Order.
-func (c *OrderClient) QueryFinanceCommissionLines(_m *Order) *FinanceCommissionLineQuery {
-	query := (&FinanceCommissionLineClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(order.Table, order.FieldID, id),
-			sqlgraph.To(financecommissionline.Table, financecommissionline.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, order.FinanceCommissionLinesTable, order.FinanceCommissionLinesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryFinanceCommissionAdjustments queries the finance_commission_adjustments edge of a Order.
-func (c *OrderClient) QueryFinanceCommissionAdjustments(_m *Order) *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(order.Table, order.FieldID, id),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, order.FinanceCommissionAdjustmentsTable, order.FinanceCommissionAdjustmentsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -14709,38 +13848,6 @@ func (c *OrderFeeCorrectionRequestClient) QueryNettings(_m *OrderFeeCorrectionRe
 	return query
 }
 
-// QueryCommissionAdjustments queries the commission_adjustments edge of a OrderFeeCorrectionRequest.
-func (c *OrderFeeCorrectionRequestClient) QueryCommissionAdjustments(_m *OrderFeeCorrectionRequest) *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(orderfeecorrectionrequest.Table, orderfeecorrectionrequest.FieldID, id),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, orderfeecorrectionrequest.CommissionAdjustmentsTable, orderfeecorrectionrequest.CommissionAdjustmentsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QuerySupersededCommissionAdjustments queries the superseded_commission_adjustments edge of a OrderFeeCorrectionRequest.
-func (c *OrderFeeCorrectionRequestClient) QuerySupersededCommissionAdjustments(_m *OrderFeeCorrectionRequest) *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(orderfeecorrectionrequest.Table, orderfeecorrectionrequest.FieldID, id),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, orderfeecorrectionrequest.SupersededCommissionAdjustmentsTable, orderfeecorrectionrequest.SupersededCommissionAdjustmentsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryGeneratedFees queries the generated_fees edge of a OrderFeeCorrectionRequest.
 func (c *OrderFeeCorrectionRequestClient) QueryGeneratedFees(_m *OrderFeeCorrectionRequest) *OrderFeeQuery {
 	query := (&OrderFeeClient{config: c.config}).Query()
@@ -15128,22 +14235,6 @@ func (c *OrderFeeSupplementRequestClient) QueryFees(_m *OrderFeeSupplementReques
 			sqlgraph.From(orderfeesupplementrequest.Table, orderfeesupplementrequest.FieldID, id),
 			sqlgraph.To(orderfee.Table, orderfee.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, orderfeesupplementrequest.FeesTable, orderfeesupplementrequest.FeesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCommissionAdjustments queries the commission_adjustments edge of a OrderFeeSupplementRequest.
-func (c *OrderFeeSupplementRequestClient) QueryCommissionAdjustments(_m *OrderFeeSupplementRequest) *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(orderfeesupplementrequest.Table, orderfeesupplementrequest.FieldID, id),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, orderfeesupplementrequest.CommissionAdjustmentsTable, orderfeesupplementrequest.CommissionAdjustmentsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -17759,54 +16850,6 @@ func (c *OrganizationClient) QueryFinanceNettings(_m *Organization) *FinanceNett
 			sqlgraph.From(organization.Table, organization.FieldID, id),
 			sqlgraph.To(financenetting.Table, financenetting.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, organization.FinanceNettingsTable, organization.FinanceNettingsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryFinanceCommissions queries the finance_commissions edge of a Organization.
-func (c *OrganizationClient) QueryFinanceCommissions(_m *Organization) *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(organization.Table, organization.FieldID, id),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, organization.FinanceCommissionsTable, organization.FinanceCommissionsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryFinanceCommissionLines queries the finance_commission_lines edge of a Organization.
-func (c *OrganizationClient) QueryFinanceCommissionLines(_m *Organization) *FinanceCommissionLineQuery {
-	query := (&FinanceCommissionLineClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(organization.Table, organization.FieldID, id),
-			sqlgraph.To(financecommissionline.Table, financecommissionline.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, organization.FinanceCommissionLinesTable, organization.FinanceCommissionLinesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryFinanceCommissionAdjustments queries the finance_commission_adjustments edge of a Organization.
-func (c *OrganizationClient) QueryFinanceCommissionAdjustments(_m *Organization) *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(organization.Table, organization.FieldID, id),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, organization.FinanceCommissionAdjustmentsTable, organization.FinanceCommissionAdjustmentsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -25921,182 +24964,6 @@ func (c *UserClient) QueryRedFlushedFinanceInvoices(_m *User) *FinanceInvoiceQue
 	return query
 }
 
-// QueryConfirmedFinanceCashflows queries the confirmed_finance_cashflows edge of a User.
-func (c *UserClient) QueryConfirmedFinanceCashflows(_m *User) *FinanceCashflowQuery {
-	query := (&FinanceCashflowClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financecashflow.Table, financecashflow.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.ConfirmedFinanceCashflowsTable, user.ConfirmedFinanceCashflowsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCancelledFinanceCashflows queries the cancelled_finance_cashflows edge of a User.
-func (c *UserClient) QueryCancelledFinanceCashflows(_m *User) *FinanceCashflowQuery {
-	query := (&FinanceCashflowClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financecashflow.Table, financecashflow.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.CancelledFinanceCashflowsTable, user.CancelledFinanceCashflowsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryReversedFinanceVerifications queries the reversed_finance_verifications edge of a User.
-func (c *UserClient) QueryReversedFinanceVerifications(_m *User) *FinanceVerificationQuery {
-	query := (&FinanceVerificationClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financeverification.Table, financeverification.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.ReversedFinanceVerificationsTable, user.ReversedFinanceVerificationsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryConfirmedFinanceNettings queries the confirmed_finance_nettings edge of a User.
-func (c *UserClient) QueryConfirmedFinanceNettings(_m *User) *FinanceNettingQuery {
-	query := (&FinanceNettingClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financenetting.Table, financenetting.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.ConfirmedFinanceNettingsTable, user.ConfirmedFinanceNettingsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCancelledFinanceNettings queries the cancelled_finance_nettings edge of a User.
-func (c *UserClient) QueryCancelledFinanceNettings(_m *User) *FinanceNettingQuery {
-	query := (&FinanceNettingClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financenetting.Table, financenetting.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.CancelledFinanceNettingsTable, user.CancelledFinanceNettingsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryReversedFinanceNettings queries the reversed_finance_nettings edge of a User.
-func (c *UserClient) QueryReversedFinanceNettings(_m *User) *FinanceNettingQuery {
-	query := (&FinanceNettingClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financenetting.Table, financenetting.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.ReversedFinanceNettingsTable, user.ReversedFinanceNettingsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryFinanceCommissions queries the finance_commissions edge of a User.
-func (c *UserClient) QueryFinanceCommissions(_m *User) *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.FinanceCommissionsTable, user.FinanceCommissionsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryConfirmedFinanceCommissions queries the confirmed_finance_commissions edge of a User.
-func (c *UserClient) QueryConfirmedFinanceCommissions(_m *User) *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.ConfirmedFinanceCommissionsTable, user.ConfirmedFinanceCommissionsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryPaidFinanceCommissions queries the paid_finance_commissions edge of a User.
-func (c *UserClient) QueryPaidFinanceCommissions(_m *User) *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.PaidFinanceCommissionsTable, user.PaidFinanceCommissionsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCancelledFinanceCommissions queries the cancelled_finance_commissions edge of a User.
-func (c *UserClient) QueryCancelledFinanceCommissions(_m *User) *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.CancelledFinanceCommissionsTable, user.CancelledFinanceCommissionsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryFinanceCommissionAdjustments queries the finance_commission_adjustments edge of a User.
-func (c *UserClient) QueryFinanceCommissionAdjustments(_m *User) *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.FinanceCommissionAdjustmentsTable, user.FinanceCommissionAdjustmentsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryOrderCommissionAttributions queries the order_commission_attributions edge of a User.
 func (c *UserClient) QueryOrderCommissionAttributions(_m *User) *OrderCommissionAttributionQuery {
 	query := (&OrderCommissionAttributionClient{config: c.config}).Query()
@@ -26106,54 +24973,6 @@ func (c *UserClient) QueryOrderCommissionAttributions(_m *User) *OrderCommission
 			sqlgraph.From(user.Table, user.FieldID, id),
 			sqlgraph.To(ordercommissionattribution.Table, ordercommissionattribution.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, user.OrderCommissionAttributionsTable, user.OrderCommissionAttributionsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryConfirmedFinanceCommissionAdjustments queries the confirmed_finance_commission_adjustments edge of a User.
-func (c *UserClient) QueryConfirmedFinanceCommissionAdjustments(_m *User) *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.ConfirmedFinanceCommissionAdjustmentsTable, user.ConfirmedFinanceCommissionAdjustmentsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryPaidFinanceCommissionAdjustments queries the paid_finance_commission_adjustments edge of a User.
-func (c *UserClient) QueryPaidFinanceCommissionAdjustments(_m *User) *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.PaidFinanceCommissionAdjustmentsTable, user.PaidFinanceCommissionAdjustmentsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCancelledFinanceCommissionAdjustments queries the cancelled_finance_commission_adjustments edge of a User.
-func (c *UserClient) QueryCancelledFinanceCommissionAdjustments(_m *User) *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.CancelledFinanceCommissionAdjustmentsTable, user.CancelledFinanceCommissionAdjustmentsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -26792,8 +25611,8 @@ type (
 		EnterpriseResourceRemark, EnterpriseResourceShippingText,
 		ExchangeRateImportBatch, ExchangeRateSetting, FeeSetting, FeeSettingTemplate,
 		FinanceBill, FinanceBillBatch, FinanceBillLine, FinanceCashflow,
-		FinanceCommission, FinanceCommissionAdjustment, FinanceCommissionApplication,
-		FinanceCommissionApplicationLine, FinanceCommissionLine, FinanceCommissionRule,
+		FinanceCommissionApplication, FinanceCommissionApplicationLine,
+		FinanceCommissionManualAdjustment, FinanceCommissionRule,
 		FinanceCommissionRuleAssignment, FinanceCustomSetting, FinanceInvoice,
 		FinanceInvoiceBill, FinanceInvoiceCommand, FinanceInvoiceExemption,
 		FinanceInvoiceFeeAllocation, FinanceInvoiceLine, FinanceInvoiceRevision,
@@ -26829,8 +25648,8 @@ type (
 		EnterpriseResourceRemark, EnterpriseResourceShippingText,
 		ExchangeRateImportBatch, ExchangeRateSetting, FeeSetting, FeeSettingTemplate,
 		FinanceBill, FinanceBillBatch, FinanceBillLine, FinanceCashflow,
-		FinanceCommission, FinanceCommissionAdjustment, FinanceCommissionApplication,
-		FinanceCommissionApplicationLine, FinanceCommissionLine, FinanceCommissionRule,
+		FinanceCommissionApplication, FinanceCommissionApplicationLine,
+		FinanceCommissionManualAdjustment, FinanceCommissionRule,
 		FinanceCommissionRuleAssignment, FinanceCustomSetting, FinanceInvoice,
 		FinanceInvoiceBill, FinanceInvoiceCommand, FinanceInvoiceExemption,
 		FinanceInvoiceFeeAllocation, FinanceInvoiceLine, FinanceInvoiceRevision,

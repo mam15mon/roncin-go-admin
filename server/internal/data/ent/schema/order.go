@@ -121,6 +121,7 @@ func (Order) Fields() []ent.Field {
 
 func (Order) Edges() []ent.Edge {
 	return []ent.Edge{
+		edge.To("finance_commission_application_lines", FinanceCommissionApplicationLine.Type).Annotations(entsql.OnDelete(entsql.NoAction)),
 		edge.From("organization", Organization.Type).Ref("orders").Field("organization_id").Unique().Required(),
 		edge.From("customer", Partner.Type).Ref("orders").Field("customer_id").Unique().Required(),
 		edge.From("shipping_line", ShippingLine.Type).Ref("orders").Field("shipping_line_id").Unique(),
@@ -139,8 +140,7 @@ func (Order) Edges() []ent.Edge {
 		edge.To("fee_supplement_requests", OrderFeeSupplementRequest.Type),
 		edge.To("fee_correction_requests", OrderFeeCorrectionRequest.Type).Annotations(entsql.OnDelete(entsql.NoAction)),
 		edge.To("finance_bill_lines", FinanceBillLine.Type),
-		edge.To("finance_commission_lines", FinanceCommissionLine.Type),
-		edge.To("finance_commission_adjustments", FinanceCommissionAdjustment.Type),
+
 		edge.To("commission_attributions", OrderCommissionAttribution.Type),
 		edge.To("sea_master_bill_links", SeaMasterBillOrderLink.Type),
 		edge.To("sea_house_bills", SeaHouseBill.Type),

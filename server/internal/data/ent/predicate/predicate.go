@@ -108,20 +108,14 @@ type FinanceBillLine func(*sql.Selector)
 // FinanceCashflow is the predicate function for financecashflow builders.
 type FinanceCashflow func(*sql.Selector)
 
-// FinanceCommission is the predicate function for financecommission builders.
-type FinanceCommission func(*sql.Selector)
-
-// FinanceCommissionAdjustment is the predicate function for financecommissionadjustment builders.
-type FinanceCommissionAdjustment func(*sql.Selector)
-
 // FinanceCommissionApplication is the predicate function for financecommissionapplication builders.
 type FinanceCommissionApplication func(*sql.Selector)
 
 // FinanceCommissionApplicationLine is the predicate function for financecommissionapplicationline builders.
 type FinanceCommissionApplicationLine func(*sql.Selector)
 
-// FinanceCommissionLine is the predicate function for financecommissionline builders.
-type FinanceCommissionLine func(*sql.Selector)
+// FinanceCommissionManualAdjustment is the predicate function for financecommissionmanualadjustment builders.
+type FinanceCommissionManualAdjustment func(*sql.Selector)
 
 // FinanceCommissionRule is the predicate function for financecommissionrule builders.
 type FinanceCommissionRule func(*sql.Selector)

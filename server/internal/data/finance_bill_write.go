@@ -17,13 +17,12 @@ import (
 	financeinvoicebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoiceexemption"
 	financeinvoicefeeallocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicefeeallocation"
-	financenettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
+
 	financenettingallocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	verificationallocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	orderfeeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	partneraccountent "github.com/roncin/roncin-go-admin/server/internal/data/ent/partneraccount"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
 )
 
 func (r *financeBillRepo) Create(ctx context.Context, bill *biz.FinanceBill, audit *biz.AuditEvent) (*biz.FinanceBill, error) {
@@ -107,9 +106,6 @@ func (r *financeBillRepo) Create(ctx context.Context, bill *biz.FinanceBill, aud
 		}
 		if affected != len(feeIDs) {
 			return biz.ErrFinanceBillFeeInvalid
-		}
-		if err := reconcileBillEconomics(ctx, tx.Client(), bill.OrganizationID, billEconomicOrderIDs(bill.Lines), billEconomicActor(audit), biz.CommissionEconomicTrigger{Kind: "BILL_CREATE", ID: bill.ID, Version: 1}); err != nil {
-			return err
 		}
 		return writeAudit(ctx, tx.AuditLog, audit)
 	}); err != nil {
@@ -218,13 +214,6 @@ func (r *financeBillRepo) Update(ctx context.Context, organizationIDs []uuid.UUI
 				return err
 			}
 		}
-		orderIDs := make([]uuid.UUID, 0, len(lockedLines))
-		for _, line := range lockedLines {
-			orderIDs = append(orderIDs, line.OrderID)
-		}
-		if err := reconcileBillEconomics(ctx, tx.Client(), item.OrganizationID, orderIDs, billEconomicActor(audit), biz.CommissionEconomicTrigger{Kind: "BILL_UPDATE", ID: item.ID, Version: item.Version + 1}); err != nil {
-			return err
-		}
 		return writeAudit(ctx, tx.AuditLog, audit)
 	}); err != nil {
 		return nil, err
@@ -232,8 +221,7 @@ func (r *financeBillRepo) Update(ctx context.Context, organizationIDs []uuid.UUI
 	return r.Get(ctx, organizationIDs, input.ID)
 }
 
-// updateProtectedFinanceBill 只写回备注、对账标题与到期日；金额、汇率、账户和账单行保持不变，
-// 因此无需提成经济重算。调用方已持有订单与账单行锁并复核受保护事实。
+// updateProtectedFinanceBill 只写回备注、对账标题与到期日。调用方已持有订单与账单行锁并复核受保护事实。
 func updateProtectedFinanceBill(ctx context.Context, tx *ent.Tx, item *ent.FinanceBill, input biz.UpdateFinanceBillInput, audit *biz.AuditEvent) error {
 	if item.BillDate != input.BillDate || item.SettlementAccountID != input.SettlementAccountID || !sameOptionalInt(input.PaymentTermsDays, item.PaymentTermsDays) {
 		return biz.ErrFinanceBillProtectedFields
@@ -268,7 +256,7 @@ func sameOptionalInt(left, right *int) bool {
 }
 
 // Delete 物理删除账单：锁序与前置条件沿用整账释放口径，释放全部费用后按外键顺序删除
-// 指向该账单的已失效发票、免票、核销、对冲关联，以及全部账单行与账单本身。
+// 指向该账单的已失效发票和免票关联，以及全部账单行与账单本身。
 func (r *financeBillRepo) Delete(ctx context.Context, organizationIDs []uuid.UUID, id, actorID uuid.UUID, expectedVersion uint64, audit *biz.AuditEvent) (int, error) {
 	released := 0
 	if err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
@@ -292,12 +280,10 @@ func (r *financeBillRepo) Delete(ctx context.Context, organizationIDs []uuid.UUI
 		}
 		lineIDs := make([]uuid.UUID, 0, len(lines))
 		feeIDs := make([]uuid.UUID, 0, len(lines))
-		orderIDs := make([]uuid.UUID, 0, len(lines))
 		for _, line := range lines {
 			lineIDs = append(lineIDs, line.ID)
 			if line.Active {
 				feeIDs = append(feeIDs, line.OrderFeeID)
-				orderIDs = append(orderIDs, line.OrderID)
 			}
 		}
 		if len(feeIDs) == 0 {
@@ -325,9 +311,6 @@ func (r *financeBillRepo) Delete(ctx context.Context, organizationIDs []uuid.UUI
 			return biz.ErrFinanceBillFeeInvalid
 		}
 		if err := deleteFinanceBillRows(ctx, client, id, lineIDs); err != nil {
-			return err
-		}
-		if err := reconcileBillEconomics(ctx, client, item.OrganizationID, orderIDs, actorID, biz.CommissionEconomicTrigger{Kind: "BILL_DELETE", ID: item.ID, Version: item.Version + 1}); err != nil {
 			return err
 		}
 		released = len(feeIDs)
@@ -376,17 +359,7 @@ func deleteFinanceBillRows(ctx context.Context, client *ent.Client, billID uuid.
 			return client.FinanceVerificationAllocation.Query().Where(verificationallocationent.BillIDEQ(billID)).Count(ctx)
 		},
 		func() (int, error) {
-			return client.FinanceVerificationAllocation.Delete().Where(verificationallocationent.BillIDEQ(billID), verificationallocationent.ActiveEQ(false)).Exec(ctx)
-		},
-	); err != nil {
-		return err
-	}
-	if err := deleteInactiveBillRows(ctx,
-		func() (int, error) {
-			return client.FinanceNettingAllocation.Query().Where(financenettingallocationent.BillIDEQ(billID)).Count(ctx)
-		},
-		func() (int, error) {
-			return client.FinanceNettingAllocation.Delete().Where(financenettingallocationent.BillIDEQ(billID), financenettingallocationent.ActiveEQ(false), financenettingallocationent.HasNettingWith(financenettingent.StatusNEQ(financenettingent.StatusDRAFT))).Exec(ctx)
+			return client.FinanceVerificationAllocation.Delete().Where(verificationallocationent.BillIDEQ(billID)).Exec(ctx)
 		},
 	); err != nil {
 		return err
@@ -481,13 +454,6 @@ func entFeeBillPurpose(fee *ent.OrderFee) biz.FinanceBillPurpose {
 	return biz.FinanceBillNormal
 }
 
-func billNettingDeletionDependency() predicate.FinanceNettingAllocation {
-	return financenettingallocationent.Or(
-		financenettingallocationent.ActiveEQ(true),
-		financenettingallocationent.HasNettingWith(financenettingent.StatusEQ(financenettingent.StatusDRAFT)),
-	)
-}
-
 // billDeletionBlocker 是单张账单的删除阻断事实：需先回退的有效依赖（含回退动作、单据与权限），
 // 以及来源费用被更正替代、没有有效明细两类不可回退的阻断。
 type billDeletionBlocker struct {
@@ -557,25 +523,21 @@ func loadBillDeletionBlockers(ctx context.Context, client *ent.Client, billIDs [
 		}
 		blockers[link.BillID].addDependency(action+" "+head.RecordNo, "invoice:"+head.ID.String(), access.FinanceInvoiceUpdate)
 	}
-	verifications, err := client.FinanceVerificationAllocation.Query().Where(verificationallocationent.BillIDIn(billIDs...), verificationallocationent.ActiveEQ(true)).WithVerification().Order(verificationallocationent.ByID()).All(ctx)
+	verifications, err := client.FinanceVerificationAllocation.Query().Where(verificationallocationent.BillIDIn(billIDs...)).WithVerification().Order(verificationallocationent.ByID()).All(ctx)
 	if err != nil {
 		return nil, err
 	}
 	for _, link := range verifications {
 		head := link.Edges.Verification
-		blockers[link.BillID].addDependency("反核销 "+head.VerificationNo, "verification:"+head.ID.String(), access.FinanceVerificationReverse)
+		blockers[link.BillID].addDependency("删除核销 "+head.VerificationNo, "verification:"+head.ID.String(), access.FinanceVerificationDelete)
 	}
-	nettings, err := client.FinanceNettingAllocation.Query().Where(financenettingallocationent.BillIDIn(billIDs...), billNettingDeletionDependency()).WithNetting().Order(financenettingallocationent.ByID()).All(ctx)
+	nettings, err := client.FinanceNettingAllocation.Query().Where(financenettingallocationent.BillIDIn(billIDs...)).WithNetting().Order(financenettingallocationent.ByID()).All(ctx)
 	if err != nil {
 		return nil, err
 	}
 	for _, link := range nettings {
 		head := link.Edges.Netting
-		action := "反对冲"
-		if head.Status == financenettingent.StatusDRAFT {
-			action = "取消草稿对冲"
-		}
-		blockers[link.BillID].addDependency(action+" "+head.NettingNo, "netting:"+head.ID.String(), access.FinanceNettingReverse)
+		blockers[link.BillID].addDependency("删除对冲 "+head.NettingNo, "netting:"+head.ID.String(), access.FinanceNettingDelete)
 	}
 	lines, err := client.FinanceBillLine.Query().Where(financebilllineent.BillIDIn(billIDs...), financebilllineent.ActiveEQ(true)).WithOrderFee(func(query *ent.OrderFeeQuery) {
 		query.Select(orderfeeent.FieldID, orderfeeent.FieldSupersededByRequestID)

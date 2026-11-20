@@ -13,13 +13,10 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 )
 
 // FinanceVerificationCreate is the builder for creating a FinanceVerification entity.
@@ -87,20 +84,6 @@ func (_c *FinanceVerificationCreate) SetVerificationNo(v string) *FinanceVerific
 // SetIdempotencyKey sets the "idempotency_key" field.
 func (_c *FinanceVerificationCreate) SetIdempotencyKey(v string) *FinanceVerificationCreate {
 	_c.mutation.SetIdempotencyKey(v)
-	return _c
-}
-
-// SetStatus sets the "status" field.
-func (_c *FinanceVerificationCreate) SetStatus(v financeverification.Status) *FinanceVerificationCreate {
-	_c.mutation.SetStatus(v)
-	return _c
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_c *FinanceVerificationCreate) SetNillableStatus(v *financeverification.Status) *FinanceVerificationCreate {
-	if v != nil {
-		_c.SetStatus(*v)
-	}
 	return _c
 }
 
@@ -198,48 +181,6 @@ func (_c *FinanceVerificationCreate) SetNillableVersion(v *uint64) *FinanceVerif
 	return _c
 }
 
-// SetReversedAt sets the "reversed_at" field.
-func (_c *FinanceVerificationCreate) SetReversedAt(v time.Time) *FinanceVerificationCreate {
-	_c.mutation.SetReversedAt(v)
-	return _c
-}
-
-// SetNillableReversedAt sets the "reversed_at" field if the given value is not nil.
-func (_c *FinanceVerificationCreate) SetNillableReversedAt(v *time.Time) *FinanceVerificationCreate {
-	if v != nil {
-		_c.SetReversedAt(*v)
-	}
-	return _c
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (_c *FinanceVerificationCreate) SetReversedBy(v uuid.UUID) *FinanceVerificationCreate {
-	_c.mutation.SetReversedBy(v)
-	return _c
-}
-
-// SetNillableReversedBy sets the "reversed_by" field if the given value is not nil.
-func (_c *FinanceVerificationCreate) SetNillableReversedBy(v *uuid.UUID) *FinanceVerificationCreate {
-	if v != nil {
-		_c.SetReversedBy(*v)
-	}
-	return _c
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (_c *FinanceVerificationCreate) SetReversalReason(v string) *FinanceVerificationCreate {
-	_c.mutation.SetReversalReason(v)
-	return _c
-}
-
-// SetNillableReversalReason sets the "reversal_reason" field if the given value is not nil.
-func (_c *FinanceVerificationCreate) SetNillableReversalReason(v *string) *FinanceVerificationCreate {
-	if v != nil {
-		_c.SetReversalReason(*v)
-	}
-	return _c
-}
-
 // SetID sets the "id" field.
 func (_c *FinanceVerificationCreate) SetID(v uuid.UUID) *FinanceVerificationCreate {
 	_c.mutation.SetID(v)
@@ -264,25 +205,6 @@ func (_c *FinanceVerificationCreate) SetSettlementParty(v *Partner) *FinanceVeri
 	return _c.SetSettlementPartyID(v.ID)
 }
 
-// SetReversedByUserID sets the "reversed_by_user" edge to the User entity by ID.
-func (_c *FinanceVerificationCreate) SetReversedByUserID(id uuid.UUID) *FinanceVerificationCreate {
-	_c.mutation.SetReversedByUserID(id)
-	return _c
-}
-
-// SetNillableReversedByUserID sets the "reversed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_c *FinanceVerificationCreate) SetNillableReversedByUserID(id *uuid.UUID) *FinanceVerificationCreate {
-	if id != nil {
-		_c = _c.SetReversedByUserID(*id)
-	}
-	return _c
-}
-
-// SetReversedByUser sets the "reversed_by_user" edge to the User entity.
-func (_c *FinanceVerificationCreate) SetReversedByUser(v *User) *FinanceVerificationCreate {
-	return _c.SetReversedByUserID(v.ID)
-}
-
 // AddAllocationIDs adds the "allocations" edge to the FinanceVerificationAllocation entity by IDs.
 func (_c *FinanceVerificationCreate) AddAllocationIDs(ids ...uuid.UUID) *FinanceVerificationCreate {
 	_c.mutation.AddAllocationIDs(ids...)
@@ -296,36 +218,6 @@ func (_c *FinanceVerificationCreate) AddAllocations(v ...*FinanceVerificationAll
 		ids[i] = v[i].ID
 	}
 	return _c.AddAllocationIDs(ids...)
-}
-
-// AddCommissionIDs adds the "commissions" edge to the FinanceCommission entity by IDs.
-func (_c *FinanceVerificationCreate) AddCommissionIDs(ids ...uuid.UUID) *FinanceVerificationCreate {
-	_c.mutation.AddCommissionIDs(ids...)
-	return _c
-}
-
-// AddCommissions adds the "commissions" edges to the FinanceCommission entity.
-func (_c *FinanceVerificationCreate) AddCommissions(v ...*FinanceCommission) *FinanceVerificationCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddCommissionIDs(ids...)
-}
-
-// AddCommissionReversalAdjustmentIDs adds the "commission_reversal_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (_c *FinanceVerificationCreate) AddCommissionReversalAdjustmentIDs(ids ...uuid.UUID) *FinanceVerificationCreate {
-	_c.mutation.AddCommissionReversalAdjustmentIDs(ids...)
-	return _c
-}
-
-// AddCommissionReversalAdjustments adds the "commission_reversal_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_c *FinanceVerificationCreate) AddCommissionReversalAdjustments(v ...*FinanceCommissionAdjustment) *FinanceVerificationCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddCommissionReversalAdjustmentIDs(ids...)
 }
 
 // Mutation returns the FinanceVerificationMutation object of the builder.
@@ -383,10 +275,6 @@ func (_c *FinanceVerificationCreate) defaults() error {
 		v := financeverification.DefaultSearchKeywords
 		_c.mutation.SetSearchKeywords(v)
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		v := financeverification.DefaultStatus
-		_c.mutation.SetStatus(v)
-	}
 	if _, ok := _c.mutation.Version(); !ok {
 		v := financeverification.DefaultVersion
 		_c.mutation.SetVersion(v)
@@ -429,14 +317,6 @@ func (_c *FinanceVerificationCreate) check() error {
 	if v, ok := _c.mutation.IdempotencyKey(); ok {
 		if err := financeverification.IdempotencyKeyValidator(v); err != nil {
 			return &ValidationError{Name: "idempotency_key", err: fmt.Errorf(`ent: validator failed for field "FinanceVerification.idempotency_key": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.Status(); !ok {
-		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "FinanceVerification.status"`)}
-	}
-	if v, ok := _c.mutation.Status(); ok {
-		if err := financeverification.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceVerification.status": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Direction(); !ok {
@@ -505,11 +385,6 @@ func (_c *FinanceVerificationCreate) check() error {
 	if _, ok := _c.mutation.Version(); !ok {
 		return &ValidationError{Name: "version", err: errors.New(`ent: missing required field "FinanceVerification.version"`)}
 	}
-	if v, ok := _c.mutation.ReversalReason(); ok {
-		if err := financeverification.ReversalReasonValidator(v); err != nil {
-			return &ValidationError{Name: "reversal_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceVerification.reversal_reason": %w`, err)}
-		}
-	}
 	if len(_c.mutation.OrganizationIDs()) == 0 {
 		return &ValidationError{Name: "organization", err: errors.New(`ent: missing required edge "FinanceVerification.organization"`)}
 	}
@@ -572,10 +447,6 @@ func (_c *FinanceVerificationCreate) createSpec() (*FinanceVerification, *sqlgra
 		_spec.SetField(financeverification.FieldIdempotencyKey, field.TypeString, value)
 		_node.IdempotencyKey = value
 	}
-	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(financeverification.FieldStatus, field.TypeEnum, value)
-		_node.Status = value
-	}
 	if value, ok := _c.mutation.Direction(); ok {
 		_spec.SetField(financeverification.FieldDirection, field.TypeEnum, value)
 		_node.Direction = value
@@ -624,14 +495,6 @@ func (_c *FinanceVerificationCreate) createSpec() (*FinanceVerification, *sqlgra
 		_spec.SetField(financeverification.FieldVersion, field.TypeUint64, value)
 		_node.Version = value
 	}
-	if value, ok := _c.mutation.ReversedAt(); ok {
-		_spec.SetField(financeverification.FieldReversedAt, field.TypeTime, value)
-		_node.ReversedAt = &value
-	}
-	if value, ok := _c.mutation.ReversalReason(); ok {
-		_spec.SetField(financeverification.FieldReversalReason, field.TypeString, value)
-		_node.ReversalReason = &value
-	}
 	if nodes := _c.mutation.OrganizationIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -666,23 +529,6 @@ func (_c *FinanceVerificationCreate) createSpec() (*FinanceVerification, *sqlgra
 		_node.SettlementPartyID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.ReversedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financeverification.ReversedByUserTable,
-			Columns: []string{financeverification.ReversedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.ReversedBy = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
 	if nodes := _c.mutation.AllocationsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -692,38 +538,6 @@ func (_c *FinanceVerificationCreate) createSpec() (*FinanceVerification, *sqlgra
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financeverificationallocation.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.CommissionsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionsTable,
-			Columns: []string{financeverification.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.CommissionReversalAdjustmentsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financeverification.CommissionReversalAdjustmentsTable,
-			Columns: []string{financeverification.CommissionReversalAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -807,18 +621,6 @@ func (u *FinanceVerificationUpsert) UpdateSearchKeywords() *FinanceVerificationU
 	return u
 }
 
-// SetStatus sets the "status" field.
-func (u *FinanceVerificationUpsert) SetStatus(v financeverification.Status) *FinanceVerificationUpsert {
-	u.Set(financeverification.FieldStatus, v)
-	return u
-}
-
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *FinanceVerificationUpsert) UpdateStatus() *FinanceVerificationUpsert {
-	u.SetExcluded(financeverification.FieldStatus)
-	return u
-}
-
 // SetNote sets the "note" field.
 func (u *FinanceVerificationUpsert) SetNote(v string) *FinanceVerificationUpsert {
 	u.Set(financeverification.FieldNote, v)
@@ -852,60 +654,6 @@ func (u *FinanceVerificationUpsert) UpdateVersion() *FinanceVerificationUpsert {
 // AddVersion adds v to the "version" field.
 func (u *FinanceVerificationUpsert) AddVersion(v uint64) *FinanceVerificationUpsert {
 	u.Add(financeverification.FieldVersion, v)
-	return u
-}
-
-// SetReversedAt sets the "reversed_at" field.
-func (u *FinanceVerificationUpsert) SetReversedAt(v time.Time) *FinanceVerificationUpsert {
-	u.Set(financeverification.FieldReversedAt, v)
-	return u
-}
-
-// UpdateReversedAt sets the "reversed_at" field to the value that was provided on create.
-func (u *FinanceVerificationUpsert) UpdateReversedAt() *FinanceVerificationUpsert {
-	u.SetExcluded(financeverification.FieldReversedAt)
-	return u
-}
-
-// ClearReversedAt clears the value of the "reversed_at" field.
-func (u *FinanceVerificationUpsert) ClearReversedAt() *FinanceVerificationUpsert {
-	u.SetNull(financeverification.FieldReversedAt)
-	return u
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (u *FinanceVerificationUpsert) SetReversedBy(v uuid.UUID) *FinanceVerificationUpsert {
-	u.Set(financeverification.FieldReversedBy, v)
-	return u
-}
-
-// UpdateReversedBy sets the "reversed_by" field to the value that was provided on create.
-func (u *FinanceVerificationUpsert) UpdateReversedBy() *FinanceVerificationUpsert {
-	u.SetExcluded(financeverification.FieldReversedBy)
-	return u
-}
-
-// ClearReversedBy clears the value of the "reversed_by" field.
-func (u *FinanceVerificationUpsert) ClearReversedBy() *FinanceVerificationUpsert {
-	u.SetNull(financeverification.FieldReversedBy)
-	return u
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (u *FinanceVerificationUpsert) SetReversalReason(v string) *FinanceVerificationUpsert {
-	u.Set(financeverification.FieldReversalReason, v)
-	return u
-}
-
-// UpdateReversalReason sets the "reversal_reason" field to the value that was provided on create.
-func (u *FinanceVerificationUpsert) UpdateReversalReason() *FinanceVerificationUpsert {
-	u.SetExcluded(financeverification.FieldReversalReason)
-	return u
-}
-
-// ClearReversalReason clears the value of the "reversal_reason" field.
-func (u *FinanceVerificationUpsert) ClearReversalReason() *FinanceVerificationUpsert {
-	u.SetNull(financeverification.FieldReversalReason)
 	return u
 }
 
@@ -1030,20 +778,6 @@ func (u *FinanceVerificationUpsertOne) UpdateSearchKeywords() *FinanceVerificati
 	})
 }
 
-// SetStatus sets the "status" field.
-func (u *FinanceVerificationUpsertOne) SetStatus(v financeverification.Status) *FinanceVerificationUpsertOne {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.SetStatus(v)
-	})
-}
-
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *FinanceVerificationUpsertOne) UpdateStatus() *FinanceVerificationUpsertOne {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.UpdateStatus()
-	})
-}
-
 // SetNote sets the "note" field.
 func (u *FinanceVerificationUpsertOne) SetNote(v string) *FinanceVerificationUpsertOne {
 	return u.Update(func(s *FinanceVerificationUpsert) {
@@ -1083,69 +817,6 @@ func (u *FinanceVerificationUpsertOne) AddVersion(v uint64) *FinanceVerification
 func (u *FinanceVerificationUpsertOne) UpdateVersion() *FinanceVerificationUpsertOne {
 	return u.Update(func(s *FinanceVerificationUpsert) {
 		s.UpdateVersion()
-	})
-}
-
-// SetReversedAt sets the "reversed_at" field.
-func (u *FinanceVerificationUpsertOne) SetReversedAt(v time.Time) *FinanceVerificationUpsertOne {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.SetReversedAt(v)
-	})
-}
-
-// UpdateReversedAt sets the "reversed_at" field to the value that was provided on create.
-func (u *FinanceVerificationUpsertOne) UpdateReversedAt() *FinanceVerificationUpsertOne {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.UpdateReversedAt()
-	})
-}
-
-// ClearReversedAt clears the value of the "reversed_at" field.
-func (u *FinanceVerificationUpsertOne) ClearReversedAt() *FinanceVerificationUpsertOne {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.ClearReversedAt()
-	})
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (u *FinanceVerificationUpsertOne) SetReversedBy(v uuid.UUID) *FinanceVerificationUpsertOne {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.SetReversedBy(v)
-	})
-}
-
-// UpdateReversedBy sets the "reversed_by" field to the value that was provided on create.
-func (u *FinanceVerificationUpsertOne) UpdateReversedBy() *FinanceVerificationUpsertOne {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.UpdateReversedBy()
-	})
-}
-
-// ClearReversedBy clears the value of the "reversed_by" field.
-func (u *FinanceVerificationUpsertOne) ClearReversedBy() *FinanceVerificationUpsertOne {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.ClearReversedBy()
-	})
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (u *FinanceVerificationUpsertOne) SetReversalReason(v string) *FinanceVerificationUpsertOne {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.SetReversalReason(v)
-	})
-}
-
-// UpdateReversalReason sets the "reversal_reason" field to the value that was provided on create.
-func (u *FinanceVerificationUpsertOne) UpdateReversalReason() *FinanceVerificationUpsertOne {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.UpdateReversalReason()
-	})
-}
-
-// ClearReversalReason clears the value of the "reversal_reason" field.
-func (u *FinanceVerificationUpsertOne) ClearReversalReason() *FinanceVerificationUpsertOne {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.ClearReversalReason()
 	})
 }
 
@@ -1437,20 +1108,6 @@ func (u *FinanceVerificationUpsertBulk) UpdateSearchKeywords() *FinanceVerificat
 	})
 }
 
-// SetStatus sets the "status" field.
-func (u *FinanceVerificationUpsertBulk) SetStatus(v financeverification.Status) *FinanceVerificationUpsertBulk {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.SetStatus(v)
-	})
-}
-
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *FinanceVerificationUpsertBulk) UpdateStatus() *FinanceVerificationUpsertBulk {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.UpdateStatus()
-	})
-}
-
 // SetNote sets the "note" field.
 func (u *FinanceVerificationUpsertBulk) SetNote(v string) *FinanceVerificationUpsertBulk {
 	return u.Update(func(s *FinanceVerificationUpsert) {
@@ -1490,69 +1147,6 @@ func (u *FinanceVerificationUpsertBulk) AddVersion(v uint64) *FinanceVerificatio
 func (u *FinanceVerificationUpsertBulk) UpdateVersion() *FinanceVerificationUpsertBulk {
 	return u.Update(func(s *FinanceVerificationUpsert) {
 		s.UpdateVersion()
-	})
-}
-
-// SetReversedAt sets the "reversed_at" field.
-func (u *FinanceVerificationUpsertBulk) SetReversedAt(v time.Time) *FinanceVerificationUpsertBulk {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.SetReversedAt(v)
-	})
-}
-
-// UpdateReversedAt sets the "reversed_at" field to the value that was provided on create.
-func (u *FinanceVerificationUpsertBulk) UpdateReversedAt() *FinanceVerificationUpsertBulk {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.UpdateReversedAt()
-	})
-}
-
-// ClearReversedAt clears the value of the "reversed_at" field.
-func (u *FinanceVerificationUpsertBulk) ClearReversedAt() *FinanceVerificationUpsertBulk {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.ClearReversedAt()
-	})
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (u *FinanceVerificationUpsertBulk) SetReversedBy(v uuid.UUID) *FinanceVerificationUpsertBulk {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.SetReversedBy(v)
-	})
-}
-
-// UpdateReversedBy sets the "reversed_by" field to the value that was provided on create.
-func (u *FinanceVerificationUpsertBulk) UpdateReversedBy() *FinanceVerificationUpsertBulk {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.UpdateReversedBy()
-	})
-}
-
-// ClearReversedBy clears the value of the "reversed_by" field.
-func (u *FinanceVerificationUpsertBulk) ClearReversedBy() *FinanceVerificationUpsertBulk {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.ClearReversedBy()
-	})
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (u *FinanceVerificationUpsertBulk) SetReversalReason(v string) *FinanceVerificationUpsertBulk {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.SetReversalReason(v)
-	})
-}
-
-// UpdateReversalReason sets the "reversal_reason" field to the value that was provided on create.
-func (u *FinanceVerificationUpsertBulk) UpdateReversalReason() *FinanceVerificationUpsertBulk {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.UpdateReversalReason()
-	})
-}
-
-// ClearReversalReason clears the value of the "reversal_reason" field.
-func (u *FinanceVerificationUpsertBulk) ClearReversalReason() *FinanceVerificationUpsertBulk {
-	return u.Update(func(s *FinanceVerificationUpsert) {
-		s.ClearReversalReason()
 	})
 }
 

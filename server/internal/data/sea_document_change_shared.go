@@ -2,6 +2,8 @@ package data
 
 import (
 	"context"
+	applicationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplication"
+	applicationline "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
 
 	"github.com/google/uuid"
 
@@ -9,8 +11,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	financebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	financebilllineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
-	financecommissionadjustmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
-	financecommissionlineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
 	financeinvoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	financeinvoicebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
 	financeverificationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
@@ -162,23 +162,13 @@ func collectDocumentImpacts(ctx context.Context, client *ent.Client, orgID uuid.
 	for _, verification := range verifications {
 		impacts = append(impacts, &biz.SeaDocumentDownstreamImpact{FactType: "FINANCE_VERIFICATION", ReferenceID: verification.ID.String(), ReferenceNo: verification.VerificationNo, Message: "核销单 " + verification.VerificationNo + " 已形成核销事实，变更不会改写该事实", BlocksExecution: true})
 	}
-	commissions, err := client.FinanceCommissionLine.Query().Where(financecommissionlineent.OrganizationIDEQ(orgID), financecommissionlineent.OrderIDIn(orderIDs...)).WithCommission().Order(financecommissionlineent.ByID()).All(ctx)
+	applications, err := client.FinanceCommissionApplicationLine.Query().Where(applicationline.OrganizationIDEQ(orgID), applicationline.OrderIDIn(orderIDs...), applicationline.HasApplicationWith(applicationent.StatusIn(applicationent.StatusPENDING_REVIEW, applicationent.StatusAPPROVED, applicationent.StatusPAID))).WithApplication().All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	for _, line := range commissions {
-		no := line.CommissionID.String()
-		if line.Edges.Commission != nil {
-			no = line.Edges.Commission.CommissionNo
-		}
-		impacts = append(impacts, &biz.SeaDocumentDownstreamImpact{FactType: "FINANCE_COMMISSION", ReferenceID: line.CommissionID.String(), ReferenceNo: no, Message: "提成单 " + no + " 已形成计算事实，变更不会改写该事实", BlocksExecution: true})
-	}
-	adjustments, err := client.FinanceCommissionAdjustment.Query().Where(financecommissionadjustmentent.OrganizationIDEQ(orgID), financecommissionadjustmentent.OrderIDIn(orderIDs...)).Order(financecommissionadjustmentent.ByID()).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	for _, adjustment := range adjustments {
-		impacts = append(impacts, &biz.SeaDocumentDownstreamImpact{FactType: "FINANCE_COMMISSION_ADJUSTMENT", ReferenceID: adjustment.ID.String(), ReferenceNo: adjustment.AdjustmentNo, Message: "提成调整单 " + adjustment.AdjustmentNo + " 已形成调整事实，变更不会改写该事实", BlocksExecution: true})
+	for _, line := range applications {
+		app := line.Edges.Application
+		impacts = append(impacts, &biz.SeaDocumentDownstreamImpact{FactType: "FINANCE_COMMISSION_APPLICATION", ReferenceID: app.ID.String(), ReferenceNo: app.ApplicationMonth, Message: "订单已纳入提成申请 " + app.ApplicationMonth, BlocksExecution: true})
 	}
 	if houseBillID != uuid.Nil {
 		allocations, err := client.SeaSharedContainerAllocation.Query().Where(

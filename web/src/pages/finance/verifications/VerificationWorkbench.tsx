@@ -142,10 +142,7 @@ export default function VerificationWorkbench({
     [],
   );
   const [submitting, setSubmitting] = useState(false);
-  const canCreateShortfall =
-    canOperate &&
-    access.canCreateFinanceCashflows &&
-    access.canUpdateFinanceCashflows;
+  const canCreateShortfall = canOperate && access.canCreateFinanceCashflows;
   const [shortfallEnabled, setShortfallEnabled] = useState(false);
   const [shortfall, setShortfall] = useState<ShortfallDraft>({
     amount: '',

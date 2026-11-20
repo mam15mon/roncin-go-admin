@@ -144,7 +144,6 @@ func TestRenderAllBusinessNotificationsAsCompactMessages(t *testing.T) {
 		{"FEE_REVIEW_PENDING", "ORDER", "SE202610190001", "李四\n订单入口：" + feePath, "", "订单费用待审核", "🟠 待审核", "查看订单费用", feePath, []string{"**SE202610190001**", "李四已提交整票费用", "核对费用及利润"}},
 		{"FEE_REVIEW_RESULT", "ORDER", "SE202610190001", "王五：已退回\n订单入口：" + feePath, "", "订单费用审核结果", "🔴 已退回", "查看订单费用", feePath, []string{"**SE202610190001**", "王五：已退回", "请查看审批意见"}},
 		{NotificationTemplateFeeSupplementApprovalPending, "FEE_SUPPLEMENT_REQUEST", "SE202610190001", "应付 100.00000000 CNY", "", "费用补录待审批", "🟠 待审批", "查看订单列表", "/orders", []string{"**SE202610190001**", `应付 100\.00000000 CNY`, "进入费用页审核补录申请"}},
-		{NotificationTemplateCommissionDecreaseSuggested, "COMMISSION_ADJUSTMENT", "SE202610190001", "冲减 10.00000000 CNY", "", "提成冲减通知", "🟠 冲减已确认", "查看本人冲减详情", "/commission-adjustments/" + id.String() + "/my-supplement-source", []string{"**SE202610190001**", `冲减 10\.00000000 CNY`, "本消息供你知情，实际少发或扣回由财务登记"}},
 	} {
 		t.Run(scenario.template, func(t *testing.T) {
 			message, err := renderNotification(&NotificationDelivery{DingTalkUserID: "bound-user", Channel: NotificationChannelDingTalk, Template: scenario.template, ResourceType: scenario.resourceType, ResourceID: id, ReferenceCode: scenario.reference, Parameter: scenario.parameter, RecipientDisplayName: scenario.recipient})
@@ -200,7 +199,6 @@ func TestNotificationDynamicFieldsRemainPlainText(t *testing.T) {
 		{"FEE_REVIEW_PENDING", "ORDER", input},
 		{"FEE_REVIEW_RESULT", "ORDER", input},
 		{NotificationTemplateFeeSupplementApprovalPending, "FEE_SUPPLEMENT_REQUEST", input},
-		{NotificationTemplateCommissionDecreaseSuggested, "COMMISSION_ADJUSTMENT", input},
 	} {
 		t.Run(scenario.template, func(t *testing.T) {
 			message, err := renderNotification(&NotificationDelivery{DingTalkUserID: "user", Channel: NotificationChannelDingTalk, Template: scenario.template, ResourceType: scenario.resourceType, ResourceID: uuid.New(), ReferenceCode: input, Parameter: scenario.parameter, RecipientDisplayName: input})

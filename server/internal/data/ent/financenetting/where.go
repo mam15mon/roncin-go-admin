@@ -151,44 +151,9 @@ func Version(v uint64) predicate.FinanceNetting {
 	return predicate.FinanceNetting(sql.FieldEQ(FieldVersion, v))
 }
 
-// ConfirmedAt applies equality check predicate on the "confirmed_at" field. It's identical to ConfirmedAtEQ.
-func ConfirmedAt(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldConfirmedAt, v))
-}
-
-// ConfirmedBy applies equality check predicate on the "confirmed_by" field. It's identical to ConfirmedByEQ.
-func ConfirmedBy(v uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldConfirmedBy, v))
-}
-
-// CancelledAt applies equality check predicate on the "cancelled_at" field. It's identical to CancelledAtEQ.
-func CancelledAt(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldCancelledAt, v))
-}
-
-// CancelledBy applies equality check predicate on the "cancelled_by" field. It's identical to CancelledByEQ.
-func CancelledBy(v uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldCancelledBy, v))
-}
-
-// CancellationReason applies equality check predicate on the "cancellation_reason" field. It's identical to CancellationReasonEQ.
-func CancellationReason(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldCancellationReason, v))
-}
-
-// ReversedAt applies equality check predicate on the "reversed_at" field. It's identical to ReversedAtEQ.
-func ReversedAt(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldReversedAt, v))
-}
-
-// ReversedBy applies equality check predicate on the "reversed_by" field. It's identical to ReversedByEQ.
-func ReversedBy(v uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldReversedBy, v))
-}
-
-// ReversalReason applies equality check predicate on the "reversal_reason" field. It's identical to ReversalReasonEQ.
-func ReversalReason(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldReversalReason, v))
+// EffectiveAt applies equality check predicate on the "effective_at" field. It's identical to EffectiveAtEQ.
+func EffectiveAt(v time.Time) predicate.FinanceNetting {
+	return predicate.FinanceNetting(sql.FieldEQ(FieldEffectiveAt, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -609,26 +574,6 @@ func BatchIDIsNil() predicate.FinanceNetting {
 // BatchIDNotNil applies the NotNil predicate on the "batch_id" field.
 func BatchIDNotNil() predicate.FinanceNetting {
 	return predicate.FinanceNetting(sql.FieldNotNull(FieldBatchID))
-}
-
-// StatusEQ applies the EQ predicate on the "status" field.
-func StatusEQ(v Status) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldStatus, v))
-}
-
-// StatusNEQ applies the NEQ predicate on the "status" field.
-func StatusNEQ(v Status) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNEQ(FieldStatus, v))
-}
-
-// StatusIn applies the In predicate on the "status" field.
-func StatusIn(vs ...Status) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIn(FieldStatus, vs...))
-}
-
-// StatusNotIn applies the NotIn predicate on the "status" field.
-func StatusNotIn(vs ...Status) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotIn(FieldStatus, vs...))
 }
 
 // SettlementPartyIDEQ applies the EQ predicate on the "settlement_party_id" field.
@@ -1221,394 +1166,44 @@ func VersionLTE(v uint64) predicate.FinanceNetting {
 	return predicate.FinanceNetting(sql.FieldLTE(FieldVersion, v))
 }
 
-// ConfirmedAtEQ applies the EQ predicate on the "confirmed_at" field.
-func ConfirmedAtEQ(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldConfirmedAt, v))
+// EffectiveAtEQ applies the EQ predicate on the "effective_at" field.
+func EffectiveAtEQ(v time.Time) predicate.FinanceNetting {
+	return predicate.FinanceNetting(sql.FieldEQ(FieldEffectiveAt, v))
 }
 
-// ConfirmedAtNEQ applies the NEQ predicate on the "confirmed_at" field.
-func ConfirmedAtNEQ(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNEQ(FieldConfirmedAt, v))
+// EffectiveAtNEQ applies the NEQ predicate on the "effective_at" field.
+func EffectiveAtNEQ(v time.Time) predicate.FinanceNetting {
+	return predicate.FinanceNetting(sql.FieldNEQ(FieldEffectiveAt, v))
 }
 
-// ConfirmedAtIn applies the In predicate on the "confirmed_at" field.
-func ConfirmedAtIn(vs ...time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIn(FieldConfirmedAt, vs...))
+// EffectiveAtIn applies the In predicate on the "effective_at" field.
+func EffectiveAtIn(vs ...time.Time) predicate.FinanceNetting {
+	return predicate.FinanceNetting(sql.FieldIn(FieldEffectiveAt, vs...))
 }
 
-// ConfirmedAtNotIn applies the NotIn predicate on the "confirmed_at" field.
-func ConfirmedAtNotIn(vs ...time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotIn(FieldConfirmedAt, vs...))
+// EffectiveAtNotIn applies the NotIn predicate on the "effective_at" field.
+func EffectiveAtNotIn(vs ...time.Time) predicate.FinanceNetting {
+	return predicate.FinanceNetting(sql.FieldNotIn(FieldEffectiveAt, vs...))
 }
 
-// ConfirmedAtGT applies the GT predicate on the "confirmed_at" field.
-func ConfirmedAtGT(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldGT(FieldConfirmedAt, v))
+// EffectiveAtGT applies the GT predicate on the "effective_at" field.
+func EffectiveAtGT(v time.Time) predicate.FinanceNetting {
+	return predicate.FinanceNetting(sql.FieldGT(FieldEffectiveAt, v))
 }
 
-// ConfirmedAtGTE applies the GTE predicate on the "confirmed_at" field.
-func ConfirmedAtGTE(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldGTE(FieldConfirmedAt, v))
+// EffectiveAtGTE applies the GTE predicate on the "effective_at" field.
+func EffectiveAtGTE(v time.Time) predicate.FinanceNetting {
+	return predicate.FinanceNetting(sql.FieldGTE(FieldEffectiveAt, v))
 }
 
-// ConfirmedAtLT applies the LT predicate on the "confirmed_at" field.
-func ConfirmedAtLT(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldLT(FieldConfirmedAt, v))
+// EffectiveAtLT applies the LT predicate on the "effective_at" field.
+func EffectiveAtLT(v time.Time) predicate.FinanceNetting {
+	return predicate.FinanceNetting(sql.FieldLT(FieldEffectiveAt, v))
 }
 
-// ConfirmedAtLTE applies the LTE predicate on the "confirmed_at" field.
-func ConfirmedAtLTE(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldLTE(FieldConfirmedAt, v))
-}
-
-// ConfirmedAtIsNil applies the IsNil predicate on the "confirmed_at" field.
-func ConfirmedAtIsNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIsNull(FieldConfirmedAt))
-}
-
-// ConfirmedAtNotNil applies the NotNil predicate on the "confirmed_at" field.
-func ConfirmedAtNotNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotNull(FieldConfirmedAt))
-}
-
-// ConfirmedByEQ applies the EQ predicate on the "confirmed_by" field.
-func ConfirmedByEQ(v uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldConfirmedBy, v))
-}
-
-// ConfirmedByNEQ applies the NEQ predicate on the "confirmed_by" field.
-func ConfirmedByNEQ(v uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNEQ(FieldConfirmedBy, v))
-}
-
-// ConfirmedByIn applies the In predicate on the "confirmed_by" field.
-func ConfirmedByIn(vs ...uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIn(FieldConfirmedBy, vs...))
-}
-
-// ConfirmedByNotIn applies the NotIn predicate on the "confirmed_by" field.
-func ConfirmedByNotIn(vs ...uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotIn(FieldConfirmedBy, vs...))
-}
-
-// ConfirmedByIsNil applies the IsNil predicate on the "confirmed_by" field.
-func ConfirmedByIsNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIsNull(FieldConfirmedBy))
-}
-
-// ConfirmedByNotNil applies the NotNil predicate on the "confirmed_by" field.
-func ConfirmedByNotNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotNull(FieldConfirmedBy))
-}
-
-// CancelledAtEQ applies the EQ predicate on the "cancelled_at" field.
-func CancelledAtEQ(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldCancelledAt, v))
-}
-
-// CancelledAtNEQ applies the NEQ predicate on the "cancelled_at" field.
-func CancelledAtNEQ(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNEQ(FieldCancelledAt, v))
-}
-
-// CancelledAtIn applies the In predicate on the "cancelled_at" field.
-func CancelledAtIn(vs ...time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIn(FieldCancelledAt, vs...))
-}
-
-// CancelledAtNotIn applies the NotIn predicate on the "cancelled_at" field.
-func CancelledAtNotIn(vs ...time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotIn(FieldCancelledAt, vs...))
-}
-
-// CancelledAtGT applies the GT predicate on the "cancelled_at" field.
-func CancelledAtGT(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldGT(FieldCancelledAt, v))
-}
-
-// CancelledAtGTE applies the GTE predicate on the "cancelled_at" field.
-func CancelledAtGTE(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldGTE(FieldCancelledAt, v))
-}
-
-// CancelledAtLT applies the LT predicate on the "cancelled_at" field.
-func CancelledAtLT(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldLT(FieldCancelledAt, v))
-}
-
-// CancelledAtLTE applies the LTE predicate on the "cancelled_at" field.
-func CancelledAtLTE(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldLTE(FieldCancelledAt, v))
-}
-
-// CancelledAtIsNil applies the IsNil predicate on the "cancelled_at" field.
-func CancelledAtIsNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIsNull(FieldCancelledAt))
-}
-
-// CancelledAtNotNil applies the NotNil predicate on the "cancelled_at" field.
-func CancelledAtNotNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotNull(FieldCancelledAt))
-}
-
-// CancelledByEQ applies the EQ predicate on the "cancelled_by" field.
-func CancelledByEQ(v uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldCancelledBy, v))
-}
-
-// CancelledByNEQ applies the NEQ predicate on the "cancelled_by" field.
-func CancelledByNEQ(v uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNEQ(FieldCancelledBy, v))
-}
-
-// CancelledByIn applies the In predicate on the "cancelled_by" field.
-func CancelledByIn(vs ...uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIn(FieldCancelledBy, vs...))
-}
-
-// CancelledByNotIn applies the NotIn predicate on the "cancelled_by" field.
-func CancelledByNotIn(vs ...uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotIn(FieldCancelledBy, vs...))
-}
-
-// CancelledByIsNil applies the IsNil predicate on the "cancelled_by" field.
-func CancelledByIsNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIsNull(FieldCancelledBy))
-}
-
-// CancelledByNotNil applies the NotNil predicate on the "cancelled_by" field.
-func CancelledByNotNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotNull(FieldCancelledBy))
-}
-
-// CancellationReasonEQ applies the EQ predicate on the "cancellation_reason" field.
-func CancellationReasonEQ(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldCancellationReason, v))
-}
-
-// CancellationReasonNEQ applies the NEQ predicate on the "cancellation_reason" field.
-func CancellationReasonNEQ(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNEQ(FieldCancellationReason, v))
-}
-
-// CancellationReasonIn applies the In predicate on the "cancellation_reason" field.
-func CancellationReasonIn(vs ...string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIn(FieldCancellationReason, vs...))
-}
-
-// CancellationReasonNotIn applies the NotIn predicate on the "cancellation_reason" field.
-func CancellationReasonNotIn(vs ...string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotIn(FieldCancellationReason, vs...))
-}
-
-// CancellationReasonGT applies the GT predicate on the "cancellation_reason" field.
-func CancellationReasonGT(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldGT(FieldCancellationReason, v))
-}
-
-// CancellationReasonGTE applies the GTE predicate on the "cancellation_reason" field.
-func CancellationReasonGTE(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldGTE(FieldCancellationReason, v))
-}
-
-// CancellationReasonLT applies the LT predicate on the "cancellation_reason" field.
-func CancellationReasonLT(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldLT(FieldCancellationReason, v))
-}
-
-// CancellationReasonLTE applies the LTE predicate on the "cancellation_reason" field.
-func CancellationReasonLTE(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldLTE(FieldCancellationReason, v))
-}
-
-// CancellationReasonContains applies the Contains predicate on the "cancellation_reason" field.
-func CancellationReasonContains(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldContains(FieldCancellationReason, v))
-}
-
-// CancellationReasonHasPrefix applies the HasPrefix predicate on the "cancellation_reason" field.
-func CancellationReasonHasPrefix(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldHasPrefix(FieldCancellationReason, v))
-}
-
-// CancellationReasonHasSuffix applies the HasSuffix predicate on the "cancellation_reason" field.
-func CancellationReasonHasSuffix(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldHasSuffix(FieldCancellationReason, v))
-}
-
-// CancellationReasonIsNil applies the IsNil predicate on the "cancellation_reason" field.
-func CancellationReasonIsNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIsNull(FieldCancellationReason))
-}
-
-// CancellationReasonNotNil applies the NotNil predicate on the "cancellation_reason" field.
-func CancellationReasonNotNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotNull(FieldCancellationReason))
-}
-
-// CancellationReasonEqualFold applies the EqualFold predicate on the "cancellation_reason" field.
-func CancellationReasonEqualFold(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEqualFold(FieldCancellationReason, v))
-}
-
-// CancellationReasonContainsFold applies the ContainsFold predicate on the "cancellation_reason" field.
-func CancellationReasonContainsFold(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldContainsFold(FieldCancellationReason, v))
-}
-
-// ReversedAtEQ applies the EQ predicate on the "reversed_at" field.
-func ReversedAtEQ(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldReversedAt, v))
-}
-
-// ReversedAtNEQ applies the NEQ predicate on the "reversed_at" field.
-func ReversedAtNEQ(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNEQ(FieldReversedAt, v))
-}
-
-// ReversedAtIn applies the In predicate on the "reversed_at" field.
-func ReversedAtIn(vs ...time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIn(FieldReversedAt, vs...))
-}
-
-// ReversedAtNotIn applies the NotIn predicate on the "reversed_at" field.
-func ReversedAtNotIn(vs ...time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotIn(FieldReversedAt, vs...))
-}
-
-// ReversedAtGT applies the GT predicate on the "reversed_at" field.
-func ReversedAtGT(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldGT(FieldReversedAt, v))
-}
-
-// ReversedAtGTE applies the GTE predicate on the "reversed_at" field.
-func ReversedAtGTE(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldGTE(FieldReversedAt, v))
-}
-
-// ReversedAtLT applies the LT predicate on the "reversed_at" field.
-func ReversedAtLT(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldLT(FieldReversedAt, v))
-}
-
-// ReversedAtLTE applies the LTE predicate on the "reversed_at" field.
-func ReversedAtLTE(v time.Time) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldLTE(FieldReversedAt, v))
-}
-
-// ReversedAtIsNil applies the IsNil predicate on the "reversed_at" field.
-func ReversedAtIsNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIsNull(FieldReversedAt))
-}
-
-// ReversedAtNotNil applies the NotNil predicate on the "reversed_at" field.
-func ReversedAtNotNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotNull(FieldReversedAt))
-}
-
-// ReversedByEQ applies the EQ predicate on the "reversed_by" field.
-func ReversedByEQ(v uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldReversedBy, v))
-}
-
-// ReversedByNEQ applies the NEQ predicate on the "reversed_by" field.
-func ReversedByNEQ(v uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNEQ(FieldReversedBy, v))
-}
-
-// ReversedByIn applies the In predicate on the "reversed_by" field.
-func ReversedByIn(vs ...uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIn(FieldReversedBy, vs...))
-}
-
-// ReversedByNotIn applies the NotIn predicate on the "reversed_by" field.
-func ReversedByNotIn(vs ...uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotIn(FieldReversedBy, vs...))
-}
-
-// ReversedByIsNil applies the IsNil predicate on the "reversed_by" field.
-func ReversedByIsNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIsNull(FieldReversedBy))
-}
-
-// ReversedByNotNil applies the NotNil predicate on the "reversed_by" field.
-func ReversedByNotNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotNull(FieldReversedBy))
-}
-
-// ReversalReasonEQ applies the EQ predicate on the "reversal_reason" field.
-func ReversalReasonEQ(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldReversalReason, v))
-}
-
-// ReversalReasonNEQ applies the NEQ predicate on the "reversal_reason" field.
-func ReversalReasonNEQ(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNEQ(FieldReversalReason, v))
-}
-
-// ReversalReasonIn applies the In predicate on the "reversal_reason" field.
-func ReversalReasonIn(vs ...string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIn(FieldReversalReason, vs...))
-}
-
-// ReversalReasonNotIn applies the NotIn predicate on the "reversal_reason" field.
-func ReversalReasonNotIn(vs ...string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotIn(FieldReversalReason, vs...))
-}
-
-// ReversalReasonGT applies the GT predicate on the "reversal_reason" field.
-func ReversalReasonGT(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldGT(FieldReversalReason, v))
-}
-
-// ReversalReasonGTE applies the GTE predicate on the "reversal_reason" field.
-func ReversalReasonGTE(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldGTE(FieldReversalReason, v))
-}
-
-// ReversalReasonLT applies the LT predicate on the "reversal_reason" field.
-func ReversalReasonLT(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldLT(FieldReversalReason, v))
-}
-
-// ReversalReasonLTE applies the LTE predicate on the "reversal_reason" field.
-func ReversalReasonLTE(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldLTE(FieldReversalReason, v))
-}
-
-// ReversalReasonContains applies the Contains predicate on the "reversal_reason" field.
-func ReversalReasonContains(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldContains(FieldReversalReason, v))
-}
-
-// ReversalReasonHasPrefix applies the HasPrefix predicate on the "reversal_reason" field.
-func ReversalReasonHasPrefix(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldHasPrefix(FieldReversalReason, v))
-}
-
-// ReversalReasonHasSuffix applies the HasSuffix predicate on the "reversal_reason" field.
-func ReversalReasonHasSuffix(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldHasSuffix(FieldReversalReason, v))
-}
-
-// ReversalReasonIsNil applies the IsNil predicate on the "reversal_reason" field.
-func ReversalReasonIsNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIsNull(FieldReversalReason))
-}
-
-// ReversalReasonNotNil applies the NotNil predicate on the "reversal_reason" field.
-func ReversalReasonNotNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotNull(FieldReversalReason))
-}
-
-// ReversalReasonEqualFold applies the EqualFold predicate on the "reversal_reason" field.
-func ReversalReasonEqualFold(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEqualFold(FieldReversalReason, v))
-}
-
-// ReversalReasonContainsFold applies the ContainsFold predicate on the "reversal_reason" field.
-func ReversalReasonContainsFold(v string) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldContainsFold(FieldReversalReason, v))
+// EffectiveAtLTE applies the LTE predicate on the "effective_at" field.
+func EffectiveAtLTE(v time.Time) predicate.FinanceNetting {
+	return predicate.FinanceNetting(sql.FieldLTE(FieldEffectiveAt, v))
 }
 
 // HasCorrectionRequest applies the HasEdge predicate on the "correction_request" edge.
@@ -1626,29 +1221,6 @@ func HasCorrectionRequest() predicate.FinanceNetting {
 func HasCorrectionRequestWith(preds ...predicate.OrderFeeCorrectionRequest) predicate.FinanceNetting {
 	return predicate.FinanceNetting(func(s *sql.Selector) {
 		step := newCorrectionRequestStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasCommissionEconomicAdjustments applies the HasEdge predicate on the "commission_economic_adjustments" edge.
-func HasCommissionEconomicAdjustments() predicate.FinanceNetting {
-	return predicate.FinanceNetting(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, CommissionEconomicAdjustmentsTable, CommissionEconomicAdjustmentsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasCommissionEconomicAdjustmentsWith applies the HasEdge predicate on the "commission_economic_adjustments" edge with a given conditions (other predicates).
-func HasCommissionEconomicAdjustmentsWith(preds ...predicate.FinanceCommissionAdjustment) predicate.FinanceNetting {
-	return predicate.FinanceNetting(func(s *sql.Selector) {
-		step := newCommissionEconomicAdjustmentsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
@@ -1726,75 +1298,6 @@ func HasBatchWith(preds ...predicate.FinanceBillBatch) predicate.FinanceNetting 
 	})
 }
 
-// HasConfirmedByUser applies the HasEdge predicate on the "confirmed_by_user" edge.
-func HasConfirmedByUser() predicate.FinanceNetting {
-	return predicate.FinanceNetting(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, ConfirmedByUserTable, ConfirmedByUserColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasConfirmedByUserWith applies the HasEdge predicate on the "confirmed_by_user" edge with a given conditions (other predicates).
-func HasConfirmedByUserWith(preds ...predicate.User) predicate.FinanceNetting {
-	return predicate.FinanceNetting(func(s *sql.Selector) {
-		step := newConfirmedByUserStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasCancelledByUser applies the HasEdge predicate on the "cancelled_by_user" edge.
-func HasCancelledByUser() predicate.FinanceNetting {
-	return predicate.FinanceNetting(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, CancelledByUserTable, CancelledByUserColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasCancelledByUserWith applies the HasEdge predicate on the "cancelled_by_user" edge with a given conditions (other predicates).
-func HasCancelledByUserWith(preds ...predicate.User) predicate.FinanceNetting {
-	return predicate.FinanceNetting(func(s *sql.Selector) {
-		step := newCancelledByUserStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasReversedByUser applies the HasEdge predicate on the "reversed_by_user" edge.
-func HasReversedByUser() predicate.FinanceNetting {
-	return predicate.FinanceNetting(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, ReversedByUserTable, ReversedByUserColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasReversedByUserWith applies the HasEdge predicate on the "reversed_by_user" edge with a given conditions (other predicates).
-func HasReversedByUserWith(preds ...predicate.User) predicate.FinanceNetting {
-	return predicate.FinanceNetting(func(s *sql.Selector) {
-		step := newReversedByUserStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasAllocations applies the HasEdge predicate on the "allocations" edge.
 func HasAllocations() predicate.FinanceNetting {
 	return predicate.FinanceNetting(func(s *sql.Selector) {
@@ -1810,29 +1313,6 @@ func HasAllocations() predicate.FinanceNetting {
 func HasAllocationsWith(preds ...predicate.FinanceNettingAllocation) predicate.FinanceNetting {
 	return predicate.FinanceNetting(func(s *sql.Selector) {
 		step := newAllocationsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasCommissions applies the HasEdge predicate on the "commissions" edge.
-func HasCommissions() predicate.FinanceNetting {
-	return predicate.FinanceNetting(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, CommissionsTable, CommissionsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasCommissionsWith applies the HasEdge predicate on the "commissions" edge with a given conditions (other predicates).
-func HasCommissionsWith(preds ...predicate.FinanceCommission) predicate.FinanceNetting {
-	return predicate.FinanceNetting(func(s *sql.Selector) {
-		step := newCommissionsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

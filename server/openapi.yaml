@@ -2150,11 +2150,6 @@ paths:
                   in: query
                   schema:
                     type: string
-                - name: status
-                  in: query
-                  schema:
-                    type: integer
-                    format: enum
                 - name: settlementPartyId
                   in: query
                   schema:
@@ -2191,91 +2186,18 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.CreateCashflowResponse'
-    /api/v1/finance/cashflows/{id}/cancel:
-        post:
+    /api/v1/finance/cashflows/{id}:
+        delete:
             tags:
                 - SettlementService
-            operationId: SettlementService_CancelCashflow
+            operationId: SettlementService_DeleteCashflow
             parameters:
                 - name: id
                   in: path
                   required: true
                   schema:
                     type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.CancelCashflowRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.CancelCashflowResponse'
-    /api/v1/finance/cashflows/{id}/confirm:
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_ConfirmCashflow
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.ConfirmCashflowRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.ConfirmCashflowResponse'
-    /api/v1/finance/commission-adjustments:
-        get:
-            tags:
-                - SettlementService
-            description: |-
-                ListCommissionAdjustments 财务调整列表：服务端分页，支持状态、来源、员工与
-                 订单号/提成号关键字过滤，默认 created_at 倒序；组织范围按 commission.read 解析。
-            operationId: SettlementService_ListCommissionAdjustments
-            parameters:
-                - name: page
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: pageSize
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: keyword
-                  in: query
-                  schema:
-                    type: string
-                - name: status
-                  in: query
-                  schema:
-                    type: integer
-                    format: enum
-                - name: sourceType
-                  in: query
-                  schema:
-                    type: string
-                - name: employeeId
-                  in: query
-                  schema:
-                    type: string
-                - name: organizationId
+                - name: expectedVersion
                   in: query
                   schema:
                     type: string
@@ -2285,110 +2207,12 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/finance.v1.ListCommissionAdjustmentsResponse'
-    /api/v1/finance/commission-adjustments/{id}/cancel:
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_CancelCommissionAdjustment
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.CancelCommissionAdjustmentRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.CancelCommissionAdjustmentResponse'
-    /api/v1/finance/commission-adjustments/{id}/confirm:
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_ConfirmCommissionAdjustment
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.ConfirmCommissionAdjustmentRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.ConfirmCommissionAdjustmentResponse'
-    /api/v1/finance/commission-adjustments/{id}/my-supplement-source:
-        get:
-            tags:
-                - SettlementService
-            description: |-
-                GetMyFeeSupplementAdjustmentSource 员工本人专属冲减来源最小详情：只返回
-                 employee_id 等于当前用户且具备组织成员关系的补录冲减调整的订单号、原提成号、
-                 补录费用摘要、建议金额、状态与生成时间；不要求组织级 commission.read，
-                 查询他人调整稳定返回不存在，不泄露记录事实。
-            operationId: SettlementService_GetMyFeeSupplementAdjustmentSource
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.GetMyFeeSupplementAdjustmentSourceResponse'
-    /api/v1/finance/commission-adjustments/{id}/paid:
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_MarkCommissionAdjustmentPaid
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.MarkCommissionAdjustmentPaidRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.MarkCommissionAdjustmentPaidResponse'
+                                $ref: '#/components/schemas/finance.v1.DeleteCashflowResponse'
     /api/v1/finance/commission-applications:
         get:
             tags:
                 - SettlementService
-            description: |-
-                月度提成申请：财务按员工申请批次整单处理。列表与详情沿用目标组织
-                 commission.read；批准与驳回沿用 commission.manage 并按当前组织实时鉴权。
-                 ListCommissionApplications 组织内申请批次列表：按员工/状态/提交月过滤，服务端分页。
+            description: ListCommissionApplications 组织内申请批次列表：按员工/状态/提交月过滤，服务端分页。
             operationId: SettlementService_ListCommissionApplications
             parameters:
                 - name: page
@@ -2426,6 +2250,54 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.ListCommissionApplicationsResponse'
+    /api/v1/finance/commission-applications/export:
+        get:
+            tags:
+                - SettlementService
+            operationId: SettlementService_ExportCommissionApplications
+            parameters:
+                - name: employeeId
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: applicationMonth
+                  in: query
+                  schema:
+                    type: string
+                - name: organizationId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/finance.v1.ExportCommissionApplicationsResponse'
+    /api/v1/finance/commission-applications/paid:
+        post:
+            tags:
+                - SettlementService
+            operationId: SettlementService_MarkCommissionApplicationsPaid
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/finance.v1.MarkCommissionApplicationsPaidRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/finance.v1.MarkCommissionApplicationsPaidResponse'
     /api/v1/finance/commission-applications/{id}:
         get:
             tags:
@@ -2476,9 +2348,7 @@ paths:
         post:
             tags:
                 - SettlementService
-            description: |-
-                RejectCommissionApplication 整单驳回：原因必填；驳回后员工只能在原申请上重提，
-                 不产生同月替代申请。
+            description: RejectCommissionApplication 整单驳回：原因必填；员工可删除申请或按原提交月重新计算。
             operationId: SettlementService_RejectCommissionApplication
             parameters:
                 - name: id
@@ -2499,6 +2369,97 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.RejectCommissionApplicationResponse'
+    /api/v1/finance/commission-estimate:
+        get:
+            tags:
+                - SettlementService
+            operationId: SettlementService_GetEmployeeCommissionEstimate
+            parameters:
+                - name: employeeId
+                  in: query
+                  schema:
+                    type: string
+                - name: organizationId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/finance.v1.GetEmployeeCommissionEstimateResponse'
+    /api/v1/finance/commission-manual-adjustments:
+        get:
+            tags:
+                - SettlementService
+            operationId: SettlementService_ListCommissionManualAdjustments
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: organizationId
+                  in: query
+                  schema:
+                    type: string
+                - name: employeeId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/finance.v1.ListCommissionManualAdjustmentsResponse'
+        post:
+            tags:
+                - SettlementService
+            operationId: SettlementService_CreateCommissionManualAdjustment
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/finance.v1.CreateCommissionManualAdjustmentRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/finance.v1.CreateCommissionManualAdjustmentResponse'
+    /api/v1/finance/commission-manual-adjustments/{id}:
+        delete:
+            tags:
+                - SettlementService
+            operationId: SettlementService_DeleteCommissionManualAdjustment
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: expectedVersion
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/finance.v1.DeleteCommissionManualAdjustmentResponse'
     /api/v1/finance/commission-rules:
         get:
             tags:
@@ -2662,113 +2623,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.RemoveCommissionRuleEmployeesResponse'
-    /api/v1/finance/commissions:
-        get:
-            tags:
-                - SettlementService
-            operationId: SettlementService_ListCommissions
-            parameters:
-                - name: page
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: pageSize
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: keyword
-                  in: query
-                  schema:
-                    type: string
-                - name: status
-                  in: query
-                  schema:
-                    type: integer
-                    format: enum
-                - name: commissionDateFrom
-                  in: query
-                  schema:
-                    type: string
-                - name: commissionDateTo
-                  in: query
-                  schema:
-                    type: string
-                - name: organizationId
-                  in: query
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.ListCommissionsResponse'
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_CreateCommission
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.CreateCommissionRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.CreateCommissionResponse'
-    /api/v1/finance/commissions/candidates:
-        get:
-            tags:
-                - SettlementService
-            description: |-
-                ListCommissionCandidates 按来源单发现「员工 + 人员身份 + 已解析方案」的计提
-                 候选：来源二选一，服务端按来源订单提成归属与归属日期自动解析唯一有效方案，
-                 不再接受客户端指定规则。按 commission.manage 可写组织过滤。
-            operationId: SettlementService_ListCommissionCandidates
-            parameters:
-                - name: verificationId
-                  in: query
-                  description: |-
-                    来源二选一：核销与对冲恰好提供一个，同时缺失或同时提供返回参数错误；
-                     候选不再接受客户端 rule_id，服务端按来源归属日期自动解析唯一有效方案。
-                  schema:
-                    type: string
-                - name: nettingId
-                  in: query
-                  schema:
-                    type: string
-                - name: page
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: pageSize
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: keyword
-                  in: query
-                  schema:
-                    type: string
-                - name: organizationId
-                  in: query
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.ListCommissionCandidatesResponse'
     /api/v1/finance/commissions/employees:
         get:
             tags:
@@ -2800,259 +2654,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.ListCommissionEmployeesResponse'
-    /api/v1/finance/commissions/export:
-        get:
-            tags:
-                - SettlementService
-            operationId: SettlementService_ExportCommissions
-            parameters:
-                - name: keyword
-                  in: query
-                  schema:
-                    type: string
-                - name: status
-                  in: query
-                  schema:
-                    type: integer
-                    format: enum
-                - name: commissionDateFrom
-                  in: query
-                  schema:
-                    type: string
-                - name: commissionDateTo
-                  in: query
-                  schema:
-                    type: string
-                - name: organizationId
-                  in: query
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.ExportCommissionsResponse'
-    /api/v1/finance/commissions/netting-candidates:
-        get:
-            tags:
-                - SettlementService
-            description: ListCommissionNettingCandidates 为对冲提成提供已确认且存在应收分摊的对冲单候选，按 commission.manage 可写组织过滤。
-            operationId: SettlementService_ListCommissionNettingCandidates
-            parameters:
-                - name: organizationId
-                  in: query
-                  schema:
-                    type: string
-                - name: page
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: pageSize
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: keyword
-                  in: query
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.ListCommissionNettingCandidatesResponse'
-    /api/v1/finance/commissions/preview:
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_PreviewCommission
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.PreviewCommissionRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.PreviewCommissionResponse'
-    /api/v1/finance/commissions/verification-candidates:
-        get:
-            tags:
-                - SettlementService
-            operationId: SettlementService_ListCommissionVerificationCandidates
-            parameters:
-                - name: organizationId
-                  in: query
-                  schema:
-                    type: string
-                - name: page
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: pageSize
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: keyword
-                  in: query
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.ListCommissionVerificationCandidatesResponse'
-    /api/v1/finance/commissions/{commissionId}/adjustments:
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_CreateCommissionAdjustment
-            parameters:
-                - name: commissionId
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.CreateCommissionAdjustmentRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.CreateCommissionAdjustmentResponse'
-    /api/v1/finance/commissions/{id}:
-        get:
-            tags:
-                - SettlementService
-            operationId: SettlementService_GetCommission
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.GetCommissionResponse'
-    /api/v1/finance/commissions/{id}/cancel:
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_CancelCommission
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.CancelCommissionRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.CancelCommissionResponse'
-    /api/v1/finance/commissions/{id}/confirm:
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_ConfirmCommission
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.ConfirmCommissionRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.ConfirmCommissionResponse'
-    /api/v1/finance/commissions/{id}/paid:
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_MarkCommissionPaid
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.MarkCommissionPaidRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.MarkCommissionPaidResponse'
-    /api/v1/finance/commissions/{id}/payment-preview:
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_PreviewCommissionPayment
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.PreviewCommissionPaymentRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.PreviewCommissionPaymentResponse'
     /api/v1/finance/custom-settings/billed-fee-edit-policy:
         get:
             tags:
@@ -3818,7 +3419,7 @@ paths:
         get:
             tags:
                 - SettlementService
-            description: 对冲单：按组织、结算单位和账单币种预览双方未结余额，创建、确认、取消与反转同币种抵销。
+            description: 对冲单：按组织、结算单位和账单币种预览双方未结余额，提交即生效，按同账单结算顺序删除。
             operationId: SettlementService_ListNettings
             parameters:
                 - name: page
@@ -3835,11 +3436,6 @@ paths:
                   in: query
                   schema:
                     type: string
-                - name: status
-                  in: query
-                  schema:
-                    type: integer
-                    format: enum
                 - name: settlementPartyId
                   in: query
                   schema:
@@ -3912,78 +3508,27 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.GetNettingResponse'
-    /api/v1/finance/nettings/{id}/cancel:
-        post:
+        delete:
             tags:
                 - SettlementService
-            operationId: SettlementService_CancelNetting
+            operationId: SettlementService_DeleteNetting
             parameters:
                 - name: id
                   in: path
                   required: true
                   schema:
                     type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.CancelNettingRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.CancelNettingResponse'
-    /api/v1/finance/nettings/{id}/confirm:
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_ConfirmNetting
-            parameters:
-                - name: id
-                  in: path
-                  required: true
+                - name: expectedVersion
+                  in: query
                   schema:
                     type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.ConfirmNettingRequest'
-                required: true
             responses:
                 "200":
                     description: OK
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/finance.v1.ConfirmNettingResponse'
-    /api/v1/finance/nettings/{id}/reverse:
-        post:
-            tags:
-                - SettlementService
-            operationId: SettlementService_ReverseNetting
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.ReverseNettingRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/finance.v1.ReverseNettingResponse'
+                                $ref: '#/components/schemas/finance.v1.DeleteNettingResponse'
     /api/v1/finance/reports/aging:
         get:
             tags:
@@ -4482,11 +4027,6 @@ paths:
                   in: query
                   schema:
                     type: string
-                - name: status
-                  in: query
-                  schema:
-                    type: integer
-                    format: enum
                 - name: organizationId
                   in: query
                   schema:
@@ -4601,30 +4141,28 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/finance.v1.ListVerificationCashflowCandidatesResponse'
-    /api/v1/finance/verifications/{id}/reverse:
-        post:
+    /api/v1/finance/verifications/{id}:
+        delete:
             tags:
                 - SettlementService
-            operationId: SettlementService_ReverseVerification
+            operationId: SettlementService_DeleteVerification
             parameters:
                 - name: id
                   in: path
                   required: true
                   schema:
                     type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/finance.v1.ReverseVerificationRequest'
-                required: true
+                - name: expectedVersion
+                  in: query
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/finance.v1.ReverseVerificationResponse'
+                                $ref: '#/components/schemas/finance.v1.DeleteVerificationResponse'
     /api/v1/master-data/airlines:
         get:
             tags:
@@ -8766,38 +8304,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/masterdata.v1.SetCurrencyEnabledResponse'
-    /api/v1/workbench/application-candidates:
-        get:
-            tags:
-                - WorkbenchService
-            description: |-
-                ListMyApplicationCandidates 返回本人截至上一自然月末、尚未进入任何申请的
-                 合格提成候选，按提成归属月过滤并服务端分页；候选由服务端按现有计提口径
-                 全量解析，不信任客户端传入的员工/组织/金额。
-            operationId: WorkbenchService_ListMyApplicationCandidates
-            parameters:
-                - name: page
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: pageSize
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: commissionMonth
-                  in: query
-                  description: 按提成归属月过滤（YYYY-MM）；缺省返回全部可申请候选（截至上一自然月末）。
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/workbench.v1.ListMyApplicationCandidatesResponse'
     /api/v1/workbench/commission-applications:
         get:
             tags:
@@ -8827,6 +8333,18 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/workbench.v1.ListMyCommissionApplicationsResponse'
+    /api/v1/workbench/commission-applications/preview:
+        get:
+            tags:
+                - WorkbenchService
+            operationId: WorkbenchService_PreviewMyCommissionApplication
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/workbench.v1.PreviewMyCommissionApplicationResponse'
     /api/v1/workbench/commission-applications/resubmit:
         post:
             tags:
@@ -8894,33 +8412,17 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/workbench.v1.GetMyCommissionApplicationResponse'
-    /api/v1/workbench/my-commissions:
-        get:
+        delete:
             tags:
                 - WorkbenchService
-            description: ListMyCommissions 返回本人提成单与调整明细，服务端分页并支持状态/归属日期过滤。
-            operationId: WorkbenchService_ListMyCommissions
+            operationId: WorkbenchService_DeleteMyCommissionApplication
             parameters:
-                - name: page
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: pageSize
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: status
-                  in: query
-                  schema:
-                    type: integer
-                    format: enum
-                - name: commissionDateFrom
-                  in: query
+                - name: id
+                  in: path
+                  required: true
                   schema:
                     type: string
-                - name: commissionDateTo
+                - name: expectedVersion
                   in: query
                   schema:
                     type: string
@@ -8930,7 +8432,19 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/workbench.v1.ListMyCommissionsResponse'
+                                $ref: '#/components/schemas/workbench.v1.DeleteMyCommissionApplicationResponse'
+    /api/v1/workbench/commission-estimate:
+        get:
+            tags:
+                - WorkbenchService
+            operationId: WorkbenchService_GetMyCommissionEstimate
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/workbench.v1.GetMyCommissionEstimateResponse'
     /api/v1/workbench/my-open-abnormal-cases:
         get:
             tags:
@@ -11513,6 +11027,10 @@ components:
                 billDate:
                     type: string
                     description: 服务端自动维护的北京时间业务创建日期；费用增删成功时更新，开票后冻结。
+                nettingAmount:
+                    type: string
+                availableAfterNetting:
+                    type: string
         finance.v1.BillBatchPreviewGroupConfigInput:
             required:
                 - groupKey
@@ -11608,87 +11126,6 @@ components:
                     type: boolean
                 quantityMustBeInteger:
                     type: boolean
-        finance.v1.CancelCashflowRequest:
-            required:
-                - id
-                - expectedVersion
-                - reason
-            type: object
-            properties:
-                id:
-                    type: string
-                expectedVersion:
-                    type: string
-                reason:
-                    type: string
-        finance.v1.CancelCashflowResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceCashflow'
-                traceId:
-                    type: string
-        finance.v1.CancelCommissionAdjustmentRequest:
-            required:
-                - id
-                - expectedVersion
-                - reason
-            type: object
-            properties:
-                id:
-                    type: string
-                expectedVersion:
-                    type: string
-                reason:
-                    type: string
-        finance.v1.CancelCommissionAdjustmentResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceCommissionAdjustment'
-                traceId:
-                    type: string
-        finance.v1.CancelCommissionRequest:
-            required:
-                - id
-                - expectedVersion
-                - reason
-            type: object
-            properties:
-                id:
-                    type: string
-                expectedVersion:
-                    type: string
-                reason:
-                    type: string
-        finance.v1.CancelCommissionResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceCommission'
-                traceId:
-                    type: string
         finance.v1.CancelInvoiceRequest:
             required:
                 - id
@@ -11714,33 +11151,6 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/finance.v1.FinanceInvoice'
-                traceId:
-                    type: string
-        finance.v1.CancelNettingRequest:
-            required:
-                - id
-                - expectedVersion
-                - reason
-            type: object
-            properties:
-                id:
-                    type: string
-                expectedVersion:
-                    type: string
-                reason:
-                    type: string
-        finance.v1.CancelNettingResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceNetting'
                 traceId:
                     type: string
         finance.v1.CashflowReportRow:
@@ -11772,113 +11182,13 @@ components:
                     type: string
                 bankReferenceNo:
                     type: string
-        finance.v1.CommissionCalculation:
+        finance.v1.CommissionApplicationPaymentItem:
             type: object
             properties:
-                verificationId:
+                id:
                     type: string
-                verificationNo:
+                expectedVersion:
                     type: string
-                employeeId:
-                    type: string
-                employeeName:
-                    type: string
-                ruleId:
-                    type: string
-                ruleName:
-                    type: string
-                personnelRole:
-                    type: string
-                calculationBasis:
-                    type: string
-                ruleVersion:
-                    type: string
-                calculationVersion:
-                    type: string
-                baseCurrency:
-                    type: string
-                realizedRevenue:
-                    type: string
-                allocatedCost:
-                    type: string
-                realizedProfit:
-                    type: string
-                ratePercent:
-                    type: string
-                commissionAmount:
-                    type: string
-                lines:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.FinanceCommissionLine'
-                customerCount:
-                    type: integer
-                    format: int32
-                orderCount:
-                    type: integer
-                    format: int32
-                feeCount:
-                    type: integer
-                    format: int32
-                commissionBaseAmount:
-                    type: string
-                cnyExchangeRate:
-                    type: string
-                cnyExchangeRateSource:
-                    type: string
-                cnyExchangeRateDate:
-                    type: string
-                cnyExchangeRateSettingId:
-                    type: string
-                cnyCommissionAmount:
-                    type: string
-                nettingId:
-                    type: string
-                nettingNo:
-                    type: string
-        finance.v1.CommissionCandidateSummary:
-            type: object
-            properties:
-                employeeId:
-                    type: string
-                employeeName:
-                    type: string
-                personnelRole:
-                    type: string
-                customerCount:
-                    type: integer
-                    format: int32
-                orderCount:
-                    type: integer
-                    format: int32
-                feeCount:
-                    type: integer
-                    format: int32
-                baseCurrency:
-                    type: string
-                realizedRevenue:
-                    type: string
-                allocatedCost:
-                    type: string
-                realizedProfit:
-                    type: string
-                commissionBaseAmount:
-                    type: string
-                ratePercent:
-                    type: string
-                commissionAmount:
-                    type: string
-                ruleId:
-                    type: string
-                ruleName:
-                    type: string
-                calculationBasis:
-                    type: string
-                ruleVersion:
-                    type: string
-            description: |-
-                CommissionCandidateSummary 是按来源自动解析出的单个「员工 + 人员身份 + 已解析
-                 方案」候选：rule_* 字段为服务端按来源归属日期命中的唯一有效方案投影。
         finance.v1.CommissionEmployeeOption:
             type: object
             properties:
@@ -11886,114 +11196,6 @@ components:
                     type: string
                 displayName:
                     type: string
-        finance.v1.CommissionExportItem:
-            type: object
-            properties:
-                commissionNo:
-                    type: string
-                status:
-                    type: integer
-                    format: enum
-                verificationNo:
-                    type: string
-                commissionDate:
-                    type: string
-                employeeName:
-                    type: string
-                personnelRole:
-                    type: string
-                ruleName:
-                    type: string
-                calculationBasis:
-                    type: string
-                ratePercent:
-                    type: string
-                baseCurrency:
-                    type: string
-                createdAt:
-                    type: string
-                commissionAmount:
-                    type: string
-                cnyCommissionAmount:
-                    type: string
-                adjustmentAmount:
-                    type: string
-                cnyAdjustmentAmount:
-                    type: string
-                effectiveCommissionAmount:
-                    type: string
-                cnyEffectiveCommissionAmount:
-                    type: string
-                organizationId:
-                    type: string
-                organizationName:
-                    type: string
-                nettingNo:
-                    type: string
-            description: |-
-                CommissionExportItem 是提成导出的扁平 DTO，金额为本位币与 CNY 双口径，
-                 CNY 调整与有效金额为与列表一致的动态汇总。
-        finance.v1.CommissionFeeDetail:
-            type: object
-            properties:
-                feeId:
-                    type: string
-                direction:
-                    type: string
-                feeCode:
-                    type: string
-                feeName:
-                    type: string
-                settlementPartyId:
-                    type: string
-                settlementPartyName:
-                    type: string
-                currency:
-                    type: string
-                totalAmount:
-                    type: string
-                exchangeRate:
-                    type: string
-                baseCurrency:
-                    type: string
-                baseCurrencyAmount:
-                    type: string
-        finance.v1.CommissionPaymentAdjustment:
-            type: object
-            properties:
-                id:
-                    type: string
-                version:
-                    type: string
-                direction:
-                    type: string
-                amount:
-                    type: string
-                adjustmentNo:
-                    type: string
-        finance.v1.CommissionPaymentPreview:
-            type: object
-            properties:
-                commissionId:
-                    type: string
-                version:
-                    type: string
-                baseCurrency:
-                    type: string
-                originalAmount:
-                    type: string
-                adjustmentAmount:
-                    type: string
-                actualAmount:
-                    type: string
-                previewToken:
-                    type: string
-                adjustments:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.CommissionPaymentAdjustment'
-                offsetSettlement:
-                    type: boolean
         finance.v1.CommissionRuleAssignmentProjection:
             type: object
             properties:
@@ -12056,78 +11258,6 @@ components:
                     type: array
                     items:
                         type: string
-        finance.v1.ConfirmCashflowRequest:
-            required:
-                - id
-                - expectedVersion
-            type: object
-            properties:
-                id:
-                    type: string
-                expectedVersion:
-                    type: string
-        finance.v1.ConfirmCashflowResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceCashflow'
-                traceId:
-                    type: string
-        finance.v1.ConfirmCommissionAdjustmentRequest:
-            required:
-                - id
-                - expectedVersion
-            type: object
-            properties:
-                id:
-                    type: string
-                expectedVersion:
-                    type: string
-        finance.v1.ConfirmCommissionAdjustmentResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceCommissionAdjustment'
-                traceId:
-                    type: string
-        finance.v1.ConfirmCommissionRequest:
-            required:
-                - id
-                - expectedVersion
-            type: object
-            properties:
-                id:
-                    type: string
-                expectedVersion:
-                    type: string
-        finance.v1.ConfirmCommissionResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceCommission'
-                traceId:
-                    type: string
         finance.v1.ConfirmExchangeRateImportRequest:
             required:
                 - previewToken
@@ -12150,30 +11280,6 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/finance.v1.ExchangeRateImportBatch'
-                traceId:
-                    type: string
-        finance.v1.ConfirmNettingRequest:
-            required:
-                - id
-                - expectedVersion
-            type: object
-            properties:
-                id:
-                    type: string
-                expectedVersion:
-                    type: string
-        finance.v1.ConfirmNettingResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceNetting'
                 traceId:
                     type: string
         finance.v1.CopyCommissionRuleRequest:
@@ -12439,19 +11545,12 @@ components:
                     $ref: '#/components/schemas/finance.v1.FinanceCashflow'
                 traceId:
                     type: string
-        finance.v1.CreateCommissionAdjustmentRequest:
-            required:
-                - commissionId
-                - orderId
-                - direction
-                - amount
-                - reason
-                - idempotencyKey
+        finance.v1.CreateCommissionManualAdjustmentRequest:
             type: object
             properties:
-                commissionId:
+                organizationId:
                     type: string
-                orderId:
+                employeeId:
                     type: string
                 direction:
                     type: string
@@ -12459,11 +11558,9 @@ components:
                     type: string
                 reason:
                     type: string
-                note:
-                    type: string
                 idempotencyKey:
                     type: string
-        finance.v1.CreateCommissionAdjustmentResponse:
+        finance.v1.CreateCommissionManualAdjustmentResponse:
             type: object
             properties:
                 success:
@@ -12474,43 +11571,7 @@ components:
                 message:
                     type: string
                 data:
-                    $ref: '#/components/schemas/finance.v1.FinanceCommissionAdjustment'
-                traceId:
-                    type: string
-        finance.v1.CreateCommissionRequest:
-            required:
-                - employeeId
-                - idempotencyKey
-                - personnelRole
-                - organizationId
-            type: object
-            properties:
-                verificationId:
-                    type: string
-                employeeId:
-                    type: string
-                note:
-                    type: string
-                idempotencyKey:
-                    type: string
-                personnelRole:
-                    type: string
-                nettingId:
-                    type: string
-                organizationId:
-                    type: string
-        finance.v1.CreateCommissionResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceCommission'
+                    $ref: '#/components/schemas/finance.v1.FinanceCommissionManualAdjustment'
                 traceId:
                     type: string
         finance.v1.CreateCommissionRuleRequest:
@@ -12769,6 +11830,54 @@ components:
                     format: int32
                 traceId:
                     type: string
+        finance.v1.DeleteCashflowResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                code:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                traceId:
+                    type: string
+        finance.v1.DeleteCommissionManualAdjustmentResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                code:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                traceId:
+                    type: string
+        finance.v1.DeleteNettingResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                code:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                traceId:
+                    type: string
+        finance.v1.DeleteVerificationResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                code:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                traceId:
+                    type: string
         finance.v1.DisableExchangeRateSettingRequest:
             required:
                 - id
@@ -13009,7 +12118,7 @@ components:
                         $ref: '#/components/schemas/finance.v1.FinanceReportCashAmount'
                 generatedAt:
                     type: string
-        finance.v1.ExportCommissionsResponse:
+        finance.v1.ExportCommissionApplicationsResponse:
             type: object
             properties:
                 success:
@@ -13022,7 +12131,7 @@ components:
                 data:
                     type: array
                     items:
-                        $ref: '#/components/schemas/finance.v1.CommissionExportItem'
+                        $ref: '#/components/schemas/finance.v1.FinanceCommissionApplication'
                 traceId:
                     type: string
         finance.v1.ExportProfitReportResponse:
@@ -13571,9 +12680,6 @@ components:
                     type: string
                 direction:
                     type: string
-                status:
-                    type: integer
-                    format: enum
                 settlementPartyId:
                     type: string
                 settlementPartyName:
@@ -13602,12 +12708,6 @@ components:
                     type: string
                 version:
                     type: string
-                confirmedAt:
-                    type: string
-                cancelledAt:
-                    type: string
-                cancellationReason:
-                    type: string
                 createdAt:
                     type: string
                 updatedAt:
@@ -13626,9 +12726,11 @@ components:
                     type: string
                 organizationName:
                     type: string
-                cancelBlockedReason:
+                deleteBlockedReason:
                     type: string
-                    description: cancel_blocked_reason 为流水已被有效核销占用、不能取消时需先反核销的单据（如「请先反核销 WO001，再取消流水」）；可取消或已取消时为空。
+                    description: 删除受阻时返回需先处理的核销单号。
+                canDelete:
+                    type: boolean
         finance.v1.FinanceCashflowSummary:
             type: object
             properties:
@@ -13636,195 +12738,6 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/finance.v1.FinanceBaseCurrencyAmount'
-        finance.v1.FinanceCommission:
-            type: object
-            properties:
-                id:
-                    type: string
-                commissionNo:
-                    type: string
-                verificationId:
-                    type: string
-                verificationNo:
-                    type: string
-                employeeId:
-                    type: string
-                employeeName:
-                    type: string
-                status:
-                    type: integer
-                    format: enum
-                baseCurrency:
-                    type: string
-                realizedRevenue:
-                    type: string
-                allocatedCost:
-                    type: string
-                realizedProfit:
-                    type: string
-                ratePercent:
-                    type: string
-                commissionAmount:
-                    type: string
-                note:
-                    type: string
-                version:
-                    type: string
-                confirmedAt:
-                    type: string
-                paidAt:
-                    type: string
-                cancelledAt:
-                    type: string
-                cancellationReason:
-                    type: string
-                createdAt:
-                    type: string
-                updatedAt:
-                    type: string
-                ruleId:
-                    type: string
-                ruleName:
-                    type: string
-                personnelRole:
-                    type: string
-                calculationBasis:
-                    type: string
-                ruleVersion:
-                    type: string
-                calculationVersion:
-                    type: string
-                lines:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.FinanceCommissionLine'
-                adjustments:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.FinanceCommissionAdjustment'
-                adjustmentAmount:
-                    type: string
-                effectiveCommissionAmount:
-                    type: string
-                customerCount:
-                    type: integer
-                    format: int32
-                orderCount:
-                    type: integer
-                    format: int32
-                feeCount:
-                    type: integer
-                    format: int32
-                commissionBaseAmount:
-                    type: string
-                commissionDate:
-                    type: string
-                cnyExchangeRate:
-                    type: string
-                cnyExchangeRateSource:
-                    type: string
-                cnyExchangeRateDate:
-                    type: string
-                cnyExchangeRateSettingId:
-                    type: string
-                cnyCommissionAmount:
-                    type: string
-                cnyAdjustmentAmount:
-                    type: string
-                cnyEffectiveCommissionAmount:
-                    type: string
-                organizationId:
-                    type: string
-                organizationName:
-                    type: string
-                confirmedBy:
-                    type: string
-                paidBy:
-                    type: string
-                cancelledBy:
-                    type: string
-                nettingId:
-                    type: string
-                nettingNo:
-                    type: string
-                paidAmount:
-                    type: string
-        finance.v1.FinanceCommissionAdjustment:
-            type: object
-            properties:
-                id:
-                    type: string
-                adjustmentNo:
-                    type: string
-                commissionId:
-                    type: string
-                commissionNo:
-                    type: string
-                orderId:
-                    type: string
-                orderNo:
-                    type: string
-                employeeId:
-                    type: string
-                employeeName:
-                    type: string
-                direction:
-                    type: string
-                status:
-                    type: integer
-                    format: enum
-                baseCurrency:
-                    type: string
-                amount:
-                    type: string
-                reason:
-                    type: string
-                note:
-                    type: string
-                version:
-                    type: string
-                confirmedAt:
-                    type: string
-                paidAt:
-                    type: string
-                cancelledAt:
-                    type: string
-                cancellationReason:
-                    type: string
-                createdAt:
-                    type: string
-                updatedAt:
-                    type: string
-                sourceType:
-                    type: string
-                sourceVerificationId:
-                    type: string
-                organizationId:
-                    type: string
-                organizationName:
-                    type: string
-                confirmedBy:
-                    type: string
-                paidBy:
-                    type: string
-                cancelledBy:
-                    type: string
-                executionMethod:
-                    type: string
-                parentPaymentId:
-                    type: string
-                canExecute:
-                    type: boolean
-                executionBlockedReason:
-                    type: string
-                sourceFeeCorrectionRequestId:
-                    type: string
-                sourceFeeSupplementRequestId:
-                    type: string
-                sourceEconomicVerificationId:
-                    type: string
-                sourceEconomicNettingId:
-                    type: string
         finance.v1.FinanceCommissionApplication:
             type: object
             properties:
@@ -13839,7 +12752,7 @@ components:
                     format: enum
                 version:
                     type: string
-                commissionCount:
+                lineCount:
                     type: integer
                     format: int32
                 baseCurrency:
@@ -13870,6 +12783,10 @@ components:
                     type: string
                 updatedAt:
                     type: string
+                paidAt:
+                    type: string
+                paidBy:
+                    type: string
             description: |-
                 FinanceCommissionApplication 是申请批次头投影：金额与覆盖月份为提交当时
                  快照；员工姓名按 employee_id 服务端解析，供财务列表展示。
@@ -13889,29 +12806,7 @@ components:
                     type: string
                 applicationId:
                     type: string
-                commissionId:
-                    type: string
-                commissionNo:
-                    type: string
-                commissionDate:
-                    type: string
-                verificationId:
-                    type: string
-                verificationNo:
-                    type: string
-                nettingId:
-                    type: string
-                nettingNo:
-                    type: string
                 personnelRole:
-                    type: string
-                ruleId:
-                    type: string
-                ruleVersion:
-                    type: string
-                ruleName:
-                    type: string
-                calculationBasis:
                     type: string
                 baseCurrency:
                     type: string
@@ -13919,69 +12814,73 @@ components:
                     type: string
                 cnyCommissionAmount:
                     type: string
-                sourceFingerprint:
-                    type: string
                 createdAt:
                     type: string
-            description: |-
-                FinanceCommissionApplicationLine 是申请明细快照投影：来源、方案、计算口径与
-                 金额为提交当时事实；commission_no 服务端按提成单解析，供下钻定位。
-        finance.v1.FinanceCommissionLine:
-            type: object
-            properties:
-                id:
+                lineType:
                     type: string
                 orderId:
                     type: string
                 orderNo:
                     type: string
+                cumulativeAmount:
+                    type: string
+                previouslyAppliedAmount:
+                    type: string
+                rulesSnapshot:
+                    type: string
+                manualAdjustmentId:
+                    type: string
+                cnyExchangeRate:
+                    type: string
+                receivableSnapshot:
+                    type: string
+                payableSnapshot:
+                    type: string
+                realizedRevenueSnapshot:
+                    type: string
+                manualReason:
+                    type: string
+            description: FinanceCommissionApplicationLine 保存订单累计差额或本次纳入的手工奖惩。
+        finance.v1.FinanceCommissionEstimate:
+            type: object
+            properties:
+                coverageTo:
+                    type: string
+                baseCurrency:
+                    type: string
+                totalCommissionAmount:
+                    type: string
+                totalCnyCommissionAmount:
+                    type: string
+                lines:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/finance.v1.FinanceCommissionApplicationLine'
+        finance.v1.FinanceCommissionManualAdjustment:
+            type: object
+            properties:
+                id:
+                    type: string
+                organizationId:
+                    type: string
                 employeeId:
                     type: string
                 employeeName:
                     type: string
-                personnelRole:
+                direction:
                     type: string
-                calculationBasis:
+                amount:
                     type: string
                 baseCurrency:
                     type: string
-                realizedRevenue:
+                reason:
                     type: string
-                allocatedCost:
+                createdAt:
                     type: string
-                realizedProfit:
+                version:
                     type: string
-                ratePercent:
-                    type: string
-                commissionAmount:
-                    type: string
-                personnelOrganizationId:
-                    type: string
-                personnelAssignedAt:
-                    type: string
-                orderDate:
-                    type: string
-                customerId:
-                    type: string
-                customerCode:
-                    type: string
-                customerName:
-                    type: string
-                commissionBaseAmount:
-                    type: string
-                customerAssignmentId:
-                    type: string
-                customerAssignmentOrganizationId:
-                    type: string
-                customerAssignedAt:
-                    type: string
-                feeCount:
-                    type: integer
-                    format: int32
-                fees:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.CommissionFeeDetail'
+                canDelete:
+                    type: boolean
         finance.v1.FinanceCommissionRule:
             type: object
             properties:
@@ -14337,9 +13236,6 @@ components:
                     type: string
                 nettingNo:
                     type: string
-                status:
-                    type: integer
-                    format: enum
                 settlementPartyId:
                     type: string
                 settlementPartyName:
@@ -14364,15 +13260,7 @@ components:
                     type: string
                 updatedAt:
                     type: string
-                confirmedAt:
-                    type: string
-                cancelledAt:
-                    type: string
-                cancellationReason:
-                    type: string
-                reversedAt:
-                    type: string
-                reversalReason:
+                effectiveAt:
                     type: string
                 organizationId:
                     type: string
@@ -14387,6 +13275,10 @@ components:
                 exchangeGainLoss:
                     type: string
                 correctionRequestId:
+                    type: string
+                canDelete:
+                    type: boolean
+                deleteBlockedReason:
                     type: string
             description: FinanceNetting 只保存双方共同账单币种的抵销金额，不产生混合币种总额。
         finance.v1.FinanceNettingAllocation:
@@ -14404,8 +13296,6 @@ components:
                     type: string
                 baseCurrencyAmount:
                     type: string
-                active:
-                    type: boolean
                 sourceFeeId:
                     type: string
         finance.v1.FinanceNettingBaseCurrencyAmount:
@@ -14472,8 +13362,6 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/finance.v1.FinanceNettingBaseCurrencyAmount'
-                confirmedCount:
-                    type: string
         finance.v1.FinanceReportCashAmount:
             type: object
             properties:
@@ -14543,9 +13431,6 @@ components:
                     type: string
                 verificationNo:
                     type: string
-                status:
-                    type: integer
-                    format: enum
                 direction:
                     type: string
                 settlementPartyId:
@@ -14561,10 +13446,6 @@ components:
                 note:
                     type: string
                 version:
-                    type: string
-                reversedAt:
-                    type: string
-                reversalReason:
                     type: string
                 allocations:
                     type: array
@@ -14586,6 +13467,10 @@ components:
                     type: string
                 organizationName:
                     type: string
+                canDelete:
+                    type: boolean
+                deleteBlockedReason:
+                    type: string
         finance.v1.FinanceVerificationAllocation:
             type: object
             properties:
@@ -14601,8 +13486,6 @@ components:
                     type: string
                 amount:
                     type: string
-                active:
-                    type: boolean
                 billBaseAmount:
                     type: string
                 cashflowBaseAmount:
@@ -14661,20 +13544,6 @@ components:
                     $ref: '#/components/schemas/finance.v1.FinanceCommissionApplicationDetail'
                 traceId:
                     type: string
-        finance.v1.GetCommissionResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceCommission'
-                traceId:
-                    type: string
         finance.v1.GetCreditLimitControlPolicyResponse:
             type: object
             properties:
@@ -14692,6 +13561,20 @@ components:
                 canUpdate:
                     type: boolean
                     description: can_update 表示当前主体是否可在当前组织更新本策略，由 bill.configure 权限及其组织范围计算。
+        finance.v1.GetEmployeeCommissionEstimateResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                code:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/finance.v1.FinanceCommissionEstimate'
+                traceId:
+                    type: string
         finance.v1.GetExchangeRateImportResponse:
             type: object
             properties:
@@ -14746,20 +13629,6 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/finance.v1.FinanceInvoiceRevisionImpact'
-                traceId:
-                    type: string
-        finance.v1.GetMyFeeSupplementAdjustmentSourceResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.MyFeeSupplementAdjustmentSource'
                 traceId:
                     type: string
         finance.v1.GetNettingResponse:
@@ -15049,30 +13918,6 @@ components:
                     $ref: '#/components/schemas/finance.v1.FinanceCashflowSummary'
                 matchedSummary:
                     $ref: '#/components/schemas/finance.v1.FinanceLedgerMatchedSummary'
-        finance.v1.ListCommissionAdjustmentsResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.FinanceCommissionAdjustment'
-                total:
-                    type: string
-                traceId:
-                    type: string
-                page:
-                    type: integer
-                    format: int32
-                pageSize:
-                    type: integer
-                    format: int32
         finance.v1.ListCommissionApplicationsResponse:
             type: object
             properties:
@@ -15087,30 +13932,6 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/finance.v1.FinanceCommissionApplication'
-                total:
-                    type: string
-                traceId:
-                    type: string
-                page:
-                    type: integer
-                    format: int32
-                pageSize:
-                    type: integer
-                    format: int32
-        finance.v1.ListCommissionCandidatesResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.CommissionCandidateSummary'
                 total:
                     type: string
                 traceId:
@@ -15145,7 +13966,7 @@ components:
                 pageSize:
                     type: integer
                     format: int32
-        finance.v1.ListCommissionNettingCandidatesResponse:
+        finance.v1.ListCommissionManualAdjustmentsResponse:
             type: object
             properties:
                 success:
@@ -15158,11 +13979,17 @@ components:
                 data:
                     type: array
                     items:
-                        $ref: '#/components/schemas/finance.v1.FinanceNetting'
+                        $ref: '#/components/schemas/finance.v1.FinanceCommissionManualAdjustment'
                 total:
                     type: string
                 traceId:
                     type: string
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
         finance.v1.ListCommissionRulesResponse:
             type: object
             properties:
@@ -15181,47 +14008,6 @@ components:
                     type: string
                 traceId:
                     type: string
-        finance.v1.ListCommissionVerificationCandidatesResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.FinanceVerification'
-                total:
-                    type: string
-                traceId:
-                    type: string
-        finance.v1.ListCommissionsResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/finance.v1.FinanceCommission'
-                total:
-                    type: string
-                traceId:
-                    type: string
-                matchedSummary:
-                    $ref: '#/components/schemas/finance.v1.FinanceLedgerMatchedSummary'
-            description: |-
-                matched_summary 按提成状态分组：direction 填提成状态（DRAFT/CONFIRMED/PAID/CANCELLED），
-                 currency 为提成本币、amount 为有效提成（含已确认/已发放调整），base 为 CNY 有效提成。
         finance.v1.ListExchangeRateSettingsResponse:
             type: object
             properties:
@@ -15580,17 +14366,14 @@ components:
                     $ref: '#/components/schemas/finance.v1.FinanceVerificationSummary'
                 matchedSummary:
                     $ref: '#/components/schemas/finance.v1.FinanceLedgerMatchedSummary'
-        finance.v1.MarkCommissionAdjustmentPaidRequest:
-            required:
-                - id
-                - expectedVersion
+        finance.v1.MarkCommissionApplicationsPaidRequest:
             type: object
             properties:
-                id:
-                    type: string
-                expectedVersion:
-                    type: string
-        finance.v1.MarkCommissionAdjustmentPaidResponse:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/finance.v1.CommissionApplicationPaymentItem'
+        finance.v1.MarkCommissionApplicationsPaidResponse:
             type: object
             properties:
                 success:
@@ -15601,83 +14384,10 @@ components:
                 message:
                     type: string
                 data:
-                    $ref: '#/components/schemas/finance.v1.FinanceCommissionAdjustment'
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/finance.v1.FinanceCommissionApplication'
                 traceId:
-                    type: string
-        finance.v1.MarkCommissionPaidRequest:
-            required:
-                - id
-                - expectedVersion
-                - previewToken
-                - actualAmount
-                - idempotencyKey
-            type: object
-            properties:
-                id:
-                    type: string
-                expectedVersion:
-                    type: string
-                previewToken:
-                    type: string
-                actualAmount:
-                    type: string
-                idempotencyKey:
-                    type: string
-        finance.v1.MarkCommissionPaidResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceCommission'
-                traceId:
-                    type: string
-        finance.v1.MyFeeSupplementAdjustmentSource:
-            type: object
-            properties:
-                adjustmentId:
-                    type: string
-                adjustmentNo:
-                    type: string
-                orderNo:
-                    type: string
-                commissionNo:
-                    type: string
-                status:
-                    type: integer
-                    format: enum
-                suggestedAmount:
-                    type: string
-                baseCurrency:
-                    type: string
-                createdAt:
-                    type: string
-                feeCode:
-                    type: string
-                feeName:
-                    type: string
-                feeCurrency:
-                    type: string
-                feeTotalAmount:
-                    type: string
-                feeBaseCurrency:
-                    type: string
-                feeBaseCurrencyAmount:
-                    type: string
-                supplementReason:
-                    type: string
-                sourceType:
-                    type: string
-                direction:
-                    type: string
-                sourceReferenceId:
-                    type: string
-                sourceNo:
                     type: string
         finance.v1.NettingBillExpectedVersion:
             required:
@@ -15729,66 +14439,6 @@ components:
                     items:
                         $ref: '#/components/schemas/finance.v1.BillBatchNettingPair'
                     description: netting_pairs 仅在对冲建账模式下返回，按结算单位与账单币种给出抵销前后金额。
-        finance.v1.PreviewCommissionPaymentRequest:
-            required:
-                - id
-                - expectedVersion
-            type: object
-            properties:
-                id:
-                    type: string
-                expectedVersion:
-                    type: string
-        finance.v1.PreviewCommissionPaymentResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.CommissionPaymentPreview'
-                traceId:
-                    type: string
-        finance.v1.PreviewCommissionRequest:
-            required:
-                - employeeId
-                - personnelRole
-                - organizationId
-            type: object
-            properties:
-                verificationId:
-                    type: string
-                employeeId:
-                    type: string
-                personnelRole:
-                    type: string
-                nettingId:
-                    type: string
-                organizationId:
-                    type: string
-            description: |-
-                PreviewCommissionRequest / CreateCommissionRequest 的来源二选一：
-                 verification_id 与 netting_id 恰好提供一个，同时缺失或同时提供返回参数错误；
-                 不再接受客户端 rule_id，服务端按来源归属日期、员工与人员身份自动解析唯一
-                 有效方案与员工分配，响应返回实际命中的规则 ID/名称/版本。
-        finance.v1.PreviewCommissionResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.CommissionCalculation'
-                traceId:
-                    type: string
         finance.v1.PreviewExchangeRateImportRequest:
             required:
                 - fileName
@@ -16019,60 +14669,6 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/finance.v1.FinanceCommissionRule'
-                traceId:
-                    type: string
-        finance.v1.ReverseNettingRequest:
-            required:
-                - id
-                - expectedVersion
-                - reason
-            type: object
-            properties:
-                id:
-                    type: string
-                expectedVersion:
-                    type: string
-                reason:
-                    type: string
-        finance.v1.ReverseNettingResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceNetting'
-                traceId:
-                    type: string
-        finance.v1.ReverseVerificationRequest:
-            required:
-                - id
-                - expectedVersion
-                - reason
-            type: object
-            properties:
-                id:
-                    type: string
-                expectedVersion:
-                    type: string
-                reason:
-                    type: string
-        finance.v1.ReverseVerificationResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/finance.v1.FinanceVerification'
                 traceId:
                     type: string
         finance.v1.ReviseInvoiceRegistrationsRequest:
@@ -19267,29 +17863,6 @@ components:
                 traceId:
                     type: string
             description: ExportOrdersResponse 为当前完整筛选结果的单次一致性快照。
-        order.v1.FeeCorrectionCommissionImpactData:
-            type: object
-            properties:
-                commissionId:
-                    type: string
-                commissionNo:
-                    type: string
-                orderId:
-                    type: string
-                employeeId:
-                    type: string
-                employeeName:
-                    type: string
-                baseCurrency:
-                    type: string
-                originalAmount:
-                    type: string
-                currentAmount:
-                    type: string
-                targetAmount:
-                    type: string
-                difference:
-                    type: string
         order.v1.FeeQuantityInput:
             type: object
             properties:
@@ -20844,10 +19417,6 @@ components:
                     type: string
                 projectedProfitRate:
                     type: string
-                commissionImpacts:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/order.v1.FeeCorrectionCommissionImpactData'
                 previewToken:
                     type: string
         order.v1.OrderFeeCorrectionRequestData:
@@ -20902,10 +19471,6 @@ components:
                     type: boolean
                 financialStatus:
                     type: string
-                commissionImpacts:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/order.v1.FeeCorrectionCommissionImpactData'
                 approvedCurrentSummary:
                     $ref: '#/components/schemas/order.v1.OrderFeeReviewSummary'
                 approvedProjectedSummary:
@@ -26113,6 +24678,18 @@ components:
                     $ref: '#/components/schemas/task.v1.BackgroundTask'
                 traceId:
                     type: string
+        workbench.v1.DeleteMyCommissionApplicationResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                code:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                traceId:
+                    type: string
         workbench.v1.GetMyCommissionApplicationResponse:
             type: object
             properties:
@@ -26127,6 +24704,20 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/workbench.v1.WorkbenchMyCommissionApplicationDetail'
+        workbench.v1.GetMyCommissionEstimateResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                code:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                traceId:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/finance.v1.FinanceCommissionEstimate'
         workbench.v1.GetWorkbenchOverviewData:
             required:
                 - hasCommissionEligibility
@@ -26143,8 +24734,6 @@ components:
                 baseCurrency:
                     type: string
                     description: base_currency 是当前工作区组织本位币；summary 中全部金额均为该本位币口径。
-                commissionSummary:
-                    $ref: '#/components/schemas/workbench.v1.WorkbenchCommissionSummary'
                 recentOrders:
                     type: array
                     items:
@@ -26153,12 +24742,6 @@ components:
                     $ref: '#/components/schemas/workbench.v1.WorkbenchTodoSummary'
                 finance:
                     $ref: '#/components/schemas/workbench.v1.WorkbenchFinanceSummary'
-                applicationSummary:
-                    allOf:
-                        - $ref: '#/components/schemas/workbench.v1.WorkbenchApplicationSummary'
-                    description: |-
-                        application_summary 是本人月度提成申请摘要段：可申请分组、本月累计中与
-                         审批中/已批准计数及最近申请概要；金额全部为组织本位币口径。
         workbench.v1.GetWorkbenchOverviewResponse:
             type: object
             properties:
@@ -26173,34 +24756,7 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/workbench.v1.GetWorkbenchOverviewData'
-            description: |-
-                GetWorkbenchOverviewResponse 中 has_commission_eligibility 为 optional bool 且
-                 服务端始终赋值：门禁为假时 commission_summary 保持缺省，前端从首次渲染起就
-                 不出现提成模块（不渲染标题、骨架、入口或零金额卡片）。
-        workbench.v1.ListMyApplicationCandidatesResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                traceId:
-                    type: string
-                total:
-                    type: string
-                page:
-                    type: integer
-                    format: int32
-                pageSize:
-                    type: integer
-                    format: int32
-                data:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/workbench.v1.WorkbenchApplicationCandidate'
+            description: has_commission_eligibility 为 optional bool，由服务端始终赋值。
         workbench.v1.ListMyCommissionApplicationsResponse:
             type: object
             properties:
@@ -26225,30 +24781,6 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/workbench.v1.WorkbenchMyCommissionApplication'
-        workbench.v1.ListMyCommissionsResponse:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                code:
-                    type: integer
-                    format: int32
-                message:
-                    type: string
-                traceId:
-                    type: string
-                total:
-                    type: string
-                page:
-                    type: integer
-                    format: int32
-                pageSize:
-                    type: integer
-                    format: int32
-                data:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/workbench.v1.WorkbenchMyCommission'
         workbench.v1.ListMyOpenAbnormalCasesResponse:
             type: object
             properties:
@@ -26345,6 +24877,20 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/workbench.v1.WorkbenchUnbilledFee'
+        workbench.v1.PreviewMyCommissionApplicationResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                code:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                traceId:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/finance.v1.FinanceCommissionEstimate'
         workbench.v1.ResubmitMyCommissionApplicationRequest:
             required:
                 - applicationId
@@ -26389,140 +24935,6 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/workbench.v1.WorkbenchMyCommissionApplication'
-        workbench.v1.WorkbenchApplicationBrief:
-            type: object
-            properties:
-                applicationId:
-                    type: string
-                applicationMonth:
-                    type: string
-                status:
-                    type: integer
-                    format: enum
-                commissionCount:
-                    type: integer
-                    format: int32
-                totalCommissionAmount:
-                    type: string
-                submittedAt:
-                    type: string
-            description: WorkbenchApplicationBrief 是最近一张申请的最小概要，用于首页入口展示。
-        workbench.v1.WorkbenchApplicationCandidate:
-            type: object
-            properties:
-                verificationId:
-                    type: string
-                verificationNo:
-                    type: string
-                nettingId:
-                    type: string
-                nettingNo:
-                    type: string
-                commissionDate:
-                    type: string
-                    description: 提成归属日期（YYYY-MM-DD）：核销日期或对冲确认日期。
-                personnelRole:
-                    type: string
-                ruleId:
-                    type: string
-                ruleName:
-                    type: string
-                calculationBasis:
-                    type: string
-                baseCurrency:
-                    type: string
-                commissionAmount:
-                    type: string
-                cnyCommissionAmount:
-                    type: string
-            description: |-
-                WorkbenchApplicationCandidate 是单条可申请提成候选：以核销/对冲来源为身份
-                 （恰好一个非空），金额为按现有提成口径的服务端计算值，尚未生成的提成事实
-                 以提交申请时受控创建为准；候选不携带 commission_id。
-        workbench.v1.WorkbenchApplicationSummary:
-            type: object
-            properties:
-                baseCurrency:
-                    type: string
-                applyGroups:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/workbench.v1.WorkbenchApplyMonthGroup'
-                accumulatingCount:
-                    type: integer
-                    format: int32
-                accumulatingAmount:
-                    type: string
-                pendingReviewCount:
-                    type: integer
-                    format: int32
-                approvedCount:
-                    type: integer
-                    format: int32
-                latestApplication:
-                    $ref: '#/components/schemas/workbench.v1.WorkbenchApplicationBrief'
-            description: |-
-                WorkbenchApplicationSummary 按自然月汇总本人申请事实：
-                 可申请=截至上一自然月末仍未进入任何申请的合格提成（按提成归属月分组）；
-                 本月累计中=当前自然月尚未结束、只能累计展示的合格提成；
-                 审批中/已批准为本人全部历史申请计数；最近申请概要尚无申请时缺省。
-        workbench.v1.WorkbenchApplyMonthGroup:
-            type: object
-            properties:
-                commissionMonth:
-                    type: string
-                commissionCount:
-                    type: integer
-                    format: int32
-                commissionAmount:
-                    type: string
-            description: WorkbenchApplyMonthGroup 是单个提成归属月的可申请汇总：金额为本位币合计。
-        workbench.v1.WorkbenchCommissionSummary:
-            type: object
-            properties:
-                baseCurrency:
-                    type: string
-                draftCount:
-                    type: integer
-                    format: int32
-                draftAmount:
-                    type: string
-                confirmedCount:
-                    type: integer
-                    format: int32
-                confirmedAmount:
-                    type: string
-                paidCount:
-                    type: integer
-                    format: int32
-                paidAmount:
-                    type: string
-                paidAmountThisYear:
-                    type: string
-                paidAmountThisMonth:
-                    type: string
-                decreaseDraftCount:
-                    type: integer
-                    format: int32
-                decreaseDraftAmount:
-                    type: string
-                decreaseConfirmedCount:
-                    type: integer
-                    format: int32
-                decreaseConfirmedAmount:
-                    type: string
-                decreasePaidCount:
-                    type: integer
-                    format: int32
-                decreasePaidAmount:
-                    type: string
-                estimated:
-                    $ref: '#/components/schemas/workbench.v1.WorkbenchEstimatedOpportunity'
-            description: |-
-                WorkbenchCommissionSummary 提成卡严格分桶：
-                 DRAFT=待财务确认；CONFIRMED=已确认待发；PAID=已发放；CANCELLED 不计入有效金额。
-                 冲减三阶段：DRAFT=待处理、尚未扣回；CONFIRMED=已确认、尚未实际扣回；PAID=已扣回。
-                 预计机会不属于任何已确认/已发金额，仅表示尚未生成的可靠估算。
         workbench.v1.WorkbenchCorrectionApprovalItem:
             type: object
             properties:
@@ -26548,22 +24960,6 @@ components:
                     type: string
                 businessType:
                     type: string
-        workbench.v1.WorkbenchEstimatedOpportunity:
-            type: object
-            properties:
-                opportunityCount:
-                    type: integer
-                    format: int32
-                estimatedAmount:
-                    type: string
-                hasMore:
-                    type: boolean
-            description: |-
-                WorkbenchEstimatedOpportunity 是「预计可计提」摘要：本人已有可计算的有效应收
-                 核销/对冲来源，且来源归属日期能唯一匹配本人对应身份的有效方案与员工分配，
-                 但尚无对应有效基础提成单。estimated_amount 为按现有提成口径的估算值，
-                 不得并入已确认或已发金额；has_more 为真时表示候选超出服务端有界扫描上限，
-                 金额仅为不完整下界，页面应提示而非当作精确合计。
         workbench.v1.WorkbenchFinanceSummary:
             type: object
             properties:
@@ -26571,13 +24967,9 @@ components:
                     type: boolean
                 canManageCommission:
                     type: boolean
-                confirmedCommissionCount:
+                pendingCommissionApplicationCount:
                     type: integer
-                    description: confirmed_commission_count 是当前组织已确认待发提成数量（组织范围）。
-                    format: int32
-                pendingDecreaseCount:
-                    type: integer
-                    description: pending_decrease_count 是当前组织已确认、尚未执行的冲减建议数量。
+                    description: 当前公司待财务审批的月度提成申请数量。
                     format: int32
                 pendingCorrectionApprovalCount:
                     type: integer
@@ -26595,88 +24987,6 @@ components:
                 WorkbenchFinanceSummary 按当前用户对当前工作区组织的实际权限出现：无
                  commission.read 时整体缺省；can_manage_commission 仅表示具备处理入口能力，
                  实际动作仍调用原端点并重新鉴权。
-        workbench.v1.WorkbenchMyApplicationLine:
-            type: object
-            properties:
-                id:
-                    type: string
-                commissionId:
-                    type: string
-                commissionDate:
-                    type: string
-                verificationNo:
-                    type: string
-                nettingNo:
-                    type: string
-                personnelRole:
-                    type: string
-                ruleName:
-                    type: string
-                calculationBasis:
-                    type: string
-                baseCurrency:
-                    type: string
-                commissionAmount:
-                    type: string
-                cnyCommissionAmount:
-                    type: string
-                createdAt:
-                    type: string
-            description: |-
-                WorkbenchMyApplicationLine 是本人申请明细快照投影：来源、方案与金额为提交
-                 当时事实，申请批准后不可修改。
-        workbench.v1.WorkbenchMyCommission:
-            type: object
-            properties:
-                id:
-                    type: string
-                commissionNo:
-                    type: string
-                status:
-                    type: integer
-                    format: enum
-                personnelRole:
-                    type: string
-                ruleName:
-                    type: string
-                calculationBasis:
-                    type: string
-                baseCurrency:
-                    type: string
-                commissionAmount:
-                    type: string
-                commissionDate:
-                    type: string
-                verificationNo:
-                    type: string
-                nettingNo:
-                    type: string
-                createdAt:
-                    type: string
-                adjustments:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/workbench.v1.WorkbenchMyCommissionAdjustment'
-        workbench.v1.WorkbenchMyCommissionAdjustment:
-            type: object
-            properties:
-                id:
-                    type: string
-                adjustmentNo:
-                    type: string
-                direction:
-                    type: string
-                status:
-                    type: integer
-                    format: enum
-                amount:
-                    type: string
-                reason:
-                    type: string
-                createdAt:
-                    type: string
-                sourceType:
-                    type: string
         workbench.v1.WorkbenchMyCommissionApplication:
             type: object
             properties:
@@ -26691,7 +25001,7 @@ components:
                     format: enum
                 version:
                     type: string
-                commissionCount:
+                lineCount:
                     type: integer
                     format: int32
                 baseCurrency:
@@ -26710,6 +25020,8 @@ components:
                     type: string
                 updatedAt:
                     type: string
+                paidAt:
+                    type: string
             description: |-
                 WorkbenchMyCommissionApplication 是本人单张月度申请投影：金额与明细为提交
                  时固化的快照（重提按上游当前事实刷新）；决策审计字段保留最近一次决策，
@@ -26722,7 +25034,7 @@ components:
                 lines:
                     type: array
                     items:
-                        $ref: '#/components/schemas/workbench.v1.WorkbenchMyApplicationLine'
+                        $ref: '#/components/schemas/finance.v1.FinanceCommissionApplicationLine'
         workbench.v1.WorkbenchMyReceivable:
             type: object
             properties:

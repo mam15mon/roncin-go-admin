@@ -34,20 +34,6 @@ func (_u *FinanceVerificationAllocationUpdate) SetUpdatedAt(v time.Time) *Financ
 	return _u
 }
 
-// SetActive sets the "active" field.
-func (_u *FinanceVerificationAllocationUpdate) SetActive(v bool) *FinanceVerificationAllocationUpdate {
-	_u.mutation.SetActive(v)
-	return _u
-}
-
-// SetNillableActive sets the "active" field if the given value is not nil.
-func (_u *FinanceVerificationAllocationUpdate) SetNillableActive(v *bool) *FinanceVerificationAllocationUpdate {
-	if v != nil {
-		_u.SetActive(*v)
-	}
-	return _u
-}
-
 // Mutation returns the FinanceVerificationAllocationMutation object of the builder.
 func (_u *FinanceVerificationAllocationUpdate) Mutation() *FinanceVerificationAllocationMutation {
 	return _u.mutation
@@ -118,9 +104,6 @@ func (_u *FinanceVerificationAllocationUpdate) sqlSave(ctx context.Context) (_no
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(financeverificationallocation.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Active(); ok {
-		_spec.SetField(financeverificationallocation.FieldActive, field.TypeBool, value)
-	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{financeverificationallocation.Label}
@@ -144,20 +127,6 @@ type FinanceVerificationAllocationUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *FinanceVerificationAllocationUpdateOne) SetUpdatedAt(v time.Time) *FinanceVerificationAllocationUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetActive sets the "active" field.
-func (_u *FinanceVerificationAllocationUpdateOne) SetActive(v bool) *FinanceVerificationAllocationUpdateOne {
-	_u.mutation.SetActive(v)
-	return _u
-}
-
-// SetNillableActive sets the "active" field if the given value is not nil.
-func (_u *FinanceVerificationAllocationUpdateOne) SetNillableActive(v *bool) *FinanceVerificationAllocationUpdateOne {
-	if v != nil {
-		_u.SetActive(*v)
-	}
 	return _u
 }
 
@@ -260,9 +229,6 @@ func (_u *FinanceVerificationAllocationUpdateOne) sqlSave(ctx context.Context) (
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(financeverificationallocation.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Active(); ok {
-		_spec.SetField(financeverificationallocation.FieldActive, field.TypeBool, value)
 	}
 	_node = &FinanceVerificationAllocation{config: _u.config}
 	_spec.Assign = _node.assignValues

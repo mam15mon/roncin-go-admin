@@ -13,9 +13,10 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplication"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionmanualadjustment"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
@@ -24,15 +25,16 @@ import (
 // FinanceCommissionApplicationLineQuery is the builder for querying FinanceCommissionApplicationLine entities.
 type FinanceCommissionApplicationLineQuery struct {
 	config
-	ctx              *QueryContext
-	order            []financecommissionapplicationline.OrderOption
-	inters           []Interceptor
-	predicates       []predicate.FinanceCommissionApplicationLine
-	withOrganization *OrganizationQuery
-	withEmployee     *UserQuery
-	withApplication  *FinanceCommissionApplicationQuery
-	withCommission   *FinanceCommissionQuery
-	modifiers        []func(*sql.Selector)
+	ctx                  *QueryContext
+	order                []financecommissionapplicationline.OrderOption
+	inters               []Interceptor
+	predicates           []predicate.FinanceCommissionApplicationLine
+	withOrganization     *OrganizationQuery
+	withEmployee         *UserQuery
+	withApplication      *FinanceCommissionApplicationQuery
+	withOrder            *OrderQuery
+	withManualAdjustment *FinanceCommissionManualAdjustmentQuery
+	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -135,9 +137,9 @@ func (_q *FinanceCommissionApplicationLineQuery) QueryApplication() *FinanceComm
 	return query
 }
 
-// QueryCommission chains the current query on the "commission" edge.
-func (_q *FinanceCommissionApplicationLineQuery) QueryCommission() *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: _q.config}).Query()
+// QueryOrder chains the current query on the "order" edge.
+func (_q *FinanceCommissionApplicationLineQuery) QueryOrder() *OrderQuery {
+	query := (&OrderClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -148,8 +150,30 @@ func (_q *FinanceCommissionApplicationLineQuery) QueryCommission() *FinanceCommi
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(financecommissionapplicationline.Table, financecommissionapplicationline.FieldID, selector),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionapplicationline.CommissionTable, financecommissionapplicationline.CommissionColumn),
+			sqlgraph.To(order.Table, order.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionapplicationline.OrderTable, financecommissionapplicationline.OrderColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryManualAdjustment chains the current query on the "manual_adjustment" edge.
+func (_q *FinanceCommissionApplicationLineQuery) QueryManualAdjustment() *FinanceCommissionManualAdjustmentQuery {
+	query := (&FinanceCommissionManualAdjustmentClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(financecommissionapplicationline.Table, financecommissionapplicationline.FieldID, selector),
+			sqlgraph.To(financecommissionmanualadjustment.Table, financecommissionmanualadjustment.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, financecommissionapplicationline.ManualAdjustmentTable, financecommissionapplicationline.ManualAdjustmentColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -344,15 +368,16 @@ func (_q *FinanceCommissionApplicationLineQuery) Clone() *FinanceCommissionAppli
 		return nil
 	}
 	return &FinanceCommissionApplicationLineQuery{
-		config:           _q.config,
-		ctx:              _q.ctx.Clone(),
-		order:            append([]financecommissionapplicationline.OrderOption{}, _q.order...),
-		inters:           append([]Interceptor{}, _q.inters...),
-		predicates:       append([]predicate.FinanceCommissionApplicationLine{}, _q.predicates...),
-		withOrganization: _q.withOrganization.Clone(),
-		withEmployee:     _q.withEmployee.Clone(),
-		withApplication:  _q.withApplication.Clone(),
-		withCommission:   _q.withCommission.Clone(),
+		config:               _q.config,
+		ctx:                  _q.ctx.Clone(),
+		order:                append([]financecommissionapplicationline.OrderOption{}, _q.order...),
+		inters:               append([]Interceptor{}, _q.inters...),
+		predicates:           append([]predicate.FinanceCommissionApplicationLine{}, _q.predicates...),
+		withOrganization:     _q.withOrganization.Clone(),
+		withEmployee:         _q.withEmployee.Clone(),
+		withApplication:      _q.withApplication.Clone(),
+		withOrder:            _q.withOrder.Clone(),
+		withManualAdjustment: _q.withManualAdjustment.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -392,14 +417,25 @@ func (_q *FinanceCommissionApplicationLineQuery) WithApplication(opts ...func(*F
 	return _q
 }
 
-// WithCommission tells the query-builder to eager-load the nodes that are connected to
-// the "commission" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FinanceCommissionApplicationLineQuery) WithCommission(opts ...func(*FinanceCommissionQuery)) *FinanceCommissionApplicationLineQuery {
-	query := (&FinanceCommissionClient{config: _q.config}).Query()
+// WithOrder tells the query-builder to eager-load the nodes that are connected to
+// the "order" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FinanceCommissionApplicationLineQuery) WithOrder(opts ...func(*OrderQuery)) *FinanceCommissionApplicationLineQuery {
+	query := (&OrderClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withCommission = query
+	_q.withOrder = query
+	return _q
+}
+
+// WithManualAdjustment tells the query-builder to eager-load the nodes that are connected to
+// the "manual_adjustment" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FinanceCommissionApplicationLineQuery) WithManualAdjustment(opts ...func(*FinanceCommissionManualAdjustmentQuery)) *FinanceCommissionApplicationLineQuery {
+	query := (&FinanceCommissionManualAdjustmentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withManualAdjustment = query
 	return _q
 }
 
@@ -481,11 +517,12 @@ func (_q *FinanceCommissionApplicationLineQuery) sqlAll(ctx context.Context, hoo
 	var (
 		nodes       = []*FinanceCommissionApplicationLine{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [5]bool{
 			_q.withOrganization != nil,
 			_q.withEmployee != nil,
 			_q.withApplication != nil,
-			_q.withCommission != nil,
+			_q.withOrder != nil,
+			_q.withManualAdjustment != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -527,9 +564,17 @@ func (_q *FinanceCommissionApplicationLineQuery) sqlAll(ctx context.Context, hoo
 			return nil, err
 		}
 	}
-	if query := _q.withCommission; query != nil {
-		if err := _q.loadCommission(ctx, query, nodes, nil,
-			func(n *FinanceCommissionApplicationLine, e *FinanceCommission) { n.Edges.Commission = e }); err != nil {
+	if query := _q.withOrder; query != nil {
+		if err := _q.loadOrder(ctx, query, nodes, nil,
+			func(n *FinanceCommissionApplicationLine, e *Order) { n.Edges.Order = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withManualAdjustment; query != nil {
+		if err := _q.loadManualAdjustment(ctx, query, nodes, nil,
+			func(n *FinanceCommissionApplicationLine, e *FinanceCommissionManualAdjustment) {
+				n.Edges.ManualAdjustment = e
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -623,11 +668,14 @@ func (_q *FinanceCommissionApplicationLineQuery) loadApplication(ctx context.Con
 	}
 	return nil
 }
-func (_q *FinanceCommissionApplicationLineQuery) loadCommission(ctx context.Context, query *FinanceCommissionQuery, nodes []*FinanceCommissionApplicationLine, init func(*FinanceCommissionApplicationLine), assign func(*FinanceCommissionApplicationLine, *FinanceCommission)) error {
+func (_q *FinanceCommissionApplicationLineQuery) loadOrder(ctx context.Context, query *OrderQuery, nodes []*FinanceCommissionApplicationLine, init func(*FinanceCommissionApplicationLine), assign func(*FinanceCommissionApplicationLine, *Order)) error {
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*FinanceCommissionApplicationLine)
 	for i := range nodes {
-		fk := nodes[i].CommissionID
+		if nodes[i].OrderID == nil {
+			continue
+		}
+		fk := *nodes[i].OrderID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -636,7 +684,7 @@ func (_q *FinanceCommissionApplicationLineQuery) loadCommission(ctx context.Cont
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(financecommission.IDIn(ids...))
+	query.Where(order.IDIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -644,7 +692,39 @@ func (_q *FinanceCommissionApplicationLineQuery) loadCommission(ctx context.Cont
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "commission_id" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "order_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *FinanceCommissionApplicationLineQuery) loadManualAdjustment(ctx context.Context, query *FinanceCommissionManualAdjustmentQuery, nodes []*FinanceCommissionApplicationLine, init func(*FinanceCommissionApplicationLine), assign func(*FinanceCommissionApplicationLine, *FinanceCommissionManualAdjustment)) error {
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*FinanceCommissionApplicationLine)
+	for i := range nodes {
+		if nodes[i].ManualAdjustmentID == nil {
+			continue
+		}
+		fk := *nodes[i].ManualAdjustmentID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(financecommissionmanualadjustment.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "manual_adjustment_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -690,8 +770,11 @@ func (_q *FinanceCommissionApplicationLineQuery) querySpec() *sqlgraph.QuerySpec
 		if _q.withApplication != nil {
 			_spec.Node.AddColumnOnce(financecommissionapplicationline.FieldApplicationID)
 		}
-		if _q.withCommission != nil {
-			_spec.Node.AddColumnOnce(financecommissionapplicationline.FieldCommissionID)
+		if _q.withOrder != nil {
+			_spec.Node.AddColumnOnce(financecommissionapplicationline.FieldOrderID)
+		}
+		if _q.withManualAdjustment != nil {
+			_spec.Node.AddColumnOnce(financecommissionapplicationline.FieldManualAdjustmentID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

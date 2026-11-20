@@ -13,7 +13,7 @@ func billVerifiedAmountPredicate(nonzero bool) predicate.FinanceBill {
 	return billAmountPredicate(func(builder *entsql.Builder, _, billID string) {
 		builder.WriteString("COALESCE((SELECT SUM(fva.amount) FROM finance_verification_allocations AS fva WHERE fva.bill_id = ")
 		builder.Ident(billID)
-		builder.WriteString(" AND fva.active = TRUE), 0)")
+		builder.WriteString("), 0)")
 		if nonzero {
 			builder.WriteString(" <> 0")
 		} else {

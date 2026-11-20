@@ -14,14 +14,11 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillbatch"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeecorrectionrequest"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 )
 
 // FinanceNettingCreate is the builder for creating a FinanceNetting entity.
@@ -126,20 +123,6 @@ func (_c *FinanceNettingCreate) SetNillableBatchID(v *uuid.UUID) *FinanceNetting
 	return _c
 }
 
-// SetStatus sets the "status" field.
-func (_c *FinanceNettingCreate) SetStatus(v financenetting.Status) *FinanceNettingCreate {
-	_c.mutation.SetStatus(v)
-	return _c
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_c *FinanceNettingCreate) SetNillableStatus(v *financenetting.Status) *FinanceNettingCreate {
-	if v != nil {
-		_c.SetStatus(*v)
-	}
-	return _c
-}
-
 // SetSettlementPartyID sets the "settlement_party_id" field.
 func (_c *FinanceNettingCreate) SetSettlementPartyID(v uuid.UUID) *FinanceNettingCreate {
 	_c.mutation.SetSettlementPartyID(v)
@@ -216,115 +199,9 @@ func (_c *FinanceNettingCreate) SetNillableVersion(v *uint64) *FinanceNettingCre
 	return _c
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (_c *FinanceNettingCreate) SetConfirmedAt(v time.Time) *FinanceNettingCreate {
-	_c.mutation.SetConfirmedAt(v)
-	return _c
-}
-
-// SetNillableConfirmedAt sets the "confirmed_at" field if the given value is not nil.
-func (_c *FinanceNettingCreate) SetNillableConfirmedAt(v *time.Time) *FinanceNettingCreate {
-	if v != nil {
-		_c.SetConfirmedAt(*v)
-	}
-	return _c
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (_c *FinanceNettingCreate) SetConfirmedBy(v uuid.UUID) *FinanceNettingCreate {
-	_c.mutation.SetConfirmedBy(v)
-	return _c
-}
-
-// SetNillableConfirmedBy sets the "confirmed_by" field if the given value is not nil.
-func (_c *FinanceNettingCreate) SetNillableConfirmedBy(v *uuid.UUID) *FinanceNettingCreate {
-	if v != nil {
-		_c.SetConfirmedBy(*v)
-	}
-	return _c
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (_c *FinanceNettingCreate) SetCancelledAt(v time.Time) *FinanceNettingCreate {
-	_c.mutation.SetCancelledAt(v)
-	return _c
-}
-
-// SetNillableCancelledAt sets the "cancelled_at" field if the given value is not nil.
-func (_c *FinanceNettingCreate) SetNillableCancelledAt(v *time.Time) *FinanceNettingCreate {
-	if v != nil {
-		_c.SetCancelledAt(*v)
-	}
-	return _c
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (_c *FinanceNettingCreate) SetCancelledBy(v uuid.UUID) *FinanceNettingCreate {
-	_c.mutation.SetCancelledBy(v)
-	return _c
-}
-
-// SetNillableCancelledBy sets the "cancelled_by" field if the given value is not nil.
-func (_c *FinanceNettingCreate) SetNillableCancelledBy(v *uuid.UUID) *FinanceNettingCreate {
-	if v != nil {
-		_c.SetCancelledBy(*v)
-	}
-	return _c
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (_c *FinanceNettingCreate) SetCancellationReason(v string) *FinanceNettingCreate {
-	_c.mutation.SetCancellationReason(v)
-	return _c
-}
-
-// SetNillableCancellationReason sets the "cancellation_reason" field if the given value is not nil.
-func (_c *FinanceNettingCreate) SetNillableCancellationReason(v *string) *FinanceNettingCreate {
-	if v != nil {
-		_c.SetCancellationReason(*v)
-	}
-	return _c
-}
-
-// SetReversedAt sets the "reversed_at" field.
-func (_c *FinanceNettingCreate) SetReversedAt(v time.Time) *FinanceNettingCreate {
-	_c.mutation.SetReversedAt(v)
-	return _c
-}
-
-// SetNillableReversedAt sets the "reversed_at" field if the given value is not nil.
-func (_c *FinanceNettingCreate) SetNillableReversedAt(v *time.Time) *FinanceNettingCreate {
-	if v != nil {
-		_c.SetReversedAt(*v)
-	}
-	return _c
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (_c *FinanceNettingCreate) SetReversedBy(v uuid.UUID) *FinanceNettingCreate {
-	_c.mutation.SetReversedBy(v)
-	return _c
-}
-
-// SetNillableReversedBy sets the "reversed_by" field if the given value is not nil.
-func (_c *FinanceNettingCreate) SetNillableReversedBy(v *uuid.UUID) *FinanceNettingCreate {
-	if v != nil {
-		_c.SetReversedBy(*v)
-	}
-	return _c
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (_c *FinanceNettingCreate) SetReversalReason(v string) *FinanceNettingCreate {
-	_c.mutation.SetReversalReason(v)
-	return _c
-}
-
-// SetNillableReversalReason sets the "reversal_reason" field if the given value is not nil.
-func (_c *FinanceNettingCreate) SetNillableReversalReason(v *string) *FinanceNettingCreate {
-	if v != nil {
-		_c.SetReversalReason(*v)
-	}
+// SetEffectiveAt sets the "effective_at" field.
+func (_c *FinanceNettingCreate) SetEffectiveAt(v time.Time) *FinanceNettingCreate {
+	_c.mutation.SetEffectiveAt(v)
 	return _c
 }
 
@@ -347,21 +224,6 @@ func (_c *FinanceNettingCreate) SetCorrectionRequest(v *OrderFeeCorrectionReques
 	return _c.SetCorrectionRequestID(v.ID)
 }
 
-// AddCommissionEconomicAdjustmentIDs adds the "commission_economic_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (_c *FinanceNettingCreate) AddCommissionEconomicAdjustmentIDs(ids ...uuid.UUID) *FinanceNettingCreate {
-	_c.mutation.AddCommissionEconomicAdjustmentIDs(ids...)
-	return _c
-}
-
-// AddCommissionEconomicAdjustments adds the "commission_economic_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_c *FinanceNettingCreate) AddCommissionEconomicAdjustments(v ...*FinanceCommissionAdjustment) *FinanceNettingCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddCommissionEconomicAdjustmentIDs(ids...)
-}
-
 // SetOrganization sets the "organization" edge to the Organization entity.
 func (_c *FinanceNettingCreate) SetOrganization(v *Organization) *FinanceNettingCreate {
 	return _c.SetOrganizationID(v.ID)
@@ -377,63 +239,6 @@ func (_c *FinanceNettingCreate) SetBatch(v *FinanceBillBatch) *FinanceNettingCre
 	return _c.SetBatchID(v.ID)
 }
 
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID.
-func (_c *FinanceNettingCreate) SetConfirmedByUserID(id uuid.UUID) *FinanceNettingCreate {
-	_c.mutation.SetConfirmedByUserID(id)
-	return _c
-}
-
-// SetNillableConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_c *FinanceNettingCreate) SetNillableConfirmedByUserID(id *uuid.UUID) *FinanceNettingCreate {
-	if id != nil {
-		_c = _c.SetConfirmedByUserID(*id)
-	}
-	return _c
-}
-
-// SetConfirmedByUser sets the "confirmed_by_user" edge to the User entity.
-func (_c *FinanceNettingCreate) SetConfirmedByUser(v *User) *FinanceNettingCreate {
-	return _c.SetConfirmedByUserID(v.ID)
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID.
-func (_c *FinanceNettingCreate) SetCancelledByUserID(id uuid.UUID) *FinanceNettingCreate {
-	_c.mutation.SetCancelledByUserID(id)
-	return _c
-}
-
-// SetNillableCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID if the given value is not nil.
-func (_c *FinanceNettingCreate) SetNillableCancelledByUserID(id *uuid.UUID) *FinanceNettingCreate {
-	if id != nil {
-		_c = _c.SetCancelledByUserID(*id)
-	}
-	return _c
-}
-
-// SetCancelledByUser sets the "cancelled_by_user" edge to the User entity.
-func (_c *FinanceNettingCreate) SetCancelledByUser(v *User) *FinanceNettingCreate {
-	return _c.SetCancelledByUserID(v.ID)
-}
-
-// SetReversedByUserID sets the "reversed_by_user" edge to the User entity by ID.
-func (_c *FinanceNettingCreate) SetReversedByUserID(id uuid.UUID) *FinanceNettingCreate {
-	_c.mutation.SetReversedByUserID(id)
-	return _c
-}
-
-// SetNillableReversedByUserID sets the "reversed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_c *FinanceNettingCreate) SetNillableReversedByUserID(id *uuid.UUID) *FinanceNettingCreate {
-	if id != nil {
-		_c = _c.SetReversedByUserID(*id)
-	}
-	return _c
-}
-
-// SetReversedByUser sets the "reversed_by_user" edge to the User entity.
-func (_c *FinanceNettingCreate) SetReversedByUser(v *User) *FinanceNettingCreate {
-	return _c.SetReversedByUserID(v.ID)
-}
-
 // AddAllocationIDs adds the "allocations" edge to the FinanceNettingAllocation entity by IDs.
 func (_c *FinanceNettingCreate) AddAllocationIDs(ids ...uuid.UUID) *FinanceNettingCreate {
 	_c.mutation.AddAllocationIDs(ids...)
@@ -447,21 +252,6 @@ func (_c *FinanceNettingCreate) AddAllocations(v ...*FinanceNettingAllocation) *
 		ids[i] = v[i].ID
 	}
 	return _c.AddAllocationIDs(ids...)
-}
-
-// AddCommissionIDs adds the "commissions" edge to the FinanceCommission entity by IDs.
-func (_c *FinanceNettingCreate) AddCommissionIDs(ids ...uuid.UUID) *FinanceNettingCreate {
-	_c.mutation.AddCommissionIDs(ids...)
-	return _c
-}
-
-// AddCommissions adds the "commissions" edges to the FinanceCommission entity.
-func (_c *FinanceNettingCreate) AddCommissions(v ...*FinanceCommission) *FinanceNettingCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddCommissionIDs(ids...)
 }
 
 // Mutation returns the FinanceNettingMutation object of the builder.
@@ -519,10 +309,6 @@ func (_c *FinanceNettingCreate) defaults() error {
 		v := financenetting.DefaultSearchKeywords
 		_c.mutation.SetSearchKeywords(v)
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		v := financenetting.DefaultStatus
-		_c.mutation.SetStatus(v)
-	}
 	if _, ok := _c.mutation.Version(); !ok {
 		v := financenetting.DefaultVersion
 		_c.mutation.SetVersion(v)
@@ -575,14 +361,6 @@ func (_c *FinanceNettingCreate) check() error {
 			return &ValidationError{Name: "request_hash", err: fmt.Errorf(`ent: validator failed for field "FinanceNetting.request_hash": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "FinanceNetting.status"`)}
-	}
-	if v, ok := _c.mutation.Status(); ok {
-		if err := financenetting.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceNetting.status": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.SettlementPartyID(); !ok {
 		return &ValidationError{Name: "settlement_party_id", err: errors.New(`ent: missing required field "FinanceNetting.settlement_party_id"`)}
 	}
@@ -630,15 +408,8 @@ func (_c *FinanceNettingCreate) check() error {
 	if _, ok := _c.mutation.Version(); !ok {
 		return &ValidationError{Name: "version", err: errors.New(`ent: missing required field "FinanceNetting.version"`)}
 	}
-	if v, ok := _c.mutation.CancellationReason(); ok {
-		if err := financenetting.CancellationReasonValidator(v); err != nil {
-			return &ValidationError{Name: "cancellation_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceNetting.cancellation_reason": %w`, err)}
-		}
-	}
-	if v, ok := _c.mutation.ReversalReason(); ok {
-		if err := financenetting.ReversalReasonValidator(v); err != nil {
-			return &ValidationError{Name: "reversal_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceNetting.reversal_reason": %w`, err)}
-		}
+	if _, ok := _c.mutation.EffectiveAt(); !ok {
+		return &ValidationError{Name: "effective_at", err: errors.New(`ent: missing required field "FinanceNetting.effective_at"`)}
 	}
 	if len(_c.mutation.OrganizationIDs()) == 0 {
 		return &ValidationError{Name: "organization", err: errors.New(`ent: missing required edge "FinanceNetting.organization"`)}
@@ -706,10 +477,6 @@ func (_c *FinanceNettingCreate) createSpec() (*FinanceNetting, *sqlgraph.CreateS
 		_spec.SetField(financenetting.FieldRequestHash, field.TypeString, value)
 		_node.RequestHash = value
 	}
-	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(financenetting.FieldStatus, field.TypeEnum, value)
-		_node.Status = value
-	}
 	if value, ok := _c.mutation.SettlementPartyName(); ok {
 		_spec.SetField(financenetting.FieldSettlementPartyName, field.TypeString, value)
 		_node.SettlementPartyName = value
@@ -746,25 +513,9 @@ func (_c *FinanceNettingCreate) createSpec() (*FinanceNetting, *sqlgraph.CreateS
 		_spec.SetField(financenetting.FieldVersion, field.TypeUint64, value)
 		_node.Version = value
 	}
-	if value, ok := _c.mutation.ConfirmedAt(); ok {
-		_spec.SetField(financenetting.FieldConfirmedAt, field.TypeTime, value)
-		_node.ConfirmedAt = &value
-	}
-	if value, ok := _c.mutation.CancelledAt(); ok {
-		_spec.SetField(financenetting.FieldCancelledAt, field.TypeTime, value)
-		_node.CancelledAt = &value
-	}
-	if value, ok := _c.mutation.CancellationReason(); ok {
-		_spec.SetField(financenetting.FieldCancellationReason, field.TypeString, value)
-		_node.CancellationReason = &value
-	}
-	if value, ok := _c.mutation.ReversedAt(); ok {
-		_spec.SetField(financenetting.FieldReversedAt, field.TypeTime, value)
-		_node.ReversedAt = &value
-	}
-	if value, ok := _c.mutation.ReversalReason(); ok {
-		_spec.SetField(financenetting.FieldReversalReason, field.TypeString, value)
-		_node.ReversalReason = &value
+	if value, ok := _c.mutation.EffectiveAt(); ok {
+		_spec.SetField(financenetting.FieldEffectiveAt, field.TypeTime, value)
+		_node.EffectiveAt = value
 	}
 	if nodes := _c.mutation.CorrectionRequestIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -781,22 +532,6 @@ func (_c *FinanceNettingCreate) createSpec() (*FinanceNetting, *sqlgraph.CreateS
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.CorrectionRequestID = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.CommissionEconomicAdjustmentsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionEconomicAdjustmentsTable,
-			Columns: []string{financenetting.CommissionEconomicAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.OrganizationIDs(); len(nodes) > 0 {
@@ -850,57 +585,6 @@ func (_c *FinanceNettingCreate) createSpec() (*FinanceNetting, *sqlgraph.CreateS
 		_node.BatchID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.ConfirmedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.ConfirmedByUserTable,
-			Columns: []string{financenetting.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.ConfirmedBy = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.CancelledByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.CancelledByUserTable,
-			Columns: []string{financenetting.CancelledByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.CancelledBy = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.ReversedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.ReversedByUserTable,
-			Columns: []string{financenetting.ReversedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.ReversedBy = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
 	if nodes := _c.mutation.AllocationsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -910,22 +594,6 @@ func (_c *FinanceNettingCreate) createSpec() (*FinanceNetting, *sqlgraph.CreateS
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financenettingallocation.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.CommissionsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   financenetting.CommissionsTable,
-			Columns: []string{financenetting.CommissionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommission.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -1009,18 +677,6 @@ func (u *FinanceNettingUpsert) UpdateSearchKeywords() *FinanceNettingUpsert {
 	return u
 }
 
-// SetStatus sets the "status" field.
-func (u *FinanceNettingUpsert) SetStatus(v financenetting.Status) *FinanceNettingUpsert {
-	u.Set(financenetting.FieldStatus, v)
-	return u
-}
-
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *FinanceNettingUpsert) UpdateStatus() *FinanceNettingUpsert {
-	u.SetExcluded(financenetting.FieldStatus)
-	return u
-}
-
 // SetBaseCurrencyAmount sets the "base_currency_amount" field.
 func (u *FinanceNettingUpsert) SetBaseCurrencyAmount(v string) *FinanceNettingUpsert {
 	u.Set(financenetting.FieldBaseCurrencyAmount, v)
@@ -1093,150 +749,6 @@ func (u *FinanceNettingUpsert) AddVersion(v uint64) *FinanceNettingUpsert {
 	return u
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (u *FinanceNettingUpsert) SetConfirmedAt(v time.Time) *FinanceNettingUpsert {
-	u.Set(financenetting.FieldConfirmedAt, v)
-	return u
-}
-
-// UpdateConfirmedAt sets the "confirmed_at" field to the value that was provided on create.
-func (u *FinanceNettingUpsert) UpdateConfirmedAt() *FinanceNettingUpsert {
-	u.SetExcluded(financenetting.FieldConfirmedAt)
-	return u
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (u *FinanceNettingUpsert) ClearConfirmedAt() *FinanceNettingUpsert {
-	u.SetNull(financenetting.FieldConfirmedAt)
-	return u
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (u *FinanceNettingUpsert) SetConfirmedBy(v uuid.UUID) *FinanceNettingUpsert {
-	u.Set(financenetting.FieldConfirmedBy, v)
-	return u
-}
-
-// UpdateConfirmedBy sets the "confirmed_by" field to the value that was provided on create.
-func (u *FinanceNettingUpsert) UpdateConfirmedBy() *FinanceNettingUpsert {
-	u.SetExcluded(financenetting.FieldConfirmedBy)
-	return u
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (u *FinanceNettingUpsert) ClearConfirmedBy() *FinanceNettingUpsert {
-	u.SetNull(financenetting.FieldConfirmedBy)
-	return u
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (u *FinanceNettingUpsert) SetCancelledAt(v time.Time) *FinanceNettingUpsert {
-	u.Set(financenetting.FieldCancelledAt, v)
-	return u
-}
-
-// UpdateCancelledAt sets the "cancelled_at" field to the value that was provided on create.
-func (u *FinanceNettingUpsert) UpdateCancelledAt() *FinanceNettingUpsert {
-	u.SetExcluded(financenetting.FieldCancelledAt)
-	return u
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (u *FinanceNettingUpsert) ClearCancelledAt() *FinanceNettingUpsert {
-	u.SetNull(financenetting.FieldCancelledAt)
-	return u
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (u *FinanceNettingUpsert) SetCancelledBy(v uuid.UUID) *FinanceNettingUpsert {
-	u.Set(financenetting.FieldCancelledBy, v)
-	return u
-}
-
-// UpdateCancelledBy sets the "cancelled_by" field to the value that was provided on create.
-func (u *FinanceNettingUpsert) UpdateCancelledBy() *FinanceNettingUpsert {
-	u.SetExcluded(financenetting.FieldCancelledBy)
-	return u
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (u *FinanceNettingUpsert) ClearCancelledBy() *FinanceNettingUpsert {
-	u.SetNull(financenetting.FieldCancelledBy)
-	return u
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (u *FinanceNettingUpsert) SetCancellationReason(v string) *FinanceNettingUpsert {
-	u.Set(financenetting.FieldCancellationReason, v)
-	return u
-}
-
-// UpdateCancellationReason sets the "cancellation_reason" field to the value that was provided on create.
-func (u *FinanceNettingUpsert) UpdateCancellationReason() *FinanceNettingUpsert {
-	u.SetExcluded(financenetting.FieldCancellationReason)
-	return u
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (u *FinanceNettingUpsert) ClearCancellationReason() *FinanceNettingUpsert {
-	u.SetNull(financenetting.FieldCancellationReason)
-	return u
-}
-
-// SetReversedAt sets the "reversed_at" field.
-func (u *FinanceNettingUpsert) SetReversedAt(v time.Time) *FinanceNettingUpsert {
-	u.Set(financenetting.FieldReversedAt, v)
-	return u
-}
-
-// UpdateReversedAt sets the "reversed_at" field to the value that was provided on create.
-func (u *FinanceNettingUpsert) UpdateReversedAt() *FinanceNettingUpsert {
-	u.SetExcluded(financenetting.FieldReversedAt)
-	return u
-}
-
-// ClearReversedAt clears the value of the "reversed_at" field.
-func (u *FinanceNettingUpsert) ClearReversedAt() *FinanceNettingUpsert {
-	u.SetNull(financenetting.FieldReversedAt)
-	return u
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (u *FinanceNettingUpsert) SetReversedBy(v uuid.UUID) *FinanceNettingUpsert {
-	u.Set(financenetting.FieldReversedBy, v)
-	return u
-}
-
-// UpdateReversedBy sets the "reversed_by" field to the value that was provided on create.
-func (u *FinanceNettingUpsert) UpdateReversedBy() *FinanceNettingUpsert {
-	u.SetExcluded(financenetting.FieldReversedBy)
-	return u
-}
-
-// ClearReversedBy clears the value of the "reversed_by" field.
-func (u *FinanceNettingUpsert) ClearReversedBy() *FinanceNettingUpsert {
-	u.SetNull(financenetting.FieldReversedBy)
-	return u
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (u *FinanceNettingUpsert) SetReversalReason(v string) *FinanceNettingUpsert {
-	u.Set(financenetting.FieldReversalReason, v)
-	return u
-}
-
-// UpdateReversalReason sets the "reversal_reason" field to the value that was provided on create.
-func (u *FinanceNettingUpsert) UpdateReversalReason() *FinanceNettingUpsert {
-	u.SetExcluded(financenetting.FieldReversalReason)
-	return u
-}
-
-// ClearReversalReason clears the value of the "reversal_reason" field.
-func (u *FinanceNettingUpsert) ClearReversalReason() *FinanceNettingUpsert {
-	u.SetNull(financenetting.FieldReversalReason)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -1289,6 +801,9 @@ func (u *FinanceNettingUpsertOne) UpdateNewValues() *FinanceNettingUpsertOne {
 		}
 		if _, exists := u.create.mutation.BaseCurrency(); exists {
 			s.SetIgnore(financenetting.FieldBaseCurrency)
+		}
+		if _, exists := u.create.mutation.EffectiveAt(); exists {
+			s.SetIgnore(financenetting.FieldEffectiveAt)
 		}
 	}))
 	return u
@@ -1346,20 +861,6 @@ func (u *FinanceNettingUpsertOne) SetSearchKeywords(v string) *FinanceNettingUps
 func (u *FinanceNettingUpsertOne) UpdateSearchKeywords() *FinanceNettingUpsertOne {
 	return u.Update(func(s *FinanceNettingUpsert) {
 		s.UpdateSearchKeywords()
-	})
-}
-
-// SetStatus sets the "status" field.
-func (u *FinanceNettingUpsertOne) SetStatus(v financenetting.Status) *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetStatus(v)
-	})
-}
-
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *FinanceNettingUpsertOne) UpdateStatus() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateStatus()
 	})
 }
 
@@ -1444,174 +945,6 @@ func (u *FinanceNettingUpsertOne) AddVersion(v uint64) *FinanceNettingUpsertOne 
 func (u *FinanceNettingUpsertOne) UpdateVersion() *FinanceNettingUpsertOne {
 	return u.Update(func(s *FinanceNettingUpsert) {
 		s.UpdateVersion()
-	})
-}
-
-// SetConfirmedAt sets the "confirmed_at" field.
-func (u *FinanceNettingUpsertOne) SetConfirmedAt(v time.Time) *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetConfirmedAt(v)
-	})
-}
-
-// UpdateConfirmedAt sets the "confirmed_at" field to the value that was provided on create.
-func (u *FinanceNettingUpsertOne) UpdateConfirmedAt() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateConfirmedAt()
-	})
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (u *FinanceNettingUpsertOne) ClearConfirmedAt() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearConfirmedAt()
-	})
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (u *FinanceNettingUpsertOne) SetConfirmedBy(v uuid.UUID) *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetConfirmedBy(v)
-	})
-}
-
-// UpdateConfirmedBy sets the "confirmed_by" field to the value that was provided on create.
-func (u *FinanceNettingUpsertOne) UpdateConfirmedBy() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateConfirmedBy()
-	})
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (u *FinanceNettingUpsertOne) ClearConfirmedBy() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearConfirmedBy()
-	})
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (u *FinanceNettingUpsertOne) SetCancelledAt(v time.Time) *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetCancelledAt(v)
-	})
-}
-
-// UpdateCancelledAt sets the "cancelled_at" field to the value that was provided on create.
-func (u *FinanceNettingUpsertOne) UpdateCancelledAt() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateCancelledAt()
-	})
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (u *FinanceNettingUpsertOne) ClearCancelledAt() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearCancelledAt()
-	})
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (u *FinanceNettingUpsertOne) SetCancelledBy(v uuid.UUID) *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetCancelledBy(v)
-	})
-}
-
-// UpdateCancelledBy sets the "cancelled_by" field to the value that was provided on create.
-func (u *FinanceNettingUpsertOne) UpdateCancelledBy() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateCancelledBy()
-	})
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (u *FinanceNettingUpsertOne) ClearCancelledBy() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearCancelledBy()
-	})
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (u *FinanceNettingUpsertOne) SetCancellationReason(v string) *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetCancellationReason(v)
-	})
-}
-
-// UpdateCancellationReason sets the "cancellation_reason" field to the value that was provided on create.
-func (u *FinanceNettingUpsertOne) UpdateCancellationReason() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateCancellationReason()
-	})
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (u *FinanceNettingUpsertOne) ClearCancellationReason() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearCancellationReason()
-	})
-}
-
-// SetReversedAt sets the "reversed_at" field.
-func (u *FinanceNettingUpsertOne) SetReversedAt(v time.Time) *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetReversedAt(v)
-	})
-}
-
-// UpdateReversedAt sets the "reversed_at" field to the value that was provided on create.
-func (u *FinanceNettingUpsertOne) UpdateReversedAt() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateReversedAt()
-	})
-}
-
-// ClearReversedAt clears the value of the "reversed_at" field.
-func (u *FinanceNettingUpsertOne) ClearReversedAt() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearReversedAt()
-	})
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (u *FinanceNettingUpsertOne) SetReversedBy(v uuid.UUID) *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetReversedBy(v)
-	})
-}
-
-// UpdateReversedBy sets the "reversed_by" field to the value that was provided on create.
-func (u *FinanceNettingUpsertOne) UpdateReversedBy() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateReversedBy()
-	})
-}
-
-// ClearReversedBy clears the value of the "reversed_by" field.
-func (u *FinanceNettingUpsertOne) ClearReversedBy() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearReversedBy()
-	})
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (u *FinanceNettingUpsertOne) SetReversalReason(v string) *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetReversalReason(v)
-	})
-}
-
-// UpdateReversalReason sets the "reversal_reason" field to the value that was provided on create.
-func (u *FinanceNettingUpsertOne) UpdateReversalReason() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateReversalReason()
-	})
-}
-
-// ClearReversalReason clears the value of the "reversal_reason" field.
-func (u *FinanceNettingUpsertOne) ClearReversalReason() *FinanceNettingUpsertOne {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearReversalReason()
 	})
 }
 
@@ -1834,6 +1167,9 @@ func (u *FinanceNettingUpsertBulk) UpdateNewValues() *FinanceNettingUpsertBulk {
 			if _, exists := b.mutation.BaseCurrency(); exists {
 				s.SetIgnore(financenetting.FieldBaseCurrency)
 			}
+			if _, exists := b.mutation.EffectiveAt(); exists {
+				s.SetIgnore(financenetting.FieldEffectiveAt)
+			}
 		}
 	}))
 	return u
@@ -1891,20 +1227,6 @@ func (u *FinanceNettingUpsertBulk) SetSearchKeywords(v string) *FinanceNettingUp
 func (u *FinanceNettingUpsertBulk) UpdateSearchKeywords() *FinanceNettingUpsertBulk {
 	return u.Update(func(s *FinanceNettingUpsert) {
 		s.UpdateSearchKeywords()
-	})
-}
-
-// SetStatus sets the "status" field.
-func (u *FinanceNettingUpsertBulk) SetStatus(v financenetting.Status) *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetStatus(v)
-	})
-}
-
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *FinanceNettingUpsertBulk) UpdateStatus() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateStatus()
 	})
 }
 
@@ -1989,174 +1311,6 @@ func (u *FinanceNettingUpsertBulk) AddVersion(v uint64) *FinanceNettingUpsertBul
 func (u *FinanceNettingUpsertBulk) UpdateVersion() *FinanceNettingUpsertBulk {
 	return u.Update(func(s *FinanceNettingUpsert) {
 		s.UpdateVersion()
-	})
-}
-
-// SetConfirmedAt sets the "confirmed_at" field.
-func (u *FinanceNettingUpsertBulk) SetConfirmedAt(v time.Time) *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetConfirmedAt(v)
-	})
-}
-
-// UpdateConfirmedAt sets the "confirmed_at" field to the value that was provided on create.
-func (u *FinanceNettingUpsertBulk) UpdateConfirmedAt() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateConfirmedAt()
-	})
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (u *FinanceNettingUpsertBulk) ClearConfirmedAt() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearConfirmedAt()
-	})
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (u *FinanceNettingUpsertBulk) SetConfirmedBy(v uuid.UUID) *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetConfirmedBy(v)
-	})
-}
-
-// UpdateConfirmedBy sets the "confirmed_by" field to the value that was provided on create.
-func (u *FinanceNettingUpsertBulk) UpdateConfirmedBy() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateConfirmedBy()
-	})
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (u *FinanceNettingUpsertBulk) ClearConfirmedBy() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearConfirmedBy()
-	})
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (u *FinanceNettingUpsertBulk) SetCancelledAt(v time.Time) *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetCancelledAt(v)
-	})
-}
-
-// UpdateCancelledAt sets the "cancelled_at" field to the value that was provided on create.
-func (u *FinanceNettingUpsertBulk) UpdateCancelledAt() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateCancelledAt()
-	})
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (u *FinanceNettingUpsertBulk) ClearCancelledAt() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearCancelledAt()
-	})
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (u *FinanceNettingUpsertBulk) SetCancelledBy(v uuid.UUID) *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetCancelledBy(v)
-	})
-}
-
-// UpdateCancelledBy sets the "cancelled_by" field to the value that was provided on create.
-func (u *FinanceNettingUpsertBulk) UpdateCancelledBy() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateCancelledBy()
-	})
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (u *FinanceNettingUpsertBulk) ClearCancelledBy() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearCancelledBy()
-	})
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (u *FinanceNettingUpsertBulk) SetCancellationReason(v string) *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetCancellationReason(v)
-	})
-}
-
-// UpdateCancellationReason sets the "cancellation_reason" field to the value that was provided on create.
-func (u *FinanceNettingUpsertBulk) UpdateCancellationReason() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateCancellationReason()
-	})
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (u *FinanceNettingUpsertBulk) ClearCancellationReason() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearCancellationReason()
-	})
-}
-
-// SetReversedAt sets the "reversed_at" field.
-func (u *FinanceNettingUpsertBulk) SetReversedAt(v time.Time) *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetReversedAt(v)
-	})
-}
-
-// UpdateReversedAt sets the "reversed_at" field to the value that was provided on create.
-func (u *FinanceNettingUpsertBulk) UpdateReversedAt() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateReversedAt()
-	})
-}
-
-// ClearReversedAt clears the value of the "reversed_at" field.
-func (u *FinanceNettingUpsertBulk) ClearReversedAt() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearReversedAt()
-	})
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (u *FinanceNettingUpsertBulk) SetReversedBy(v uuid.UUID) *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetReversedBy(v)
-	})
-}
-
-// UpdateReversedBy sets the "reversed_by" field to the value that was provided on create.
-func (u *FinanceNettingUpsertBulk) UpdateReversedBy() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateReversedBy()
-	})
-}
-
-// ClearReversedBy clears the value of the "reversed_by" field.
-func (u *FinanceNettingUpsertBulk) ClearReversedBy() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearReversedBy()
-	})
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (u *FinanceNettingUpsertBulk) SetReversalReason(v string) *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.SetReversalReason(v)
-	})
-}
-
-// UpdateReversalReason sets the "reversal_reason" field to the value that was provided on create.
-func (u *FinanceNettingUpsertBulk) UpdateReversalReason() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.UpdateReversalReason()
-	})
-}
-
-// ClearReversalReason clears the value of the "reversal_reason" field.
-func (u *FinanceNettingUpsertBulk) ClearReversalReason() *FinanceNettingUpsertBulk {
-	return u.Update(func(s *FinanceNettingUpsert) {
-		s.ClearReversalReason()
 	})
 }
 

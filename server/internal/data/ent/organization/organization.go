@@ -97,12 +97,6 @@ const (
 	EdgeFinanceVerifications = "finance_verifications"
 	// EdgeFinanceNettings holds the string denoting the finance_nettings edge name in mutations.
 	EdgeFinanceNettings = "finance_nettings"
-	// EdgeFinanceCommissions holds the string denoting the finance_commissions edge name in mutations.
-	EdgeFinanceCommissions = "finance_commissions"
-	// EdgeFinanceCommissionLines holds the string denoting the finance_commission_lines edge name in mutations.
-	EdgeFinanceCommissionLines = "finance_commission_lines"
-	// EdgeFinanceCommissionAdjustments holds the string denoting the finance_commission_adjustments edge name in mutations.
-	EdgeFinanceCommissionAdjustments = "finance_commission_adjustments"
 	// EdgeFinanceCommissionRules holds the string denoting the finance_commission_rules edge name in mutations.
 	EdgeFinanceCommissionRules = "finance_commission_rules"
 	// EdgeFinanceCommissionRuleAssignments holds the string denoting the finance_commission_rule_assignments edge name in mutations.
@@ -356,27 +350,6 @@ const (
 	FinanceNettingsInverseTable = "finance_nettings"
 	// FinanceNettingsColumn is the table column denoting the finance_nettings relation/edge.
 	FinanceNettingsColumn = "organization_id"
-	// FinanceCommissionsTable is the table that holds the finance_commissions relation/edge.
-	FinanceCommissionsTable = "finance_commissions"
-	// FinanceCommissionsInverseTable is the table name for the FinanceCommission entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommission" package.
-	FinanceCommissionsInverseTable = "finance_commissions"
-	// FinanceCommissionsColumn is the table column denoting the finance_commissions relation/edge.
-	FinanceCommissionsColumn = "organization_id"
-	// FinanceCommissionLinesTable is the table that holds the finance_commission_lines relation/edge.
-	FinanceCommissionLinesTable = "finance_commission_lines"
-	// FinanceCommissionLinesInverseTable is the table name for the FinanceCommissionLine entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommissionline" package.
-	FinanceCommissionLinesInverseTable = "finance_commission_lines"
-	// FinanceCommissionLinesColumn is the table column denoting the finance_commission_lines relation/edge.
-	FinanceCommissionLinesColumn = "organization_id"
-	// FinanceCommissionAdjustmentsTable is the table that holds the finance_commission_adjustments relation/edge.
-	FinanceCommissionAdjustmentsTable = "finance_commission_adjustments"
-	// FinanceCommissionAdjustmentsInverseTable is the table name for the FinanceCommissionAdjustment entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommissionadjustment" package.
-	FinanceCommissionAdjustmentsInverseTable = "finance_commission_adjustments"
-	// FinanceCommissionAdjustmentsColumn is the table column denoting the finance_commission_adjustments relation/edge.
-	FinanceCommissionAdjustmentsColumn = "organization_id"
 	// FinanceCommissionRulesTable is the table that holds the finance_commission_rules relation/edge.
 	FinanceCommissionRulesTable = "finance_commission_rules"
 	// FinanceCommissionRulesInverseTable is the table name for the FinanceCommissionRule entity.
@@ -1105,48 +1078,6 @@ func ByFinanceNettings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByFinanceCommissionsCount orders the results by finance_commissions count.
-func ByFinanceCommissionsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newFinanceCommissionsStep(), opts...)
-	}
-}
-
-// ByFinanceCommissions orders the results by finance_commissions terms.
-func ByFinanceCommissions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newFinanceCommissionsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByFinanceCommissionLinesCount orders the results by finance_commission_lines count.
-func ByFinanceCommissionLinesCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newFinanceCommissionLinesStep(), opts...)
-	}
-}
-
-// ByFinanceCommissionLines orders the results by finance_commission_lines terms.
-func ByFinanceCommissionLines(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newFinanceCommissionLinesStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByFinanceCommissionAdjustmentsCount orders the results by finance_commission_adjustments count.
-func ByFinanceCommissionAdjustmentsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newFinanceCommissionAdjustmentsStep(), opts...)
-	}
-}
-
-// ByFinanceCommissionAdjustments orders the results by finance_commission_adjustments terms.
-func ByFinanceCommissionAdjustments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newFinanceCommissionAdjustmentsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByFinanceCommissionRulesCount orders the results by finance_commission_rules count.
 func ByFinanceCommissionRulesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1725,27 +1656,6 @@ func newFinanceNettingsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(FinanceNettingsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, FinanceNettingsTable, FinanceNettingsColumn),
-	)
-}
-func newFinanceCommissionsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(FinanceCommissionsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, FinanceCommissionsTable, FinanceCommissionsColumn),
-	)
-}
-func newFinanceCommissionLinesStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(FinanceCommissionLinesInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, FinanceCommissionLinesTable, FinanceCommissionLinesColumn),
-	)
-}
-func newFinanceCommissionAdjustmentsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(FinanceCommissionAdjustmentsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, FinanceCommissionAdjustmentsTable, FinanceCommissionAdjustmentsColumn),
 	)
 }
 func newFinanceCommissionRulesStep() *sqlgraph.Step {

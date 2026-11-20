@@ -2,15 +2,12 @@ package data
 
 import (
 	"context"
+	verificationallocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	"testing"
-	"time"
 
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
-	netting "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 )
 
 func TestFeeLedgerBalancesPostgres(t *testing.T) {
@@ -38,7 +35,7 @@ func TestFeeLedgerBalancesPostgres(t *testing.T) {
 	bill := f.createConfirmedBill("balance", "1200", financeBillIntegrationDate)
 	f.linkBillFee("balance-first", bill, firstID, "300")
 	f.linkBillFee("balance-second", bill, secondID, "900")
-	n, nAllocation := f.createNetting("balance", netting.StatusCONFIRMED, bill, "120", true)
+	n, nAllocation := f.createNetting("balance", "CONFIRMED", bill, "120", true)
 	cash := f.createConfirmedCashflow("balance", "300", financeBillIntegrationDate)
 	v := f.createActiveVerification("balance", "300", func(id uuid.UUID) []*ent.FinanceVerificationAllocationCreate {
 		return []*ent.FinanceVerificationAllocationCreate{f.verificationAllocationCreate(id, cash, bill, "300")}
@@ -65,15 +62,15 @@ func TestFeeLedgerBalancesPostgres(t *testing.T) {
 	check("详情第一笔", findFeeLedgerItem(detail.Items, firstID), "75", "195", "30")
 	check("详情第二笔", findFeeLedgerItem(detail.Items, secondID), "225", "585", "90")
 
-	d.db.FinanceVerification.UpdateOneID(v.ID).SetStatus(financeverification.StatusREVERSED).SetReversedAt(time.Now()).SetReversedBy(f.actorID).SetReversalReason("验证反核销余额").SaveX(ctx)
-	d.db.FinanceVerificationAllocation.Update().Where(financeverificationallocation.VerificationIDEQ(v.ID)).SetActive(false).SaveX(ctx)
+	d.db.FinanceVerificationAllocation.Delete().Where(verificationallocationent.VerificationIDEQ(v.ID)).ExecX(ctx)
+	d.db.FinanceVerification.DeleteOneID(v.ID).ExecX(ctx)
 	detail, err = repo.GetFeeLedgerOrderDetail(ctx, orgs, f.orderID)
 	if err != nil {
 		t.Fatal(err)
 	}
 	check("反核销保留对冲", findFeeLedgerItem(detail.Items, firstID), "0", "270", "30")
-	d.db.FinanceNetting.UpdateOneID(n.ID).SetStatus(netting.StatusREVERSED).SetReversedAt(time.Now()).SaveX(ctx)
-	d.db.FinanceNettingAllocation.UpdateOneID(nAllocation.ID).SetActive(false).SaveX(ctx)
+	d.db.FinanceNettingAllocation.DeleteOneID(nAllocation.ID).ExecX(ctx)
+	d.db.FinanceNetting.DeleteOneID(n.ID).ExecX(ctx)
 	detail, err = repo.GetFeeLedgerOrderDetail(ctx, orgs, f.orderID)
 	if err != nil {
 		t.Fatal(err)

@@ -6,12 +6,7 @@ import { Alert, App, Button, Descriptions, Space, Spin, Tag } from 'antd';
 import { type ReactNode, useRef, useState } from 'react';
 import { useInitialState } from '@/app/AppProvider';
 import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
-import {
-  GuardedModalForm,
-  HintTip,
-  ResponsiveProTable,
-  ResponsiveTable,
-} from '@/components/ui';
+import { GuardedModalForm, HintTip, ResponsiveProTable } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import {
   feeReviewCommentFieldProps,
@@ -130,19 +125,6 @@ export function FeeCorrectionComparison({ request }: { request: Correction }) {
           children: request.approvedProjectedSummary
             ? `${formatAmount(request.approvedCurrentSummary?.profit)} → ${formatAmount(request.approvedProjectedSummary.profit)} ${request.approvedProjectedSummary.baseCurrency || ''}`
             : '-',
-        },
-        {
-          key: 'approved-commissions',
-          label: '批准时提成影响',
-          span: 2,
-          children:
-            request.commissionImpacts?.map((impact) => (
-              <div key={`${impact.commissionId}:${impact.orderId}`}>
-                {impact.commissionNo} {impact.employeeName}：
-                {formatAmount(impact.currentAmount)} →{' '}
-                {formatAmount(impact.targetAmount)} {impact.baseCurrency}
-              </div>
-            )) || '-',
         },
         {
           key: 'finance',
@@ -422,57 +404,27 @@ export function FeeCorrectionSection({
             />
           )}
           {preview.data && (
-            <>
-              <Descriptions
-                title={`利润影响（${preview.data.baseCurrency || ''}）`}
-                column={3}
-                items={[
-                  {
-                    key: 'receivable',
-                    label: '应收',
-                    children: `${formatAmount(preview.data.currentReceivable)} → ${formatAmount(preview.data.projectedReceivable)}`,
-                  },
-                  {
-                    key: 'payable',
-                    label: '成本',
-                    children: `${formatAmount(preview.data.currentPayable)} → ${formatAmount(preview.data.projectedPayable)}`,
-                  },
-                  {
-                    key: 'profit',
-                    label: '利润',
-                    children: `${formatAmount(preview.data.currentProfit)} → ${formatAmount(preview.data.projectedProfit)}`,
-                  },
-                ]}
-              />
-              <ResponsiveTable<API.FeeCorrectionCommissionImpactData>
-                rowKey={(row) =>
-                  `${row.commissionId}:${row.orderId}:${row.employeeId}`
-                }
-                size="small"
-                pagination={false}
-                dataSource={preview.data.commissionImpacts || []}
-                columns={[
-                  { title: '提成单', dataIndex: 'commissionNo' },
-                  { title: '员工', dataIndex: 'employeeName' },
-                  {
-                    title: '当前提成',
-                    dataIndex: 'currentAmount',
-                    render: (value) => formatAmount(value),
-                  },
-                  {
-                    title: '更正后提成',
-                    dataIndex: 'targetAmount',
-                    render: (value) => formatAmount(value),
-                  },
-                  {
-                    title: '本次调整',
-                    dataIndex: 'difference',
-                    render: (value) => formatAmount(value),
-                  },
-                  { title: '币种', dataIndex: 'baseCurrency' },
-                ]}
-              />
-            </>
+            <Descriptions
+              title={`利润影响（${preview.data.baseCurrency || ''}）`}
+              column={3}
+              items={[
+                {
+                  key: 'receivable',
+                  label: '应收',
+                  children: `${formatAmount(preview.data.currentReceivable)} → ${formatAmount(preview.data.projectedReceivable)}`,
+                },
+                {
+                  key: 'payable',
+                  label: '成本',
+                  children: `${formatAmount(preview.data.currentPayable)} → ${formatAmount(preview.data.projectedPayable)}`,
+                },
+                {
+                  key: 'profit',
+                  label: '利润',
+                  children: `${formatAmount(preview.data.currentProfit)} → ${formatAmount(preview.data.projectedProfit)}`,
+                },
+              ]}
+            />
           )}
         </Spin>
         <ProFormTextArea

@@ -6,9 +6,10 @@ import { useAccess } from '@/app/access';
 import { BusinessModal, ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { FinanceCommissionApplicationStatus } from '@/enums.generated';
+import { monthlyLineColumns } from '@/features/finance/commission-monthly';
 import { settlementServiceGetCommissionApplication } from '@/services/roncin/settlementService';
 import { formatDate } from '@/utils/format';
-import { calculationBasisText, decimalText, personnelRoleText } from '../types';
+import { decimalText } from '../types';
 import { applicationStatusTag } from './applicationStatus';
 
 type Application = API.FinanceCommissionApplication;
@@ -68,68 +69,7 @@ export default function CommissionApplicationDetailModal({
     application?.status ===
       FinanceCommissionApplicationStatus.FINANCE_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW;
 
-  const columns: TableColumnsType<Line> = [
-    {
-      title: '提成单号',
-      dataIndex: 'commissionNo',
-      width: 180,
-      render: (_, record) => record.commissionNo || '-',
-    },
-    {
-      title: '归属日期',
-      dataIndex: 'commissionDate',
-      width: 100,
-      render: (_, record) => record.commissionDate || '-',
-    },
-    {
-      title: '来源单号',
-      dataIndex: 'sourceNo',
-      width: 150,
-      render: (_, record) => record.verificationNo || record.nettingNo || '-',
-    },
-    {
-      title: '人员身份',
-      dataIndex: 'personnelRole',
-      width: 100,
-      render: (_, record) => personnelRoleText(record.personnelRole),
-    },
-    {
-      title: '提成方案',
-      dataIndex: 'ruleName',
-      width: 160,
-      render: (_, record) => (
-        <Space size={4}>
-          <span>{record.ruleName || '-'}</span>
-          {record.ruleVersion ? (
-            <span style={{ fontSize: 11, color: '#64748b' }}>
-              {`v${record.ruleVersion}`}
-            </span>
-          ) : null}
-        </Space>
-      ),
-    },
-    {
-      title: '计提口径',
-      dataIndex: 'calculationBasis',
-      width: 100,
-      render: (_, record) => calculationBasisText(record.calculationBasis),
-    },
-    {
-      title: '原币金额',
-      dataIndex: 'commissionAmount',
-      width: 130,
-      align: 'right',
-      render: (_, record) =>
-        `${decimalText(record.commissionAmount)} ${record.baseCurrency || ''}`,
-    },
-    {
-      title: 'CNY 金额',
-      dataIndex: 'cnyCommissionAmount',
-      width: 130,
-      align: 'right',
-      render: (_, record) => `${decimalText(record.cnyCommissionAmount)} CNY`,
-    },
-  ];
+  const columns: TableColumnsType<Line> = monthlyLineColumns;
 
   const columnSettings = useColumnSettings<TableColumnsType<Line>[number]>({
     tableKey: 'finance:commission-application-lines',
@@ -193,14 +133,9 @@ export default function CommissionApplicationDetailModal({
                   children: application?.coverageTo || '-',
                 },
                 {
-                  key: 'version',
-                  label: '当前版本',
-                  children: application?.version ?? '-',
-                },
-                {
                   key: 'count',
                   label: '笔数',
-                  children: application?.commissionCount ?? 0,
+                  children: application?.lineCount ?? 0,
                 },
                 {
                   key: 'amount',
@@ -233,7 +168,7 @@ export default function CommissionApplicationDetailModal({
               {columnSettings.entry}
             </div>
             <Table<Line>
-              rowKey={(record) => record.id || record.commissionId || ''}
+              rowKey={(record) => record.id || ''}
               size="small"
               columns={columnSettings.columns}
               dataSource={detail?.lines ?? []}

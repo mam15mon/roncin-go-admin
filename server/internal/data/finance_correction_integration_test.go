@@ -71,7 +71,7 @@ func correctionFinanceApprove(t *testing.T, f *financeInvoicePostgresFixture, or
 }
 func correctionFinanceCash(t *testing.T, f *financeInvoicePostgresFixture, key, amount string, direction cash.Direction) *ent.FinanceCashflow {
 	t.Helper()
-	r, err := f.data.db.FinanceCashflow.Create().SetOrganizationID(f.organizationID).SetFlowNo(key).SetIdempotencyKey(key).SetDirection(direction).SetStatus(cash.StatusCONFIRMED).SetSettlementPartyID(f.partnerID).SetSettlementPartyName("客户").SetCurrency("CNY").SetAmount(amount).SetExchangeRate("1").SetExchangeRateSource(cash.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeInvoiceIntegrationDate).SetBaseCurrency("CNY").SetBaseAmount(amount).SetTransactionDate(financeInvoiceIntegrationDate).SetOurAccount("测试").SetPaymentMethod("银行").Save(context.Background())
+	r, err := f.data.db.FinanceCashflow.Create().SetOrganizationID(f.organizationID).SetFlowNo(key).SetIdempotencyKey(key).SetDirection(direction).SetSettlementPartyID(f.partnerID).SetSettlementPartyName("客户").SetCurrency("CNY").SetAmount(amount).SetExchangeRate("1").SetExchangeRateSource(cash.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeInvoiceIntegrationDate).SetBaseCurrency("CNY").SetBaseAmount(amount).SetTransactionDate(financeInvoiceIntegrationDate).SetOurAccount("测试").SetPaymentMethod("银行").Save(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -143,14 +143,10 @@ func TestFinanceCorrectionMergedSettlementPostgres(t *testing.T) {
 	if !n.Amount.Equal(decimal.RequireFromString("666.66666667")) {
 		t.Fatalf("原A抵销只能666.66666667: %s", n.Amount)
 	}
-	if _, err = uc.Confirm(ctx, []uuid.UUID{f.organizationID}, f.actorID, n.ID, n.Version); err != nil {
-		t.Fatal(err)
-	}
-	n = create(reverseBill, newBill, "替代覆盖")
-	if _, err = uc.Confirm(ctx, []uuid.UUID{f.organizationID}, f.actorID, n.ID, n.Version); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := NewVerificationRepo(data).Reverse(ctx, f.organizationID, v.ID, f.actorID, v.Version, "反核销", &biz.AuditEvent{Action: "test", Result: "success"}); err == nil {
+
+	create(reverseBill, newBill, "替代覆盖")
+
+	if err := NewVerificationRepo(data).Delete(ctx, f.organizationID, v.ID, f.actorID, v.Version, &biz.AuditEvent{Action: "test", Result: "success"}); err == nil {
 		t.Fatal("已转移覆盖必须阻断来源反转")
 	}
 	if _, err = correctionFinanceVerification(t, f, c2, old, "133.33333333"); err != nil {
@@ -350,9 +346,7 @@ func TestFinanceCorrectionSuccessiveCashCoveragePostgres(t *testing.T) {
 		if !n.Amount.Equal(decimal.RequireFromString(expected)) {
 			t.Fatalf("%s抵销=%s期望%s", key, n.Amount, expected)
 		}
-		if _, err = uc.Confirm(ctx, []uuid.UUID{f.organizationID}, f.actorID, n.ID, n.Version); err != nil {
-			t.Fatal(err)
-		}
+
 	}
 	r1 := correctionFinanceApprove(t, f, a)
 	rev1 := correctionFinanceFee(t, f, "冲回1", "1000", &a.ID, &r1.ID, fee.EconomicEffectDECREASE)

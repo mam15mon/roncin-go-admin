@@ -1,25 +1,8 @@
-import { FinanceNettingStatus } from '@/enums.generated';
 import { type CsvColumn, csvAmount } from '@/utils/csv';
 import { formatDate } from '@/utils/format';
 
-export function nettingStatusText(status?: number): string {
-  switch (status) {
-    case FinanceNettingStatus.FINANCE_NETTING_STATUS_DRAFT:
-      return '草稿';
-    case FinanceNettingStatus.FINANCE_NETTING_STATUS_CONFIRMED:
-      return '已确认';
-    case FinanceNettingStatus.FINANCE_NETTING_STATUS_CANCELLED:
-      return '已取消';
-    case FinanceNettingStatus.FINANCE_NETTING_STATUS_REVERSED:
-      return '已反转';
-    default:
-      return '未知';
-  }
-}
-
 export const nettingExportColumns: CsvColumn<API.FinanceNetting>[] = [
   { header: '对冲单号', value: (row) => row.nettingNo },
-  { header: '状态', value: (row) => nettingStatusText(row.status) },
   { header: '结算单位', value: (row) => row.settlementPartyName },
   { header: '原币币种', value: (row) => row.currency },
   { header: '抵销金额', kind: 'number', value: (row) => csvAmount(row.amount) },
@@ -53,17 +36,5 @@ export const nettingExportColumns: CsvColumn<API.FinanceNetting>[] = [
   {
     header: '创建时间',
     value: (row) => (row.createdAt ? formatDate(row.createdAt) : ''),
-  },
-  {
-    header: '确认时间',
-    value: (row) => (row.confirmedAt ? formatDate(row.confirmedAt) : ''),
-  },
-  {
-    header: '取消时间',
-    value: (row) => (row.cancelledAt ? formatDate(row.cancelledAt) : ''),
-  },
-  {
-    header: '反转时间',
-    value: (row) => (row.reversedAt ? formatDate(row.reversedAt) : ''),
   },
 ];

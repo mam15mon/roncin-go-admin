@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeesupplementrequest"
@@ -534,21 +533,6 @@ func (_c *OrderFeeSupplementRequestCreate) AddFees(v ...*OrderFee) *OrderFeeSupp
 		ids[i] = v[i].ID
 	}
 	return _c.AddFeeIDs(ids...)
-}
-
-// AddCommissionAdjustmentIDs adds the "commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (_c *OrderFeeSupplementRequestCreate) AddCommissionAdjustmentIDs(ids ...uuid.UUID) *OrderFeeSupplementRequestCreate {
-	_c.mutation.AddCommissionAdjustmentIDs(ids...)
-	return _c
-}
-
-// AddCommissionAdjustments adds the "commission_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_c *OrderFeeSupplementRequestCreate) AddCommissionAdjustments(v ...*FinanceCommissionAdjustment) *OrderFeeSupplementRequestCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddCommissionAdjustmentIDs(ids...)
 }
 
 // Mutation returns the OrderFeeSupplementRequestMutation object of the builder.
@@ -1082,22 +1066,6 @@ func (_c *OrderFeeSupplementRequestCreate) createSpec() (*OrderFeeSupplementRequ
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(orderfee.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.CommissionAdjustmentsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   orderfeesupplementrequest.CommissionAdjustmentsTable,
-			Columns: []string{orderfeesupplementrequest.CommissionAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

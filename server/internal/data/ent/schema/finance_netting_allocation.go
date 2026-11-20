@@ -25,9 +25,7 @@ func (FinanceNettingAllocation) Fields() []ent.Field {
 		field.String("bill_no").NotEmpty().MaxLen(64).Immutable(),
 		field.Enum("direction").Values("RECEIVABLE", "PAYABLE").Immutable(),
 		field.String("amount").SchemaType(map[string]string{dialect.Postgres: "numeric(28,8)"}).Immutable(),
-		// 草稿确认时按已锁账单重算；已确认后的金额由状态机保护。
 		field.String("base_currency_amount").SchemaType(map[string]string{dialect.Postgres: "numeric(28,8)"}),
-		field.Bool("active").Default(false),
 	}
 }
 
@@ -41,8 +39,8 @@ func (FinanceNettingAllocation) Edges() []ent.Edge {
 
 func (FinanceNettingAllocation) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("netting_id", "active"),
-		index.Fields("bill_id", "active"),
+		index.Fields("netting_id"),
+		index.Fields("bill_id"),
 		index.Fields("netting_id", "bill_id").Unique().StorageKey("netting_allocation_pair_unique"),
 	}
 }

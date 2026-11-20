@@ -12,7 +12,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	financeinvoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	financeinvoicebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
-	financenettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 )
 
 // addTestBillInvoice 构造已有合法登记事实，供非发票领域的核销测试使用，不跳过开票准入。
@@ -93,14 +92,14 @@ func TestFinanceBillBusinessStatusFilterPostgres(t *testing.T) {
 		addTestBillInvoice(t, data, invoiceFull, "100", f.actorID)
 		pureNetting := newBill("pure-netting")
 		addTestBillInvoice(t, data, pureNetting, "100", f.actorID)
-		f.createNetting("pure-netting", financenettingent.StatusCONFIRMED, pureNetting, "20", true)
+		f.createNetting("pure-netting", "CONFIRMED", pureNetting, "20", true)
 		partlyVerified := newBill("partly-verified")
 		addTestBillInvoice(t, data, partlyVerified, "100", f.actorID)
 		verify("partly-verified", partlyVerified, "20")
 		done := newBill("done")
 		addTestBillInvoice(t, data, done, "100", f.actorID)
 		verify("done", done, "40")
-		f.createNetting("done", financenettingent.StatusCONFIRMED, done, "60", true)
+		f.createNetting("done", "CONFIRMED", done, "60", true)
 		exempt := newBill("exempt")
 		exemption, err := data.db.FinanceInvoiceExemption.Create().SetOrganizationID(f.organizationID).
 			SetBillID(exempt.ID).SetMarkedBy(f.actorID).SetReason("已批准免票").Save(ctx)

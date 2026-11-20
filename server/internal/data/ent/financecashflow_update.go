@@ -15,7 +15,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 )
 
 // FinanceCashflowUpdate is the builder for updating FinanceCashflow entities.
@@ -47,20 +46,6 @@ func (_u *FinanceCashflowUpdate) SetSearchKeywords(v string) *FinanceCashflowUpd
 func (_u *FinanceCashflowUpdate) SetNillableSearchKeywords(v *string) *FinanceCashflowUpdate {
 	if v != nil {
 		_u.SetSearchKeywords(*v)
-	}
-	return _u
-}
-
-// SetStatus sets the "status" field.
-func (_u *FinanceCashflowUpdate) SetStatus(v financecashflow.Status) *FinanceCashflowUpdate {
-	_u.mutation.SetStatus(v)
-	return _u
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *FinanceCashflowUpdate) SetNillableStatus(v *financecashflow.Status) *FinanceCashflowUpdate {
-	if v != nil {
-		_u.SetStatus(*v)
 	}
 	return _u
 }
@@ -188,144 +173,6 @@ func (_u *FinanceCashflowUpdate) AddVersion(v int64) *FinanceCashflowUpdate {
 	return _u
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (_u *FinanceCashflowUpdate) SetConfirmedAt(v time.Time) *FinanceCashflowUpdate {
-	_u.mutation.SetConfirmedAt(v)
-	return _u
-}
-
-// SetNillableConfirmedAt sets the "confirmed_at" field if the given value is not nil.
-func (_u *FinanceCashflowUpdate) SetNillableConfirmedAt(v *time.Time) *FinanceCashflowUpdate {
-	if v != nil {
-		_u.SetConfirmedAt(*v)
-	}
-	return _u
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (_u *FinanceCashflowUpdate) ClearConfirmedAt() *FinanceCashflowUpdate {
-	_u.mutation.ClearConfirmedAt()
-	return _u
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (_u *FinanceCashflowUpdate) SetConfirmedBy(v uuid.UUID) *FinanceCashflowUpdate {
-	_u.mutation.SetConfirmedBy(v)
-	return _u
-}
-
-// SetNillableConfirmedBy sets the "confirmed_by" field if the given value is not nil.
-func (_u *FinanceCashflowUpdate) SetNillableConfirmedBy(v *uuid.UUID) *FinanceCashflowUpdate {
-	if v != nil {
-		_u.SetConfirmedBy(*v)
-	}
-	return _u
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (_u *FinanceCashflowUpdate) ClearConfirmedBy() *FinanceCashflowUpdate {
-	_u.mutation.ClearConfirmedBy()
-	return _u
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (_u *FinanceCashflowUpdate) SetCancelledAt(v time.Time) *FinanceCashflowUpdate {
-	_u.mutation.SetCancelledAt(v)
-	return _u
-}
-
-// SetNillableCancelledAt sets the "cancelled_at" field if the given value is not nil.
-func (_u *FinanceCashflowUpdate) SetNillableCancelledAt(v *time.Time) *FinanceCashflowUpdate {
-	if v != nil {
-		_u.SetCancelledAt(*v)
-	}
-	return _u
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (_u *FinanceCashflowUpdate) ClearCancelledAt() *FinanceCashflowUpdate {
-	_u.mutation.ClearCancelledAt()
-	return _u
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (_u *FinanceCashflowUpdate) SetCancelledBy(v uuid.UUID) *FinanceCashflowUpdate {
-	_u.mutation.SetCancelledBy(v)
-	return _u
-}
-
-// SetNillableCancelledBy sets the "cancelled_by" field if the given value is not nil.
-func (_u *FinanceCashflowUpdate) SetNillableCancelledBy(v *uuid.UUID) *FinanceCashflowUpdate {
-	if v != nil {
-		_u.SetCancelledBy(*v)
-	}
-	return _u
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (_u *FinanceCashflowUpdate) ClearCancelledBy() *FinanceCashflowUpdate {
-	_u.mutation.ClearCancelledBy()
-	return _u
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (_u *FinanceCashflowUpdate) SetCancellationReason(v string) *FinanceCashflowUpdate {
-	_u.mutation.SetCancellationReason(v)
-	return _u
-}
-
-// SetNillableCancellationReason sets the "cancellation_reason" field if the given value is not nil.
-func (_u *FinanceCashflowUpdate) SetNillableCancellationReason(v *string) *FinanceCashflowUpdate {
-	if v != nil {
-		_u.SetCancellationReason(*v)
-	}
-	return _u
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (_u *FinanceCashflowUpdate) ClearCancellationReason() *FinanceCashflowUpdate {
-	_u.mutation.ClearCancellationReason()
-	return _u
-}
-
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID.
-func (_u *FinanceCashflowUpdate) SetConfirmedByUserID(id uuid.UUID) *FinanceCashflowUpdate {
-	_u.mutation.SetConfirmedByUserID(id)
-	return _u
-}
-
-// SetNillableConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceCashflowUpdate) SetNillableConfirmedByUserID(id *uuid.UUID) *FinanceCashflowUpdate {
-	if id != nil {
-		_u = _u.SetConfirmedByUserID(*id)
-	}
-	return _u
-}
-
-// SetConfirmedByUser sets the "confirmed_by_user" edge to the User entity.
-func (_u *FinanceCashflowUpdate) SetConfirmedByUser(v *User) *FinanceCashflowUpdate {
-	return _u.SetConfirmedByUserID(v.ID)
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID.
-func (_u *FinanceCashflowUpdate) SetCancelledByUserID(id uuid.UUID) *FinanceCashflowUpdate {
-	_u.mutation.SetCancelledByUserID(id)
-	return _u
-}
-
-// SetNillableCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceCashflowUpdate) SetNillableCancelledByUserID(id *uuid.UUID) *FinanceCashflowUpdate {
-	if id != nil {
-		_u = _u.SetCancelledByUserID(*id)
-	}
-	return _u
-}
-
-// SetCancelledByUser sets the "cancelled_by_user" edge to the User entity.
-func (_u *FinanceCashflowUpdate) SetCancelledByUser(v *User) *FinanceCashflowUpdate {
-	return _u.SetCancelledByUserID(v.ID)
-}
-
 // AddVerificationAllocationIDs adds the "verification_allocations" edge to the FinanceVerificationAllocation entity by IDs.
 func (_u *FinanceCashflowUpdate) AddVerificationAllocationIDs(ids ...uuid.UUID) *FinanceCashflowUpdate {
 	_u.mutation.AddVerificationAllocationIDs(ids...)
@@ -344,18 +191,6 @@ func (_u *FinanceCashflowUpdate) AddVerificationAllocations(v ...*FinanceVerific
 // Mutation returns the FinanceCashflowMutation object of the builder.
 func (_u *FinanceCashflowUpdate) Mutation() *FinanceCashflowMutation {
 	return _u.mutation
-}
-
-// ClearConfirmedByUser clears the "confirmed_by_user" edge to the User entity.
-func (_u *FinanceCashflowUpdate) ClearConfirmedByUser() *FinanceCashflowUpdate {
-	_u.mutation.ClearConfirmedByUser()
-	return _u
-}
-
-// ClearCancelledByUser clears the "cancelled_by_user" edge to the User entity.
-func (_u *FinanceCashflowUpdate) ClearCancelledByUser() *FinanceCashflowUpdate {
-	_u.mutation.ClearCancelledByUser()
-	return _u
 }
 
 // ClearVerificationAllocations clears all "verification_allocations" edges to the FinanceVerificationAllocation entity.
@@ -423,11 +258,6 @@ func (_u *FinanceCashflowUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FinanceCashflowUpdate) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := financecashflow.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceCashflow.status": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.TransactionDate(); ok {
 		if err := financecashflow.TransactionDateValidator(v); err != nil {
 			return &ValidationError{Name: "transaction_date", err: fmt.Errorf(`ent: validator failed for field "FinanceCashflow.transaction_date": %w`, err)}
@@ -458,11 +288,6 @@ func (_u *FinanceCashflowUpdate) check() error {
 			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "FinanceCashflow.note": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.CancellationReason(); ok {
-		if err := financecashflow.CancellationReasonValidator(v); err != nil {
-			return &ValidationError{Name: "cancellation_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceCashflow.cancellation_reason": %w`, err)}
-		}
-	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "FinanceCashflow.organization"`)
 	}
@@ -489,9 +314,6 @@ func (_u *FinanceCashflowUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if value, ok := _u.mutation.SearchKeywords(); ok {
 		_spec.SetField(financecashflow.FieldSearchKeywords, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(financecashflow.FieldStatus, field.TypeEnum, value)
 	}
 	if _u.mutation.ExchangeRateSettingIDCleared() {
 		_spec.ClearField(financecashflow.FieldExchangeRateSettingID, field.TypeUUID)
@@ -528,82 +350,6 @@ func (_u *FinanceCashflowUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
 		_spec.AddField(financecashflow.FieldVersion, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.ConfirmedAt(); ok {
-		_spec.SetField(financecashflow.FieldConfirmedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ConfirmedAtCleared() {
-		_spec.ClearField(financecashflow.FieldConfirmedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.CancelledAt(); ok {
-		_spec.SetField(financecashflow.FieldCancelledAt, field.TypeTime, value)
-	}
-	if _u.mutation.CancelledAtCleared() {
-		_spec.ClearField(financecashflow.FieldCancelledAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.CancellationReason(); ok {
-		_spec.SetField(financecashflow.FieldCancellationReason, field.TypeString, value)
-	}
-	if _u.mutation.CancellationReasonCleared() {
-		_spec.ClearField(financecashflow.FieldCancellationReason, field.TypeString)
-	}
-	if _u.mutation.ConfirmedByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financecashflow.ConfirmedByUserTable,
-			Columns: []string{financecashflow.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ConfirmedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financecashflow.ConfirmedByUserTable,
-			Columns: []string{financecashflow.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.CancelledByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financecashflow.CancelledByUserTable,
-			Columns: []string{financecashflow.CancelledByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CancelledByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financecashflow.CancelledByUserTable,
-			Columns: []string{financecashflow.CancelledByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.VerificationAllocationsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -686,20 +432,6 @@ func (_u *FinanceCashflowUpdateOne) SetSearchKeywords(v string) *FinanceCashflow
 func (_u *FinanceCashflowUpdateOne) SetNillableSearchKeywords(v *string) *FinanceCashflowUpdateOne {
 	if v != nil {
 		_u.SetSearchKeywords(*v)
-	}
-	return _u
-}
-
-// SetStatus sets the "status" field.
-func (_u *FinanceCashflowUpdateOne) SetStatus(v financecashflow.Status) *FinanceCashflowUpdateOne {
-	_u.mutation.SetStatus(v)
-	return _u
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *FinanceCashflowUpdateOne) SetNillableStatus(v *financecashflow.Status) *FinanceCashflowUpdateOne {
-	if v != nil {
-		_u.SetStatus(*v)
 	}
 	return _u
 }
@@ -827,144 +559,6 @@ func (_u *FinanceCashflowUpdateOne) AddVersion(v int64) *FinanceCashflowUpdateOn
 	return _u
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (_u *FinanceCashflowUpdateOne) SetConfirmedAt(v time.Time) *FinanceCashflowUpdateOne {
-	_u.mutation.SetConfirmedAt(v)
-	return _u
-}
-
-// SetNillableConfirmedAt sets the "confirmed_at" field if the given value is not nil.
-func (_u *FinanceCashflowUpdateOne) SetNillableConfirmedAt(v *time.Time) *FinanceCashflowUpdateOne {
-	if v != nil {
-		_u.SetConfirmedAt(*v)
-	}
-	return _u
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (_u *FinanceCashflowUpdateOne) ClearConfirmedAt() *FinanceCashflowUpdateOne {
-	_u.mutation.ClearConfirmedAt()
-	return _u
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (_u *FinanceCashflowUpdateOne) SetConfirmedBy(v uuid.UUID) *FinanceCashflowUpdateOne {
-	_u.mutation.SetConfirmedBy(v)
-	return _u
-}
-
-// SetNillableConfirmedBy sets the "confirmed_by" field if the given value is not nil.
-func (_u *FinanceCashflowUpdateOne) SetNillableConfirmedBy(v *uuid.UUID) *FinanceCashflowUpdateOne {
-	if v != nil {
-		_u.SetConfirmedBy(*v)
-	}
-	return _u
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (_u *FinanceCashflowUpdateOne) ClearConfirmedBy() *FinanceCashflowUpdateOne {
-	_u.mutation.ClearConfirmedBy()
-	return _u
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (_u *FinanceCashflowUpdateOne) SetCancelledAt(v time.Time) *FinanceCashflowUpdateOne {
-	_u.mutation.SetCancelledAt(v)
-	return _u
-}
-
-// SetNillableCancelledAt sets the "cancelled_at" field if the given value is not nil.
-func (_u *FinanceCashflowUpdateOne) SetNillableCancelledAt(v *time.Time) *FinanceCashflowUpdateOne {
-	if v != nil {
-		_u.SetCancelledAt(*v)
-	}
-	return _u
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (_u *FinanceCashflowUpdateOne) ClearCancelledAt() *FinanceCashflowUpdateOne {
-	_u.mutation.ClearCancelledAt()
-	return _u
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (_u *FinanceCashflowUpdateOne) SetCancelledBy(v uuid.UUID) *FinanceCashflowUpdateOne {
-	_u.mutation.SetCancelledBy(v)
-	return _u
-}
-
-// SetNillableCancelledBy sets the "cancelled_by" field if the given value is not nil.
-func (_u *FinanceCashflowUpdateOne) SetNillableCancelledBy(v *uuid.UUID) *FinanceCashflowUpdateOne {
-	if v != nil {
-		_u.SetCancelledBy(*v)
-	}
-	return _u
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (_u *FinanceCashflowUpdateOne) ClearCancelledBy() *FinanceCashflowUpdateOne {
-	_u.mutation.ClearCancelledBy()
-	return _u
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (_u *FinanceCashflowUpdateOne) SetCancellationReason(v string) *FinanceCashflowUpdateOne {
-	_u.mutation.SetCancellationReason(v)
-	return _u
-}
-
-// SetNillableCancellationReason sets the "cancellation_reason" field if the given value is not nil.
-func (_u *FinanceCashflowUpdateOne) SetNillableCancellationReason(v *string) *FinanceCashflowUpdateOne {
-	if v != nil {
-		_u.SetCancellationReason(*v)
-	}
-	return _u
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (_u *FinanceCashflowUpdateOne) ClearCancellationReason() *FinanceCashflowUpdateOne {
-	_u.mutation.ClearCancellationReason()
-	return _u
-}
-
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID.
-func (_u *FinanceCashflowUpdateOne) SetConfirmedByUserID(id uuid.UUID) *FinanceCashflowUpdateOne {
-	_u.mutation.SetConfirmedByUserID(id)
-	return _u
-}
-
-// SetNillableConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceCashflowUpdateOne) SetNillableConfirmedByUserID(id *uuid.UUID) *FinanceCashflowUpdateOne {
-	if id != nil {
-		_u = _u.SetConfirmedByUserID(*id)
-	}
-	return _u
-}
-
-// SetConfirmedByUser sets the "confirmed_by_user" edge to the User entity.
-func (_u *FinanceCashflowUpdateOne) SetConfirmedByUser(v *User) *FinanceCashflowUpdateOne {
-	return _u.SetConfirmedByUserID(v.ID)
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID.
-func (_u *FinanceCashflowUpdateOne) SetCancelledByUserID(id uuid.UUID) *FinanceCashflowUpdateOne {
-	_u.mutation.SetCancelledByUserID(id)
-	return _u
-}
-
-// SetNillableCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceCashflowUpdateOne) SetNillableCancelledByUserID(id *uuid.UUID) *FinanceCashflowUpdateOne {
-	if id != nil {
-		_u = _u.SetCancelledByUserID(*id)
-	}
-	return _u
-}
-
-// SetCancelledByUser sets the "cancelled_by_user" edge to the User entity.
-func (_u *FinanceCashflowUpdateOne) SetCancelledByUser(v *User) *FinanceCashflowUpdateOne {
-	return _u.SetCancelledByUserID(v.ID)
-}
-
 // AddVerificationAllocationIDs adds the "verification_allocations" edge to the FinanceVerificationAllocation entity by IDs.
 func (_u *FinanceCashflowUpdateOne) AddVerificationAllocationIDs(ids ...uuid.UUID) *FinanceCashflowUpdateOne {
 	_u.mutation.AddVerificationAllocationIDs(ids...)
@@ -983,18 +577,6 @@ func (_u *FinanceCashflowUpdateOne) AddVerificationAllocations(v ...*FinanceVeri
 // Mutation returns the FinanceCashflowMutation object of the builder.
 func (_u *FinanceCashflowUpdateOne) Mutation() *FinanceCashflowMutation {
 	return _u.mutation
-}
-
-// ClearConfirmedByUser clears the "confirmed_by_user" edge to the User entity.
-func (_u *FinanceCashflowUpdateOne) ClearConfirmedByUser() *FinanceCashflowUpdateOne {
-	_u.mutation.ClearConfirmedByUser()
-	return _u
-}
-
-// ClearCancelledByUser clears the "cancelled_by_user" edge to the User entity.
-func (_u *FinanceCashflowUpdateOne) ClearCancelledByUser() *FinanceCashflowUpdateOne {
-	_u.mutation.ClearCancelledByUser()
-	return _u
 }
 
 // ClearVerificationAllocations clears all "verification_allocations" edges to the FinanceVerificationAllocation entity.
@@ -1075,11 +657,6 @@ func (_u *FinanceCashflowUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FinanceCashflowUpdateOne) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := financecashflow.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceCashflow.status": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.TransactionDate(); ok {
 		if err := financecashflow.TransactionDateValidator(v); err != nil {
 			return &ValidationError{Name: "transaction_date", err: fmt.Errorf(`ent: validator failed for field "FinanceCashflow.transaction_date": %w`, err)}
@@ -1108,11 +685,6 @@ func (_u *FinanceCashflowUpdateOne) check() error {
 	if v, ok := _u.mutation.Note(); ok {
 		if err := financecashflow.NoteValidator(v); err != nil {
 			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "FinanceCashflow.note": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.CancellationReason(); ok {
-		if err := financecashflow.CancellationReasonValidator(v); err != nil {
-			return &ValidationError{Name: "cancellation_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceCashflow.cancellation_reason": %w`, err)}
 		}
 	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
@@ -1159,9 +731,6 @@ func (_u *FinanceCashflowUpdateOne) sqlSave(ctx context.Context) (_node *Finance
 	if value, ok := _u.mutation.SearchKeywords(); ok {
 		_spec.SetField(financecashflow.FieldSearchKeywords, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(financecashflow.FieldStatus, field.TypeEnum, value)
-	}
 	if _u.mutation.ExchangeRateSettingIDCleared() {
 		_spec.ClearField(financecashflow.FieldExchangeRateSettingID, field.TypeUUID)
 	}
@@ -1197,82 +766,6 @@ func (_u *FinanceCashflowUpdateOne) sqlSave(ctx context.Context) (_node *Finance
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
 		_spec.AddField(financecashflow.FieldVersion, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.ConfirmedAt(); ok {
-		_spec.SetField(financecashflow.FieldConfirmedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ConfirmedAtCleared() {
-		_spec.ClearField(financecashflow.FieldConfirmedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.CancelledAt(); ok {
-		_spec.SetField(financecashflow.FieldCancelledAt, field.TypeTime, value)
-	}
-	if _u.mutation.CancelledAtCleared() {
-		_spec.ClearField(financecashflow.FieldCancelledAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.CancellationReason(); ok {
-		_spec.SetField(financecashflow.FieldCancellationReason, field.TypeString, value)
-	}
-	if _u.mutation.CancellationReasonCleared() {
-		_spec.ClearField(financecashflow.FieldCancellationReason, field.TypeString)
-	}
-	if _u.mutation.ConfirmedByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financecashflow.ConfirmedByUserTable,
-			Columns: []string{financecashflow.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ConfirmedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financecashflow.ConfirmedByUserTable,
-			Columns: []string{financecashflow.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.CancelledByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financecashflow.CancelledByUserTable,
-			Columns: []string{financecashflow.CancelledByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.CancelledByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financecashflow.CancelledByUserTable,
-			Columns: []string{financecashflow.CancelledByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.VerificationAllocationsCleared() {
 		edge := &sqlgraph.EdgeSpec{

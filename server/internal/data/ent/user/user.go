@@ -78,36 +78,8 @@ const (
 	EdgeCancelledFinanceInvoices = "cancelled_finance_invoices"
 	// EdgeRedFlushedFinanceInvoices holds the string denoting the red_flushed_finance_invoices edge name in mutations.
 	EdgeRedFlushedFinanceInvoices = "red_flushed_finance_invoices"
-	// EdgeConfirmedFinanceCashflows holds the string denoting the confirmed_finance_cashflows edge name in mutations.
-	EdgeConfirmedFinanceCashflows = "confirmed_finance_cashflows"
-	// EdgeCancelledFinanceCashflows holds the string denoting the cancelled_finance_cashflows edge name in mutations.
-	EdgeCancelledFinanceCashflows = "cancelled_finance_cashflows"
-	// EdgeReversedFinanceVerifications holds the string denoting the reversed_finance_verifications edge name in mutations.
-	EdgeReversedFinanceVerifications = "reversed_finance_verifications"
-	// EdgeConfirmedFinanceNettings holds the string denoting the confirmed_finance_nettings edge name in mutations.
-	EdgeConfirmedFinanceNettings = "confirmed_finance_nettings"
-	// EdgeCancelledFinanceNettings holds the string denoting the cancelled_finance_nettings edge name in mutations.
-	EdgeCancelledFinanceNettings = "cancelled_finance_nettings"
-	// EdgeReversedFinanceNettings holds the string denoting the reversed_finance_nettings edge name in mutations.
-	EdgeReversedFinanceNettings = "reversed_finance_nettings"
-	// EdgeFinanceCommissions holds the string denoting the finance_commissions edge name in mutations.
-	EdgeFinanceCommissions = "finance_commissions"
-	// EdgeConfirmedFinanceCommissions holds the string denoting the confirmed_finance_commissions edge name in mutations.
-	EdgeConfirmedFinanceCommissions = "confirmed_finance_commissions"
-	// EdgePaidFinanceCommissions holds the string denoting the paid_finance_commissions edge name in mutations.
-	EdgePaidFinanceCommissions = "paid_finance_commissions"
-	// EdgeCancelledFinanceCommissions holds the string denoting the cancelled_finance_commissions edge name in mutations.
-	EdgeCancelledFinanceCommissions = "cancelled_finance_commissions"
-	// EdgeFinanceCommissionAdjustments holds the string denoting the finance_commission_adjustments edge name in mutations.
-	EdgeFinanceCommissionAdjustments = "finance_commission_adjustments"
 	// EdgeOrderCommissionAttributions holds the string denoting the order_commission_attributions edge name in mutations.
 	EdgeOrderCommissionAttributions = "order_commission_attributions"
-	// EdgeConfirmedFinanceCommissionAdjustments holds the string denoting the confirmed_finance_commission_adjustments edge name in mutations.
-	EdgeConfirmedFinanceCommissionAdjustments = "confirmed_finance_commission_adjustments"
-	// EdgePaidFinanceCommissionAdjustments holds the string denoting the paid_finance_commission_adjustments edge name in mutations.
-	EdgePaidFinanceCommissionAdjustments = "paid_finance_commission_adjustments"
-	// EdgeCancelledFinanceCommissionAdjustments holds the string denoting the cancelled_finance_commission_adjustments edge name in mutations.
-	EdgeCancelledFinanceCommissionAdjustments = "cancelled_finance_commission_adjustments"
 	// EdgeUpdatedFinanceCustomSettings holds the string denoting the updated_finance_custom_settings edge name in mutations.
 	EdgeUpdatedFinanceCustomSettings = "updated_finance_custom_settings"
 	// EdgeCreatedEnterpriseResources holds the string denoting the created_enterprise_resources edge name in mutations.
@@ -261,83 +233,6 @@ const (
 	RedFlushedFinanceInvoicesInverseTable = "finance_invoices"
 	// RedFlushedFinanceInvoicesColumn is the table column denoting the red_flushed_finance_invoices relation/edge.
 	RedFlushedFinanceInvoicesColumn = "red_flushed_by"
-	// ConfirmedFinanceCashflowsTable is the table that holds the confirmed_finance_cashflows relation/edge.
-	ConfirmedFinanceCashflowsTable = "finance_cashflows"
-	// ConfirmedFinanceCashflowsInverseTable is the table name for the FinanceCashflow entity.
-	// It exists in this package in order to avoid circular dependency with the "financecashflow" package.
-	ConfirmedFinanceCashflowsInverseTable = "finance_cashflows"
-	// ConfirmedFinanceCashflowsColumn is the table column denoting the confirmed_finance_cashflows relation/edge.
-	ConfirmedFinanceCashflowsColumn = "confirmed_by"
-	// CancelledFinanceCashflowsTable is the table that holds the cancelled_finance_cashflows relation/edge.
-	CancelledFinanceCashflowsTable = "finance_cashflows"
-	// CancelledFinanceCashflowsInverseTable is the table name for the FinanceCashflow entity.
-	// It exists in this package in order to avoid circular dependency with the "financecashflow" package.
-	CancelledFinanceCashflowsInverseTable = "finance_cashflows"
-	// CancelledFinanceCashflowsColumn is the table column denoting the cancelled_finance_cashflows relation/edge.
-	CancelledFinanceCashflowsColumn = "cancelled_by"
-	// ReversedFinanceVerificationsTable is the table that holds the reversed_finance_verifications relation/edge.
-	ReversedFinanceVerificationsTable = "finance_verifications"
-	// ReversedFinanceVerificationsInverseTable is the table name for the FinanceVerification entity.
-	// It exists in this package in order to avoid circular dependency with the "financeverification" package.
-	ReversedFinanceVerificationsInverseTable = "finance_verifications"
-	// ReversedFinanceVerificationsColumn is the table column denoting the reversed_finance_verifications relation/edge.
-	ReversedFinanceVerificationsColumn = "reversed_by"
-	// ConfirmedFinanceNettingsTable is the table that holds the confirmed_finance_nettings relation/edge.
-	ConfirmedFinanceNettingsTable = "finance_nettings"
-	// ConfirmedFinanceNettingsInverseTable is the table name for the FinanceNetting entity.
-	// It exists in this package in order to avoid circular dependency with the "financenetting" package.
-	ConfirmedFinanceNettingsInverseTable = "finance_nettings"
-	// ConfirmedFinanceNettingsColumn is the table column denoting the confirmed_finance_nettings relation/edge.
-	ConfirmedFinanceNettingsColumn = "confirmed_by"
-	// CancelledFinanceNettingsTable is the table that holds the cancelled_finance_nettings relation/edge.
-	CancelledFinanceNettingsTable = "finance_nettings"
-	// CancelledFinanceNettingsInverseTable is the table name for the FinanceNetting entity.
-	// It exists in this package in order to avoid circular dependency with the "financenetting" package.
-	CancelledFinanceNettingsInverseTable = "finance_nettings"
-	// CancelledFinanceNettingsColumn is the table column denoting the cancelled_finance_nettings relation/edge.
-	CancelledFinanceNettingsColumn = "cancelled_by"
-	// ReversedFinanceNettingsTable is the table that holds the reversed_finance_nettings relation/edge.
-	ReversedFinanceNettingsTable = "finance_nettings"
-	// ReversedFinanceNettingsInverseTable is the table name for the FinanceNetting entity.
-	// It exists in this package in order to avoid circular dependency with the "financenetting" package.
-	ReversedFinanceNettingsInverseTable = "finance_nettings"
-	// ReversedFinanceNettingsColumn is the table column denoting the reversed_finance_nettings relation/edge.
-	ReversedFinanceNettingsColumn = "reversed_by"
-	// FinanceCommissionsTable is the table that holds the finance_commissions relation/edge.
-	FinanceCommissionsTable = "finance_commissions"
-	// FinanceCommissionsInverseTable is the table name for the FinanceCommission entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommission" package.
-	FinanceCommissionsInverseTable = "finance_commissions"
-	// FinanceCommissionsColumn is the table column denoting the finance_commissions relation/edge.
-	FinanceCommissionsColumn = "employee_id"
-	// ConfirmedFinanceCommissionsTable is the table that holds the confirmed_finance_commissions relation/edge.
-	ConfirmedFinanceCommissionsTable = "finance_commissions"
-	// ConfirmedFinanceCommissionsInverseTable is the table name for the FinanceCommission entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommission" package.
-	ConfirmedFinanceCommissionsInverseTable = "finance_commissions"
-	// ConfirmedFinanceCommissionsColumn is the table column denoting the confirmed_finance_commissions relation/edge.
-	ConfirmedFinanceCommissionsColumn = "confirmed_by"
-	// PaidFinanceCommissionsTable is the table that holds the paid_finance_commissions relation/edge.
-	PaidFinanceCommissionsTable = "finance_commissions"
-	// PaidFinanceCommissionsInverseTable is the table name for the FinanceCommission entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommission" package.
-	PaidFinanceCommissionsInverseTable = "finance_commissions"
-	// PaidFinanceCommissionsColumn is the table column denoting the paid_finance_commissions relation/edge.
-	PaidFinanceCommissionsColumn = "paid_by"
-	// CancelledFinanceCommissionsTable is the table that holds the cancelled_finance_commissions relation/edge.
-	CancelledFinanceCommissionsTable = "finance_commissions"
-	// CancelledFinanceCommissionsInverseTable is the table name for the FinanceCommission entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommission" package.
-	CancelledFinanceCommissionsInverseTable = "finance_commissions"
-	// CancelledFinanceCommissionsColumn is the table column denoting the cancelled_finance_commissions relation/edge.
-	CancelledFinanceCommissionsColumn = "cancelled_by"
-	// FinanceCommissionAdjustmentsTable is the table that holds the finance_commission_adjustments relation/edge.
-	FinanceCommissionAdjustmentsTable = "finance_commission_adjustments"
-	// FinanceCommissionAdjustmentsInverseTable is the table name for the FinanceCommissionAdjustment entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommissionadjustment" package.
-	FinanceCommissionAdjustmentsInverseTable = "finance_commission_adjustments"
-	// FinanceCommissionAdjustmentsColumn is the table column denoting the finance_commission_adjustments relation/edge.
-	FinanceCommissionAdjustmentsColumn = "employee_id"
 	// OrderCommissionAttributionsTable is the table that holds the order_commission_attributions relation/edge.
 	OrderCommissionAttributionsTable = "order_commission_attributions"
 	// OrderCommissionAttributionsInverseTable is the table name for the OrderCommissionAttribution entity.
@@ -345,27 +240,6 @@ const (
 	OrderCommissionAttributionsInverseTable = "order_commission_attributions"
 	// OrderCommissionAttributionsColumn is the table column denoting the order_commission_attributions relation/edge.
 	OrderCommissionAttributionsColumn = "employee_id"
-	// ConfirmedFinanceCommissionAdjustmentsTable is the table that holds the confirmed_finance_commission_adjustments relation/edge.
-	ConfirmedFinanceCommissionAdjustmentsTable = "finance_commission_adjustments"
-	// ConfirmedFinanceCommissionAdjustmentsInverseTable is the table name for the FinanceCommissionAdjustment entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommissionadjustment" package.
-	ConfirmedFinanceCommissionAdjustmentsInverseTable = "finance_commission_adjustments"
-	// ConfirmedFinanceCommissionAdjustmentsColumn is the table column denoting the confirmed_finance_commission_adjustments relation/edge.
-	ConfirmedFinanceCommissionAdjustmentsColumn = "confirmed_by"
-	// PaidFinanceCommissionAdjustmentsTable is the table that holds the paid_finance_commission_adjustments relation/edge.
-	PaidFinanceCommissionAdjustmentsTable = "finance_commission_adjustments"
-	// PaidFinanceCommissionAdjustmentsInverseTable is the table name for the FinanceCommissionAdjustment entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommissionadjustment" package.
-	PaidFinanceCommissionAdjustmentsInverseTable = "finance_commission_adjustments"
-	// PaidFinanceCommissionAdjustmentsColumn is the table column denoting the paid_finance_commission_adjustments relation/edge.
-	PaidFinanceCommissionAdjustmentsColumn = "paid_by"
-	// CancelledFinanceCommissionAdjustmentsTable is the table that holds the cancelled_finance_commission_adjustments relation/edge.
-	CancelledFinanceCommissionAdjustmentsTable = "finance_commission_adjustments"
-	// CancelledFinanceCommissionAdjustmentsInverseTable is the table name for the FinanceCommissionAdjustment entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommissionadjustment" package.
-	CancelledFinanceCommissionAdjustmentsInverseTable = "finance_commission_adjustments"
-	// CancelledFinanceCommissionAdjustmentsColumn is the table column denoting the cancelled_finance_commission_adjustments relation/edge.
-	CancelledFinanceCommissionAdjustmentsColumn = "cancelled_by"
 	// UpdatedFinanceCustomSettingsTable is the table that holds the updated_finance_custom_settings relation/edge.
 	UpdatedFinanceCustomSettingsTable = "finance_custom_settings"
 	// UpdatedFinanceCustomSettingsInverseTable is the table name for the FinanceCustomSetting entity.
@@ -964,160 +838,6 @@ func ByRedFlushedFinanceInvoices(term sql.OrderTerm, terms ...sql.OrderTerm) Ord
 	}
 }
 
-// ByConfirmedFinanceCashflowsCount orders the results by confirmed_finance_cashflows count.
-func ByConfirmedFinanceCashflowsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newConfirmedFinanceCashflowsStep(), opts...)
-	}
-}
-
-// ByConfirmedFinanceCashflows orders the results by confirmed_finance_cashflows terms.
-func ByConfirmedFinanceCashflows(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newConfirmedFinanceCashflowsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByCancelledFinanceCashflowsCount orders the results by cancelled_finance_cashflows count.
-func ByCancelledFinanceCashflowsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCancelledFinanceCashflowsStep(), opts...)
-	}
-}
-
-// ByCancelledFinanceCashflows orders the results by cancelled_finance_cashflows terms.
-func ByCancelledFinanceCashflows(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCancelledFinanceCashflowsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByReversedFinanceVerificationsCount orders the results by reversed_finance_verifications count.
-func ByReversedFinanceVerificationsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newReversedFinanceVerificationsStep(), opts...)
-	}
-}
-
-// ByReversedFinanceVerifications orders the results by reversed_finance_verifications terms.
-func ByReversedFinanceVerifications(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newReversedFinanceVerificationsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByConfirmedFinanceNettingsCount orders the results by confirmed_finance_nettings count.
-func ByConfirmedFinanceNettingsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newConfirmedFinanceNettingsStep(), opts...)
-	}
-}
-
-// ByConfirmedFinanceNettings orders the results by confirmed_finance_nettings terms.
-func ByConfirmedFinanceNettings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newConfirmedFinanceNettingsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByCancelledFinanceNettingsCount orders the results by cancelled_finance_nettings count.
-func ByCancelledFinanceNettingsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCancelledFinanceNettingsStep(), opts...)
-	}
-}
-
-// ByCancelledFinanceNettings orders the results by cancelled_finance_nettings terms.
-func ByCancelledFinanceNettings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCancelledFinanceNettingsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByReversedFinanceNettingsCount orders the results by reversed_finance_nettings count.
-func ByReversedFinanceNettingsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newReversedFinanceNettingsStep(), opts...)
-	}
-}
-
-// ByReversedFinanceNettings orders the results by reversed_finance_nettings terms.
-func ByReversedFinanceNettings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newReversedFinanceNettingsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByFinanceCommissionsCount orders the results by finance_commissions count.
-func ByFinanceCommissionsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newFinanceCommissionsStep(), opts...)
-	}
-}
-
-// ByFinanceCommissions orders the results by finance_commissions terms.
-func ByFinanceCommissions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newFinanceCommissionsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByConfirmedFinanceCommissionsCount orders the results by confirmed_finance_commissions count.
-func ByConfirmedFinanceCommissionsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newConfirmedFinanceCommissionsStep(), opts...)
-	}
-}
-
-// ByConfirmedFinanceCommissions orders the results by confirmed_finance_commissions terms.
-func ByConfirmedFinanceCommissions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newConfirmedFinanceCommissionsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByPaidFinanceCommissionsCount orders the results by paid_finance_commissions count.
-func ByPaidFinanceCommissionsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newPaidFinanceCommissionsStep(), opts...)
-	}
-}
-
-// ByPaidFinanceCommissions orders the results by paid_finance_commissions terms.
-func ByPaidFinanceCommissions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newPaidFinanceCommissionsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByCancelledFinanceCommissionsCount orders the results by cancelled_finance_commissions count.
-func ByCancelledFinanceCommissionsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCancelledFinanceCommissionsStep(), opts...)
-	}
-}
-
-// ByCancelledFinanceCommissions orders the results by cancelled_finance_commissions terms.
-func ByCancelledFinanceCommissions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCancelledFinanceCommissionsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByFinanceCommissionAdjustmentsCount orders the results by finance_commission_adjustments count.
-func ByFinanceCommissionAdjustmentsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newFinanceCommissionAdjustmentsStep(), opts...)
-	}
-}
-
-// ByFinanceCommissionAdjustments orders the results by finance_commission_adjustments terms.
-func ByFinanceCommissionAdjustments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newFinanceCommissionAdjustmentsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByOrderCommissionAttributionsCount orders the results by order_commission_attributions count.
 func ByOrderCommissionAttributionsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1129,48 +849,6 @@ func ByOrderCommissionAttributionsCount(opts ...sql.OrderTermOption) OrderOption
 func ByOrderCommissionAttributions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newOrderCommissionAttributionsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByConfirmedFinanceCommissionAdjustmentsCount orders the results by confirmed_finance_commission_adjustments count.
-func ByConfirmedFinanceCommissionAdjustmentsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newConfirmedFinanceCommissionAdjustmentsStep(), opts...)
-	}
-}
-
-// ByConfirmedFinanceCommissionAdjustments orders the results by confirmed_finance_commission_adjustments terms.
-func ByConfirmedFinanceCommissionAdjustments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newConfirmedFinanceCommissionAdjustmentsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByPaidFinanceCommissionAdjustmentsCount orders the results by paid_finance_commission_adjustments count.
-func ByPaidFinanceCommissionAdjustmentsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newPaidFinanceCommissionAdjustmentsStep(), opts...)
-	}
-}
-
-// ByPaidFinanceCommissionAdjustments orders the results by paid_finance_commission_adjustments terms.
-func ByPaidFinanceCommissionAdjustments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newPaidFinanceCommissionAdjustmentsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByCancelledFinanceCommissionAdjustmentsCount orders the results by cancelled_finance_commission_adjustments count.
-func ByCancelledFinanceCommissionAdjustmentsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCancelledFinanceCommissionAdjustmentsStep(), opts...)
-	}
-}
-
-// ByCancelledFinanceCommissionAdjustments orders the results by cancelled_finance_commission_adjustments terms.
-func ByCancelledFinanceCommissionAdjustments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCancelledFinanceCommissionAdjustmentsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -1761,109 +1439,11 @@ func newRedFlushedFinanceInvoicesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, RedFlushedFinanceInvoicesTable, RedFlushedFinanceInvoicesColumn),
 	)
 }
-func newConfirmedFinanceCashflowsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ConfirmedFinanceCashflowsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, ConfirmedFinanceCashflowsTable, ConfirmedFinanceCashflowsColumn),
-	)
-}
-func newCancelledFinanceCashflowsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CancelledFinanceCashflowsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CancelledFinanceCashflowsTable, CancelledFinanceCashflowsColumn),
-	)
-}
-func newReversedFinanceVerificationsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ReversedFinanceVerificationsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, ReversedFinanceVerificationsTable, ReversedFinanceVerificationsColumn),
-	)
-}
-func newConfirmedFinanceNettingsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ConfirmedFinanceNettingsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, ConfirmedFinanceNettingsTable, ConfirmedFinanceNettingsColumn),
-	)
-}
-func newCancelledFinanceNettingsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CancelledFinanceNettingsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CancelledFinanceNettingsTable, CancelledFinanceNettingsColumn),
-	)
-}
-func newReversedFinanceNettingsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ReversedFinanceNettingsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, ReversedFinanceNettingsTable, ReversedFinanceNettingsColumn),
-	)
-}
-func newFinanceCommissionsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(FinanceCommissionsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, FinanceCommissionsTable, FinanceCommissionsColumn),
-	)
-}
-func newConfirmedFinanceCommissionsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ConfirmedFinanceCommissionsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, ConfirmedFinanceCommissionsTable, ConfirmedFinanceCommissionsColumn),
-	)
-}
-func newPaidFinanceCommissionsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(PaidFinanceCommissionsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, PaidFinanceCommissionsTable, PaidFinanceCommissionsColumn),
-	)
-}
-func newCancelledFinanceCommissionsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CancelledFinanceCommissionsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CancelledFinanceCommissionsTable, CancelledFinanceCommissionsColumn),
-	)
-}
-func newFinanceCommissionAdjustmentsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(FinanceCommissionAdjustmentsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, FinanceCommissionAdjustmentsTable, FinanceCommissionAdjustmentsColumn),
-	)
-}
 func newOrderCommissionAttributionsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(OrderCommissionAttributionsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, OrderCommissionAttributionsTable, OrderCommissionAttributionsColumn),
-	)
-}
-func newConfirmedFinanceCommissionAdjustmentsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ConfirmedFinanceCommissionAdjustmentsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, ConfirmedFinanceCommissionAdjustmentsTable, ConfirmedFinanceCommissionAdjustmentsColumn),
-	)
-}
-func newPaidFinanceCommissionAdjustmentsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(PaidFinanceCommissionAdjustmentsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, PaidFinanceCommissionAdjustmentsTable, PaidFinanceCommissionAdjustmentsColumn),
-	)
-}
-func newCancelledFinanceCommissionAdjustmentsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CancelledFinanceCommissionAdjustmentsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CancelledFinanceCommissionAdjustmentsTable, CancelledFinanceCommissionAdjustmentsColumn),
 	)
 }
 func newUpdatedFinanceCustomSettingsStep() *sqlgraph.Step {

@@ -12,15 +12,9 @@ import (
 	feesettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/feesetting"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
+
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	correctionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeecorrectionrequest"
@@ -33,29 +27,6 @@ import (
 
 type settlementRepo struct {
 	data *Data
-}
-
-// financeCommissionLockNetAmount 汇总已确认、已发提成与调整的经济净额，供财务证据展示。
-func financeCommissionLockNetAmount(lines []*ent.FinanceCommissionLine, adjustments []*ent.FinanceCommissionAdjustment) (decimal.Decimal, error) {
-	result := decimal.Zero
-	for _, line := range lines {
-		amount, err := decimalOf(line.CommissionAmount)
-		if err != nil {
-			return decimal.Zero, err
-		}
-		result = result.Add(amount)
-	}
-	for _, adjustment := range adjustments {
-		amount, err := decimalOf(adjustment.Amount)
-		if err != nil {
-			return decimal.Zero, err
-		}
-		if adjustment.Direction == financecommissionadjustment.DirectionDECREASE {
-			amount = amount.Neg()
-		}
-		result = result.Add(amount)
-	}
-	return result, nil
 }
 
 // feeLedgerFinancialProgressPredicate 将费用的账单、开票和实际收付款状态下推到数据库。
@@ -82,13 +53,13 @@ func feeLedgerFinancialProgressPredicate(progress biz.FeeLedgerFinancialProgress
 			builder.WriteString("(COALESCE((SELECT SUM(fib.amount) FROM finance_invoice_bills AS fib JOIN finance_invoices AS fi ON fi.id=fib.invoice_id WHERE fib.bill_id=fb.id AND fib.active=TRUE AND fi.status=").Arg(financeinvoice.StatusISSUED).WriteString("),0) >= fb.total_amount) AND ")
 
 			writeVerifiedAmount := func() {
-				builder.WriteString("COALESCE((SELECT SUM(fva.amount) FROM finance_verification_allocations AS fva JOIN finance_verifications AS fv ON fv.id = fva.verification_id WHERE fva.bill_id = fb.id AND fva.active = TRUE AND fv.status = ").Arg(financeverification.StatusACTIVE)
+				builder.WriteString("COALESCE((SELECT SUM(fva.amount) FROM finance_verification_allocations AS fva JOIN finance_verifications AS fv ON fv.id = fva.verification_id WHERE fva.bill_id = fb.id")
 				builder.WriteString("), 0)")
 			}
 			writeSettledAmount := func() {
 				builder.WriteString("(")
 				writeVerifiedAmount()
-				builder.WriteString(" + COALESCE((SELECT SUM(fna.amount) FROM finance_netting_allocations AS fna JOIN finance_nettings AS fnt ON fnt.id = fna.netting_id WHERE fna.bill_id = fb.id AND fna.active = TRUE AND fnt.status = ").Arg(financenetting.StatusCONFIRMED)
+				builder.WriteString(" + COALESCE((SELECT SUM(fna.amount) FROM finance_netting_allocations AS fna JOIN finance_nettings AS fnt ON fnt.id = fna.netting_id WHERE fna.bill_id = fb.id")
 				builder.WriteString("), 0))")
 			}
 			switch progress {
@@ -135,16 +106,10 @@ func feeLedgerBillLineQuery(lineQuery *ent.FinanceBillLineQuery) {
 					)
 				}).
 				WithVerificationAllocations(func(allocationQuery *ent.FinanceVerificationAllocationQuery) {
-					allocationQuery.Where(
-						financeverificationallocation.ActiveEQ(true),
-						financeverificationallocation.HasVerificationWith(financeverification.StatusEQ(financeverification.StatusACTIVE)),
-					)
+					allocationQuery.Where()
 				}).
 				WithNettingAllocations(func(allocationQuery *ent.FinanceNettingAllocationQuery) {
-					allocationQuery.Where(
-						financenettingallocation.ActiveEQ(true),
-						financenettingallocation.HasNettingWith(financenetting.StatusEQ(financenetting.StatusCONFIRMED)),
-					)
+					allocationQuery.Where()
 				})
 		})
 }
@@ -205,25 +170,9 @@ func applyFeeLedgerBillProjection(ledgerItem *biz.FeeLedgerItem, billLines []*en
 	return nil
 }
 
-// feeLedgerOrderQuery 装载台账列表与订单详情共用的订单关系。提成线与调整单的
-// 仅加载已确认或已发提成（CONFIRMED/PAID，
-// 冲减方向在 financeCommissionLockNetAmount 中符号化）。
+// feeLedgerOrderQuery 装载台账列表与订单详情共用的订单关系。
 func feeLedgerOrderQuery(query *ent.OrderQuery) *ent.OrderQuery {
-	return query.
-		WithOrganization().
-		WithCustomer().
-		WithFinanceCommissionLines(func(lineQuery *ent.FinanceCommissionLineQuery) {
-			lineQuery.Where(
-				financecommissionline.HasCommissionWith(
-					financecommission.StatusIn(financecommission.StatusCONFIRMED, financecommission.StatusPAID),
-				),
-			)
-		}).
-		WithFinanceCommissionAdjustments(func(adjustmentQuery *ent.FinanceCommissionAdjustmentQuery) {
-			adjustmentQuery.Where(
-				financecommissionadjustment.StatusIn(financecommissionadjustment.StatusCONFIRMED, financecommissionadjustment.StatusPAID),
-			)
-		})
+	return query.WithOrganization().WithCustomer()
 }
 
 func NewSettlementRepo(data *Data) biz.SettlementRepo {

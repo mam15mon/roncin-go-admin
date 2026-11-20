@@ -1,9 +1,4 @@
-import {
-  CheckOutlined,
-  CloseCircleOutlined,
-  EyeOutlined,
-  RollbackOutlined,
-} from '@ant-design/icons';
+import { EyeOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -18,6 +13,7 @@ import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
 import {
+  AsyncPopconfirm,
   BusinessModal,
   type FinanceLedgerMetricCard,
   FinanceLedgerTemplate,
@@ -35,7 +31,6 @@ import {
   useFilterSettings,
 } from '@/components/ui/filter-settings';
 import { useListQueryState } from '@/components/ui/list-query-state';
-import { FinanceNettingStatus } from '@/enums.generated';
 import { ExchangeGainLossTag } from '@/features/finance/exchange-gain-loss';
 import {
   mapMatchedSummary,
@@ -44,10 +39,8 @@ import {
 } from '@/features/finance/ledger-summary';
 import { currencyOptionsQueryOptions } from '@/features/master-data/currencies';
 import {
-  settlementServiceCancelNetting,
-  settlementServiceConfirmNetting,
+  settlementServiceDeleteNetting,
   settlementServiceListNettings,
-  settlementServiceReverseNetting,
 } from '@/services/roncin/settlementService';
 import {
   ensureListResponse,
@@ -58,33 +51,16 @@ import {
 import { formatAmount, formatDate } from '@/utils/format';
 import { makeVersionActions } from '@/utils/versionActions';
 
-import { nettingExportColumns, nettingStatusText } from './ledgerExport';
+import { nettingExportColumns } from './ledgerExport';
 
 /** 台账内置搜索表单提交的筛选字段（keyword 等分页字段由模板统一注入，不在此声明） */
 type NettingLedgerFilterParams = {
   keyword?: string;
-  status?: string;
   currency?: string;
 };
 
-function nettingStatusTag(status?: number) {
-  switch (status) {
-    case FinanceNettingStatus.FINANCE_NETTING_STATUS_DRAFT:
-      return <Tag color="default">草稿</Tag>;
-    case FinanceNettingStatus.FINANCE_NETTING_STATUS_CONFIRMED:
-      return <Tag color="blue">已确认</Tag>;
-    case FinanceNettingStatus.FINANCE_NETTING_STATUS_CANCELLED:
-      return <Tag color="red">已取消</Tag>;
-    case FinanceNettingStatus.FINANCE_NETTING_STATUS_REVERSED:
-      return <Tag color="volcano">已反转</Tag>;
-    default:
-      return <Tag color="default">未知</Tag>;
-  }
-}
-
 const filterFields: FilterSettingsField[] = [
   { name: 'keyword', label: '综合搜索', defaultVisible: true },
-  { name: 'status', label: '对冲状态', defaultVisible: true },
   { name: 'currency', label: '币种', defaultVisible: true },
 ];
 
@@ -123,7 +99,7 @@ export default function FinanceNettingsPage() {
   const actionRef = useRef<ActionType | undefined>(undefined);
   const [detail, setDetail] = useState<API.FinanceNetting>();
   const [metricStats, setMetricStats] = useState({
-    confirmedCount: 0,
+    count: 0,
     amountsByBaseCurrency: [] as API.FinanceNettingBaseCurrencyAmount[],
   });
 
@@ -133,66 +109,17 @@ export default function FinanceNettingsPage() {
     getModalOwnerSignal,
   );
 
-  const confirmNetting = (record: API.FinanceNetting) => {
-    nettingActions.run(
-      record,
-      async ({ id, expectedVersion }): Promise<false | undefined> => {
-        const writeResponse1 = await settlementServiceConfirmNetting(
-          { id },
-          { id, expectedVersion },
-        );
-        if (!isWriteResponse(writeResponse1, true)) return false;
-        message.success('对冲单已确认；双方账单未结余额已按抵销额扣减');
-        reload();
-
-        return undefined;
-      },
-    );
-  };
-
-  const cancelNetting = (record: API.FinanceNetting) => {
-    nettingActions.confirm(
-      record,
-      `取消草稿对冲单 ${record.nettingNo || ''}？`,
-      async ({ id, expectedVersion }, reason): Promise<false | undefined> => {
-        const writeResponse2 = await settlementServiceCancelNetting(
-          { id },
-          { id, expectedVersion, reason },
-        );
-        if (!isWriteResponse(writeResponse2, true)) return false;
-        message.success('对冲单已取消；草稿未占用账单余额');
-        reload();
-
-        return undefined;
-      },
-      {
-        placeholder: '请输入取消原因（必填）',
-        requiredMessage: '请输入原因',
-      },
-    );
-  };
-
-  const reverseNetting = (record: API.FinanceNetting) => {
-    nettingActions.confirm(
-      record,
-      `反转已确认对冲单 ${record.nettingNo || ''}？双方账单未结余额将恢复，已开发票与账单折算快照不受影响。`,
-      async ({ id, expectedVersion }, reason): Promise<false | undefined> => {
-        const writeResponse3 = await settlementServiceReverseNetting(
-          { id },
-          { id, expectedVersion, reason },
-        );
-        if (!isWriteResponse(writeResponse3, true)) return false;
-        message.success('对冲单已反转；双方账单未结余额已精确恢复');
-        reload();
-
-        return undefined;
-      },
-      {
-        placeholder: '请输入反转原因（必填）',
-        requiredMessage: '请输入原因',
-      },
-    );
-  };
+  const deleteNetting = (record: API.FinanceNetting) =>
+    nettingActions.run(record, async ({ id, expectedVersion }) => {
+      const response = await settlementServiceDeleteNetting({
+        id,
+        expectedVersion,
+      });
+      if (!isWriteResponse(response)) return false;
+      message.success('对冲已删除，账单余额已恢复');
+      reload();
+      return undefined;
+    });
 
   const formatNettingBaseAmounts = () =>
     metricStats.amountsByBaseCurrency
@@ -204,14 +131,14 @@ export default function FinanceNettingsPage() {
 
   const metricCards: FinanceLedgerMetricCard[] = [
     {
-      key: 'confirmed-count',
-      title: '已确认对冲笔数',
-      value: metricStats.confirmedCount,
+      key: 'count',
+      title: '对冲笔数',
+      value: metricStats.count,
       suffix: '笔',
     },
     {
-      key: 'confirmed-base-amount',
-      title: '已确认抵销本币金额',
+      key: 'base-amount',
+      title: '抵销本币金额',
       value: formatNettingBaseAmounts(),
       valueColor: '#1677ff',
     },
@@ -220,20 +147,6 @@ export default function FinanceNettingsPage() {
   const currencyOptionsQuery = useQuery(currencyOptionsQueryOptions());
   const filterItems: SearchFilterFieldItem[] = [
     { name: 'keyword', label: '综合搜索', placeholder: '对冲单号／结算单位' },
-    {
-      name: 'status',
-      label: '对冲状态',
-      type: 'select',
-      options: [
-        FinanceNettingStatus.FINANCE_NETTING_STATUS_DRAFT,
-        FinanceNettingStatus.FINANCE_NETTING_STATUS_CONFIRMED,
-        FinanceNettingStatus.FINANCE_NETTING_STATUS_CANCELLED,
-        FinanceNettingStatus.FINANCE_NETTING_STATUS_REVERSED,
-      ].map((value) => ({
-        value: String(value),
-        label: nettingStatusText(value),
-      })),
-    },
     // 币种筛选统一用下拉（component-guidelines「筛选控件」）。
     {
       name: 'currency',
@@ -265,27 +178,6 @@ export default function FinanceNettingsPage() {
       width: 180,
       copyable: true,
       search: false,
-    },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      width: 90,
-      valueType: 'select',
-      valueEnum: {
-        [FinanceNettingStatus.FINANCE_NETTING_STATUS_DRAFT]: {
-          text: '草稿',
-        },
-        [FinanceNettingStatus.FINANCE_NETTING_STATUS_CONFIRMED]: {
-          text: '已确认',
-        },
-        [FinanceNettingStatus.FINANCE_NETTING_STATUS_CANCELLED]: {
-          text: '已取消',
-        },
-        [FinanceNettingStatus.FINANCE_NETTING_STATUS_REVERSED]: {
-          text: '已反转',
-        },
-      },
-      render: (_, record) => nettingStatusTag(record.status),
     },
     {
       title: '结算单位',
@@ -398,48 +290,25 @@ export default function FinanceNettingsPage() {
         >
           详情
         </RowAction>,
-        access.canConfirmFinanceNettings &&
-        access.canOperateOrganization(record.organizationId) &&
-        record.status === FinanceNettingStatus.FINANCE_NETTING_STATUS_DRAFT ? (
-          <RowAction
-            key="confirm"
-            icon={<CheckOutlined />}
-            onClick={() => confirmNetting(record)}
-          >
-            确认
-          </RowAction>
-        ) : null,
-        access.canReverseFinanceNettings &&
+        access.canDeleteFinanceNettings &&
         access.canOperateOrganization(record.organizationId) ? (
-          record.status ===
-          FinanceNettingStatus.FINANCE_NETTING_STATUS_DRAFT ? (
+          <AsyncPopconfirm
+            key="delete"
+            title="删除该对冲并恢复账单余额？"
+            disabled={!record.canDelete}
+            onConfirm={() => deleteNetting(record)}
+          >
             <RowAction
-              key="cancel"
               danger
-              icon={<CloseCircleOutlined />}
-              onClick={() => cancelNetting(record)}
-            >
-              取消
-            </RowAction>
-          ) : (
-            <RowAction
-              key="reverse"
-              danger
-              icon={<RollbackOutlined />}
-              onClick={() => reverseNetting(record)}
               disabledReason={
-                record.status ===
-                FinanceNettingStatus.FINANCE_NETTING_STATUS_CONFIRMED
+                record.canDelete
                   ? undefined
-                  : record.status ===
-                      FinanceNettingStatus.FINANCE_NETTING_STATUS_CANCELLED
-                    ? '对冲单已取消'
-                    : '对冲单已反转'
+                  : record.deleteBlockedReason || '存在后续结算'
               }
             >
-              反转
+              删除
             </RowAction>
-          )
+          </AsyncPopconfirm>
         ) : null,
       ],
     },
@@ -478,20 +347,6 @@ export default function FinanceNettingsPage() {
       align: 'right',
       render: (value) =>
         `${formatAmount(value ?? '0')} ${detail?.baseCurrency ?? ''}`,
-    },
-    {
-      title: '有效',
-      dataIndex: 'active',
-      width: 80,
-      align: 'center',
-      render: (value) =>
-        value ? (
-          <Tag color="green" style={{ margin: 0 }}>
-            有效
-          </Tag>
-        ) : (
-          <Tag style={{ margin: 0 }}>失效</Tag>
-        ),
     },
   ];
 
@@ -548,7 +403,7 @@ export default function FinanceNettingsPage() {
         selectionScope={selectionScope}
         onAcceptedSnapshot={(snapshot) => {
           setMetricStats({
-            confirmedCount: Number(snapshot.summary?.confirmedCount ?? 0),
+            count: snapshot.total,
             amountsByBaseCurrency:
               snapshot.summary?.amountsByBaseCurrency ?? [],
           });
@@ -561,9 +416,6 @@ export default function FinanceNettingsPage() {
               pageSize: params.pageSize,
               keyword: queryState.snapshotRef.current.filters.keyword,
               currency: queryState.snapshotRef.current.filters.currency,
-              status: queryState.snapshotRef.current.filters.status
-                ? Number(queryState.snapshotRef.current.filters.status)
-                : undefined,
               organizationId,
             },
             { skipErrorHandler: true },
@@ -588,9 +440,6 @@ export default function FinanceNettingsPage() {
         {detail && (
           <>
             <Descriptions bordered size="small" column={2}>
-              <Descriptions.Item label="状态">
-                {nettingStatusTag(detail.status)}
-              </Descriptions.Item>
               <Descriptions.Item label="结算单位" span={2}>
                 {detail.settlementPartyName}
               </Descriptions.Item>
@@ -628,43 +477,13 @@ export default function FinanceNettingsPage() {
               <Descriptions.Item label="创建时间">
                 {formatDate(detail.createdAt)}
               </Descriptions.Item>
-              {detail.confirmedAt ? (
-                <Descriptions.Item label="确认时间">
-                  {formatDate(detail.confirmedAt)}
-                </Descriptions.Item>
-              ) : null}
-              {detail.reversedAt ? (
-                <Descriptions.Item label="反转时间">
-                  {formatDate(detail.reversedAt)}
-                </Descriptions.Item>
-              ) : null}
-              {detail.cancelledAt ? (
-                <Descriptions.Item label="取消时间">
-                  {formatDate(detail.cancelledAt)}
-                </Descriptions.Item>
-              ) : null}
               <Descriptions.Item label="备注" span={2}>
                 {detail.note || '-'}
               </Descriptions.Item>
-              {detail.cancellationReason ? (
-                <Descriptions.Item label="取消原因" span={2}>
-                  {detail.cancellationReason}
-                </Descriptions.Item>
-              ) : null}
-              {detail.reversalReason ? (
-                <Descriptions.Item label="反转原因" span={2}>
-                  {detail.reversalReason}
-                </Descriptions.Item>
-              ) : null}
             </Descriptions>
 
             <SectionCard
-              title={`对冲分摊明细（${detail.allocations?.length ?? 0} 笔${
-                detail.status ===
-                FinanceNettingStatus.FINANCE_NETTING_STATUS_DRAFT
-                  ? '，草稿确认后生效'
-                  : ''
-              }）`}
+              title={`对冲分摊明细（${detail.allocations?.length ?? 0} 笔）`}
               extra={allocationColumnSettings.entry}
               className="roncin-section-card--flush"
               style={{ marginTop: 16 }}
@@ -681,7 +500,7 @@ export default function FinanceNettingsPage() {
               type="secondary"
               style={{ display: 'block', marginTop: 8, fontSize: 12 }}
             >
-              只有有效分摊参与账单可用余额；反转后分摊失效并保留审计。
+              对冲分摊抵扣账单余额；删除后恢复余额并保留操作审计。
             </Typography.Text>
           </>
         )}

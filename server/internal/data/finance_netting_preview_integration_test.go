@@ -6,13 +6,13 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	billent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	cashflowent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
-	nettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	netalloc "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	verificationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
 	verifyalloc "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
@@ -42,7 +42,7 @@ func TestFinanceNettingPreviewUnsettledCandidatesPostgres(t *testing.T) {
 	t.Cleanup(cleanup)
 	ctx := context.Background()
 
-	t.Run("五百张核销对冲及混合结清历史不占候选且撤销后重新入选", func(t *testing.T) {
+	t.Run("五百张核销对冲及混合结清历史不占候选且删除后重新入选", func(t *testing.T) {
 		f := newNettingPostgresFixture(t, data)
 		base := f.financeBillPostgresFixture
 		builders := make([]*ent.FinanceBillCreate, 0, biz.MaxFinanceNettingBills)
@@ -57,7 +57,7 @@ func TestFinanceNettingPreviewUnsettledCandidatesPostgres(t *testing.T) {
 		// 分别覆盖全额核销、全额对冲，以及两种有效分摊之和恰好结清。
 		cashflow := data.db.FinanceCashflow.Create().SetOrganizationID(f.organizationID).
 			SetFlowNo("PV-FLOW-" + f.suffix).SetIdempotencyKey("pv-flow-" + f.suffix).
-			SetDirection(cashflowent.DirectionRECEIVABLE).SetStatus(cashflowent.StatusCONFIRMED).
+			SetDirection(cashflowent.DirectionRECEIVABLE).
 			SetSettlementPartyID(f.partnerID).SetSettlementPartyName("预览候选测试单位").
 			SetCurrency("CNY").SetAmount("50000").SetBaseCurrency("CNY").SetBaseAmount("50000").
 			SetExchangeRate("1").SetExchangeRateSource(cashflowent.ExchangeRateSourceSYSTEM).
@@ -65,14 +65,14 @@ func TestFinanceNettingPreviewUnsettledCandidatesPostgres(t *testing.T) {
 			SetOurAccount("测试账户").SetPaymentMethod("BANK_TRANSFER").SaveX(ctx)
 		verification := data.db.FinanceVerification.Create().SetOrganizationID(f.organizationID).
 			SetVerificationNo("PV-VERIFY-" + f.suffix).SetIdempotencyKey("pv-verify-" + f.suffix).
-			SetDirection(verificationent.DirectionRECEIVABLE).SetStatus(verificationent.StatusACTIVE).
+			SetDirection(verificationent.DirectionRECEIVABLE).
 			SetSettlementPartyID(f.partnerID).SetSettlementPartyName("预览候选测试单位").
 			SetCurrency("CNY").SetAmount("50000").SetBaseCurrency("CNY").SetBaseAmount("50000").
 			SetBillBaseAmount("50000").SetCashflowBaseAmount("50000").SetExchangeGainLoss("0").
 			SetVerificationDate(financeBillIntegrationDate).SaveX(ctx)
 		netting := data.db.FinanceNetting.Create().SetOrganizationID(f.organizationID).
 			SetNettingNo("PV-NET-" + f.suffix).SetIdempotencyKey("pv-net-" + f.suffix).
-			SetRequestHash(strings.Repeat("a", 64)).SetStatus(nettingent.StatusCONFIRMED).
+			SetRequestHash(strings.Repeat("a", 64)).SetEffectiveAt(time.Now()).
 			SetSettlementPartyID(f.partnerID).SetSettlementPartyName("预览候选测试单位").
 			SetCurrency("CNY").SetAmount("50000").SetBaseCurrency("CNY").
 			SetBaseCurrencyAmount("50000").SetPayableBaseAmount("50000").SetExchangeGainLoss("0").SaveX(ctx)
@@ -92,12 +92,12 @@ func TestFinanceNettingPreviewUnsettledCandidatesPostgres(t *testing.T) {
 				verificationRows = append(verificationRows, data.db.FinanceVerificationAllocation.Create().
 					SetVerificationID(verification.ID).SetCashflowID(cashflow.ID).SetBillID(bill.ID).
 					SetCashflowNo(cashflow.FlowNo).SetBillNo(bill.BillNo).SetAmount(verifyAmount).
-					SetBillBaseAmount(verifyAmount).SetCashflowBaseAmount(verifyAmount).SetExchangeGainLoss("0").SetActive(true))
+					SetBillBaseAmount(verifyAmount).SetCashflowBaseAmount(verifyAmount).SetExchangeGainLoss("0"))
 			}
 			if i%3 != 0 {
 				nettingRows = append(nettingRows, data.db.FinanceNettingAllocation.Create().
 					SetNettingID(netting.ID).SetBillID(bill.ID).SetBillNo(bill.BillNo).
-					SetDirection(netalloc.DirectionRECEIVABLE).SetAmount(netAmount).SetBaseCurrencyAmount(netAmount).SetActive(true))
+					SetDirection(netalloc.DirectionRECEIVABLE).SetAmount(netAmount).SetBaseCurrencyAmount(netAmount))
 			}
 		}
 		data.db.FinanceVerificationAllocation.CreateBulk(verificationRows...).ExecX(ctx)
@@ -119,17 +119,17 @@ func TestFinanceNettingPreviewUnsettledCandidatesPostgres(t *testing.T) {
 			amount int64
 			undo   func()
 		}{
-			{name: "撤销核销", billID: history[0].ID, amount: 100, undo: func() {
-				data.db.FinanceVerificationAllocation.Update().Where(verifyalloc.BillIDEQ(history[0].ID)).SetActive(false).ExecX(ctx)
+			{name: "删除核销", billID: history[0].ID, amount: 100, undo: func() {
+				data.db.FinanceVerificationAllocation.Delete().Where(verifyalloc.BillIDEQ(history[0].ID)).ExecX(ctx)
 			}},
-			{name: "反转对冲", billID: history[1].ID, amount: 100, undo: func() {
-				data.db.FinanceNettingAllocation.Update().Where(netalloc.BillIDEQ(history[1].ID)).SetActive(false).ExecX(ctx)
+			{name: "删除对冲", billID: history[1].ID, amount: 100, undo: func() {
+				data.db.FinanceNettingAllocation.Delete().Where(netalloc.BillIDEQ(history[1].ID)).ExecX(ctx)
 			}},
-			{name: "混合结清中撤销核销", billID: history[2].ID, amount: 40, undo: func() {
-				data.db.FinanceVerificationAllocation.Update().Where(verifyalloc.BillIDEQ(history[2].ID)).SetActive(false).ExecX(ctx)
+			{name: "混合结清中删除核销", billID: history[2].ID, amount: 40, undo: func() {
+				data.db.FinanceVerificationAllocation.Delete().Where(verifyalloc.BillIDEQ(history[2].ID)).ExecX(ctx)
 			}},
-			{name: "混合结清继续反转对冲", billID: history[2].ID, amount: 100, undo: func() {
-				data.db.FinanceNettingAllocation.Update().Where(netalloc.BillIDEQ(history[2].ID)).SetActive(false).ExecX(ctx)
+			{name: "混合结清继续删除对冲", billID: history[2].ID, amount: 100, undo: func() {
+				data.db.FinanceNettingAllocation.Delete().Where(netalloc.BillIDEQ(history[2].ID)).ExecX(ctx)
 			}},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
@@ -141,12 +141,12 @@ func TestFinanceNettingPreviewUnsettledCandidatesPostgres(t *testing.T) {
 				for _, bill := range preview.ReceivableBills {
 					if bill.BillID == tc.billID {
 						if !bill.AvailableAmount.Equal(decimal.NewFromInt(tc.amount)) {
-							t.Fatalf("撤销后候选余额=%s，期望=%d", bill.AvailableAmount, tc.amount)
+							t.Fatalf("删除后候选余额=%s，期望=%d", bill.AvailableAmount, tc.amount)
 						}
 						return
 					}
 				}
-				t.Fatalf("撤销后账单未重新进入候选: %s", tc.billID)
+				t.Fatalf("删除后账单未重新进入候选: %s", tc.billID)
 			})
 		}
 	})

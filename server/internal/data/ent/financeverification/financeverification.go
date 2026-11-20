@@ -29,8 +29,6 @@ const (
 	FieldVerificationNo = "verification_no"
 	// FieldIdempotencyKey holds the string denoting the idempotency_key field in the database.
 	FieldIdempotencyKey = "idempotency_key"
-	// FieldStatus holds the string denoting the status field in the database.
-	FieldStatus = "status"
 	// FieldDirection holds the string denoting the direction field in the database.
 	FieldDirection = "direction"
 	// FieldSettlementPartyID holds the string denoting the settlement_party_id field in the database.
@@ -57,24 +55,12 @@ const (
 	FieldNote = "note"
 	// FieldVersion holds the string denoting the version field in the database.
 	FieldVersion = "version"
-	// FieldReversedAt holds the string denoting the reversed_at field in the database.
-	FieldReversedAt = "reversed_at"
-	// FieldReversedBy holds the string denoting the reversed_by field in the database.
-	FieldReversedBy = "reversed_by"
-	// FieldReversalReason holds the string denoting the reversal_reason field in the database.
-	FieldReversalReason = "reversal_reason"
 	// EdgeOrganization holds the string denoting the organization edge name in mutations.
 	EdgeOrganization = "organization"
 	// EdgeSettlementParty holds the string denoting the settlement_party edge name in mutations.
 	EdgeSettlementParty = "settlement_party"
-	// EdgeReversedByUser holds the string denoting the reversed_by_user edge name in mutations.
-	EdgeReversedByUser = "reversed_by_user"
 	// EdgeAllocations holds the string denoting the allocations edge name in mutations.
 	EdgeAllocations = "allocations"
-	// EdgeCommissions holds the string denoting the commissions edge name in mutations.
-	EdgeCommissions = "commissions"
-	// EdgeCommissionReversalAdjustments holds the string denoting the commission_reversal_adjustments edge name in mutations.
-	EdgeCommissionReversalAdjustments = "commission_reversal_adjustments"
 	// Table holds the table name of the financeverification in the database.
 	Table = "finance_verifications"
 	// OrganizationTable is the table that holds the organization relation/edge.
@@ -91,13 +77,6 @@ const (
 	SettlementPartyInverseTable = "partners"
 	// SettlementPartyColumn is the table column denoting the settlement_party relation/edge.
 	SettlementPartyColumn = "settlement_party_id"
-	// ReversedByUserTable is the table that holds the reversed_by_user relation/edge.
-	ReversedByUserTable = "finance_verifications"
-	// ReversedByUserInverseTable is the table name for the User entity.
-	// It exists in this package in order to avoid circular dependency with the "user" package.
-	ReversedByUserInverseTable = "users"
-	// ReversedByUserColumn is the table column denoting the reversed_by_user relation/edge.
-	ReversedByUserColumn = "reversed_by"
 	// AllocationsTable is the table that holds the allocations relation/edge.
 	AllocationsTable = "finance_verification_allocations"
 	// AllocationsInverseTable is the table name for the FinanceVerificationAllocation entity.
@@ -105,20 +84,6 @@ const (
 	AllocationsInverseTable = "finance_verification_allocations"
 	// AllocationsColumn is the table column denoting the allocations relation/edge.
 	AllocationsColumn = "verification_id"
-	// CommissionsTable is the table that holds the commissions relation/edge.
-	CommissionsTable = "finance_commissions"
-	// CommissionsInverseTable is the table name for the FinanceCommission entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommission" package.
-	CommissionsInverseTable = "finance_commissions"
-	// CommissionsColumn is the table column denoting the commissions relation/edge.
-	CommissionsColumn = "verification_id"
-	// CommissionReversalAdjustmentsTable is the table that holds the commission_reversal_adjustments relation/edge.
-	CommissionReversalAdjustmentsTable = "finance_commission_adjustments"
-	// CommissionReversalAdjustmentsInverseTable is the table name for the FinanceCommissionAdjustment entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommissionadjustment" package.
-	CommissionReversalAdjustmentsInverseTable = "finance_commission_adjustments"
-	// CommissionReversalAdjustmentsColumn is the table column denoting the commission_reversal_adjustments relation/edge.
-	CommissionReversalAdjustmentsColumn = "source_verification_id"
 )
 
 // Columns holds all SQL columns for financeverification fields.
@@ -130,7 +95,6 @@ var Columns = []string{
 	FieldOrganizationID,
 	FieldVerificationNo,
 	FieldIdempotencyKey,
-	FieldStatus,
 	FieldDirection,
 	FieldSettlementPartyID,
 	FieldSettlementPartyName,
@@ -144,9 +108,6 @@ var Columns = []string{
 	FieldVerificationDate,
 	FieldNote,
 	FieldVersion,
-	FieldReversedAt,
-	FieldReversedBy,
-	FieldReversalReason,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -190,37 +151,9 @@ var (
 	NoteValidator func(string) error
 	// DefaultVersion holds the default value on creation for the "version" field.
 	DefaultVersion uint64
-	// ReversalReasonValidator is a validator for the "reversal_reason" field. It is called by the builders before save.
-	ReversalReasonValidator func(string) error
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
-
-// Status defines the type for the "status" enum field.
-type Status string
-
-// StatusACTIVE is the default value of the Status enum.
-const DefaultStatus = StatusACTIVE
-
-// Status values.
-const (
-	StatusACTIVE   Status = "ACTIVE"
-	StatusREVERSED Status = "REVERSED"
-)
-
-func (s Status) String() string {
-	return string(s)
-}
-
-// StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
-func StatusValidator(s Status) error {
-	switch s {
-	case StatusACTIVE, StatusREVERSED:
-		return nil
-	default:
-		return fmt.Errorf("financeverification: invalid enum value for status field: %q", s)
-	}
-}
 
 // Direction defines the type for the "direction" enum field.
 type Direction string
@@ -281,11 +214,6 @@ func ByVerificationNo(opts ...sql.OrderTermOption) OrderOption {
 // ByIdempotencyKey orders the results by the idempotency_key field.
 func ByIdempotencyKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIdempotencyKey, opts...).ToFunc()
-}
-
-// ByStatus orders the results by the status field.
-func ByStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStatus, opts...).ToFunc()
 }
 
 // ByDirection orders the results by the direction field.
@@ -353,21 +281,6 @@ func ByVersion(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVersion, opts...).ToFunc()
 }
 
-// ByReversedAt orders the results by the reversed_at field.
-func ByReversedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldReversedAt, opts...).ToFunc()
-}
-
-// ByReversedBy orders the results by the reversed_by field.
-func ByReversedBy(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldReversedBy, opts...).ToFunc()
-}
-
-// ByReversalReason orders the results by the reversal_reason field.
-func ByReversalReason(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldReversalReason, opts...).ToFunc()
-}
-
 // ByOrganizationField orders the results by organization field.
 func ByOrganizationField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -379,13 +292,6 @@ func ByOrganizationField(field string, opts ...sql.OrderTermOption) OrderOption 
 func BySettlementPartyField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newSettlementPartyStep(), sql.OrderByField(field, opts...))
-	}
-}
-
-// ByReversedByUserField orders the results by reversed_by_user field.
-func ByReversedByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newReversedByUserStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -402,34 +308,6 @@ func ByAllocations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newAllocationsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
-
-// ByCommissionsCount orders the results by commissions count.
-func ByCommissionsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCommissionsStep(), opts...)
-	}
-}
-
-// ByCommissions orders the results by commissions terms.
-func ByCommissions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCommissionsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByCommissionReversalAdjustmentsCount orders the results by commission_reversal_adjustments count.
-func ByCommissionReversalAdjustmentsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCommissionReversalAdjustmentsStep(), opts...)
-	}
-}
-
-// ByCommissionReversalAdjustments orders the results by commission_reversal_adjustments terms.
-func ByCommissionReversalAdjustments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCommissionReversalAdjustmentsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
 func newOrganizationStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -444,31 +322,10 @@ func newSettlementPartyStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, SettlementPartyTable, SettlementPartyColumn),
 	)
 }
-func newReversedByUserStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ReversedByUserInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, ReversedByUserTable, ReversedByUserColumn),
-	)
-}
 func newAllocationsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AllocationsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, AllocationsTable, AllocationsColumn),
-	)
-}
-func newCommissionsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CommissionsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CommissionsTable, CommissionsColumn),
-	)
-}
-func newCommissionReversalAdjustmentsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CommissionReversalAdjustmentsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CommissionReversalAdjustmentsTable, CommissionReversalAdjustmentsColumn),
 	)
 }

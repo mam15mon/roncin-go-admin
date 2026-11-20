@@ -3,7 +3,6 @@
 package financenetting
 
 import (
-	"fmt"
 	"time"
 
 	"entgo.io/ent"
@@ -35,8 +34,6 @@ const (
 	FieldRequestHash = "request_hash"
 	// FieldBatchID holds the string denoting the batch_id field in the database.
 	FieldBatchID = "batch_id"
-	// FieldStatus holds the string denoting the status field in the database.
-	FieldStatus = "status"
 	// FieldSettlementPartyID holds the string denoting the settlement_party_id field in the database.
 	FieldSettlementPartyID = "settlement_party_id"
 	// FieldSettlementPartyName holds the string denoting the settlement_party_name field in the database.
@@ -57,42 +54,18 @@ const (
 	FieldNote = "note"
 	// FieldVersion holds the string denoting the version field in the database.
 	FieldVersion = "version"
-	// FieldConfirmedAt holds the string denoting the confirmed_at field in the database.
-	FieldConfirmedAt = "confirmed_at"
-	// FieldConfirmedBy holds the string denoting the confirmed_by field in the database.
-	FieldConfirmedBy = "confirmed_by"
-	// FieldCancelledAt holds the string denoting the cancelled_at field in the database.
-	FieldCancelledAt = "cancelled_at"
-	// FieldCancelledBy holds the string denoting the cancelled_by field in the database.
-	FieldCancelledBy = "cancelled_by"
-	// FieldCancellationReason holds the string denoting the cancellation_reason field in the database.
-	FieldCancellationReason = "cancellation_reason"
-	// FieldReversedAt holds the string denoting the reversed_at field in the database.
-	FieldReversedAt = "reversed_at"
-	// FieldReversedBy holds the string denoting the reversed_by field in the database.
-	FieldReversedBy = "reversed_by"
-	// FieldReversalReason holds the string denoting the reversal_reason field in the database.
-	FieldReversalReason = "reversal_reason"
+	// FieldEffectiveAt holds the string denoting the effective_at field in the database.
+	FieldEffectiveAt = "effective_at"
 	// EdgeCorrectionRequest holds the string denoting the correction_request edge name in mutations.
 	EdgeCorrectionRequest = "correction_request"
-	// EdgeCommissionEconomicAdjustments holds the string denoting the commission_economic_adjustments edge name in mutations.
-	EdgeCommissionEconomicAdjustments = "commission_economic_adjustments"
 	// EdgeOrganization holds the string denoting the organization edge name in mutations.
 	EdgeOrganization = "organization"
 	// EdgeSettlementParty holds the string denoting the settlement_party edge name in mutations.
 	EdgeSettlementParty = "settlement_party"
 	// EdgeBatch holds the string denoting the batch edge name in mutations.
 	EdgeBatch = "batch"
-	// EdgeConfirmedByUser holds the string denoting the confirmed_by_user edge name in mutations.
-	EdgeConfirmedByUser = "confirmed_by_user"
-	// EdgeCancelledByUser holds the string denoting the cancelled_by_user edge name in mutations.
-	EdgeCancelledByUser = "cancelled_by_user"
-	// EdgeReversedByUser holds the string denoting the reversed_by_user edge name in mutations.
-	EdgeReversedByUser = "reversed_by_user"
 	// EdgeAllocations holds the string denoting the allocations edge name in mutations.
 	EdgeAllocations = "allocations"
-	// EdgeCommissions holds the string denoting the commissions edge name in mutations.
-	EdgeCommissions = "commissions"
 	// Table holds the table name of the financenetting in the database.
 	Table = "finance_nettings"
 	// CorrectionRequestTable is the table that holds the correction_request relation/edge.
@@ -102,13 +75,6 @@ const (
 	CorrectionRequestInverseTable = "order_fee_correction_requests"
 	// CorrectionRequestColumn is the table column denoting the correction_request relation/edge.
 	CorrectionRequestColumn = "correction_request_id"
-	// CommissionEconomicAdjustmentsTable is the table that holds the commission_economic_adjustments relation/edge.
-	CommissionEconomicAdjustmentsTable = "finance_commission_adjustments"
-	// CommissionEconomicAdjustmentsInverseTable is the table name for the FinanceCommissionAdjustment entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommissionadjustment" package.
-	CommissionEconomicAdjustmentsInverseTable = "finance_commission_adjustments"
-	// CommissionEconomicAdjustmentsColumn is the table column denoting the commission_economic_adjustments relation/edge.
-	CommissionEconomicAdjustmentsColumn = "source_netting_id"
 	// OrganizationTable is the table that holds the organization relation/edge.
 	OrganizationTable = "finance_nettings"
 	// OrganizationInverseTable is the table name for the Organization entity.
@@ -130,27 +96,6 @@ const (
 	BatchInverseTable = "finance_bill_batches"
 	// BatchColumn is the table column denoting the batch relation/edge.
 	BatchColumn = "batch_id"
-	// ConfirmedByUserTable is the table that holds the confirmed_by_user relation/edge.
-	ConfirmedByUserTable = "finance_nettings"
-	// ConfirmedByUserInverseTable is the table name for the User entity.
-	// It exists in this package in order to avoid circular dependency with the "user" package.
-	ConfirmedByUserInverseTable = "users"
-	// ConfirmedByUserColumn is the table column denoting the confirmed_by_user relation/edge.
-	ConfirmedByUserColumn = "confirmed_by"
-	// CancelledByUserTable is the table that holds the cancelled_by_user relation/edge.
-	CancelledByUserTable = "finance_nettings"
-	// CancelledByUserInverseTable is the table name for the User entity.
-	// It exists in this package in order to avoid circular dependency with the "user" package.
-	CancelledByUserInverseTable = "users"
-	// CancelledByUserColumn is the table column denoting the cancelled_by_user relation/edge.
-	CancelledByUserColumn = "cancelled_by"
-	// ReversedByUserTable is the table that holds the reversed_by_user relation/edge.
-	ReversedByUserTable = "finance_nettings"
-	// ReversedByUserInverseTable is the table name for the User entity.
-	// It exists in this package in order to avoid circular dependency with the "user" package.
-	ReversedByUserInverseTable = "users"
-	// ReversedByUserColumn is the table column denoting the reversed_by_user relation/edge.
-	ReversedByUserColumn = "reversed_by"
 	// AllocationsTable is the table that holds the allocations relation/edge.
 	AllocationsTable = "finance_netting_allocations"
 	// AllocationsInverseTable is the table name for the FinanceNettingAllocation entity.
@@ -158,13 +103,6 @@ const (
 	AllocationsInverseTable = "finance_netting_allocations"
 	// AllocationsColumn is the table column denoting the allocations relation/edge.
 	AllocationsColumn = "netting_id"
-	// CommissionsTable is the table that holds the commissions relation/edge.
-	CommissionsTable = "finance_commissions"
-	// CommissionsInverseTable is the table name for the FinanceCommission entity.
-	// It exists in this package in order to avoid circular dependency with the "financecommission" package.
-	CommissionsInverseTable = "finance_commissions"
-	// CommissionsColumn is the table column denoting the commissions relation/edge.
-	CommissionsColumn = "netting_id"
 )
 
 // Columns holds all SQL columns for financenetting fields.
@@ -179,7 +117,6 @@ var Columns = []string{
 	FieldIdempotencyKey,
 	FieldRequestHash,
 	FieldBatchID,
-	FieldStatus,
 	FieldSettlementPartyID,
 	FieldSettlementPartyName,
 	FieldCurrency,
@@ -190,14 +127,7 @@ var Columns = []string{
 	FieldExchangeGainLoss,
 	FieldNote,
 	FieldVersion,
-	FieldConfirmedAt,
-	FieldConfirmedBy,
-	FieldCancelledAt,
-	FieldCancelledBy,
-	FieldCancellationReason,
-	FieldReversedAt,
-	FieldReversedBy,
-	FieldReversalReason,
+	FieldEffectiveAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -241,41 +171,9 @@ var (
 	NoteValidator func(string) error
 	// DefaultVersion holds the default value on creation for the "version" field.
 	DefaultVersion uint64
-	// CancellationReasonValidator is a validator for the "cancellation_reason" field. It is called by the builders before save.
-	CancellationReasonValidator func(string) error
-	// ReversalReasonValidator is a validator for the "reversal_reason" field. It is called by the builders before save.
-	ReversalReasonValidator func(string) error
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
-
-// Status defines the type for the "status" enum field.
-type Status string
-
-// StatusDRAFT is the default value of the Status enum.
-const DefaultStatus = StatusDRAFT
-
-// Status values.
-const (
-	StatusDRAFT     Status = "DRAFT"
-	StatusCONFIRMED Status = "CONFIRMED"
-	StatusCANCELLED Status = "CANCELLED"
-	StatusREVERSED  Status = "REVERSED"
-)
-
-func (s Status) String() string {
-	return string(s)
-}
-
-// StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
-func StatusValidator(s Status) error {
-	switch s {
-	case StatusDRAFT, StatusCONFIRMED, StatusCANCELLED, StatusREVERSED:
-		return nil
-	default:
-		return fmt.Errorf("financenetting: invalid enum value for status field: %q", s)
-	}
-}
 
 // OrderOption defines the ordering options for the FinanceNetting queries.
 type OrderOption func(*sql.Selector)
@@ -330,11 +228,6 @@ func ByBatchID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBatchID, opts...).ToFunc()
 }
 
-// ByStatus orders the results by the status field.
-func ByStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStatus, opts...).ToFunc()
-}
-
 // BySettlementPartyID orders the results by the settlement_party_id field.
 func BySettlementPartyID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSettlementPartyID, opts...).ToFunc()
@@ -385,64 +278,15 @@ func ByVersion(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVersion, opts...).ToFunc()
 }
 
-// ByConfirmedAt orders the results by the confirmed_at field.
-func ByConfirmedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldConfirmedAt, opts...).ToFunc()
-}
-
-// ByConfirmedBy orders the results by the confirmed_by field.
-func ByConfirmedBy(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldConfirmedBy, opts...).ToFunc()
-}
-
-// ByCancelledAt orders the results by the cancelled_at field.
-func ByCancelledAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCancelledAt, opts...).ToFunc()
-}
-
-// ByCancelledBy orders the results by the cancelled_by field.
-func ByCancelledBy(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCancelledBy, opts...).ToFunc()
-}
-
-// ByCancellationReason orders the results by the cancellation_reason field.
-func ByCancellationReason(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCancellationReason, opts...).ToFunc()
-}
-
-// ByReversedAt orders the results by the reversed_at field.
-func ByReversedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldReversedAt, opts...).ToFunc()
-}
-
-// ByReversedBy orders the results by the reversed_by field.
-func ByReversedBy(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldReversedBy, opts...).ToFunc()
-}
-
-// ByReversalReason orders the results by the reversal_reason field.
-func ByReversalReason(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldReversalReason, opts...).ToFunc()
+// ByEffectiveAt orders the results by the effective_at field.
+func ByEffectiveAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEffectiveAt, opts...).ToFunc()
 }
 
 // ByCorrectionRequestField orders the results by correction_request field.
 func ByCorrectionRequestField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newCorrectionRequestStep(), sql.OrderByField(field, opts...))
-	}
-}
-
-// ByCommissionEconomicAdjustmentsCount orders the results by commission_economic_adjustments count.
-func ByCommissionEconomicAdjustmentsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCommissionEconomicAdjustmentsStep(), opts...)
-	}
-}
-
-// ByCommissionEconomicAdjustments orders the results by commission_economic_adjustments terms.
-func ByCommissionEconomicAdjustments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCommissionEconomicAdjustmentsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -467,27 +311,6 @@ func ByBatchField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
-// ByConfirmedByUserField orders the results by confirmed_by_user field.
-func ByConfirmedByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newConfirmedByUserStep(), sql.OrderByField(field, opts...))
-	}
-}
-
-// ByCancelledByUserField orders the results by cancelled_by_user field.
-func ByCancelledByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCancelledByUserStep(), sql.OrderByField(field, opts...))
-	}
-}
-
-// ByReversedByUserField orders the results by reversed_by_user field.
-func ByReversedByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newReversedByUserStep(), sql.OrderByField(field, opts...))
-	}
-}
-
 // ByAllocationsCount orders the results by allocations count.
 func ByAllocationsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -501,32 +324,11 @@ func ByAllocations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newAllocationsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
-
-// ByCommissionsCount orders the results by commissions count.
-func ByCommissionsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCommissionsStep(), opts...)
-	}
-}
-
-// ByCommissions orders the results by commissions terms.
-func ByCommissions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCommissionsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
 func newCorrectionRequestStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(CorrectionRequestInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, CorrectionRequestTable, CorrectionRequestColumn),
-	)
-}
-func newCommissionEconomicAdjustmentsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CommissionEconomicAdjustmentsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CommissionEconomicAdjustmentsTable, CommissionEconomicAdjustmentsColumn),
 	)
 }
 func newOrganizationStep() *sqlgraph.Step {
@@ -550,38 +352,10 @@ func newBatchStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, BatchTable, BatchColumn),
 	)
 }
-func newConfirmedByUserStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ConfirmedByUserInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, ConfirmedByUserTable, ConfirmedByUserColumn),
-	)
-}
-func newCancelledByUserStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CancelledByUserInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, CancelledByUserTable, CancelledByUserColumn),
-	)
-}
-func newReversedByUserStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ReversedByUserInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, ReversedByUserTable, ReversedByUserColumn),
-	)
-}
 func newAllocationsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AllocationsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, AllocationsTable, AllocationsColumn),
-	)
-}
-func newCommissionsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CommissionsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CommissionsTable, CommissionsColumn),
 	)
 }

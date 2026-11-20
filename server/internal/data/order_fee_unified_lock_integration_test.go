@@ -8,9 +8,8 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	billent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
-	adjustmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
+
 	lockent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderlockrecord"
-	"github.com/shopspring/decimal"
 )
 
 func unlockFeeTestOrder(t *testing.T, f *feeSupplementPostgresFixture, o *ent.Order) {
@@ -106,54 +105,8 @@ func TestUnifiedFeeBillingAndCorrectionAdmissionPostgres(t *testing.T) {
 	}
 }
 
-func TestOrdinaryFeeMutationReconcilesPaidCommissionPostgres(t *testing.T) {
-	f := newFeeSupplementFixture(t)
-	o := f.createOrder("MUTATION-" + f.suffix)
-	f.approveInitialFees(o)
-	parent := f.createConfirmedCommissionWithSnapshot(o, "60", "10", "1000", "400")
-	uc := biz.NewCommissionUsecase(NewCommissionRepo(f.data), nil, f.data)
-	// 使用正式发放契约，已付事实不得被费用重算覆盖。
-	paid, err := markCommissionPaidForTest(f.ctx, uc, f.organizationID, f.approverID, parent.ID, parent.Version)
-	if err != nil {
-		t.Fatal(err)
-	}
-	unlockFeeTestOrder(t, f, o)
-	fee := addOrdinaryTestFee(t, f, o, 100)
-	assertNet := func(want string) {
-		t.Helper()
-		rows, err := f.data.db.FinanceCommissionAdjustment.Query().Where(adjustmentent.CommissionIDEQ(parent.ID), adjustmentent.StatusIn(adjustmentent.StatusCONFIRMED, adjustmentent.StatusPAID)).All(f.ctx)
-		if err != nil {
-			t.Fatal(err)
-		}
-		net := decimal.RequireFromString("60")
-		for _, row := range rows {
-			amount := decimal.RequireFromString(row.Amount)
-			if row.Direction == adjustmentent.DirectionDECREASE {
-				net = net.Sub(amount)
-			} else {
-				net = net.Add(amount)
-			}
-		}
-		if !net.Equal(decimal.RequireFromString(want)) {
-			t.Fatalf("提成净额=%s，预期%s", net, want)
-		}
-	}
-	// 新增费用含税 100（税率 6%），提成基数为不含税：未税 94.33962264，冲减 9.43396226。
-	assertNet("50.56603774")
-	fee.UnitPrice = decimal.NewFromInt(200)
-	fee.QuantitySource = nil
-	fee, err = normalFeeUsecaseForRollback(f).Update(f.ctx, f.organizationID, f.approverID, o.ID, fee.ID, fee, false, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	// 改为含税 200，未税 188.67924528，冲减 18.86792453。
-	assertNet("41.13207547")
-	if err = normalFeeUsecaseForRollback(f).Remove(f.ctx, f.organizationID, f.approverID, o.ID, fee.ID, fee.Version, "撤销未建账成本"); err != nil {
-		t.Fatal(err)
-	}
-	assertNet("60")
-	latest, err := f.data.db.FinanceCommission.Get(f.ctx, paid.ID)
-	if err != nil || latest.PaidAt == nil || latest.PaidAmount == nil || *latest.PaidAmount != "60.00000000" {
-		t.Fatalf("费用重算必须保留已付事实: %+v %v", latest, err)
-	}
-}
+// 使用正式发放契约，已付事实不得被费用重算覆盖。
+
+// 新增费用含税 100（税率 6%），提成基数为不含税：未税 94.33962264，冲减 9.43396226。
+
+// 改为含税 200，未税 188.67924528，冲减 18.86792453。

@@ -29,11 +29,11 @@ func (FinanceCommissionApplication) Annotations() []schema.Annotation {
 		entsql.Checks(map[string]string{
 			// 申请状态取值；PENDING_REVIEW 只能进入 APPROVED 或 REJECTED 由
 			// 状态机与仓储校验保证。
-			"finance_commission_applications_status_check": "status IN ('PENDING_REVIEW', 'REJECTED', 'APPROVED')",
+			"finance_commission_applications_status_check": "status IN ('PENDING_REVIEW', 'REJECTED', 'APPROVED', 'PAID')",
 			// 汇总口径非负：申请只纳入合格提成事实，笔数与本位币/CNY 合计
 			// 不允许出现负值。
-			"finance_commission_applications_commission_count_non_negative":       "commission_count >= 0",
-			"finance_commission_applications_total_commission_amount_non_negative": "total_commission_amount >= 0",
+			"finance_commission_applications_commission_count_non_negative":            "line_count >= 0",
+			"finance_commission_applications_total_commission_amount_non_negative":     "total_commission_amount >= 0",
 			"finance_commission_applications_total_cny_commission_amount_non_negative": "total_cny_commission_amount >= 0",
 		}),
 	}
@@ -49,13 +49,15 @@ func (FinanceCommissionApplication) Fields() []ent.Field {
 		// 覆盖截止日 YYYY-MM-DD：固定为提交月份前一自然月最后一天；晚于该日
 		// 才满足计提条件的提成顺延到下一次申请，不回填本申请。
 		field.String("coverage_to").NotEmpty().MinLen(10).MaxLen(10).Immutable(),
-		field.Enum("status").Values("PENDING_REVIEW", "REJECTED", "APPROVED").Default("PENDING_REVIEW"),
+		field.Enum("status").Values("PENDING_REVIEW", "REJECTED", "APPROVED", "PAID").Default("PENDING_REVIEW"),
 		// 乐观锁版本：每次提交/重提、批准或驳回递增；财务审批携带
 		// expected_version 防并发覆盖。
 		field.Uint64("version").Default(1),
 		// 提交时固化的汇总快照：明细笔数与申请头本位币口径合计；CNY 合计与
 		// 提成单导出口径一致，便于财务汇总。重提按刷新后的明细集合重算。
-		field.Int("commission_count").NonNegative(),
+		field.Int("line_count").NonNegative(),
+		field.Time("paid_at").Optional().Nillable(),
+		field.UUID("paid_by", uuid.Nil).Optional().Nillable(),
 		field.String("base_currency").NotEmpty().MinLen(3).MaxLen(3).Immutable(),
 		field.String("total_commission_amount").SchemaType(map[string]string{dialect.Postgres: "numeric(28,8)"}),
 		field.String("total_cny_commission_amount").SchemaType(map[string]string{dialect.Postgres: "numeric(28,8)"}),

@@ -251,7 +251,7 @@ func TestSystemPinyinFinanceReportsPostgres(t *testing.T) {
 	ctx := context.Background()
 	f := newReportFixture(t, d)
 	f.fee(f.order.ID, feeent.DirectionRECEIVABLE, "100", "100")
-	f.cashflow(cash.DirectionRECEIVABLE, cash.StatusCONFIRMED, "2026-02-01", "100")
+	f.cashflow(cash.DirectionRECEIVABLE, "2026-02-01", "100")
 	f.bill(nil, "100")
 	repo := NewFinanceReportRepo(d)
 	for _, keyword := range []string{"baobiaokehu", "bbkh"} {

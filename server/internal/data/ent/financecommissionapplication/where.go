@@ -91,9 +91,19 @@ func Version(v uint64) predicate.FinanceCommissionApplication {
 	return predicate.FinanceCommissionApplication(sql.FieldEQ(FieldVersion, v))
 }
 
-// CommissionCount applies equality check predicate on the "commission_count" field. It's identical to CommissionCountEQ.
-func CommissionCount(v int) predicate.FinanceCommissionApplication {
-	return predicate.FinanceCommissionApplication(sql.FieldEQ(FieldCommissionCount, v))
+// LineCount applies equality check predicate on the "line_count" field. It's identical to LineCountEQ.
+func LineCount(v int) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldEQ(FieldLineCount, v))
+}
+
+// PaidAt applies equality check predicate on the "paid_at" field. It's identical to PaidAtEQ.
+func PaidAt(v time.Time) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldEQ(FieldPaidAt, v))
+}
+
+// PaidBy applies equality check predicate on the "paid_by" field. It's identical to PaidByEQ.
+func PaidBy(v uuid.UUID) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldEQ(FieldPaidBy, v))
 }
 
 // BaseCurrency applies equality check predicate on the "base_currency" field. It's identical to BaseCurrencyEQ.
@@ -446,44 +456,144 @@ func VersionLTE(v uint64) predicate.FinanceCommissionApplication {
 	return predicate.FinanceCommissionApplication(sql.FieldLTE(FieldVersion, v))
 }
 
-// CommissionCountEQ applies the EQ predicate on the "commission_count" field.
-func CommissionCountEQ(v int) predicate.FinanceCommissionApplication {
-	return predicate.FinanceCommissionApplication(sql.FieldEQ(FieldCommissionCount, v))
+// LineCountEQ applies the EQ predicate on the "line_count" field.
+func LineCountEQ(v int) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldEQ(FieldLineCount, v))
 }
 
-// CommissionCountNEQ applies the NEQ predicate on the "commission_count" field.
-func CommissionCountNEQ(v int) predicate.FinanceCommissionApplication {
-	return predicate.FinanceCommissionApplication(sql.FieldNEQ(FieldCommissionCount, v))
+// LineCountNEQ applies the NEQ predicate on the "line_count" field.
+func LineCountNEQ(v int) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldNEQ(FieldLineCount, v))
 }
 
-// CommissionCountIn applies the In predicate on the "commission_count" field.
-func CommissionCountIn(vs ...int) predicate.FinanceCommissionApplication {
-	return predicate.FinanceCommissionApplication(sql.FieldIn(FieldCommissionCount, vs...))
+// LineCountIn applies the In predicate on the "line_count" field.
+func LineCountIn(vs ...int) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldIn(FieldLineCount, vs...))
 }
 
-// CommissionCountNotIn applies the NotIn predicate on the "commission_count" field.
-func CommissionCountNotIn(vs ...int) predicate.FinanceCommissionApplication {
-	return predicate.FinanceCommissionApplication(sql.FieldNotIn(FieldCommissionCount, vs...))
+// LineCountNotIn applies the NotIn predicate on the "line_count" field.
+func LineCountNotIn(vs ...int) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldNotIn(FieldLineCount, vs...))
 }
 
-// CommissionCountGT applies the GT predicate on the "commission_count" field.
-func CommissionCountGT(v int) predicate.FinanceCommissionApplication {
-	return predicate.FinanceCommissionApplication(sql.FieldGT(FieldCommissionCount, v))
+// LineCountGT applies the GT predicate on the "line_count" field.
+func LineCountGT(v int) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldGT(FieldLineCount, v))
 }
 
-// CommissionCountGTE applies the GTE predicate on the "commission_count" field.
-func CommissionCountGTE(v int) predicate.FinanceCommissionApplication {
-	return predicate.FinanceCommissionApplication(sql.FieldGTE(FieldCommissionCount, v))
+// LineCountGTE applies the GTE predicate on the "line_count" field.
+func LineCountGTE(v int) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldGTE(FieldLineCount, v))
 }
 
-// CommissionCountLT applies the LT predicate on the "commission_count" field.
-func CommissionCountLT(v int) predicate.FinanceCommissionApplication {
-	return predicate.FinanceCommissionApplication(sql.FieldLT(FieldCommissionCount, v))
+// LineCountLT applies the LT predicate on the "line_count" field.
+func LineCountLT(v int) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldLT(FieldLineCount, v))
 }
 
-// CommissionCountLTE applies the LTE predicate on the "commission_count" field.
-func CommissionCountLTE(v int) predicate.FinanceCommissionApplication {
-	return predicate.FinanceCommissionApplication(sql.FieldLTE(FieldCommissionCount, v))
+// LineCountLTE applies the LTE predicate on the "line_count" field.
+func LineCountLTE(v int) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldLTE(FieldLineCount, v))
+}
+
+// PaidAtEQ applies the EQ predicate on the "paid_at" field.
+func PaidAtEQ(v time.Time) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldEQ(FieldPaidAt, v))
+}
+
+// PaidAtNEQ applies the NEQ predicate on the "paid_at" field.
+func PaidAtNEQ(v time.Time) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldNEQ(FieldPaidAt, v))
+}
+
+// PaidAtIn applies the In predicate on the "paid_at" field.
+func PaidAtIn(vs ...time.Time) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldIn(FieldPaidAt, vs...))
+}
+
+// PaidAtNotIn applies the NotIn predicate on the "paid_at" field.
+func PaidAtNotIn(vs ...time.Time) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldNotIn(FieldPaidAt, vs...))
+}
+
+// PaidAtGT applies the GT predicate on the "paid_at" field.
+func PaidAtGT(v time.Time) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldGT(FieldPaidAt, v))
+}
+
+// PaidAtGTE applies the GTE predicate on the "paid_at" field.
+func PaidAtGTE(v time.Time) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldGTE(FieldPaidAt, v))
+}
+
+// PaidAtLT applies the LT predicate on the "paid_at" field.
+func PaidAtLT(v time.Time) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldLT(FieldPaidAt, v))
+}
+
+// PaidAtLTE applies the LTE predicate on the "paid_at" field.
+func PaidAtLTE(v time.Time) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldLTE(FieldPaidAt, v))
+}
+
+// PaidAtIsNil applies the IsNil predicate on the "paid_at" field.
+func PaidAtIsNil() predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldIsNull(FieldPaidAt))
+}
+
+// PaidAtNotNil applies the NotNil predicate on the "paid_at" field.
+func PaidAtNotNil() predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldNotNull(FieldPaidAt))
+}
+
+// PaidByEQ applies the EQ predicate on the "paid_by" field.
+func PaidByEQ(v uuid.UUID) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldEQ(FieldPaidBy, v))
+}
+
+// PaidByNEQ applies the NEQ predicate on the "paid_by" field.
+func PaidByNEQ(v uuid.UUID) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldNEQ(FieldPaidBy, v))
+}
+
+// PaidByIn applies the In predicate on the "paid_by" field.
+func PaidByIn(vs ...uuid.UUID) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldIn(FieldPaidBy, vs...))
+}
+
+// PaidByNotIn applies the NotIn predicate on the "paid_by" field.
+func PaidByNotIn(vs ...uuid.UUID) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldNotIn(FieldPaidBy, vs...))
+}
+
+// PaidByGT applies the GT predicate on the "paid_by" field.
+func PaidByGT(v uuid.UUID) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldGT(FieldPaidBy, v))
+}
+
+// PaidByGTE applies the GTE predicate on the "paid_by" field.
+func PaidByGTE(v uuid.UUID) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldGTE(FieldPaidBy, v))
+}
+
+// PaidByLT applies the LT predicate on the "paid_by" field.
+func PaidByLT(v uuid.UUID) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldLT(FieldPaidBy, v))
+}
+
+// PaidByLTE applies the LTE predicate on the "paid_by" field.
+func PaidByLTE(v uuid.UUID) predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldLTE(FieldPaidBy, v))
+}
+
+// PaidByIsNil applies the IsNil predicate on the "paid_by" field.
+func PaidByIsNil() predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldIsNull(FieldPaidBy))
+}
+
+// PaidByNotNil applies the NotNil predicate on the "paid_by" field.
+func PaidByNotNil() predicate.FinanceCommissionApplication {
+	return predicate.FinanceCommissionApplication(sql.FieldNotNull(FieldPaidBy))
 }
 
 // BaseCurrencyEQ applies the EQ predicate on the "base_currency" field.

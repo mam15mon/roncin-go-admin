@@ -14,8 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderabnormalcase"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderattachment"
@@ -1163,6 +1162,21 @@ func (_c *OrderCreate) SetNillableID(v *uuid.UUID) *OrderCreate {
 	return _c
 }
 
+// AddFinanceCommissionApplicationLineIDs adds the "finance_commission_application_lines" edge to the FinanceCommissionApplicationLine entity by IDs.
+func (_c *OrderCreate) AddFinanceCommissionApplicationLineIDs(ids ...uuid.UUID) *OrderCreate {
+	_c.mutation.AddFinanceCommissionApplicationLineIDs(ids...)
+	return _c
+}
+
+// AddFinanceCommissionApplicationLines adds the "finance_commission_application_lines" edges to the FinanceCommissionApplicationLine entity.
+func (_c *OrderCreate) AddFinanceCommissionApplicationLines(v ...*FinanceCommissionApplicationLine) *OrderCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddFinanceCommissionApplicationLineIDs(ids...)
+}
+
 // SetOrganization sets the "organization" edge to the Organization entity.
 func (_c *OrderCreate) SetOrganization(v *Organization) *OrderCreate {
 	return _c.SetOrganizationID(v.ID)
@@ -1401,36 +1415,6 @@ func (_c *OrderCreate) AddFinanceBillLines(v ...*FinanceBillLine) *OrderCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddFinanceBillLineIDs(ids...)
-}
-
-// AddFinanceCommissionLineIDs adds the "finance_commission_lines" edge to the FinanceCommissionLine entity by IDs.
-func (_c *OrderCreate) AddFinanceCommissionLineIDs(ids ...uuid.UUID) *OrderCreate {
-	_c.mutation.AddFinanceCommissionLineIDs(ids...)
-	return _c
-}
-
-// AddFinanceCommissionLines adds the "finance_commission_lines" edges to the FinanceCommissionLine entity.
-func (_c *OrderCreate) AddFinanceCommissionLines(v ...*FinanceCommissionLine) *OrderCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddFinanceCommissionLineIDs(ids...)
-}
-
-// AddFinanceCommissionAdjustmentIDs adds the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (_c *OrderCreate) AddFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) *OrderCreate {
-	_c.mutation.AddFinanceCommissionAdjustmentIDs(ids...)
-	return _c
-}
-
-// AddFinanceCommissionAdjustments adds the "finance_commission_adjustments" edges to the FinanceCommissionAdjustment entity.
-func (_c *OrderCreate) AddFinanceCommissionAdjustments(v ...*FinanceCommissionAdjustment) *OrderCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddFinanceCommissionAdjustmentIDs(ids...)
 }
 
 // AddCommissionAttributionIDs adds the "commission_attributions" edge to the OrderCommissionAttribution entity by IDs.
@@ -2429,6 +2413,22 @@ func (_c *OrderCreate) createSpec() (*Order, *sqlgraph.CreateSpec) {
 		_spec.SetField(order.FieldOperationNotes, field.TypeString, value)
 		_node.OperationNotes = value
 	}
+	if nodes := _c.mutation.FinanceCommissionApplicationLinesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   order.FinanceCommissionApplicationLinesTable,
+			Columns: []string{order.FinanceCommissionApplicationLinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(financecommissionapplicationline.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.OrganizationIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -2713,38 +2713,6 @@ func (_c *OrderCreate) createSpec() (*Order, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financebillline.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.FinanceCommissionLinesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionLinesTable,
-			Columns: []string{order.FinanceCommissionLinesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionline.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.FinanceCommissionAdjustmentsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   order.FinanceCommissionAdjustmentsTable,
-			Columns: []string{order.FinanceCommissionAdjustmentsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financecommissionadjustment.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

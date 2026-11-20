@@ -129,11 +129,9 @@ type OrderFeeSupplementRequestEdges struct {
 	DecidedByUser *User `json:"decided_by_user,omitempty"`
 	// Fees holds the value of the fees edge.
 	Fees []*OrderFee `json:"fees,omitempty"`
-	// CommissionAdjustments holds the value of the commission_adjustments edge.
-	CommissionAdjustments []*FinanceCommissionAdjustment `json:"commission_adjustments,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [6]bool
+	loadedTypes [5]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -187,15 +185,6 @@ func (e OrderFeeSupplementRequestEdges) FeesOrErr() ([]*OrderFee, error) {
 		return e.Fees, nil
 	}
 	return nil, &NotLoadedError{edge: "fees"}
-}
-
-// CommissionAdjustmentsOrErr returns the CommissionAdjustments value or an error if the edge
-// was not loaded in eager-loading.
-func (e OrderFeeSupplementRequestEdges) CommissionAdjustmentsOrErr() ([]*FinanceCommissionAdjustment, error) {
-	if e.loadedTypes[5] {
-		return e.CommissionAdjustments, nil
-	}
-	return nil, &NotLoadedError{edge: "commission_adjustments"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -557,11 +546,6 @@ func (_m *OrderFeeSupplementRequest) QueryDecidedByUser() *UserQuery {
 // QueryFees queries the "fees" edge of the OrderFeeSupplementRequest entity.
 func (_m *OrderFeeSupplementRequest) QueryFees() *OrderFeeQuery {
 	return NewOrderFeeSupplementRequestClient(_m.config).QueryFees(_m)
-}
-
-// QueryCommissionAdjustments queries the "commission_adjustments" edge of the OrderFeeSupplementRequest entity.
-func (_m *OrderFeeSupplementRequest) QueryCommissionAdjustments() *FinanceCommissionAdjustmentQuery {
-	return NewOrderFeeSupplementRequestClient(_m.config).QueryCommissionAdjustments(_m)
 }
 
 // Update returns a builder for updating this OrderFeeSupplementRequest.

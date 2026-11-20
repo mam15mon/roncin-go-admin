@@ -10,9 +10,10 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplication"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionmanualadjustment"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 )
@@ -32,36 +33,38 @@ type FinanceCommissionApplicationLine struct {
 	EmployeeID uuid.UUID `json:"employee_id,omitempty"`
 	// ApplicationID holds the value of the "application_id" field.
 	ApplicationID uuid.UUID `json:"application_id,omitempty"`
-	// CommissionID holds the value of the "commission_id" field.
-	CommissionID uuid.UUID `json:"commission_id,omitempty"`
-	// CommissionDate holds the value of the "commission_date" field.
-	CommissionDate string `json:"commission_date,omitempty"`
-	// VerificationID holds the value of the "verification_id" field.
-	VerificationID *uuid.UUID `json:"verification_id,omitempty"`
-	// VerificationNo holds the value of the "verification_no" field.
-	VerificationNo *string `json:"verification_no,omitempty"`
-	// NettingID holds the value of the "netting_id" field.
-	NettingID *uuid.UUID `json:"netting_id,omitempty"`
-	// NettingNo holds the value of the "netting_no" field.
-	NettingNo *string `json:"netting_no,omitempty"`
+	// LineType holds the value of the "line_type" field.
+	LineType financecommissionapplicationline.LineType `json:"line_type,omitempty"`
+	// OrderID holds the value of the "order_id" field.
+	OrderID *uuid.UUID `json:"order_id,omitempty"`
+	// OrderNo holds the value of the "order_no" field.
+	OrderNo string `json:"order_no,omitempty"`
 	// PersonnelRole holds the value of the "personnel_role" field.
 	PersonnelRole string `json:"personnel_role,omitempty"`
-	// RuleID holds the value of the "rule_id" field.
-	RuleID *uuid.UUID `json:"rule_id,omitempty"`
-	// RuleVersion holds the value of the "rule_version" field.
-	RuleVersion uint64 `json:"rule_version,omitempty"`
-	// RuleName holds the value of the "rule_name" field.
-	RuleName *string `json:"rule_name,omitempty"`
-	// CalculationBasis holds the value of the "calculation_basis" field.
-	CalculationBasis *string `json:"calculation_basis,omitempty"`
+	// ManualAdjustmentID holds the value of the "manual_adjustment_id" field.
+	ManualAdjustmentID *uuid.UUID `json:"manual_adjustment_id,omitempty"`
 	// BaseCurrency holds the value of the "base_currency" field.
 	BaseCurrency string `json:"base_currency,omitempty"`
+	// RulesSnapshot holds the value of the "rules_snapshot" field.
+	RulesSnapshot string `json:"rules_snapshot,omitempty"`
+	// ManualReason holds the value of the "manual_reason" field.
+	ManualReason string `json:"manual_reason,omitempty"`
 	// CommissionAmount holds the value of the "commission_amount" field.
 	CommissionAmount string `json:"commission_amount,omitempty"`
 	// CnyCommissionAmount holds the value of the "cny_commission_amount" field.
 	CnyCommissionAmount string `json:"cny_commission_amount,omitempty"`
-	// SourceFingerprint holds the value of the "source_fingerprint" field.
-	SourceFingerprint string `json:"source_fingerprint,omitempty"`
+	// CnyExchangeRate holds the value of the "cny_exchange_rate" field.
+	CnyExchangeRate string `json:"cny_exchange_rate,omitempty"`
+	// CumulativeAmount holds the value of the "cumulative_amount" field.
+	CumulativeAmount string `json:"cumulative_amount,omitempty"`
+	// PreviouslyAppliedAmount holds the value of the "previously_applied_amount" field.
+	PreviouslyAppliedAmount string `json:"previously_applied_amount,omitempty"`
+	// ReceivableSnapshot holds the value of the "receivable_snapshot" field.
+	ReceivableSnapshot string `json:"receivable_snapshot,omitempty"`
+	// PayableSnapshot holds the value of the "payable_snapshot" field.
+	PayableSnapshot string `json:"payable_snapshot,omitempty"`
+	// RealizedRevenueSnapshot holds the value of the "realized_revenue_snapshot" field.
+	RealizedRevenueSnapshot string `json:"realized_revenue_snapshot,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the FinanceCommissionApplicationLineQuery when eager-loading is set.
 	Edges        FinanceCommissionApplicationLineEdges `json:"edges"`
@@ -76,11 +79,13 @@ type FinanceCommissionApplicationLineEdges struct {
 	Employee *User `json:"employee,omitempty"`
 	// Application holds the value of the application edge.
 	Application *FinanceCommissionApplication `json:"application,omitempty"`
-	// Commission holds the value of the commission edge.
-	Commission *FinanceCommission `json:"commission,omitempty"`
+	// Order holds the value of the order edge.
+	Order *Order `json:"order,omitempty"`
+	// ManualAdjustment holds the value of the manual_adjustment edge.
+	ManualAdjustment *FinanceCommissionManualAdjustment `json:"manual_adjustment,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -116,15 +121,26 @@ func (e FinanceCommissionApplicationLineEdges) ApplicationOrErr() (*FinanceCommi
 	return nil, &NotLoadedError{edge: "application"}
 }
 
-// CommissionOrErr returns the Commission value or an error if the edge
+// OrderOrErr returns the Order value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e FinanceCommissionApplicationLineEdges) CommissionOrErr() (*FinanceCommission, error) {
-	if e.Commission != nil {
-		return e.Commission, nil
+func (e FinanceCommissionApplicationLineEdges) OrderOrErr() (*Order, error) {
+	if e.Order != nil {
+		return e.Order, nil
 	} else if e.loadedTypes[3] {
-		return nil, &NotFoundError{label: financecommission.Label}
+		return nil, &NotFoundError{label: order.Label}
 	}
-	return nil, &NotLoadedError{edge: "commission"}
+	return nil, &NotLoadedError{edge: "order"}
+}
+
+// ManualAdjustmentOrErr returns the ManualAdjustment value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e FinanceCommissionApplicationLineEdges) ManualAdjustmentOrErr() (*FinanceCommissionManualAdjustment, error) {
+	if e.ManualAdjustment != nil {
+		return e.ManualAdjustment, nil
+	} else if e.loadedTypes[4] {
+		return nil, &NotFoundError{label: financecommissionmanualadjustment.Label}
+	}
+	return nil, &NotLoadedError{edge: "manual_adjustment"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -132,15 +148,13 @@ func (*FinanceCommissionApplicationLine) scanValues(columns []string) ([]any, er
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case financecommissionapplicationline.FieldVerificationID, financecommissionapplicationline.FieldNettingID, financecommissionapplicationline.FieldRuleID:
+		case financecommissionapplicationline.FieldOrderID, financecommissionapplicationline.FieldManualAdjustmentID:
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case financecommissionapplicationline.FieldRuleVersion:
-			values[i] = new(sql.NullInt64)
-		case financecommissionapplicationline.FieldCommissionDate, financecommissionapplicationline.FieldVerificationNo, financecommissionapplicationline.FieldNettingNo, financecommissionapplicationline.FieldPersonnelRole, financecommissionapplicationline.FieldRuleName, financecommissionapplicationline.FieldCalculationBasis, financecommissionapplicationline.FieldBaseCurrency, financecommissionapplicationline.FieldCommissionAmount, financecommissionapplicationline.FieldCnyCommissionAmount, financecommissionapplicationline.FieldSourceFingerprint:
+		case financecommissionapplicationline.FieldLineType, financecommissionapplicationline.FieldOrderNo, financecommissionapplicationline.FieldPersonnelRole, financecommissionapplicationline.FieldBaseCurrency, financecommissionapplicationline.FieldRulesSnapshot, financecommissionapplicationline.FieldManualReason, financecommissionapplicationline.FieldCommissionAmount, financecommissionapplicationline.FieldCnyCommissionAmount, financecommissionapplicationline.FieldCnyExchangeRate, financecommissionapplicationline.FieldCumulativeAmount, financecommissionapplicationline.FieldPreviouslyAppliedAmount, financecommissionapplicationline.FieldReceivableSnapshot, financecommissionapplicationline.FieldPayableSnapshot, financecommissionapplicationline.FieldRealizedRevenueSnapshot:
 			values[i] = new(sql.NullString)
 		case financecommissionapplicationline.FieldCreatedAt, financecommissionapplicationline.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
-		case financecommissionapplicationline.FieldID, financecommissionapplicationline.FieldOrganizationID, financecommissionapplicationline.FieldEmployeeID, financecommissionapplicationline.FieldApplicationID, financecommissionapplicationline.FieldCommissionID:
+		case financecommissionapplicationline.FieldID, financecommissionapplicationline.FieldOrganizationID, financecommissionapplicationline.FieldEmployeeID, financecommissionapplicationline.FieldApplicationID:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -193,45 +207,24 @@ func (_m *FinanceCommissionApplicationLine) assignValues(columns []string, value
 			} else if value != nil {
 				_m.ApplicationID = *value
 			}
-		case financecommissionapplicationline.FieldCommissionID:
-			if value, ok := values[i].(*uuid.UUID); !ok {
-				return fmt.Errorf("unexpected type %T for field commission_id", values[i])
-			} else if value != nil {
-				_m.CommissionID = *value
-			}
-		case financecommissionapplicationline.FieldCommissionDate:
+		case financecommissionapplicationline.FieldLineType:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field commission_date", values[i])
+				return fmt.Errorf("unexpected type %T for field line_type", values[i])
 			} else if value.Valid {
-				_m.CommissionDate = value.String
+				_m.LineType = financecommissionapplicationline.LineType(value.String)
 			}
-		case financecommissionapplicationline.FieldVerificationID:
+		case financecommissionapplicationline.FieldOrderID:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field verification_id", values[i])
+				return fmt.Errorf("unexpected type %T for field order_id", values[i])
 			} else if value.Valid {
-				_m.VerificationID = new(uuid.UUID)
-				*_m.VerificationID = *value.S.(*uuid.UUID)
+				_m.OrderID = new(uuid.UUID)
+				*_m.OrderID = *value.S.(*uuid.UUID)
 			}
-		case financecommissionapplicationline.FieldVerificationNo:
+		case financecommissionapplicationline.FieldOrderNo:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field verification_no", values[i])
+				return fmt.Errorf("unexpected type %T for field order_no", values[i])
 			} else if value.Valid {
-				_m.VerificationNo = new(string)
-				*_m.VerificationNo = value.String
-			}
-		case financecommissionapplicationline.FieldNettingID:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field netting_id", values[i])
-			} else if value.Valid {
-				_m.NettingID = new(uuid.UUID)
-				*_m.NettingID = *value.S.(*uuid.UUID)
-			}
-		case financecommissionapplicationline.FieldNettingNo:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field netting_no", values[i])
-			} else if value.Valid {
-				_m.NettingNo = new(string)
-				*_m.NettingNo = value.String
+				_m.OrderNo = value.String
 			}
 		case financecommissionapplicationline.FieldPersonnelRole:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -239,38 +232,30 @@ func (_m *FinanceCommissionApplicationLine) assignValues(columns []string, value
 			} else if value.Valid {
 				_m.PersonnelRole = value.String
 			}
-		case financecommissionapplicationline.FieldRuleID:
+		case financecommissionapplicationline.FieldManualAdjustmentID:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field rule_id", values[i])
+				return fmt.Errorf("unexpected type %T for field manual_adjustment_id", values[i])
 			} else if value.Valid {
-				_m.RuleID = new(uuid.UUID)
-				*_m.RuleID = *value.S.(*uuid.UUID)
-			}
-		case financecommissionapplicationline.FieldRuleVersion:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field rule_version", values[i])
-			} else if value.Valid {
-				_m.RuleVersion = uint64(value.Int64)
-			}
-		case financecommissionapplicationline.FieldRuleName:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field rule_name", values[i])
-			} else if value.Valid {
-				_m.RuleName = new(string)
-				*_m.RuleName = value.String
-			}
-		case financecommissionapplicationline.FieldCalculationBasis:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field calculation_basis", values[i])
-			} else if value.Valid {
-				_m.CalculationBasis = new(string)
-				*_m.CalculationBasis = value.String
+				_m.ManualAdjustmentID = new(uuid.UUID)
+				*_m.ManualAdjustmentID = *value.S.(*uuid.UUID)
 			}
 		case financecommissionapplicationline.FieldBaseCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field base_currency", values[i])
 			} else if value.Valid {
 				_m.BaseCurrency = value.String
+			}
+		case financecommissionapplicationline.FieldRulesSnapshot:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field rules_snapshot", values[i])
+			} else if value.Valid {
+				_m.RulesSnapshot = value.String
+			}
+		case financecommissionapplicationline.FieldManualReason:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field manual_reason", values[i])
+			} else if value.Valid {
+				_m.ManualReason = value.String
 			}
 		case financecommissionapplicationline.FieldCommissionAmount:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -284,11 +269,41 @@ func (_m *FinanceCommissionApplicationLine) assignValues(columns []string, value
 			} else if value.Valid {
 				_m.CnyCommissionAmount = value.String
 			}
-		case financecommissionapplicationline.FieldSourceFingerprint:
+		case financecommissionapplicationline.FieldCnyExchangeRate:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field source_fingerprint", values[i])
+				return fmt.Errorf("unexpected type %T for field cny_exchange_rate", values[i])
 			} else if value.Valid {
-				_m.SourceFingerprint = value.String
+				_m.CnyExchangeRate = value.String
+			}
+		case financecommissionapplicationline.FieldCumulativeAmount:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field cumulative_amount", values[i])
+			} else if value.Valid {
+				_m.CumulativeAmount = value.String
+			}
+		case financecommissionapplicationline.FieldPreviouslyAppliedAmount:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field previously_applied_amount", values[i])
+			} else if value.Valid {
+				_m.PreviouslyAppliedAmount = value.String
+			}
+		case financecommissionapplicationline.FieldReceivableSnapshot:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field receivable_snapshot", values[i])
+			} else if value.Valid {
+				_m.ReceivableSnapshot = value.String
+			}
+		case financecommissionapplicationline.FieldPayableSnapshot:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field payable_snapshot", values[i])
+			} else if value.Valid {
+				_m.PayableSnapshot = value.String
+			}
+		case financecommissionapplicationline.FieldRealizedRevenueSnapshot:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field realized_revenue_snapshot", values[i])
+			} else if value.Valid {
+				_m.RealizedRevenueSnapshot = value.String
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -318,9 +333,14 @@ func (_m *FinanceCommissionApplicationLine) QueryApplication() *FinanceCommissio
 	return NewFinanceCommissionApplicationLineClient(_m.config).QueryApplication(_m)
 }
 
-// QueryCommission queries the "commission" edge of the FinanceCommissionApplicationLine entity.
-func (_m *FinanceCommissionApplicationLine) QueryCommission() *FinanceCommissionQuery {
-	return NewFinanceCommissionApplicationLineClient(_m.config).QueryCommission(_m)
+// QueryOrder queries the "order" edge of the FinanceCommissionApplicationLine entity.
+func (_m *FinanceCommissionApplicationLine) QueryOrder() *OrderQuery {
+	return NewFinanceCommissionApplicationLineClient(_m.config).QueryOrder(_m)
+}
+
+// QueryManualAdjustment queries the "manual_adjustment" edge of the FinanceCommissionApplicationLine entity.
+func (_m *FinanceCommissionApplicationLine) QueryManualAdjustment() *FinanceCommissionManualAdjustmentQuery {
+	return NewFinanceCommissionApplicationLineClient(_m.config).QueryManualAdjustment(_m)
 }
 
 // Update returns a builder for updating this FinanceCommissionApplicationLine.
@@ -361,55 +381,33 @@ func (_m *FinanceCommissionApplicationLine) String() string {
 	builder.WriteString("application_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ApplicationID))
 	builder.WriteString(", ")
-	builder.WriteString("commission_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.CommissionID))
+	builder.WriteString("line_type=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LineType))
 	builder.WriteString(", ")
-	builder.WriteString("commission_date=")
-	builder.WriteString(_m.CommissionDate)
-	builder.WriteString(", ")
-	if v := _m.VerificationID; v != nil {
-		builder.WriteString("verification_id=")
+	if v := _m.OrderID; v != nil {
+		builder.WriteString("order_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
-	if v := _m.VerificationNo; v != nil {
-		builder.WriteString("verification_no=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	if v := _m.NettingID; v != nil {
-		builder.WriteString("netting_id=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.NettingNo; v != nil {
-		builder.WriteString("netting_no=")
-		builder.WriteString(*v)
-	}
+	builder.WriteString("order_no=")
+	builder.WriteString(_m.OrderNo)
 	builder.WriteString(", ")
 	builder.WriteString("personnel_role=")
 	builder.WriteString(_m.PersonnelRole)
 	builder.WriteString(", ")
-	if v := _m.RuleID; v != nil {
-		builder.WriteString("rule_id=")
+	if v := _m.ManualAdjustmentID; v != nil {
+		builder.WriteString("manual_adjustment_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	builder.WriteString("rule_version=")
-	builder.WriteString(fmt.Sprintf("%v", _m.RuleVersion))
-	builder.WriteString(", ")
-	if v := _m.RuleName; v != nil {
-		builder.WriteString("rule_name=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	if v := _m.CalculationBasis; v != nil {
-		builder.WriteString("calculation_basis=")
-		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
 	builder.WriteString("base_currency=")
 	builder.WriteString(_m.BaseCurrency)
+	builder.WriteString(", ")
+	builder.WriteString("rules_snapshot=")
+	builder.WriteString(_m.RulesSnapshot)
+	builder.WriteString(", ")
+	builder.WriteString("manual_reason=")
+	builder.WriteString(_m.ManualReason)
 	builder.WriteString(", ")
 	builder.WriteString("commission_amount=")
 	builder.WriteString(_m.CommissionAmount)
@@ -417,8 +415,23 @@ func (_m *FinanceCommissionApplicationLine) String() string {
 	builder.WriteString("cny_commission_amount=")
 	builder.WriteString(_m.CnyCommissionAmount)
 	builder.WriteString(", ")
-	builder.WriteString("source_fingerprint=")
-	builder.WriteString(_m.SourceFingerprint)
+	builder.WriteString("cny_exchange_rate=")
+	builder.WriteString(_m.CnyExchangeRate)
+	builder.WriteString(", ")
+	builder.WriteString("cumulative_amount=")
+	builder.WriteString(_m.CumulativeAmount)
+	builder.WriteString(", ")
+	builder.WriteString("previously_applied_amount=")
+	builder.WriteString(_m.PreviouslyAppliedAmount)
+	builder.WriteString(", ")
+	builder.WriteString("receivable_snapshot=")
+	builder.WriteString(_m.ReceivableSnapshot)
+	builder.WriteString(", ")
+	builder.WriteString("payable_snapshot=")
+	builder.WriteString(_m.PayableSnapshot)
+	builder.WriteString(", ")
+	builder.WriteString("realized_revenue_snapshot=")
+	builder.WriteString(_m.RealizedRevenueSnapshot)
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -1,15 +1,8 @@
-import { FinanceVerificationStatus } from '@/enums.generated';
 import { type CsvColumn, csvAmount } from '@/utils/csv';
 import { formatDate } from '@/utils/format';
 
-export const verificationStatusText = (status?: number) =>
-  status === FinanceVerificationStatus.FINANCE_VERIFICATION_STATUS_ACTIVE
-    ? '有效'
-    : '已反核销';
-
 export const verificationExportColumns: CsvColumn<API.FinanceVerification>[] = [
   { header: '核销编号', value: (row) => row.verificationNo },
-  { header: '状态', value: (row) => verificationStatusText(row.status) },
   {
     header: '方向',
     value: (row) =>
@@ -63,9 +56,5 @@ export const verificationExportColumns: CsvColumn<API.FinanceVerification>[] = [
   {
     header: '创建时间',
     value: (row) => (row.createdAt ? formatDate(row.createdAt) : ''),
-  },
-  {
-    header: '反核销时间',
-    value: (row) => (row.reversedAt ? formatDate(row.reversedAt) : ''),
   },
 ];

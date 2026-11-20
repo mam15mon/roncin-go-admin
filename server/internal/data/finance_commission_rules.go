@@ -10,7 +10,7 @@ import (
 
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
-	commission "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
+
 	rule "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionrule"
 	assignment "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionruleassignment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/membership"
@@ -339,17 +339,7 @@ func (r *commissionRepo) UpdateRule(ctx context.Context, org uuid.UUID, in biz.U
 			if in.Enabled && (in.EffectiveFrom == nil || *in.EffectiveFrom < today) {
 				return biz.ErrCommissionRuleInvalid
 			}
-			// 未到生效日或停用草稿：允许完整编辑；已产生提成引用时参数同样
-			// 锁定，避免历史来源被追溯重算。
-			referenced, refErr := tx.FinanceCommission.Query().Where(commission.RuleIDEQ(in.ID)).Exist(ctx)
-			if refErr != nil {
-				return refErr
-			}
-			if referenced {
-				if lockErr := ensureCommissionRuleParamsLocked(x, in); lockErr != nil {
-					return lockErr
-				}
-			}
+
 		}
 		existingRate, err := decimalOf(x.RatePercent)
 		if err != nil {

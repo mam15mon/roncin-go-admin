@@ -969,6 +969,8 @@ declare namespace API {
     groupToken?: string;
     /** 服务端自动维护的北京时间业务创建日期；费用增删成功时更新，开票后冻结。 */
     billDate?: string;
+    nettingAmount?: string;
+    availableAfterNetting?: string;
   };
 
   type BillBatchPreviewGroupConfigInput = {
@@ -1056,48 +1058,6 @@ declare namespace API {
     traceId?: string;
   };
 
-  type CancelCashflowRequest = {
-    id: string;
-    expectedVersion: string;
-    reason: string;
-  };
-
-  type CancelCashflowResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceCashflow;
-    traceId?: string;
-  };
-
-  type CancelCommissionAdjustmentRequest = {
-    id: string;
-    expectedVersion: string;
-    reason: string;
-  };
-
-  type CancelCommissionAdjustmentResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceCommissionAdjustment;
-    traceId?: string;
-  };
-
-  type CancelCommissionRequest = {
-    id: string;
-    expectedVersion: string;
-    reason: string;
-  };
-
-  type CancelCommissionResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceCommission;
-    traceId?: string;
-  };
-
   type CancelInvoiceRequest = {
     id: string;
     expectedVersion: string;
@@ -1109,20 +1069,6 @@ declare namespace API {
     code?: number;
     message?: string;
     data?: FinanceInvoice;
-    traceId?: string;
-  };
-
-  type CancelNettingRequest = {
-    id: string;
-    expectedVersion: string;
-    reason: string;
-  };
-
-  type CancelNettingResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceNetting;
     traceId?: string;
   };
 
@@ -1150,117 +1096,14 @@ declare namespace API {
     traceId?: string;
   };
 
-  type CommissionCalculation = {
-    verificationId?: string;
-    verificationNo?: string;
-    employeeId?: string;
-    employeeName?: string;
-    ruleId?: string;
-    ruleName?: string;
-    personnelRole?: string;
-    calculationBasis?: string;
-    ruleVersion?: string;
-    calculationVersion?: string;
-    baseCurrency?: string;
-    realizedRevenue?: string;
-    allocatedCost?: string;
-    realizedProfit?: string;
-    ratePercent?: string;
-    commissionAmount?: string;
-    lines?: FinanceCommissionLine[];
-    customerCount?: number;
-    orderCount?: number;
-    feeCount?: number;
-    commissionBaseAmount?: string;
-    cnyExchangeRate?: string;
-    cnyExchangeRateSource?: string;
-    cnyExchangeRateDate?: string;
-    cnyExchangeRateSettingId?: string;
-    cnyCommissionAmount?: string;
-    nettingId?: string;
-    nettingNo?: string;
-  };
-
-  type CommissionCandidateSummary = {
-    employeeId?: string;
-    employeeName?: string;
-    personnelRole?: string;
-    customerCount?: number;
-    orderCount?: number;
-    feeCount?: number;
-    baseCurrency?: string;
-    realizedRevenue?: string;
-    allocatedCost?: string;
-    realizedProfit?: string;
-    commissionBaseAmount?: string;
-    ratePercent?: string;
-    commissionAmount?: string;
-    ruleId?: string;
-    ruleName?: string;
-    calculationBasis?: string;
-    ruleVersion?: string;
+  type CommissionApplicationPaymentItem = {
+    id?: string;
+    expectedVersion?: string;
   };
 
   type CommissionEmployeeOption = {
     id?: string;
     displayName?: string;
-  };
-
-  type CommissionExportItem = {
-    commissionNo?: string;
-    status?: number;
-    verificationNo?: string;
-    commissionDate?: string;
-    employeeName?: string;
-    personnelRole?: string;
-    ruleName?: string;
-    calculationBasis?: string;
-    ratePercent?: string;
-    baseCurrency?: string;
-    createdAt?: string;
-    commissionAmount?: string;
-    cnyCommissionAmount?: string;
-    adjustmentAmount?: string;
-    cnyAdjustmentAmount?: string;
-    effectiveCommissionAmount?: string;
-    cnyEffectiveCommissionAmount?: string;
-    organizationId?: string;
-    organizationName?: string;
-    nettingNo?: string;
-  };
-
-  type CommissionFeeDetail = {
-    feeId?: string;
-    direction?: string;
-    feeCode?: string;
-    feeName?: string;
-    settlementPartyId?: string;
-    settlementPartyName?: string;
-    currency?: string;
-    totalAmount?: string;
-    exchangeRate?: string;
-    baseCurrency?: string;
-    baseCurrencyAmount?: string;
-  };
-
-  type CommissionPaymentAdjustment = {
-    id?: string;
-    version?: string;
-    direction?: string;
-    amount?: string;
-    adjustmentNo?: string;
-  };
-
-  type CommissionPaymentPreview = {
-    commissionId?: string;
-    version?: string;
-    baseCurrency?: string;
-    originalAmount?: string;
-    adjustmentAmount?: string;
-    actualAmount?: string;
-    previewToken?: string;
-    adjustments?: CommissionPaymentAdjustment[];
-    offsetSettlement?: boolean;
   };
 
   type CommissionRuleAssignmentProjection = {
@@ -1329,45 +1172,6 @@ declare namespace API {
     traceId?: string;
   };
 
-  type ConfirmCashflowRequest = {
-    id: string;
-    expectedVersion: string;
-  };
-
-  type ConfirmCashflowResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceCashflow;
-    traceId?: string;
-  };
-
-  type ConfirmCommissionAdjustmentRequest = {
-    id: string;
-    expectedVersion: string;
-  };
-
-  type ConfirmCommissionAdjustmentResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceCommissionAdjustment;
-    traceId?: string;
-  };
-
-  type ConfirmCommissionRequest = {
-    id: string;
-    expectedVersion: string;
-  };
-
-  type ConfirmCommissionResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceCommission;
-    traceId?: string;
-  };
-
   type ConfirmExchangeRateImportRequest = {
     previewToken: string;
     idempotencyKey: string;
@@ -1378,19 +1182,6 @@ declare namespace API {
     code?: number;
     message?: string;
     data?: ExchangeRateImportBatch;
-    traceId?: string;
-  };
-
-  type ConfirmNettingRequest = {
-    id: string;
-    expectedVersion: string;
-  };
-
-  type ConfirmNettingResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceNetting;
     traceId?: string;
   };
 
@@ -1579,39 +1370,20 @@ declare namespace API {
     traceId?: string;
   };
 
-  type CreateCommissionAdjustmentRequest = {
-    commissionId: string;
-    orderId: string;
-    direction: string;
-    amount: string;
-    reason: string;
-    note?: string;
-    idempotencyKey: string;
+  type CreateCommissionManualAdjustmentRequest = {
+    organizationId?: string;
+    employeeId?: string;
+    direction?: string;
+    amount?: string;
+    reason?: string;
+    idempotencyKey?: string;
   };
 
-  type CreateCommissionAdjustmentResponse = {
+  type CreateCommissionManualAdjustmentResponse = {
     success?: boolean;
     code?: number;
     message?: string;
-    data?: FinanceCommissionAdjustment;
-    traceId?: string;
-  };
-
-  type CreateCommissionRequest = {
-    verificationId?: string;
-    employeeId: string;
-    note?: string;
-    idempotencyKey: string;
-    personnelRole: string;
-    nettingId?: string;
-    organizationId: string;
-  };
-
-  type CreateCommissionResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceCommission;
+    data?: FinanceCommissionManualAdjustment;
     traceId?: string;
   };
 
@@ -2129,7 +1901,35 @@ declare namespace API {
     traceId?: string;
   };
 
+  type DeleteCashflowResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    traceId?: string;
+  };
+
+  type DeleteCommissionManualAdjustmentResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    traceId?: string;
+  };
+
   type DeleteEnterpriseResourceResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    traceId?: string;
+  };
+
+  type DeleteMyCommissionApplicationResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    traceId?: string;
+  };
+
+  type DeleteNettingResponse = {
     success?: boolean;
     code?: number;
     message?: string;
@@ -2158,6 +1958,13 @@ declare namespace API {
   };
 
   type DeleteUserMembershipResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    traceId?: string;
+  };
+
+  type DeleteVerificationResponse = {
     success?: boolean;
     code?: number;
     message?: string;
@@ -2701,11 +2508,11 @@ declare namespace API {
     generatedAt?: string;
   };
 
-  type ExportCommissionsResponse = {
+  type ExportCommissionApplicationsResponse = {
     success?: boolean;
     code?: number;
     message?: string;
-    data?: CommissionExportItem[];
+    data?: FinanceCommissionApplication[];
     traceId?: string;
   };
 
@@ -2782,19 +2589,6 @@ declare namespace API {
 
   type FeeCatalogServiceUpdateTaxableServiceParams = {
     id: string;
-  };
-
-  type FeeCorrectionCommissionImpactData = {
-    commissionId?: string;
-    commissionNo?: string;
-    orderId?: string;
-    employeeId?: string;
-    employeeName?: string;
-    baseCurrency?: string;
-    originalAmount?: string;
-    currentAmount?: string;
-    targetAmount?: string;
-    difference?: string;
   };
 
   type FeeLedgerBaseCurrencyAmount = {
@@ -3105,7 +2899,6 @@ declare namespace API {
     id?: string;
     flowNo?: string;
     direction?: string;
-    status?: number;
     settlementPartyId?: string;
     settlementPartyName?: string;
     currency?: string;
@@ -3120,9 +2913,6 @@ declare namespace API {
     bankReferenceNo?: string;
     note?: string;
     version?: string;
-    confirmedAt?: string;
-    cancelledAt?: string;
-    cancellationReason?: string;
     createdAt?: string;
     updatedAt?: string;
     verifiedAmount?: string;
@@ -3132,105 +2922,13 @@ declare namespace API {
     exchangeRateSettingId?: string;
     organizationId?: string;
     organizationName?: string;
-    /** cancel_blocked_reason 为流水已被有效核销占用、不能取消时需先反核销的单据（如「请先反核销 WO001，再取消流水」）；可取消或已取消时为空。 */
-    cancelBlockedReason?: string;
+    /** 删除受阻时返回需先处理的核销单号。 */
+    deleteBlockedReason?: string;
+    canDelete?: boolean;
   };
 
   type FinanceCashflowSummary = {
     amountsByBaseCurrency?: FinanceBaseCurrencyAmount[];
-  };
-
-  type FinanceCommission = {
-    id?: string;
-    commissionNo?: string;
-    verificationId?: string;
-    verificationNo?: string;
-    employeeId?: string;
-    employeeName?: string;
-    status?: number;
-    baseCurrency?: string;
-    realizedRevenue?: string;
-    allocatedCost?: string;
-    realizedProfit?: string;
-    ratePercent?: string;
-    commissionAmount?: string;
-    note?: string;
-    version?: string;
-    confirmedAt?: string;
-    paidAt?: string;
-    cancelledAt?: string;
-    cancellationReason?: string;
-    createdAt?: string;
-    updatedAt?: string;
-    ruleId?: string;
-    ruleName?: string;
-    personnelRole?: string;
-    calculationBasis?: string;
-    ruleVersion?: string;
-    calculationVersion?: string;
-    lines?: FinanceCommissionLine[];
-    adjustments?: FinanceCommissionAdjustment[];
-    adjustmentAmount?: string;
-    effectiveCommissionAmount?: string;
-    customerCount?: number;
-    orderCount?: number;
-    feeCount?: number;
-    commissionBaseAmount?: string;
-    commissionDate?: string;
-    cnyExchangeRate?: string;
-    cnyExchangeRateSource?: string;
-    cnyExchangeRateDate?: string;
-    cnyExchangeRateSettingId?: string;
-    cnyCommissionAmount?: string;
-    cnyAdjustmentAmount?: string;
-    cnyEffectiveCommissionAmount?: string;
-    organizationId?: string;
-    organizationName?: string;
-    confirmedBy?: string;
-    paidBy?: string;
-    cancelledBy?: string;
-    nettingId?: string;
-    nettingNo?: string;
-    paidAmount?: string;
-  };
-
-  type FinanceCommissionAdjustment = {
-    id?: string;
-    adjustmentNo?: string;
-    commissionId?: string;
-    commissionNo?: string;
-    orderId?: string;
-    orderNo?: string;
-    employeeId?: string;
-    employeeName?: string;
-    direction?: string;
-    status?: number;
-    baseCurrency?: string;
-    amount?: string;
-    reason?: string;
-    note?: string;
-    version?: string;
-    confirmedAt?: string;
-    paidAt?: string;
-    cancelledAt?: string;
-    cancellationReason?: string;
-    createdAt?: string;
-    updatedAt?: string;
-    sourceType?: string;
-    sourceVerificationId?: string;
-    organizationId?: string;
-    organizationName?: string;
-    confirmedBy?: string;
-    paidBy?: string;
-    cancelledBy?: string;
-    executionMethod?: string;
-    parentPaymentId?: string;
-    canExecute?: boolean;
-    executionBlockedReason?: string;
-    sourceFeeCorrectionRequestId?: string;
-    sourceFeeSupplementRequestId?: string;
-    sourceEconomicVerificationId?: string;
-    sourceEconomicNettingId?: string;
   };
 
   type FinanceCommissionApplication = {
@@ -3239,7 +2937,7 @@ declare namespace API {
     coverageTo?: string;
     status?: number;
     version?: string;
-    commissionCount?: number;
+    lineCount?: number;
     baseCurrency?: string;
     totalCommissionAmount?: string;
     totalCnyCommissionAmount?: string;
@@ -3254,6 +2952,8 @@ declare namespace API {
     organizationName?: string;
     createdAt?: string;
     updatedAt?: string;
+    paidAt?: string;
+    paidBy?: string;
   };
 
   type FinanceCommissionApplicationDetail = {
@@ -3264,51 +2964,45 @@ declare namespace API {
   type FinanceCommissionApplicationLine = {
     id?: string;
     applicationId?: string;
-    commissionId?: string;
-    commissionNo?: string;
-    commissionDate?: string;
-    verificationId?: string;
-    verificationNo?: string;
-    nettingId?: string;
-    nettingNo?: string;
     personnelRole?: string;
-    ruleId?: string;
-    ruleVersion?: string;
-    ruleName?: string;
-    calculationBasis?: string;
     baseCurrency?: string;
     commissionAmount?: string;
     cnyCommissionAmount?: string;
-    sourceFingerprint?: string;
     createdAt?: string;
-  };
-
-  type FinanceCommissionLine = {
-    id?: string;
+    lineType?: string;
     orderId?: string;
     orderNo?: string;
+    cumulativeAmount?: string;
+    previouslyAppliedAmount?: string;
+    rulesSnapshot?: string;
+    manualAdjustmentId?: string;
+    cnyExchangeRate?: string;
+    receivableSnapshot?: string;
+    payableSnapshot?: string;
+    realizedRevenueSnapshot?: string;
+    manualReason?: string;
+  };
+
+  type FinanceCommissionEstimate = {
+    coverageTo?: string;
+    baseCurrency?: string;
+    totalCommissionAmount?: string;
+    totalCnyCommissionAmount?: string;
+    lines?: FinanceCommissionApplicationLine[];
+  };
+
+  type FinanceCommissionManualAdjustment = {
+    id?: string;
+    organizationId?: string;
     employeeId?: string;
     employeeName?: string;
-    personnelRole?: string;
-    calculationBasis?: string;
+    direction?: string;
+    amount?: string;
     baseCurrency?: string;
-    realizedRevenue?: string;
-    allocatedCost?: string;
-    realizedProfit?: string;
-    ratePercent?: string;
-    commissionAmount?: string;
-    personnelOrganizationId?: string;
-    personnelAssignedAt?: string;
-    orderDate?: string;
-    customerId?: string;
-    customerCode?: string;
-    customerName?: string;
-    commissionBaseAmount?: string;
-    customerAssignmentId?: string;
-    customerAssignmentOrganizationId?: string;
-    customerAssignedAt?: string;
-    feeCount?: number;
-    fees?: CommissionFeeDetail[];
+    reason?: string;
+    createdAt?: string;
+    version?: string;
+    canDelete?: boolean;
   };
 
   type FinanceCommissionRule = {
@@ -3496,7 +3190,6 @@ declare namespace API {
   type FinanceNetting = {
     id?: string;
     nettingNo?: string;
-    status?: number;
     settlementPartyId?: string;
     settlementPartyName?: string;
     currency?: string;
@@ -3508,11 +3201,7 @@ declare namespace API {
     allocations?: FinanceNettingAllocation[];
     createdAt?: string;
     updatedAt?: string;
-    confirmedAt?: string;
-    cancelledAt?: string;
-    cancellationReason?: string;
-    reversedAt?: string;
-    reversalReason?: string;
+    effectiveAt?: string;
     organizationId?: string;
     organizationName?: string;
     batchId?: string;
@@ -3520,6 +3209,8 @@ declare namespace API {
     payableBaseAmount?: string;
     exchangeGainLoss?: string;
     correctionRequestId?: string;
+    canDelete?: boolean;
+    deleteBlockedReason?: string;
   };
 
   type FinanceNettingAllocation = {
@@ -3529,7 +3220,6 @@ declare namespace API {
     direction?: string;
     amount?: string;
     baseCurrencyAmount?: string;
-    active?: boolean;
     sourceFeeId?: string;
   };
 
@@ -3566,7 +3256,6 @@ declare namespace API {
 
   type FinanceNettingSummary = {
     amountsByBaseCurrency?: FinanceNettingBaseCurrencyAmount[];
-    confirmedCount?: string;
   };
 
   type FinanceReportCashAmount = {
@@ -3696,7 +3385,6 @@ declare namespace API {
   type FinanceVerification = {
     id?: string;
     verificationNo?: string;
-    status?: number;
     direction?: string;
     settlementPartyId?: string;
     settlementPartyName?: string;
@@ -3705,8 +3393,6 @@ declare namespace API {
     verificationDate?: string;
     note?: string;
     version?: string;
-    reversedAt?: string;
-    reversalReason?: string;
     allocations?: FinanceVerificationAllocation[];
     createdAt?: string;
     baseCurrency?: string;
@@ -3716,6 +3402,8 @@ declare namespace API {
     exchangeGainLoss?: string;
     organizationId?: string;
     organizationName?: string;
+    canDelete?: boolean;
+    deleteBlockedReason?: string;
   };
 
   type FinanceVerificationAllocation = {
@@ -3725,7 +3413,6 @@ declare namespace API {
     cashflowNo?: string;
     billNo?: string;
     amount?: string;
-    active?: boolean;
     billBaseAmount?: string;
     cashflowBaseAmount?: string;
     exchangeGainLoss?: string;
@@ -3818,14 +3505,6 @@ declare namespace API {
     traceId?: string;
   };
 
-  type GetCommissionResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceCommission;
-    traceId?: string;
-  };
-
   type GetCreditLimitControlPolicyResponse = {
     success?: boolean;
     code?: number;
@@ -3857,6 +3536,14 @@ declare namespace API {
     code?: number;
     message?: string;
     data?: DingTalkLoginConfig;
+    traceId?: string;
+  };
+
+  type GetEmployeeCommissionEstimateResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    data?: FinanceCommissionEstimate;
     traceId?: string;
   };
 
@@ -3944,12 +3631,12 @@ declare namespace API {
     data?: WorkbenchMyCommissionApplicationDetail;
   };
 
-  type GetMyFeeSupplementAdjustmentSourceResponse = {
+  type GetMyCommissionEstimateResponse = {
     success?: boolean;
     code?: number;
     message?: string;
-    data?: MyFeeSupplementAdjustmentSource;
     traceId?: string;
+    data?: FinanceCommissionEstimate;
   };
 
   type GetNettingResponse = {
@@ -4072,13 +3759,9 @@ declare namespace API {
     nextEffectiveDate?: string;
     /** base_currency 是当前工作区组织本位币；summary 中全部金额均为该本位币口径。 */
     baseCurrency?: string;
-    commissionSummary?: WorkbenchCommissionSummary;
     recentOrders?: WorkbenchRecentOrder[];
     todos?: WorkbenchTodoSummary;
     finance?: WorkbenchFinanceSummary;
-    /** application_summary 是本人月度提成申请摘要段：可申请分组、本月累计中与
- 审批中/已批准计数及最近申请概要；金额全部为组织本位币口径。 */
-    applicationSummary?: WorkbenchApplicationSummary;
   };
 
   type GetWorkbenchOverviewResponse = {
@@ -4415,33 +4098,11 @@ declare namespace API {
     matchedSummary?: FinanceLedgerMatchedSummary;
   };
 
-  type ListCommissionAdjustmentsResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceCommissionAdjustment[];
-    total?: string;
-    traceId?: string;
-    page?: number;
-    pageSize?: number;
-  };
-
   type ListCommissionApplicationsResponse = {
     success?: boolean;
     code?: number;
     message?: string;
     data?: FinanceCommissionApplication[];
-    total?: string;
-    traceId?: string;
-    page?: number;
-    pageSize?: number;
-  };
-
-  type ListCommissionCandidatesResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: CommissionCandidateSummary[];
     total?: string;
     traceId?: string;
     page?: number;
@@ -4459,13 +4120,15 @@ declare namespace API {
     pageSize?: number;
   };
 
-  type ListCommissionNettingCandidatesResponse = {
+  type ListCommissionManualAdjustmentsResponse = {
     success?: boolean;
     code?: number;
     message?: string;
-    data?: FinanceNetting[];
+    data?: FinanceCommissionManualAdjustment[];
     total?: string;
     traceId?: string;
+    page?: number;
+    pageSize?: number;
   };
 
   type ListCommissionRulesResponse = {
@@ -4473,25 +4136,6 @@ declare namespace API {
     code?: number;
     message?: string;
     data?: FinanceCommissionRule[];
-    total?: string;
-    traceId?: string;
-  };
-
-  type ListCommissionsResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceCommission[];
-    total?: string;
-    traceId?: string;
-    matchedSummary?: FinanceLedgerMatchedSummary;
-  };
-
-  type ListCommissionVerificationCandidatesResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceVerification[];
     total?: string;
     traceId?: string;
   };
@@ -4689,17 +4333,6 @@ declare namespace API {
     traceId?: string;
   };
 
-  type ListMyApplicationCandidatesResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    traceId?: string;
-    total?: string;
-    page?: number;
-    pageSize?: number;
-    data?: WorkbenchApplicationCandidate[];
-  };
-
   type ListMyCommissionApplicationsResponse = {
     success?: boolean;
     code?: number;
@@ -4709,17 +4342,6 @@ declare namespace API {
     page?: number;
     pageSize?: number;
     data?: WorkbenchMyCommissionApplication[];
-  };
-
-  type ListMyCommissionsResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    traceId?: string;
-    total?: string;
-    page?: number;
-    pageSize?: number;
-    data?: WorkbenchMyCommission[];
   };
 
   type ListMyOpenAbnormalCasesResponse = {
@@ -5233,32 +4855,15 @@ declare namespace API {
     traceId?: string;
   };
 
-  type MarkCommissionAdjustmentPaidRequest = {
-    id: string;
-    expectedVersion: string;
+  type MarkCommissionApplicationsPaidRequest = {
+    items?: CommissionApplicationPaymentItem[];
   };
 
-  type MarkCommissionAdjustmentPaidResponse = {
+  type MarkCommissionApplicationsPaidResponse = {
     success?: boolean;
     code?: number;
     message?: string;
-    data?: FinanceCommissionAdjustment;
-    traceId?: string;
-  };
-
-  type MarkCommissionPaidRequest = {
-    id: string;
-    expectedVersion: string;
-    previewToken: string;
-    actualAmount: string;
-    idempotencyKey: string;
-  };
-
-  type MarkCommissionPaidResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceCommission;
+    data?: FinanceCommissionApplication[];
     traceId?: string;
   };
 
@@ -5405,28 +5010,6 @@ declare namespace API {
     message?: string;
     data?: CurrentUser;
     traceId?: string;
-  };
-
-  type MyFeeSupplementAdjustmentSource = {
-    adjustmentId?: string;
-    adjustmentNo?: string;
-    orderNo?: string;
-    commissionNo?: string;
-    status?: number;
-    suggestedAmount?: string;
-    baseCurrency?: string;
-    createdAt?: string;
-    feeCode?: string;
-    feeName?: string;
-    feeCurrency?: string;
-    feeTotalAmount?: string;
-    feeBaseCurrency?: string;
-    feeBaseCurrencyAmount?: string;
-    supplementReason?: string;
-    sourceType?: string;
-    direction?: string;
-    sourceReferenceId?: string;
-    sourceNo?: string;
   };
 
   type NettingBillExpectedVersion = {
@@ -5815,7 +5398,6 @@ declare namespace API {
     projectedProfit?: string;
     profitChange?: string;
     projectedProfitRate?: string;
-    commissionImpacts?: FeeCorrectionCommissionImpactData[];
     previewToken?: string;
   };
 
@@ -5844,7 +5426,6 @@ declare namespace API {
     canWithdraw?: boolean;
     approverAvailable?: boolean;
     financialStatus?: string;
-    commissionImpacts?: FeeCorrectionCommissionImpactData[];
     approvedCurrentSummary?: OrderFeeReviewSummary;
     approvedProjectedSummary?: OrderFeeReviewSummary;
     lockRecordId?: string;
@@ -7135,35 +6716,6 @@ declare namespace API {
     traceId?: string;
   };
 
-  type PreviewCommissionPaymentRequest = {
-    id: string;
-    expectedVersion: string;
-  };
-
-  type PreviewCommissionPaymentResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: CommissionPaymentPreview;
-    traceId?: string;
-  };
-
-  type PreviewCommissionRequest = {
-    verificationId?: string;
-    employeeId: string;
-    personnelRole: string;
-    nettingId?: string;
-    organizationId: string;
-  };
-
-  type PreviewCommissionResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: CommissionCalculation;
-    traceId?: string;
-  };
-
   type PreviewEnterpriseResourceImportRequest = {
     resourceType: number;
     rows: EnterpriseResourceInput[];
@@ -7202,6 +6754,14 @@ declare namespace API {
     message?: string;
     data?: FeeQuantityPreview;
     traceId?: string;
+  };
+
+  type PreviewMyCommissionApplicationResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    traceId?: string;
+    data?: FinanceCommissionEstimate;
   };
 
   type PreviewNettingRequest = {
@@ -7621,34 +7181,6 @@ declare namespace API {
     message?: string;
     traceId?: string;
     data?: WorkbenchMyCommissionApplication;
-  };
-
-  type ReverseNettingRequest = {
-    id: string;
-    expectedVersion: string;
-    reason: string;
-  };
-
-  type ReverseNettingResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceNetting;
-    traceId?: string;
-  };
-
-  type ReverseVerificationRequest = {
-    id: string;
-    expectedVersion: string;
-    reason: string;
-  };
-
-  type ReverseVerificationResponse = {
-    success?: boolean;
-    code?: number;
-    message?: string;
-    data?: FinanceVerification;
-    traceId?: string;
   };
 
   type ReviseInvoiceRegistrationsRequest = {
@@ -8831,39 +8363,7 @@ declare namespace API {
     id: string;
   };
 
-  type SettlementServiceCancelCashflowParams = {
-    id: string;
-  };
-
-  type SettlementServiceCancelCommissionAdjustmentParams = {
-    id: string;
-  };
-
-  type SettlementServiceCancelCommissionParams = {
-    id: string;
-  };
-
   type SettlementServiceCancelInvoiceParams = {
-    id: string;
-  };
-
-  type SettlementServiceCancelNettingParams = {
-    id: string;
-  };
-
-  type SettlementServiceConfirmCashflowParams = {
-    id: string;
-  };
-
-  type SettlementServiceConfirmCommissionAdjustmentParams = {
-    id: string;
-  };
-
-  type SettlementServiceConfirmCommissionParams = {
-    id: string;
-  };
-
-  type SettlementServiceConfirmNettingParams = {
     id: string;
   };
 
@@ -8871,20 +8371,35 @@ declare namespace API {
     id: string;
   };
 
-  type SettlementServiceCreateCommissionAdjustmentParams = {
-    commissionId: string;
-  };
-
   type SettlementServiceDeleteBillParams = {
     id: string;
     expectedVersion?: string;
   };
 
-  type SettlementServiceExportCommissionsParams = {
-    keyword?: string;
+  type SettlementServiceDeleteCashflowParams = {
+    id: string;
+    expectedVersion?: string;
+  };
+
+  type SettlementServiceDeleteCommissionManualAdjustmentParams = {
+    id: string;
+    expectedVersion?: string;
+  };
+
+  type SettlementServiceDeleteNettingParams = {
+    id: string;
+    expectedVersion?: string;
+  };
+
+  type SettlementServiceDeleteVerificationParams = {
+    id: string;
+    expectedVersion?: string;
+  };
+
+  type SettlementServiceExportCommissionApplicationsParams = {
+    employeeId?: string;
     status?: number;
-    commissionDateFrom?: string;
-    commissionDateTo?: string;
+    applicationMonth?: string;
     organizationId?: string;
   };
 
@@ -8896,11 +8411,12 @@ declare namespace API {
     id: string;
   };
 
-  type SettlementServiceGetCommissionParams = {
-    id: string;
+  type SettlementServiceGetCreditLimitControlPolicyParams = {
+    organizationId?: string;
   };
 
-  type SettlementServiceGetCreditLimitControlPolicyParams = {
+  type SettlementServiceGetEmployeeCommissionEstimateParams = {
+    employeeId?: string;
     organizationId?: string;
   };
 
@@ -8913,10 +8429,6 @@ declare namespace API {
   };
 
   type SettlementServiceGetInvoiceRevisionImpactParams = {
-    id: string;
-  };
-
-  type SettlementServiceGetMyFeeSupplementAdjustmentSourceParams = {
     id: string;
   };
 
@@ -8977,19 +8489,8 @@ declare namespace API {
     pageSize?: number;
     keyword?: string;
     direction?: string;
-    status?: number;
     settlementPartyId?: string;
     currency?: string;
-    organizationId?: string;
-  };
-
-  type SettlementServiceListCommissionAdjustmentsParams = {
-    page?: number;
-    pageSize?: number;
-    keyword?: string;
-    status?: number;
-    sourceType?: string;
-    employeeId?: string;
     organizationId?: string;
   };
 
@@ -9003,17 +8504,6 @@ declare namespace API {
     organizationId?: string;
   };
 
-  type SettlementServiceListCommissionCandidatesParams = {
-    /** 来源二选一：核销与对冲恰好提供一个，同时缺失或同时提供返回参数错误；
- 候选不再接受客户端 rule_id，服务端按来源归属日期自动解析唯一有效方案。 */
-    verificationId?: string;
-    nettingId?: string;
-    page?: number;
-    pageSize?: number;
-    keyword?: string;
-    organizationId?: string;
-  };
-
   type SettlementServiceListCommissionEmployeesParams = {
     page?: number;
     pageSize?: number;
@@ -9021,11 +8511,11 @@ declare namespace API {
     organizationId?: string;
   };
 
-  type SettlementServiceListCommissionNettingCandidatesParams = {
-    organizationId?: string;
+  type SettlementServiceListCommissionManualAdjustmentsParams = {
     page?: number;
     pageSize?: number;
-    keyword?: string;
+    organizationId?: string;
+    employeeId?: string;
   };
 
   type SettlementServiceListCommissionRulesParams = {
@@ -9036,23 +8526,6 @@ declare namespace API {
     enabled?: boolean;
     organizationId?: string;
     employeeId?: string;
-  };
-
-  type SettlementServiceListCommissionsParams = {
-    page?: number;
-    pageSize?: number;
-    keyword?: string;
-    status?: number;
-    commissionDateFrom?: string;
-    commissionDateTo?: string;
-    organizationId?: string;
-  };
-
-  type SettlementServiceListCommissionVerificationCandidatesParams = {
-    organizationId?: string;
-    page?: number;
-    pageSize?: number;
-    keyword?: string;
   };
 
   type SettlementServiceListFeeLedgerParams = {
@@ -9116,7 +8589,6 @@ declare namespace API {
     page?: number;
     pageSize?: number;
     keyword?: string;
-    status?: number;
     settlementPartyId?: string;
     currency?: string;
     organizationId?: string;
@@ -9146,20 +8618,7 @@ declare namespace API {
     page?: number;
     pageSize?: number;
     keyword?: string;
-    status?: number;
     organizationId?: string;
-  };
-
-  type SettlementServiceMarkCommissionAdjustmentPaidParams = {
-    id: string;
-  };
-
-  type SettlementServiceMarkCommissionPaidParams = {
-    id: string;
-  };
-
-  type SettlementServicePreviewCommissionPaymentParams = {
-    id: string;
   };
 
   type SettlementServiceRedFlushInvoiceParams = {
@@ -9171,14 +8630,6 @@ declare namespace API {
   };
 
   type SettlementServiceRemoveCommissionRuleEmployeesParams = {
-    id: string;
-  };
-
-  type SettlementServiceReverseNettingParams = {
-    id: string;
-  };
-
-  type SettlementServiceReverseVerificationParams = {
     id: string;
   };
 
@@ -10175,66 +9626,6 @@ declare namespace API {
     traceId?: string;
   };
 
-  type WorkbenchApplicationBrief = {
-    applicationId?: string;
-    applicationMonth?: string;
-    status?: number;
-    commissionCount?: number;
-    totalCommissionAmount?: string;
-    submittedAt?: string;
-  };
-
-  type WorkbenchApplicationCandidate = {
-    verificationId?: string;
-    verificationNo?: string;
-    nettingId?: string;
-    nettingNo?: string;
-    /** 提成归属日期（YYYY-MM-DD）：核销日期或对冲确认日期。 */
-    commissionDate?: string;
-    personnelRole?: string;
-    ruleId?: string;
-    ruleName?: string;
-    calculationBasis?: string;
-    baseCurrency?: string;
-    commissionAmount?: string;
-    cnyCommissionAmount?: string;
-  };
-
-  type WorkbenchApplicationSummary = {
-    baseCurrency?: string;
-    applyGroups?: WorkbenchApplyMonthGroup[];
-    accumulatingCount?: number;
-    accumulatingAmount?: string;
-    pendingReviewCount?: number;
-    approvedCount?: number;
-    latestApplication?: WorkbenchApplicationBrief;
-  };
-
-  type WorkbenchApplyMonthGroup = {
-    commissionMonth?: string;
-    commissionCount?: number;
-    commissionAmount?: string;
-  };
-
-  type WorkbenchCommissionSummary = {
-    baseCurrency?: string;
-    draftCount?: number;
-    draftAmount?: string;
-    confirmedCount?: number;
-    confirmedAmount?: string;
-    paidCount?: number;
-    paidAmount?: string;
-    paidAmountThisYear?: string;
-    paidAmountThisMonth?: string;
-    decreaseDraftCount?: number;
-    decreaseDraftAmount?: string;
-    decreaseConfirmedCount?: number;
-    decreaseConfirmedAmount?: string;
-    decreasePaidCount?: number;
-    decreasePaidAmount?: string;
-    estimated?: WorkbenchEstimatedOpportunity;
-  };
-
   type WorkbenchCorrectionApprovalItem = {
     requestId?: string;
     orderId?: string;
@@ -10249,66 +9640,16 @@ declare namespace API {
     businessType?: string;
   };
 
-  type WorkbenchEstimatedOpportunity = {
-    opportunityCount?: number;
-    estimatedAmount?: string;
-    hasMore?: boolean;
-  };
-
   type WorkbenchFinanceSummary = {
     canReadCommission?: boolean;
     canManageCommission?: boolean;
-    /** confirmed_commission_count 是当前组织已确认待发提成数量（组织范围）。 */
-    confirmedCommissionCount?: number;
-    /** pending_decrease_count 是当前组织已确认、尚未执行的冲减建议数量。 */
-    pendingDecreaseCount?: number;
+    /** 当前公司待财务审批的月度提成申请数量。 */
+    pendingCommissionApplicationCount?: number;
     pendingCorrectionApprovalCount?: number;
     pendingCorrectionApprovals?: WorkbenchCorrectionApprovalItem[];
     /** correction_approvals_truncated 为真时表示 PENDING 候选超出服务端有界扫描
  上限，计数仅为已扫描部分的下界。 */
     correctionApprovalsTruncated?: boolean;
-  };
-
-  type WorkbenchMyApplicationLine = {
-    id?: string;
-    commissionId?: string;
-    commissionDate?: string;
-    verificationNo?: string;
-    nettingNo?: string;
-    personnelRole?: string;
-    ruleName?: string;
-    calculationBasis?: string;
-    baseCurrency?: string;
-    commissionAmount?: string;
-    cnyCommissionAmount?: string;
-    createdAt?: string;
-  };
-
-  type WorkbenchMyCommission = {
-    id?: string;
-    commissionNo?: string;
-    status?: number;
-    personnelRole?: string;
-    ruleName?: string;
-    calculationBasis?: string;
-    baseCurrency?: string;
-    commissionAmount?: string;
-    commissionDate?: string;
-    verificationNo?: string;
-    nettingNo?: string;
-    createdAt?: string;
-    adjustments?: WorkbenchMyCommissionAdjustment[];
-  };
-
-  type WorkbenchMyCommissionAdjustment = {
-    id?: string;
-    adjustmentNo?: string;
-    direction?: string;
-    status?: number;
-    amount?: string;
-    reason?: string;
-    createdAt?: string;
-    sourceType?: string;
   };
 
   type WorkbenchMyCommissionApplication = {
@@ -10317,7 +9658,7 @@ declare namespace API {
     coverageTo?: string;
     status?: number;
     version?: string;
-    commissionCount?: number;
+    lineCount?: number;
     baseCurrency?: string;
     totalCommissionAmount?: string;
     totalCnyCommissionAmount?: string;
@@ -10326,11 +9667,12 @@ declare namespace API {
     decisionReason?: string;
     createdAt?: string;
     updatedAt?: string;
+    paidAt?: string;
   };
 
   type WorkbenchMyCommissionApplicationDetail = {
     application?: WorkbenchMyCommissionApplication;
-    lines?: WorkbenchMyApplicationLine[];
+    lines?: FinanceCommissionApplicationLine[];
   };
 
   type WorkbenchMyReceivable = {
@@ -10372,29 +9714,19 @@ declare namespace API {
     createdAt?: string;
   };
 
-  type WorkbenchServiceGetMyCommissionApplicationParams = {
+  type WorkbenchServiceDeleteMyCommissionApplicationParams = {
     id: string;
+    expectedVersion?: string;
   };
 
-  type WorkbenchServiceListMyApplicationCandidatesParams = {
-    page?: number;
-    pageSize?: number;
-    /** 按提成归属月过滤（YYYY-MM）；缺省返回全部可申请候选（截至上一自然月末）。 */
-    commissionMonth?: string;
+  type WorkbenchServiceGetMyCommissionApplicationParams = {
+    id: string;
   };
 
   type WorkbenchServiceListMyCommissionApplicationsParams = {
     page?: number;
     pageSize?: number;
     status?: number;
-  };
-
-  type WorkbenchServiceListMyCommissionsParams = {
-    page?: number;
-    pageSize?: number;
-    status?: number;
-    commissionDateFrom?: string;
-    commissionDateTo?: string;
   };
 
   type WorkbenchServiceListMyOpenAbnormalCasesParams = {

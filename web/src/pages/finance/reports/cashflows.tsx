@@ -115,7 +115,7 @@ export default function CashflowReportPage() {
             items={response.baseTotals ?? []}
           />
           <Typography.Text type="secondary">
-            收付款反核销仅改变分配，不减少真实收付；对冲不计现金。
+            删除核销仅改变分配，不减少真实收付；对冲不计现金。
           </Typography.Text>
         </div>
       )}

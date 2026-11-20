@@ -284,7 +284,7 @@ func (s *SettlementService) PreviewBillBatch(ctx context.Context, request *v1.Pr
 			v := int32(*group.DefaultPaymentTermsDays)
 			defaultPaymentTermsDays = &v
 		}
-		groups = append(groups, &v1.BillBatchPreviewGroup{GroupKey: group.GroupKey, Direction: string(group.Direction), SettlementPartyId: group.SettlementPartyID.String(), SettlementPartyName: group.SettlementPartyName, Currency: group.Currency, BaseCurrency: group.BaseCurrency, OrderId: uuidStringPtr(group.OrderID), OrderNo: group.OrderNo, TaxRate: financeDecimalPointer(group.TaxRate, 4), Fees: fees, TotalAmount: group.TotalAmount.StringFixed(8), NetAmount: group.NetAmount.StringFixed(8), TaxAmount: group.TaxAmount.StringFixed(8), BaseCurrencyAmount: group.BaseCurrencyAmount.StringFixed(8), BillDate: group.BillDate, ConfigurationComplete: group.ConfigurationComplete, EstimatedInvoiceCurrency: group.EstimatedInvoiceCurrency, EstimatedInvoiceRate: group.EstimatedInvoiceRate.StringFixed(8), EstimatedInvoiceAmount: group.EstimatedInvoiceAmount.StringFixed(8), IsCasual: group.IsCasual, DefaultPaymentTermsDays: defaultPaymentTermsDays, CreditLimitAmount: financeDecimalPointer(group.CreditLimitAmount, 2), CreditCurrency: group.CreditCurrency, CurrentUnsettledAmount: financeDecimalPointer(group.CurrentUnsettledAmount, 2), IsCreditExceeded: group.IsCreditExceeded, GroupToken: group.GroupToken})
+		groups = append(groups, &v1.BillBatchPreviewGroup{GroupKey: group.GroupKey, Direction: string(group.Direction), SettlementPartyId: group.SettlementPartyID.String(), SettlementPartyName: group.SettlementPartyName, Currency: group.Currency, BaseCurrency: group.BaseCurrency, OrderId: uuidStringPtr(group.OrderID), OrderNo: group.OrderNo, TaxRate: financeDecimalPointer(group.TaxRate, 4), Fees: fees, TotalAmount: group.TotalAmount.StringFixed(8), NetAmount: group.NetAmount.StringFixed(8), TaxAmount: group.TaxAmount.StringFixed(8), BaseCurrencyAmount: group.BaseCurrencyAmount.StringFixed(8), BillDate: group.BillDate, ConfigurationComplete: group.ConfigurationComplete, EstimatedInvoiceCurrency: group.EstimatedInvoiceCurrency, EstimatedInvoiceRate: group.EstimatedInvoiceRate.StringFixed(8), EstimatedInvoiceAmount: group.EstimatedInvoiceAmount.StringFixed(8), IsCasual: group.IsCasual, DefaultPaymentTermsDays: defaultPaymentTermsDays, CreditLimitAmount: financeDecimalPointer(group.CreditLimitAmount, 2), CreditCurrency: group.CreditCurrency, CurrentUnsettledAmount: financeDecimalPointer(group.CurrentUnsettledAmount, 2), IsCreditExceeded: group.IsCreditExceeded, GroupToken: group.GroupToken, NettingAmount: financeDecimalPointer(group.NettingAmount, 8), AvailableAfterNetting: financeDecimalPointer(group.AvailableAfterNetting, 8)})
 	}
 	return ok(ctx, &v1.PreviewBillBatchResponse{Data: groups, NettingPairs: billBatchNettingPairsToAPI(preview.NettingPairs)}), nil
 }
@@ -348,6 +348,12 @@ func (s *SettlementService) CreateBillBatch(ctx context.Context, request *v1.Cre
 	}
 	if organizationID != requestedOrganizationID {
 		return nil, biz.ErrFinanceBillInvalidArgument
+	}
+	if financeBillGroupingPolicyFromAPI(request.GetGroupingPolicy()).Mode == "NETTING" {
+		scoped, err := organizationIDsForRequestedOrganization(principal, access.FinanceNettingCreate, true, &requestedOrganization)
+		if err != nil || !uuidIn(organizationID, scoped) {
+			return nil, biz.ErrPermissionDenied
+		}
 	}
 	created, err := s.billUsecase.CreateBatchWithOperations(ctx, organizationID, principal.UserID, biz.CreateFinanceBillBatchInput{GroupingPolicy: financeBillGroupingPolicyFromAPI(request.GetGroupingPolicy()), Groups: groups, IdempotencyKey: request.GetIdempotencyKey()}, biz.FinanceBillBatchOperations{Invoices: s.invoiceUsecase, Verifications: s.verificationUsecase, Cashflows: s.cashflowUsecase, Permissions: billBatchOperationPermissions(principal, organizationID)})
 	if err != nil {

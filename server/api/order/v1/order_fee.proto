@@ -899,23 +899,18 @@ message OrderFeeCorrectionRequestData {
  optional string reversal_fee_id = 19; optional string replacement_fee_id = 20;
  bool can_approve = 21; bool can_withdraw = 22; bool approver_available = 23;
  string financial_status = 24;
- repeated FeeCorrectionCommissionImpactData commission_impacts = 25;
+ reserved 25;
  OrderFeeReviewSummary approved_current_summary = 26;
  OrderFeeReviewSummary approved_projected_summary = 27;
  optional string lock_record_id = 28;
  optional uint64 lock_generation = 29;
-}
-message FeeCorrectionCommissionImpactData {
- string commission_id = 1; string commission_no = 2; string order_id = 3;
- string employee_id = 4; string employee_name = 5; string base_currency = 6;
- string original_amount = 7; string current_amount = 8; string target_amount = 9; string difference = 10;
 }
 message OrderFeeCorrectionApprovalData {
  OrderFeeCorrectionRequestData request = 1; string base_currency = 2;
  string current_receivable = 3; string current_payable = 4; string current_profit = 5;
  string projected_receivable = 6; string projected_payable = 7; string projected_profit = 8; string profit_change = 9;
  optional string projected_profit_rate = 10;
- repeated FeeCorrectionCommissionImpactData commission_impacts = 11;
+ reserved 11;
  string preview_token = 12;
 }
 message CreateOrderFeeCorrectionResponse {bool success = 1; int32 code = 2; string message = 3; OrderFeeCorrectionRequestData data = 4; string trace_id = 5;}

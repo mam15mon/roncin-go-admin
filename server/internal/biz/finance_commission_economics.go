@@ -1,9 +1,6 @@
 package biz
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"sort"
 	"time"
@@ -12,11 +9,6 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-type CommissionEconomicTrigger struct {
-	Kind    string
-	ID      uuid.UUID
-	Version uint64
-}
 type CommissionSourceQuota struct {
 	SourceType                                                            string
 	SourceID, AllocationID, BillLineID, EconomicRootID, SettlementPartyID uuid.UUID
@@ -26,17 +18,15 @@ type CommissionSourceQuota struct {
 }
 type CommissionEconomicOrderProjection struct {
 	OrderID             uuid.UUID
-	FeeContentVersion   uint64
 	BaseCurrency        string
 	Receivable, Payable decimal.Decimal
 	Quotas              []CommissionSourceQuota
-	Fingerprint         string
 }
 
 // ProjectCommissionEconomics 只消费统一清偿投影；旧款沿经济根继承，内部清偿没有收入。
-// 退款缓存其原正贡献分摊，反转不能重新分配到后来的真实回款。
-func ProjectCommissionEconomics(orderID uuid.UUID, version uint64, allFees, currentFees []*OrderFee, bases map[uuid.UUID]decimal.Decimal, settlements []*FinanceBillLineSettlement) (*CommissionEconomicOrderProjection, error) {
-	p := &CommissionEconomicOrderProjection{OrderID: orderID, FeeContentVersion: version}
+// 退款按发生时仍存在的正贡献余额分摊。
+func ProjectCommissionEconomics(orderID uuid.UUID, allFees, currentFees []*OrderFee, bases map[uuid.UUID]decimal.Decimal, settlements []*FinanceBillLineSettlement) (*CommissionEconomicOrderProjection, error) {
+	p := &CommissionEconomicOrderProjection{OrderID: orderID}
 	fees := make(map[uuid.UUID]*OrderFee, len(allFees))
 	for _, f := range allFees {
 		if f != nil {
@@ -109,11 +99,10 @@ func ProjectCommissionEconomics(orderID uuid.UUID, version uint64, allFees, curr
 		}
 	}
 	type cash struct {
-		key        bucket
-		q          CommissionSourceQuota
-		amount     decimal.Decimal
-		refund     bool
-		reversedAt *time.Time
+		key    bucket
+		q      CommissionSourceQuota
+		amount decimal.Decimal
+		refund bool
 	}
 	events := make([]cash, 0)
 	for _, line := range settlements {
@@ -136,71 +125,29 @@ func ProjectCommissionEconomics(orderID uuid.UUID, version uint64, allFees, curr
 			if c.IsCorrectionSettlement {
 				continue
 			}
-			events = append(events, cash{key: bucket{r, f.SettlementPartyID, f.Currency}, q: CommissionSourceQuota{SourceType: c.SourceType, SourceID: c.SourceID, AllocationID: c.AllocationID, BillLineID: line.BillLineID, EconomicRootID: r, SettlementPartyID: f.SettlementPartyID, Currency: f.Currency, BaseCurrency: f.BaseCurrency, EffectiveAt: c.EffectiveAt}, amount: c.Amount, refund: refund, reversedAt: c.ReversedAt})
+			events = append(events, cash{key: bucket{r, f.SettlementPartyID, f.Currency}, q: CommissionSourceQuota{SourceType: c.SourceType, SourceID: c.SourceID, AllocationID: c.AllocationID, BillLineID: line.BillLineID, EconomicRootID: r, SettlementPartyID: f.SettlementPartyID, Currency: f.Currency, BaseCurrency: f.BaseCurrency, EffectiveAt: c.EffectiveAt}, amount: c.Amount, refund: refund})
 		}
 	}
 	less := func(a, b CommissionSourceQuota) bool {
-		if !a.EffectiveAt.Equal(b.EffectiveAt) {
-			return a.EffectiveAt.Before(b.EffectiveAt)
-		}
-		if a.SourceType != b.SourceType {
-			return a.SourceType < b.SourceType
-		}
-		if a.SourceID != b.SourceID {
-			return a.SourceID.String() < b.SourceID.String()
-		}
-		if a.AllocationID != b.AllocationID {
-			return a.AllocationID.String() < b.AllocationID.String()
+		order := CompareFinanceSettlementEvents(
+			FinanceSettlementEvent{EffectiveAt: a.EffectiveAt, SourceType: a.SourceType, SourceID: a.SourceID, AllocationID: a.AllocationID},
+			FinanceSettlementEvent{EffectiveAt: b.EffectiveAt, SourceType: b.SourceType, SourceID: b.SourceID, AllocationID: b.AllocationID},
+		)
+		if order != 0 {
+			return order < 0
 		}
 		return a.BillLineID.String() < b.BillLineID.String()
 	}
 	sort.Slice(events, func(i, j int) bool { return less(events[i].q, events[j].q) })
-	type action struct {
-		idx     int
-		at      time.Time
-		reverse bool
-	}
-	actions := make([]action, 0, len(events)*2)
-	for i, e := range events {
+	balances := make(map[int]decimal.Decimal)
+	byBucket := make(map[bucket][]int)
+	for eventIndex, e := range events {
 		if !e.amount.IsPositive() {
 			return nil, ErrFinanceSettlementProjection
 		}
-		actions = append(actions, action{i, e.q.EffectiveAt, false})
-		if e.reversedAt != nil {
-			actions = append(actions, action{i, *e.reversedAt, true})
-		}
-	}
-	sort.SliceStable(actions, func(i, j int) bool {
-		a, b := actions[i], actions[j]
-		if !a.at.Equal(b.at) {
-			return a.at.Before(b.at)
-		}
-		if a.reverse != b.reverse {
-			return !a.reverse
-		}
-		return less(events[a.idx].q, events[b.idx].q)
-	})
-	balances := make(map[int]decimal.Decimal)
-	byBucket := make(map[bucket][]int)
-	refundShares := make(map[int]map[int]decimal.Decimal)
-	for _, a := range actions {
-		e := events[a.idx]
-		if a.reverse {
-			if e.refund {
-				for idx, amount := range refundShares[a.idx] {
-					balances[idx] = balances[idx].Add(amount)
-				}
-			} else {
-				balances[a.idx] = balances[a.idx].Sub(e.amount)
-				if balances[a.idx].IsNegative() {
-					return nil, ErrFinanceSettlementProjection
-				}
-			}
-			continue
-		}
 		if !e.refund {
-			balances[a.idx] = e.amount
-			byBucket[e.key] = append(byBucket[e.key], a.idx)
+			balances[eventIndex] = e.amount
+			byBucket[e.key] = append(byBucket[e.key], eventIndex)
 			continue
 		}
 		indices := make([]int, 0)
@@ -214,7 +161,6 @@ func ProjectCommissionEconomics(orderID uuid.UUID, version uint64, allFees, curr
 		if e.amount.GreaterThan(total) || len(indices) == 0 {
 			return nil, ErrFinanceSettlementProjection
 		}
-		shares := make(map[int]decimal.Decimal)
 		weights := make([]decimal.Decimal, len(indices))
 		for i, idx := range indices {
 			weights[i] = balances[idx]
@@ -225,9 +171,7 @@ func ProjectCommissionEconomics(orderID uuid.UUID, version uint64, allFees, curr
 		}
 		for i, idx := range indices {
 			balances[idx] = balances[idx].Sub(amounts[i])
-			shares[idx] = amounts[i]
 		}
-		refundShares[a.idx] = shares
 	}
 	// 当前有效桶按来源发生顺序占额，多付和新来源均不能抢占早先收入。
 	keys := make([]bucket, 0, len(byBucket))
@@ -284,17 +228,6 @@ func ProjectCommissionEconomics(orderID uuid.UUID, version uint64, allFees, curr
 		}
 		return less(a, b)
 	})
-	raw, err := json.Marshal(struct {
-		Fees        []*OrderFee
-		Current     []*OrderFee
-		Projection  *CommissionEconomicOrderProjection
-		Settlements []*FinanceBillLineSettlement
-	}{allFees, currentFees, p, settlements})
-	if err != nil {
-		return nil, err
-	}
-	digest := sha256.Sum256(raw)
-	p.Fingerprint = hex.EncodeToString(digest[:])
 	return p, nil
 }
 
@@ -321,19 +254,4 @@ func CommissionEconomicTarget(version string, basis CommissionCalculationBasis, 
 	}
 	_, _, _, amount, err := CalculateCommissionLine(realized, receivable, payable, rate, basis)
 	return amount, err
-}
-
-// PlanCommissionSystemAdjustment 只对费用系统累计金额对账，人工奖罚不被恢复抹去。
-func PlanCommissionSystemAdjustment(original, target, systemPaid, systemPending, lineOther, parentOther, lineDraft, parentDraft decimal.Decimal) (desired, rebuild, excess decimal.Decimal) {
-	desired = target.Sub(original)
-	if desired.IsNegative() {
-		cap := decimal.Max(decimal.Zero, decimal.Min(original.Add(lineOther).Sub(lineDraft), parentOther.Sub(parentDraft)))
-		needed := desired.Abs()
-		desired = decimal.Min(needed, cap).Neg()
-		excess = needed.Sub(desired.Abs())
-	}
-	if desired.Equal(systemPaid.Add(systemPending)) {
-		return desired, decimal.Zero, excess
-	}
-	return desired, desired.Sub(systemPaid), excess
 }

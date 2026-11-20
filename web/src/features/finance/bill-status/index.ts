@@ -88,8 +88,7 @@ export const billInvoiceProgressMeta: Record<number, StatusMeta> = {
 const billFeeLockFactText: Record<number, string> = {
   [FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_INVOICE]: '发票',
   [FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_VERIFICATION]: '核销',
-  [FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_NETTING]: '已确认对冲',
-  [FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_NETTING_DRAFT]: '草稿对冲',
+  [FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_NETTING]: '对冲',
   [FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_INVOICE_EXEMPTION]:
     '无需发票标记',
 };
@@ -102,12 +101,8 @@ export function billFeeLockFactLabels(bill?: API.FinanceBill): string[] {
 }
 
 /**
- * 账单字段是否受保护：存在发票、核销、已确认对冲等事实时只能改备注、对账标题与到期日。
- * 草稿对冲只阻止增删费用、不限制字段修改，与服务端受保护口径一致；最终以服务端校验为准。
+ * 账单字段是否受保护：存在发票、核销、对冲等事实时只能改备注、对账标题与到期日。
  */
 export function isBillFieldProtected(bill?: API.FinanceBill): boolean {
-  return (bill?.feeLockFacts ?? []).some(
-    (fact) =>
-      fact !== FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_NETTING_DRAFT,
-  );
+  return (bill?.feeLockFacts?.length ?? 0) > 0;
 }

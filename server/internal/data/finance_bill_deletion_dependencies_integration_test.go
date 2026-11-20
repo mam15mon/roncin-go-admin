@@ -193,62 +193,34 @@ func TestFinanceBillDeletionDependenciesPostgres(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		requireBlockedBillDeletion(t, data, bill, f.actorID, verification.VerificationNo, "反核销", access.FinanceVerificationReverse)
+		requireBlockedBillDeletion(t, data, bill, f.actorID, verification.VerificationNo, "删除核销", access.FinanceVerificationDelete)
 		cashRepo := NewFinanceCashflowRepo(data)
-		if flow, err := cashRepo.Get(ctx, f.organizationID, cash.ID); err != nil || flow.CancelBlockedReason != "请先反核销 "+verification.VerificationNo+"，再取消流水" {
-			t.Fatalf("流水不能取消原因 = %q %v", flow.CancelBlockedReason, err)
+		if flow, err := cashRepo.Get(ctx, f.organizationID, cash.ID); err != nil || flow.DeleteBlockedReason != "请先删除核销 "+verification.VerificationNo+"，再删除流水" {
+			t.Fatalf("流水不能删除原因 = %q %v", flow.DeleteBlockedReason, err)
 		}
-		if _, err = NewVerificationRepo(data).Reverse(ctx, f.organizationID, verification.ID, f.actorID, verification.Version, "反核销后改单", &biz.AuditEvent{Action: "finance.verification.reverse", Result: "success"}); err != nil {
+		if err = NewVerificationRepo(data).Delete(ctx, f.organizationID, verification.ID, f.actorID, verification.Version, &biz.AuditEvent{Action: "finance.verification.delete", Result: "success"}); err != nil {
 			t.Fatal(err)
 		}
-		if flow, err := cashRepo.Get(ctx, f.organizationID, cash.ID); err != nil || flow.CancelBlockedReason != "" {
-			t.Fatalf("反核销后流水应可取消: %q %v", flow.CancelBlockedReason, err)
+		if flow, err := cashRepo.Get(ctx, f.organizationID, cash.ID); err != nil || !flow.CanDelete {
+			t.Fatalf("删除核销后流水应可删除: %q %v", flow.DeleteBlockedReason, err)
 		}
 		deleteReleasedBillForTest(t, data, f.organizationID, bill.ID, f.actorID)
-	})
-	for _, confirmed := range []bool{false, true} {
-		name := "草稿对冲"
-		if confirmed {
-			name = "已确认对冲"
+		if err := cashRepo.Delete(ctx, []uuid.UUID{f.organizationID}, cash.ID, f.actorID, cash.Version); err != nil {
+			t.Fatalf("引用解除后应能删除流水: %v", err)
 		}
-		t.Run(name, func(t *testing.T) {
-			// 账单取消人需晚于对冲夹具和账单本体清理，避免外键反序。
-			billActor := data.db.User.Create().SetDisplayName("账单取消测试人员").SaveX(ctx)
-			t.Cleanup(func() {
-				if err := data.db.User.DeleteOneID(billActor.ID).Exec(context.Background()); err != nil {
-					t.Errorf("清理账单取消人: %v", err)
-				}
-			})
-			f := newNettingPostgresFixture(t, data)
-			uc := f.newUsecase()
-			netting, err := uc.Create(ctx, f.organizationID, f.actorUserID, f.input("rollback-dependency"))
-			if err != nil {
-				t.Fatal(err)
-			}
-			action := "取消草稿对冲"
-			if confirmed {
-				netting, err = uc.Confirm(ctx, []uuid.UUID{f.organizationID}, f.actorUserID, netting.ID, netting.Version)
-				if err != nil {
-					t.Fatal(err)
-				}
-				action = "反对冲"
-			}
-			bill, err := data.db.FinanceBill.Query().Where(billent.IDEQ(f.receivableBillID)).Only(ctx)
-			if err != nil {
-				t.Fatal(err)
-			}
-			requireBlockedBillDeletion(t, data, bill, f.actorUserID, netting.NettingNo, action, access.FinanceNettingReverse)
-			repo := NewFinanceNettingRepo(data)
-			audit := &biz.AuditEvent{Action: "finance.netting.reverse", Result: "success"}
-			if confirmed {
-				_, err = repo.Reverse(ctx, f.organizationID, f.actorUserID, netting.ID, netting.Version, "回退改单", audit)
-			} else {
-				_, err = repo.Cancel(ctx, f.organizationID, f.actorUserID, netting.ID, netting.Version, "取消草稿后改单", audit)
-			}
-			if err != nil {
-				t.Fatal(err)
-			}
-			deleteReleasedBillForTest(t, data, f.organizationID, bill.ID, billActor.ID)
-		})
-	}
+	})
+	t.Run("对冲", func(t *testing.T) {
+		f := newNettingPostgresFixture(t, data)
+		uc := f.newUsecase()
+		netting, err := uc.Create(ctx, f.organizationID, f.actorUserID, f.input("rollback-dependency"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		bill := data.db.FinanceBill.GetX(ctx, f.receivableBillID)
+		requireBlockedBillDeletion(t, data, bill, f.actorUserID, netting.NettingNo, "删除对冲", access.FinanceNettingDelete)
+		if err := NewFinanceNettingRepo(data).Delete(ctx, []uuid.UUID{f.organizationID}, f.actorUserID, netting.ID, netting.Version); err != nil {
+			t.Fatal(err)
+		}
+		deleteReleasedBillForTest(t, data, f.organizationID, bill.ID, f.actorUserID)
+	})
 }

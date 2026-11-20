@@ -20,12 +20,13 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	WorkbenchService_GetWorkbenchOverview_FullMethodName            = "/workbench.v1.WorkbenchService/GetWorkbenchOverview"
-	WorkbenchService_ListMyCommissions_FullMethodName               = "/workbench.v1.WorkbenchService/ListMyCommissions"
 	WorkbenchService_ListMyReceivables_FullMethodName               = "/workbench.v1.WorkbenchService/ListMyReceivables"
 	WorkbenchService_ListMyRecentOrders_FullMethodName              = "/workbench.v1.WorkbenchService/ListMyRecentOrders"
 	WorkbenchService_ListMyUnbilledFees_FullMethodName              = "/workbench.v1.WorkbenchService/ListMyUnbilledFees"
 	WorkbenchService_ListMyOpenAbnormalCases_FullMethodName         = "/workbench.v1.WorkbenchService/ListMyOpenAbnormalCases"
-	WorkbenchService_ListMyApplicationCandidates_FullMethodName     = "/workbench.v1.WorkbenchService/ListMyApplicationCandidates"
+	WorkbenchService_PreviewMyCommissionApplication_FullMethodName  = "/workbench.v1.WorkbenchService/PreviewMyCommissionApplication"
+	WorkbenchService_GetMyCommissionEstimate_FullMethodName         = "/workbench.v1.WorkbenchService/GetMyCommissionEstimate"
+	WorkbenchService_DeleteMyCommissionApplication_FullMethodName   = "/workbench.v1.WorkbenchService/DeleteMyCommissionApplication"
 	WorkbenchService_SubmitMyCommissionApplication_FullMethodName   = "/workbench.v1.WorkbenchService/SubmitMyCommissionApplication"
 	WorkbenchService_ResubmitMyCommissionApplication_FullMethodName = "/workbench.v1.WorkbenchService/ResubmitMyCommissionApplication"
 	WorkbenchService_ListMyCommissionApplications_FullMethodName    = "/workbench.v1.WorkbenchService/ListMyCommissionApplications"
@@ -44,8 +45,6 @@ type WorkbenchServiceClient interface {
 	// GetWorkbenchOverview 返回模块门禁、本人提成状态汇总、近期订单、可靠作业
 	// 待办计数与当前用户有权查看的财务/审批摘要。
 	GetWorkbenchOverview(ctx context.Context, in *GetWorkbenchOverviewRequest, opts ...grpc.CallOption) (*GetWorkbenchOverviewResponse, error)
-	// ListMyCommissions 返回本人提成单与调整明细，服务端分页并支持状态/归属日期过滤。
-	ListMyCommissions(ctx context.Context, in *ListMyCommissionsRequest, opts ...grpc.CallOption) (*ListMyCommissionsResponse, error)
 	// ListMyReceivables 返回与本人提成归属相关的已确认应收未结项，服务端分页。
 	ListMyReceivables(ctx context.Context, in *ListMyReceivablesRequest, opts ...grpc.CallOption) (*ListMyReceivablesResponse, error)
 	// ListMyRecentOrders 返回本人真实协作且具备对应业务读取权限的近期出口订单，服务端分页。
@@ -54,10 +53,9 @@ type WorkbenchServiceClient interface {
 	ListMyUnbilledFees(ctx context.Context, in *ListMyUnbilledFeesRequest, opts ...grpc.CallOption) (*ListMyUnbilledFeesResponse, error)
 	// ListMyOpenAbnormalCases 返回本人协作订单上的进行中异常明细。
 	ListMyOpenAbnormalCases(ctx context.Context, in *ListMyOpenAbnormalCasesRequest, opts ...grpc.CallOption) (*ListMyOpenAbnormalCasesResponse, error)
-	// ListMyApplicationCandidates 返回本人截至上一自然月末、尚未进入任何申请的
-	// 合格提成候选，按提成归属月过滤并服务端分页；候选由服务端按现有计提口径
-	// 全量解析，不信任客户端传入的员工/组织/金额。
-	ListMyApplicationCandidates(ctx context.Context, in *ListMyApplicationCandidatesRequest, opts ...grpc.CallOption) (*ListMyApplicationCandidatesResponse, error)
+	PreviewMyCommissionApplication(ctx context.Context, in *PreviewMyCommissionApplicationRequest, opts ...grpc.CallOption) (*PreviewMyCommissionApplicationResponse, error)
+	GetMyCommissionEstimate(ctx context.Context, in *GetMyCommissionEstimateRequest, opts ...grpc.CallOption) (*GetMyCommissionEstimateResponse, error)
+	DeleteMyCommissionApplication(ctx context.Context, in *DeleteMyCommissionApplicationRequest, opts ...grpc.CallOption) (*DeleteMyCommissionApplicationResponse, error)
 	// SubmitMyCommissionApplication 提交本人月度提成申请（仅用于新建）：无业务参数，
 	// 服务端以当前会话组织与本人身份全量重算候选并固化申请头与明细快照；当前
 	// 自然月、空候选与已进入有效申请的提成将被拒绝。当月已存在任何状态的申请头
@@ -87,16 +85,6 @@ func (c *workbenchServiceClient) GetWorkbenchOverview(ctx context.Context, in *G
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetWorkbenchOverviewResponse)
 	err := c.cc.Invoke(ctx, WorkbenchService_GetWorkbenchOverview_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *workbenchServiceClient) ListMyCommissions(ctx context.Context, in *ListMyCommissionsRequest, opts ...grpc.CallOption) (*ListMyCommissionsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListMyCommissionsResponse)
-	err := c.cc.Invoke(ctx, WorkbenchService_ListMyCommissions_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -143,10 +131,30 @@ func (c *workbenchServiceClient) ListMyOpenAbnormalCases(ctx context.Context, in
 	return out, nil
 }
 
-func (c *workbenchServiceClient) ListMyApplicationCandidates(ctx context.Context, in *ListMyApplicationCandidatesRequest, opts ...grpc.CallOption) (*ListMyApplicationCandidatesResponse, error) {
+func (c *workbenchServiceClient) PreviewMyCommissionApplication(ctx context.Context, in *PreviewMyCommissionApplicationRequest, opts ...grpc.CallOption) (*PreviewMyCommissionApplicationResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListMyApplicationCandidatesResponse)
-	err := c.cc.Invoke(ctx, WorkbenchService_ListMyApplicationCandidates_FullMethodName, in, out, cOpts...)
+	out := new(PreviewMyCommissionApplicationResponse)
+	err := c.cc.Invoke(ctx, WorkbenchService_PreviewMyCommissionApplication_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workbenchServiceClient) GetMyCommissionEstimate(ctx context.Context, in *GetMyCommissionEstimateRequest, opts ...grpc.CallOption) (*GetMyCommissionEstimateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetMyCommissionEstimateResponse)
+	err := c.cc.Invoke(ctx, WorkbenchService_GetMyCommissionEstimate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workbenchServiceClient) DeleteMyCommissionApplication(ctx context.Context, in *DeleteMyCommissionApplicationRequest, opts ...grpc.CallOption) (*DeleteMyCommissionApplicationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteMyCommissionApplicationResponse)
+	err := c.cc.Invoke(ctx, WorkbenchService_DeleteMyCommissionApplication_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -205,8 +213,6 @@ type WorkbenchServiceServer interface {
 	// GetWorkbenchOverview 返回模块门禁、本人提成状态汇总、近期订单、可靠作业
 	// 待办计数与当前用户有权查看的财务/审批摘要。
 	GetWorkbenchOverview(context.Context, *GetWorkbenchOverviewRequest) (*GetWorkbenchOverviewResponse, error)
-	// ListMyCommissions 返回本人提成单与调整明细，服务端分页并支持状态/归属日期过滤。
-	ListMyCommissions(context.Context, *ListMyCommissionsRequest) (*ListMyCommissionsResponse, error)
 	// ListMyReceivables 返回与本人提成归属相关的已确认应收未结项，服务端分页。
 	ListMyReceivables(context.Context, *ListMyReceivablesRequest) (*ListMyReceivablesResponse, error)
 	// ListMyRecentOrders 返回本人真实协作且具备对应业务读取权限的近期出口订单，服务端分页。
@@ -215,10 +221,9 @@ type WorkbenchServiceServer interface {
 	ListMyUnbilledFees(context.Context, *ListMyUnbilledFeesRequest) (*ListMyUnbilledFeesResponse, error)
 	// ListMyOpenAbnormalCases 返回本人协作订单上的进行中异常明细。
 	ListMyOpenAbnormalCases(context.Context, *ListMyOpenAbnormalCasesRequest) (*ListMyOpenAbnormalCasesResponse, error)
-	// ListMyApplicationCandidates 返回本人截至上一自然月末、尚未进入任何申请的
-	// 合格提成候选，按提成归属月过滤并服务端分页；候选由服务端按现有计提口径
-	// 全量解析，不信任客户端传入的员工/组织/金额。
-	ListMyApplicationCandidates(context.Context, *ListMyApplicationCandidatesRequest) (*ListMyApplicationCandidatesResponse, error)
+	PreviewMyCommissionApplication(context.Context, *PreviewMyCommissionApplicationRequest) (*PreviewMyCommissionApplicationResponse, error)
+	GetMyCommissionEstimate(context.Context, *GetMyCommissionEstimateRequest) (*GetMyCommissionEstimateResponse, error)
+	DeleteMyCommissionApplication(context.Context, *DeleteMyCommissionApplicationRequest) (*DeleteMyCommissionApplicationResponse, error)
 	// SubmitMyCommissionApplication 提交本人月度提成申请（仅用于新建）：无业务参数，
 	// 服务端以当前会话组织与本人身份全量重算候选并固化申请头与明细快照；当前
 	// 自然月、空候选与已进入有效申请的提成将被拒绝。当月已存在任何状态的申请头
@@ -247,9 +252,6 @@ type UnimplementedWorkbenchServiceServer struct{}
 func (UnimplementedWorkbenchServiceServer) GetWorkbenchOverview(context.Context, *GetWorkbenchOverviewRequest) (*GetWorkbenchOverviewResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetWorkbenchOverview not implemented")
 }
-func (UnimplementedWorkbenchServiceServer) ListMyCommissions(context.Context, *ListMyCommissionsRequest) (*ListMyCommissionsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListMyCommissions not implemented")
-}
 func (UnimplementedWorkbenchServiceServer) ListMyReceivables(context.Context, *ListMyReceivablesRequest) (*ListMyReceivablesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListMyReceivables not implemented")
 }
@@ -262,8 +264,14 @@ func (UnimplementedWorkbenchServiceServer) ListMyUnbilledFees(context.Context, *
 func (UnimplementedWorkbenchServiceServer) ListMyOpenAbnormalCases(context.Context, *ListMyOpenAbnormalCasesRequest) (*ListMyOpenAbnormalCasesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListMyOpenAbnormalCases not implemented")
 }
-func (UnimplementedWorkbenchServiceServer) ListMyApplicationCandidates(context.Context, *ListMyApplicationCandidatesRequest) (*ListMyApplicationCandidatesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListMyApplicationCandidates not implemented")
+func (UnimplementedWorkbenchServiceServer) PreviewMyCommissionApplication(context.Context, *PreviewMyCommissionApplicationRequest) (*PreviewMyCommissionApplicationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PreviewMyCommissionApplication not implemented")
+}
+func (UnimplementedWorkbenchServiceServer) GetMyCommissionEstimate(context.Context, *GetMyCommissionEstimateRequest) (*GetMyCommissionEstimateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMyCommissionEstimate not implemented")
+}
+func (UnimplementedWorkbenchServiceServer) DeleteMyCommissionApplication(context.Context, *DeleteMyCommissionApplicationRequest) (*DeleteMyCommissionApplicationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteMyCommissionApplication not implemented")
 }
 func (UnimplementedWorkbenchServiceServer) SubmitMyCommissionApplication(context.Context, *SubmitMyCommissionApplicationRequest) (*SubmitMyCommissionApplicationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SubmitMyCommissionApplication not implemented")
@@ -312,24 +320,6 @@ func _WorkbenchService_GetWorkbenchOverview_Handler(srv interface{}, ctx context
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(WorkbenchServiceServer).GetWorkbenchOverview(ctx, req.(*GetWorkbenchOverviewRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _WorkbenchService_ListMyCommissions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListMyCommissionsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(WorkbenchServiceServer).ListMyCommissions(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: WorkbenchService_ListMyCommissions_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(WorkbenchServiceServer).ListMyCommissions(ctx, req.(*ListMyCommissionsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -406,20 +396,56 @@ func _WorkbenchService_ListMyOpenAbnormalCases_Handler(srv interface{}, ctx cont
 	return interceptor(ctx, in, info, handler)
 }
 
-func _WorkbenchService_ListMyApplicationCandidates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListMyApplicationCandidatesRequest)
+func _WorkbenchService_PreviewMyCommissionApplication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewMyCommissionApplicationRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(WorkbenchServiceServer).ListMyApplicationCandidates(ctx, in)
+		return srv.(WorkbenchServiceServer).PreviewMyCommissionApplication(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: WorkbenchService_ListMyApplicationCandidates_FullMethodName,
+		FullMethod: WorkbenchService_PreviewMyCommissionApplication_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(WorkbenchServiceServer).ListMyApplicationCandidates(ctx, req.(*ListMyApplicationCandidatesRequest))
+		return srv.(WorkbenchServiceServer).PreviewMyCommissionApplication(ctx, req.(*PreviewMyCommissionApplicationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkbenchService_GetMyCommissionEstimate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMyCommissionEstimateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkbenchServiceServer).GetMyCommissionEstimate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkbenchService_GetMyCommissionEstimate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkbenchServiceServer).GetMyCommissionEstimate(ctx, req.(*GetMyCommissionEstimateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkbenchService_DeleteMyCommissionApplication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteMyCommissionApplicationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkbenchServiceServer).DeleteMyCommissionApplication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkbenchService_DeleteMyCommissionApplication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkbenchServiceServer).DeleteMyCommissionApplication(ctx, req.(*DeleteMyCommissionApplicationRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -508,10 +534,6 @@ var WorkbenchService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _WorkbenchService_GetWorkbenchOverview_Handler,
 		},
 		{
-			MethodName: "ListMyCommissions",
-			Handler:    _WorkbenchService_ListMyCommissions_Handler,
-		},
-		{
 			MethodName: "ListMyReceivables",
 			Handler:    _WorkbenchService_ListMyReceivables_Handler,
 		},
@@ -528,8 +550,16 @@ var WorkbenchService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _WorkbenchService_ListMyOpenAbnormalCases_Handler,
 		},
 		{
-			MethodName: "ListMyApplicationCandidates",
-			Handler:    _WorkbenchService_ListMyApplicationCandidates_Handler,
+			MethodName: "PreviewMyCommissionApplication",
+			Handler:    _WorkbenchService_PreviewMyCommissionApplication_Handler,
+		},
+		{
+			MethodName: "GetMyCommissionEstimate",
+			Handler:    _WorkbenchService_GetMyCommissionEstimate_Handler,
+		},
+		{
+			MethodName: "DeleteMyCommissionApplication",
+			Handler:    _WorkbenchService_DeleteMyCommissionApplication_Handler,
 		},
 		{
 			MethodName: "SubmitMyCommissionApplication",

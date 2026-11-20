@@ -15,35 +15,27 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillbatch"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeecorrectionrequest"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 )
 
 // FinanceNettingQuery is the builder for querying FinanceNetting entities.
 type FinanceNettingQuery struct {
 	config
-	ctx                               *QueryContext
-	order                             []financenetting.OrderOption
-	inters                            []Interceptor
-	predicates                        []predicate.FinanceNetting
-	withCorrectionRequest             *OrderFeeCorrectionRequestQuery
-	withCommissionEconomicAdjustments *FinanceCommissionAdjustmentQuery
-	withOrganization                  *OrganizationQuery
-	withSettlementParty               *PartnerQuery
-	withBatch                         *FinanceBillBatchQuery
-	withConfirmedByUser               *UserQuery
-	withCancelledByUser               *UserQuery
-	withReversedByUser                *UserQuery
-	withAllocations                   *FinanceNettingAllocationQuery
-	withCommissions                   *FinanceCommissionQuery
-	modifiers                         []func(*sql.Selector)
+	ctx                   *QueryContext
+	order                 []financenetting.OrderOption
+	inters                []Interceptor
+	predicates            []predicate.FinanceNetting
+	withCorrectionRequest *OrderFeeCorrectionRequestQuery
+	withOrganization      *OrganizationQuery
+	withSettlementParty   *PartnerQuery
+	withBatch             *FinanceBillBatchQuery
+	withAllocations       *FinanceNettingAllocationQuery
+	modifiers             []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -95,28 +87,6 @@ func (_q *FinanceNettingQuery) QueryCorrectionRequest() *OrderFeeCorrectionReque
 			sqlgraph.From(financenetting.Table, financenetting.FieldID, selector),
 			sqlgraph.To(orderfeecorrectionrequest.Table, orderfeecorrectionrequest.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, financenetting.CorrectionRequestTable, financenetting.CorrectionRequestColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryCommissionEconomicAdjustments chains the current query on the "commission_economic_adjustments" edge.
-func (_q *FinanceNettingQuery) QueryCommissionEconomicAdjustments() *FinanceCommissionAdjustmentQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financenetting.Table, financenetting.FieldID, selector),
-			sqlgraph.To(financecommissionadjustment.Table, financecommissionadjustment.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, financenetting.CommissionEconomicAdjustmentsTable, financenetting.CommissionEconomicAdjustmentsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -190,72 +160,6 @@ func (_q *FinanceNettingQuery) QueryBatch() *FinanceBillBatchQuery {
 	return query
 }
 
-// QueryConfirmedByUser chains the current query on the "confirmed_by_user" edge.
-func (_q *FinanceNettingQuery) QueryConfirmedByUser() *UserQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financenetting.Table, financenetting.FieldID, selector),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financenetting.ConfirmedByUserTable, financenetting.ConfirmedByUserColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryCancelledByUser chains the current query on the "cancelled_by_user" edge.
-func (_q *FinanceNettingQuery) QueryCancelledByUser() *UserQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financenetting.Table, financenetting.FieldID, selector),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financenetting.CancelledByUserTable, financenetting.CancelledByUserColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryReversedByUser chains the current query on the "reversed_by_user" edge.
-func (_q *FinanceNettingQuery) QueryReversedByUser() *UserQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financenetting.Table, financenetting.FieldID, selector),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financenetting.ReversedByUserTable, financenetting.ReversedByUserColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // QueryAllocations chains the current query on the "allocations" edge.
 func (_q *FinanceNettingQuery) QueryAllocations() *FinanceNettingAllocationQuery {
 	query := (&FinanceNettingAllocationClient{config: _q.config}).Query()
@@ -271,28 +175,6 @@ func (_q *FinanceNettingQuery) QueryAllocations() *FinanceNettingAllocationQuery
 			sqlgraph.From(financenetting.Table, financenetting.FieldID, selector),
 			sqlgraph.To(financenettingallocation.Table, financenettingallocation.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, financenetting.AllocationsTable, financenetting.AllocationsColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryCommissions chains the current query on the "commissions" edge.
-func (_q *FinanceNettingQuery) QueryCommissions() *FinanceCommissionQuery {
-	query := (&FinanceCommissionClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financenetting.Table, financenetting.FieldID, selector),
-			sqlgraph.To(financecommission.Table, financecommission.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, financenetting.CommissionsTable, financenetting.CommissionsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -487,21 +369,16 @@ func (_q *FinanceNettingQuery) Clone() *FinanceNettingQuery {
 		return nil
 	}
 	return &FinanceNettingQuery{
-		config:                            _q.config,
-		ctx:                               _q.ctx.Clone(),
-		order:                             append([]financenetting.OrderOption{}, _q.order...),
-		inters:                            append([]Interceptor{}, _q.inters...),
-		predicates:                        append([]predicate.FinanceNetting{}, _q.predicates...),
-		withCorrectionRequest:             _q.withCorrectionRequest.Clone(),
-		withCommissionEconomicAdjustments: _q.withCommissionEconomicAdjustments.Clone(),
-		withOrganization:                  _q.withOrganization.Clone(),
-		withSettlementParty:               _q.withSettlementParty.Clone(),
-		withBatch:                         _q.withBatch.Clone(),
-		withConfirmedByUser:               _q.withConfirmedByUser.Clone(),
-		withCancelledByUser:               _q.withCancelledByUser.Clone(),
-		withReversedByUser:                _q.withReversedByUser.Clone(),
-		withAllocations:                   _q.withAllocations.Clone(),
-		withCommissions:                   _q.withCommissions.Clone(),
+		config:                _q.config,
+		ctx:                   _q.ctx.Clone(),
+		order:                 append([]financenetting.OrderOption{}, _q.order...),
+		inters:                append([]Interceptor{}, _q.inters...),
+		predicates:            append([]predicate.FinanceNetting{}, _q.predicates...),
+		withCorrectionRequest: _q.withCorrectionRequest.Clone(),
+		withOrganization:      _q.withOrganization.Clone(),
+		withSettlementParty:   _q.withSettlementParty.Clone(),
+		withBatch:             _q.withBatch.Clone(),
+		withAllocations:       _q.withAllocations.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -516,17 +393,6 @@ func (_q *FinanceNettingQuery) WithCorrectionRequest(opts ...func(*OrderFeeCorre
 		opt(query)
 	}
 	_q.withCorrectionRequest = query
-	return _q
-}
-
-// WithCommissionEconomicAdjustments tells the query-builder to eager-load the nodes that are connected to
-// the "commission_economic_adjustments" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FinanceNettingQuery) WithCommissionEconomicAdjustments(opts ...func(*FinanceCommissionAdjustmentQuery)) *FinanceNettingQuery {
-	query := (&FinanceCommissionAdjustmentClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withCommissionEconomicAdjustments = query
 	return _q
 }
 
@@ -563,39 +429,6 @@ func (_q *FinanceNettingQuery) WithBatch(opts ...func(*FinanceBillBatchQuery)) *
 	return _q
 }
 
-// WithConfirmedByUser tells the query-builder to eager-load the nodes that are connected to
-// the "confirmed_by_user" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FinanceNettingQuery) WithConfirmedByUser(opts ...func(*UserQuery)) *FinanceNettingQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withConfirmedByUser = query
-	return _q
-}
-
-// WithCancelledByUser tells the query-builder to eager-load the nodes that are connected to
-// the "cancelled_by_user" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FinanceNettingQuery) WithCancelledByUser(opts ...func(*UserQuery)) *FinanceNettingQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withCancelledByUser = query
-	return _q
-}
-
-// WithReversedByUser tells the query-builder to eager-load the nodes that are connected to
-// the "reversed_by_user" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FinanceNettingQuery) WithReversedByUser(opts ...func(*UserQuery)) *FinanceNettingQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withReversedByUser = query
-	return _q
-}
-
 // WithAllocations tells the query-builder to eager-load the nodes that are connected to
 // the "allocations" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *FinanceNettingQuery) WithAllocations(opts ...func(*FinanceNettingAllocationQuery)) *FinanceNettingQuery {
@@ -604,17 +437,6 @@ func (_q *FinanceNettingQuery) WithAllocations(opts ...func(*FinanceNettingAlloc
 		opt(query)
 	}
 	_q.withAllocations = query
-	return _q
-}
-
-// WithCommissions tells the query-builder to eager-load the nodes that are connected to
-// the "commissions" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FinanceNettingQuery) WithCommissions(opts ...func(*FinanceCommissionQuery)) *FinanceNettingQuery {
-	query := (&FinanceCommissionClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withCommissions = query
 	return _q
 }
 
@@ -696,17 +518,12 @@ func (_q *FinanceNettingQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	var (
 		nodes       = []*FinanceNetting{}
 		_spec       = _q.querySpec()
-		loadedTypes = [10]bool{
+		loadedTypes = [5]bool{
 			_q.withCorrectionRequest != nil,
-			_q.withCommissionEconomicAdjustments != nil,
 			_q.withOrganization != nil,
 			_q.withSettlementParty != nil,
 			_q.withBatch != nil,
-			_q.withConfirmedByUser != nil,
-			_q.withCancelledByUser != nil,
-			_q.withReversedByUser != nil,
 			_q.withAllocations != nil,
-			_q.withCommissions != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -736,15 +553,6 @@ func (_q *FinanceNettingQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 			return nil, err
 		}
 	}
-	if query := _q.withCommissionEconomicAdjustments; query != nil {
-		if err := _q.loadCommissionEconomicAdjustments(ctx, query, nodes,
-			func(n *FinanceNetting) { n.Edges.CommissionEconomicAdjustments = []*FinanceCommissionAdjustment{} },
-			func(n *FinanceNetting, e *FinanceCommissionAdjustment) {
-				n.Edges.CommissionEconomicAdjustments = append(n.Edges.CommissionEconomicAdjustments, e)
-			}); err != nil {
-			return nil, err
-		}
-	}
 	if query := _q.withOrganization; query != nil {
 		if err := _q.loadOrganization(ctx, query, nodes, nil,
 			func(n *FinanceNetting, e *Organization) { n.Edges.Organization = e }); err != nil {
@@ -763,37 +571,12 @@ func (_q *FinanceNettingQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 			return nil, err
 		}
 	}
-	if query := _q.withConfirmedByUser; query != nil {
-		if err := _q.loadConfirmedByUser(ctx, query, nodes, nil,
-			func(n *FinanceNetting, e *User) { n.Edges.ConfirmedByUser = e }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withCancelledByUser; query != nil {
-		if err := _q.loadCancelledByUser(ctx, query, nodes, nil,
-			func(n *FinanceNetting, e *User) { n.Edges.CancelledByUser = e }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withReversedByUser; query != nil {
-		if err := _q.loadReversedByUser(ctx, query, nodes, nil,
-			func(n *FinanceNetting, e *User) { n.Edges.ReversedByUser = e }); err != nil {
-			return nil, err
-		}
-	}
 	if query := _q.withAllocations; query != nil {
 		if err := _q.loadAllocations(ctx, query, nodes,
 			func(n *FinanceNetting) { n.Edges.Allocations = []*FinanceNettingAllocation{} },
 			func(n *FinanceNetting, e *FinanceNettingAllocation) {
 				n.Edges.Allocations = append(n.Edges.Allocations, e)
 			}); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withCommissions; query != nil {
-		if err := _q.loadCommissions(ctx, query, nodes,
-			func(n *FinanceNetting) { n.Edges.Commissions = []*FinanceCommission{} },
-			func(n *FinanceNetting, e *FinanceCommission) { n.Edges.Commissions = append(n.Edges.Commissions, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -829,39 +612,6 @@ func (_q *FinanceNettingQuery) loadCorrectionRequest(ctx context.Context, query 
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
-	}
-	return nil
-}
-func (_q *FinanceNettingQuery) loadCommissionEconomicAdjustments(ctx context.Context, query *FinanceCommissionAdjustmentQuery, nodes []*FinanceNetting, init func(*FinanceNetting), assign func(*FinanceNetting, *FinanceCommissionAdjustment)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[uuid.UUID]*FinanceNetting)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(financecommissionadjustment.FieldSourceNettingID)
-	}
-	query.Where(predicate.FinanceCommissionAdjustment(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(financenetting.CommissionEconomicAdjustmentsColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.SourceNettingID
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "source_netting_id" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "source_netting_id" returned %v for node %v`, *fk, n.ID)
-		}
-		assign(node, n)
 	}
 	return nil
 }
@@ -955,102 +705,6 @@ func (_q *FinanceNettingQuery) loadBatch(ctx context.Context, query *FinanceBill
 	}
 	return nil
 }
-func (_q *FinanceNettingQuery) loadConfirmedByUser(ctx context.Context, query *UserQuery, nodes []*FinanceNetting, init func(*FinanceNetting), assign func(*FinanceNetting, *User)) error {
-	ids := make([]uuid.UUID, 0, len(nodes))
-	nodeids := make(map[uuid.UUID][]*FinanceNetting)
-	for i := range nodes {
-		if nodes[i].ConfirmedBy == nil {
-			continue
-		}
-		fk := *nodes[i].ConfirmedBy
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(user.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "confirmed_by" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
-func (_q *FinanceNettingQuery) loadCancelledByUser(ctx context.Context, query *UserQuery, nodes []*FinanceNetting, init func(*FinanceNetting), assign func(*FinanceNetting, *User)) error {
-	ids := make([]uuid.UUID, 0, len(nodes))
-	nodeids := make(map[uuid.UUID][]*FinanceNetting)
-	for i := range nodes {
-		if nodes[i].CancelledBy == nil {
-			continue
-		}
-		fk := *nodes[i].CancelledBy
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(user.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "cancelled_by" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
-func (_q *FinanceNettingQuery) loadReversedByUser(ctx context.Context, query *UserQuery, nodes []*FinanceNetting, init func(*FinanceNetting), assign func(*FinanceNetting, *User)) error {
-	ids := make([]uuid.UUID, 0, len(nodes))
-	nodeids := make(map[uuid.UUID][]*FinanceNetting)
-	for i := range nodes {
-		if nodes[i].ReversedBy == nil {
-			continue
-		}
-		fk := *nodes[i].ReversedBy
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(user.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "reversed_by" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
 func (_q *FinanceNettingQuery) loadAllocations(ctx context.Context, query *FinanceNettingAllocationQuery, nodes []*FinanceNetting, init func(*FinanceNetting), assign func(*FinanceNetting, *FinanceNettingAllocation)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[uuid.UUID]*FinanceNetting)
@@ -1076,39 +730,6 @@ func (_q *FinanceNettingQuery) loadAllocations(ctx context.Context, query *Finan
 		node, ok := nodeids[fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "netting_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *FinanceNettingQuery) loadCommissions(ctx context.Context, query *FinanceCommissionQuery, nodes []*FinanceNetting, init func(*FinanceNetting), assign func(*FinanceNetting, *FinanceCommission)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[uuid.UUID]*FinanceNetting)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(financecommission.FieldNettingID)
-	}
-	query.Where(predicate.FinanceCommission(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(financenetting.CommissionsColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.NettingID
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "netting_id" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "netting_id" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -1154,15 +775,6 @@ func (_q *FinanceNettingQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withBatch != nil {
 			_spec.Node.AddColumnOnce(financenetting.FieldBatchID)
-		}
-		if _q.withConfirmedByUser != nil {
-			_spec.Node.AddColumnOnce(financenetting.FieldConfirmedBy)
-		}
-		if _q.withCancelledByUser != nil {
-			_spec.Node.AddColumnOnce(financenetting.FieldCancelledBy)
-		}
-		if _q.withReversedByUser != nil {
-			_spec.Node.AddColumnOnce(financenetting.FieldReversedBy)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

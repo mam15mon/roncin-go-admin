@@ -109,20 +109,6 @@ func (_c *FinanceVerificationAllocationCreate) SetExchangeGainLoss(v string) *Fi
 	return _c
 }
 
-// SetActive sets the "active" field.
-func (_c *FinanceVerificationAllocationCreate) SetActive(v bool) *FinanceVerificationAllocationCreate {
-	_c.mutation.SetActive(v)
-	return _c
-}
-
-// SetNillableActive sets the "active" field if the given value is not nil.
-func (_c *FinanceVerificationAllocationCreate) SetNillableActive(v *bool) *FinanceVerificationAllocationCreate {
-	if v != nil {
-		_c.SetActive(*v)
-	}
-	return _c
-}
-
 // SetID sets the "id" field.
 func (_c *FinanceVerificationAllocationCreate) SetID(v uuid.UUID) *FinanceVerificationAllocationCreate {
 	_c.mutation.SetID(v)
@@ -195,10 +181,6 @@ func (_c *FinanceVerificationAllocationCreate) defaults() {
 		v := financeverificationallocation.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.Active(); !ok {
-		v := financeverificationallocation.DefaultActive
-		_c.mutation.SetActive(v)
-	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := financeverificationallocation.DefaultID()
 		_c.mutation.SetID(v)
@@ -249,9 +231,6 @@ func (_c *FinanceVerificationAllocationCreate) check() error {
 	}
 	if _, ok := _c.mutation.ExchangeGainLoss(); !ok {
 		return &ValidationError{Name: "exchange_gain_loss", err: errors.New(`ent: missing required field "FinanceVerificationAllocation.exchange_gain_loss"`)}
-	}
-	if _, ok := _c.mutation.Active(); !ok {
-		return &ValidationError{Name: "active", err: errors.New(`ent: missing required field "FinanceVerificationAllocation.active"`)}
 	}
 	if len(_c.mutation.VerificationIDs()) == 0 {
 		return &ValidationError{Name: "verification", err: errors.New(`ent: missing required edge "FinanceVerificationAllocation.verification"`)}
@@ -329,10 +308,6 @@ func (_c *FinanceVerificationAllocationCreate) createSpec() (*FinanceVerificatio
 	if value, ok := _c.mutation.ExchangeGainLoss(); ok {
 		_spec.SetField(financeverificationallocation.FieldExchangeGainLoss, field.TypeString, value)
 		_node.ExchangeGainLoss = value
-	}
-	if value, ok := _c.mutation.Active(); ok {
-		_spec.SetField(financeverificationallocation.FieldActive, field.TypeBool, value)
-		_node.Active = value
 	}
 	if nodes := _c.mutation.VerificationIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -449,18 +424,6 @@ func (u *FinanceVerificationAllocationUpsert) UpdateUpdatedAt() *FinanceVerifica
 	return u
 }
 
-// SetActive sets the "active" field.
-func (u *FinanceVerificationAllocationUpsert) SetActive(v bool) *FinanceVerificationAllocationUpsert {
-	u.Set(financeverificationallocation.FieldActive, v)
-	return u
-}
-
-// UpdateActive sets the "active" field to the value that was provided on create.
-func (u *FinanceVerificationAllocationUpsert) UpdateActive() *FinanceVerificationAllocationUpsert {
-	u.SetExcluded(financeverificationallocation.FieldActive)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -550,20 +513,6 @@ func (u *FinanceVerificationAllocationUpsertOne) SetUpdatedAt(v time.Time) *Fina
 func (u *FinanceVerificationAllocationUpsertOne) UpdateUpdatedAt() *FinanceVerificationAllocationUpsertOne {
 	return u.Update(func(s *FinanceVerificationAllocationUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetActive sets the "active" field.
-func (u *FinanceVerificationAllocationUpsertOne) SetActive(v bool) *FinanceVerificationAllocationUpsertOne {
-	return u.Update(func(s *FinanceVerificationAllocationUpsert) {
-		s.SetActive(v)
-	})
-}
-
-// UpdateActive sets the "active" field to the value that was provided on create.
-func (u *FinanceVerificationAllocationUpsertOne) UpdateActive() *FinanceVerificationAllocationUpsertOne {
-	return u.Update(func(s *FinanceVerificationAllocationUpsert) {
-		s.UpdateActive()
 	})
 }
 
@@ -823,20 +772,6 @@ func (u *FinanceVerificationAllocationUpsertBulk) SetUpdatedAt(v time.Time) *Fin
 func (u *FinanceVerificationAllocationUpsertBulk) UpdateUpdatedAt() *FinanceVerificationAllocationUpsertBulk {
 	return u.Update(func(s *FinanceVerificationAllocationUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetActive sets the "active" field.
-func (u *FinanceVerificationAllocationUpsertBulk) SetActive(v bool) *FinanceVerificationAllocationUpsertBulk {
-	return u.Update(func(s *FinanceVerificationAllocationUpsert) {
-		s.SetActive(v)
-	})
-}
-
-// UpdateActive sets the "active" field to the value that was provided on create.
-func (u *FinanceVerificationAllocationUpsertBulk) UpdateActive() *FinanceVerificationAllocationUpsertBulk {
-	return u.Update(func(s *FinanceVerificationAllocationUpsert) {
-		s.UpdateActive()
 	})
 }
 

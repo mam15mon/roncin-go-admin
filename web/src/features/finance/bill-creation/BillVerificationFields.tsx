@@ -65,10 +65,7 @@ export default function BillVerificationFields({
   const canUse =
     access.canCreateFinanceVerifications &&
     access.canOperateOrganization(organizationId);
-  const canShortfall =
-    canUse &&
-    access.canCreateFinanceCashflows &&
-    access.canUpdateFinanceCashflows;
+  const canShortfall = canUse && access.canCreateFinanceCashflows;
   const [keyword, setKeyword] = useState('');
   const [chosenCashflows, setChosenCashflows] = useState<API.FinanceCashflow[]>(
     [],

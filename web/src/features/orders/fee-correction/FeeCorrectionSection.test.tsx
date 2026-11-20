@@ -57,18 +57,6 @@ const preview: API.OrderFeeCorrectionApprovalData = {
   projectedPayable: '400',
   projectedProfit: '400',
   previewToken: 'actual-cash-snapshot',
-  commissionImpacts: [
-    {
-      commissionId: 'c1',
-      employeeId: 'e1',
-      orderId: 'o1',
-      commissionNo: 'COM-1',
-      currentAmount: '30',
-      targetAmount: '25',
-      difference: '-5',
-      baseCurrency: 'CNY',
-    },
-  ],
 };
 
 describe('费用更正审核', () => {
@@ -81,7 +69,7 @@ describe('费用更正审核', () => {
       data: { ...request, status: 'APPROVED' },
     });
   });
-  it('展示实际回款重算的25元提成并提交同一预览与版本', async () => {
+  it('展示费用更正后的利润并提交同一预览与版本', async () => {
     const changed = vi.fn();
     renderWithClient(
       <App>
@@ -89,8 +77,7 @@ describe('费用更正审核', () => {
       </App>,
     );
     fireEvent.click(await screen.findByRole('button', { name: '审核' }));
-    expect(await screen.findByText('25.00')).toBeInTheDocument();
-    expect(screen.getByText('-5.00')).toBeInTheDocument();
+    expect(await screen.findByText('600.00 → 400.00')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('审批意见'), {
       target: { value: '优惠已确认' },
     });
@@ -125,7 +112,7 @@ describe('费用更正审核', () => {
       </App>,
     );
     fireEvent.click(await screen.findByRole('button', { name: '审核' }));
-    await screen.findByText('25.00');
+    await screen.findByText('600.00 → 400.00');
     fireEvent.change(screen.getByLabelText('审批意见'), {
       target: { value: '保留的意见' },
     });
@@ -145,7 +132,7 @@ describe('费用更正审核', () => {
       </App>,
     );
     fireEvent.click(await screen.findByRole('button', { name: '审核' }));
-    await screen.findByText('25.00');
+    await screen.findByText('600.00 → 400.00');
     fireEvent.click(screen.getByRole('button', { name: '批准更正' }));
     await screen.findByRole('button', { name: '重新预览' });
     expect(screen.getByRole('button', { name: '批准更正' })).toBeDisabled();

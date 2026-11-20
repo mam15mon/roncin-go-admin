@@ -20,7 +20,7 @@ import (
 
 // 账单进度的 SQL 侧定义。展示侧等价定义见 enrichFinanceBillProjection 与
 // biz.ResolveFinanceBillProgress，三处口径须同步维护：
-//   - 结算净额 = 有效核销分摊 + 有效对冲分摊（带符号，分摊 active=TRUE；草稿对冲分摊未激活不计入）；
+//   - 结算净额 = 有效核销分摊 + 有效对冲分摊（带符号，分摊随单据生效或删除）；
 //   - 开票额 = 有效发票关联（active=TRUE 且发票为 DRAFT/ISSUED）的登记额；需开票额取账单总额；
 //   - 余额 = 总额 − 结算净额，不钳零。
 
@@ -28,9 +28,9 @@ import (
 func writeBillSettledSum(builder *entsql.Builder, billID string) {
 	builder.WriteString("(COALESCE((SELECT SUM(fva.amount) FROM finance_verification_allocations AS fva WHERE fva.bill_id = ")
 	builder.Ident(billID)
-	builder.WriteString(" AND fva.active = TRUE), 0) + COALESCE((SELECT SUM(fna.amount) FROM finance_netting_allocations AS fna WHERE fna.bill_id = ")
+	builder.WriteString("), 0) + COALESCE((SELECT SUM(fna.amount) FROM finance_netting_allocations AS fna WHERE fna.bill_id = ")
 	builder.Ident(billID)
-	builder.WriteString(" AND fna.active = TRUE), 0))")
+	builder.WriteString("), 0))")
 }
 
 // writeBillInvoicedSum 写出账单有效发票登记额子表达式。
@@ -275,7 +275,7 @@ func partnerCreditSummaries(ctx context.Context, client *ent.Client, organizatio
 		summaries[row.SettlementPartyID].UnsettledReceivableBase = amount
 	}
 	verificationAllocations, err := client.FinanceVerificationAllocation.Query().
-		Where(verificationallocationent.ActiveEQ(true), verificationallocationent.HasBillWith(unsettledPredicates...)).
+		Where(verificationallocationent.HasBillWith(unsettledPredicates...)).
 		WithBill(func(query *ent.FinanceBillQuery) {
 			query.Select(financebillent.FieldID, financebillent.FieldSettlementPartyID)
 		}).All(ctx)
@@ -296,7 +296,7 @@ func partnerCreditSummaries(ctx context.Context, client *ent.Client, organizatio
 		}
 	}
 	nettingAllocations, err := client.FinanceNettingAllocation.Query().
-		Where(financenettingallocationent.ActiveEQ(true), financenettingallocationent.HasBillWith(unsettledPredicates...)).
+		Where(financenettingallocationent.HasBillWith(unsettledPredicates...)).
 		WithBill(func(query *ent.FinanceBillQuery) {
 			query.Select(financebillent.FieldID, financebillent.FieldSettlementPartyID)
 		}).All(ctx)

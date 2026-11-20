@@ -14,8 +14,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	auditlogent "github.com/roncin/roncin-go-admin/server/internal/data/ent/auditlog"
 	financebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
-	financenettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
-	nettingallocent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/platform/migration"
 )
 
@@ -46,7 +44,7 @@ func TestFinanceBillAutoConfirmPostgres(t *testing.T) {
 		feeID := f.createLedgerFee("protected-update", "100")
 		bill := f.createConfirmedBill("protected-update", "100", financeBillIntegrationDate)
 		f.linkBillFee("protected-update", bill, feeID, "100")
-		netting, allocation := f.createNetting("protected-update", financenettingent.StatusCONFIRMED, bill, "100", true)
+		netting, allocation := f.createNetting("protected-update", "CONFIRMED", bill, "100", true)
 
 		_, err := usecase.Update(ctx, []uuid.UUID{f.organizationID}, f.actorID, biz.UpdateFinanceBillInput{
 			ID: bill.ID, ExpectedVersion: bill.Version, SettlementAccountID: f.usdAccountID,
@@ -75,12 +73,8 @@ func TestFinanceBillAutoConfirmPostgres(t *testing.T) {
 		}
 
 		// 撤销对冲后保护解除，普通编辑仍沿用已存日期与汇率。
-		if _, err := netting.Update().SetStatus(financenettingent.StatusREVERSED).SetReversedAt(time.Now()).Save(ctx); err != nil {
-			t.Fatal(err)
-		}
-		if _, err := data.db.FinanceNettingAllocation.Update().Where(nettingallocent.IDEQ(allocation.ID)).SetActive(false).Save(ctx); err != nil {
-			t.Fatal(err)
-		}
+		data.db.FinanceNettingAllocation.DeleteOneID(allocation.ID).ExecX(ctx)
+		data.db.FinanceNetting.DeleteOneID(netting.ID).ExecX(ctx)
 		released, err := usecase.Update(ctx, []uuid.UUID{f.organizationID}, f.actorID, biz.UpdateFinanceBillInput{
 			ID: bill.ID, ExpectedVersion: updated.Version, BillDate: "2026-08-31", SettlementAccountID: f.accountID,
 		})
@@ -92,20 +86,6 @@ func TestFinanceBillAutoConfirmPostgres(t *testing.T) {
 		}
 	})
 
-	t.Run("草稿对冲不阻止普通更新且不推进日期", func(t *testing.T) {
-		f := newFeeLedgerPostgresFixture(t, data)
-		usecase := f.newUsecase(NewFinanceBillRepo(data))
-		feeID := f.createLedgerFee("draft-netting-update", "100")
-		bill := f.createConfirmedBill("draft-netting-update", "100", financeBillIntegrationDate)
-		f.linkBillFee("draft-netting-update", bill, feeID, "100")
-		f.createNetting("draft-netting-update", financenettingent.StatusDRAFT, bill, "100", false)
-		updated, err := usecase.Update(ctx, []uuid.UUID{f.organizationID}, f.actorID, biz.UpdateFinanceBillInput{
-			ID: bill.ID, ExpectedVersion: bill.Version, BillDate: "2026-08-31", SettlementAccountID: f.accountID,
-		})
-		if err != nil || updated.BillDate != bill.BillDate {
-			t.Fatalf("草稿对冲不应阻止普通更新: %#v %v", updated, err)
-		}
-	})
 }
 
 const financeBillAutoConfirmMigration = "20261114100000"

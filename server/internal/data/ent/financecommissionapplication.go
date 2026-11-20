@@ -36,8 +36,12 @@ type FinanceCommissionApplication struct {
 	Status financecommissionapplication.Status `json:"status,omitempty"`
 	// Version holds the value of the "version" field.
 	Version uint64 `json:"version,omitempty"`
-	// CommissionCount holds the value of the "commission_count" field.
-	CommissionCount int `json:"commission_count,omitempty"`
+	// LineCount holds the value of the "line_count" field.
+	LineCount int `json:"line_count,omitempty"`
+	// PaidAt holds the value of the "paid_at" field.
+	PaidAt *time.Time `json:"paid_at,omitempty"`
+	// PaidBy holds the value of the "paid_by" field.
+	PaidBy *uuid.UUID `json:"paid_by,omitempty"`
 	// BaseCurrency holds the value of the "base_currency" field.
 	BaseCurrency string `json:"base_currency,omitempty"`
 	// TotalCommissionAmount holds the value of the "total_commission_amount" field.
@@ -135,13 +139,13 @@ func (*FinanceCommissionApplication) scanValues(columns []string) ([]any, error)
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case financecommissionapplication.FieldDecidedBy:
+		case financecommissionapplication.FieldPaidBy, financecommissionapplication.FieldDecidedBy:
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case financecommissionapplication.FieldVersion, financecommissionapplication.FieldCommissionCount:
+		case financecommissionapplication.FieldVersion, financecommissionapplication.FieldLineCount:
 			values[i] = new(sql.NullInt64)
 		case financecommissionapplication.FieldApplicationMonth, financecommissionapplication.FieldCoverageTo, financecommissionapplication.FieldStatus, financecommissionapplication.FieldBaseCurrency, financecommissionapplication.FieldTotalCommissionAmount, financecommissionapplication.FieldTotalCnyCommissionAmount, financecommissionapplication.FieldDecisionReason:
 			values[i] = new(sql.NullString)
-		case financecommissionapplication.FieldCreatedAt, financecommissionapplication.FieldUpdatedAt, financecommissionapplication.FieldSubmittedAt, financecommissionapplication.FieldDecidedAt:
+		case financecommissionapplication.FieldCreatedAt, financecommissionapplication.FieldUpdatedAt, financecommissionapplication.FieldPaidAt, financecommissionapplication.FieldSubmittedAt, financecommissionapplication.FieldDecidedAt:
 			values[i] = new(sql.NullTime)
 		case financecommissionapplication.FieldID, financecommissionapplication.FieldOrganizationID, financecommissionapplication.FieldEmployeeID, financecommissionapplication.FieldSubmittedBy:
 			values[i] = new(uuid.UUID)
@@ -214,11 +218,25 @@ func (_m *FinanceCommissionApplication) assignValues(columns []string, values []
 			} else if value.Valid {
 				_m.Version = uint64(value.Int64)
 			}
-		case financecommissionapplication.FieldCommissionCount:
+		case financecommissionapplication.FieldLineCount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field commission_count", values[i])
+				return fmt.Errorf("unexpected type %T for field line_count", values[i])
 			} else if value.Valid {
-				_m.CommissionCount = int(value.Int64)
+				_m.LineCount = int(value.Int64)
+			}
+		case financecommissionapplication.FieldPaidAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field paid_at", values[i])
+			} else if value.Valid {
+				_m.PaidAt = new(time.Time)
+				*_m.PaidAt = value.Time
+			}
+		case financecommissionapplication.FieldPaidBy:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field paid_by", values[i])
+			} else if value.Valid {
+				_m.PaidBy = new(uuid.UUID)
+				*_m.PaidBy = *value.S.(*uuid.UUID)
 			}
 		case financecommissionapplication.FieldBaseCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -356,8 +374,18 @@ func (_m *FinanceCommissionApplication) String() string {
 	builder.WriteString("version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Version))
 	builder.WriteString(", ")
-	builder.WriteString("commission_count=")
-	builder.WriteString(fmt.Sprintf("%v", _m.CommissionCount))
+	builder.WriteString("line_count=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LineCount))
+	builder.WriteString(", ")
+	if v := _m.PaidAt; v != nil {
+		builder.WriteString("paid_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.PaidBy; v != nil {
+		builder.WriteString("paid_by=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("base_currency=")
 	builder.WriteString(_m.BaseCurrency)

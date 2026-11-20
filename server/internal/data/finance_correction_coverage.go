@@ -40,9 +40,6 @@ func correctionReversalCashCoverage(ctx context.Context, client *ent.Client, req
 			continue
 		}
 		for _, c := range p.Contributions {
-			if c.ReversedAt != nil {
-				continue
-			}
 			if c.IsCorrectionSettlement && c.CorrectionRequestID != nil && *c.CorrectionRequestID == requestID {
 				originalOffsets[c.SourceID] = true
 			} else {
@@ -55,7 +52,7 @@ func correctionReversalCashCoverage(ctx context.Context, client *ent.Client, req
 			continue
 		}
 		for _, c := range p.Contributions {
-			if c.ReversedAt == nil && !originalOffsets[c.SourceID] {
+			if !originalOffsets[c.SourceID] {
 				cash = cash.Sub(c.Amount)
 			}
 		}

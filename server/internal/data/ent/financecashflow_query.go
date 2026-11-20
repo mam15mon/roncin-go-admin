@@ -19,7 +19,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 )
 
 // FinanceCashflowQuery is the builder for querying FinanceCashflow entities.
@@ -31,8 +30,6 @@ type FinanceCashflowQuery struct {
 	predicates                  []predicate.FinanceCashflow
 	withOrganization            *OrganizationQuery
 	withSettlementParty         *PartnerQuery
-	withConfirmedByUser         *UserQuery
-	withCancelledByUser         *UserQuery
 	withVerificationAllocations *FinanceVerificationAllocationQuery
 	modifiers                   []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -108,50 +105,6 @@ func (_q *FinanceCashflowQuery) QuerySettlementParty() *PartnerQuery {
 			sqlgraph.From(financecashflow.Table, financecashflow.FieldID, selector),
 			sqlgraph.To(partner.Table, partner.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, financecashflow.SettlementPartyTable, financecashflow.SettlementPartyColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryConfirmedByUser chains the current query on the "confirmed_by_user" edge.
-func (_q *FinanceCashflowQuery) QueryConfirmedByUser() *UserQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecashflow.Table, financecashflow.FieldID, selector),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecashflow.ConfirmedByUserTable, financecashflow.ConfirmedByUserColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryCancelledByUser chains the current query on the "cancelled_by_user" edge.
-func (_q *FinanceCashflowQuery) QueryCancelledByUser() *UserQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financecashflow.Table, financecashflow.FieldID, selector),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financecashflow.CancelledByUserTable, financecashflow.CancelledByUserColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -375,8 +328,6 @@ func (_q *FinanceCashflowQuery) Clone() *FinanceCashflowQuery {
 		predicates:                  append([]predicate.FinanceCashflow{}, _q.predicates...),
 		withOrganization:            _q.withOrganization.Clone(),
 		withSettlementParty:         _q.withSettlementParty.Clone(),
-		withConfirmedByUser:         _q.withConfirmedByUser.Clone(),
-		withCancelledByUser:         _q.withCancelledByUser.Clone(),
 		withVerificationAllocations: _q.withVerificationAllocations.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
@@ -403,28 +354,6 @@ func (_q *FinanceCashflowQuery) WithSettlementParty(opts ...func(*PartnerQuery))
 		opt(query)
 	}
 	_q.withSettlementParty = query
-	return _q
-}
-
-// WithConfirmedByUser tells the query-builder to eager-load the nodes that are connected to
-// the "confirmed_by_user" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FinanceCashflowQuery) WithConfirmedByUser(opts ...func(*UserQuery)) *FinanceCashflowQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withConfirmedByUser = query
-	return _q
-}
-
-// WithCancelledByUser tells the query-builder to eager-load the nodes that are connected to
-// the "cancelled_by_user" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FinanceCashflowQuery) WithCancelledByUser(opts ...func(*UserQuery)) *FinanceCashflowQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withCancelledByUser = query
 	return _q
 }
 
@@ -517,11 +446,9 @@ func (_q *FinanceCashflowQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	var (
 		nodes       = []*FinanceCashflow{}
 		_spec       = _q.querySpec()
-		loadedTypes = [5]bool{
+		loadedTypes = [3]bool{
 			_q.withOrganization != nil,
 			_q.withSettlementParty != nil,
-			_q.withConfirmedByUser != nil,
-			_q.withCancelledByUser != nil,
 			_q.withVerificationAllocations != nil,
 		}
 	)
@@ -555,18 +482,6 @@ func (_q *FinanceCashflowQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	if query := _q.withSettlementParty; query != nil {
 		if err := _q.loadSettlementParty(ctx, query, nodes, nil,
 			func(n *FinanceCashflow, e *Partner) { n.Edges.SettlementParty = e }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withConfirmedByUser; query != nil {
-		if err := _q.loadConfirmedByUser(ctx, query, nodes, nil,
-			func(n *FinanceCashflow, e *User) { n.Edges.ConfirmedByUser = e }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withCancelledByUser; query != nil {
-		if err := _q.loadCancelledByUser(ctx, query, nodes, nil,
-			func(n *FinanceCashflow, e *User) { n.Edges.CancelledByUser = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -640,70 +555,6 @@ func (_q *FinanceCashflowQuery) loadSettlementParty(ctx context.Context, query *
 	}
 	return nil
 }
-func (_q *FinanceCashflowQuery) loadConfirmedByUser(ctx context.Context, query *UserQuery, nodes []*FinanceCashflow, init func(*FinanceCashflow), assign func(*FinanceCashflow, *User)) error {
-	ids := make([]uuid.UUID, 0, len(nodes))
-	nodeids := make(map[uuid.UUID][]*FinanceCashflow)
-	for i := range nodes {
-		if nodes[i].ConfirmedBy == nil {
-			continue
-		}
-		fk := *nodes[i].ConfirmedBy
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(user.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "confirmed_by" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
-func (_q *FinanceCashflowQuery) loadCancelledByUser(ctx context.Context, query *UserQuery, nodes []*FinanceCashflow, init func(*FinanceCashflow), assign func(*FinanceCashflow, *User)) error {
-	ids := make([]uuid.UUID, 0, len(nodes))
-	nodeids := make(map[uuid.UUID][]*FinanceCashflow)
-	for i := range nodes {
-		if nodes[i].CancelledBy == nil {
-			continue
-		}
-		fk := *nodes[i].CancelledBy
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(user.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "cancelled_by" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
 func (_q *FinanceCashflowQuery) loadVerificationAllocations(ctx context.Context, query *FinanceVerificationAllocationQuery, nodes []*FinanceCashflow, init func(*FinanceCashflow), assign func(*FinanceCashflow, *FinanceVerificationAllocation)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[uuid.UUID]*FinanceCashflow)
@@ -768,12 +619,6 @@ func (_q *FinanceCashflowQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withSettlementParty != nil {
 			_spec.Node.AddColumnOnce(financecashflow.FieldSettlementPartyID)
-		}
-		if _q.withConfirmedByUser != nil {
-			_spec.Node.AddColumnOnce(financecashflow.FieldConfirmedBy)
-		}
-		if _q.withCancelledByUser != nil {
-			_spec.Node.AddColumnOnce(financecashflow.FieldCancelledBy)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

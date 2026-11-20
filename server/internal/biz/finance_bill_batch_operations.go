@@ -53,7 +53,7 @@ func (e *FinanceBillBatchOperationInputError) Unwrap() error { return e.Err }
 
 // 授权范围由传输层逐权限解析；业务层按组检查，不因缺附带动作权限退化成只建账。
 type FinanceBillBatchOperationPermissions struct {
-	RegisterInvoices, CreateVerifications, CreateCashflows, ConfirmCashflows, OverrideCashflowRate bool
+	RegisterInvoices, CreateVerifications, CreateCashflows, OverrideCashflowRate bool
 }
 
 type FinanceBillBatchOperations struct {
@@ -151,7 +151,7 @@ func validateFinanceBillBatchOperationPermissions(group CreateFinanceBillBatchGr
 			return financeBillBatchStepError(ErrFinanceBillInvalidArgument, group.GroupKey, "VERIFICATION", index+1)
 		}
 		if item.ShortfallCashflow != nil {
-			if !operations.Permissions.CreateCashflows || !operations.Permissions.ConfirmCashflows || (item.ShortfallCashflow.ExchangeRateOverride != nil && !operations.Permissions.OverrideCashflowRate) {
+			if !operations.Permissions.CreateCashflows || (item.ShortfallCashflow.ExchangeRateOverride != nil && !operations.Permissions.OverrideCashflowRate) {
 				return financeBillBatchStepError(ErrPermissionDenied, group.GroupKey, "VERIFICATION", index+1)
 			}
 			if operations.Cashflows == nil {

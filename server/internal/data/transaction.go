@@ -125,3 +125,23 @@ var _ biz.Transactor = (*Data)(nil)
 func WithClientTx(ctx context.Context, client *ent.Client, operation func(*ent.Tx) error) error {
 	return (&Data{db: client}).WithTx(ctx, operation)
 }
+
+// withWriteSnapshot 在同一数据库快照内累计订单与已申请事实，员工锁串行化申请。
+func (d *Data) withWriteSnapshot(ctx context.Context, fn func(context.Context) error) error {
+	err := runTransaction(func() (*ent.Tx, error) {
+		return d.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelSerializable})
+	}, func(tx *ent.Tx) error {
+		current := &transactionContext{tx: tx}
+		current.active.Store(true)
+		defer current.active.Store(false)
+		return fn(context.WithValue(ctx, transactionContextKey{}, current))
+	})
+	if err != nil {
+		var state interface{ SQLState() string }
+		if errors.As(err, &state) && state.SQLState() == "40001" {
+			return biz.ErrCommissionApplicationConflict
+		}
+	}
+	return err
+
+}

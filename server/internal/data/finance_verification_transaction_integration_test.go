@@ -87,8 +87,19 @@ func newVerificationPostgresFixture(t *testing.T, data *Data) *verificationPostg
 		t.Fatalf("创建测试已确认账单: %v", err)
 	}
 	fixture.billID = bill.ID
+	feeID := fixture.createUnbilledFee("verification-line")
+	fee := data.db.OrderFee.GetX(ctx, feeID)
+	if _, err := data.db.FinanceBillLine.Create().
+		SetBillID(bill.ID).SetOrderFeeID(feeID).SetOrderID(fee.OrderID).SetOrderNo("SE" + fixture.suffix).
+		SetFeeCode(fee.FeeCode).SetFeeName(fee.FeeName).SetQuantity("1").SetUnitPrice("100").
+		SetTotalAmount("100").SetNetAmount("100").SetTaxAmount("0").SetCurrency(bill.Currency).
+		SetExchangeRate(bill.ExchangeRate).SetBaseCurrency(bill.BaseCurrency).SetBaseCurrencyAmount(bill.BaseCurrencyAmount).
+		SetActive(true).Save(ctx); err != nil {
+		t.Fatal(err)
+	}
+
 	addTestBillInvoice(t, data, bill, "100", fixture.actorID)
-	cashflow, err := data.db.FinanceCashflow.Create().SetOrganizationID(fixture.organizationID).SetFlowNo("FLOW-" + fixture.suffix).SetIdempotencyKey("cashflow-verification-" + fixture.suffix).SetDirection(financecashflowent.DirectionRECEIVABLE).SetStatus(financecashflowent.StatusCONFIRMED).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("账单事务测试客户-" + fixture.suffix).SetCurrency("USD").SetAmount("100.00000000").SetExchangeRate("7.25000000").SetExchangeRateSource(financecashflowent.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).SetBaseCurrency("CNY").SetBaseAmount("725.00000000").SetTransactionDate(financeBillIntegrationDate).SetOurAccount("测试账户").SetPaymentMethod("BANK_TRANSFER").SetVersion(1).Save(ctx)
+	cashflow, err := data.db.FinanceCashflow.Create().SetOrganizationID(fixture.organizationID).SetFlowNo("FLOW-" + fixture.suffix).SetIdempotencyKey("cashflow-verification-" + fixture.suffix).SetDirection(financecashflowent.DirectionRECEIVABLE).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("账单事务测试客户-" + fixture.suffix).SetCurrency("USD").SetAmount("100.00000000").SetExchangeRate("7.25000000").SetExchangeRateSource(financecashflowent.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).SetBaseCurrency("CNY").SetBaseAmount("725.00000000").SetTransactionDate(financeBillIntegrationDate).SetOurAccount("测试账户").SetPaymentMethod("BANK_TRANSFER").SetVersion(1).Save(ctx)
 	if err != nil {
 		t.Fatalf("创建测试已确认资金流水: %v", err)
 	}

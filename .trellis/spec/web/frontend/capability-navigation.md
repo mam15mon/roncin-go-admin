@@ -68,6 +68,8 @@
 | 认证业务查询缓存 | [`web/src/components/layout/OrganizationWorkspace.tsx`](../../../../web/src/components/layout/OrganizationWorkspace.tsx) | 用户+工作台独立 QueryClient Provider，身份缺失不挂业务，卸载清理缓存与迟到反馈；组件通过 `useQueryClient` 消费 | 业务直接导入公开登录预热单例、只在普通 effect 清缓存 |
 | 后端请求 | [`web/src/services/roncin/`](../../../../web/src/services/roncin/) | OpenAPI 生成客户端（禁手改） | 页面自拼后端主机地址 |
 
+| 月度提成明细 | [features/finance/commission-monthly](../../../../web/src/features/finance/commission-monthly/index.ts) | 财务申请与员工申请/预估共用月度累计、已申请与本次金额的展示 | 页面自行重算提成、页面间深引 |
+
 ## 何时提取新能力（单一路径）
 
 1. **先搜索**：本表 + `rg` 符号名，确认能力不存在。

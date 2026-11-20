@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 )
 
 // TestWorkbenchActualAssignmentWindow 覆盖方案与分配实际有效区间的交集计算：
@@ -133,10 +132,6 @@ func (s *stubWorkbenchRepo) GetOverview(context.Context, WorkbenchScope) (*Workb
 	return &WorkbenchOverview{}, s.overviewErr
 }
 
-func (s *stubWorkbenchRepo) ListMyCommissions(context.Context, WorkbenchScope, WorkbenchCommissionFilter) (*PagedList[*WorkbenchMyCommission], error) {
-	return &PagedList[*WorkbenchMyCommission]{}, nil
-}
-
 func (s *stubWorkbenchRepo) ListMyReceivables(context.Context, WorkbenchScope, WorkbenchReceivableFilter) (*PagedList[*WorkbenchMyReceivable], error) {
 	return &PagedList[*WorkbenchMyReceivable]{}, nil
 }
@@ -178,21 +173,6 @@ func TestWorkbenchUsecaseValidation(t *testing.T) {
 		t.Fatalf("合法 scope 不应报错: %v", err)
 	}
 
-	invalidFilters := []WorkbenchCommissionFilter{
-		{Page: 0, PageSize: 20},
-		{Page: 1, PageSize: 201},
-		{Page: 1, PageSize: 20, Status: CommissionStatus("UNKNOWN")},
-		{Page: 1, PageSize: 20, CommissionDateFrom: "2026-02-01", CommissionDateTo: "2026-01-01"},
-	}
-	for _, f := range invalidFilters {
-		if _, err := usecase.ListMyCommissions(ctx, validScope, f); !errors.Is(err, ErrWorkbenchInvalid) {
-			t.Fatalf("非法过滤 %+v 应返回 ErrWorkbenchInvalid，实际 %v", f, err)
-		}
-	}
-	// 非法 scope 即便过滤正确也必须拒绝，防止跨组织读取。
-	if _, err := usecase.ListMyCommissions(ctx, WorkbenchScope{}, WorkbenchCommissionFilter{Page: 1, PageSize: 20}); !errors.Is(err, ErrWorkbenchInvalid) {
-		t.Fatalf("空 scope 的明细查询应返回 ErrWorkbenchInvalid，实际 %v", err)
-	}
 	if _, err := usecase.ListMyReceivables(ctx, validScope, WorkbenchReceivableFilter{Page: 1, PageSize: 100}); err != nil {
 		t.Fatalf("应收分页上限 100 不应报错: %v", err)
 	}
@@ -201,34 +181,6 @@ func TestWorkbenchUsecaseValidation(t *testing.T) {
 	}
 	if _, err := usecase.ListMyRecentOrders(ctx, validScope, WorkbenchOrderFilter{Page: 1, PageSize: 200}); err != nil {
 		t.Fatalf("订单分页上限 200 不应报错: %v", err)
-	}
-}
-
-// TestWorkbenchSummaryBucketSemantics 在数值层面锁定分桶语义：CANCELLED 不进入
-// 任何桶，金额口径保持本位币十进制。
-func TestWorkbenchSummaryBucketSemantics(t *testing.T) {
-	summary := &WorkbenchCommissionSummary{
-		BaseCurrency:       "CNY",
-		DraftCount:         1,
-		DraftAmount:        decimal.NewFromInt(100),
-		ConfirmedCount:     2,
-		ConfirmedAmount:    decimal.NewFromInt(50),
-		PaidCount:          3,
-		PaidAmount:         decimal.NewFromInt(70),
-		PaidThisYear:       decimal.NewFromInt(70),
-		PaidThisMonth:      decimal.NewFromInt(20),
-		DecreaseDraftCount: 1,
-	}
-	if summary.DraftAmount.Add(summary.ConfirmedAmount).Add(summary.PaidAmount).Equal(decimal.NewFromInt(220)) {
-		// 分桶金额互不并入：PAID 不包含待发与待确认金额。
-		if !summary.PaidAmount.Equal(summary.PaidThisYear) {
-			t.Fatalf("本年已发累计应等于 PAID 桶金额（当前窗口内）")
-		}
-	} else {
-		t.Fatalf("分桶金额汇总不符合预期")
-	}
-	if summary.DecreaseDraftCount != 1 {
-		t.Fatalf("冲减草稿桶应独立计数")
 	}
 }
 

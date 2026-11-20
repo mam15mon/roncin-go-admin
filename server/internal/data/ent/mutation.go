@@ -47,11 +47,9 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillbatch"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplication"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplicationline"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionmanualadjustment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionrule"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionruleassignment"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financecustomsetting"
@@ -146,126 +144,124 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAdministrativeRegion             = "AdministrativeRegion"
-	TypeAirHouseWaybill                  = "AirHouseWaybill"
-	TypeAirHouseWaybillVersion           = "AirHouseWaybillVersion"
-	TypeAirMasterWaybill                 = "AirMasterWaybill"
-	TypeAirMasterWaybillHistory          = "AirMasterWaybillHistory"
-	TypeAirMasterWaybillOrderLink        = "AirMasterWaybillOrderLink"
-	TypeAirWeightConfirmation            = "AirWeightConfirmation"
-	TypeAirline                          = "Airline"
-	TypeAirport                          = "Airport"
-	TypeAuditLog                         = "AuditLog"
-	TypeBackgroundTask                   = "BackgroundTask"
-	TypeBillingUnit                      = "BillingUnit"
-	TypeCurrency                         = "Currency"
-	TypeDingTalkApprovalDispatch         = "DingTalkApprovalDispatch"
-	TypeDingTalkApprovalInboxEvent       = "DingTalkApprovalInboxEvent"
-	TypeDingTalkDirectorySync            = "DingTalkDirectorySync"
-	TypeDingTalkInvitation               = "DingTalkInvitation"
-	TypeEnterpriseResource               = "EnterpriseResource"
-	TypeEnterpriseResourceAddress        = "EnterpriseResourceAddress"
-	TypeEnterpriseResourceAddressType    = "EnterpriseResourceAddressType"
-	TypeEnterpriseResourceAssignee       = "EnterpriseResourceAssignee"
-	TypeEnterpriseResourceImage          = "EnterpriseResourceImage"
-	TypeEnterpriseResourcePartner        = "EnterpriseResourcePartner"
-	TypeEnterpriseResourceParty          = "EnterpriseResourceParty"
-	TypeEnterpriseResourceRemark         = "EnterpriseResourceRemark"
-	TypeEnterpriseResourceShippingText   = "EnterpriseResourceShippingText"
-	TypeExchangeRateImportBatch          = "ExchangeRateImportBatch"
-	TypeExchangeRateSetting              = "ExchangeRateSetting"
-	TypeFeeSetting                       = "FeeSetting"
-	TypeFeeSettingTemplate               = "FeeSettingTemplate"
-	TypeFinanceBill                      = "FinanceBill"
-	TypeFinanceBillBatch                 = "FinanceBillBatch"
-	TypeFinanceBillLine                  = "FinanceBillLine"
-	TypeFinanceCashflow                  = "FinanceCashflow"
-	TypeFinanceCommission                = "FinanceCommission"
-	TypeFinanceCommissionAdjustment      = "FinanceCommissionAdjustment"
-	TypeFinanceCommissionApplication     = "FinanceCommissionApplication"
-	TypeFinanceCommissionApplicationLine = "FinanceCommissionApplicationLine"
-	TypeFinanceCommissionLine            = "FinanceCommissionLine"
-	TypeFinanceCommissionRule            = "FinanceCommissionRule"
-	TypeFinanceCommissionRuleAssignment  = "FinanceCommissionRuleAssignment"
-	TypeFinanceCustomSetting             = "FinanceCustomSetting"
-	TypeFinanceInvoice                   = "FinanceInvoice"
-	TypeFinanceInvoiceBill               = "FinanceInvoiceBill"
-	TypeFinanceInvoiceCommand            = "FinanceInvoiceCommand"
-	TypeFinanceInvoiceExemption          = "FinanceInvoiceExemption"
-	TypeFinanceInvoiceFeeAllocation      = "FinanceInvoiceFeeAllocation"
-	TypeFinanceInvoiceLine               = "FinanceInvoiceLine"
-	TypeFinanceInvoiceRevision           = "FinanceInvoiceRevision"
-	TypeFinanceNetting                   = "FinanceNetting"
-	TypeFinanceNettingAllocation         = "FinanceNettingAllocation"
-	TypeFinanceVerification              = "FinanceVerification"
-	TypeFinanceVerificationAllocation    = "FinanceVerificationAllocation"
-	TypeLoginRateLimitBucket             = "LoginRateLimitBucket"
-	TypeMasterDataItem                   = "MasterDataItem"
-	TypeMembership                       = "Membership"
-	TypeNotificationDelivery             = "NotificationDelivery"
-	TypeNumberRule                       = "NumberRule"
-	TypeNumberSequence                   = "NumberSequence"
-	TypeObjectStorageDeletion            = "ObjectStorageDeletion"
-	TypeOrder                            = "Order"
-	TypeOrderAbnormalCase                = "OrderAbnormalCase"
-	TypeOrderAttachment                  = "OrderAttachment"
-	TypeOrderAttachmentAsset             = "OrderAttachmentAsset"
-	TypeOrderCargoCategory               = "OrderCargoCategory"
-	TypeOrderCargoItem                   = "OrderCargoItem"
-	TypeOrderCommissionAttribution       = "OrderCommissionAttribution"
-	TypeOrderContainer                   = "OrderContainer"
-	TypeOrderContainerRequest            = "OrderContainerRequest"
-	TypeOrderFee                         = "OrderFee"
-	TypeOrderFeeCorrectionRequest        = "OrderFeeCorrectionRequest"
-	TypeOrderFeeReviewEvent              = "OrderFeeReviewEvent"
-	TypeOrderFeeSupplementRequest        = "OrderFeeSupplementRequest"
-	TypeOrderImportHandling              = "OrderImportHandling"
-	TypeOrderImportHandlingEvent         = "OrderImportHandlingEvent"
-	TypeOrderLifecycleEvent              = "OrderLifecycleEvent"
-	TypeOrderLockHouseBillSnapshot       = "OrderLockHouseBillSnapshot"
-	TypeOrderLockRecord                  = "OrderLockRecord"
-	TypeOrderPersonnel                   = "OrderPersonnel"
-	TypeOrderReleasePod                  = "OrderReleasePod"
-	TypeOrderShippingDocument            = "OrderShippingDocument"
-	TypeOrderUnlockApproverCandidate     = "OrderUnlockApproverCandidate"
-	TypeOrderUnlockRequest               = "OrderUnlockRequest"
-	TypeOrganization                     = "Organization"
-	TypePartner                          = "Partner"
-	TypePartnerAccount                   = "PartnerAccount"
-	TypePartnerAlias                     = "PartnerAlias"
-	TypePartnerAssignment                = "PartnerAssignment"
-	TypePartnerAttachment                = "PartnerAttachment"
-	TypePartnerContact                   = "PartnerContact"
-	TypePartnerContract                  = "PartnerContract"
-	TypePartnerInvoiceProfile            = "PartnerInvoiceProfile"
-	TypePartnerProfile                   = "PartnerProfile"
-	TypePartnerRole                      = "PartnerRole"
-	TypePartnerSettlementRule            = "PartnerSettlementRule"
-	TypePasskeyCredential                = "PasskeyCredential"
-	TypePasswordResetChallenge           = "PasswordResetChallenge"
-	TypePermission                       = "Permission"
-	TypePort                             = "Port"
-	TypeRole                             = "Role"
-	TypeRoleAssignment                   = "RoleAssignment"
-	TypeSeaDocumentModeChangeEvent       = "SeaDocumentModeChangeEvent"
-	TypeSeaDocumentVoidEvent             = "SeaDocumentVoidEvent"
-	TypeSeaHouseBill                     = "SeaHouseBill"
-	TypeSeaHouseBillVersion              = "SeaHouseBillVersion"
-	TypeSeaMasterBill                    = "SeaMasterBill"
-	TypeSeaMasterBillOrderLink           = "SeaMasterBillOrderLink"
-	TypeSeaMasterBillVersion             = "SeaMasterBillVersion"
-	TypeSeaOrderReassignmentEvent        = "SeaOrderReassignmentEvent"
-	TypeSeaOrderSplitEvent               = "SeaOrderSplitEvent"
-	TypeSeaOrderSplitResult              = "SeaOrderSplitResult"
-	TypeSeaSharedContainer               = "SeaSharedContainer"
-	TypeSeaSharedContainerAllocation     = "SeaSharedContainerAllocation"
-	TypeSeaTransportExecution            = "SeaTransportExecution"
-	TypeSeaTransportExecutionVersion     = "SeaTransportExecutionVersion"
-	TypeSession                          = "Session"
-	TypeShippingLine                     = "ShippingLine"
-	TypeShippingLineContainerPrefix      = "ShippingLineContainerPrefix"
-	TypeTaxableService                   = "TaxableService"
-	TypeUser                             = "User"
+	TypeAdministrativeRegion              = "AdministrativeRegion"
+	TypeAirHouseWaybill                   = "AirHouseWaybill"
+	TypeAirHouseWaybillVersion            = "AirHouseWaybillVersion"
+	TypeAirMasterWaybill                  = "AirMasterWaybill"
+	TypeAirMasterWaybillHistory           = "AirMasterWaybillHistory"
+	TypeAirMasterWaybillOrderLink         = "AirMasterWaybillOrderLink"
+	TypeAirWeightConfirmation             = "AirWeightConfirmation"
+	TypeAirline                           = "Airline"
+	TypeAirport                           = "Airport"
+	TypeAuditLog                          = "AuditLog"
+	TypeBackgroundTask                    = "BackgroundTask"
+	TypeBillingUnit                       = "BillingUnit"
+	TypeCurrency                          = "Currency"
+	TypeDingTalkApprovalDispatch          = "DingTalkApprovalDispatch"
+	TypeDingTalkApprovalInboxEvent        = "DingTalkApprovalInboxEvent"
+	TypeDingTalkDirectorySync             = "DingTalkDirectorySync"
+	TypeDingTalkInvitation                = "DingTalkInvitation"
+	TypeEnterpriseResource                = "EnterpriseResource"
+	TypeEnterpriseResourceAddress         = "EnterpriseResourceAddress"
+	TypeEnterpriseResourceAddressType     = "EnterpriseResourceAddressType"
+	TypeEnterpriseResourceAssignee        = "EnterpriseResourceAssignee"
+	TypeEnterpriseResourceImage           = "EnterpriseResourceImage"
+	TypeEnterpriseResourcePartner         = "EnterpriseResourcePartner"
+	TypeEnterpriseResourceParty           = "EnterpriseResourceParty"
+	TypeEnterpriseResourceRemark          = "EnterpriseResourceRemark"
+	TypeEnterpriseResourceShippingText    = "EnterpriseResourceShippingText"
+	TypeExchangeRateImportBatch           = "ExchangeRateImportBatch"
+	TypeExchangeRateSetting               = "ExchangeRateSetting"
+	TypeFeeSetting                        = "FeeSetting"
+	TypeFeeSettingTemplate                = "FeeSettingTemplate"
+	TypeFinanceBill                       = "FinanceBill"
+	TypeFinanceBillBatch                  = "FinanceBillBatch"
+	TypeFinanceBillLine                   = "FinanceBillLine"
+	TypeFinanceCashflow                   = "FinanceCashflow"
+	TypeFinanceCommissionApplication      = "FinanceCommissionApplication"
+	TypeFinanceCommissionApplicationLine  = "FinanceCommissionApplicationLine"
+	TypeFinanceCommissionManualAdjustment = "FinanceCommissionManualAdjustment"
+	TypeFinanceCommissionRule             = "FinanceCommissionRule"
+	TypeFinanceCommissionRuleAssignment   = "FinanceCommissionRuleAssignment"
+	TypeFinanceCustomSetting              = "FinanceCustomSetting"
+	TypeFinanceInvoice                    = "FinanceInvoice"
+	TypeFinanceInvoiceBill                = "FinanceInvoiceBill"
+	TypeFinanceInvoiceCommand             = "FinanceInvoiceCommand"
+	TypeFinanceInvoiceExemption           = "FinanceInvoiceExemption"
+	TypeFinanceInvoiceFeeAllocation       = "FinanceInvoiceFeeAllocation"
+	TypeFinanceInvoiceLine                = "FinanceInvoiceLine"
+	TypeFinanceInvoiceRevision            = "FinanceInvoiceRevision"
+	TypeFinanceNetting                    = "FinanceNetting"
+	TypeFinanceNettingAllocation          = "FinanceNettingAllocation"
+	TypeFinanceVerification               = "FinanceVerification"
+	TypeFinanceVerificationAllocation     = "FinanceVerificationAllocation"
+	TypeLoginRateLimitBucket              = "LoginRateLimitBucket"
+	TypeMasterDataItem                    = "MasterDataItem"
+	TypeMembership                        = "Membership"
+	TypeNotificationDelivery              = "NotificationDelivery"
+	TypeNumberRule                        = "NumberRule"
+	TypeNumberSequence                    = "NumberSequence"
+	TypeObjectStorageDeletion             = "ObjectStorageDeletion"
+	TypeOrder                             = "Order"
+	TypeOrderAbnormalCase                 = "OrderAbnormalCase"
+	TypeOrderAttachment                   = "OrderAttachment"
+	TypeOrderAttachmentAsset              = "OrderAttachmentAsset"
+	TypeOrderCargoCategory                = "OrderCargoCategory"
+	TypeOrderCargoItem                    = "OrderCargoItem"
+	TypeOrderCommissionAttribution        = "OrderCommissionAttribution"
+	TypeOrderContainer                    = "OrderContainer"
+	TypeOrderContainerRequest             = "OrderContainerRequest"
+	TypeOrderFee                          = "OrderFee"
+	TypeOrderFeeCorrectionRequest         = "OrderFeeCorrectionRequest"
+	TypeOrderFeeReviewEvent               = "OrderFeeReviewEvent"
+	TypeOrderFeeSupplementRequest         = "OrderFeeSupplementRequest"
+	TypeOrderImportHandling               = "OrderImportHandling"
+	TypeOrderImportHandlingEvent          = "OrderImportHandlingEvent"
+	TypeOrderLifecycleEvent               = "OrderLifecycleEvent"
+	TypeOrderLockHouseBillSnapshot        = "OrderLockHouseBillSnapshot"
+	TypeOrderLockRecord                   = "OrderLockRecord"
+	TypeOrderPersonnel                    = "OrderPersonnel"
+	TypeOrderReleasePod                   = "OrderReleasePod"
+	TypeOrderShippingDocument             = "OrderShippingDocument"
+	TypeOrderUnlockApproverCandidate      = "OrderUnlockApproverCandidate"
+	TypeOrderUnlockRequest                = "OrderUnlockRequest"
+	TypeOrganization                      = "Organization"
+	TypePartner                           = "Partner"
+	TypePartnerAccount                    = "PartnerAccount"
+	TypePartnerAlias                      = "PartnerAlias"
+	TypePartnerAssignment                 = "PartnerAssignment"
+	TypePartnerAttachment                 = "PartnerAttachment"
+	TypePartnerContact                    = "PartnerContact"
+	TypePartnerContract                   = "PartnerContract"
+	TypePartnerInvoiceProfile             = "PartnerInvoiceProfile"
+	TypePartnerProfile                    = "PartnerProfile"
+	TypePartnerRole                       = "PartnerRole"
+	TypePartnerSettlementRule             = "PartnerSettlementRule"
+	TypePasskeyCredential                 = "PasskeyCredential"
+	TypePasswordResetChallenge            = "PasswordResetChallenge"
+	TypePermission                        = "Permission"
+	TypePort                              = "Port"
+	TypeRole                              = "Role"
+	TypeRoleAssignment                    = "RoleAssignment"
+	TypeSeaDocumentModeChangeEvent        = "SeaDocumentModeChangeEvent"
+	TypeSeaDocumentVoidEvent              = "SeaDocumentVoidEvent"
+	TypeSeaHouseBill                      = "SeaHouseBill"
+	TypeSeaHouseBillVersion               = "SeaHouseBillVersion"
+	TypeSeaMasterBill                     = "SeaMasterBill"
+	TypeSeaMasterBillOrderLink            = "SeaMasterBillOrderLink"
+	TypeSeaMasterBillVersion              = "SeaMasterBillVersion"
+	TypeSeaOrderReassignmentEvent         = "SeaOrderReassignmentEvent"
+	TypeSeaOrderSplitEvent                = "SeaOrderSplitEvent"
+	TypeSeaOrderSplitResult               = "SeaOrderSplitResult"
+	TypeSeaSharedContainer                = "SeaSharedContainer"
+	TypeSeaSharedContainerAllocation      = "SeaSharedContainerAllocation"
+	TypeSeaTransportExecution             = "SeaTransportExecution"
+	TypeSeaTransportExecutionVersion      = "SeaTransportExecutionVersion"
+	TypeSession                           = "Session"
+	TypeShippingLine                      = "ShippingLine"
+	TypeShippingLineContainerPrefix       = "ShippingLineContainerPrefix"
+	TypeTaxableService                    = "TaxableService"
+	TypeUser                              = "User"
 )
 
 // AdministrativeRegionMutation represents an operation that mutates the AdministrativeRegion nodes in the graph.
@@ -40089,7 +40085,6 @@ type FinanceCashflowMutation struct {
 	flow_no                         *string
 	idempotency_key                 *string
 	direction                       *financecashflow.Direction
-	status                          *financecashflow.Status
 	settlement_party_name           *string
 	currency                        *string
 	amount                          *string
@@ -40107,18 +40102,11 @@ type FinanceCashflowMutation struct {
 	note                            *string
 	version                         *uint64
 	addversion                      *int64
-	confirmed_at                    *time.Time
-	cancelled_at                    *time.Time
-	cancellation_reason             *string
 	clearedFields                   map[string]struct{}
 	organization                    *uuid.UUID
 	clearedorganization             bool
 	settlement_party                *uuid.UUID
 	clearedsettlement_party         bool
-	confirmed_by_user               *uuid.UUID
-	clearedconfirmed_by_user        bool
-	cancelled_by_user               *uuid.UUID
-	clearedcancelled_by_user        bool
 	verification_allocations        map[uuid.UUID]struct{}
 	removedverification_allocations map[uuid.UUID]struct{}
 	clearedverification_allocations bool
@@ -40481,42 +40469,6 @@ func (m *FinanceCashflowMutation) OldDirection(ctx context.Context) (v financeca
 // ResetDirection resets all changes to the "direction" field.
 func (m *FinanceCashflowMutation) ResetDirection() {
 	m.direction = nil
-}
-
-// SetStatus sets the "status" field.
-func (m *FinanceCashflowMutation) SetStatus(f financecashflow.Status) {
-	m.status = &f
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *FinanceCashflowMutation) Status() (r financecashflow.Status, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the FinanceCashflow entity.
-// If the FinanceCashflow object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCashflowMutation) OldStatus(ctx context.Context) (v financecashflow.Status, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *FinanceCashflowMutation) ResetStatus() {
-	m.status = nil
 }
 
 // SetSettlementPartyID sets the "settlement_party_id" field.
@@ -41203,251 +41155,6 @@ func (m *FinanceCashflowMutation) ResetVersion() {
 	m.addversion = nil
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (m *FinanceCashflowMutation) SetConfirmedAt(t time.Time) {
-	m.confirmed_at = &t
-}
-
-// ConfirmedAt returns the value of the "confirmed_at" field in the mutation.
-func (m *FinanceCashflowMutation) ConfirmedAt() (r time.Time, exists bool) {
-	v := m.confirmed_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConfirmedAt returns the old "confirmed_at" field's value of the FinanceCashflow entity.
-// If the FinanceCashflow object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCashflowMutation) OldConfirmedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConfirmedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConfirmedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConfirmedAt: %w", err)
-	}
-	return oldValue.ConfirmedAt, nil
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (m *FinanceCashflowMutation) ClearConfirmedAt() {
-	m.confirmed_at = nil
-	m.clearedFields[financecashflow.FieldConfirmedAt] = struct{}{}
-}
-
-// ConfirmedAtCleared returns if the "confirmed_at" field was cleared in this mutation.
-func (m *FinanceCashflowMutation) ConfirmedAtCleared() bool {
-	_, ok := m.clearedFields[financecashflow.FieldConfirmedAt]
-	return ok
-}
-
-// ResetConfirmedAt resets all changes to the "confirmed_at" field.
-func (m *FinanceCashflowMutation) ResetConfirmedAt() {
-	m.confirmed_at = nil
-	delete(m.clearedFields, financecashflow.FieldConfirmedAt)
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (m *FinanceCashflowMutation) SetConfirmedBy(u uuid.UUID) {
-	m.confirmed_by_user = &u
-}
-
-// ConfirmedBy returns the value of the "confirmed_by" field in the mutation.
-func (m *FinanceCashflowMutation) ConfirmedBy() (r uuid.UUID, exists bool) {
-	v := m.confirmed_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConfirmedBy returns the old "confirmed_by" field's value of the FinanceCashflow entity.
-// If the FinanceCashflow object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCashflowMutation) OldConfirmedBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConfirmedBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConfirmedBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConfirmedBy: %w", err)
-	}
-	return oldValue.ConfirmedBy, nil
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (m *FinanceCashflowMutation) ClearConfirmedBy() {
-	m.confirmed_by_user = nil
-	m.clearedFields[financecashflow.FieldConfirmedBy] = struct{}{}
-}
-
-// ConfirmedByCleared returns if the "confirmed_by" field was cleared in this mutation.
-func (m *FinanceCashflowMutation) ConfirmedByCleared() bool {
-	_, ok := m.clearedFields[financecashflow.FieldConfirmedBy]
-	return ok
-}
-
-// ResetConfirmedBy resets all changes to the "confirmed_by" field.
-func (m *FinanceCashflowMutation) ResetConfirmedBy() {
-	m.confirmed_by_user = nil
-	delete(m.clearedFields, financecashflow.FieldConfirmedBy)
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (m *FinanceCashflowMutation) SetCancelledAt(t time.Time) {
-	m.cancelled_at = &t
-}
-
-// CancelledAt returns the value of the "cancelled_at" field in the mutation.
-func (m *FinanceCashflowMutation) CancelledAt() (r time.Time, exists bool) {
-	v := m.cancelled_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancelledAt returns the old "cancelled_at" field's value of the FinanceCashflow entity.
-// If the FinanceCashflow object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCashflowMutation) OldCancelledAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancelledAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancelledAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancelledAt: %w", err)
-	}
-	return oldValue.CancelledAt, nil
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (m *FinanceCashflowMutation) ClearCancelledAt() {
-	m.cancelled_at = nil
-	m.clearedFields[financecashflow.FieldCancelledAt] = struct{}{}
-}
-
-// CancelledAtCleared returns if the "cancelled_at" field was cleared in this mutation.
-func (m *FinanceCashflowMutation) CancelledAtCleared() bool {
-	_, ok := m.clearedFields[financecashflow.FieldCancelledAt]
-	return ok
-}
-
-// ResetCancelledAt resets all changes to the "cancelled_at" field.
-func (m *FinanceCashflowMutation) ResetCancelledAt() {
-	m.cancelled_at = nil
-	delete(m.clearedFields, financecashflow.FieldCancelledAt)
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (m *FinanceCashflowMutation) SetCancelledBy(u uuid.UUID) {
-	m.cancelled_by_user = &u
-}
-
-// CancelledBy returns the value of the "cancelled_by" field in the mutation.
-func (m *FinanceCashflowMutation) CancelledBy() (r uuid.UUID, exists bool) {
-	v := m.cancelled_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancelledBy returns the old "cancelled_by" field's value of the FinanceCashflow entity.
-// If the FinanceCashflow object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCashflowMutation) OldCancelledBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancelledBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancelledBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancelledBy: %w", err)
-	}
-	return oldValue.CancelledBy, nil
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (m *FinanceCashflowMutation) ClearCancelledBy() {
-	m.cancelled_by_user = nil
-	m.clearedFields[financecashflow.FieldCancelledBy] = struct{}{}
-}
-
-// CancelledByCleared returns if the "cancelled_by" field was cleared in this mutation.
-func (m *FinanceCashflowMutation) CancelledByCleared() bool {
-	_, ok := m.clearedFields[financecashflow.FieldCancelledBy]
-	return ok
-}
-
-// ResetCancelledBy resets all changes to the "cancelled_by" field.
-func (m *FinanceCashflowMutation) ResetCancelledBy() {
-	m.cancelled_by_user = nil
-	delete(m.clearedFields, financecashflow.FieldCancelledBy)
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (m *FinanceCashflowMutation) SetCancellationReason(s string) {
-	m.cancellation_reason = &s
-}
-
-// CancellationReason returns the value of the "cancellation_reason" field in the mutation.
-func (m *FinanceCashflowMutation) CancellationReason() (r string, exists bool) {
-	v := m.cancellation_reason
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancellationReason returns the old "cancellation_reason" field's value of the FinanceCashflow entity.
-// If the FinanceCashflow object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCashflowMutation) OldCancellationReason(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancellationReason is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancellationReason requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancellationReason: %w", err)
-	}
-	return oldValue.CancellationReason, nil
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (m *FinanceCashflowMutation) ClearCancellationReason() {
-	m.cancellation_reason = nil
-	m.clearedFields[financecashflow.FieldCancellationReason] = struct{}{}
-}
-
-// CancellationReasonCleared returns if the "cancellation_reason" field was cleared in this mutation.
-func (m *FinanceCashflowMutation) CancellationReasonCleared() bool {
-	_, ok := m.clearedFields[financecashflow.FieldCancellationReason]
-	return ok
-}
-
-// ResetCancellationReason resets all changes to the "cancellation_reason" field.
-func (m *FinanceCashflowMutation) ResetCancellationReason() {
-	m.cancellation_reason = nil
-	delete(m.clearedFields, financecashflow.FieldCancellationReason)
-}
-
 // ClearOrganization clears the "organization" edge to the Organization entity.
 func (m *FinanceCashflowMutation) ClearOrganization() {
 	m.clearedorganization = true
@@ -41500,86 +41207,6 @@ func (m *FinanceCashflowMutation) SettlementPartyIDs() (ids []uuid.UUID) {
 func (m *FinanceCashflowMutation) ResetSettlementParty() {
 	m.settlement_party = nil
 	m.clearedsettlement_party = false
-}
-
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by id.
-func (m *FinanceCashflowMutation) SetConfirmedByUserID(id uuid.UUID) {
-	m.confirmed_by_user = &id
-}
-
-// ClearConfirmedByUser clears the "confirmed_by_user" edge to the User entity.
-func (m *FinanceCashflowMutation) ClearConfirmedByUser() {
-	m.clearedconfirmed_by_user = true
-	m.clearedFields[financecashflow.FieldConfirmedBy] = struct{}{}
-}
-
-// ConfirmedByUserCleared reports if the "confirmed_by_user" edge to the User entity was cleared.
-func (m *FinanceCashflowMutation) ConfirmedByUserCleared() bool {
-	return m.ConfirmedByCleared() || m.clearedconfirmed_by_user
-}
-
-// ConfirmedByUserID returns the "confirmed_by_user" edge ID in the mutation.
-func (m *FinanceCashflowMutation) ConfirmedByUserID() (id uuid.UUID, exists bool) {
-	if m.confirmed_by_user != nil {
-		return *m.confirmed_by_user, true
-	}
-	return
-}
-
-// ConfirmedByUserIDs returns the "confirmed_by_user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// ConfirmedByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceCashflowMutation) ConfirmedByUserIDs() (ids []uuid.UUID) {
-	if id := m.confirmed_by_user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetConfirmedByUser resets all changes to the "confirmed_by_user" edge.
-func (m *FinanceCashflowMutation) ResetConfirmedByUser() {
-	m.confirmed_by_user = nil
-	m.clearedconfirmed_by_user = false
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by id.
-func (m *FinanceCashflowMutation) SetCancelledByUserID(id uuid.UUID) {
-	m.cancelled_by_user = &id
-}
-
-// ClearCancelledByUser clears the "cancelled_by_user" edge to the User entity.
-func (m *FinanceCashflowMutation) ClearCancelledByUser() {
-	m.clearedcancelled_by_user = true
-	m.clearedFields[financecashflow.FieldCancelledBy] = struct{}{}
-}
-
-// CancelledByUserCleared reports if the "cancelled_by_user" edge to the User entity was cleared.
-func (m *FinanceCashflowMutation) CancelledByUserCleared() bool {
-	return m.CancelledByCleared() || m.clearedcancelled_by_user
-}
-
-// CancelledByUserID returns the "cancelled_by_user" edge ID in the mutation.
-func (m *FinanceCashflowMutation) CancelledByUserID() (id uuid.UUID, exists bool) {
-	if m.cancelled_by_user != nil {
-		return *m.cancelled_by_user, true
-	}
-	return
-}
-
-// CancelledByUserIDs returns the "cancelled_by_user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// CancelledByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceCashflowMutation) CancelledByUserIDs() (ids []uuid.UUID) {
-	if id := m.cancelled_by_user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetCancelledByUser resets all changes to the "cancelled_by_user" edge.
-func (m *FinanceCashflowMutation) ResetCancelledByUser() {
-	m.cancelled_by_user = nil
-	m.clearedcancelled_by_user = false
 }
 
 // AddVerificationAllocationIDs adds the "verification_allocations" edge to the FinanceVerificationAllocation entity by ids.
@@ -41670,7 +41297,7 @@ func (m *FinanceCashflowMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceCashflowMutation) Fields() []string {
-	fields := make([]string, 0, 30)
+	fields := make([]string, 0, 24)
 	if m.created_at != nil {
 		fields = append(fields, financecashflow.FieldCreatedAt)
 	}
@@ -41691,9 +41318,6 @@ func (m *FinanceCashflowMutation) Fields() []string {
 	}
 	if m.direction != nil {
 		fields = append(fields, financecashflow.FieldDirection)
-	}
-	if m.status != nil {
-		fields = append(fields, financecashflow.FieldStatus)
 	}
 	if m.settlement_party != nil {
 		fields = append(fields, financecashflow.FieldSettlementPartyID)
@@ -41746,21 +41370,6 @@ func (m *FinanceCashflowMutation) Fields() []string {
 	if m.version != nil {
 		fields = append(fields, financecashflow.FieldVersion)
 	}
-	if m.confirmed_at != nil {
-		fields = append(fields, financecashflow.FieldConfirmedAt)
-	}
-	if m.confirmed_by_user != nil {
-		fields = append(fields, financecashflow.FieldConfirmedBy)
-	}
-	if m.cancelled_at != nil {
-		fields = append(fields, financecashflow.FieldCancelledAt)
-	}
-	if m.cancelled_by_user != nil {
-		fields = append(fields, financecashflow.FieldCancelledBy)
-	}
-	if m.cancellation_reason != nil {
-		fields = append(fields, financecashflow.FieldCancellationReason)
-	}
 	return fields
 }
 
@@ -41783,8 +41392,6 @@ func (m *FinanceCashflowMutation) Field(name string) (ent.Value, bool) {
 		return m.IdempotencyKey()
 	case financecashflow.FieldDirection:
 		return m.Direction()
-	case financecashflow.FieldStatus:
-		return m.Status()
 	case financecashflow.FieldSettlementPartyID:
 		return m.SettlementPartyID()
 	case financecashflow.FieldSettlementPartyName:
@@ -41819,16 +41426,6 @@ func (m *FinanceCashflowMutation) Field(name string) (ent.Value, bool) {
 		return m.Note()
 	case financecashflow.FieldVersion:
 		return m.Version()
-	case financecashflow.FieldConfirmedAt:
-		return m.ConfirmedAt()
-	case financecashflow.FieldConfirmedBy:
-		return m.ConfirmedBy()
-	case financecashflow.FieldCancelledAt:
-		return m.CancelledAt()
-	case financecashflow.FieldCancelledBy:
-		return m.CancelledBy()
-	case financecashflow.FieldCancellationReason:
-		return m.CancellationReason()
 	}
 	return nil, false
 }
@@ -41852,8 +41449,6 @@ func (m *FinanceCashflowMutation) OldField(ctx context.Context, name string) (en
 		return m.OldIdempotencyKey(ctx)
 	case financecashflow.FieldDirection:
 		return m.OldDirection(ctx)
-	case financecashflow.FieldStatus:
-		return m.OldStatus(ctx)
 	case financecashflow.FieldSettlementPartyID:
 		return m.OldSettlementPartyID(ctx)
 	case financecashflow.FieldSettlementPartyName:
@@ -41888,16 +41483,6 @@ func (m *FinanceCashflowMutation) OldField(ctx context.Context, name string) (en
 		return m.OldNote(ctx)
 	case financecashflow.FieldVersion:
 		return m.OldVersion(ctx)
-	case financecashflow.FieldConfirmedAt:
-		return m.OldConfirmedAt(ctx)
-	case financecashflow.FieldConfirmedBy:
-		return m.OldConfirmedBy(ctx)
-	case financecashflow.FieldCancelledAt:
-		return m.OldCancelledAt(ctx)
-	case financecashflow.FieldCancelledBy:
-		return m.OldCancelledBy(ctx)
-	case financecashflow.FieldCancellationReason:
-		return m.OldCancellationReason(ctx)
 	}
 	return nil, fmt.Errorf("unknown FinanceCashflow field %s", name)
 }
@@ -41955,13 +41540,6 @@ func (m *FinanceCashflowMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDirection(v)
-		return nil
-	case financecashflow.FieldStatus:
-		v, ok := value.(financecashflow.Status)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
 		return nil
 	case financecashflow.FieldSettlementPartyID:
 		v, ok := value.(uuid.UUID)
@@ -42082,41 +41660,6 @@ func (m *FinanceCashflowMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetVersion(v)
 		return nil
-	case financecashflow.FieldConfirmedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConfirmedAt(v)
-		return nil
-	case financecashflow.FieldConfirmedBy:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConfirmedBy(v)
-		return nil
-	case financecashflow.FieldCancelledAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancelledAt(v)
-		return nil
-	case financecashflow.FieldCancelledBy:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancelledBy(v)
-		return nil
-	case financecashflow.FieldCancellationReason:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancellationReason(v)
-		return nil
 	}
 	return fmt.Errorf("unknown FinanceCashflow field %s", name)
 }
@@ -42174,21 +41717,6 @@ func (m *FinanceCashflowMutation) ClearedFields() []string {
 	if m.FieldCleared(financecashflow.FieldNote) {
 		fields = append(fields, financecashflow.FieldNote)
 	}
-	if m.FieldCleared(financecashflow.FieldConfirmedAt) {
-		fields = append(fields, financecashflow.FieldConfirmedAt)
-	}
-	if m.FieldCleared(financecashflow.FieldConfirmedBy) {
-		fields = append(fields, financecashflow.FieldConfirmedBy)
-	}
-	if m.FieldCleared(financecashflow.FieldCancelledAt) {
-		fields = append(fields, financecashflow.FieldCancelledAt)
-	}
-	if m.FieldCleared(financecashflow.FieldCancelledBy) {
-		fields = append(fields, financecashflow.FieldCancelledBy)
-	}
-	if m.FieldCleared(financecashflow.FieldCancellationReason) {
-		fields = append(fields, financecashflow.FieldCancellationReason)
-	}
 	return fields
 }
 
@@ -42214,21 +41742,6 @@ func (m *FinanceCashflowMutation) ClearField(name string) error {
 		return nil
 	case financecashflow.FieldNote:
 		m.ClearNote()
-		return nil
-	case financecashflow.FieldConfirmedAt:
-		m.ClearConfirmedAt()
-		return nil
-	case financecashflow.FieldConfirmedBy:
-		m.ClearConfirmedBy()
-		return nil
-	case financecashflow.FieldCancelledAt:
-		m.ClearCancelledAt()
-		return nil
-	case financecashflow.FieldCancelledBy:
-		m.ClearCancelledBy()
-		return nil
-	case financecashflow.FieldCancellationReason:
-		m.ClearCancellationReason()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceCashflow nullable field %s", name)
@@ -42258,9 +41771,6 @@ func (m *FinanceCashflowMutation) ResetField(name string) error {
 		return nil
 	case financecashflow.FieldDirection:
 		m.ResetDirection()
-		return nil
-	case financecashflow.FieldStatus:
-		m.ResetStatus()
 		return nil
 	case financecashflow.FieldSettlementPartyID:
 		m.ResetSettlementPartyID()
@@ -42313,39 +41823,18 @@ func (m *FinanceCashflowMutation) ResetField(name string) error {
 	case financecashflow.FieldVersion:
 		m.ResetVersion()
 		return nil
-	case financecashflow.FieldConfirmedAt:
-		m.ResetConfirmedAt()
-		return nil
-	case financecashflow.FieldConfirmedBy:
-		m.ResetConfirmedBy()
-		return nil
-	case financecashflow.FieldCancelledAt:
-		m.ResetCancelledAt()
-		return nil
-	case financecashflow.FieldCancelledBy:
-		m.ResetCancelledBy()
-		return nil
-	case financecashflow.FieldCancellationReason:
-		m.ResetCancellationReason()
-		return nil
 	}
 	return fmt.Errorf("unknown FinanceCashflow field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *FinanceCashflowMutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 3)
 	if m.organization != nil {
 		edges = append(edges, financecashflow.EdgeOrganization)
 	}
 	if m.settlement_party != nil {
 		edges = append(edges, financecashflow.EdgeSettlementParty)
-	}
-	if m.confirmed_by_user != nil {
-		edges = append(edges, financecashflow.EdgeConfirmedByUser)
-	}
-	if m.cancelled_by_user != nil {
-		edges = append(edges, financecashflow.EdgeCancelledByUser)
 	}
 	if m.verification_allocations != nil {
 		edges = append(edges, financecashflow.EdgeVerificationAllocations)
@@ -42365,14 +41854,6 @@ func (m *FinanceCashflowMutation) AddedIDs(name string) []ent.Value {
 		if id := m.settlement_party; id != nil {
 			return []ent.Value{*id}
 		}
-	case financecashflow.EdgeConfirmedByUser:
-		if id := m.confirmed_by_user; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecashflow.EdgeCancelledByUser:
-		if id := m.cancelled_by_user; id != nil {
-			return []ent.Value{*id}
-		}
 	case financecashflow.EdgeVerificationAllocations:
 		ids := make([]ent.Value, 0, len(m.verification_allocations))
 		for id := range m.verification_allocations {
@@ -42385,7 +41866,7 @@ func (m *FinanceCashflowMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *FinanceCashflowMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 3)
 	if m.removedverification_allocations != nil {
 		edges = append(edges, financecashflow.EdgeVerificationAllocations)
 	}
@@ -42408,18 +41889,12 @@ func (m *FinanceCashflowMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *FinanceCashflowMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 3)
 	if m.clearedorganization {
 		edges = append(edges, financecashflow.EdgeOrganization)
 	}
 	if m.clearedsettlement_party {
 		edges = append(edges, financecashflow.EdgeSettlementParty)
-	}
-	if m.clearedconfirmed_by_user {
-		edges = append(edges, financecashflow.EdgeConfirmedByUser)
-	}
-	if m.clearedcancelled_by_user {
-		edges = append(edges, financecashflow.EdgeCancelledByUser)
 	}
 	if m.clearedverification_allocations {
 		edges = append(edges, financecashflow.EdgeVerificationAllocations)
@@ -42435,10 +41910,6 @@ func (m *FinanceCashflowMutation) EdgeCleared(name string) bool {
 		return m.clearedorganization
 	case financecashflow.EdgeSettlementParty:
 		return m.clearedsettlement_party
-	case financecashflow.EdgeConfirmedByUser:
-		return m.clearedconfirmed_by_user
-	case financecashflow.EdgeCancelledByUser:
-		return m.clearedcancelled_by_user
 	case financecashflow.EdgeVerificationAllocations:
 		return m.clearedverification_allocations
 	}
@@ -42455,12 +41926,6 @@ func (m *FinanceCashflowMutation) ClearEdge(name string) error {
 	case financecashflow.EdgeSettlementParty:
 		m.ClearSettlementParty()
 		return nil
-	case financecashflow.EdgeConfirmedByUser:
-		m.ClearConfirmedByUser()
-		return nil
-	case financecashflow.EdgeCancelledByUser:
-		m.ClearCancelledByUser()
-		return nil
 	}
 	return fmt.Errorf("unknown FinanceCashflow unique edge %s", name)
 }
@@ -42475,7247 +41940,11 @@ func (m *FinanceCashflowMutation) ResetEdge(name string) error {
 	case financecashflow.EdgeSettlementParty:
 		m.ResetSettlementParty()
 		return nil
-	case financecashflow.EdgeConfirmedByUser:
-		m.ResetConfirmedByUser()
-		return nil
-	case financecashflow.EdgeCancelledByUser:
-		m.ResetCancelledByUser()
-		return nil
 	case financecashflow.EdgeVerificationAllocations:
 		m.ResetVerificationAllocations()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceCashflow edge %s", name)
-}
-
-// FinanceCommissionMutation represents an operation that mutates the FinanceCommission nodes in the graph.
-type FinanceCommissionMutation struct {
-	config
-	op                           Op
-	typ                          string
-	id                           *uuid.UUID
-	created_at                   *time.Time
-	updated_at                   *time.Time
-	search_keywords              *string
-	commission_no                *string
-	idempotency_key              *string
-	verification_no              *string
-	netting_no                   *string
-	employee_name                *string
-	customer_count               *int
-	addcustomer_count            *int
-	order_count                  *int
-	addorder_count               *int
-	fee_count                    *int
-	addfee_count                 *int
-	rule_name                    *string
-	personnel_role               *string
-	calculation_basis            *string
-	rule_version                 *uint64
-	addrule_version              *int64
-	calculation_version          *string
-	source_fingerprint           *string
-	status                       *financecommission.Status
-	base_currency                *string
-	realized_revenue             *string
-	allocated_cost               *string
-	realized_profit              *string
-	commission_base_amount       *string
-	rate_percent                 *string
-	commission_amount            *string
-	commission_date              *string
-	cny_exchange_rate            *string
-	cny_exchange_rate_source     *financecommission.CnyExchangeRateSource
-	cny_exchange_rate_date       *string
-	cny_exchange_rate_setting_id *uuid.UUID
-	cny_commission_amount        *string
-	adjustment_sequence          *uint64
-	addadjustment_sequence       *int64
-	note                         *string
-	version                      *uint64
-	addversion                   *int64
-	confirmed_at                 *time.Time
-	paid_amount                  *string
-	payment_key                  *string
-	payment_fingerprint          *string
-	payment_snapshot             *string
-	paid_at                      *time.Time
-	cancelled_at                 *time.Time
-	cancellation_reason          *string
-	clearedFields                map[string]struct{}
-	organization                 *uuid.UUID
-	clearedorganization          bool
-	verification                 *uuid.UUID
-	clearedverification          bool
-	netting                      *uuid.UUID
-	clearednetting               bool
-	employee                     *uuid.UUID
-	clearedemployee              bool
-	rule                         *uuid.UUID
-	clearedrule                  bool
-	confirmed_by_user            *uuid.UUID
-	clearedconfirmed_by_user     bool
-	paid_by_user                 *uuid.UUID
-	clearedpaid_by_user          bool
-	cancelled_by_user            *uuid.UUID
-	clearedcancelled_by_user     bool
-	lines                        map[uuid.UUID]struct{}
-	removedlines                 map[uuid.UUID]struct{}
-	clearedlines                 bool
-	adjustments                  map[uuid.UUID]struct{}
-	removedadjustments           map[uuid.UUID]struct{}
-	clearedadjustments           bool
-	application_lines            map[uuid.UUID]struct{}
-	removedapplication_lines     map[uuid.UUID]struct{}
-	clearedapplication_lines     bool
-	done                         bool
-	oldValue                     func(context.Context) (*FinanceCommission, error)
-	predicates                   []predicate.FinanceCommission
-}
-
-var _ ent.Mutation = (*FinanceCommissionMutation)(nil)
-
-// financecommissionOption allows management of the mutation configuration using functional options.
-type financecommissionOption func(*FinanceCommissionMutation)
-
-// newFinanceCommissionMutation creates new mutation for the FinanceCommission entity.
-func newFinanceCommissionMutation(c config, op Op, opts ...financecommissionOption) *FinanceCommissionMutation {
-	m := &FinanceCommissionMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeFinanceCommission,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withFinanceCommissionID sets the ID field of the mutation.
-func withFinanceCommissionID(id uuid.UUID) financecommissionOption {
-	return func(m *FinanceCommissionMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *FinanceCommission
-		)
-		m.oldValue = func(ctx context.Context) (*FinanceCommission, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().FinanceCommission.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withFinanceCommission sets the old FinanceCommission of the mutation.
-func withFinanceCommission(node *FinanceCommission) financecommissionOption {
-	return func(m *FinanceCommissionMutation) {
-		m.oldValue = func(context.Context) (*FinanceCommission, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m FinanceCommissionMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m FinanceCommissionMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of FinanceCommission entities.
-func (m *FinanceCommissionMutation) SetID(id uuid.UUID) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *FinanceCommissionMutation) ID() (id uuid.UUID, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *FinanceCommissionMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []uuid.UUID{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().FinanceCommission.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *FinanceCommissionMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *FinanceCommissionMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *FinanceCommissionMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *FinanceCommissionMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *FinanceCommissionMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *FinanceCommissionMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetSearchKeywords sets the "search_keywords" field.
-func (m *FinanceCommissionMutation) SetSearchKeywords(s string) {
-	m.search_keywords = &s
-}
-
-// SearchKeywords returns the value of the "search_keywords" field in the mutation.
-func (m *FinanceCommissionMutation) SearchKeywords() (r string, exists bool) {
-	v := m.search_keywords
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSearchKeywords returns the old "search_keywords" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldSearchKeywords(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSearchKeywords is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSearchKeywords requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSearchKeywords: %w", err)
-	}
-	return oldValue.SearchKeywords, nil
-}
-
-// ResetSearchKeywords resets all changes to the "search_keywords" field.
-func (m *FinanceCommissionMutation) ResetSearchKeywords() {
-	m.search_keywords = nil
-}
-
-// SetOrganizationID sets the "organization_id" field.
-func (m *FinanceCommissionMutation) SetOrganizationID(u uuid.UUID) {
-	m.organization = &u
-}
-
-// OrganizationID returns the value of the "organization_id" field in the mutation.
-func (m *FinanceCommissionMutation) OrganizationID() (r uuid.UUID, exists bool) {
-	v := m.organization
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOrganizationID returns the old "organization_id" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldOrganizationID(ctx context.Context) (v uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOrganizationID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOrganizationID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOrganizationID: %w", err)
-	}
-	return oldValue.OrganizationID, nil
-}
-
-// ResetOrganizationID resets all changes to the "organization_id" field.
-func (m *FinanceCommissionMutation) ResetOrganizationID() {
-	m.organization = nil
-}
-
-// SetCommissionNo sets the "commission_no" field.
-func (m *FinanceCommissionMutation) SetCommissionNo(s string) {
-	m.commission_no = &s
-}
-
-// CommissionNo returns the value of the "commission_no" field in the mutation.
-func (m *FinanceCommissionMutation) CommissionNo() (r string, exists bool) {
-	v := m.commission_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCommissionNo returns the old "commission_no" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCommissionNo(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCommissionNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCommissionNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCommissionNo: %w", err)
-	}
-	return oldValue.CommissionNo, nil
-}
-
-// ResetCommissionNo resets all changes to the "commission_no" field.
-func (m *FinanceCommissionMutation) ResetCommissionNo() {
-	m.commission_no = nil
-}
-
-// SetIdempotencyKey sets the "idempotency_key" field.
-func (m *FinanceCommissionMutation) SetIdempotencyKey(s string) {
-	m.idempotency_key = &s
-}
-
-// IdempotencyKey returns the value of the "idempotency_key" field in the mutation.
-func (m *FinanceCommissionMutation) IdempotencyKey() (r string, exists bool) {
-	v := m.idempotency_key
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldIdempotencyKey returns the old "idempotency_key" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldIdempotencyKey(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldIdempotencyKey is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldIdempotencyKey requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldIdempotencyKey: %w", err)
-	}
-	return oldValue.IdempotencyKey, nil
-}
-
-// ResetIdempotencyKey resets all changes to the "idempotency_key" field.
-func (m *FinanceCommissionMutation) ResetIdempotencyKey() {
-	m.idempotency_key = nil
-}
-
-// SetVerificationID sets the "verification_id" field.
-func (m *FinanceCommissionMutation) SetVerificationID(u uuid.UUID) {
-	m.verification = &u
-}
-
-// VerificationID returns the value of the "verification_id" field in the mutation.
-func (m *FinanceCommissionMutation) VerificationID() (r uuid.UUID, exists bool) {
-	v := m.verification
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldVerificationID returns the old "verification_id" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldVerificationID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldVerificationID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldVerificationID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldVerificationID: %w", err)
-	}
-	return oldValue.VerificationID, nil
-}
-
-// ClearVerificationID clears the value of the "verification_id" field.
-func (m *FinanceCommissionMutation) ClearVerificationID() {
-	m.verification = nil
-	m.clearedFields[financecommission.FieldVerificationID] = struct{}{}
-}
-
-// VerificationIDCleared returns if the "verification_id" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) VerificationIDCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldVerificationID]
-	return ok
-}
-
-// ResetVerificationID resets all changes to the "verification_id" field.
-func (m *FinanceCommissionMutation) ResetVerificationID() {
-	m.verification = nil
-	delete(m.clearedFields, financecommission.FieldVerificationID)
-}
-
-// SetVerificationNo sets the "verification_no" field.
-func (m *FinanceCommissionMutation) SetVerificationNo(s string) {
-	m.verification_no = &s
-}
-
-// VerificationNo returns the value of the "verification_no" field in the mutation.
-func (m *FinanceCommissionMutation) VerificationNo() (r string, exists bool) {
-	v := m.verification_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldVerificationNo returns the old "verification_no" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldVerificationNo(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldVerificationNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldVerificationNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldVerificationNo: %w", err)
-	}
-	return oldValue.VerificationNo, nil
-}
-
-// ClearVerificationNo clears the value of the "verification_no" field.
-func (m *FinanceCommissionMutation) ClearVerificationNo() {
-	m.verification_no = nil
-	m.clearedFields[financecommission.FieldVerificationNo] = struct{}{}
-}
-
-// VerificationNoCleared returns if the "verification_no" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) VerificationNoCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldVerificationNo]
-	return ok
-}
-
-// ResetVerificationNo resets all changes to the "verification_no" field.
-func (m *FinanceCommissionMutation) ResetVerificationNo() {
-	m.verification_no = nil
-	delete(m.clearedFields, financecommission.FieldVerificationNo)
-}
-
-// SetNettingID sets the "netting_id" field.
-func (m *FinanceCommissionMutation) SetNettingID(u uuid.UUID) {
-	m.netting = &u
-}
-
-// NettingID returns the value of the "netting_id" field in the mutation.
-func (m *FinanceCommissionMutation) NettingID() (r uuid.UUID, exists bool) {
-	v := m.netting
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldNettingID returns the old "netting_id" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldNettingID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNettingID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNettingID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNettingID: %w", err)
-	}
-	return oldValue.NettingID, nil
-}
-
-// ClearNettingID clears the value of the "netting_id" field.
-func (m *FinanceCommissionMutation) ClearNettingID() {
-	m.netting = nil
-	m.clearedFields[financecommission.FieldNettingID] = struct{}{}
-}
-
-// NettingIDCleared returns if the "netting_id" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) NettingIDCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldNettingID]
-	return ok
-}
-
-// ResetNettingID resets all changes to the "netting_id" field.
-func (m *FinanceCommissionMutation) ResetNettingID() {
-	m.netting = nil
-	delete(m.clearedFields, financecommission.FieldNettingID)
-}
-
-// SetNettingNo sets the "netting_no" field.
-func (m *FinanceCommissionMutation) SetNettingNo(s string) {
-	m.netting_no = &s
-}
-
-// NettingNo returns the value of the "netting_no" field in the mutation.
-func (m *FinanceCommissionMutation) NettingNo() (r string, exists bool) {
-	v := m.netting_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldNettingNo returns the old "netting_no" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldNettingNo(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNettingNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNettingNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNettingNo: %w", err)
-	}
-	return oldValue.NettingNo, nil
-}
-
-// ClearNettingNo clears the value of the "netting_no" field.
-func (m *FinanceCommissionMutation) ClearNettingNo() {
-	m.netting_no = nil
-	m.clearedFields[financecommission.FieldNettingNo] = struct{}{}
-}
-
-// NettingNoCleared returns if the "netting_no" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) NettingNoCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldNettingNo]
-	return ok
-}
-
-// ResetNettingNo resets all changes to the "netting_no" field.
-func (m *FinanceCommissionMutation) ResetNettingNo() {
-	m.netting_no = nil
-	delete(m.clearedFields, financecommission.FieldNettingNo)
-}
-
-// SetEmployeeID sets the "employee_id" field.
-func (m *FinanceCommissionMutation) SetEmployeeID(u uuid.UUID) {
-	m.employee = &u
-}
-
-// EmployeeID returns the value of the "employee_id" field in the mutation.
-func (m *FinanceCommissionMutation) EmployeeID() (r uuid.UUID, exists bool) {
-	v := m.employee
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldEmployeeID returns the old "employee_id" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldEmployeeID(ctx context.Context) (v uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEmployeeID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEmployeeID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEmployeeID: %w", err)
-	}
-	return oldValue.EmployeeID, nil
-}
-
-// ResetEmployeeID resets all changes to the "employee_id" field.
-func (m *FinanceCommissionMutation) ResetEmployeeID() {
-	m.employee = nil
-}
-
-// SetEmployeeName sets the "employee_name" field.
-func (m *FinanceCommissionMutation) SetEmployeeName(s string) {
-	m.employee_name = &s
-}
-
-// EmployeeName returns the value of the "employee_name" field in the mutation.
-func (m *FinanceCommissionMutation) EmployeeName() (r string, exists bool) {
-	v := m.employee_name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldEmployeeName returns the old "employee_name" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldEmployeeName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEmployeeName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEmployeeName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEmployeeName: %w", err)
-	}
-	return oldValue.EmployeeName, nil
-}
-
-// ResetEmployeeName resets all changes to the "employee_name" field.
-func (m *FinanceCommissionMutation) ResetEmployeeName() {
-	m.employee_name = nil
-}
-
-// SetCustomerCount sets the "customer_count" field.
-func (m *FinanceCommissionMutation) SetCustomerCount(i int) {
-	m.customer_count = &i
-	m.addcustomer_count = nil
-}
-
-// CustomerCount returns the value of the "customer_count" field in the mutation.
-func (m *FinanceCommissionMutation) CustomerCount() (r int, exists bool) {
-	v := m.customer_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCustomerCount returns the old "customer_count" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCustomerCount(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCustomerCount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCustomerCount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCustomerCount: %w", err)
-	}
-	return oldValue.CustomerCount, nil
-}
-
-// AddCustomerCount adds i to the "customer_count" field.
-func (m *FinanceCommissionMutation) AddCustomerCount(i int) {
-	if m.addcustomer_count != nil {
-		*m.addcustomer_count += i
-	} else {
-		m.addcustomer_count = &i
-	}
-}
-
-// AddedCustomerCount returns the value that was added to the "customer_count" field in this mutation.
-func (m *FinanceCommissionMutation) AddedCustomerCount() (r int, exists bool) {
-	v := m.addcustomer_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetCustomerCount resets all changes to the "customer_count" field.
-func (m *FinanceCommissionMutation) ResetCustomerCount() {
-	m.customer_count = nil
-	m.addcustomer_count = nil
-}
-
-// SetOrderCount sets the "order_count" field.
-func (m *FinanceCommissionMutation) SetOrderCount(i int) {
-	m.order_count = &i
-	m.addorder_count = nil
-}
-
-// OrderCount returns the value of the "order_count" field in the mutation.
-func (m *FinanceCommissionMutation) OrderCount() (r int, exists bool) {
-	v := m.order_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOrderCount returns the old "order_count" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldOrderCount(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOrderCount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOrderCount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOrderCount: %w", err)
-	}
-	return oldValue.OrderCount, nil
-}
-
-// AddOrderCount adds i to the "order_count" field.
-func (m *FinanceCommissionMutation) AddOrderCount(i int) {
-	if m.addorder_count != nil {
-		*m.addorder_count += i
-	} else {
-		m.addorder_count = &i
-	}
-}
-
-// AddedOrderCount returns the value that was added to the "order_count" field in this mutation.
-func (m *FinanceCommissionMutation) AddedOrderCount() (r int, exists bool) {
-	v := m.addorder_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetOrderCount resets all changes to the "order_count" field.
-func (m *FinanceCommissionMutation) ResetOrderCount() {
-	m.order_count = nil
-	m.addorder_count = nil
-}
-
-// SetFeeCount sets the "fee_count" field.
-func (m *FinanceCommissionMutation) SetFeeCount(i int) {
-	m.fee_count = &i
-	m.addfee_count = nil
-}
-
-// FeeCount returns the value of the "fee_count" field in the mutation.
-func (m *FinanceCommissionMutation) FeeCount() (r int, exists bool) {
-	v := m.fee_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldFeeCount returns the old "fee_count" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldFeeCount(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFeeCount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFeeCount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFeeCount: %w", err)
-	}
-	return oldValue.FeeCount, nil
-}
-
-// AddFeeCount adds i to the "fee_count" field.
-func (m *FinanceCommissionMutation) AddFeeCount(i int) {
-	if m.addfee_count != nil {
-		*m.addfee_count += i
-	} else {
-		m.addfee_count = &i
-	}
-}
-
-// AddedFeeCount returns the value that was added to the "fee_count" field in this mutation.
-func (m *FinanceCommissionMutation) AddedFeeCount() (r int, exists bool) {
-	v := m.addfee_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetFeeCount resets all changes to the "fee_count" field.
-func (m *FinanceCommissionMutation) ResetFeeCount() {
-	m.fee_count = nil
-	m.addfee_count = nil
-}
-
-// SetRuleID sets the "rule_id" field.
-func (m *FinanceCommissionMutation) SetRuleID(u uuid.UUID) {
-	m.rule = &u
-}
-
-// RuleID returns the value of the "rule_id" field in the mutation.
-func (m *FinanceCommissionMutation) RuleID() (r uuid.UUID, exists bool) {
-	v := m.rule
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRuleID returns the old "rule_id" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldRuleID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRuleID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRuleID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRuleID: %w", err)
-	}
-	return oldValue.RuleID, nil
-}
-
-// ClearRuleID clears the value of the "rule_id" field.
-func (m *FinanceCommissionMutation) ClearRuleID() {
-	m.rule = nil
-	m.clearedFields[financecommission.FieldRuleID] = struct{}{}
-}
-
-// RuleIDCleared returns if the "rule_id" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) RuleIDCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldRuleID]
-	return ok
-}
-
-// ResetRuleID resets all changes to the "rule_id" field.
-func (m *FinanceCommissionMutation) ResetRuleID() {
-	m.rule = nil
-	delete(m.clearedFields, financecommission.FieldRuleID)
-}
-
-// SetRuleName sets the "rule_name" field.
-func (m *FinanceCommissionMutation) SetRuleName(s string) {
-	m.rule_name = &s
-}
-
-// RuleName returns the value of the "rule_name" field in the mutation.
-func (m *FinanceCommissionMutation) RuleName() (r string, exists bool) {
-	v := m.rule_name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRuleName returns the old "rule_name" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldRuleName(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRuleName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRuleName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRuleName: %w", err)
-	}
-	return oldValue.RuleName, nil
-}
-
-// ClearRuleName clears the value of the "rule_name" field.
-func (m *FinanceCommissionMutation) ClearRuleName() {
-	m.rule_name = nil
-	m.clearedFields[financecommission.FieldRuleName] = struct{}{}
-}
-
-// RuleNameCleared returns if the "rule_name" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) RuleNameCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldRuleName]
-	return ok
-}
-
-// ResetRuleName resets all changes to the "rule_name" field.
-func (m *FinanceCommissionMutation) ResetRuleName() {
-	m.rule_name = nil
-	delete(m.clearedFields, financecommission.FieldRuleName)
-}
-
-// SetPersonnelRole sets the "personnel_role" field.
-func (m *FinanceCommissionMutation) SetPersonnelRole(s string) {
-	m.personnel_role = &s
-}
-
-// PersonnelRole returns the value of the "personnel_role" field in the mutation.
-func (m *FinanceCommissionMutation) PersonnelRole() (r string, exists bool) {
-	v := m.personnel_role
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPersonnelRole returns the old "personnel_role" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldPersonnelRole(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPersonnelRole is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPersonnelRole requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPersonnelRole: %w", err)
-	}
-	return oldValue.PersonnelRole, nil
-}
-
-// ClearPersonnelRole clears the value of the "personnel_role" field.
-func (m *FinanceCommissionMutation) ClearPersonnelRole() {
-	m.personnel_role = nil
-	m.clearedFields[financecommission.FieldPersonnelRole] = struct{}{}
-}
-
-// PersonnelRoleCleared returns if the "personnel_role" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) PersonnelRoleCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldPersonnelRole]
-	return ok
-}
-
-// ResetPersonnelRole resets all changes to the "personnel_role" field.
-func (m *FinanceCommissionMutation) ResetPersonnelRole() {
-	m.personnel_role = nil
-	delete(m.clearedFields, financecommission.FieldPersonnelRole)
-}
-
-// SetCalculationBasis sets the "calculation_basis" field.
-func (m *FinanceCommissionMutation) SetCalculationBasis(s string) {
-	m.calculation_basis = &s
-}
-
-// CalculationBasis returns the value of the "calculation_basis" field in the mutation.
-func (m *FinanceCommissionMutation) CalculationBasis() (r string, exists bool) {
-	v := m.calculation_basis
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCalculationBasis returns the old "calculation_basis" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCalculationBasis(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCalculationBasis is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCalculationBasis requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCalculationBasis: %w", err)
-	}
-	return oldValue.CalculationBasis, nil
-}
-
-// ClearCalculationBasis clears the value of the "calculation_basis" field.
-func (m *FinanceCommissionMutation) ClearCalculationBasis() {
-	m.calculation_basis = nil
-	m.clearedFields[financecommission.FieldCalculationBasis] = struct{}{}
-}
-
-// CalculationBasisCleared returns if the "calculation_basis" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) CalculationBasisCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldCalculationBasis]
-	return ok
-}
-
-// ResetCalculationBasis resets all changes to the "calculation_basis" field.
-func (m *FinanceCommissionMutation) ResetCalculationBasis() {
-	m.calculation_basis = nil
-	delete(m.clearedFields, financecommission.FieldCalculationBasis)
-}
-
-// SetRuleVersion sets the "rule_version" field.
-func (m *FinanceCommissionMutation) SetRuleVersion(u uint64) {
-	m.rule_version = &u
-	m.addrule_version = nil
-}
-
-// RuleVersion returns the value of the "rule_version" field in the mutation.
-func (m *FinanceCommissionMutation) RuleVersion() (r uint64, exists bool) {
-	v := m.rule_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRuleVersion returns the old "rule_version" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldRuleVersion(ctx context.Context) (v uint64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRuleVersion is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRuleVersion requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRuleVersion: %w", err)
-	}
-	return oldValue.RuleVersion, nil
-}
-
-// AddRuleVersion adds u to the "rule_version" field.
-func (m *FinanceCommissionMutation) AddRuleVersion(u int64) {
-	if m.addrule_version != nil {
-		*m.addrule_version += u
-	} else {
-		m.addrule_version = &u
-	}
-}
-
-// AddedRuleVersion returns the value that was added to the "rule_version" field in this mutation.
-func (m *FinanceCommissionMutation) AddedRuleVersion() (r int64, exists bool) {
-	v := m.addrule_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetRuleVersion resets all changes to the "rule_version" field.
-func (m *FinanceCommissionMutation) ResetRuleVersion() {
-	m.rule_version = nil
-	m.addrule_version = nil
-}
-
-// SetCalculationVersion sets the "calculation_version" field.
-func (m *FinanceCommissionMutation) SetCalculationVersion(s string) {
-	m.calculation_version = &s
-}
-
-// CalculationVersion returns the value of the "calculation_version" field in the mutation.
-func (m *FinanceCommissionMutation) CalculationVersion() (r string, exists bool) {
-	v := m.calculation_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCalculationVersion returns the old "calculation_version" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCalculationVersion(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCalculationVersion is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCalculationVersion requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCalculationVersion: %w", err)
-	}
-	return oldValue.CalculationVersion, nil
-}
-
-// ResetCalculationVersion resets all changes to the "calculation_version" field.
-func (m *FinanceCommissionMutation) ResetCalculationVersion() {
-	m.calculation_version = nil
-}
-
-// SetSourceFingerprint sets the "source_fingerprint" field.
-func (m *FinanceCommissionMutation) SetSourceFingerprint(s string) {
-	m.source_fingerprint = &s
-}
-
-// SourceFingerprint returns the value of the "source_fingerprint" field in the mutation.
-func (m *FinanceCommissionMutation) SourceFingerprint() (r string, exists bool) {
-	v := m.source_fingerprint
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceFingerprint returns the old "source_fingerprint" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldSourceFingerprint(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceFingerprint is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceFingerprint requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceFingerprint: %w", err)
-	}
-	return oldValue.SourceFingerprint, nil
-}
-
-// ResetSourceFingerprint resets all changes to the "source_fingerprint" field.
-func (m *FinanceCommissionMutation) ResetSourceFingerprint() {
-	m.source_fingerprint = nil
-}
-
-// SetStatus sets the "status" field.
-func (m *FinanceCommissionMutation) SetStatus(f financecommission.Status) {
-	m.status = &f
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *FinanceCommissionMutation) Status() (r financecommission.Status, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldStatus(ctx context.Context) (v financecommission.Status, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *FinanceCommissionMutation) ResetStatus() {
-	m.status = nil
-}
-
-// SetBaseCurrency sets the "base_currency" field.
-func (m *FinanceCommissionMutation) SetBaseCurrency(s string) {
-	m.base_currency = &s
-}
-
-// BaseCurrency returns the value of the "base_currency" field in the mutation.
-func (m *FinanceCommissionMutation) BaseCurrency() (r string, exists bool) {
-	v := m.base_currency
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldBaseCurrency returns the old "base_currency" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldBaseCurrency(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldBaseCurrency is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldBaseCurrency requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBaseCurrency: %w", err)
-	}
-	return oldValue.BaseCurrency, nil
-}
-
-// ResetBaseCurrency resets all changes to the "base_currency" field.
-func (m *FinanceCommissionMutation) ResetBaseCurrency() {
-	m.base_currency = nil
-}
-
-// SetRealizedRevenue sets the "realized_revenue" field.
-func (m *FinanceCommissionMutation) SetRealizedRevenue(s string) {
-	m.realized_revenue = &s
-}
-
-// RealizedRevenue returns the value of the "realized_revenue" field in the mutation.
-func (m *FinanceCommissionMutation) RealizedRevenue() (r string, exists bool) {
-	v := m.realized_revenue
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRealizedRevenue returns the old "realized_revenue" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldRealizedRevenue(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRealizedRevenue is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRealizedRevenue requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRealizedRevenue: %w", err)
-	}
-	return oldValue.RealizedRevenue, nil
-}
-
-// ResetRealizedRevenue resets all changes to the "realized_revenue" field.
-func (m *FinanceCommissionMutation) ResetRealizedRevenue() {
-	m.realized_revenue = nil
-}
-
-// SetAllocatedCost sets the "allocated_cost" field.
-func (m *FinanceCommissionMutation) SetAllocatedCost(s string) {
-	m.allocated_cost = &s
-}
-
-// AllocatedCost returns the value of the "allocated_cost" field in the mutation.
-func (m *FinanceCommissionMutation) AllocatedCost() (r string, exists bool) {
-	v := m.allocated_cost
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAllocatedCost returns the old "allocated_cost" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldAllocatedCost(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAllocatedCost is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAllocatedCost requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAllocatedCost: %w", err)
-	}
-	return oldValue.AllocatedCost, nil
-}
-
-// ResetAllocatedCost resets all changes to the "allocated_cost" field.
-func (m *FinanceCommissionMutation) ResetAllocatedCost() {
-	m.allocated_cost = nil
-}
-
-// SetRealizedProfit sets the "realized_profit" field.
-func (m *FinanceCommissionMutation) SetRealizedProfit(s string) {
-	m.realized_profit = &s
-}
-
-// RealizedProfit returns the value of the "realized_profit" field in the mutation.
-func (m *FinanceCommissionMutation) RealizedProfit() (r string, exists bool) {
-	v := m.realized_profit
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRealizedProfit returns the old "realized_profit" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldRealizedProfit(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRealizedProfit is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRealizedProfit requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRealizedProfit: %w", err)
-	}
-	return oldValue.RealizedProfit, nil
-}
-
-// ResetRealizedProfit resets all changes to the "realized_profit" field.
-func (m *FinanceCommissionMutation) ResetRealizedProfit() {
-	m.realized_profit = nil
-}
-
-// SetCommissionBaseAmount sets the "commission_base_amount" field.
-func (m *FinanceCommissionMutation) SetCommissionBaseAmount(s string) {
-	m.commission_base_amount = &s
-}
-
-// CommissionBaseAmount returns the value of the "commission_base_amount" field in the mutation.
-func (m *FinanceCommissionMutation) CommissionBaseAmount() (r string, exists bool) {
-	v := m.commission_base_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCommissionBaseAmount returns the old "commission_base_amount" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCommissionBaseAmount(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCommissionBaseAmount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCommissionBaseAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCommissionBaseAmount: %w", err)
-	}
-	return oldValue.CommissionBaseAmount, nil
-}
-
-// ResetCommissionBaseAmount resets all changes to the "commission_base_amount" field.
-func (m *FinanceCommissionMutation) ResetCommissionBaseAmount() {
-	m.commission_base_amount = nil
-}
-
-// SetRatePercent sets the "rate_percent" field.
-func (m *FinanceCommissionMutation) SetRatePercent(s string) {
-	m.rate_percent = &s
-}
-
-// RatePercent returns the value of the "rate_percent" field in the mutation.
-func (m *FinanceCommissionMutation) RatePercent() (r string, exists bool) {
-	v := m.rate_percent
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRatePercent returns the old "rate_percent" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldRatePercent(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRatePercent is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRatePercent requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRatePercent: %w", err)
-	}
-	return oldValue.RatePercent, nil
-}
-
-// ResetRatePercent resets all changes to the "rate_percent" field.
-func (m *FinanceCommissionMutation) ResetRatePercent() {
-	m.rate_percent = nil
-}
-
-// SetCommissionAmount sets the "commission_amount" field.
-func (m *FinanceCommissionMutation) SetCommissionAmount(s string) {
-	m.commission_amount = &s
-}
-
-// CommissionAmount returns the value of the "commission_amount" field in the mutation.
-func (m *FinanceCommissionMutation) CommissionAmount() (r string, exists bool) {
-	v := m.commission_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCommissionAmount returns the old "commission_amount" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCommissionAmount(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCommissionAmount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCommissionAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCommissionAmount: %w", err)
-	}
-	return oldValue.CommissionAmount, nil
-}
-
-// ResetCommissionAmount resets all changes to the "commission_amount" field.
-func (m *FinanceCommissionMutation) ResetCommissionAmount() {
-	m.commission_amount = nil
-}
-
-// SetCommissionDate sets the "commission_date" field.
-func (m *FinanceCommissionMutation) SetCommissionDate(s string) {
-	m.commission_date = &s
-}
-
-// CommissionDate returns the value of the "commission_date" field in the mutation.
-func (m *FinanceCommissionMutation) CommissionDate() (r string, exists bool) {
-	v := m.commission_date
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCommissionDate returns the old "commission_date" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCommissionDate(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCommissionDate is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCommissionDate requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCommissionDate: %w", err)
-	}
-	return oldValue.CommissionDate, nil
-}
-
-// ResetCommissionDate resets all changes to the "commission_date" field.
-func (m *FinanceCommissionMutation) ResetCommissionDate() {
-	m.commission_date = nil
-}
-
-// SetCnyExchangeRate sets the "cny_exchange_rate" field.
-func (m *FinanceCommissionMutation) SetCnyExchangeRate(s string) {
-	m.cny_exchange_rate = &s
-}
-
-// CnyExchangeRate returns the value of the "cny_exchange_rate" field in the mutation.
-func (m *FinanceCommissionMutation) CnyExchangeRate() (r string, exists bool) {
-	v := m.cny_exchange_rate
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCnyExchangeRate returns the old "cny_exchange_rate" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCnyExchangeRate(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCnyExchangeRate is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCnyExchangeRate requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCnyExchangeRate: %w", err)
-	}
-	return oldValue.CnyExchangeRate, nil
-}
-
-// ResetCnyExchangeRate resets all changes to the "cny_exchange_rate" field.
-func (m *FinanceCommissionMutation) ResetCnyExchangeRate() {
-	m.cny_exchange_rate = nil
-}
-
-// SetCnyExchangeRateSource sets the "cny_exchange_rate_source" field.
-func (m *FinanceCommissionMutation) SetCnyExchangeRateSource(fers financecommission.CnyExchangeRateSource) {
-	m.cny_exchange_rate_source = &fers
-}
-
-// CnyExchangeRateSource returns the value of the "cny_exchange_rate_source" field in the mutation.
-func (m *FinanceCommissionMutation) CnyExchangeRateSource() (r financecommission.CnyExchangeRateSource, exists bool) {
-	v := m.cny_exchange_rate_source
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCnyExchangeRateSource returns the old "cny_exchange_rate_source" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCnyExchangeRateSource(ctx context.Context) (v financecommission.CnyExchangeRateSource, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCnyExchangeRateSource is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCnyExchangeRateSource requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCnyExchangeRateSource: %w", err)
-	}
-	return oldValue.CnyExchangeRateSource, nil
-}
-
-// ResetCnyExchangeRateSource resets all changes to the "cny_exchange_rate_source" field.
-func (m *FinanceCommissionMutation) ResetCnyExchangeRateSource() {
-	m.cny_exchange_rate_source = nil
-}
-
-// SetCnyExchangeRateDate sets the "cny_exchange_rate_date" field.
-func (m *FinanceCommissionMutation) SetCnyExchangeRateDate(s string) {
-	m.cny_exchange_rate_date = &s
-}
-
-// CnyExchangeRateDate returns the value of the "cny_exchange_rate_date" field in the mutation.
-func (m *FinanceCommissionMutation) CnyExchangeRateDate() (r string, exists bool) {
-	v := m.cny_exchange_rate_date
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCnyExchangeRateDate returns the old "cny_exchange_rate_date" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCnyExchangeRateDate(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCnyExchangeRateDate is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCnyExchangeRateDate requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCnyExchangeRateDate: %w", err)
-	}
-	return oldValue.CnyExchangeRateDate, nil
-}
-
-// ResetCnyExchangeRateDate resets all changes to the "cny_exchange_rate_date" field.
-func (m *FinanceCommissionMutation) ResetCnyExchangeRateDate() {
-	m.cny_exchange_rate_date = nil
-}
-
-// SetCnyExchangeRateSettingID sets the "cny_exchange_rate_setting_id" field.
-func (m *FinanceCommissionMutation) SetCnyExchangeRateSettingID(u uuid.UUID) {
-	m.cny_exchange_rate_setting_id = &u
-}
-
-// CnyExchangeRateSettingID returns the value of the "cny_exchange_rate_setting_id" field in the mutation.
-func (m *FinanceCommissionMutation) CnyExchangeRateSettingID() (r uuid.UUID, exists bool) {
-	v := m.cny_exchange_rate_setting_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCnyExchangeRateSettingID returns the old "cny_exchange_rate_setting_id" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCnyExchangeRateSettingID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCnyExchangeRateSettingID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCnyExchangeRateSettingID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCnyExchangeRateSettingID: %w", err)
-	}
-	return oldValue.CnyExchangeRateSettingID, nil
-}
-
-// ClearCnyExchangeRateSettingID clears the value of the "cny_exchange_rate_setting_id" field.
-func (m *FinanceCommissionMutation) ClearCnyExchangeRateSettingID() {
-	m.cny_exchange_rate_setting_id = nil
-	m.clearedFields[financecommission.FieldCnyExchangeRateSettingID] = struct{}{}
-}
-
-// CnyExchangeRateSettingIDCleared returns if the "cny_exchange_rate_setting_id" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) CnyExchangeRateSettingIDCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldCnyExchangeRateSettingID]
-	return ok
-}
-
-// ResetCnyExchangeRateSettingID resets all changes to the "cny_exchange_rate_setting_id" field.
-func (m *FinanceCommissionMutation) ResetCnyExchangeRateSettingID() {
-	m.cny_exchange_rate_setting_id = nil
-	delete(m.clearedFields, financecommission.FieldCnyExchangeRateSettingID)
-}
-
-// SetCnyCommissionAmount sets the "cny_commission_amount" field.
-func (m *FinanceCommissionMutation) SetCnyCommissionAmount(s string) {
-	m.cny_commission_amount = &s
-}
-
-// CnyCommissionAmount returns the value of the "cny_commission_amount" field in the mutation.
-func (m *FinanceCommissionMutation) CnyCommissionAmount() (r string, exists bool) {
-	v := m.cny_commission_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCnyCommissionAmount returns the old "cny_commission_amount" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCnyCommissionAmount(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCnyCommissionAmount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCnyCommissionAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCnyCommissionAmount: %w", err)
-	}
-	return oldValue.CnyCommissionAmount, nil
-}
-
-// ResetCnyCommissionAmount resets all changes to the "cny_commission_amount" field.
-func (m *FinanceCommissionMutation) ResetCnyCommissionAmount() {
-	m.cny_commission_amount = nil
-}
-
-// SetAdjustmentSequence sets the "adjustment_sequence" field.
-func (m *FinanceCommissionMutation) SetAdjustmentSequence(u uint64) {
-	m.adjustment_sequence = &u
-	m.addadjustment_sequence = nil
-}
-
-// AdjustmentSequence returns the value of the "adjustment_sequence" field in the mutation.
-func (m *FinanceCommissionMutation) AdjustmentSequence() (r uint64, exists bool) {
-	v := m.adjustment_sequence
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAdjustmentSequence returns the old "adjustment_sequence" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldAdjustmentSequence(ctx context.Context) (v uint64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAdjustmentSequence is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAdjustmentSequence requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAdjustmentSequence: %w", err)
-	}
-	return oldValue.AdjustmentSequence, nil
-}
-
-// AddAdjustmentSequence adds u to the "adjustment_sequence" field.
-func (m *FinanceCommissionMutation) AddAdjustmentSequence(u int64) {
-	if m.addadjustment_sequence != nil {
-		*m.addadjustment_sequence += u
-	} else {
-		m.addadjustment_sequence = &u
-	}
-}
-
-// AddedAdjustmentSequence returns the value that was added to the "adjustment_sequence" field in this mutation.
-func (m *FinanceCommissionMutation) AddedAdjustmentSequence() (r int64, exists bool) {
-	v := m.addadjustment_sequence
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetAdjustmentSequence resets all changes to the "adjustment_sequence" field.
-func (m *FinanceCommissionMutation) ResetAdjustmentSequence() {
-	m.adjustment_sequence = nil
-	m.addadjustment_sequence = nil
-}
-
-// SetNote sets the "note" field.
-func (m *FinanceCommissionMutation) SetNote(s string) {
-	m.note = &s
-}
-
-// Note returns the value of the "note" field in the mutation.
-func (m *FinanceCommissionMutation) Note() (r string, exists bool) {
-	v := m.note
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldNote returns the old "note" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldNote(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNote is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNote requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNote: %w", err)
-	}
-	return oldValue.Note, nil
-}
-
-// ClearNote clears the value of the "note" field.
-func (m *FinanceCommissionMutation) ClearNote() {
-	m.note = nil
-	m.clearedFields[financecommission.FieldNote] = struct{}{}
-}
-
-// NoteCleared returns if the "note" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) NoteCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldNote]
-	return ok
-}
-
-// ResetNote resets all changes to the "note" field.
-func (m *FinanceCommissionMutation) ResetNote() {
-	m.note = nil
-	delete(m.clearedFields, financecommission.FieldNote)
-}
-
-// SetVersion sets the "version" field.
-func (m *FinanceCommissionMutation) SetVersion(u uint64) {
-	m.version = &u
-	m.addversion = nil
-}
-
-// Version returns the value of the "version" field in the mutation.
-func (m *FinanceCommissionMutation) Version() (r uint64, exists bool) {
-	v := m.version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldVersion returns the old "version" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldVersion(ctx context.Context) (v uint64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldVersion is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldVersion requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldVersion: %w", err)
-	}
-	return oldValue.Version, nil
-}
-
-// AddVersion adds u to the "version" field.
-func (m *FinanceCommissionMutation) AddVersion(u int64) {
-	if m.addversion != nil {
-		*m.addversion += u
-	} else {
-		m.addversion = &u
-	}
-}
-
-// AddedVersion returns the value that was added to the "version" field in this mutation.
-func (m *FinanceCommissionMutation) AddedVersion() (r int64, exists bool) {
-	v := m.addversion
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetVersion resets all changes to the "version" field.
-func (m *FinanceCommissionMutation) ResetVersion() {
-	m.version = nil
-	m.addversion = nil
-}
-
-// SetConfirmedAt sets the "confirmed_at" field.
-func (m *FinanceCommissionMutation) SetConfirmedAt(t time.Time) {
-	m.confirmed_at = &t
-}
-
-// ConfirmedAt returns the value of the "confirmed_at" field in the mutation.
-func (m *FinanceCommissionMutation) ConfirmedAt() (r time.Time, exists bool) {
-	v := m.confirmed_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConfirmedAt returns the old "confirmed_at" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldConfirmedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConfirmedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConfirmedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConfirmedAt: %w", err)
-	}
-	return oldValue.ConfirmedAt, nil
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (m *FinanceCommissionMutation) ClearConfirmedAt() {
-	m.confirmed_at = nil
-	m.clearedFields[financecommission.FieldConfirmedAt] = struct{}{}
-}
-
-// ConfirmedAtCleared returns if the "confirmed_at" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) ConfirmedAtCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldConfirmedAt]
-	return ok
-}
-
-// ResetConfirmedAt resets all changes to the "confirmed_at" field.
-func (m *FinanceCommissionMutation) ResetConfirmedAt() {
-	m.confirmed_at = nil
-	delete(m.clearedFields, financecommission.FieldConfirmedAt)
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (m *FinanceCommissionMutation) SetConfirmedBy(u uuid.UUID) {
-	m.confirmed_by_user = &u
-}
-
-// ConfirmedBy returns the value of the "confirmed_by" field in the mutation.
-func (m *FinanceCommissionMutation) ConfirmedBy() (r uuid.UUID, exists bool) {
-	v := m.confirmed_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConfirmedBy returns the old "confirmed_by" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldConfirmedBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConfirmedBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConfirmedBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConfirmedBy: %w", err)
-	}
-	return oldValue.ConfirmedBy, nil
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (m *FinanceCommissionMutation) ClearConfirmedBy() {
-	m.confirmed_by_user = nil
-	m.clearedFields[financecommission.FieldConfirmedBy] = struct{}{}
-}
-
-// ConfirmedByCleared returns if the "confirmed_by" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) ConfirmedByCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldConfirmedBy]
-	return ok
-}
-
-// ResetConfirmedBy resets all changes to the "confirmed_by" field.
-func (m *FinanceCommissionMutation) ResetConfirmedBy() {
-	m.confirmed_by_user = nil
-	delete(m.clearedFields, financecommission.FieldConfirmedBy)
-}
-
-// SetPaidAmount sets the "paid_amount" field.
-func (m *FinanceCommissionMutation) SetPaidAmount(s string) {
-	m.paid_amount = &s
-}
-
-// PaidAmount returns the value of the "paid_amount" field in the mutation.
-func (m *FinanceCommissionMutation) PaidAmount() (r string, exists bool) {
-	v := m.paid_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPaidAmount returns the old "paid_amount" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldPaidAmount(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPaidAmount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPaidAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPaidAmount: %w", err)
-	}
-	return oldValue.PaidAmount, nil
-}
-
-// ClearPaidAmount clears the value of the "paid_amount" field.
-func (m *FinanceCommissionMutation) ClearPaidAmount() {
-	m.paid_amount = nil
-	m.clearedFields[financecommission.FieldPaidAmount] = struct{}{}
-}
-
-// PaidAmountCleared returns if the "paid_amount" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) PaidAmountCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldPaidAmount]
-	return ok
-}
-
-// ResetPaidAmount resets all changes to the "paid_amount" field.
-func (m *FinanceCommissionMutation) ResetPaidAmount() {
-	m.paid_amount = nil
-	delete(m.clearedFields, financecommission.FieldPaidAmount)
-}
-
-// SetPaymentKey sets the "payment_key" field.
-func (m *FinanceCommissionMutation) SetPaymentKey(s string) {
-	m.payment_key = &s
-}
-
-// PaymentKey returns the value of the "payment_key" field in the mutation.
-func (m *FinanceCommissionMutation) PaymentKey() (r string, exists bool) {
-	v := m.payment_key
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPaymentKey returns the old "payment_key" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldPaymentKey(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPaymentKey is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPaymentKey requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPaymentKey: %w", err)
-	}
-	return oldValue.PaymentKey, nil
-}
-
-// ClearPaymentKey clears the value of the "payment_key" field.
-func (m *FinanceCommissionMutation) ClearPaymentKey() {
-	m.payment_key = nil
-	m.clearedFields[financecommission.FieldPaymentKey] = struct{}{}
-}
-
-// PaymentKeyCleared returns if the "payment_key" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) PaymentKeyCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldPaymentKey]
-	return ok
-}
-
-// ResetPaymentKey resets all changes to the "payment_key" field.
-func (m *FinanceCommissionMutation) ResetPaymentKey() {
-	m.payment_key = nil
-	delete(m.clearedFields, financecommission.FieldPaymentKey)
-}
-
-// SetPaymentFingerprint sets the "payment_fingerprint" field.
-func (m *FinanceCommissionMutation) SetPaymentFingerprint(s string) {
-	m.payment_fingerprint = &s
-}
-
-// PaymentFingerprint returns the value of the "payment_fingerprint" field in the mutation.
-func (m *FinanceCommissionMutation) PaymentFingerprint() (r string, exists bool) {
-	v := m.payment_fingerprint
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPaymentFingerprint returns the old "payment_fingerprint" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldPaymentFingerprint(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPaymentFingerprint is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPaymentFingerprint requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPaymentFingerprint: %w", err)
-	}
-	return oldValue.PaymentFingerprint, nil
-}
-
-// ClearPaymentFingerprint clears the value of the "payment_fingerprint" field.
-func (m *FinanceCommissionMutation) ClearPaymentFingerprint() {
-	m.payment_fingerprint = nil
-	m.clearedFields[financecommission.FieldPaymentFingerprint] = struct{}{}
-}
-
-// PaymentFingerprintCleared returns if the "payment_fingerprint" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) PaymentFingerprintCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldPaymentFingerprint]
-	return ok
-}
-
-// ResetPaymentFingerprint resets all changes to the "payment_fingerprint" field.
-func (m *FinanceCommissionMutation) ResetPaymentFingerprint() {
-	m.payment_fingerprint = nil
-	delete(m.clearedFields, financecommission.FieldPaymentFingerprint)
-}
-
-// SetPaymentSnapshot sets the "payment_snapshot" field.
-func (m *FinanceCommissionMutation) SetPaymentSnapshot(s string) {
-	m.payment_snapshot = &s
-}
-
-// PaymentSnapshot returns the value of the "payment_snapshot" field in the mutation.
-func (m *FinanceCommissionMutation) PaymentSnapshot() (r string, exists bool) {
-	v := m.payment_snapshot
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPaymentSnapshot returns the old "payment_snapshot" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldPaymentSnapshot(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPaymentSnapshot is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPaymentSnapshot requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPaymentSnapshot: %w", err)
-	}
-	return oldValue.PaymentSnapshot, nil
-}
-
-// ClearPaymentSnapshot clears the value of the "payment_snapshot" field.
-func (m *FinanceCommissionMutation) ClearPaymentSnapshot() {
-	m.payment_snapshot = nil
-	m.clearedFields[financecommission.FieldPaymentSnapshot] = struct{}{}
-}
-
-// PaymentSnapshotCleared returns if the "payment_snapshot" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) PaymentSnapshotCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldPaymentSnapshot]
-	return ok
-}
-
-// ResetPaymentSnapshot resets all changes to the "payment_snapshot" field.
-func (m *FinanceCommissionMutation) ResetPaymentSnapshot() {
-	m.payment_snapshot = nil
-	delete(m.clearedFields, financecommission.FieldPaymentSnapshot)
-}
-
-// SetPaidAt sets the "paid_at" field.
-func (m *FinanceCommissionMutation) SetPaidAt(t time.Time) {
-	m.paid_at = &t
-}
-
-// PaidAt returns the value of the "paid_at" field in the mutation.
-func (m *FinanceCommissionMutation) PaidAt() (r time.Time, exists bool) {
-	v := m.paid_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPaidAt returns the old "paid_at" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldPaidAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPaidAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPaidAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPaidAt: %w", err)
-	}
-	return oldValue.PaidAt, nil
-}
-
-// ClearPaidAt clears the value of the "paid_at" field.
-func (m *FinanceCommissionMutation) ClearPaidAt() {
-	m.paid_at = nil
-	m.clearedFields[financecommission.FieldPaidAt] = struct{}{}
-}
-
-// PaidAtCleared returns if the "paid_at" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) PaidAtCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldPaidAt]
-	return ok
-}
-
-// ResetPaidAt resets all changes to the "paid_at" field.
-func (m *FinanceCommissionMutation) ResetPaidAt() {
-	m.paid_at = nil
-	delete(m.clearedFields, financecommission.FieldPaidAt)
-}
-
-// SetPaidBy sets the "paid_by" field.
-func (m *FinanceCommissionMutation) SetPaidBy(u uuid.UUID) {
-	m.paid_by_user = &u
-}
-
-// PaidBy returns the value of the "paid_by" field in the mutation.
-func (m *FinanceCommissionMutation) PaidBy() (r uuid.UUID, exists bool) {
-	v := m.paid_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPaidBy returns the old "paid_by" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldPaidBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPaidBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPaidBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPaidBy: %w", err)
-	}
-	return oldValue.PaidBy, nil
-}
-
-// ClearPaidBy clears the value of the "paid_by" field.
-func (m *FinanceCommissionMutation) ClearPaidBy() {
-	m.paid_by_user = nil
-	m.clearedFields[financecommission.FieldPaidBy] = struct{}{}
-}
-
-// PaidByCleared returns if the "paid_by" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) PaidByCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldPaidBy]
-	return ok
-}
-
-// ResetPaidBy resets all changes to the "paid_by" field.
-func (m *FinanceCommissionMutation) ResetPaidBy() {
-	m.paid_by_user = nil
-	delete(m.clearedFields, financecommission.FieldPaidBy)
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (m *FinanceCommissionMutation) SetCancelledAt(t time.Time) {
-	m.cancelled_at = &t
-}
-
-// CancelledAt returns the value of the "cancelled_at" field in the mutation.
-func (m *FinanceCommissionMutation) CancelledAt() (r time.Time, exists bool) {
-	v := m.cancelled_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancelledAt returns the old "cancelled_at" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCancelledAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancelledAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancelledAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancelledAt: %w", err)
-	}
-	return oldValue.CancelledAt, nil
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (m *FinanceCommissionMutation) ClearCancelledAt() {
-	m.cancelled_at = nil
-	m.clearedFields[financecommission.FieldCancelledAt] = struct{}{}
-}
-
-// CancelledAtCleared returns if the "cancelled_at" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) CancelledAtCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldCancelledAt]
-	return ok
-}
-
-// ResetCancelledAt resets all changes to the "cancelled_at" field.
-func (m *FinanceCommissionMutation) ResetCancelledAt() {
-	m.cancelled_at = nil
-	delete(m.clearedFields, financecommission.FieldCancelledAt)
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (m *FinanceCommissionMutation) SetCancelledBy(u uuid.UUID) {
-	m.cancelled_by_user = &u
-}
-
-// CancelledBy returns the value of the "cancelled_by" field in the mutation.
-func (m *FinanceCommissionMutation) CancelledBy() (r uuid.UUID, exists bool) {
-	v := m.cancelled_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancelledBy returns the old "cancelled_by" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCancelledBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancelledBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancelledBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancelledBy: %w", err)
-	}
-	return oldValue.CancelledBy, nil
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (m *FinanceCommissionMutation) ClearCancelledBy() {
-	m.cancelled_by_user = nil
-	m.clearedFields[financecommission.FieldCancelledBy] = struct{}{}
-}
-
-// CancelledByCleared returns if the "cancelled_by" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) CancelledByCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldCancelledBy]
-	return ok
-}
-
-// ResetCancelledBy resets all changes to the "cancelled_by" field.
-func (m *FinanceCommissionMutation) ResetCancelledBy() {
-	m.cancelled_by_user = nil
-	delete(m.clearedFields, financecommission.FieldCancelledBy)
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (m *FinanceCommissionMutation) SetCancellationReason(s string) {
-	m.cancellation_reason = &s
-}
-
-// CancellationReason returns the value of the "cancellation_reason" field in the mutation.
-func (m *FinanceCommissionMutation) CancellationReason() (r string, exists bool) {
-	v := m.cancellation_reason
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancellationReason returns the old "cancellation_reason" field's value of the FinanceCommission entity.
-// If the FinanceCommission object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionMutation) OldCancellationReason(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancellationReason is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancellationReason requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancellationReason: %w", err)
-	}
-	return oldValue.CancellationReason, nil
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (m *FinanceCommissionMutation) ClearCancellationReason() {
-	m.cancellation_reason = nil
-	m.clearedFields[financecommission.FieldCancellationReason] = struct{}{}
-}
-
-// CancellationReasonCleared returns if the "cancellation_reason" field was cleared in this mutation.
-func (m *FinanceCommissionMutation) CancellationReasonCleared() bool {
-	_, ok := m.clearedFields[financecommission.FieldCancellationReason]
-	return ok
-}
-
-// ResetCancellationReason resets all changes to the "cancellation_reason" field.
-func (m *FinanceCommissionMutation) ResetCancellationReason() {
-	m.cancellation_reason = nil
-	delete(m.clearedFields, financecommission.FieldCancellationReason)
-}
-
-// ClearOrganization clears the "organization" edge to the Organization entity.
-func (m *FinanceCommissionMutation) ClearOrganization() {
-	m.clearedorganization = true
-	m.clearedFields[financecommission.FieldOrganizationID] = struct{}{}
-}
-
-// OrganizationCleared reports if the "organization" edge to the Organization entity was cleared.
-func (m *FinanceCommissionMutation) OrganizationCleared() bool {
-	return m.clearedorganization
-}
-
-// OrganizationIDs returns the "organization" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// OrganizationID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionMutation) OrganizationIDs() (ids []uuid.UUID) {
-	if id := m.organization; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetOrganization resets all changes to the "organization" edge.
-func (m *FinanceCommissionMutation) ResetOrganization() {
-	m.organization = nil
-	m.clearedorganization = false
-}
-
-// ClearVerification clears the "verification" edge to the FinanceVerification entity.
-func (m *FinanceCommissionMutation) ClearVerification() {
-	m.clearedverification = true
-	m.clearedFields[financecommission.FieldVerificationID] = struct{}{}
-}
-
-// VerificationCleared reports if the "verification" edge to the FinanceVerification entity was cleared.
-func (m *FinanceCommissionMutation) VerificationCleared() bool {
-	return m.VerificationIDCleared() || m.clearedverification
-}
-
-// VerificationIDs returns the "verification" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// VerificationID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionMutation) VerificationIDs() (ids []uuid.UUID) {
-	if id := m.verification; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetVerification resets all changes to the "verification" edge.
-func (m *FinanceCommissionMutation) ResetVerification() {
-	m.verification = nil
-	m.clearedverification = false
-}
-
-// ClearNetting clears the "netting" edge to the FinanceNetting entity.
-func (m *FinanceCommissionMutation) ClearNetting() {
-	m.clearednetting = true
-	m.clearedFields[financecommission.FieldNettingID] = struct{}{}
-}
-
-// NettingCleared reports if the "netting" edge to the FinanceNetting entity was cleared.
-func (m *FinanceCommissionMutation) NettingCleared() bool {
-	return m.NettingIDCleared() || m.clearednetting
-}
-
-// NettingIDs returns the "netting" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// NettingID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionMutation) NettingIDs() (ids []uuid.UUID) {
-	if id := m.netting; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetNetting resets all changes to the "netting" edge.
-func (m *FinanceCommissionMutation) ResetNetting() {
-	m.netting = nil
-	m.clearednetting = false
-}
-
-// ClearEmployee clears the "employee" edge to the User entity.
-func (m *FinanceCommissionMutation) ClearEmployee() {
-	m.clearedemployee = true
-	m.clearedFields[financecommission.FieldEmployeeID] = struct{}{}
-}
-
-// EmployeeCleared reports if the "employee" edge to the User entity was cleared.
-func (m *FinanceCommissionMutation) EmployeeCleared() bool {
-	return m.clearedemployee
-}
-
-// EmployeeIDs returns the "employee" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// EmployeeID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionMutation) EmployeeIDs() (ids []uuid.UUID) {
-	if id := m.employee; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetEmployee resets all changes to the "employee" edge.
-func (m *FinanceCommissionMutation) ResetEmployee() {
-	m.employee = nil
-	m.clearedemployee = false
-}
-
-// ClearRule clears the "rule" edge to the FinanceCommissionRule entity.
-func (m *FinanceCommissionMutation) ClearRule() {
-	m.clearedrule = true
-	m.clearedFields[financecommission.FieldRuleID] = struct{}{}
-}
-
-// RuleCleared reports if the "rule" edge to the FinanceCommissionRule entity was cleared.
-func (m *FinanceCommissionMutation) RuleCleared() bool {
-	return m.RuleIDCleared() || m.clearedrule
-}
-
-// RuleIDs returns the "rule" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// RuleID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionMutation) RuleIDs() (ids []uuid.UUID) {
-	if id := m.rule; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetRule resets all changes to the "rule" edge.
-func (m *FinanceCommissionMutation) ResetRule() {
-	m.rule = nil
-	m.clearedrule = false
-}
-
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by id.
-func (m *FinanceCommissionMutation) SetConfirmedByUserID(id uuid.UUID) {
-	m.confirmed_by_user = &id
-}
-
-// ClearConfirmedByUser clears the "confirmed_by_user" edge to the User entity.
-func (m *FinanceCommissionMutation) ClearConfirmedByUser() {
-	m.clearedconfirmed_by_user = true
-	m.clearedFields[financecommission.FieldConfirmedBy] = struct{}{}
-}
-
-// ConfirmedByUserCleared reports if the "confirmed_by_user" edge to the User entity was cleared.
-func (m *FinanceCommissionMutation) ConfirmedByUserCleared() bool {
-	return m.ConfirmedByCleared() || m.clearedconfirmed_by_user
-}
-
-// ConfirmedByUserID returns the "confirmed_by_user" edge ID in the mutation.
-func (m *FinanceCommissionMutation) ConfirmedByUserID() (id uuid.UUID, exists bool) {
-	if m.confirmed_by_user != nil {
-		return *m.confirmed_by_user, true
-	}
-	return
-}
-
-// ConfirmedByUserIDs returns the "confirmed_by_user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// ConfirmedByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionMutation) ConfirmedByUserIDs() (ids []uuid.UUID) {
-	if id := m.confirmed_by_user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetConfirmedByUser resets all changes to the "confirmed_by_user" edge.
-func (m *FinanceCommissionMutation) ResetConfirmedByUser() {
-	m.confirmed_by_user = nil
-	m.clearedconfirmed_by_user = false
-}
-
-// SetPaidByUserID sets the "paid_by_user" edge to the User entity by id.
-func (m *FinanceCommissionMutation) SetPaidByUserID(id uuid.UUID) {
-	m.paid_by_user = &id
-}
-
-// ClearPaidByUser clears the "paid_by_user" edge to the User entity.
-func (m *FinanceCommissionMutation) ClearPaidByUser() {
-	m.clearedpaid_by_user = true
-	m.clearedFields[financecommission.FieldPaidBy] = struct{}{}
-}
-
-// PaidByUserCleared reports if the "paid_by_user" edge to the User entity was cleared.
-func (m *FinanceCommissionMutation) PaidByUserCleared() bool {
-	return m.PaidByCleared() || m.clearedpaid_by_user
-}
-
-// PaidByUserID returns the "paid_by_user" edge ID in the mutation.
-func (m *FinanceCommissionMutation) PaidByUserID() (id uuid.UUID, exists bool) {
-	if m.paid_by_user != nil {
-		return *m.paid_by_user, true
-	}
-	return
-}
-
-// PaidByUserIDs returns the "paid_by_user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// PaidByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionMutation) PaidByUserIDs() (ids []uuid.UUID) {
-	if id := m.paid_by_user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetPaidByUser resets all changes to the "paid_by_user" edge.
-func (m *FinanceCommissionMutation) ResetPaidByUser() {
-	m.paid_by_user = nil
-	m.clearedpaid_by_user = false
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by id.
-func (m *FinanceCommissionMutation) SetCancelledByUserID(id uuid.UUID) {
-	m.cancelled_by_user = &id
-}
-
-// ClearCancelledByUser clears the "cancelled_by_user" edge to the User entity.
-func (m *FinanceCommissionMutation) ClearCancelledByUser() {
-	m.clearedcancelled_by_user = true
-	m.clearedFields[financecommission.FieldCancelledBy] = struct{}{}
-}
-
-// CancelledByUserCleared reports if the "cancelled_by_user" edge to the User entity was cleared.
-func (m *FinanceCommissionMutation) CancelledByUserCleared() bool {
-	return m.CancelledByCleared() || m.clearedcancelled_by_user
-}
-
-// CancelledByUserID returns the "cancelled_by_user" edge ID in the mutation.
-func (m *FinanceCommissionMutation) CancelledByUserID() (id uuid.UUID, exists bool) {
-	if m.cancelled_by_user != nil {
-		return *m.cancelled_by_user, true
-	}
-	return
-}
-
-// CancelledByUserIDs returns the "cancelled_by_user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// CancelledByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionMutation) CancelledByUserIDs() (ids []uuid.UUID) {
-	if id := m.cancelled_by_user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetCancelledByUser resets all changes to the "cancelled_by_user" edge.
-func (m *FinanceCommissionMutation) ResetCancelledByUser() {
-	m.cancelled_by_user = nil
-	m.clearedcancelled_by_user = false
-}
-
-// AddLineIDs adds the "lines" edge to the FinanceCommissionLine entity by ids.
-func (m *FinanceCommissionMutation) AddLineIDs(ids ...uuid.UUID) {
-	if m.lines == nil {
-		m.lines = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.lines[ids[i]] = struct{}{}
-	}
-}
-
-// ClearLines clears the "lines" edge to the FinanceCommissionLine entity.
-func (m *FinanceCommissionMutation) ClearLines() {
-	m.clearedlines = true
-}
-
-// LinesCleared reports if the "lines" edge to the FinanceCommissionLine entity was cleared.
-func (m *FinanceCommissionMutation) LinesCleared() bool {
-	return m.clearedlines
-}
-
-// RemoveLineIDs removes the "lines" edge to the FinanceCommissionLine entity by IDs.
-func (m *FinanceCommissionMutation) RemoveLineIDs(ids ...uuid.UUID) {
-	if m.removedlines == nil {
-		m.removedlines = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.lines, ids[i])
-		m.removedlines[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedLines returns the removed IDs of the "lines" edge to the FinanceCommissionLine entity.
-func (m *FinanceCommissionMutation) RemovedLinesIDs() (ids []uuid.UUID) {
-	for id := range m.removedlines {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// LinesIDs returns the "lines" edge IDs in the mutation.
-func (m *FinanceCommissionMutation) LinesIDs() (ids []uuid.UUID) {
-	for id := range m.lines {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetLines resets all changes to the "lines" edge.
-func (m *FinanceCommissionMutation) ResetLines() {
-	m.lines = nil
-	m.clearedlines = false
-	m.removedlines = nil
-}
-
-// AddAdjustmentIDs adds the "adjustments" edge to the FinanceCommissionAdjustment entity by ids.
-func (m *FinanceCommissionMutation) AddAdjustmentIDs(ids ...uuid.UUID) {
-	if m.adjustments == nil {
-		m.adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// ClearAdjustments clears the "adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *FinanceCommissionMutation) ClearAdjustments() {
-	m.clearedadjustments = true
-}
-
-// AdjustmentsCleared reports if the "adjustments" edge to the FinanceCommissionAdjustment entity was cleared.
-func (m *FinanceCommissionMutation) AdjustmentsCleared() bool {
-	return m.clearedadjustments
-}
-
-// RemoveAdjustmentIDs removes the "adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (m *FinanceCommissionMutation) RemoveAdjustmentIDs(ids ...uuid.UUID) {
-	if m.removedadjustments == nil {
-		m.removedadjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.adjustments, ids[i])
-		m.removedadjustments[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedAdjustments returns the removed IDs of the "adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *FinanceCommissionMutation) RemovedAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.removedadjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// AdjustmentsIDs returns the "adjustments" edge IDs in the mutation.
-func (m *FinanceCommissionMutation) AdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetAdjustments resets all changes to the "adjustments" edge.
-func (m *FinanceCommissionMutation) ResetAdjustments() {
-	m.adjustments = nil
-	m.clearedadjustments = false
-	m.removedadjustments = nil
-}
-
-// AddApplicationLineIDs adds the "application_lines" edge to the FinanceCommissionApplicationLine entity by ids.
-func (m *FinanceCommissionMutation) AddApplicationLineIDs(ids ...uuid.UUID) {
-	if m.application_lines == nil {
-		m.application_lines = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.application_lines[ids[i]] = struct{}{}
-	}
-}
-
-// ClearApplicationLines clears the "application_lines" edge to the FinanceCommissionApplicationLine entity.
-func (m *FinanceCommissionMutation) ClearApplicationLines() {
-	m.clearedapplication_lines = true
-}
-
-// ApplicationLinesCleared reports if the "application_lines" edge to the FinanceCommissionApplicationLine entity was cleared.
-func (m *FinanceCommissionMutation) ApplicationLinesCleared() bool {
-	return m.clearedapplication_lines
-}
-
-// RemoveApplicationLineIDs removes the "application_lines" edge to the FinanceCommissionApplicationLine entity by IDs.
-func (m *FinanceCommissionMutation) RemoveApplicationLineIDs(ids ...uuid.UUID) {
-	if m.removedapplication_lines == nil {
-		m.removedapplication_lines = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.application_lines, ids[i])
-		m.removedapplication_lines[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedApplicationLines returns the removed IDs of the "application_lines" edge to the FinanceCommissionApplicationLine entity.
-func (m *FinanceCommissionMutation) RemovedApplicationLinesIDs() (ids []uuid.UUID) {
-	for id := range m.removedapplication_lines {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ApplicationLinesIDs returns the "application_lines" edge IDs in the mutation.
-func (m *FinanceCommissionMutation) ApplicationLinesIDs() (ids []uuid.UUID) {
-	for id := range m.application_lines {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetApplicationLines resets all changes to the "application_lines" edge.
-func (m *FinanceCommissionMutation) ResetApplicationLines() {
-	m.application_lines = nil
-	m.clearedapplication_lines = false
-	m.removedapplication_lines = nil
-}
-
-// Where appends a list predicates to the FinanceCommissionMutation builder.
-func (m *FinanceCommissionMutation) Where(ps ...predicate.FinanceCommission) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the FinanceCommissionMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *FinanceCommissionMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.FinanceCommission, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *FinanceCommissionMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *FinanceCommissionMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (FinanceCommission).
-func (m *FinanceCommissionMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *FinanceCommissionMutation) Fields() []string {
-	fields := make([]string, 0, 50)
-	if m.created_at != nil {
-		fields = append(fields, financecommission.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, financecommission.FieldUpdatedAt)
-	}
-	if m.search_keywords != nil {
-		fields = append(fields, financecommission.FieldSearchKeywords)
-	}
-	if m.organization != nil {
-		fields = append(fields, financecommission.FieldOrganizationID)
-	}
-	if m.commission_no != nil {
-		fields = append(fields, financecommission.FieldCommissionNo)
-	}
-	if m.idempotency_key != nil {
-		fields = append(fields, financecommission.FieldIdempotencyKey)
-	}
-	if m.verification != nil {
-		fields = append(fields, financecommission.FieldVerificationID)
-	}
-	if m.verification_no != nil {
-		fields = append(fields, financecommission.FieldVerificationNo)
-	}
-	if m.netting != nil {
-		fields = append(fields, financecommission.FieldNettingID)
-	}
-	if m.netting_no != nil {
-		fields = append(fields, financecommission.FieldNettingNo)
-	}
-	if m.employee != nil {
-		fields = append(fields, financecommission.FieldEmployeeID)
-	}
-	if m.employee_name != nil {
-		fields = append(fields, financecommission.FieldEmployeeName)
-	}
-	if m.customer_count != nil {
-		fields = append(fields, financecommission.FieldCustomerCount)
-	}
-	if m.order_count != nil {
-		fields = append(fields, financecommission.FieldOrderCount)
-	}
-	if m.fee_count != nil {
-		fields = append(fields, financecommission.FieldFeeCount)
-	}
-	if m.rule != nil {
-		fields = append(fields, financecommission.FieldRuleID)
-	}
-	if m.rule_name != nil {
-		fields = append(fields, financecommission.FieldRuleName)
-	}
-	if m.personnel_role != nil {
-		fields = append(fields, financecommission.FieldPersonnelRole)
-	}
-	if m.calculation_basis != nil {
-		fields = append(fields, financecommission.FieldCalculationBasis)
-	}
-	if m.rule_version != nil {
-		fields = append(fields, financecommission.FieldRuleVersion)
-	}
-	if m.calculation_version != nil {
-		fields = append(fields, financecommission.FieldCalculationVersion)
-	}
-	if m.source_fingerprint != nil {
-		fields = append(fields, financecommission.FieldSourceFingerprint)
-	}
-	if m.status != nil {
-		fields = append(fields, financecommission.FieldStatus)
-	}
-	if m.base_currency != nil {
-		fields = append(fields, financecommission.FieldBaseCurrency)
-	}
-	if m.realized_revenue != nil {
-		fields = append(fields, financecommission.FieldRealizedRevenue)
-	}
-	if m.allocated_cost != nil {
-		fields = append(fields, financecommission.FieldAllocatedCost)
-	}
-	if m.realized_profit != nil {
-		fields = append(fields, financecommission.FieldRealizedProfit)
-	}
-	if m.commission_base_amount != nil {
-		fields = append(fields, financecommission.FieldCommissionBaseAmount)
-	}
-	if m.rate_percent != nil {
-		fields = append(fields, financecommission.FieldRatePercent)
-	}
-	if m.commission_amount != nil {
-		fields = append(fields, financecommission.FieldCommissionAmount)
-	}
-	if m.commission_date != nil {
-		fields = append(fields, financecommission.FieldCommissionDate)
-	}
-	if m.cny_exchange_rate != nil {
-		fields = append(fields, financecommission.FieldCnyExchangeRate)
-	}
-	if m.cny_exchange_rate_source != nil {
-		fields = append(fields, financecommission.FieldCnyExchangeRateSource)
-	}
-	if m.cny_exchange_rate_date != nil {
-		fields = append(fields, financecommission.FieldCnyExchangeRateDate)
-	}
-	if m.cny_exchange_rate_setting_id != nil {
-		fields = append(fields, financecommission.FieldCnyExchangeRateSettingID)
-	}
-	if m.cny_commission_amount != nil {
-		fields = append(fields, financecommission.FieldCnyCommissionAmount)
-	}
-	if m.adjustment_sequence != nil {
-		fields = append(fields, financecommission.FieldAdjustmentSequence)
-	}
-	if m.note != nil {
-		fields = append(fields, financecommission.FieldNote)
-	}
-	if m.version != nil {
-		fields = append(fields, financecommission.FieldVersion)
-	}
-	if m.confirmed_at != nil {
-		fields = append(fields, financecommission.FieldConfirmedAt)
-	}
-	if m.confirmed_by_user != nil {
-		fields = append(fields, financecommission.FieldConfirmedBy)
-	}
-	if m.paid_amount != nil {
-		fields = append(fields, financecommission.FieldPaidAmount)
-	}
-	if m.payment_key != nil {
-		fields = append(fields, financecommission.FieldPaymentKey)
-	}
-	if m.payment_fingerprint != nil {
-		fields = append(fields, financecommission.FieldPaymentFingerprint)
-	}
-	if m.payment_snapshot != nil {
-		fields = append(fields, financecommission.FieldPaymentSnapshot)
-	}
-	if m.paid_at != nil {
-		fields = append(fields, financecommission.FieldPaidAt)
-	}
-	if m.paid_by_user != nil {
-		fields = append(fields, financecommission.FieldPaidBy)
-	}
-	if m.cancelled_at != nil {
-		fields = append(fields, financecommission.FieldCancelledAt)
-	}
-	if m.cancelled_by_user != nil {
-		fields = append(fields, financecommission.FieldCancelledBy)
-	}
-	if m.cancellation_reason != nil {
-		fields = append(fields, financecommission.FieldCancellationReason)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *FinanceCommissionMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case financecommission.FieldCreatedAt:
-		return m.CreatedAt()
-	case financecommission.FieldUpdatedAt:
-		return m.UpdatedAt()
-	case financecommission.FieldSearchKeywords:
-		return m.SearchKeywords()
-	case financecommission.FieldOrganizationID:
-		return m.OrganizationID()
-	case financecommission.FieldCommissionNo:
-		return m.CommissionNo()
-	case financecommission.FieldIdempotencyKey:
-		return m.IdempotencyKey()
-	case financecommission.FieldVerificationID:
-		return m.VerificationID()
-	case financecommission.FieldVerificationNo:
-		return m.VerificationNo()
-	case financecommission.FieldNettingID:
-		return m.NettingID()
-	case financecommission.FieldNettingNo:
-		return m.NettingNo()
-	case financecommission.FieldEmployeeID:
-		return m.EmployeeID()
-	case financecommission.FieldEmployeeName:
-		return m.EmployeeName()
-	case financecommission.FieldCustomerCount:
-		return m.CustomerCount()
-	case financecommission.FieldOrderCount:
-		return m.OrderCount()
-	case financecommission.FieldFeeCount:
-		return m.FeeCount()
-	case financecommission.FieldRuleID:
-		return m.RuleID()
-	case financecommission.FieldRuleName:
-		return m.RuleName()
-	case financecommission.FieldPersonnelRole:
-		return m.PersonnelRole()
-	case financecommission.FieldCalculationBasis:
-		return m.CalculationBasis()
-	case financecommission.FieldRuleVersion:
-		return m.RuleVersion()
-	case financecommission.FieldCalculationVersion:
-		return m.CalculationVersion()
-	case financecommission.FieldSourceFingerprint:
-		return m.SourceFingerprint()
-	case financecommission.FieldStatus:
-		return m.Status()
-	case financecommission.FieldBaseCurrency:
-		return m.BaseCurrency()
-	case financecommission.FieldRealizedRevenue:
-		return m.RealizedRevenue()
-	case financecommission.FieldAllocatedCost:
-		return m.AllocatedCost()
-	case financecommission.FieldRealizedProfit:
-		return m.RealizedProfit()
-	case financecommission.FieldCommissionBaseAmount:
-		return m.CommissionBaseAmount()
-	case financecommission.FieldRatePercent:
-		return m.RatePercent()
-	case financecommission.FieldCommissionAmount:
-		return m.CommissionAmount()
-	case financecommission.FieldCommissionDate:
-		return m.CommissionDate()
-	case financecommission.FieldCnyExchangeRate:
-		return m.CnyExchangeRate()
-	case financecommission.FieldCnyExchangeRateSource:
-		return m.CnyExchangeRateSource()
-	case financecommission.FieldCnyExchangeRateDate:
-		return m.CnyExchangeRateDate()
-	case financecommission.FieldCnyExchangeRateSettingID:
-		return m.CnyExchangeRateSettingID()
-	case financecommission.FieldCnyCommissionAmount:
-		return m.CnyCommissionAmount()
-	case financecommission.FieldAdjustmentSequence:
-		return m.AdjustmentSequence()
-	case financecommission.FieldNote:
-		return m.Note()
-	case financecommission.FieldVersion:
-		return m.Version()
-	case financecommission.FieldConfirmedAt:
-		return m.ConfirmedAt()
-	case financecommission.FieldConfirmedBy:
-		return m.ConfirmedBy()
-	case financecommission.FieldPaidAmount:
-		return m.PaidAmount()
-	case financecommission.FieldPaymentKey:
-		return m.PaymentKey()
-	case financecommission.FieldPaymentFingerprint:
-		return m.PaymentFingerprint()
-	case financecommission.FieldPaymentSnapshot:
-		return m.PaymentSnapshot()
-	case financecommission.FieldPaidAt:
-		return m.PaidAt()
-	case financecommission.FieldPaidBy:
-		return m.PaidBy()
-	case financecommission.FieldCancelledAt:
-		return m.CancelledAt()
-	case financecommission.FieldCancelledBy:
-		return m.CancelledBy()
-	case financecommission.FieldCancellationReason:
-		return m.CancellationReason()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *FinanceCommissionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case financecommission.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case financecommission.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case financecommission.FieldSearchKeywords:
-		return m.OldSearchKeywords(ctx)
-	case financecommission.FieldOrganizationID:
-		return m.OldOrganizationID(ctx)
-	case financecommission.FieldCommissionNo:
-		return m.OldCommissionNo(ctx)
-	case financecommission.FieldIdempotencyKey:
-		return m.OldIdempotencyKey(ctx)
-	case financecommission.FieldVerificationID:
-		return m.OldVerificationID(ctx)
-	case financecommission.FieldVerificationNo:
-		return m.OldVerificationNo(ctx)
-	case financecommission.FieldNettingID:
-		return m.OldNettingID(ctx)
-	case financecommission.FieldNettingNo:
-		return m.OldNettingNo(ctx)
-	case financecommission.FieldEmployeeID:
-		return m.OldEmployeeID(ctx)
-	case financecommission.FieldEmployeeName:
-		return m.OldEmployeeName(ctx)
-	case financecommission.FieldCustomerCount:
-		return m.OldCustomerCount(ctx)
-	case financecommission.FieldOrderCount:
-		return m.OldOrderCount(ctx)
-	case financecommission.FieldFeeCount:
-		return m.OldFeeCount(ctx)
-	case financecommission.FieldRuleID:
-		return m.OldRuleID(ctx)
-	case financecommission.FieldRuleName:
-		return m.OldRuleName(ctx)
-	case financecommission.FieldPersonnelRole:
-		return m.OldPersonnelRole(ctx)
-	case financecommission.FieldCalculationBasis:
-		return m.OldCalculationBasis(ctx)
-	case financecommission.FieldRuleVersion:
-		return m.OldRuleVersion(ctx)
-	case financecommission.FieldCalculationVersion:
-		return m.OldCalculationVersion(ctx)
-	case financecommission.FieldSourceFingerprint:
-		return m.OldSourceFingerprint(ctx)
-	case financecommission.FieldStatus:
-		return m.OldStatus(ctx)
-	case financecommission.FieldBaseCurrency:
-		return m.OldBaseCurrency(ctx)
-	case financecommission.FieldRealizedRevenue:
-		return m.OldRealizedRevenue(ctx)
-	case financecommission.FieldAllocatedCost:
-		return m.OldAllocatedCost(ctx)
-	case financecommission.FieldRealizedProfit:
-		return m.OldRealizedProfit(ctx)
-	case financecommission.FieldCommissionBaseAmount:
-		return m.OldCommissionBaseAmount(ctx)
-	case financecommission.FieldRatePercent:
-		return m.OldRatePercent(ctx)
-	case financecommission.FieldCommissionAmount:
-		return m.OldCommissionAmount(ctx)
-	case financecommission.FieldCommissionDate:
-		return m.OldCommissionDate(ctx)
-	case financecommission.FieldCnyExchangeRate:
-		return m.OldCnyExchangeRate(ctx)
-	case financecommission.FieldCnyExchangeRateSource:
-		return m.OldCnyExchangeRateSource(ctx)
-	case financecommission.FieldCnyExchangeRateDate:
-		return m.OldCnyExchangeRateDate(ctx)
-	case financecommission.FieldCnyExchangeRateSettingID:
-		return m.OldCnyExchangeRateSettingID(ctx)
-	case financecommission.FieldCnyCommissionAmount:
-		return m.OldCnyCommissionAmount(ctx)
-	case financecommission.FieldAdjustmentSequence:
-		return m.OldAdjustmentSequence(ctx)
-	case financecommission.FieldNote:
-		return m.OldNote(ctx)
-	case financecommission.FieldVersion:
-		return m.OldVersion(ctx)
-	case financecommission.FieldConfirmedAt:
-		return m.OldConfirmedAt(ctx)
-	case financecommission.FieldConfirmedBy:
-		return m.OldConfirmedBy(ctx)
-	case financecommission.FieldPaidAmount:
-		return m.OldPaidAmount(ctx)
-	case financecommission.FieldPaymentKey:
-		return m.OldPaymentKey(ctx)
-	case financecommission.FieldPaymentFingerprint:
-		return m.OldPaymentFingerprint(ctx)
-	case financecommission.FieldPaymentSnapshot:
-		return m.OldPaymentSnapshot(ctx)
-	case financecommission.FieldPaidAt:
-		return m.OldPaidAt(ctx)
-	case financecommission.FieldPaidBy:
-		return m.OldPaidBy(ctx)
-	case financecommission.FieldCancelledAt:
-		return m.OldCancelledAt(ctx)
-	case financecommission.FieldCancelledBy:
-		return m.OldCancelledBy(ctx)
-	case financecommission.FieldCancellationReason:
-		return m.OldCancellationReason(ctx)
-	}
-	return nil, fmt.Errorf("unknown FinanceCommission field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *FinanceCommissionMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case financecommission.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case financecommission.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	case financecommission.FieldSearchKeywords:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSearchKeywords(v)
-		return nil
-	case financecommission.FieldOrganizationID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrganizationID(v)
-		return nil
-	case financecommission.FieldCommissionNo:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCommissionNo(v)
-		return nil
-	case financecommission.FieldIdempotencyKey:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetIdempotencyKey(v)
-		return nil
-	case financecommission.FieldVerificationID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetVerificationID(v)
-		return nil
-	case financecommission.FieldVerificationNo:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetVerificationNo(v)
-		return nil
-	case financecommission.FieldNettingID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetNettingID(v)
-		return nil
-	case financecommission.FieldNettingNo:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetNettingNo(v)
-		return nil
-	case financecommission.FieldEmployeeID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEmployeeID(v)
-		return nil
-	case financecommission.FieldEmployeeName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEmployeeName(v)
-		return nil
-	case financecommission.FieldCustomerCount:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCustomerCount(v)
-		return nil
-	case financecommission.FieldOrderCount:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderCount(v)
-		return nil
-	case financecommission.FieldFeeCount:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFeeCount(v)
-		return nil
-	case financecommission.FieldRuleID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRuleID(v)
-		return nil
-	case financecommission.FieldRuleName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRuleName(v)
-		return nil
-	case financecommission.FieldPersonnelRole:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPersonnelRole(v)
-		return nil
-	case financecommission.FieldCalculationBasis:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCalculationBasis(v)
-		return nil
-	case financecommission.FieldRuleVersion:
-		v, ok := value.(uint64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRuleVersion(v)
-		return nil
-	case financecommission.FieldCalculationVersion:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCalculationVersion(v)
-		return nil
-	case financecommission.FieldSourceFingerprint:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceFingerprint(v)
-		return nil
-	case financecommission.FieldStatus:
-		v, ok := value.(financecommission.Status)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case financecommission.FieldBaseCurrency:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBaseCurrency(v)
-		return nil
-	case financecommission.FieldRealizedRevenue:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRealizedRevenue(v)
-		return nil
-	case financecommission.FieldAllocatedCost:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAllocatedCost(v)
-		return nil
-	case financecommission.FieldRealizedProfit:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRealizedProfit(v)
-		return nil
-	case financecommission.FieldCommissionBaseAmount:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCommissionBaseAmount(v)
-		return nil
-	case financecommission.FieldRatePercent:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRatePercent(v)
-		return nil
-	case financecommission.FieldCommissionAmount:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCommissionAmount(v)
-		return nil
-	case financecommission.FieldCommissionDate:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCommissionDate(v)
-		return nil
-	case financecommission.FieldCnyExchangeRate:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCnyExchangeRate(v)
-		return nil
-	case financecommission.FieldCnyExchangeRateSource:
-		v, ok := value.(financecommission.CnyExchangeRateSource)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCnyExchangeRateSource(v)
-		return nil
-	case financecommission.FieldCnyExchangeRateDate:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCnyExchangeRateDate(v)
-		return nil
-	case financecommission.FieldCnyExchangeRateSettingID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCnyExchangeRateSettingID(v)
-		return nil
-	case financecommission.FieldCnyCommissionAmount:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCnyCommissionAmount(v)
-		return nil
-	case financecommission.FieldAdjustmentSequence:
-		v, ok := value.(uint64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAdjustmentSequence(v)
-		return nil
-	case financecommission.FieldNote:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetNote(v)
-		return nil
-	case financecommission.FieldVersion:
-		v, ok := value.(uint64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetVersion(v)
-		return nil
-	case financecommission.FieldConfirmedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConfirmedAt(v)
-		return nil
-	case financecommission.FieldConfirmedBy:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConfirmedBy(v)
-		return nil
-	case financecommission.FieldPaidAmount:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPaidAmount(v)
-		return nil
-	case financecommission.FieldPaymentKey:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPaymentKey(v)
-		return nil
-	case financecommission.FieldPaymentFingerprint:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPaymentFingerprint(v)
-		return nil
-	case financecommission.FieldPaymentSnapshot:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPaymentSnapshot(v)
-		return nil
-	case financecommission.FieldPaidAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPaidAt(v)
-		return nil
-	case financecommission.FieldPaidBy:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPaidBy(v)
-		return nil
-	case financecommission.FieldCancelledAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancelledAt(v)
-		return nil
-	case financecommission.FieldCancelledBy:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancelledBy(v)
-		return nil
-	case financecommission.FieldCancellationReason:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancellationReason(v)
-		return nil
-	}
-	return fmt.Errorf("unknown FinanceCommission field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *FinanceCommissionMutation) AddedFields() []string {
-	var fields []string
-	if m.addcustomer_count != nil {
-		fields = append(fields, financecommission.FieldCustomerCount)
-	}
-	if m.addorder_count != nil {
-		fields = append(fields, financecommission.FieldOrderCount)
-	}
-	if m.addfee_count != nil {
-		fields = append(fields, financecommission.FieldFeeCount)
-	}
-	if m.addrule_version != nil {
-		fields = append(fields, financecommission.FieldRuleVersion)
-	}
-	if m.addadjustment_sequence != nil {
-		fields = append(fields, financecommission.FieldAdjustmentSequence)
-	}
-	if m.addversion != nil {
-		fields = append(fields, financecommission.FieldVersion)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *FinanceCommissionMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case financecommission.FieldCustomerCount:
-		return m.AddedCustomerCount()
-	case financecommission.FieldOrderCount:
-		return m.AddedOrderCount()
-	case financecommission.FieldFeeCount:
-		return m.AddedFeeCount()
-	case financecommission.FieldRuleVersion:
-		return m.AddedRuleVersion()
-	case financecommission.FieldAdjustmentSequence:
-		return m.AddedAdjustmentSequence()
-	case financecommission.FieldVersion:
-		return m.AddedVersion()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *FinanceCommissionMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case financecommission.FieldCustomerCount:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddCustomerCount(v)
-		return nil
-	case financecommission.FieldOrderCount:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddOrderCount(v)
-		return nil
-	case financecommission.FieldFeeCount:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddFeeCount(v)
-		return nil
-	case financecommission.FieldRuleVersion:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddRuleVersion(v)
-		return nil
-	case financecommission.FieldAdjustmentSequence:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddAdjustmentSequence(v)
-		return nil
-	case financecommission.FieldVersion:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddVersion(v)
-		return nil
-	}
-	return fmt.Errorf("unknown FinanceCommission numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *FinanceCommissionMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(financecommission.FieldVerificationID) {
-		fields = append(fields, financecommission.FieldVerificationID)
-	}
-	if m.FieldCleared(financecommission.FieldVerificationNo) {
-		fields = append(fields, financecommission.FieldVerificationNo)
-	}
-	if m.FieldCleared(financecommission.FieldNettingID) {
-		fields = append(fields, financecommission.FieldNettingID)
-	}
-	if m.FieldCleared(financecommission.FieldNettingNo) {
-		fields = append(fields, financecommission.FieldNettingNo)
-	}
-	if m.FieldCleared(financecommission.FieldRuleID) {
-		fields = append(fields, financecommission.FieldRuleID)
-	}
-	if m.FieldCleared(financecommission.FieldRuleName) {
-		fields = append(fields, financecommission.FieldRuleName)
-	}
-	if m.FieldCleared(financecommission.FieldPersonnelRole) {
-		fields = append(fields, financecommission.FieldPersonnelRole)
-	}
-	if m.FieldCleared(financecommission.FieldCalculationBasis) {
-		fields = append(fields, financecommission.FieldCalculationBasis)
-	}
-	if m.FieldCleared(financecommission.FieldCnyExchangeRateSettingID) {
-		fields = append(fields, financecommission.FieldCnyExchangeRateSettingID)
-	}
-	if m.FieldCleared(financecommission.FieldNote) {
-		fields = append(fields, financecommission.FieldNote)
-	}
-	if m.FieldCleared(financecommission.FieldConfirmedAt) {
-		fields = append(fields, financecommission.FieldConfirmedAt)
-	}
-	if m.FieldCleared(financecommission.FieldConfirmedBy) {
-		fields = append(fields, financecommission.FieldConfirmedBy)
-	}
-	if m.FieldCleared(financecommission.FieldPaidAmount) {
-		fields = append(fields, financecommission.FieldPaidAmount)
-	}
-	if m.FieldCleared(financecommission.FieldPaymentKey) {
-		fields = append(fields, financecommission.FieldPaymentKey)
-	}
-	if m.FieldCleared(financecommission.FieldPaymentFingerprint) {
-		fields = append(fields, financecommission.FieldPaymentFingerprint)
-	}
-	if m.FieldCleared(financecommission.FieldPaymentSnapshot) {
-		fields = append(fields, financecommission.FieldPaymentSnapshot)
-	}
-	if m.FieldCleared(financecommission.FieldPaidAt) {
-		fields = append(fields, financecommission.FieldPaidAt)
-	}
-	if m.FieldCleared(financecommission.FieldPaidBy) {
-		fields = append(fields, financecommission.FieldPaidBy)
-	}
-	if m.FieldCleared(financecommission.FieldCancelledAt) {
-		fields = append(fields, financecommission.FieldCancelledAt)
-	}
-	if m.FieldCleared(financecommission.FieldCancelledBy) {
-		fields = append(fields, financecommission.FieldCancelledBy)
-	}
-	if m.FieldCleared(financecommission.FieldCancellationReason) {
-		fields = append(fields, financecommission.FieldCancellationReason)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *FinanceCommissionMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *FinanceCommissionMutation) ClearField(name string) error {
-	switch name {
-	case financecommission.FieldVerificationID:
-		m.ClearVerificationID()
-		return nil
-	case financecommission.FieldVerificationNo:
-		m.ClearVerificationNo()
-		return nil
-	case financecommission.FieldNettingID:
-		m.ClearNettingID()
-		return nil
-	case financecommission.FieldNettingNo:
-		m.ClearNettingNo()
-		return nil
-	case financecommission.FieldRuleID:
-		m.ClearRuleID()
-		return nil
-	case financecommission.FieldRuleName:
-		m.ClearRuleName()
-		return nil
-	case financecommission.FieldPersonnelRole:
-		m.ClearPersonnelRole()
-		return nil
-	case financecommission.FieldCalculationBasis:
-		m.ClearCalculationBasis()
-		return nil
-	case financecommission.FieldCnyExchangeRateSettingID:
-		m.ClearCnyExchangeRateSettingID()
-		return nil
-	case financecommission.FieldNote:
-		m.ClearNote()
-		return nil
-	case financecommission.FieldConfirmedAt:
-		m.ClearConfirmedAt()
-		return nil
-	case financecommission.FieldConfirmedBy:
-		m.ClearConfirmedBy()
-		return nil
-	case financecommission.FieldPaidAmount:
-		m.ClearPaidAmount()
-		return nil
-	case financecommission.FieldPaymentKey:
-		m.ClearPaymentKey()
-		return nil
-	case financecommission.FieldPaymentFingerprint:
-		m.ClearPaymentFingerprint()
-		return nil
-	case financecommission.FieldPaymentSnapshot:
-		m.ClearPaymentSnapshot()
-		return nil
-	case financecommission.FieldPaidAt:
-		m.ClearPaidAt()
-		return nil
-	case financecommission.FieldPaidBy:
-		m.ClearPaidBy()
-		return nil
-	case financecommission.FieldCancelledAt:
-		m.ClearCancelledAt()
-		return nil
-	case financecommission.FieldCancelledBy:
-		m.ClearCancelledBy()
-		return nil
-	case financecommission.FieldCancellationReason:
-		m.ClearCancellationReason()
-		return nil
-	}
-	return fmt.Errorf("unknown FinanceCommission nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *FinanceCommissionMutation) ResetField(name string) error {
-	switch name {
-	case financecommission.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case financecommission.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	case financecommission.FieldSearchKeywords:
-		m.ResetSearchKeywords()
-		return nil
-	case financecommission.FieldOrganizationID:
-		m.ResetOrganizationID()
-		return nil
-	case financecommission.FieldCommissionNo:
-		m.ResetCommissionNo()
-		return nil
-	case financecommission.FieldIdempotencyKey:
-		m.ResetIdempotencyKey()
-		return nil
-	case financecommission.FieldVerificationID:
-		m.ResetVerificationID()
-		return nil
-	case financecommission.FieldVerificationNo:
-		m.ResetVerificationNo()
-		return nil
-	case financecommission.FieldNettingID:
-		m.ResetNettingID()
-		return nil
-	case financecommission.FieldNettingNo:
-		m.ResetNettingNo()
-		return nil
-	case financecommission.FieldEmployeeID:
-		m.ResetEmployeeID()
-		return nil
-	case financecommission.FieldEmployeeName:
-		m.ResetEmployeeName()
-		return nil
-	case financecommission.FieldCustomerCount:
-		m.ResetCustomerCount()
-		return nil
-	case financecommission.FieldOrderCount:
-		m.ResetOrderCount()
-		return nil
-	case financecommission.FieldFeeCount:
-		m.ResetFeeCount()
-		return nil
-	case financecommission.FieldRuleID:
-		m.ResetRuleID()
-		return nil
-	case financecommission.FieldRuleName:
-		m.ResetRuleName()
-		return nil
-	case financecommission.FieldPersonnelRole:
-		m.ResetPersonnelRole()
-		return nil
-	case financecommission.FieldCalculationBasis:
-		m.ResetCalculationBasis()
-		return nil
-	case financecommission.FieldRuleVersion:
-		m.ResetRuleVersion()
-		return nil
-	case financecommission.FieldCalculationVersion:
-		m.ResetCalculationVersion()
-		return nil
-	case financecommission.FieldSourceFingerprint:
-		m.ResetSourceFingerprint()
-		return nil
-	case financecommission.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case financecommission.FieldBaseCurrency:
-		m.ResetBaseCurrency()
-		return nil
-	case financecommission.FieldRealizedRevenue:
-		m.ResetRealizedRevenue()
-		return nil
-	case financecommission.FieldAllocatedCost:
-		m.ResetAllocatedCost()
-		return nil
-	case financecommission.FieldRealizedProfit:
-		m.ResetRealizedProfit()
-		return nil
-	case financecommission.FieldCommissionBaseAmount:
-		m.ResetCommissionBaseAmount()
-		return nil
-	case financecommission.FieldRatePercent:
-		m.ResetRatePercent()
-		return nil
-	case financecommission.FieldCommissionAmount:
-		m.ResetCommissionAmount()
-		return nil
-	case financecommission.FieldCommissionDate:
-		m.ResetCommissionDate()
-		return nil
-	case financecommission.FieldCnyExchangeRate:
-		m.ResetCnyExchangeRate()
-		return nil
-	case financecommission.FieldCnyExchangeRateSource:
-		m.ResetCnyExchangeRateSource()
-		return nil
-	case financecommission.FieldCnyExchangeRateDate:
-		m.ResetCnyExchangeRateDate()
-		return nil
-	case financecommission.FieldCnyExchangeRateSettingID:
-		m.ResetCnyExchangeRateSettingID()
-		return nil
-	case financecommission.FieldCnyCommissionAmount:
-		m.ResetCnyCommissionAmount()
-		return nil
-	case financecommission.FieldAdjustmentSequence:
-		m.ResetAdjustmentSequence()
-		return nil
-	case financecommission.FieldNote:
-		m.ResetNote()
-		return nil
-	case financecommission.FieldVersion:
-		m.ResetVersion()
-		return nil
-	case financecommission.FieldConfirmedAt:
-		m.ResetConfirmedAt()
-		return nil
-	case financecommission.FieldConfirmedBy:
-		m.ResetConfirmedBy()
-		return nil
-	case financecommission.FieldPaidAmount:
-		m.ResetPaidAmount()
-		return nil
-	case financecommission.FieldPaymentKey:
-		m.ResetPaymentKey()
-		return nil
-	case financecommission.FieldPaymentFingerprint:
-		m.ResetPaymentFingerprint()
-		return nil
-	case financecommission.FieldPaymentSnapshot:
-		m.ResetPaymentSnapshot()
-		return nil
-	case financecommission.FieldPaidAt:
-		m.ResetPaidAt()
-		return nil
-	case financecommission.FieldPaidBy:
-		m.ResetPaidBy()
-		return nil
-	case financecommission.FieldCancelledAt:
-		m.ResetCancelledAt()
-		return nil
-	case financecommission.FieldCancelledBy:
-		m.ResetCancelledBy()
-		return nil
-	case financecommission.FieldCancellationReason:
-		m.ResetCancellationReason()
-		return nil
-	}
-	return fmt.Errorf("unknown FinanceCommission field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *FinanceCommissionMutation) AddedEdges() []string {
-	edges := make([]string, 0, 11)
-	if m.organization != nil {
-		edges = append(edges, financecommission.EdgeOrganization)
-	}
-	if m.verification != nil {
-		edges = append(edges, financecommission.EdgeVerification)
-	}
-	if m.netting != nil {
-		edges = append(edges, financecommission.EdgeNetting)
-	}
-	if m.employee != nil {
-		edges = append(edges, financecommission.EdgeEmployee)
-	}
-	if m.rule != nil {
-		edges = append(edges, financecommission.EdgeRule)
-	}
-	if m.confirmed_by_user != nil {
-		edges = append(edges, financecommission.EdgeConfirmedByUser)
-	}
-	if m.paid_by_user != nil {
-		edges = append(edges, financecommission.EdgePaidByUser)
-	}
-	if m.cancelled_by_user != nil {
-		edges = append(edges, financecommission.EdgeCancelledByUser)
-	}
-	if m.lines != nil {
-		edges = append(edges, financecommission.EdgeLines)
-	}
-	if m.adjustments != nil {
-		edges = append(edges, financecommission.EdgeAdjustments)
-	}
-	if m.application_lines != nil {
-		edges = append(edges, financecommission.EdgeApplicationLines)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *FinanceCommissionMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case financecommission.EdgeOrganization:
-		if id := m.organization; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommission.EdgeVerification:
-		if id := m.verification; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommission.EdgeNetting:
-		if id := m.netting; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommission.EdgeEmployee:
-		if id := m.employee; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommission.EdgeRule:
-		if id := m.rule; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommission.EdgeConfirmedByUser:
-		if id := m.confirmed_by_user; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommission.EdgePaidByUser:
-		if id := m.paid_by_user; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommission.EdgeCancelledByUser:
-		if id := m.cancelled_by_user; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommission.EdgeLines:
-		ids := make([]ent.Value, 0, len(m.lines))
-		for id := range m.lines {
-			ids = append(ids, id)
-		}
-		return ids
-	case financecommission.EdgeAdjustments:
-		ids := make([]ent.Value, 0, len(m.adjustments))
-		for id := range m.adjustments {
-			ids = append(ids, id)
-		}
-		return ids
-	case financecommission.EdgeApplicationLines:
-		ids := make([]ent.Value, 0, len(m.application_lines))
-		for id := range m.application_lines {
-			ids = append(ids, id)
-		}
-		return ids
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *FinanceCommissionMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 11)
-	if m.removedlines != nil {
-		edges = append(edges, financecommission.EdgeLines)
-	}
-	if m.removedadjustments != nil {
-		edges = append(edges, financecommission.EdgeAdjustments)
-	}
-	if m.removedapplication_lines != nil {
-		edges = append(edges, financecommission.EdgeApplicationLines)
-	}
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *FinanceCommissionMutation) RemovedIDs(name string) []ent.Value {
-	switch name {
-	case financecommission.EdgeLines:
-		ids := make([]ent.Value, 0, len(m.removedlines))
-		for id := range m.removedlines {
-			ids = append(ids, id)
-		}
-		return ids
-	case financecommission.EdgeAdjustments:
-		ids := make([]ent.Value, 0, len(m.removedadjustments))
-		for id := range m.removedadjustments {
-			ids = append(ids, id)
-		}
-		return ids
-	case financecommission.EdgeApplicationLines:
-		ids := make([]ent.Value, 0, len(m.removedapplication_lines))
-		for id := range m.removedapplication_lines {
-			ids = append(ids, id)
-		}
-		return ids
-	}
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *FinanceCommissionMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 11)
-	if m.clearedorganization {
-		edges = append(edges, financecommission.EdgeOrganization)
-	}
-	if m.clearedverification {
-		edges = append(edges, financecommission.EdgeVerification)
-	}
-	if m.clearednetting {
-		edges = append(edges, financecommission.EdgeNetting)
-	}
-	if m.clearedemployee {
-		edges = append(edges, financecommission.EdgeEmployee)
-	}
-	if m.clearedrule {
-		edges = append(edges, financecommission.EdgeRule)
-	}
-	if m.clearedconfirmed_by_user {
-		edges = append(edges, financecommission.EdgeConfirmedByUser)
-	}
-	if m.clearedpaid_by_user {
-		edges = append(edges, financecommission.EdgePaidByUser)
-	}
-	if m.clearedcancelled_by_user {
-		edges = append(edges, financecommission.EdgeCancelledByUser)
-	}
-	if m.clearedlines {
-		edges = append(edges, financecommission.EdgeLines)
-	}
-	if m.clearedadjustments {
-		edges = append(edges, financecommission.EdgeAdjustments)
-	}
-	if m.clearedapplication_lines {
-		edges = append(edges, financecommission.EdgeApplicationLines)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *FinanceCommissionMutation) EdgeCleared(name string) bool {
-	switch name {
-	case financecommission.EdgeOrganization:
-		return m.clearedorganization
-	case financecommission.EdgeVerification:
-		return m.clearedverification
-	case financecommission.EdgeNetting:
-		return m.clearednetting
-	case financecommission.EdgeEmployee:
-		return m.clearedemployee
-	case financecommission.EdgeRule:
-		return m.clearedrule
-	case financecommission.EdgeConfirmedByUser:
-		return m.clearedconfirmed_by_user
-	case financecommission.EdgePaidByUser:
-		return m.clearedpaid_by_user
-	case financecommission.EdgeCancelledByUser:
-		return m.clearedcancelled_by_user
-	case financecommission.EdgeLines:
-		return m.clearedlines
-	case financecommission.EdgeAdjustments:
-		return m.clearedadjustments
-	case financecommission.EdgeApplicationLines:
-		return m.clearedapplication_lines
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *FinanceCommissionMutation) ClearEdge(name string) error {
-	switch name {
-	case financecommission.EdgeOrganization:
-		m.ClearOrganization()
-		return nil
-	case financecommission.EdgeVerification:
-		m.ClearVerification()
-		return nil
-	case financecommission.EdgeNetting:
-		m.ClearNetting()
-		return nil
-	case financecommission.EdgeEmployee:
-		m.ClearEmployee()
-		return nil
-	case financecommission.EdgeRule:
-		m.ClearRule()
-		return nil
-	case financecommission.EdgeConfirmedByUser:
-		m.ClearConfirmedByUser()
-		return nil
-	case financecommission.EdgePaidByUser:
-		m.ClearPaidByUser()
-		return nil
-	case financecommission.EdgeCancelledByUser:
-		m.ClearCancelledByUser()
-		return nil
-	}
-	return fmt.Errorf("unknown FinanceCommission unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *FinanceCommissionMutation) ResetEdge(name string) error {
-	switch name {
-	case financecommission.EdgeOrganization:
-		m.ResetOrganization()
-		return nil
-	case financecommission.EdgeVerification:
-		m.ResetVerification()
-		return nil
-	case financecommission.EdgeNetting:
-		m.ResetNetting()
-		return nil
-	case financecommission.EdgeEmployee:
-		m.ResetEmployee()
-		return nil
-	case financecommission.EdgeRule:
-		m.ResetRule()
-		return nil
-	case financecommission.EdgeConfirmedByUser:
-		m.ResetConfirmedByUser()
-		return nil
-	case financecommission.EdgePaidByUser:
-		m.ResetPaidByUser()
-		return nil
-	case financecommission.EdgeCancelledByUser:
-		m.ResetCancelledByUser()
-		return nil
-	case financecommission.EdgeLines:
-		m.ResetLines()
-		return nil
-	case financecommission.EdgeAdjustments:
-		m.ResetAdjustments()
-		return nil
-	case financecommission.EdgeApplicationLines:
-		m.ResetApplicationLines()
-		return nil
-	}
-	return fmt.Errorf("unknown FinanceCommission edge %s", name)
-}
-
-// FinanceCommissionAdjustmentMutation represents an operation that mutates the FinanceCommissionAdjustment nodes in the graph.
-type FinanceCommissionAdjustmentMutation struct {
-	config
-	op                                          Op
-	typ                                         string
-	id                                          *uuid.UUID
-	created_at                                  *time.Time
-	updated_at                                  *time.Time
-	adjustment_no                               *string
-	idempotency_key                             *string
-	commission_no                               *string
-	order_no                                    *string
-	employee_name                               *string
-	source_type                                 *financecommissionadjustment.SourceType
-	direction                                   *financecommissionadjustment.Direction
-	status                                      *financecommissionadjustment.Status
-	base_currency                               *string
-	amount                                      *string
-	reason                                      *string
-	note                                        *string
-	version                                     *uint64
-	addversion                                  *int64
-	confirmed_at                                *time.Time
-	execution_method                            *financecommissionadjustment.ExecutionMethod
-	parent_payment_id                           *uuid.UUID
-	paid_at                                     *time.Time
-	cancelled_at                                *time.Time
-	cancellation_reason                         *string
-	clearedFields                               map[string]struct{}
-	organization                                *uuid.UUID
-	clearedorganization                         bool
-	commission                                  *uuid.UUID
-	clearedcommission                           bool
-	_order                                      *uuid.UUID
-	cleared_order                               bool
-	employee                                    *uuid.UUID
-	clearedemployee                             bool
-	source_verification                         *uuid.UUID
-	clearedsource_verification                  bool
-	source_fee_supplement_request               *uuid.UUID
-	clearedsource_fee_supplement_request        bool
-	source_fee_correction_request               *uuid.UUID
-	clearedsource_fee_correction_request        bool
-	superseded_by_fee_correction_request        *uuid.UUID
-	clearedsuperseded_by_fee_correction_request bool
-	source_netting                              *uuid.UUID
-	clearedsource_netting                       bool
-	confirmed_by_user                           *uuid.UUID
-	clearedconfirmed_by_user                    bool
-	paid_by_user                                *uuid.UUID
-	clearedpaid_by_user                         bool
-	cancelled_by_user                           *uuid.UUID
-	clearedcancelled_by_user                    bool
-	done                                        bool
-	oldValue                                    func(context.Context) (*FinanceCommissionAdjustment, error)
-	predicates                                  []predicate.FinanceCommissionAdjustment
-}
-
-var _ ent.Mutation = (*FinanceCommissionAdjustmentMutation)(nil)
-
-// financecommissionadjustmentOption allows management of the mutation configuration using functional options.
-type financecommissionadjustmentOption func(*FinanceCommissionAdjustmentMutation)
-
-// newFinanceCommissionAdjustmentMutation creates new mutation for the FinanceCommissionAdjustment entity.
-func newFinanceCommissionAdjustmentMutation(c config, op Op, opts ...financecommissionadjustmentOption) *FinanceCommissionAdjustmentMutation {
-	m := &FinanceCommissionAdjustmentMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeFinanceCommissionAdjustment,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withFinanceCommissionAdjustmentID sets the ID field of the mutation.
-func withFinanceCommissionAdjustmentID(id uuid.UUID) financecommissionadjustmentOption {
-	return func(m *FinanceCommissionAdjustmentMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *FinanceCommissionAdjustment
-		)
-		m.oldValue = func(ctx context.Context) (*FinanceCommissionAdjustment, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().FinanceCommissionAdjustment.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withFinanceCommissionAdjustment sets the old FinanceCommissionAdjustment of the mutation.
-func withFinanceCommissionAdjustment(node *FinanceCommissionAdjustment) financecommissionadjustmentOption {
-	return func(m *FinanceCommissionAdjustmentMutation) {
-		m.oldValue = func(context.Context) (*FinanceCommissionAdjustment, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m FinanceCommissionAdjustmentMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m FinanceCommissionAdjustmentMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of FinanceCommissionAdjustment entities.
-func (m *FinanceCommissionAdjustmentMutation) SetID(id uuid.UUID) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *FinanceCommissionAdjustmentMutation) ID() (id uuid.UUID, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *FinanceCommissionAdjustmentMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []uuid.UUID{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().FinanceCommissionAdjustment.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *FinanceCommissionAdjustmentMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *FinanceCommissionAdjustmentMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetOrganizationID sets the "organization_id" field.
-func (m *FinanceCommissionAdjustmentMutation) SetOrganizationID(u uuid.UUID) {
-	m.organization = &u
-}
-
-// OrganizationID returns the value of the "organization_id" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) OrganizationID() (r uuid.UUID, exists bool) {
-	v := m.organization
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOrganizationID returns the old "organization_id" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldOrganizationID(ctx context.Context) (v uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOrganizationID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOrganizationID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOrganizationID: %w", err)
-	}
-	return oldValue.OrganizationID, nil
-}
-
-// ResetOrganizationID resets all changes to the "organization_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetOrganizationID() {
-	m.organization = nil
-}
-
-// SetCommissionID sets the "commission_id" field.
-func (m *FinanceCommissionAdjustmentMutation) SetCommissionID(u uuid.UUID) {
-	m.commission = &u
-}
-
-// CommissionID returns the value of the "commission_id" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) CommissionID() (r uuid.UUID, exists bool) {
-	v := m.commission
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCommissionID returns the old "commission_id" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldCommissionID(ctx context.Context) (v uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCommissionID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCommissionID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCommissionID: %w", err)
-	}
-	return oldValue.CommissionID, nil
-}
-
-// ResetCommissionID resets all changes to the "commission_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetCommissionID() {
-	m.commission = nil
-}
-
-// SetOrderID sets the "order_id" field.
-func (m *FinanceCommissionAdjustmentMutation) SetOrderID(u uuid.UUID) {
-	m._order = &u
-}
-
-// OrderID returns the value of the "order_id" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) OrderID() (r uuid.UUID, exists bool) {
-	v := m._order
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOrderID returns the old "order_id" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldOrderID(ctx context.Context) (v uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOrderID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOrderID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOrderID: %w", err)
-	}
-	return oldValue.OrderID, nil
-}
-
-// ResetOrderID resets all changes to the "order_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetOrderID() {
-	m._order = nil
-}
-
-// SetAdjustmentNo sets the "adjustment_no" field.
-func (m *FinanceCommissionAdjustmentMutation) SetAdjustmentNo(s string) {
-	m.adjustment_no = &s
-}
-
-// AdjustmentNo returns the value of the "adjustment_no" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) AdjustmentNo() (r string, exists bool) {
-	v := m.adjustment_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAdjustmentNo returns the old "adjustment_no" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldAdjustmentNo(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAdjustmentNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAdjustmentNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAdjustmentNo: %w", err)
-	}
-	return oldValue.AdjustmentNo, nil
-}
-
-// ResetAdjustmentNo resets all changes to the "adjustment_no" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetAdjustmentNo() {
-	m.adjustment_no = nil
-}
-
-// SetIdempotencyKey sets the "idempotency_key" field.
-func (m *FinanceCommissionAdjustmentMutation) SetIdempotencyKey(s string) {
-	m.idempotency_key = &s
-}
-
-// IdempotencyKey returns the value of the "idempotency_key" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) IdempotencyKey() (r string, exists bool) {
-	v := m.idempotency_key
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldIdempotencyKey returns the old "idempotency_key" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldIdempotencyKey(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldIdempotencyKey is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldIdempotencyKey requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldIdempotencyKey: %w", err)
-	}
-	return oldValue.IdempotencyKey, nil
-}
-
-// ResetIdempotencyKey resets all changes to the "idempotency_key" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetIdempotencyKey() {
-	m.idempotency_key = nil
-}
-
-// SetCommissionNo sets the "commission_no" field.
-func (m *FinanceCommissionAdjustmentMutation) SetCommissionNo(s string) {
-	m.commission_no = &s
-}
-
-// CommissionNo returns the value of the "commission_no" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) CommissionNo() (r string, exists bool) {
-	v := m.commission_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCommissionNo returns the old "commission_no" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldCommissionNo(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCommissionNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCommissionNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCommissionNo: %w", err)
-	}
-	return oldValue.CommissionNo, nil
-}
-
-// ResetCommissionNo resets all changes to the "commission_no" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetCommissionNo() {
-	m.commission_no = nil
-}
-
-// SetOrderNo sets the "order_no" field.
-func (m *FinanceCommissionAdjustmentMutation) SetOrderNo(s string) {
-	m.order_no = &s
-}
-
-// OrderNo returns the value of the "order_no" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) OrderNo() (r string, exists bool) {
-	v := m.order_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOrderNo returns the old "order_no" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldOrderNo(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOrderNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOrderNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOrderNo: %w", err)
-	}
-	return oldValue.OrderNo, nil
-}
-
-// ResetOrderNo resets all changes to the "order_no" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetOrderNo() {
-	m.order_no = nil
-}
-
-// SetEmployeeID sets the "employee_id" field.
-func (m *FinanceCommissionAdjustmentMutation) SetEmployeeID(u uuid.UUID) {
-	m.employee = &u
-}
-
-// EmployeeID returns the value of the "employee_id" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) EmployeeID() (r uuid.UUID, exists bool) {
-	v := m.employee
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldEmployeeID returns the old "employee_id" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldEmployeeID(ctx context.Context) (v uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEmployeeID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEmployeeID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEmployeeID: %w", err)
-	}
-	return oldValue.EmployeeID, nil
-}
-
-// ResetEmployeeID resets all changes to the "employee_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetEmployeeID() {
-	m.employee = nil
-}
-
-// SetEmployeeName sets the "employee_name" field.
-func (m *FinanceCommissionAdjustmentMutation) SetEmployeeName(s string) {
-	m.employee_name = &s
-}
-
-// EmployeeName returns the value of the "employee_name" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) EmployeeName() (r string, exists bool) {
-	v := m.employee_name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldEmployeeName returns the old "employee_name" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldEmployeeName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEmployeeName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEmployeeName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEmployeeName: %w", err)
-	}
-	return oldValue.EmployeeName, nil
-}
-
-// ResetEmployeeName resets all changes to the "employee_name" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetEmployeeName() {
-	m.employee_name = nil
-}
-
-// SetSourceType sets the "source_type" field.
-func (m *FinanceCommissionAdjustmentMutation) SetSourceType(ft financecommissionadjustment.SourceType) {
-	m.source_type = &ft
-}
-
-// SourceType returns the value of the "source_type" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) SourceType() (r financecommissionadjustment.SourceType, exists bool) {
-	v := m.source_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceType returns the old "source_type" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldSourceType(ctx context.Context) (v financecommissionadjustment.SourceType, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceType is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceType requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceType: %w", err)
-	}
-	return oldValue.SourceType, nil
-}
-
-// ResetSourceType resets all changes to the "source_type" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetSourceType() {
-	m.source_type = nil
-}
-
-// SetSourceVerificationID sets the "source_verification_id" field.
-func (m *FinanceCommissionAdjustmentMutation) SetSourceVerificationID(u uuid.UUID) {
-	m.source_verification = &u
-}
-
-// SourceVerificationID returns the value of the "source_verification_id" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) SourceVerificationID() (r uuid.UUID, exists bool) {
-	v := m.source_verification
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceVerificationID returns the old "source_verification_id" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldSourceVerificationID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceVerificationID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceVerificationID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceVerificationID: %w", err)
-	}
-	return oldValue.SourceVerificationID, nil
-}
-
-// ClearSourceVerificationID clears the value of the "source_verification_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearSourceVerificationID() {
-	m.source_verification = nil
-	m.clearedFields[financecommissionadjustment.FieldSourceVerificationID] = struct{}{}
-}
-
-// SourceVerificationIDCleared returns if the "source_verification_id" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) SourceVerificationIDCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldSourceVerificationID]
-	return ok
-}
-
-// ResetSourceVerificationID resets all changes to the "source_verification_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetSourceVerificationID() {
-	m.source_verification = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldSourceVerificationID)
-}
-
-// SetSourceFeeSupplementRequestID sets the "source_fee_supplement_request_id" field.
-func (m *FinanceCommissionAdjustmentMutation) SetSourceFeeSupplementRequestID(u uuid.UUID) {
-	m.source_fee_supplement_request = &u
-}
-
-// SourceFeeSupplementRequestID returns the value of the "source_fee_supplement_request_id" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) SourceFeeSupplementRequestID() (r uuid.UUID, exists bool) {
-	v := m.source_fee_supplement_request
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceFeeSupplementRequestID returns the old "source_fee_supplement_request_id" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldSourceFeeSupplementRequestID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceFeeSupplementRequestID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceFeeSupplementRequestID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceFeeSupplementRequestID: %w", err)
-	}
-	return oldValue.SourceFeeSupplementRequestID, nil
-}
-
-// ClearSourceFeeSupplementRequestID clears the value of the "source_fee_supplement_request_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearSourceFeeSupplementRequestID() {
-	m.source_fee_supplement_request = nil
-	m.clearedFields[financecommissionadjustment.FieldSourceFeeSupplementRequestID] = struct{}{}
-}
-
-// SourceFeeSupplementRequestIDCleared returns if the "source_fee_supplement_request_id" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) SourceFeeSupplementRequestIDCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldSourceFeeSupplementRequestID]
-	return ok
-}
-
-// ResetSourceFeeSupplementRequestID resets all changes to the "source_fee_supplement_request_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetSourceFeeSupplementRequestID() {
-	m.source_fee_supplement_request = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldSourceFeeSupplementRequestID)
-}
-
-// SetSourceFeeCorrectionRequestID sets the "source_fee_correction_request_id" field.
-func (m *FinanceCommissionAdjustmentMutation) SetSourceFeeCorrectionRequestID(u uuid.UUID) {
-	m.source_fee_correction_request = &u
-}
-
-// SourceFeeCorrectionRequestID returns the value of the "source_fee_correction_request_id" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) SourceFeeCorrectionRequestID() (r uuid.UUID, exists bool) {
-	v := m.source_fee_correction_request
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceFeeCorrectionRequestID returns the old "source_fee_correction_request_id" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldSourceFeeCorrectionRequestID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceFeeCorrectionRequestID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceFeeCorrectionRequestID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceFeeCorrectionRequestID: %w", err)
-	}
-	return oldValue.SourceFeeCorrectionRequestID, nil
-}
-
-// ClearSourceFeeCorrectionRequestID clears the value of the "source_fee_correction_request_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearSourceFeeCorrectionRequestID() {
-	m.source_fee_correction_request = nil
-	m.clearedFields[financecommissionadjustment.FieldSourceFeeCorrectionRequestID] = struct{}{}
-}
-
-// SourceFeeCorrectionRequestIDCleared returns if the "source_fee_correction_request_id" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) SourceFeeCorrectionRequestIDCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldSourceFeeCorrectionRequestID]
-	return ok
-}
-
-// ResetSourceFeeCorrectionRequestID resets all changes to the "source_fee_correction_request_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetSourceFeeCorrectionRequestID() {
-	m.source_fee_correction_request = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldSourceFeeCorrectionRequestID)
-}
-
-// SetSourceNettingID sets the "source_netting_id" field.
-func (m *FinanceCommissionAdjustmentMutation) SetSourceNettingID(u uuid.UUID) {
-	m.source_netting = &u
-}
-
-// SourceNettingID returns the value of the "source_netting_id" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) SourceNettingID() (r uuid.UUID, exists bool) {
-	v := m.source_netting
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceNettingID returns the old "source_netting_id" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldSourceNettingID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceNettingID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceNettingID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceNettingID: %w", err)
-	}
-	return oldValue.SourceNettingID, nil
-}
-
-// ClearSourceNettingID clears the value of the "source_netting_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearSourceNettingID() {
-	m.source_netting = nil
-	m.clearedFields[financecommissionadjustment.FieldSourceNettingID] = struct{}{}
-}
-
-// SourceNettingIDCleared returns if the "source_netting_id" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) SourceNettingIDCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldSourceNettingID]
-	return ok
-}
-
-// ResetSourceNettingID resets all changes to the "source_netting_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetSourceNettingID() {
-	m.source_netting = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldSourceNettingID)
-}
-
-// SetSupersededByFeeCorrectionRequestID sets the "superseded_by_fee_correction_request_id" field.
-func (m *FinanceCommissionAdjustmentMutation) SetSupersededByFeeCorrectionRequestID(u uuid.UUID) {
-	m.superseded_by_fee_correction_request = &u
-}
-
-// SupersededByFeeCorrectionRequestID returns the value of the "superseded_by_fee_correction_request_id" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) SupersededByFeeCorrectionRequestID() (r uuid.UUID, exists bool) {
-	v := m.superseded_by_fee_correction_request
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSupersededByFeeCorrectionRequestID returns the old "superseded_by_fee_correction_request_id" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldSupersededByFeeCorrectionRequestID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSupersededByFeeCorrectionRequestID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSupersededByFeeCorrectionRequestID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSupersededByFeeCorrectionRequestID: %w", err)
-	}
-	return oldValue.SupersededByFeeCorrectionRequestID, nil
-}
-
-// ClearSupersededByFeeCorrectionRequestID clears the value of the "superseded_by_fee_correction_request_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearSupersededByFeeCorrectionRequestID() {
-	m.superseded_by_fee_correction_request = nil
-	m.clearedFields[financecommissionadjustment.FieldSupersededByFeeCorrectionRequestID] = struct{}{}
-}
-
-// SupersededByFeeCorrectionRequestIDCleared returns if the "superseded_by_fee_correction_request_id" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) SupersededByFeeCorrectionRequestIDCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldSupersededByFeeCorrectionRequestID]
-	return ok
-}
-
-// ResetSupersededByFeeCorrectionRequestID resets all changes to the "superseded_by_fee_correction_request_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetSupersededByFeeCorrectionRequestID() {
-	m.superseded_by_fee_correction_request = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldSupersededByFeeCorrectionRequestID)
-}
-
-// SetDirection sets the "direction" field.
-func (m *FinanceCommissionAdjustmentMutation) SetDirection(f financecommissionadjustment.Direction) {
-	m.direction = &f
-}
-
-// Direction returns the value of the "direction" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) Direction() (r financecommissionadjustment.Direction, exists bool) {
-	v := m.direction
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDirection returns the old "direction" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldDirection(ctx context.Context) (v financecommissionadjustment.Direction, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDirection is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDirection requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDirection: %w", err)
-	}
-	return oldValue.Direction, nil
-}
-
-// ResetDirection resets all changes to the "direction" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetDirection() {
-	m.direction = nil
-}
-
-// SetStatus sets the "status" field.
-func (m *FinanceCommissionAdjustmentMutation) SetStatus(f financecommissionadjustment.Status) {
-	m.status = &f
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) Status() (r financecommissionadjustment.Status, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldStatus(ctx context.Context) (v financecommissionadjustment.Status, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetStatus() {
-	m.status = nil
-}
-
-// SetBaseCurrency sets the "base_currency" field.
-func (m *FinanceCommissionAdjustmentMutation) SetBaseCurrency(s string) {
-	m.base_currency = &s
-}
-
-// BaseCurrency returns the value of the "base_currency" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) BaseCurrency() (r string, exists bool) {
-	v := m.base_currency
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldBaseCurrency returns the old "base_currency" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldBaseCurrency(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldBaseCurrency is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldBaseCurrency requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBaseCurrency: %w", err)
-	}
-	return oldValue.BaseCurrency, nil
-}
-
-// ResetBaseCurrency resets all changes to the "base_currency" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetBaseCurrency() {
-	m.base_currency = nil
-}
-
-// SetAmount sets the "amount" field.
-func (m *FinanceCommissionAdjustmentMutation) SetAmount(s string) {
-	m.amount = &s
-}
-
-// Amount returns the value of the "amount" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) Amount() (r string, exists bool) {
-	v := m.amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAmount returns the old "amount" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldAmount(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAmount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAmount: %w", err)
-	}
-	return oldValue.Amount, nil
-}
-
-// ResetAmount resets all changes to the "amount" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetAmount() {
-	m.amount = nil
-}
-
-// SetReason sets the "reason" field.
-func (m *FinanceCommissionAdjustmentMutation) SetReason(s string) {
-	m.reason = &s
-}
-
-// Reason returns the value of the "reason" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) Reason() (r string, exists bool) {
-	v := m.reason
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReason returns the old "reason" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldReason(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReason is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReason requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReason: %w", err)
-	}
-	return oldValue.Reason, nil
-}
-
-// ResetReason resets all changes to the "reason" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetReason() {
-	m.reason = nil
-}
-
-// SetNote sets the "note" field.
-func (m *FinanceCommissionAdjustmentMutation) SetNote(s string) {
-	m.note = &s
-}
-
-// Note returns the value of the "note" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) Note() (r string, exists bool) {
-	v := m.note
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldNote returns the old "note" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldNote(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNote is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNote requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNote: %w", err)
-	}
-	return oldValue.Note, nil
-}
-
-// ClearNote clears the value of the "note" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearNote() {
-	m.note = nil
-	m.clearedFields[financecommissionadjustment.FieldNote] = struct{}{}
-}
-
-// NoteCleared returns if the "note" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) NoteCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldNote]
-	return ok
-}
-
-// ResetNote resets all changes to the "note" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetNote() {
-	m.note = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldNote)
-}
-
-// SetVersion sets the "version" field.
-func (m *FinanceCommissionAdjustmentMutation) SetVersion(u uint64) {
-	m.version = &u
-	m.addversion = nil
-}
-
-// Version returns the value of the "version" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) Version() (r uint64, exists bool) {
-	v := m.version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldVersion returns the old "version" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldVersion(ctx context.Context) (v uint64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldVersion is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldVersion requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldVersion: %w", err)
-	}
-	return oldValue.Version, nil
-}
-
-// AddVersion adds u to the "version" field.
-func (m *FinanceCommissionAdjustmentMutation) AddVersion(u int64) {
-	if m.addversion != nil {
-		*m.addversion += u
-	} else {
-		m.addversion = &u
-	}
-}
-
-// AddedVersion returns the value that was added to the "version" field in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) AddedVersion() (r int64, exists bool) {
-	v := m.addversion
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetVersion resets all changes to the "version" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetVersion() {
-	m.version = nil
-	m.addversion = nil
-}
-
-// SetConfirmedAt sets the "confirmed_at" field.
-func (m *FinanceCommissionAdjustmentMutation) SetConfirmedAt(t time.Time) {
-	m.confirmed_at = &t
-}
-
-// ConfirmedAt returns the value of the "confirmed_at" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) ConfirmedAt() (r time.Time, exists bool) {
-	v := m.confirmed_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConfirmedAt returns the old "confirmed_at" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldConfirmedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConfirmedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConfirmedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConfirmedAt: %w", err)
-	}
-	return oldValue.ConfirmedAt, nil
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearConfirmedAt() {
-	m.confirmed_at = nil
-	m.clearedFields[financecommissionadjustment.FieldConfirmedAt] = struct{}{}
-}
-
-// ConfirmedAtCleared returns if the "confirmed_at" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) ConfirmedAtCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldConfirmedAt]
-	return ok
-}
-
-// ResetConfirmedAt resets all changes to the "confirmed_at" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetConfirmedAt() {
-	m.confirmed_at = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldConfirmedAt)
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (m *FinanceCommissionAdjustmentMutation) SetConfirmedBy(u uuid.UUID) {
-	m.confirmed_by_user = &u
-}
-
-// ConfirmedBy returns the value of the "confirmed_by" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) ConfirmedBy() (r uuid.UUID, exists bool) {
-	v := m.confirmed_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConfirmedBy returns the old "confirmed_by" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldConfirmedBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConfirmedBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConfirmedBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConfirmedBy: %w", err)
-	}
-	return oldValue.ConfirmedBy, nil
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearConfirmedBy() {
-	m.confirmed_by_user = nil
-	m.clearedFields[financecommissionadjustment.FieldConfirmedBy] = struct{}{}
-}
-
-// ConfirmedByCleared returns if the "confirmed_by" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) ConfirmedByCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldConfirmedBy]
-	return ok
-}
-
-// ResetConfirmedBy resets all changes to the "confirmed_by" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetConfirmedBy() {
-	m.confirmed_by_user = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldConfirmedBy)
-}
-
-// SetExecutionMethod sets the "execution_method" field.
-func (m *FinanceCommissionAdjustmentMutation) SetExecutionMethod(fm financecommissionadjustment.ExecutionMethod) {
-	m.execution_method = &fm
-}
-
-// ExecutionMethod returns the value of the "execution_method" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) ExecutionMethod() (r financecommissionadjustment.ExecutionMethod, exists bool) {
-	v := m.execution_method
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldExecutionMethod returns the old "execution_method" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldExecutionMethod(ctx context.Context) (v *financecommissionadjustment.ExecutionMethod, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldExecutionMethod is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldExecutionMethod requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldExecutionMethod: %w", err)
-	}
-	return oldValue.ExecutionMethod, nil
-}
-
-// ClearExecutionMethod clears the value of the "execution_method" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearExecutionMethod() {
-	m.execution_method = nil
-	m.clearedFields[financecommissionadjustment.FieldExecutionMethod] = struct{}{}
-}
-
-// ExecutionMethodCleared returns if the "execution_method" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) ExecutionMethodCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldExecutionMethod]
-	return ok
-}
-
-// ResetExecutionMethod resets all changes to the "execution_method" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetExecutionMethod() {
-	m.execution_method = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldExecutionMethod)
-}
-
-// SetParentPaymentID sets the "parent_payment_id" field.
-func (m *FinanceCommissionAdjustmentMutation) SetParentPaymentID(u uuid.UUID) {
-	m.parent_payment_id = &u
-}
-
-// ParentPaymentID returns the value of the "parent_payment_id" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) ParentPaymentID() (r uuid.UUID, exists bool) {
-	v := m.parent_payment_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldParentPaymentID returns the old "parent_payment_id" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldParentPaymentID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldParentPaymentID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldParentPaymentID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldParentPaymentID: %w", err)
-	}
-	return oldValue.ParentPaymentID, nil
-}
-
-// ClearParentPaymentID clears the value of the "parent_payment_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearParentPaymentID() {
-	m.parent_payment_id = nil
-	m.clearedFields[financecommissionadjustment.FieldParentPaymentID] = struct{}{}
-}
-
-// ParentPaymentIDCleared returns if the "parent_payment_id" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) ParentPaymentIDCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldParentPaymentID]
-	return ok
-}
-
-// ResetParentPaymentID resets all changes to the "parent_payment_id" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetParentPaymentID() {
-	m.parent_payment_id = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldParentPaymentID)
-}
-
-// SetPaidAt sets the "paid_at" field.
-func (m *FinanceCommissionAdjustmentMutation) SetPaidAt(t time.Time) {
-	m.paid_at = &t
-}
-
-// PaidAt returns the value of the "paid_at" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) PaidAt() (r time.Time, exists bool) {
-	v := m.paid_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPaidAt returns the old "paid_at" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldPaidAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPaidAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPaidAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPaidAt: %w", err)
-	}
-	return oldValue.PaidAt, nil
-}
-
-// ClearPaidAt clears the value of the "paid_at" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearPaidAt() {
-	m.paid_at = nil
-	m.clearedFields[financecommissionadjustment.FieldPaidAt] = struct{}{}
-}
-
-// PaidAtCleared returns if the "paid_at" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) PaidAtCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldPaidAt]
-	return ok
-}
-
-// ResetPaidAt resets all changes to the "paid_at" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetPaidAt() {
-	m.paid_at = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldPaidAt)
-}
-
-// SetPaidBy sets the "paid_by" field.
-func (m *FinanceCommissionAdjustmentMutation) SetPaidBy(u uuid.UUID) {
-	m.paid_by_user = &u
-}
-
-// PaidBy returns the value of the "paid_by" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) PaidBy() (r uuid.UUID, exists bool) {
-	v := m.paid_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPaidBy returns the old "paid_by" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldPaidBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPaidBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPaidBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPaidBy: %w", err)
-	}
-	return oldValue.PaidBy, nil
-}
-
-// ClearPaidBy clears the value of the "paid_by" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearPaidBy() {
-	m.paid_by_user = nil
-	m.clearedFields[financecommissionadjustment.FieldPaidBy] = struct{}{}
-}
-
-// PaidByCleared returns if the "paid_by" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) PaidByCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldPaidBy]
-	return ok
-}
-
-// ResetPaidBy resets all changes to the "paid_by" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetPaidBy() {
-	m.paid_by_user = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldPaidBy)
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (m *FinanceCommissionAdjustmentMutation) SetCancelledAt(t time.Time) {
-	m.cancelled_at = &t
-}
-
-// CancelledAt returns the value of the "cancelled_at" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) CancelledAt() (r time.Time, exists bool) {
-	v := m.cancelled_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancelledAt returns the old "cancelled_at" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldCancelledAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancelledAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancelledAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancelledAt: %w", err)
-	}
-	return oldValue.CancelledAt, nil
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearCancelledAt() {
-	m.cancelled_at = nil
-	m.clearedFields[financecommissionadjustment.FieldCancelledAt] = struct{}{}
-}
-
-// CancelledAtCleared returns if the "cancelled_at" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) CancelledAtCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldCancelledAt]
-	return ok
-}
-
-// ResetCancelledAt resets all changes to the "cancelled_at" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetCancelledAt() {
-	m.cancelled_at = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldCancelledAt)
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (m *FinanceCommissionAdjustmentMutation) SetCancelledBy(u uuid.UUID) {
-	m.cancelled_by_user = &u
-}
-
-// CancelledBy returns the value of the "cancelled_by" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) CancelledBy() (r uuid.UUID, exists bool) {
-	v := m.cancelled_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancelledBy returns the old "cancelled_by" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldCancelledBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancelledBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancelledBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancelledBy: %w", err)
-	}
-	return oldValue.CancelledBy, nil
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearCancelledBy() {
-	m.cancelled_by_user = nil
-	m.clearedFields[financecommissionadjustment.FieldCancelledBy] = struct{}{}
-}
-
-// CancelledByCleared returns if the "cancelled_by" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) CancelledByCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldCancelledBy]
-	return ok
-}
-
-// ResetCancelledBy resets all changes to the "cancelled_by" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetCancelledBy() {
-	m.cancelled_by_user = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldCancelledBy)
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (m *FinanceCommissionAdjustmentMutation) SetCancellationReason(s string) {
-	m.cancellation_reason = &s
-}
-
-// CancellationReason returns the value of the "cancellation_reason" field in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) CancellationReason() (r string, exists bool) {
-	v := m.cancellation_reason
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancellationReason returns the old "cancellation_reason" field's value of the FinanceCommissionAdjustment entity.
-// If the FinanceCommissionAdjustment object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionAdjustmentMutation) OldCancellationReason(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancellationReason is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancellationReason requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancellationReason: %w", err)
-	}
-	return oldValue.CancellationReason, nil
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (m *FinanceCommissionAdjustmentMutation) ClearCancellationReason() {
-	m.cancellation_reason = nil
-	m.clearedFields[financecommissionadjustment.FieldCancellationReason] = struct{}{}
-}
-
-// CancellationReasonCleared returns if the "cancellation_reason" field was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) CancellationReasonCleared() bool {
-	_, ok := m.clearedFields[financecommissionadjustment.FieldCancellationReason]
-	return ok
-}
-
-// ResetCancellationReason resets all changes to the "cancellation_reason" field.
-func (m *FinanceCommissionAdjustmentMutation) ResetCancellationReason() {
-	m.cancellation_reason = nil
-	delete(m.clearedFields, financecommissionadjustment.FieldCancellationReason)
-}
-
-// ClearOrganization clears the "organization" edge to the Organization entity.
-func (m *FinanceCommissionAdjustmentMutation) ClearOrganization() {
-	m.clearedorganization = true
-	m.clearedFields[financecommissionadjustment.FieldOrganizationID] = struct{}{}
-}
-
-// OrganizationCleared reports if the "organization" edge to the Organization entity was cleared.
-func (m *FinanceCommissionAdjustmentMutation) OrganizationCleared() bool {
-	return m.clearedorganization
-}
-
-// OrganizationIDs returns the "organization" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// OrganizationID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionAdjustmentMutation) OrganizationIDs() (ids []uuid.UUID) {
-	if id := m.organization; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetOrganization resets all changes to the "organization" edge.
-func (m *FinanceCommissionAdjustmentMutation) ResetOrganization() {
-	m.organization = nil
-	m.clearedorganization = false
-}
-
-// ClearCommission clears the "commission" edge to the FinanceCommission entity.
-func (m *FinanceCommissionAdjustmentMutation) ClearCommission() {
-	m.clearedcommission = true
-	m.clearedFields[financecommissionadjustment.FieldCommissionID] = struct{}{}
-}
-
-// CommissionCleared reports if the "commission" edge to the FinanceCommission entity was cleared.
-func (m *FinanceCommissionAdjustmentMutation) CommissionCleared() bool {
-	return m.clearedcommission
-}
-
-// CommissionIDs returns the "commission" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// CommissionID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionAdjustmentMutation) CommissionIDs() (ids []uuid.UUID) {
-	if id := m.commission; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetCommission resets all changes to the "commission" edge.
-func (m *FinanceCommissionAdjustmentMutation) ResetCommission() {
-	m.commission = nil
-	m.clearedcommission = false
-}
-
-// ClearOrder clears the "order" edge to the Order entity.
-func (m *FinanceCommissionAdjustmentMutation) ClearOrder() {
-	m.cleared_order = true
-	m.clearedFields[financecommissionadjustment.FieldOrderID] = struct{}{}
-}
-
-// OrderCleared reports if the "order" edge to the Order entity was cleared.
-func (m *FinanceCommissionAdjustmentMutation) OrderCleared() bool {
-	return m.cleared_order
-}
-
-// OrderIDs returns the "order" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// OrderID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionAdjustmentMutation) OrderIDs() (ids []uuid.UUID) {
-	if id := m._order; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetOrder resets all changes to the "order" edge.
-func (m *FinanceCommissionAdjustmentMutation) ResetOrder() {
-	m._order = nil
-	m.cleared_order = false
-}
-
-// ClearEmployee clears the "employee" edge to the User entity.
-func (m *FinanceCommissionAdjustmentMutation) ClearEmployee() {
-	m.clearedemployee = true
-	m.clearedFields[financecommissionadjustment.FieldEmployeeID] = struct{}{}
-}
-
-// EmployeeCleared reports if the "employee" edge to the User entity was cleared.
-func (m *FinanceCommissionAdjustmentMutation) EmployeeCleared() bool {
-	return m.clearedemployee
-}
-
-// EmployeeIDs returns the "employee" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// EmployeeID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionAdjustmentMutation) EmployeeIDs() (ids []uuid.UUID) {
-	if id := m.employee; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetEmployee resets all changes to the "employee" edge.
-func (m *FinanceCommissionAdjustmentMutation) ResetEmployee() {
-	m.employee = nil
-	m.clearedemployee = false
-}
-
-// ClearSourceVerification clears the "source_verification" edge to the FinanceVerification entity.
-func (m *FinanceCommissionAdjustmentMutation) ClearSourceVerification() {
-	m.clearedsource_verification = true
-	m.clearedFields[financecommissionadjustment.FieldSourceVerificationID] = struct{}{}
-}
-
-// SourceVerificationCleared reports if the "source_verification" edge to the FinanceVerification entity was cleared.
-func (m *FinanceCommissionAdjustmentMutation) SourceVerificationCleared() bool {
-	return m.SourceVerificationIDCleared() || m.clearedsource_verification
-}
-
-// SourceVerificationIDs returns the "source_verification" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// SourceVerificationID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionAdjustmentMutation) SourceVerificationIDs() (ids []uuid.UUID) {
-	if id := m.source_verification; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetSourceVerification resets all changes to the "source_verification" edge.
-func (m *FinanceCommissionAdjustmentMutation) ResetSourceVerification() {
-	m.source_verification = nil
-	m.clearedsource_verification = false
-}
-
-// ClearSourceFeeSupplementRequest clears the "source_fee_supplement_request" edge to the OrderFeeSupplementRequest entity.
-func (m *FinanceCommissionAdjustmentMutation) ClearSourceFeeSupplementRequest() {
-	m.clearedsource_fee_supplement_request = true
-	m.clearedFields[financecommissionadjustment.FieldSourceFeeSupplementRequestID] = struct{}{}
-}
-
-// SourceFeeSupplementRequestCleared reports if the "source_fee_supplement_request" edge to the OrderFeeSupplementRequest entity was cleared.
-func (m *FinanceCommissionAdjustmentMutation) SourceFeeSupplementRequestCleared() bool {
-	return m.SourceFeeSupplementRequestIDCleared() || m.clearedsource_fee_supplement_request
-}
-
-// SourceFeeSupplementRequestIDs returns the "source_fee_supplement_request" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// SourceFeeSupplementRequestID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionAdjustmentMutation) SourceFeeSupplementRequestIDs() (ids []uuid.UUID) {
-	if id := m.source_fee_supplement_request; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetSourceFeeSupplementRequest resets all changes to the "source_fee_supplement_request" edge.
-func (m *FinanceCommissionAdjustmentMutation) ResetSourceFeeSupplementRequest() {
-	m.source_fee_supplement_request = nil
-	m.clearedsource_fee_supplement_request = false
-}
-
-// ClearSourceFeeCorrectionRequest clears the "source_fee_correction_request" edge to the OrderFeeCorrectionRequest entity.
-func (m *FinanceCommissionAdjustmentMutation) ClearSourceFeeCorrectionRequest() {
-	m.clearedsource_fee_correction_request = true
-	m.clearedFields[financecommissionadjustment.FieldSourceFeeCorrectionRequestID] = struct{}{}
-}
-
-// SourceFeeCorrectionRequestCleared reports if the "source_fee_correction_request" edge to the OrderFeeCorrectionRequest entity was cleared.
-func (m *FinanceCommissionAdjustmentMutation) SourceFeeCorrectionRequestCleared() bool {
-	return m.SourceFeeCorrectionRequestIDCleared() || m.clearedsource_fee_correction_request
-}
-
-// SourceFeeCorrectionRequestIDs returns the "source_fee_correction_request" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// SourceFeeCorrectionRequestID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionAdjustmentMutation) SourceFeeCorrectionRequestIDs() (ids []uuid.UUID) {
-	if id := m.source_fee_correction_request; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetSourceFeeCorrectionRequest resets all changes to the "source_fee_correction_request" edge.
-func (m *FinanceCommissionAdjustmentMutation) ResetSourceFeeCorrectionRequest() {
-	m.source_fee_correction_request = nil
-	m.clearedsource_fee_correction_request = false
-}
-
-// ClearSupersededByFeeCorrectionRequest clears the "superseded_by_fee_correction_request" edge to the OrderFeeCorrectionRequest entity.
-func (m *FinanceCommissionAdjustmentMutation) ClearSupersededByFeeCorrectionRequest() {
-	m.clearedsuperseded_by_fee_correction_request = true
-	m.clearedFields[financecommissionadjustment.FieldSupersededByFeeCorrectionRequestID] = struct{}{}
-}
-
-// SupersededByFeeCorrectionRequestCleared reports if the "superseded_by_fee_correction_request" edge to the OrderFeeCorrectionRequest entity was cleared.
-func (m *FinanceCommissionAdjustmentMutation) SupersededByFeeCorrectionRequestCleared() bool {
-	return m.SupersededByFeeCorrectionRequestIDCleared() || m.clearedsuperseded_by_fee_correction_request
-}
-
-// SupersededByFeeCorrectionRequestIDs returns the "superseded_by_fee_correction_request" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// SupersededByFeeCorrectionRequestID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionAdjustmentMutation) SupersededByFeeCorrectionRequestIDs() (ids []uuid.UUID) {
-	if id := m.superseded_by_fee_correction_request; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetSupersededByFeeCorrectionRequest resets all changes to the "superseded_by_fee_correction_request" edge.
-func (m *FinanceCommissionAdjustmentMutation) ResetSupersededByFeeCorrectionRequest() {
-	m.superseded_by_fee_correction_request = nil
-	m.clearedsuperseded_by_fee_correction_request = false
-}
-
-// ClearSourceNetting clears the "source_netting" edge to the FinanceNetting entity.
-func (m *FinanceCommissionAdjustmentMutation) ClearSourceNetting() {
-	m.clearedsource_netting = true
-	m.clearedFields[financecommissionadjustment.FieldSourceNettingID] = struct{}{}
-}
-
-// SourceNettingCleared reports if the "source_netting" edge to the FinanceNetting entity was cleared.
-func (m *FinanceCommissionAdjustmentMutation) SourceNettingCleared() bool {
-	return m.SourceNettingIDCleared() || m.clearedsource_netting
-}
-
-// SourceNettingIDs returns the "source_netting" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// SourceNettingID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionAdjustmentMutation) SourceNettingIDs() (ids []uuid.UUID) {
-	if id := m.source_netting; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetSourceNetting resets all changes to the "source_netting" edge.
-func (m *FinanceCommissionAdjustmentMutation) ResetSourceNetting() {
-	m.source_netting = nil
-	m.clearedsource_netting = false
-}
-
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by id.
-func (m *FinanceCommissionAdjustmentMutation) SetConfirmedByUserID(id uuid.UUID) {
-	m.confirmed_by_user = &id
-}
-
-// ClearConfirmedByUser clears the "confirmed_by_user" edge to the User entity.
-func (m *FinanceCommissionAdjustmentMutation) ClearConfirmedByUser() {
-	m.clearedconfirmed_by_user = true
-	m.clearedFields[financecommissionadjustment.FieldConfirmedBy] = struct{}{}
-}
-
-// ConfirmedByUserCleared reports if the "confirmed_by_user" edge to the User entity was cleared.
-func (m *FinanceCommissionAdjustmentMutation) ConfirmedByUserCleared() bool {
-	return m.ConfirmedByCleared() || m.clearedconfirmed_by_user
-}
-
-// ConfirmedByUserID returns the "confirmed_by_user" edge ID in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) ConfirmedByUserID() (id uuid.UUID, exists bool) {
-	if m.confirmed_by_user != nil {
-		return *m.confirmed_by_user, true
-	}
-	return
-}
-
-// ConfirmedByUserIDs returns the "confirmed_by_user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// ConfirmedByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionAdjustmentMutation) ConfirmedByUserIDs() (ids []uuid.UUID) {
-	if id := m.confirmed_by_user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetConfirmedByUser resets all changes to the "confirmed_by_user" edge.
-func (m *FinanceCommissionAdjustmentMutation) ResetConfirmedByUser() {
-	m.confirmed_by_user = nil
-	m.clearedconfirmed_by_user = false
-}
-
-// SetPaidByUserID sets the "paid_by_user" edge to the User entity by id.
-func (m *FinanceCommissionAdjustmentMutation) SetPaidByUserID(id uuid.UUID) {
-	m.paid_by_user = &id
-}
-
-// ClearPaidByUser clears the "paid_by_user" edge to the User entity.
-func (m *FinanceCommissionAdjustmentMutation) ClearPaidByUser() {
-	m.clearedpaid_by_user = true
-	m.clearedFields[financecommissionadjustment.FieldPaidBy] = struct{}{}
-}
-
-// PaidByUserCleared reports if the "paid_by_user" edge to the User entity was cleared.
-func (m *FinanceCommissionAdjustmentMutation) PaidByUserCleared() bool {
-	return m.PaidByCleared() || m.clearedpaid_by_user
-}
-
-// PaidByUserID returns the "paid_by_user" edge ID in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) PaidByUserID() (id uuid.UUID, exists bool) {
-	if m.paid_by_user != nil {
-		return *m.paid_by_user, true
-	}
-	return
-}
-
-// PaidByUserIDs returns the "paid_by_user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// PaidByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionAdjustmentMutation) PaidByUserIDs() (ids []uuid.UUID) {
-	if id := m.paid_by_user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetPaidByUser resets all changes to the "paid_by_user" edge.
-func (m *FinanceCommissionAdjustmentMutation) ResetPaidByUser() {
-	m.paid_by_user = nil
-	m.clearedpaid_by_user = false
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by id.
-func (m *FinanceCommissionAdjustmentMutation) SetCancelledByUserID(id uuid.UUID) {
-	m.cancelled_by_user = &id
-}
-
-// ClearCancelledByUser clears the "cancelled_by_user" edge to the User entity.
-func (m *FinanceCommissionAdjustmentMutation) ClearCancelledByUser() {
-	m.clearedcancelled_by_user = true
-	m.clearedFields[financecommissionadjustment.FieldCancelledBy] = struct{}{}
-}
-
-// CancelledByUserCleared reports if the "cancelled_by_user" edge to the User entity was cleared.
-func (m *FinanceCommissionAdjustmentMutation) CancelledByUserCleared() bool {
-	return m.CancelledByCleared() || m.clearedcancelled_by_user
-}
-
-// CancelledByUserID returns the "cancelled_by_user" edge ID in the mutation.
-func (m *FinanceCommissionAdjustmentMutation) CancelledByUserID() (id uuid.UUID, exists bool) {
-	if m.cancelled_by_user != nil {
-		return *m.cancelled_by_user, true
-	}
-	return
-}
-
-// CancelledByUserIDs returns the "cancelled_by_user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// CancelledByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionAdjustmentMutation) CancelledByUserIDs() (ids []uuid.UUID) {
-	if id := m.cancelled_by_user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetCancelledByUser resets all changes to the "cancelled_by_user" edge.
-func (m *FinanceCommissionAdjustmentMutation) ResetCancelledByUser() {
-	m.cancelled_by_user = nil
-	m.clearedcancelled_by_user = false
-}
-
-// Where appends a list predicates to the FinanceCommissionAdjustmentMutation builder.
-func (m *FinanceCommissionAdjustmentMutation) Where(ps ...predicate.FinanceCommissionAdjustment) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the FinanceCommissionAdjustmentMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *FinanceCommissionAdjustmentMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.FinanceCommissionAdjustment, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *FinanceCommissionAdjustmentMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *FinanceCommissionAdjustmentMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (FinanceCommissionAdjustment).
-func (m *FinanceCommissionAdjustmentMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *FinanceCommissionAdjustmentMutation) Fields() []string {
-	fields := make([]string, 0, 33)
-	if m.created_at != nil {
-		fields = append(fields, financecommissionadjustment.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, financecommissionadjustment.FieldUpdatedAt)
-	}
-	if m.organization != nil {
-		fields = append(fields, financecommissionadjustment.FieldOrganizationID)
-	}
-	if m.commission != nil {
-		fields = append(fields, financecommissionadjustment.FieldCommissionID)
-	}
-	if m._order != nil {
-		fields = append(fields, financecommissionadjustment.FieldOrderID)
-	}
-	if m.adjustment_no != nil {
-		fields = append(fields, financecommissionadjustment.FieldAdjustmentNo)
-	}
-	if m.idempotency_key != nil {
-		fields = append(fields, financecommissionadjustment.FieldIdempotencyKey)
-	}
-	if m.commission_no != nil {
-		fields = append(fields, financecommissionadjustment.FieldCommissionNo)
-	}
-	if m.order_no != nil {
-		fields = append(fields, financecommissionadjustment.FieldOrderNo)
-	}
-	if m.employee != nil {
-		fields = append(fields, financecommissionadjustment.FieldEmployeeID)
-	}
-	if m.employee_name != nil {
-		fields = append(fields, financecommissionadjustment.FieldEmployeeName)
-	}
-	if m.source_type != nil {
-		fields = append(fields, financecommissionadjustment.FieldSourceType)
-	}
-	if m.source_verification != nil {
-		fields = append(fields, financecommissionadjustment.FieldSourceVerificationID)
-	}
-	if m.source_fee_supplement_request != nil {
-		fields = append(fields, financecommissionadjustment.FieldSourceFeeSupplementRequestID)
-	}
-	if m.source_fee_correction_request != nil {
-		fields = append(fields, financecommissionadjustment.FieldSourceFeeCorrectionRequestID)
-	}
-	if m.source_netting != nil {
-		fields = append(fields, financecommissionadjustment.FieldSourceNettingID)
-	}
-	if m.superseded_by_fee_correction_request != nil {
-		fields = append(fields, financecommissionadjustment.FieldSupersededByFeeCorrectionRequestID)
-	}
-	if m.direction != nil {
-		fields = append(fields, financecommissionadjustment.FieldDirection)
-	}
-	if m.status != nil {
-		fields = append(fields, financecommissionadjustment.FieldStatus)
-	}
-	if m.base_currency != nil {
-		fields = append(fields, financecommissionadjustment.FieldBaseCurrency)
-	}
-	if m.amount != nil {
-		fields = append(fields, financecommissionadjustment.FieldAmount)
-	}
-	if m.reason != nil {
-		fields = append(fields, financecommissionadjustment.FieldReason)
-	}
-	if m.note != nil {
-		fields = append(fields, financecommissionadjustment.FieldNote)
-	}
-	if m.version != nil {
-		fields = append(fields, financecommissionadjustment.FieldVersion)
-	}
-	if m.confirmed_at != nil {
-		fields = append(fields, financecommissionadjustment.FieldConfirmedAt)
-	}
-	if m.confirmed_by_user != nil {
-		fields = append(fields, financecommissionadjustment.FieldConfirmedBy)
-	}
-	if m.execution_method != nil {
-		fields = append(fields, financecommissionadjustment.FieldExecutionMethod)
-	}
-	if m.parent_payment_id != nil {
-		fields = append(fields, financecommissionadjustment.FieldParentPaymentID)
-	}
-	if m.paid_at != nil {
-		fields = append(fields, financecommissionadjustment.FieldPaidAt)
-	}
-	if m.paid_by_user != nil {
-		fields = append(fields, financecommissionadjustment.FieldPaidBy)
-	}
-	if m.cancelled_at != nil {
-		fields = append(fields, financecommissionadjustment.FieldCancelledAt)
-	}
-	if m.cancelled_by_user != nil {
-		fields = append(fields, financecommissionadjustment.FieldCancelledBy)
-	}
-	if m.cancellation_reason != nil {
-		fields = append(fields, financecommissionadjustment.FieldCancellationReason)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *FinanceCommissionAdjustmentMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case financecommissionadjustment.FieldCreatedAt:
-		return m.CreatedAt()
-	case financecommissionadjustment.FieldUpdatedAt:
-		return m.UpdatedAt()
-	case financecommissionadjustment.FieldOrganizationID:
-		return m.OrganizationID()
-	case financecommissionadjustment.FieldCommissionID:
-		return m.CommissionID()
-	case financecommissionadjustment.FieldOrderID:
-		return m.OrderID()
-	case financecommissionadjustment.FieldAdjustmentNo:
-		return m.AdjustmentNo()
-	case financecommissionadjustment.FieldIdempotencyKey:
-		return m.IdempotencyKey()
-	case financecommissionadjustment.FieldCommissionNo:
-		return m.CommissionNo()
-	case financecommissionadjustment.FieldOrderNo:
-		return m.OrderNo()
-	case financecommissionadjustment.FieldEmployeeID:
-		return m.EmployeeID()
-	case financecommissionadjustment.FieldEmployeeName:
-		return m.EmployeeName()
-	case financecommissionadjustment.FieldSourceType:
-		return m.SourceType()
-	case financecommissionadjustment.FieldSourceVerificationID:
-		return m.SourceVerificationID()
-	case financecommissionadjustment.FieldSourceFeeSupplementRequestID:
-		return m.SourceFeeSupplementRequestID()
-	case financecommissionadjustment.FieldSourceFeeCorrectionRequestID:
-		return m.SourceFeeCorrectionRequestID()
-	case financecommissionadjustment.FieldSourceNettingID:
-		return m.SourceNettingID()
-	case financecommissionadjustment.FieldSupersededByFeeCorrectionRequestID:
-		return m.SupersededByFeeCorrectionRequestID()
-	case financecommissionadjustment.FieldDirection:
-		return m.Direction()
-	case financecommissionadjustment.FieldStatus:
-		return m.Status()
-	case financecommissionadjustment.FieldBaseCurrency:
-		return m.BaseCurrency()
-	case financecommissionadjustment.FieldAmount:
-		return m.Amount()
-	case financecommissionadjustment.FieldReason:
-		return m.Reason()
-	case financecommissionadjustment.FieldNote:
-		return m.Note()
-	case financecommissionadjustment.FieldVersion:
-		return m.Version()
-	case financecommissionadjustment.FieldConfirmedAt:
-		return m.ConfirmedAt()
-	case financecommissionadjustment.FieldConfirmedBy:
-		return m.ConfirmedBy()
-	case financecommissionadjustment.FieldExecutionMethod:
-		return m.ExecutionMethod()
-	case financecommissionadjustment.FieldParentPaymentID:
-		return m.ParentPaymentID()
-	case financecommissionadjustment.FieldPaidAt:
-		return m.PaidAt()
-	case financecommissionadjustment.FieldPaidBy:
-		return m.PaidBy()
-	case financecommissionadjustment.FieldCancelledAt:
-		return m.CancelledAt()
-	case financecommissionadjustment.FieldCancelledBy:
-		return m.CancelledBy()
-	case financecommissionadjustment.FieldCancellationReason:
-		return m.CancellationReason()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *FinanceCommissionAdjustmentMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case financecommissionadjustment.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case financecommissionadjustment.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case financecommissionadjustment.FieldOrganizationID:
-		return m.OldOrganizationID(ctx)
-	case financecommissionadjustment.FieldCommissionID:
-		return m.OldCommissionID(ctx)
-	case financecommissionadjustment.FieldOrderID:
-		return m.OldOrderID(ctx)
-	case financecommissionadjustment.FieldAdjustmentNo:
-		return m.OldAdjustmentNo(ctx)
-	case financecommissionadjustment.FieldIdempotencyKey:
-		return m.OldIdempotencyKey(ctx)
-	case financecommissionadjustment.FieldCommissionNo:
-		return m.OldCommissionNo(ctx)
-	case financecommissionadjustment.FieldOrderNo:
-		return m.OldOrderNo(ctx)
-	case financecommissionadjustment.FieldEmployeeID:
-		return m.OldEmployeeID(ctx)
-	case financecommissionadjustment.FieldEmployeeName:
-		return m.OldEmployeeName(ctx)
-	case financecommissionadjustment.FieldSourceType:
-		return m.OldSourceType(ctx)
-	case financecommissionadjustment.FieldSourceVerificationID:
-		return m.OldSourceVerificationID(ctx)
-	case financecommissionadjustment.FieldSourceFeeSupplementRequestID:
-		return m.OldSourceFeeSupplementRequestID(ctx)
-	case financecommissionadjustment.FieldSourceFeeCorrectionRequestID:
-		return m.OldSourceFeeCorrectionRequestID(ctx)
-	case financecommissionadjustment.FieldSourceNettingID:
-		return m.OldSourceNettingID(ctx)
-	case financecommissionadjustment.FieldSupersededByFeeCorrectionRequestID:
-		return m.OldSupersededByFeeCorrectionRequestID(ctx)
-	case financecommissionadjustment.FieldDirection:
-		return m.OldDirection(ctx)
-	case financecommissionadjustment.FieldStatus:
-		return m.OldStatus(ctx)
-	case financecommissionadjustment.FieldBaseCurrency:
-		return m.OldBaseCurrency(ctx)
-	case financecommissionadjustment.FieldAmount:
-		return m.OldAmount(ctx)
-	case financecommissionadjustment.FieldReason:
-		return m.OldReason(ctx)
-	case financecommissionadjustment.FieldNote:
-		return m.OldNote(ctx)
-	case financecommissionadjustment.FieldVersion:
-		return m.OldVersion(ctx)
-	case financecommissionadjustment.FieldConfirmedAt:
-		return m.OldConfirmedAt(ctx)
-	case financecommissionadjustment.FieldConfirmedBy:
-		return m.OldConfirmedBy(ctx)
-	case financecommissionadjustment.FieldExecutionMethod:
-		return m.OldExecutionMethod(ctx)
-	case financecommissionadjustment.FieldParentPaymentID:
-		return m.OldParentPaymentID(ctx)
-	case financecommissionadjustment.FieldPaidAt:
-		return m.OldPaidAt(ctx)
-	case financecommissionadjustment.FieldPaidBy:
-		return m.OldPaidBy(ctx)
-	case financecommissionadjustment.FieldCancelledAt:
-		return m.OldCancelledAt(ctx)
-	case financecommissionadjustment.FieldCancelledBy:
-		return m.OldCancelledBy(ctx)
-	case financecommissionadjustment.FieldCancellationReason:
-		return m.OldCancellationReason(ctx)
-	}
-	return nil, fmt.Errorf("unknown FinanceCommissionAdjustment field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *FinanceCommissionAdjustmentMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case financecommissionadjustment.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case financecommissionadjustment.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	case financecommissionadjustment.FieldOrganizationID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrganizationID(v)
-		return nil
-	case financecommissionadjustment.FieldCommissionID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCommissionID(v)
-		return nil
-	case financecommissionadjustment.FieldOrderID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderID(v)
-		return nil
-	case financecommissionadjustment.FieldAdjustmentNo:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAdjustmentNo(v)
-		return nil
-	case financecommissionadjustment.FieldIdempotencyKey:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetIdempotencyKey(v)
-		return nil
-	case financecommissionadjustment.FieldCommissionNo:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCommissionNo(v)
-		return nil
-	case financecommissionadjustment.FieldOrderNo:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderNo(v)
-		return nil
-	case financecommissionadjustment.FieldEmployeeID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEmployeeID(v)
-		return nil
-	case financecommissionadjustment.FieldEmployeeName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEmployeeName(v)
-		return nil
-	case financecommissionadjustment.FieldSourceType:
-		v, ok := value.(financecommissionadjustment.SourceType)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceType(v)
-		return nil
-	case financecommissionadjustment.FieldSourceVerificationID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceVerificationID(v)
-		return nil
-	case financecommissionadjustment.FieldSourceFeeSupplementRequestID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceFeeSupplementRequestID(v)
-		return nil
-	case financecommissionadjustment.FieldSourceFeeCorrectionRequestID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceFeeCorrectionRequestID(v)
-		return nil
-	case financecommissionadjustment.FieldSourceNettingID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceNettingID(v)
-		return nil
-	case financecommissionadjustment.FieldSupersededByFeeCorrectionRequestID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSupersededByFeeCorrectionRequestID(v)
-		return nil
-	case financecommissionadjustment.FieldDirection:
-		v, ok := value.(financecommissionadjustment.Direction)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDirection(v)
-		return nil
-	case financecommissionadjustment.FieldStatus:
-		v, ok := value.(financecommissionadjustment.Status)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case financecommissionadjustment.FieldBaseCurrency:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBaseCurrency(v)
-		return nil
-	case financecommissionadjustment.FieldAmount:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAmount(v)
-		return nil
-	case financecommissionadjustment.FieldReason:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReason(v)
-		return nil
-	case financecommissionadjustment.FieldNote:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetNote(v)
-		return nil
-	case financecommissionadjustment.FieldVersion:
-		v, ok := value.(uint64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetVersion(v)
-		return nil
-	case financecommissionadjustment.FieldConfirmedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConfirmedAt(v)
-		return nil
-	case financecommissionadjustment.FieldConfirmedBy:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConfirmedBy(v)
-		return nil
-	case financecommissionadjustment.FieldExecutionMethod:
-		v, ok := value.(financecommissionadjustment.ExecutionMethod)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetExecutionMethod(v)
-		return nil
-	case financecommissionadjustment.FieldParentPaymentID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetParentPaymentID(v)
-		return nil
-	case financecommissionadjustment.FieldPaidAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPaidAt(v)
-		return nil
-	case financecommissionadjustment.FieldPaidBy:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPaidBy(v)
-		return nil
-	case financecommissionadjustment.FieldCancelledAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancelledAt(v)
-		return nil
-	case financecommissionadjustment.FieldCancelledBy:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancelledBy(v)
-		return nil
-	case financecommissionadjustment.FieldCancellationReason:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancellationReason(v)
-		return nil
-	}
-	return fmt.Errorf("unknown FinanceCommissionAdjustment field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *FinanceCommissionAdjustmentMutation) AddedFields() []string {
-	var fields []string
-	if m.addversion != nil {
-		fields = append(fields, financecommissionadjustment.FieldVersion)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *FinanceCommissionAdjustmentMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case financecommissionadjustment.FieldVersion:
-		return m.AddedVersion()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *FinanceCommissionAdjustmentMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case financecommissionadjustment.FieldVersion:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddVersion(v)
-		return nil
-	}
-	return fmt.Errorf("unknown FinanceCommissionAdjustment numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *FinanceCommissionAdjustmentMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(financecommissionadjustment.FieldSourceVerificationID) {
-		fields = append(fields, financecommissionadjustment.FieldSourceVerificationID)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldSourceFeeSupplementRequestID) {
-		fields = append(fields, financecommissionadjustment.FieldSourceFeeSupplementRequestID)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldSourceFeeCorrectionRequestID) {
-		fields = append(fields, financecommissionadjustment.FieldSourceFeeCorrectionRequestID)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldSourceNettingID) {
-		fields = append(fields, financecommissionadjustment.FieldSourceNettingID)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldSupersededByFeeCorrectionRequestID) {
-		fields = append(fields, financecommissionadjustment.FieldSupersededByFeeCorrectionRequestID)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldNote) {
-		fields = append(fields, financecommissionadjustment.FieldNote)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldConfirmedAt) {
-		fields = append(fields, financecommissionadjustment.FieldConfirmedAt)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldConfirmedBy) {
-		fields = append(fields, financecommissionadjustment.FieldConfirmedBy)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldExecutionMethod) {
-		fields = append(fields, financecommissionadjustment.FieldExecutionMethod)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldParentPaymentID) {
-		fields = append(fields, financecommissionadjustment.FieldParentPaymentID)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldPaidAt) {
-		fields = append(fields, financecommissionadjustment.FieldPaidAt)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldPaidBy) {
-		fields = append(fields, financecommissionadjustment.FieldPaidBy)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldCancelledAt) {
-		fields = append(fields, financecommissionadjustment.FieldCancelledAt)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldCancelledBy) {
-		fields = append(fields, financecommissionadjustment.FieldCancelledBy)
-	}
-	if m.FieldCleared(financecommissionadjustment.FieldCancellationReason) {
-		fields = append(fields, financecommissionadjustment.FieldCancellationReason)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *FinanceCommissionAdjustmentMutation) ClearField(name string) error {
-	switch name {
-	case financecommissionadjustment.FieldSourceVerificationID:
-		m.ClearSourceVerificationID()
-		return nil
-	case financecommissionadjustment.FieldSourceFeeSupplementRequestID:
-		m.ClearSourceFeeSupplementRequestID()
-		return nil
-	case financecommissionadjustment.FieldSourceFeeCorrectionRequestID:
-		m.ClearSourceFeeCorrectionRequestID()
-		return nil
-	case financecommissionadjustment.FieldSourceNettingID:
-		m.ClearSourceNettingID()
-		return nil
-	case financecommissionadjustment.FieldSupersededByFeeCorrectionRequestID:
-		m.ClearSupersededByFeeCorrectionRequestID()
-		return nil
-	case financecommissionadjustment.FieldNote:
-		m.ClearNote()
-		return nil
-	case financecommissionadjustment.FieldConfirmedAt:
-		m.ClearConfirmedAt()
-		return nil
-	case financecommissionadjustment.FieldConfirmedBy:
-		m.ClearConfirmedBy()
-		return nil
-	case financecommissionadjustment.FieldExecutionMethod:
-		m.ClearExecutionMethod()
-		return nil
-	case financecommissionadjustment.FieldParentPaymentID:
-		m.ClearParentPaymentID()
-		return nil
-	case financecommissionadjustment.FieldPaidAt:
-		m.ClearPaidAt()
-		return nil
-	case financecommissionadjustment.FieldPaidBy:
-		m.ClearPaidBy()
-		return nil
-	case financecommissionadjustment.FieldCancelledAt:
-		m.ClearCancelledAt()
-		return nil
-	case financecommissionadjustment.FieldCancelledBy:
-		m.ClearCancelledBy()
-		return nil
-	case financecommissionadjustment.FieldCancellationReason:
-		m.ClearCancellationReason()
-		return nil
-	}
-	return fmt.Errorf("unknown FinanceCommissionAdjustment nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *FinanceCommissionAdjustmentMutation) ResetField(name string) error {
-	switch name {
-	case financecommissionadjustment.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case financecommissionadjustment.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	case financecommissionadjustment.FieldOrganizationID:
-		m.ResetOrganizationID()
-		return nil
-	case financecommissionadjustment.FieldCommissionID:
-		m.ResetCommissionID()
-		return nil
-	case financecommissionadjustment.FieldOrderID:
-		m.ResetOrderID()
-		return nil
-	case financecommissionadjustment.FieldAdjustmentNo:
-		m.ResetAdjustmentNo()
-		return nil
-	case financecommissionadjustment.FieldIdempotencyKey:
-		m.ResetIdempotencyKey()
-		return nil
-	case financecommissionadjustment.FieldCommissionNo:
-		m.ResetCommissionNo()
-		return nil
-	case financecommissionadjustment.FieldOrderNo:
-		m.ResetOrderNo()
-		return nil
-	case financecommissionadjustment.FieldEmployeeID:
-		m.ResetEmployeeID()
-		return nil
-	case financecommissionadjustment.FieldEmployeeName:
-		m.ResetEmployeeName()
-		return nil
-	case financecommissionadjustment.FieldSourceType:
-		m.ResetSourceType()
-		return nil
-	case financecommissionadjustment.FieldSourceVerificationID:
-		m.ResetSourceVerificationID()
-		return nil
-	case financecommissionadjustment.FieldSourceFeeSupplementRequestID:
-		m.ResetSourceFeeSupplementRequestID()
-		return nil
-	case financecommissionadjustment.FieldSourceFeeCorrectionRequestID:
-		m.ResetSourceFeeCorrectionRequestID()
-		return nil
-	case financecommissionadjustment.FieldSourceNettingID:
-		m.ResetSourceNettingID()
-		return nil
-	case financecommissionadjustment.FieldSupersededByFeeCorrectionRequestID:
-		m.ResetSupersededByFeeCorrectionRequestID()
-		return nil
-	case financecommissionadjustment.FieldDirection:
-		m.ResetDirection()
-		return nil
-	case financecommissionadjustment.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case financecommissionadjustment.FieldBaseCurrency:
-		m.ResetBaseCurrency()
-		return nil
-	case financecommissionadjustment.FieldAmount:
-		m.ResetAmount()
-		return nil
-	case financecommissionadjustment.FieldReason:
-		m.ResetReason()
-		return nil
-	case financecommissionadjustment.FieldNote:
-		m.ResetNote()
-		return nil
-	case financecommissionadjustment.FieldVersion:
-		m.ResetVersion()
-		return nil
-	case financecommissionadjustment.FieldConfirmedAt:
-		m.ResetConfirmedAt()
-		return nil
-	case financecommissionadjustment.FieldConfirmedBy:
-		m.ResetConfirmedBy()
-		return nil
-	case financecommissionadjustment.FieldExecutionMethod:
-		m.ResetExecutionMethod()
-		return nil
-	case financecommissionadjustment.FieldParentPaymentID:
-		m.ResetParentPaymentID()
-		return nil
-	case financecommissionadjustment.FieldPaidAt:
-		m.ResetPaidAt()
-		return nil
-	case financecommissionadjustment.FieldPaidBy:
-		m.ResetPaidBy()
-		return nil
-	case financecommissionadjustment.FieldCancelledAt:
-		m.ResetCancelledAt()
-		return nil
-	case financecommissionadjustment.FieldCancelledBy:
-		m.ResetCancelledBy()
-		return nil
-	case financecommissionadjustment.FieldCancellationReason:
-		m.ResetCancellationReason()
-		return nil
-	}
-	return fmt.Errorf("unknown FinanceCommissionAdjustment field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) AddedEdges() []string {
-	edges := make([]string, 0, 12)
-	if m.organization != nil {
-		edges = append(edges, financecommissionadjustment.EdgeOrganization)
-	}
-	if m.commission != nil {
-		edges = append(edges, financecommissionadjustment.EdgeCommission)
-	}
-	if m._order != nil {
-		edges = append(edges, financecommissionadjustment.EdgeOrder)
-	}
-	if m.employee != nil {
-		edges = append(edges, financecommissionadjustment.EdgeEmployee)
-	}
-	if m.source_verification != nil {
-		edges = append(edges, financecommissionadjustment.EdgeSourceVerification)
-	}
-	if m.source_fee_supplement_request != nil {
-		edges = append(edges, financecommissionadjustment.EdgeSourceFeeSupplementRequest)
-	}
-	if m.source_fee_correction_request != nil {
-		edges = append(edges, financecommissionadjustment.EdgeSourceFeeCorrectionRequest)
-	}
-	if m.superseded_by_fee_correction_request != nil {
-		edges = append(edges, financecommissionadjustment.EdgeSupersededByFeeCorrectionRequest)
-	}
-	if m.source_netting != nil {
-		edges = append(edges, financecommissionadjustment.EdgeSourceNetting)
-	}
-	if m.confirmed_by_user != nil {
-		edges = append(edges, financecommissionadjustment.EdgeConfirmedByUser)
-	}
-	if m.paid_by_user != nil {
-		edges = append(edges, financecommissionadjustment.EdgePaidByUser)
-	}
-	if m.cancelled_by_user != nil {
-		edges = append(edges, financecommissionadjustment.EdgeCancelledByUser)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case financecommissionadjustment.EdgeOrganization:
-		if id := m.organization; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommissionadjustment.EdgeCommission:
-		if id := m.commission; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommissionadjustment.EdgeOrder:
-		if id := m._order; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommissionadjustment.EdgeEmployee:
-		if id := m.employee; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommissionadjustment.EdgeSourceVerification:
-		if id := m.source_verification; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommissionadjustment.EdgeSourceFeeSupplementRequest:
-		if id := m.source_fee_supplement_request; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommissionadjustment.EdgeSourceFeeCorrectionRequest:
-		if id := m.source_fee_correction_request; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommissionadjustment.EdgeSupersededByFeeCorrectionRequest:
-		if id := m.superseded_by_fee_correction_request; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommissionadjustment.EdgeSourceNetting:
-		if id := m.source_netting; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommissionadjustment.EdgeConfirmedByUser:
-		if id := m.confirmed_by_user; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommissionadjustment.EdgePaidByUser:
-		if id := m.paid_by_user; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommissionadjustment.EdgeCancelledByUser:
-		if id := m.cancelled_by_user; id != nil {
-			return []ent.Value{*id}
-		}
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 12)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 12)
-	if m.clearedorganization {
-		edges = append(edges, financecommissionadjustment.EdgeOrganization)
-	}
-	if m.clearedcommission {
-		edges = append(edges, financecommissionadjustment.EdgeCommission)
-	}
-	if m.cleared_order {
-		edges = append(edges, financecommissionadjustment.EdgeOrder)
-	}
-	if m.clearedemployee {
-		edges = append(edges, financecommissionadjustment.EdgeEmployee)
-	}
-	if m.clearedsource_verification {
-		edges = append(edges, financecommissionadjustment.EdgeSourceVerification)
-	}
-	if m.clearedsource_fee_supplement_request {
-		edges = append(edges, financecommissionadjustment.EdgeSourceFeeSupplementRequest)
-	}
-	if m.clearedsource_fee_correction_request {
-		edges = append(edges, financecommissionadjustment.EdgeSourceFeeCorrectionRequest)
-	}
-	if m.clearedsuperseded_by_fee_correction_request {
-		edges = append(edges, financecommissionadjustment.EdgeSupersededByFeeCorrectionRequest)
-	}
-	if m.clearedsource_netting {
-		edges = append(edges, financecommissionadjustment.EdgeSourceNetting)
-	}
-	if m.clearedconfirmed_by_user {
-		edges = append(edges, financecommissionadjustment.EdgeConfirmedByUser)
-	}
-	if m.clearedpaid_by_user {
-		edges = append(edges, financecommissionadjustment.EdgePaidByUser)
-	}
-	if m.clearedcancelled_by_user {
-		edges = append(edges, financecommissionadjustment.EdgeCancelledByUser)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *FinanceCommissionAdjustmentMutation) EdgeCleared(name string) bool {
-	switch name {
-	case financecommissionadjustment.EdgeOrganization:
-		return m.clearedorganization
-	case financecommissionadjustment.EdgeCommission:
-		return m.clearedcommission
-	case financecommissionadjustment.EdgeOrder:
-		return m.cleared_order
-	case financecommissionadjustment.EdgeEmployee:
-		return m.clearedemployee
-	case financecommissionadjustment.EdgeSourceVerification:
-		return m.clearedsource_verification
-	case financecommissionadjustment.EdgeSourceFeeSupplementRequest:
-		return m.clearedsource_fee_supplement_request
-	case financecommissionadjustment.EdgeSourceFeeCorrectionRequest:
-		return m.clearedsource_fee_correction_request
-	case financecommissionadjustment.EdgeSupersededByFeeCorrectionRequest:
-		return m.clearedsuperseded_by_fee_correction_request
-	case financecommissionadjustment.EdgeSourceNetting:
-		return m.clearedsource_netting
-	case financecommissionadjustment.EdgeConfirmedByUser:
-		return m.clearedconfirmed_by_user
-	case financecommissionadjustment.EdgePaidByUser:
-		return m.clearedpaid_by_user
-	case financecommissionadjustment.EdgeCancelledByUser:
-		return m.clearedcancelled_by_user
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *FinanceCommissionAdjustmentMutation) ClearEdge(name string) error {
-	switch name {
-	case financecommissionadjustment.EdgeOrganization:
-		m.ClearOrganization()
-		return nil
-	case financecommissionadjustment.EdgeCommission:
-		m.ClearCommission()
-		return nil
-	case financecommissionadjustment.EdgeOrder:
-		m.ClearOrder()
-		return nil
-	case financecommissionadjustment.EdgeEmployee:
-		m.ClearEmployee()
-		return nil
-	case financecommissionadjustment.EdgeSourceVerification:
-		m.ClearSourceVerification()
-		return nil
-	case financecommissionadjustment.EdgeSourceFeeSupplementRequest:
-		m.ClearSourceFeeSupplementRequest()
-		return nil
-	case financecommissionadjustment.EdgeSourceFeeCorrectionRequest:
-		m.ClearSourceFeeCorrectionRequest()
-		return nil
-	case financecommissionadjustment.EdgeSupersededByFeeCorrectionRequest:
-		m.ClearSupersededByFeeCorrectionRequest()
-		return nil
-	case financecommissionadjustment.EdgeSourceNetting:
-		m.ClearSourceNetting()
-		return nil
-	case financecommissionadjustment.EdgeConfirmedByUser:
-		m.ClearConfirmedByUser()
-		return nil
-	case financecommissionadjustment.EdgePaidByUser:
-		m.ClearPaidByUser()
-		return nil
-	case financecommissionadjustment.EdgeCancelledByUser:
-		m.ClearCancelledByUser()
-		return nil
-	}
-	return fmt.Errorf("unknown FinanceCommissionAdjustment unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *FinanceCommissionAdjustmentMutation) ResetEdge(name string) error {
-	switch name {
-	case financecommissionadjustment.EdgeOrganization:
-		m.ResetOrganization()
-		return nil
-	case financecommissionadjustment.EdgeCommission:
-		m.ResetCommission()
-		return nil
-	case financecommissionadjustment.EdgeOrder:
-		m.ResetOrder()
-		return nil
-	case financecommissionadjustment.EdgeEmployee:
-		m.ResetEmployee()
-		return nil
-	case financecommissionadjustment.EdgeSourceVerification:
-		m.ResetSourceVerification()
-		return nil
-	case financecommissionadjustment.EdgeSourceFeeSupplementRequest:
-		m.ResetSourceFeeSupplementRequest()
-		return nil
-	case financecommissionadjustment.EdgeSourceFeeCorrectionRequest:
-		m.ResetSourceFeeCorrectionRequest()
-		return nil
-	case financecommissionadjustment.EdgeSupersededByFeeCorrectionRequest:
-		m.ResetSupersededByFeeCorrectionRequest()
-		return nil
-	case financecommissionadjustment.EdgeSourceNetting:
-		m.ResetSourceNetting()
-		return nil
-	case financecommissionadjustment.EdgeConfirmedByUser:
-		m.ResetConfirmedByUser()
-		return nil
-	case financecommissionadjustment.EdgePaidByUser:
-		m.ResetPaidByUser()
-		return nil
-	case financecommissionadjustment.EdgeCancelledByUser:
-		m.ResetCancelledByUser()
-		return nil
-	}
-	return fmt.Errorf("unknown FinanceCommissionAdjustment edge %s", name)
 }
 
 // FinanceCommissionApplicationMutation represents an operation that mutates the FinanceCommissionApplication nodes in the graph.
@@ -49731,8 +41960,10 @@ type FinanceCommissionApplicationMutation struct {
 	status                      *financecommissionapplication.Status
 	version                     *uint64
 	addversion                  *int64
-	commission_count            *int
-	addcommission_count         *int
+	line_count                  *int
+	addline_count               *int
+	paid_at                     *time.Time
+	paid_by                     *uuid.UUID
 	base_currency               *string
 	total_commission_amount     *string
 	total_cny_commission_amount *string
@@ -50168,60 +42399,158 @@ func (m *FinanceCommissionApplicationMutation) ResetVersion() {
 	m.addversion = nil
 }
 
-// SetCommissionCount sets the "commission_count" field.
-func (m *FinanceCommissionApplicationMutation) SetCommissionCount(i int) {
-	m.commission_count = &i
-	m.addcommission_count = nil
+// SetLineCount sets the "line_count" field.
+func (m *FinanceCommissionApplicationMutation) SetLineCount(i int) {
+	m.line_count = &i
+	m.addline_count = nil
 }
 
-// CommissionCount returns the value of the "commission_count" field in the mutation.
-func (m *FinanceCommissionApplicationMutation) CommissionCount() (r int, exists bool) {
-	v := m.commission_count
+// LineCount returns the value of the "line_count" field in the mutation.
+func (m *FinanceCommissionApplicationMutation) LineCount() (r int, exists bool) {
+	v := m.line_count
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldCommissionCount returns the old "commission_count" field's value of the FinanceCommissionApplication entity.
+// OldLineCount returns the old "line_count" field's value of the FinanceCommissionApplication entity.
 // If the FinanceCommissionApplication object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionApplicationMutation) OldCommissionCount(ctx context.Context) (v int, err error) {
+func (m *FinanceCommissionApplicationMutation) OldLineCount(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCommissionCount is only allowed on UpdateOne operations")
+		return v, errors.New("OldLineCount is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCommissionCount requires an ID field in the mutation")
+		return v, errors.New("OldLineCount requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCommissionCount: %w", err)
+		return v, fmt.Errorf("querying old value for OldLineCount: %w", err)
 	}
-	return oldValue.CommissionCount, nil
+	return oldValue.LineCount, nil
 }
 
-// AddCommissionCount adds i to the "commission_count" field.
-func (m *FinanceCommissionApplicationMutation) AddCommissionCount(i int) {
-	if m.addcommission_count != nil {
-		*m.addcommission_count += i
+// AddLineCount adds i to the "line_count" field.
+func (m *FinanceCommissionApplicationMutation) AddLineCount(i int) {
+	if m.addline_count != nil {
+		*m.addline_count += i
 	} else {
-		m.addcommission_count = &i
+		m.addline_count = &i
 	}
 }
 
-// AddedCommissionCount returns the value that was added to the "commission_count" field in this mutation.
-func (m *FinanceCommissionApplicationMutation) AddedCommissionCount() (r int, exists bool) {
-	v := m.addcommission_count
+// AddedLineCount returns the value that was added to the "line_count" field in this mutation.
+func (m *FinanceCommissionApplicationMutation) AddedLineCount() (r int, exists bool) {
+	v := m.addline_count
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetCommissionCount resets all changes to the "commission_count" field.
-func (m *FinanceCommissionApplicationMutation) ResetCommissionCount() {
-	m.commission_count = nil
-	m.addcommission_count = nil
+// ResetLineCount resets all changes to the "line_count" field.
+func (m *FinanceCommissionApplicationMutation) ResetLineCount() {
+	m.line_count = nil
+	m.addline_count = nil
+}
+
+// SetPaidAt sets the "paid_at" field.
+func (m *FinanceCommissionApplicationMutation) SetPaidAt(t time.Time) {
+	m.paid_at = &t
+}
+
+// PaidAt returns the value of the "paid_at" field in the mutation.
+func (m *FinanceCommissionApplicationMutation) PaidAt() (r time.Time, exists bool) {
+	v := m.paid_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaidAt returns the old "paid_at" field's value of the FinanceCommissionApplication entity.
+// If the FinanceCommissionApplication object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinanceCommissionApplicationMutation) OldPaidAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaidAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaidAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaidAt: %w", err)
+	}
+	return oldValue.PaidAt, nil
+}
+
+// ClearPaidAt clears the value of the "paid_at" field.
+func (m *FinanceCommissionApplicationMutation) ClearPaidAt() {
+	m.paid_at = nil
+	m.clearedFields[financecommissionapplication.FieldPaidAt] = struct{}{}
+}
+
+// PaidAtCleared returns if the "paid_at" field was cleared in this mutation.
+func (m *FinanceCommissionApplicationMutation) PaidAtCleared() bool {
+	_, ok := m.clearedFields[financecommissionapplication.FieldPaidAt]
+	return ok
+}
+
+// ResetPaidAt resets all changes to the "paid_at" field.
+func (m *FinanceCommissionApplicationMutation) ResetPaidAt() {
+	m.paid_at = nil
+	delete(m.clearedFields, financecommissionapplication.FieldPaidAt)
+}
+
+// SetPaidBy sets the "paid_by" field.
+func (m *FinanceCommissionApplicationMutation) SetPaidBy(u uuid.UUID) {
+	m.paid_by = &u
+}
+
+// PaidBy returns the value of the "paid_by" field in the mutation.
+func (m *FinanceCommissionApplicationMutation) PaidBy() (r uuid.UUID, exists bool) {
+	v := m.paid_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaidBy returns the old "paid_by" field's value of the FinanceCommissionApplication entity.
+// If the FinanceCommissionApplication object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinanceCommissionApplicationMutation) OldPaidBy(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaidBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaidBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaidBy: %w", err)
+	}
+	return oldValue.PaidBy, nil
+}
+
+// ClearPaidBy clears the value of the "paid_by" field.
+func (m *FinanceCommissionApplicationMutation) ClearPaidBy() {
+	m.paid_by = nil
+	m.clearedFields[financecommissionapplication.FieldPaidBy] = struct{}{}
+}
+
+// PaidByCleared returns if the "paid_by" field was cleared in this mutation.
+func (m *FinanceCommissionApplicationMutation) PaidByCleared() bool {
+	_, ok := m.clearedFields[financecommissionapplication.FieldPaidBy]
+	return ok
+}
+
+// ResetPaidBy resets all changes to the "paid_by" field.
+func (m *FinanceCommissionApplicationMutation) ResetPaidBy() {
+	m.paid_by = nil
+	delete(m.clearedFields, financecommissionapplication.FieldPaidBy)
 }
 
 // SetBaseCurrency sets the "base_currency" field.
@@ -50773,7 +43102,7 @@ func (m *FinanceCommissionApplicationMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceCommissionApplicationMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 19)
 	if m.created_at != nil {
 		fields = append(fields, financecommissionapplication.FieldCreatedAt)
 	}
@@ -50798,8 +43127,14 @@ func (m *FinanceCommissionApplicationMutation) Fields() []string {
 	if m.version != nil {
 		fields = append(fields, financecommissionapplication.FieldVersion)
 	}
-	if m.commission_count != nil {
-		fields = append(fields, financecommissionapplication.FieldCommissionCount)
+	if m.line_count != nil {
+		fields = append(fields, financecommissionapplication.FieldLineCount)
+	}
+	if m.paid_at != nil {
+		fields = append(fields, financecommissionapplication.FieldPaidAt)
+	}
+	if m.paid_by != nil {
+		fields = append(fields, financecommissionapplication.FieldPaidBy)
 	}
 	if m.base_currency != nil {
 		fields = append(fields, financecommissionapplication.FieldBaseCurrency)
@@ -50849,8 +43184,12 @@ func (m *FinanceCommissionApplicationMutation) Field(name string) (ent.Value, bo
 		return m.Status()
 	case financecommissionapplication.FieldVersion:
 		return m.Version()
-	case financecommissionapplication.FieldCommissionCount:
-		return m.CommissionCount()
+	case financecommissionapplication.FieldLineCount:
+		return m.LineCount()
+	case financecommissionapplication.FieldPaidAt:
+		return m.PaidAt()
+	case financecommissionapplication.FieldPaidBy:
+		return m.PaidBy()
 	case financecommissionapplication.FieldBaseCurrency:
 		return m.BaseCurrency()
 	case financecommissionapplication.FieldTotalCommissionAmount:
@@ -50892,8 +43231,12 @@ func (m *FinanceCommissionApplicationMutation) OldField(ctx context.Context, nam
 		return m.OldStatus(ctx)
 	case financecommissionapplication.FieldVersion:
 		return m.OldVersion(ctx)
-	case financecommissionapplication.FieldCommissionCount:
-		return m.OldCommissionCount(ctx)
+	case financecommissionapplication.FieldLineCount:
+		return m.OldLineCount(ctx)
+	case financecommissionapplication.FieldPaidAt:
+		return m.OldPaidAt(ctx)
+	case financecommissionapplication.FieldPaidBy:
+		return m.OldPaidBy(ctx)
 	case financecommissionapplication.FieldBaseCurrency:
 		return m.OldBaseCurrency(ctx)
 	case financecommissionapplication.FieldTotalCommissionAmount:
@@ -50975,12 +43318,26 @@ func (m *FinanceCommissionApplicationMutation) SetField(name string, value ent.V
 		}
 		m.SetVersion(v)
 		return nil
-	case financecommissionapplication.FieldCommissionCount:
+	case financecommissionapplication.FieldLineCount:
 		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetCommissionCount(v)
+		m.SetLineCount(v)
+		return nil
+	case financecommissionapplication.FieldPaidAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaidAt(v)
+		return nil
+	case financecommissionapplication.FieldPaidBy:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaidBy(v)
 		return nil
 	case financecommissionapplication.FieldBaseCurrency:
 		v, ok := value.(string)
@@ -51049,8 +43406,8 @@ func (m *FinanceCommissionApplicationMutation) AddedFields() []string {
 	if m.addversion != nil {
 		fields = append(fields, financecommissionapplication.FieldVersion)
 	}
-	if m.addcommission_count != nil {
-		fields = append(fields, financecommissionapplication.FieldCommissionCount)
+	if m.addline_count != nil {
+		fields = append(fields, financecommissionapplication.FieldLineCount)
 	}
 	return fields
 }
@@ -51062,8 +43419,8 @@ func (m *FinanceCommissionApplicationMutation) AddedField(name string) (ent.Valu
 	switch name {
 	case financecommissionapplication.FieldVersion:
 		return m.AddedVersion()
-	case financecommissionapplication.FieldCommissionCount:
-		return m.AddedCommissionCount()
+	case financecommissionapplication.FieldLineCount:
+		return m.AddedLineCount()
 	}
 	return nil, false
 }
@@ -51080,12 +43437,12 @@ func (m *FinanceCommissionApplicationMutation) AddField(name string, value ent.V
 		}
 		m.AddVersion(v)
 		return nil
-	case financecommissionapplication.FieldCommissionCount:
+	case financecommissionapplication.FieldLineCount:
 		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddCommissionCount(v)
+		m.AddLineCount(v)
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceCommissionApplication numeric field %s", name)
@@ -51095,6 +43452,12 @@ func (m *FinanceCommissionApplicationMutation) AddField(name string, value ent.V
 // mutation.
 func (m *FinanceCommissionApplicationMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(financecommissionapplication.FieldPaidAt) {
+		fields = append(fields, financecommissionapplication.FieldPaidAt)
+	}
+	if m.FieldCleared(financecommissionapplication.FieldPaidBy) {
+		fields = append(fields, financecommissionapplication.FieldPaidBy)
+	}
 	if m.FieldCleared(financecommissionapplication.FieldDecidedAt) {
 		fields = append(fields, financecommissionapplication.FieldDecidedAt)
 	}
@@ -51118,6 +43481,12 @@ func (m *FinanceCommissionApplicationMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *FinanceCommissionApplicationMutation) ClearField(name string) error {
 	switch name {
+	case financecommissionapplication.FieldPaidAt:
+		m.ClearPaidAt()
+		return nil
+	case financecommissionapplication.FieldPaidBy:
+		m.ClearPaidBy()
+		return nil
 	case financecommissionapplication.FieldDecidedAt:
 		m.ClearDecidedAt()
 		return nil
@@ -51159,8 +43528,14 @@ func (m *FinanceCommissionApplicationMutation) ResetField(name string) error {
 	case financecommissionapplication.FieldVersion:
 		m.ResetVersion()
 		return nil
-	case financecommissionapplication.FieldCommissionCount:
-		m.ResetCommissionCount()
+	case financecommissionapplication.FieldLineCount:
+		m.ResetLineCount()
+		return nil
+	case financecommissionapplication.FieldPaidAt:
+		m.ResetPaidAt()
+		return nil
+	case financecommissionapplication.FieldPaidBy:
+		m.ResetPaidBy()
 		return nil
 	case financecommissionapplication.FieldBaseCurrency:
 		m.ResetBaseCurrency()
@@ -51349,38 +43724,39 @@ func (m *FinanceCommissionApplicationMutation) ResetEdge(name string) error {
 // FinanceCommissionApplicationLineMutation represents an operation that mutates the FinanceCommissionApplicationLine nodes in the graph.
 type FinanceCommissionApplicationLineMutation struct {
 	config
-	op                    Op
-	typ                   string
-	id                    *uuid.UUID
-	created_at            *time.Time
-	updated_at            *time.Time
-	commission_date       *string
-	verification_id       *uuid.UUID
-	verification_no       *string
-	netting_id            *uuid.UUID
-	netting_no            *string
-	personnel_role        *string
-	rule_id               *uuid.UUID
-	rule_version          *uint64
-	addrule_version       *int64
-	rule_name             *string
-	calculation_basis     *string
-	base_currency         *string
-	commission_amount     *string
-	cny_commission_amount *string
-	source_fingerprint    *string
-	clearedFields         map[string]struct{}
-	organization          *uuid.UUID
-	clearedorganization   bool
-	employee              *uuid.UUID
-	clearedemployee       bool
-	application           *uuid.UUID
-	clearedapplication    bool
-	commission            *uuid.UUID
-	clearedcommission     bool
-	done                  bool
-	oldValue              func(context.Context) (*FinanceCommissionApplicationLine, error)
-	predicates            []predicate.FinanceCommissionApplicationLine
+	op                        Op
+	typ                       string
+	id                        *uuid.UUID
+	created_at                *time.Time
+	updated_at                *time.Time
+	line_type                 *financecommissionapplicationline.LineType
+	order_no                  *string
+	personnel_role            *string
+	base_currency             *string
+	rules_snapshot            *string
+	manual_reason             *string
+	commission_amount         *string
+	cny_commission_amount     *string
+	cny_exchange_rate         *string
+	cumulative_amount         *string
+	previously_applied_amount *string
+	receivable_snapshot       *string
+	payable_snapshot          *string
+	realized_revenue_snapshot *string
+	clearedFields             map[string]struct{}
+	organization              *uuid.UUID
+	clearedorganization       bool
+	employee                  *uuid.UUID
+	clearedemployee           bool
+	application               *uuid.UUID
+	clearedapplication        bool
+	_order                    *uuid.UUID
+	cleared_order             bool
+	manual_adjustment         *uuid.UUID
+	clearedmanual_adjustment  bool
+	done                      bool
+	oldValue                  func(context.Context) (*FinanceCommissionApplicationLine, error)
+	predicates                []predicate.FinanceCommissionApplicationLine
 }
 
 var _ ent.Mutation = (*FinanceCommissionApplicationLineMutation)(nil)
@@ -51667,272 +44043,125 @@ func (m *FinanceCommissionApplicationLineMutation) ResetApplicationID() {
 	m.application = nil
 }
 
-// SetCommissionID sets the "commission_id" field.
-func (m *FinanceCommissionApplicationLineMutation) SetCommissionID(u uuid.UUID) {
-	m.commission = &u
+// SetLineType sets the "line_type" field.
+func (m *FinanceCommissionApplicationLineMutation) SetLineType(ft financecommissionapplicationline.LineType) {
+	m.line_type = &ft
 }
 
-// CommissionID returns the value of the "commission_id" field in the mutation.
-func (m *FinanceCommissionApplicationLineMutation) CommissionID() (r uuid.UUID, exists bool) {
-	v := m.commission
+// LineType returns the value of the "line_type" field in the mutation.
+func (m *FinanceCommissionApplicationLineMutation) LineType() (r financecommissionapplicationline.LineType, exists bool) {
+	v := m.line_type
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldCommissionID returns the old "commission_id" field's value of the FinanceCommissionApplicationLine entity.
+// OldLineType returns the old "line_type" field's value of the FinanceCommissionApplicationLine entity.
 // If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionApplicationLineMutation) OldCommissionID(ctx context.Context) (v uuid.UUID, err error) {
+func (m *FinanceCommissionApplicationLineMutation) OldLineType(ctx context.Context) (v financecommissionapplicationline.LineType, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCommissionID is only allowed on UpdateOne operations")
+		return v, errors.New("OldLineType is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCommissionID requires an ID field in the mutation")
+		return v, errors.New("OldLineType requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCommissionID: %w", err)
+		return v, fmt.Errorf("querying old value for OldLineType: %w", err)
 	}
-	return oldValue.CommissionID, nil
+	return oldValue.LineType, nil
 }
 
-// ResetCommissionID resets all changes to the "commission_id" field.
-func (m *FinanceCommissionApplicationLineMutation) ResetCommissionID() {
-	m.commission = nil
+// ResetLineType resets all changes to the "line_type" field.
+func (m *FinanceCommissionApplicationLineMutation) ResetLineType() {
+	m.line_type = nil
 }
 
-// SetCommissionDate sets the "commission_date" field.
-func (m *FinanceCommissionApplicationLineMutation) SetCommissionDate(s string) {
-	m.commission_date = &s
+// SetOrderID sets the "order_id" field.
+func (m *FinanceCommissionApplicationLineMutation) SetOrderID(u uuid.UUID) {
+	m._order = &u
 }
 
-// CommissionDate returns the value of the "commission_date" field in the mutation.
-func (m *FinanceCommissionApplicationLineMutation) CommissionDate() (r string, exists bool) {
-	v := m.commission_date
+// OrderID returns the value of the "order_id" field in the mutation.
+func (m *FinanceCommissionApplicationLineMutation) OrderID() (r uuid.UUID, exists bool) {
+	v := m._order
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldCommissionDate returns the old "commission_date" field's value of the FinanceCommissionApplicationLine entity.
+// OldOrderID returns the old "order_id" field's value of the FinanceCommissionApplicationLine entity.
 // If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionApplicationLineMutation) OldCommissionDate(ctx context.Context) (v string, err error) {
+func (m *FinanceCommissionApplicationLineMutation) OldOrderID(ctx context.Context) (v *uuid.UUID, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCommissionDate is only allowed on UpdateOne operations")
+		return v, errors.New("OldOrderID is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCommissionDate requires an ID field in the mutation")
+		return v, errors.New("OldOrderID requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCommissionDate: %w", err)
+		return v, fmt.Errorf("querying old value for OldOrderID: %w", err)
 	}
-	return oldValue.CommissionDate, nil
+	return oldValue.OrderID, nil
 }
 
-// ResetCommissionDate resets all changes to the "commission_date" field.
-func (m *FinanceCommissionApplicationLineMutation) ResetCommissionDate() {
-	m.commission_date = nil
+// ClearOrderID clears the value of the "order_id" field.
+func (m *FinanceCommissionApplicationLineMutation) ClearOrderID() {
+	m._order = nil
+	m.clearedFields[financecommissionapplicationline.FieldOrderID] = struct{}{}
 }
 
-// SetVerificationID sets the "verification_id" field.
-func (m *FinanceCommissionApplicationLineMutation) SetVerificationID(u uuid.UUID) {
-	m.verification_id = &u
-}
-
-// VerificationID returns the value of the "verification_id" field in the mutation.
-func (m *FinanceCommissionApplicationLineMutation) VerificationID() (r uuid.UUID, exists bool) {
-	v := m.verification_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldVerificationID returns the old "verification_id" field's value of the FinanceCommissionApplicationLine entity.
-// If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionApplicationLineMutation) OldVerificationID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldVerificationID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldVerificationID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldVerificationID: %w", err)
-	}
-	return oldValue.VerificationID, nil
-}
-
-// ClearVerificationID clears the value of the "verification_id" field.
-func (m *FinanceCommissionApplicationLineMutation) ClearVerificationID() {
-	m.verification_id = nil
-	m.clearedFields[financecommissionapplicationline.FieldVerificationID] = struct{}{}
-}
-
-// VerificationIDCleared returns if the "verification_id" field was cleared in this mutation.
-func (m *FinanceCommissionApplicationLineMutation) VerificationIDCleared() bool {
-	_, ok := m.clearedFields[financecommissionapplicationline.FieldVerificationID]
+// OrderIDCleared returns if the "order_id" field was cleared in this mutation.
+func (m *FinanceCommissionApplicationLineMutation) OrderIDCleared() bool {
+	_, ok := m.clearedFields[financecommissionapplicationline.FieldOrderID]
 	return ok
 }
 
-// ResetVerificationID resets all changes to the "verification_id" field.
-func (m *FinanceCommissionApplicationLineMutation) ResetVerificationID() {
-	m.verification_id = nil
-	delete(m.clearedFields, financecommissionapplicationline.FieldVerificationID)
+// ResetOrderID resets all changes to the "order_id" field.
+func (m *FinanceCommissionApplicationLineMutation) ResetOrderID() {
+	m._order = nil
+	delete(m.clearedFields, financecommissionapplicationline.FieldOrderID)
 }
 
-// SetVerificationNo sets the "verification_no" field.
-func (m *FinanceCommissionApplicationLineMutation) SetVerificationNo(s string) {
-	m.verification_no = &s
+// SetOrderNo sets the "order_no" field.
+func (m *FinanceCommissionApplicationLineMutation) SetOrderNo(s string) {
+	m.order_no = &s
 }
 
-// VerificationNo returns the value of the "verification_no" field in the mutation.
-func (m *FinanceCommissionApplicationLineMutation) VerificationNo() (r string, exists bool) {
-	v := m.verification_no
+// OrderNo returns the value of the "order_no" field in the mutation.
+func (m *FinanceCommissionApplicationLineMutation) OrderNo() (r string, exists bool) {
+	v := m.order_no
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldVerificationNo returns the old "verification_no" field's value of the FinanceCommissionApplicationLine entity.
+// OldOrderNo returns the old "order_no" field's value of the FinanceCommissionApplicationLine entity.
 // If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionApplicationLineMutation) OldVerificationNo(ctx context.Context) (v *string, err error) {
+func (m *FinanceCommissionApplicationLineMutation) OldOrderNo(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldVerificationNo is only allowed on UpdateOne operations")
+		return v, errors.New("OldOrderNo is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldVerificationNo requires an ID field in the mutation")
+		return v, errors.New("OldOrderNo requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldVerificationNo: %w", err)
+		return v, fmt.Errorf("querying old value for OldOrderNo: %w", err)
 	}
-	return oldValue.VerificationNo, nil
+	return oldValue.OrderNo, nil
 }
 
-// ClearVerificationNo clears the value of the "verification_no" field.
-func (m *FinanceCommissionApplicationLineMutation) ClearVerificationNo() {
-	m.verification_no = nil
-	m.clearedFields[financecommissionapplicationline.FieldVerificationNo] = struct{}{}
-}
-
-// VerificationNoCleared returns if the "verification_no" field was cleared in this mutation.
-func (m *FinanceCommissionApplicationLineMutation) VerificationNoCleared() bool {
-	_, ok := m.clearedFields[financecommissionapplicationline.FieldVerificationNo]
-	return ok
-}
-
-// ResetVerificationNo resets all changes to the "verification_no" field.
-func (m *FinanceCommissionApplicationLineMutation) ResetVerificationNo() {
-	m.verification_no = nil
-	delete(m.clearedFields, financecommissionapplicationline.FieldVerificationNo)
-}
-
-// SetNettingID sets the "netting_id" field.
-func (m *FinanceCommissionApplicationLineMutation) SetNettingID(u uuid.UUID) {
-	m.netting_id = &u
-}
-
-// NettingID returns the value of the "netting_id" field in the mutation.
-func (m *FinanceCommissionApplicationLineMutation) NettingID() (r uuid.UUID, exists bool) {
-	v := m.netting_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldNettingID returns the old "netting_id" field's value of the FinanceCommissionApplicationLine entity.
-// If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionApplicationLineMutation) OldNettingID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNettingID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNettingID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNettingID: %w", err)
-	}
-	return oldValue.NettingID, nil
-}
-
-// ClearNettingID clears the value of the "netting_id" field.
-func (m *FinanceCommissionApplicationLineMutation) ClearNettingID() {
-	m.netting_id = nil
-	m.clearedFields[financecommissionapplicationline.FieldNettingID] = struct{}{}
-}
-
-// NettingIDCleared returns if the "netting_id" field was cleared in this mutation.
-func (m *FinanceCommissionApplicationLineMutation) NettingIDCleared() bool {
-	_, ok := m.clearedFields[financecommissionapplicationline.FieldNettingID]
-	return ok
-}
-
-// ResetNettingID resets all changes to the "netting_id" field.
-func (m *FinanceCommissionApplicationLineMutation) ResetNettingID() {
-	m.netting_id = nil
-	delete(m.clearedFields, financecommissionapplicationline.FieldNettingID)
-}
-
-// SetNettingNo sets the "netting_no" field.
-func (m *FinanceCommissionApplicationLineMutation) SetNettingNo(s string) {
-	m.netting_no = &s
-}
-
-// NettingNo returns the value of the "netting_no" field in the mutation.
-func (m *FinanceCommissionApplicationLineMutation) NettingNo() (r string, exists bool) {
-	v := m.netting_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldNettingNo returns the old "netting_no" field's value of the FinanceCommissionApplicationLine entity.
-// If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionApplicationLineMutation) OldNettingNo(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNettingNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNettingNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNettingNo: %w", err)
-	}
-	return oldValue.NettingNo, nil
-}
-
-// ClearNettingNo clears the value of the "netting_no" field.
-func (m *FinanceCommissionApplicationLineMutation) ClearNettingNo() {
-	m.netting_no = nil
-	m.clearedFields[financecommissionapplicationline.FieldNettingNo] = struct{}{}
-}
-
-// NettingNoCleared returns if the "netting_no" field was cleared in this mutation.
-func (m *FinanceCommissionApplicationLineMutation) NettingNoCleared() bool {
-	_, ok := m.clearedFields[financecommissionapplicationline.FieldNettingNo]
-	return ok
-}
-
-// ResetNettingNo resets all changes to the "netting_no" field.
-func (m *FinanceCommissionApplicationLineMutation) ResetNettingNo() {
-	m.netting_no = nil
-	delete(m.clearedFields, financecommissionapplicationline.FieldNettingNo)
+// ResetOrderNo resets all changes to the "order_no" field.
+func (m *FinanceCommissionApplicationLineMutation) ResetOrderNo() {
+	m.order_no = nil
 }
 
 // SetPersonnelRole sets the "personnel_role" field.
@@ -51971,207 +44200,53 @@ func (m *FinanceCommissionApplicationLineMutation) ResetPersonnelRole() {
 	m.personnel_role = nil
 }
 
-// SetRuleID sets the "rule_id" field.
-func (m *FinanceCommissionApplicationLineMutation) SetRuleID(u uuid.UUID) {
-	m.rule_id = &u
+// SetManualAdjustmentID sets the "manual_adjustment_id" field.
+func (m *FinanceCommissionApplicationLineMutation) SetManualAdjustmentID(u uuid.UUID) {
+	m.manual_adjustment = &u
 }
 
-// RuleID returns the value of the "rule_id" field in the mutation.
-func (m *FinanceCommissionApplicationLineMutation) RuleID() (r uuid.UUID, exists bool) {
-	v := m.rule_id
+// ManualAdjustmentID returns the value of the "manual_adjustment_id" field in the mutation.
+func (m *FinanceCommissionApplicationLineMutation) ManualAdjustmentID() (r uuid.UUID, exists bool) {
+	v := m.manual_adjustment
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldRuleID returns the old "rule_id" field's value of the FinanceCommissionApplicationLine entity.
+// OldManualAdjustmentID returns the old "manual_adjustment_id" field's value of the FinanceCommissionApplicationLine entity.
 // If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionApplicationLineMutation) OldRuleID(ctx context.Context) (v *uuid.UUID, err error) {
+func (m *FinanceCommissionApplicationLineMutation) OldManualAdjustmentID(ctx context.Context) (v *uuid.UUID, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRuleID is only allowed on UpdateOne operations")
+		return v, errors.New("OldManualAdjustmentID is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRuleID requires an ID field in the mutation")
+		return v, errors.New("OldManualAdjustmentID requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRuleID: %w", err)
+		return v, fmt.Errorf("querying old value for OldManualAdjustmentID: %w", err)
 	}
-	return oldValue.RuleID, nil
+	return oldValue.ManualAdjustmentID, nil
 }
 
-// ClearRuleID clears the value of the "rule_id" field.
-func (m *FinanceCommissionApplicationLineMutation) ClearRuleID() {
-	m.rule_id = nil
-	m.clearedFields[financecommissionapplicationline.FieldRuleID] = struct{}{}
+// ClearManualAdjustmentID clears the value of the "manual_adjustment_id" field.
+func (m *FinanceCommissionApplicationLineMutation) ClearManualAdjustmentID() {
+	m.manual_adjustment = nil
+	m.clearedFields[financecommissionapplicationline.FieldManualAdjustmentID] = struct{}{}
 }
 
-// RuleIDCleared returns if the "rule_id" field was cleared in this mutation.
-func (m *FinanceCommissionApplicationLineMutation) RuleIDCleared() bool {
-	_, ok := m.clearedFields[financecommissionapplicationline.FieldRuleID]
+// ManualAdjustmentIDCleared returns if the "manual_adjustment_id" field was cleared in this mutation.
+func (m *FinanceCommissionApplicationLineMutation) ManualAdjustmentIDCleared() bool {
+	_, ok := m.clearedFields[financecommissionapplicationline.FieldManualAdjustmentID]
 	return ok
 }
 
-// ResetRuleID resets all changes to the "rule_id" field.
-func (m *FinanceCommissionApplicationLineMutation) ResetRuleID() {
-	m.rule_id = nil
-	delete(m.clearedFields, financecommissionapplicationline.FieldRuleID)
-}
-
-// SetRuleVersion sets the "rule_version" field.
-func (m *FinanceCommissionApplicationLineMutation) SetRuleVersion(u uint64) {
-	m.rule_version = &u
-	m.addrule_version = nil
-}
-
-// RuleVersion returns the value of the "rule_version" field in the mutation.
-func (m *FinanceCommissionApplicationLineMutation) RuleVersion() (r uint64, exists bool) {
-	v := m.rule_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRuleVersion returns the old "rule_version" field's value of the FinanceCommissionApplicationLine entity.
-// If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionApplicationLineMutation) OldRuleVersion(ctx context.Context) (v uint64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRuleVersion is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRuleVersion requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRuleVersion: %w", err)
-	}
-	return oldValue.RuleVersion, nil
-}
-
-// AddRuleVersion adds u to the "rule_version" field.
-func (m *FinanceCommissionApplicationLineMutation) AddRuleVersion(u int64) {
-	if m.addrule_version != nil {
-		*m.addrule_version += u
-	} else {
-		m.addrule_version = &u
-	}
-}
-
-// AddedRuleVersion returns the value that was added to the "rule_version" field in this mutation.
-func (m *FinanceCommissionApplicationLineMutation) AddedRuleVersion() (r int64, exists bool) {
-	v := m.addrule_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetRuleVersion resets all changes to the "rule_version" field.
-func (m *FinanceCommissionApplicationLineMutation) ResetRuleVersion() {
-	m.rule_version = nil
-	m.addrule_version = nil
-}
-
-// SetRuleName sets the "rule_name" field.
-func (m *FinanceCommissionApplicationLineMutation) SetRuleName(s string) {
-	m.rule_name = &s
-}
-
-// RuleName returns the value of the "rule_name" field in the mutation.
-func (m *FinanceCommissionApplicationLineMutation) RuleName() (r string, exists bool) {
-	v := m.rule_name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRuleName returns the old "rule_name" field's value of the FinanceCommissionApplicationLine entity.
-// If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionApplicationLineMutation) OldRuleName(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRuleName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRuleName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRuleName: %w", err)
-	}
-	return oldValue.RuleName, nil
-}
-
-// ClearRuleName clears the value of the "rule_name" field.
-func (m *FinanceCommissionApplicationLineMutation) ClearRuleName() {
-	m.rule_name = nil
-	m.clearedFields[financecommissionapplicationline.FieldRuleName] = struct{}{}
-}
-
-// RuleNameCleared returns if the "rule_name" field was cleared in this mutation.
-func (m *FinanceCommissionApplicationLineMutation) RuleNameCleared() bool {
-	_, ok := m.clearedFields[financecommissionapplicationline.FieldRuleName]
-	return ok
-}
-
-// ResetRuleName resets all changes to the "rule_name" field.
-func (m *FinanceCommissionApplicationLineMutation) ResetRuleName() {
-	m.rule_name = nil
-	delete(m.clearedFields, financecommissionapplicationline.FieldRuleName)
-}
-
-// SetCalculationBasis sets the "calculation_basis" field.
-func (m *FinanceCommissionApplicationLineMutation) SetCalculationBasis(s string) {
-	m.calculation_basis = &s
-}
-
-// CalculationBasis returns the value of the "calculation_basis" field in the mutation.
-func (m *FinanceCommissionApplicationLineMutation) CalculationBasis() (r string, exists bool) {
-	v := m.calculation_basis
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCalculationBasis returns the old "calculation_basis" field's value of the FinanceCommissionApplicationLine entity.
-// If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionApplicationLineMutation) OldCalculationBasis(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCalculationBasis is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCalculationBasis requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCalculationBasis: %w", err)
-	}
-	return oldValue.CalculationBasis, nil
-}
-
-// ClearCalculationBasis clears the value of the "calculation_basis" field.
-func (m *FinanceCommissionApplicationLineMutation) ClearCalculationBasis() {
-	m.calculation_basis = nil
-	m.clearedFields[financecommissionapplicationline.FieldCalculationBasis] = struct{}{}
-}
-
-// CalculationBasisCleared returns if the "calculation_basis" field was cleared in this mutation.
-func (m *FinanceCommissionApplicationLineMutation) CalculationBasisCleared() bool {
-	_, ok := m.clearedFields[financecommissionapplicationline.FieldCalculationBasis]
-	return ok
-}
-
-// ResetCalculationBasis resets all changes to the "calculation_basis" field.
-func (m *FinanceCommissionApplicationLineMutation) ResetCalculationBasis() {
-	m.calculation_basis = nil
-	delete(m.clearedFields, financecommissionapplicationline.FieldCalculationBasis)
+// ResetManualAdjustmentID resets all changes to the "manual_adjustment_id" field.
+func (m *FinanceCommissionApplicationLineMutation) ResetManualAdjustmentID() {
+	m.manual_adjustment = nil
+	delete(m.clearedFields, financecommissionapplicationline.FieldManualAdjustmentID)
 }
 
 // SetBaseCurrency sets the "base_currency" field.
@@ -52208,6 +44283,78 @@ func (m *FinanceCommissionApplicationLineMutation) OldBaseCurrency(ctx context.C
 // ResetBaseCurrency resets all changes to the "base_currency" field.
 func (m *FinanceCommissionApplicationLineMutation) ResetBaseCurrency() {
 	m.base_currency = nil
+}
+
+// SetRulesSnapshot sets the "rules_snapshot" field.
+func (m *FinanceCommissionApplicationLineMutation) SetRulesSnapshot(s string) {
+	m.rules_snapshot = &s
+}
+
+// RulesSnapshot returns the value of the "rules_snapshot" field in the mutation.
+func (m *FinanceCommissionApplicationLineMutation) RulesSnapshot() (r string, exists bool) {
+	v := m.rules_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRulesSnapshot returns the old "rules_snapshot" field's value of the FinanceCommissionApplicationLine entity.
+// If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinanceCommissionApplicationLineMutation) OldRulesSnapshot(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRulesSnapshot is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRulesSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRulesSnapshot: %w", err)
+	}
+	return oldValue.RulesSnapshot, nil
+}
+
+// ResetRulesSnapshot resets all changes to the "rules_snapshot" field.
+func (m *FinanceCommissionApplicationLineMutation) ResetRulesSnapshot() {
+	m.rules_snapshot = nil
+}
+
+// SetManualReason sets the "manual_reason" field.
+func (m *FinanceCommissionApplicationLineMutation) SetManualReason(s string) {
+	m.manual_reason = &s
+}
+
+// ManualReason returns the value of the "manual_reason" field in the mutation.
+func (m *FinanceCommissionApplicationLineMutation) ManualReason() (r string, exists bool) {
+	v := m.manual_reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManualReason returns the old "manual_reason" field's value of the FinanceCommissionApplicationLine entity.
+// If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinanceCommissionApplicationLineMutation) OldManualReason(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManualReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManualReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManualReason: %w", err)
+	}
+	return oldValue.ManualReason, nil
+}
+
+// ResetManualReason resets all changes to the "manual_reason" field.
+func (m *FinanceCommissionApplicationLineMutation) ResetManualReason() {
+	m.manual_reason = nil
 }
 
 // SetCommissionAmount sets the "commission_amount" field.
@@ -52282,40 +44429,220 @@ func (m *FinanceCommissionApplicationLineMutation) ResetCnyCommissionAmount() {
 	m.cny_commission_amount = nil
 }
 
-// SetSourceFingerprint sets the "source_fingerprint" field.
-func (m *FinanceCommissionApplicationLineMutation) SetSourceFingerprint(s string) {
-	m.source_fingerprint = &s
+// SetCnyExchangeRate sets the "cny_exchange_rate" field.
+func (m *FinanceCommissionApplicationLineMutation) SetCnyExchangeRate(s string) {
+	m.cny_exchange_rate = &s
 }
 
-// SourceFingerprint returns the value of the "source_fingerprint" field in the mutation.
-func (m *FinanceCommissionApplicationLineMutation) SourceFingerprint() (r string, exists bool) {
-	v := m.source_fingerprint
+// CnyExchangeRate returns the value of the "cny_exchange_rate" field in the mutation.
+func (m *FinanceCommissionApplicationLineMutation) CnyExchangeRate() (r string, exists bool) {
+	v := m.cny_exchange_rate
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldSourceFingerprint returns the old "source_fingerprint" field's value of the FinanceCommissionApplicationLine entity.
+// OldCnyExchangeRate returns the old "cny_exchange_rate" field's value of the FinanceCommissionApplicationLine entity.
 // If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionApplicationLineMutation) OldSourceFingerprint(ctx context.Context) (v string, err error) {
+func (m *FinanceCommissionApplicationLineMutation) OldCnyExchangeRate(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceFingerprint is only allowed on UpdateOne operations")
+		return v, errors.New("OldCnyExchangeRate is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceFingerprint requires an ID field in the mutation")
+		return v, errors.New("OldCnyExchangeRate requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceFingerprint: %w", err)
+		return v, fmt.Errorf("querying old value for OldCnyExchangeRate: %w", err)
 	}
-	return oldValue.SourceFingerprint, nil
+	return oldValue.CnyExchangeRate, nil
 }
 
-// ResetSourceFingerprint resets all changes to the "source_fingerprint" field.
-func (m *FinanceCommissionApplicationLineMutation) ResetSourceFingerprint() {
-	m.source_fingerprint = nil
+// ResetCnyExchangeRate resets all changes to the "cny_exchange_rate" field.
+func (m *FinanceCommissionApplicationLineMutation) ResetCnyExchangeRate() {
+	m.cny_exchange_rate = nil
+}
+
+// SetCumulativeAmount sets the "cumulative_amount" field.
+func (m *FinanceCommissionApplicationLineMutation) SetCumulativeAmount(s string) {
+	m.cumulative_amount = &s
+}
+
+// CumulativeAmount returns the value of the "cumulative_amount" field in the mutation.
+func (m *FinanceCommissionApplicationLineMutation) CumulativeAmount() (r string, exists bool) {
+	v := m.cumulative_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCumulativeAmount returns the old "cumulative_amount" field's value of the FinanceCommissionApplicationLine entity.
+// If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinanceCommissionApplicationLineMutation) OldCumulativeAmount(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCumulativeAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCumulativeAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCumulativeAmount: %w", err)
+	}
+	return oldValue.CumulativeAmount, nil
+}
+
+// ResetCumulativeAmount resets all changes to the "cumulative_amount" field.
+func (m *FinanceCommissionApplicationLineMutation) ResetCumulativeAmount() {
+	m.cumulative_amount = nil
+}
+
+// SetPreviouslyAppliedAmount sets the "previously_applied_amount" field.
+func (m *FinanceCommissionApplicationLineMutation) SetPreviouslyAppliedAmount(s string) {
+	m.previously_applied_amount = &s
+}
+
+// PreviouslyAppliedAmount returns the value of the "previously_applied_amount" field in the mutation.
+func (m *FinanceCommissionApplicationLineMutation) PreviouslyAppliedAmount() (r string, exists bool) {
+	v := m.previously_applied_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPreviouslyAppliedAmount returns the old "previously_applied_amount" field's value of the FinanceCommissionApplicationLine entity.
+// If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinanceCommissionApplicationLineMutation) OldPreviouslyAppliedAmount(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPreviouslyAppliedAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPreviouslyAppliedAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPreviouslyAppliedAmount: %w", err)
+	}
+	return oldValue.PreviouslyAppliedAmount, nil
+}
+
+// ResetPreviouslyAppliedAmount resets all changes to the "previously_applied_amount" field.
+func (m *FinanceCommissionApplicationLineMutation) ResetPreviouslyAppliedAmount() {
+	m.previously_applied_amount = nil
+}
+
+// SetReceivableSnapshot sets the "receivable_snapshot" field.
+func (m *FinanceCommissionApplicationLineMutation) SetReceivableSnapshot(s string) {
+	m.receivable_snapshot = &s
+}
+
+// ReceivableSnapshot returns the value of the "receivable_snapshot" field in the mutation.
+func (m *FinanceCommissionApplicationLineMutation) ReceivableSnapshot() (r string, exists bool) {
+	v := m.receivable_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReceivableSnapshot returns the old "receivable_snapshot" field's value of the FinanceCommissionApplicationLine entity.
+// If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinanceCommissionApplicationLineMutation) OldReceivableSnapshot(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReceivableSnapshot is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReceivableSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReceivableSnapshot: %w", err)
+	}
+	return oldValue.ReceivableSnapshot, nil
+}
+
+// ResetReceivableSnapshot resets all changes to the "receivable_snapshot" field.
+func (m *FinanceCommissionApplicationLineMutation) ResetReceivableSnapshot() {
+	m.receivable_snapshot = nil
+}
+
+// SetPayableSnapshot sets the "payable_snapshot" field.
+func (m *FinanceCommissionApplicationLineMutation) SetPayableSnapshot(s string) {
+	m.payable_snapshot = &s
+}
+
+// PayableSnapshot returns the value of the "payable_snapshot" field in the mutation.
+func (m *FinanceCommissionApplicationLineMutation) PayableSnapshot() (r string, exists bool) {
+	v := m.payable_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPayableSnapshot returns the old "payable_snapshot" field's value of the FinanceCommissionApplicationLine entity.
+// If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinanceCommissionApplicationLineMutation) OldPayableSnapshot(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPayableSnapshot is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPayableSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayableSnapshot: %w", err)
+	}
+	return oldValue.PayableSnapshot, nil
+}
+
+// ResetPayableSnapshot resets all changes to the "payable_snapshot" field.
+func (m *FinanceCommissionApplicationLineMutation) ResetPayableSnapshot() {
+	m.payable_snapshot = nil
+}
+
+// SetRealizedRevenueSnapshot sets the "realized_revenue_snapshot" field.
+func (m *FinanceCommissionApplicationLineMutation) SetRealizedRevenueSnapshot(s string) {
+	m.realized_revenue_snapshot = &s
+}
+
+// RealizedRevenueSnapshot returns the value of the "realized_revenue_snapshot" field in the mutation.
+func (m *FinanceCommissionApplicationLineMutation) RealizedRevenueSnapshot() (r string, exists bool) {
+	v := m.realized_revenue_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRealizedRevenueSnapshot returns the old "realized_revenue_snapshot" field's value of the FinanceCommissionApplicationLine entity.
+// If the FinanceCommissionApplicationLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinanceCommissionApplicationLineMutation) OldRealizedRevenueSnapshot(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRealizedRevenueSnapshot is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRealizedRevenueSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRealizedRevenueSnapshot: %w", err)
+	}
+	return oldValue.RealizedRevenueSnapshot, nil
+}
+
+// ResetRealizedRevenueSnapshot resets all changes to the "realized_revenue_snapshot" field.
+func (m *FinanceCommissionApplicationLineMutation) ResetRealizedRevenueSnapshot() {
+	m.realized_revenue_snapshot = nil
 }
 
 // ClearOrganization clears the "organization" edge to the Organization entity.
@@ -52399,31 +44726,58 @@ func (m *FinanceCommissionApplicationLineMutation) ResetApplication() {
 	m.clearedapplication = false
 }
 
-// ClearCommission clears the "commission" edge to the FinanceCommission entity.
-func (m *FinanceCommissionApplicationLineMutation) ClearCommission() {
-	m.clearedcommission = true
-	m.clearedFields[financecommissionapplicationline.FieldCommissionID] = struct{}{}
+// ClearOrder clears the "order" edge to the Order entity.
+func (m *FinanceCommissionApplicationLineMutation) ClearOrder() {
+	m.cleared_order = true
+	m.clearedFields[financecommissionapplicationline.FieldOrderID] = struct{}{}
 }
 
-// CommissionCleared reports if the "commission" edge to the FinanceCommission entity was cleared.
-func (m *FinanceCommissionApplicationLineMutation) CommissionCleared() bool {
-	return m.clearedcommission
+// OrderCleared reports if the "order" edge to the Order entity was cleared.
+func (m *FinanceCommissionApplicationLineMutation) OrderCleared() bool {
+	return m.OrderIDCleared() || m.cleared_order
 }
 
-// CommissionIDs returns the "commission" edge IDs in the mutation.
+// OrderIDs returns the "order" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// CommissionID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionApplicationLineMutation) CommissionIDs() (ids []uuid.UUID) {
-	if id := m.commission; id != nil {
+// OrderID instead. It exists only for internal usage by the builders.
+func (m *FinanceCommissionApplicationLineMutation) OrderIDs() (ids []uuid.UUID) {
+	if id := m._order; id != nil {
 		ids = append(ids, *id)
 	}
 	return
 }
 
-// ResetCommission resets all changes to the "commission" edge.
-func (m *FinanceCommissionApplicationLineMutation) ResetCommission() {
-	m.commission = nil
-	m.clearedcommission = false
+// ResetOrder resets all changes to the "order" edge.
+func (m *FinanceCommissionApplicationLineMutation) ResetOrder() {
+	m._order = nil
+	m.cleared_order = false
+}
+
+// ClearManualAdjustment clears the "manual_adjustment" edge to the FinanceCommissionManualAdjustment entity.
+func (m *FinanceCommissionApplicationLineMutation) ClearManualAdjustment() {
+	m.clearedmanual_adjustment = true
+	m.clearedFields[financecommissionapplicationline.FieldManualAdjustmentID] = struct{}{}
+}
+
+// ManualAdjustmentCleared reports if the "manual_adjustment" edge to the FinanceCommissionManualAdjustment entity was cleared.
+func (m *FinanceCommissionApplicationLineMutation) ManualAdjustmentCleared() bool {
+	return m.ManualAdjustmentIDCleared() || m.clearedmanual_adjustment
+}
+
+// ManualAdjustmentIDs returns the "manual_adjustment" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ManualAdjustmentID instead. It exists only for internal usage by the builders.
+func (m *FinanceCommissionApplicationLineMutation) ManualAdjustmentIDs() (ids []uuid.UUID) {
+	if id := m.manual_adjustment; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetManualAdjustment resets all changes to the "manual_adjustment" edge.
+func (m *FinanceCommissionApplicationLineMutation) ResetManualAdjustment() {
+	m.manual_adjustment = nil
+	m.clearedmanual_adjustment = false
 }
 
 // Where appends a list predicates to the FinanceCommissionApplicationLineMutation builder.
@@ -52460,7 +44814,7 @@ func (m *FinanceCommissionApplicationLineMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceCommissionApplicationLineMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, financecommissionapplicationline.FieldCreatedAt)
 	}
@@ -52476,41 +44830,29 @@ func (m *FinanceCommissionApplicationLineMutation) Fields() []string {
 	if m.application != nil {
 		fields = append(fields, financecommissionapplicationline.FieldApplicationID)
 	}
-	if m.commission != nil {
-		fields = append(fields, financecommissionapplicationline.FieldCommissionID)
+	if m.line_type != nil {
+		fields = append(fields, financecommissionapplicationline.FieldLineType)
 	}
-	if m.commission_date != nil {
-		fields = append(fields, financecommissionapplicationline.FieldCommissionDate)
+	if m._order != nil {
+		fields = append(fields, financecommissionapplicationline.FieldOrderID)
 	}
-	if m.verification_id != nil {
-		fields = append(fields, financecommissionapplicationline.FieldVerificationID)
-	}
-	if m.verification_no != nil {
-		fields = append(fields, financecommissionapplicationline.FieldVerificationNo)
-	}
-	if m.netting_id != nil {
-		fields = append(fields, financecommissionapplicationline.FieldNettingID)
-	}
-	if m.netting_no != nil {
-		fields = append(fields, financecommissionapplicationline.FieldNettingNo)
+	if m.order_no != nil {
+		fields = append(fields, financecommissionapplicationline.FieldOrderNo)
 	}
 	if m.personnel_role != nil {
 		fields = append(fields, financecommissionapplicationline.FieldPersonnelRole)
 	}
-	if m.rule_id != nil {
-		fields = append(fields, financecommissionapplicationline.FieldRuleID)
-	}
-	if m.rule_version != nil {
-		fields = append(fields, financecommissionapplicationline.FieldRuleVersion)
-	}
-	if m.rule_name != nil {
-		fields = append(fields, financecommissionapplicationline.FieldRuleName)
-	}
-	if m.calculation_basis != nil {
-		fields = append(fields, financecommissionapplicationline.FieldCalculationBasis)
+	if m.manual_adjustment != nil {
+		fields = append(fields, financecommissionapplicationline.FieldManualAdjustmentID)
 	}
 	if m.base_currency != nil {
 		fields = append(fields, financecommissionapplicationline.FieldBaseCurrency)
+	}
+	if m.rules_snapshot != nil {
+		fields = append(fields, financecommissionapplicationline.FieldRulesSnapshot)
+	}
+	if m.manual_reason != nil {
+		fields = append(fields, financecommissionapplicationline.FieldManualReason)
 	}
 	if m.commission_amount != nil {
 		fields = append(fields, financecommissionapplicationline.FieldCommissionAmount)
@@ -52518,8 +44860,23 @@ func (m *FinanceCommissionApplicationLineMutation) Fields() []string {
 	if m.cny_commission_amount != nil {
 		fields = append(fields, financecommissionapplicationline.FieldCnyCommissionAmount)
 	}
-	if m.source_fingerprint != nil {
-		fields = append(fields, financecommissionapplicationline.FieldSourceFingerprint)
+	if m.cny_exchange_rate != nil {
+		fields = append(fields, financecommissionapplicationline.FieldCnyExchangeRate)
+	}
+	if m.cumulative_amount != nil {
+		fields = append(fields, financecommissionapplicationline.FieldCumulativeAmount)
+	}
+	if m.previously_applied_amount != nil {
+		fields = append(fields, financecommissionapplicationline.FieldPreviouslyAppliedAmount)
+	}
+	if m.receivable_snapshot != nil {
+		fields = append(fields, financecommissionapplicationline.FieldReceivableSnapshot)
+	}
+	if m.payable_snapshot != nil {
+		fields = append(fields, financecommissionapplicationline.FieldPayableSnapshot)
+	}
+	if m.realized_revenue_snapshot != nil {
+		fields = append(fields, financecommissionapplicationline.FieldRealizedRevenueSnapshot)
 	}
 	return fields
 }
@@ -52539,36 +44896,38 @@ func (m *FinanceCommissionApplicationLineMutation) Field(name string) (ent.Value
 		return m.EmployeeID()
 	case financecommissionapplicationline.FieldApplicationID:
 		return m.ApplicationID()
-	case financecommissionapplicationline.FieldCommissionID:
-		return m.CommissionID()
-	case financecommissionapplicationline.FieldCommissionDate:
-		return m.CommissionDate()
-	case financecommissionapplicationline.FieldVerificationID:
-		return m.VerificationID()
-	case financecommissionapplicationline.FieldVerificationNo:
-		return m.VerificationNo()
-	case financecommissionapplicationline.FieldNettingID:
-		return m.NettingID()
-	case financecommissionapplicationline.FieldNettingNo:
-		return m.NettingNo()
+	case financecommissionapplicationline.FieldLineType:
+		return m.LineType()
+	case financecommissionapplicationline.FieldOrderID:
+		return m.OrderID()
+	case financecommissionapplicationline.FieldOrderNo:
+		return m.OrderNo()
 	case financecommissionapplicationline.FieldPersonnelRole:
 		return m.PersonnelRole()
-	case financecommissionapplicationline.FieldRuleID:
-		return m.RuleID()
-	case financecommissionapplicationline.FieldRuleVersion:
-		return m.RuleVersion()
-	case financecommissionapplicationline.FieldRuleName:
-		return m.RuleName()
-	case financecommissionapplicationline.FieldCalculationBasis:
-		return m.CalculationBasis()
+	case financecommissionapplicationline.FieldManualAdjustmentID:
+		return m.ManualAdjustmentID()
 	case financecommissionapplicationline.FieldBaseCurrency:
 		return m.BaseCurrency()
+	case financecommissionapplicationline.FieldRulesSnapshot:
+		return m.RulesSnapshot()
+	case financecommissionapplicationline.FieldManualReason:
+		return m.ManualReason()
 	case financecommissionapplicationline.FieldCommissionAmount:
 		return m.CommissionAmount()
 	case financecommissionapplicationline.FieldCnyCommissionAmount:
 		return m.CnyCommissionAmount()
-	case financecommissionapplicationline.FieldSourceFingerprint:
-		return m.SourceFingerprint()
+	case financecommissionapplicationline.FieldCnyExchangeRate:
+		return m.CnyExchangeRate()
+	case financecommissionapplicationline.FieldCumulativeAmount:
+		return m.CumulativeAmount()
+	case financecommissionapplicationline.FieldPreviouslyAppliedAmount:
+		return m.PreviouslyAppliedAmount()
+	case financecommissionapplicationline.FieldReceivableSnapshot:
+		return m.ReceivableSnapshot()
+	case financecommissionapplicationline.FieldPayableSnapshot:
+		return m.PayableSnapshot()
+	case financecommissionapplicationline.FieldRealizedRevenueSnapshot:
+		return m.RealizedRevenueSnapshot()
 	}
 	return nil, false
 }
@@ -52588,36 +44947,38 @@ func (m *FinanceCommissionApplicationLineMutation) OldField(ctx context.Context,
 		return m.OldEmployeeID(ctx)
 	case financecommissionapplicationline.FieldApplicationID:
 		return m.OldApplicationID(ctx)
-	case financecommissionapplicationline.FieldCommissionID:
-		return m.OldCommissionID(ctx)
-	case financecommissionapplicationline.FieldCommissionDate:
-		return m.OldCommissionDate(ctx)
-	case financecommissionapplicationline.FieldVerificationID:
-		return m.OldVerificationID(ctx)
-	case financecommissionapplicationline.FieldVerificationNo:
-		return m.OldVerificationNo(ctx)
-	case financecommissionapplicationline.FieldNettingID:
-		return m.OldNettingID(ctx)
-	case financecommissionapplicationline.FieldNettingNo:
-		return m.OldNettingNo(ctx)
+	case financecommissionapplicationline.FieldLineType:
+		return m.OldLineType(ctx)
+	case financecommissionapplicationline.FieldOrderID:
+		return m.OldOrderID(ctx)
+	case financecommissionapplicationline.FieldOrderNo:
+		return m.OldOrderNo(ctx)
 	case financecommissionapplicationline.FieldPersonnelRole:
 		return m.OldPersonnelRole(ctx)
-	case financecommissionapplicationline.FieldRuleID:
-		return m.OldRuleID(ctx)
-	case financecommissionapplicationline.FieldRuleVersion:
-		return m.OldRuleVersion(ctx)
-	case financecommissionapplicationline.FieldRuleName:
-		return m.OldRuleName(ctx)
-	case financecommissionapplicationline.FieldCalculationBasis:
-		return m.OldCalculationBasis(ctx)
+	case financecommissionapplicationline.FieldManualAdjustmentID:
+		return m.OldManualAdjustmentID(ctx)
 	case financecommissionapplicationline.FieldBaseCurrency:
 		return m.OldBaseCurrency(ctx)
+	case financecommissionapplicationline.FieldRulesSnapshot:
+		return m.OldRulesSnapshot(ctx)
+	case financecommissionapplicationline.FieldManualReason:
+		return m.OldManualReason(ctx)
 	case financecommissionapplicationline.FieldCommissionAmount:
 		return m.OldCommissionAmount(ctx)
 	case financecommissionapplicationline.FieldCnyCommissionAmount:
 		return m.OldCnyCommissionAmount(ctx)
-	case financecommissionapplicationline.FieldSourceFingerprint:
-		return m.OldSourceFingerprint(ctx)
+	case financecommissionapplicationline.FieldCnyExchangeRate:
+		return m.OldCnyExchangeRate(ctx)
+	case financecommissionapplicationline.FieldCumulativeAmount:
+		return m.OldCumulativeAmount(ctx)
+	case financecommissionapplicationline.FieldPreviouslyAppliedAmount:
+		return m.OldPreviouslyAppliedAmount(ctx)
+	case financecommissionapplicationline.FieldReceivableSnapshot:
+		return m.OldReceivableSnapshot(ctx)
+	case financecommissionapplicationline.FieldPayableSnapshot:
+		return m.OldPayableSnapshot(ctx)
+	case financecommissionapplicationline.FieldRealizedRevenueSnapshot:
+		return m.OldRealizedRevenueSnapshot(ctx)
 	}
 	return nil, fmt.Errorf("unknown FinanceCommissionApplicationLine field %s", name)
 }
@@ -52662,47 +45023,26 @@ func (m *FinanceCommissionApplicationLineMutation) SetField(name string, value e
 		}
 		m.SetApplicationID(v)
 		return nil
-	case financecommissionapplicationline.FieldCommissionID:
+	case financecommissionapplicationline.FieldLineType:
+		v, ok := value.(financecommissionapplicationline.LineType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLineType(v)
+		return nil
+	case financecommissionapplicationline.FieldOrderID:
 		v, ok := value.(uuid.UUID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetCommissionID(v)
+		m.SetOrderID(v)
 		return nil
-	case financecommissionapplicationline.FieldCommissionDate:
+	case financecommissionapplicationline.FieldOrderNo:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetCommissionDate(v)
-		return nil
-	case financecommissionapplicationline.FieldVerificationID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetVerificationID(v)
-		return nil
-	case financecommissionapplicationline.FieldVerificationNo:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetVerificationNo(v)
-		return nil
-	case financecommissionapplicationline.FieldNettingID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetNettingID(v)
-		return nil
-	case financecommissionapplicationline.FieldNettingNo:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetNettingNo(v)
+		m.SetOrderNo(v)
 		return nil
 	case financecommissionapplicationline.FieldPersonnelRole:
 		v, ok := value.(string)
@@ -52711,33 +45051,12 @@ func (m *FinanceCommissionApplicationLineMutation) SetField(name string, value e
 		}
 		m.SetPersonnelRole(v)
 		return nil
-	case financecommissionapplicationline.FieldRuleID:
+	case financecommissionapplicationline.FieldManualAdjustmentID:
 		v, ok := value.(uuid.UUID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetRuleID(v)
-		return nil
-	case financecommissionapplicationline.FieldRuleVersion:
-		v, ok := value.(uint64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRuleVersion(v)
-		return nil
-	case financecommissionapplicationline.FieldRuleName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRuleName(v)
-		return nil
-	case financecommissionapplicationline.FieldCalculationBasis:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCalculationBasis(v)
+		m.SetManualAdjustmentID(v)
 		return nil
 	case financecommissionapplicationline.FieldBaseCurrency:
 		v, ok := value.(string)
@@ -52745,6 +45064,20 @@ func (m *FinanceCommissionApplicationLineMutation) SetField(name string, value e
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetBaseCurrency(v)
+		return nil
+	case financecommissionapplicationline.FieldRulesSnapshot:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRulesSnapshot(v)
+		return nil
+	case financecommissionapplicationline.FieldManualReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManualReason(v)
 		return nil
 	case financecommissionapplicationline.FieldCommissionAmount:
 		v, ok := value.(string)
@@ -52760,12 +45093,47 @@ func (m *FinanceCommissionApplicationLineMutation) SetField(name string, value e
 		}
 		m.SetCnyCommissionAmount(v)
 		return nil
-	case financecommissionapplicationline.FieldSourceFingerprint:
+	case financecommissionapplicationline.FieldCnyExchangeRate:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetSourceFingerprint(v)
+		m.SetCnyExchangeRate(v)
+		return nil
+	case financecommissionapplicationline.FieldCumulativeAmount:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCumulativeAmount(v)
+		return nil
+	case financecommissionapplicationline.FieldPreviouslyAppliedAmount:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPreviouslyAppliedAmount(v)
+		return nil
+	case financecommissionapplicationline.FieldReceivableSnapshot:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReceivableSnapshot(v)
+		return nil
+	case financecommissionapplicationline.FieldPayableSnapshot:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPayableSnapshot(v)
+		return nil
+	case financecommissionapplicationline.FieldRealizedRevenueSnapshot:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRealizedRevenueSnapshot(v)
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceCommissionApplicationLine field %s", name)
@@ -52774,21 +45142,13 @@ func (m *FinanceCommissionApplicationLineMutation) SetField(name string, value e
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *FinanceCommissionApplicationLineMutation) AddedFields() []string {
-	var fields []string
-	if m.addrule_version != nil {
-		fields = append(fields, financecommissionapplicationline.FieldRuleVersion)
-	}
-	return fields
+	return nil
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *FinanceCommissionApplicationLineMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case financecommissionapplicationline.FieldRuleVersion:
-		return m.AddedRuleVersion()
-	}
 	return nil, false
 }
 
@@ -52797,13 +45157,6 @@ func (m *FinanceCommissionApplicationLineMutation) AddedField(name string) (ent.
 // type.
 func (m *FinanceCommissionApplicationLineMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case financecommissionapplicationline.FieldRuleVersion:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddRuleVersion(v)
-		return nil
 	}
 	return fmt.Errorf("unknown FinanceCommissionApplicationLine numeric field %s", name)
 }
@@ -52812,26 +45165,11 @@ func (m *FinanceCommissionApplicationLineMutation) AddField(name string, value e
 // mutation.
 func (m *FinanceCommissionApplicationLineMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(financecommissionapplicationline.FieldVerificationID) {
-		fields = append(fields, financecommissionapplicationline.FieldVerificationID)
+	if m.FieldCleared(financecommissionapplicationline.FieldOrderID) {
+		fields = append(fields, financecommissionapplicationline.FieldOrderID)
 	}
-	if m.FieldCleared(financecommissionapplicationline.FieldVerificationNo) {
-		fields = append(fields, financecommissionapplicationline.FieldVerificationNo)
-	}
-	if m.FieldCleared(financecommissionapplicationline.FieldNettingID) {
-		fields = append(fields, financecommissionapplicationline.FieldNettingID)
-	}
-	if m.FieldCleared(financecommissionapplicationline.FieldNettingNo) {
-		fields = append(fields, financecommissionapplicationline.FieldNettingNo)
-	}
-	if m.FieldCleared(financecommissionapplicationline.FieldRuleID) {
-		fields = append(fields, financecommissionapplicationline.FieldRuleID)
-	}
-	if m.FieldCleared(financecommissionapplicationline.FieldRuleName) {
-		fields = append(fields, financecommissionapplicationline.FieldRuleName)
-	}
-	if m.FieldCleared(financecommissionapplicationline.FieldCalculationBasis) {
-		fields = append(fields, financecommissionapplicationline.FieldCalculationBasis)
+	if m.FieldCleared(financecommissionapplicationline.FieldManualAdjustmentID) {
+		fields = append(fields, financecommissionapplicationline.FieldManualAdjustmentID)
 	}
 	return fields
 }
@@ -52847,26 +45185,11 @@ func (m *FinanceCommissionApplicationLineMutation) FieldCleared(name string) boo
 // error if the field is not defined in the schema.
 func (m *FinanceCommissionApplicationLineMutation) ClearField(name string) error {
 	switch name {
-	case financecommissionapplicationline.FieldVerificationID:
-		m.ClearVerificationID()
+	case financecommissionapplicationline.FieldOrderID:
+		m.ClearOrderID()
 		return nil
-	case financecommissionapplicationline.FieldVerificationNo:
-		m.ClearVerificationNo()
-		return nil
-	case financecommissionapplicationline.FieldNettingID:
-		m.ClearNettingID()
-		return nil
-	case financecommissionapplicationline.FieldNettingNo:
-		m.ClearNettingNo()
-		return nil
-	case financecommissionapplicationline.FieldRuleID:
-		m.ClearRuleID()
-		return nil
-	case financecommissionapplicationline.FieldRuleName:
-		m.ClearRuleName()
-		return nil
-	case financecommissionapplicationline.FieldCalculationBasis:
-		m.ClearCalculationBasis()
+	case financecommissionapplicationline.FieldManualAdjustmentID:
+		m.ClearManualAdjustmentID()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceCommissionApplicationLine nullable field %s", name)
@@ -52891,41 +45214,29 @@ func (m *FinanceCommissionApplicationLineMutation) ResetField(name string) error
 	case financecommissionapplicationline.FieldApplicationID:
 		m.ResetApplicationID()
 		return nil
-	case financecommissionapplicationline.FieldCommissionID:
-		m.ResetCommissionID()
+	case financecommissionapplicationline.FieldLineType:
+		m.ResetLineType()
 		return nil
-	case financecommissionapplicationline.FieldCommissionDate:
-		m.ResetCommissionDate()
+	case financecommissionapplicationline.FieldOrderID:
+		m.ResetOrderID()
 		return nil
-	case financecommissionapplicationline.FieldVerificationID:
-		m.ResetVerificationID()
-		return nil
-	case financecommissionapplicationline.FieldVerificationNo:
-		m.ResetVerificationNo()
-		return nil
-	case financecommissionapplicationline.FieldNettingID:
-		m.ResetNettingID()
-		return nil
-	case financecommissionapplicationline.FieldNettingNo:
-		m.ResetNettingNo()
+	case financecommissionapplicationline.FieldOrderNo:
+		m.ResetOrderNo()
 		return nil
 	case financecommissionapplicationline.FieldPersonnelRole:
 		m.ResetPersonnelRole()
 		return nil
-	case financecommissionapplicationline.FieldRuleID:
-		m.ResetRuleID()
-		return nil
-	case financecommissionapplicationline.FieldRuleVersion:
-		m.ResetRuleVersion()
-		return nil
-	case financecommissionapplicationline.FieldRuleName:
-		m.ResetRuleName()
-		return nil
-	case financecommissionapplicationline.FieldCalculationBasis:
-		m.ResetCalculationBasis()
+	case financecommissionapplicationline.FieldManualAdjustmentID:
+		m.ResetManualAdjustmentID()
 		return nil
 	case financecommissionapplicationline.FieldBaseCurrency:
 		m.ResetBaseCurrency()
+		return nil
+	case financecommissionapplicationline.FieldRulesSnapshot:
+		m.ResetRulesSnapshot()
+		return nil
+	case financecommissionapplicationline.FieldManualReason:
+		m.ResetManualReason()
 		return nil
 	case financecommissionapplicationline.FieldCommissionAmount:
 		m.ResetCommissionAmount()
@@ -52933,8 +45244,23 @@ func (m *FinanceCommissionApplicationLineMutation) ResetField(name string) error
 	case financecommissionapplicationline.FieldCnyCommissionAmount:
 		m.ResetCnyCommissionAmount()
 		return nil
-	case financecommissionapplicationline.FieldSourceFingerprint:
-		m.ResetSourceFingerprint()
+	case financecommissionapplicationline.FieldCnyExchangeRate:
+		m.ResetCnyExchangeRate()
+		return nil
+	case financecommissionapplicationline.FieldCumulativeAmount:
+		m.ResetCumulativeAmount()
+		return nil
+	case financecommissionapplicationline.FieldPreviouslyAppliedAmount:
+		m.ResetPreviouslyAppliedAmount()
+		return nil
+	case financecommissionapplicationline.FieldReceivableSnapshot:
+		m.ResetReceivableSnapshot()
+		return nil
+	case financecommissionapplicationline.FieldPayableSnapshot:
+		m.ResetPayableSnapshot()
+		return nil
+	case financecommissionapplicationline.FieldRealizedRevenueSnapshot:
+		m.ResetRealizedRevenueSnapshot()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceCommissionApplicationLine field %s", name)
@@ -52942,7 +45268,7 @@ func (m *FinanceCommissionApplicationLineMutation) ResetField(name string) error
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *FinanceCommissionApplicationLineMutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.organization != nil {
 		edges = append(edges, financecommissionapplicationline.EdgeOrganization)
 	}
@@ -52952,8 +45278,11 @@ func (m *FinanceCommissionApplicationLineMutation) AddedEdges() []string {
 	if m.application != nil {
 		edges = append(edges, financecommissionapplicationline.EdgeApplication)
 	}
-	if m.commission != nil {
-		edges = append(edges, financecommissionapplicationline.EdgeCommission)
+	if m._order != nil {
+		edges = append(edges, financecommissionapplicationline.EdgeOrder)
+	}
+	if m.manual_adjustment != nil {
+		edges = append(edges, financecommissionapplicationline.EdgeManualAdjustment)
 	}
 	return edges
 }
@@ -52974,8 +45303,12 @@ func (m *FinanceCommissionApplicationLineMutation) AddedIDs(name string) []ent.V
 		if id := m.application; id != nil {
 			return []ent.Value{*id}
 		}
-	case financecommissionapplicationline.EdgeCommission:
-		if id := m.commission; id != nil {
+	case financecommissionapplicationline.EdgeOrder:
+		if id := m._order; id != nil {
+			return []ent.Value{*id}
+		}
+	case financecommissionapplicationline.EdgeManualAdjustment:
+		if id := m.manual_adjustment; id != nil {
 			return []ent.Value{*id}
 		}
 	}
@@ -52984,7 +45317,7 @@ func (m *FinanceCommissionApplicationLineMutation) AddedIDs(name string) []ent.V
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *FinanceCommissionApplicationLineMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	return edges
 }
 
@@ -52996,7 +45329,7 @@ func (m *FinanceCommissionApplicationLineMutation) RemovedIDs(name string) []ent
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *FinanceCommissionApplicationLineMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedorganization {
 		edges = append(edges, financecommissionapplicationline.EdgeOrganization)
 	}
@@ -53006,8 +45339,11 @@ func (m *FinanceCommissionApplicationLineMutation) ClearedEdges() []string {
 	if m.clearedapplication {
 		edges = append(edges, financecommissionapplicationline.EdgeApplication)
 	}
-	if m.clearedcommission {
-		edges = append(edges, financecommissionapplicationline.EdgeCommission)
+	if m.cleared_order {
+		edges = append(edges, financecommissionapplicationline.EdgeOrder)
+	}
+	if m.clearedmanual_adjustment {
+		edges = append(edges, financecommissionapplicationline.EdgeManualAdjustment)
 	}
 	return edges
 }
@@ -53022,8 +45358,10 @@ func (m *FinanceCommissionApplicationLineMutation) EdgeCleared(name string) bool
 		return m.clearedemployee
 	case financecommissionapplicationline.EdgeApplication:
 		return m.clearedapplication
-	case financecommissionapplicationline.EdgeCommission:
-		return m.clearedcommission
+	case financecommissionapplicationline.EdgeOrder:
+		return m.cleared_order
+	case financecommissionapplicationline.EdgeManualAdjustment:
+		return m.clearedmanual_adjustment
 	}
 	return false
 }
@@ -53041,8 +45379,11 @@ func (m *FinanceCommissionApplicationLineMutation) ClearEdge(name string) error 
 	case financecommissionapplicationline.EdgeApplication:
 		m.ClearApplication()
 		return nil
-	case financecommissionapplicationline.EdgeCommission:
-		m.ClearCommission()
+	case financecommissionapplicationline.EdgeOrder:
+		m.ClearOrder()
+		return nil
+	case financecommissionapplicationline.EdgeManualAdjustment:
+		m.ClearManualAdjustment()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceCommissionApplicationLine unique edge %s", name)
@@ -53061,76 +45402,52 @@ func (m *FinanceCommissionApplicationLineMutation) ResetEdge(name string) error 
 	case financecommissionapplicationline.EdgeApplication:
 		m.ResetApplication()
 		return nil
-	case financecommissionapplicationline.EdgeCommission:
-		m.ResetCommission()
+	case financecommissionapplicationline.EdgeOrder:
+		m.ResetOrder()
+		return nil
+	case financecommissionapplicationline.EdgeManualAdjustment:
+		m.ResetManualAdjustment()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceCommissionApplicationLine edge %s", name)
 }
 
-// FinanceCommissionLineMutation represents an operation that mutates the FinanceCommissionLine nodes in the graph.
-type FinanceCommissionLineMutation struct {
+// FinanceCommissionManualAdjustmentMutation represents an operation that mutates the FinanceCommissionManualAdjustment nodes in the graph.
+type FinanceCommissionManualAdjustmentMutation struct {
 	config
-	op                               Op
-	typ                              string
-	id                               *uuid.UUID
-	created_at                       *time.Time
-	updated_at                       *time.Time
-	order_no                         *string
-	order_date                       *string
-	customer_id                      *uuid.UUID
-	customer_code                    *string
-	customer_name                    *string
-	personnel_assignment_id          *uuid.UUID
-	personnel_organization_id        *uuid.UUID
-	personnel_assigned_at            *time.Time
-	fee_count                        *int
-	addfee_count                     *int
-	fee_snapshot                     *string
-	fee_content_version_snapshot     *uint64
-	addfee_content_version_snapshot  *int64
-	realization_snapshot             *string
-	employee_id                      *uuid.UUID
-	employee_name                    *string
-	personnel_role                   *string
-	calculation_basis                *string
-	base_currency                    *string
-	realized_revenue                 *string
-	allocated_cost                   *string
-	realized_profit                  *string
-	commission_base_amount           *string
-	rate_percent                     *string
-	commission_amount                *string
-	total_receivable_snapshot        *string
-	total_payable_snapshot           *string
-	snapshot_status                  *financecommissionline.SnapshotStatus
-	snapshot_source                  *financecommissionline.SnapshotSource
-	snapshot_backfill_version        *string
-	snapshot_evidence_hash           *string
-	snapshot_unavailable_reason_code *string
-	clearedFields                    map[string]struct{}
-	organization                     *uuid.UUID
-	clearedorganization              bool
-	commission                       *uuid.UUID
-	clearedcommission                bool
-	_order                           *uuid.UUID
-	cleared_order                    bool
-	done                             bool
-	oldValue                         func(context.Context) (*FinanceCommissionLine, error)
-	predicates                       []predicate.FinanceCommissionLine
+	op                       Op
+	typ                      string
+	id                       *uuid.UUID
+	created_at               *time.Time
+	updated_at               *time.Time
+	organization_id          *uuid.UUID
+	idempotency_key          *string
+	employee_id              *uuid.UUID
+	created_by               *uuid.UUID
+	direction                *financecommissionmanualadjustment.Direction
+	amount                   *string
+	base_currency            *string
+	reason                   *string
+	clearedFields            map[string]struct{}
+	application_lines        map[uuid.UUID]struct{}
+	removedapplication_lines map[uuid.UUID]struct{}
+	clearedapplication_lines bool
+	done                     bool
+	oldValue                 func(context.Context) (*FinanceCommissionManualAdjustment, error)
+	predicates               []predicate.FinanceCommissionManualAdjustment
 }
 
-var _ ent.Mutation = (*FinanceCommissionLineMutation)(nil)
+var _ ent.Mutation = (*FinanceCommissionManualAdjustmentMutation)(nil)
 
-// financecommissionlineOption allows management of the mutation configuration using functional options.
-type financecommissionlineOption func(*FinanceCommissionLineMutation)
+// financecommissionmanualadjustmentOption allows management of the mutation configuration using functional options.
+type financecommissionmanualadjustmentOption func(*FinanceCommissionManualAdjustmentMutation)
 
-// newFinanceCommissionLineMutation creates new mutation for the FinanceCommissionLine entity.
-func newFinanceCommissionLineMutation(c config, op Op, opts ...financecommissionlineOption) *FinanceCommissionLineMutation {
-	m := &FinanceCommissionLineMutation{
+// newFinanceCommissionManualAdjustmentMutation creates new mutation for the FinanceCommissionManualAdjustment entity.
+func newFinanceCommissionManualAdjustmentMutation(c config, op Op, opts ...financecommissionmanualadjustmentOption) *FinanceCommissionManualAdjustmentMutation {
+	m := &FinanceCommissionManualAdjustmentMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeFinanceCommissionLine,
+		typ:           TypeFinanceCommissionManualAdjustment,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -53139,20 +45456,20 @@ func newFinanceCommissionLineMutation(c config, op Op, opts ...financecommission
 	return m
 }
 
-// withFinanceCommissionLineID sets the ID field of the mutation.
-func withFinanceCommissionLineID(id uuid.UUID) financecommissionlineOption {
-	return func(m *FinanceCommissionLineMutation) {
+// withFinanceCommissionManualAdjustmentID sets the ID field of the mutation.
+func withFinanceCommissionManualAdjustmentID(id uuid.UUID) financecommissionmanualadjustmentOption {
+	return func(m *FinanceCommissionManualAdjustmentMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *FinanceCommissionLine
+			value *FinanceCommissionManualAdjustment
 		)
-		m.oldValue = func(ctx context.Context) (*FinanceCommissionLine, error) {
+		m.oldValue = func(ctx context.Context) (*FinanceCommissionManualAdjustment, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().FinanceCommissionLine.Get(ctx, id)
+					value, err = m.Client().FinanceCommissionManualAdjustment.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -53161,10 +45478,10 @@ func withFinanceCommissionLineID(id uuid.UUID) financecommissionlineOption {
 	}
 }
 
-// withFinanceCommissionLine sets the old FinanceCommissionLine of the mutation.
-func withFinanceCommissionLine(node *FinanceCommissionLine) financecommissionlineOption {
-	return func(m *FinanceCommissionLineMutation) {
-		m.oldValue = func(context.Context) (*FinanceCommissionLine, error) {
+// withFinanceCommissionManualAdjustment sets the old FinanceCommissionManualAdjustment of the mutation.
+func withFinanceCommissionManualAdjustment(node *FinanceCommissionManualAdjustment) financecommissionmanualadjustmentOption {
+	return func(m *FinanceCommissionManualAdjustmentMutation) {
+		m.oldValue = func(context.Context) (*FinanceCommissionManualAdjustment, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -53173,7 +45490,7 @@ func withFinanceCommissionLine(node *FinanceCommissionLine) financecommissionlin
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m FinanceCommissionLineMutation) Client() *Client {
+func (m FinanceCommissionManualAdjustmentMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -53181,7 +45498,7 @@ func (m FinanceCommissionLineMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m FinanceCommissionLineMutation) Tx() (*Tx, error) {
+func (m FinanceCommissionManualAdjustmentMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -53191,14 +45508,14 @@ func (m FinanceCommissionLineMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of FinanceCommissionLine entities.
-func (m *FinanceCommissionLineMutation) SetID(id uuid.UUID) {
+// operation is only accepted on creation of FinanceCommissionManualAdjustment entities.
+func (m *FinanceCommissionManualAdjustmentMutation) SetID(id uuid.UUID) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *FinanceCommissionLineMutation) ID() (id uuid.UUID, exists bool) {
+func (m *FinanceCommissionManualAdjustmentMutation) ID() (id uuid.UUID, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -53209,7 +45526,7 @@ func (m *FinanceCommissionLineMutation) ID() (id uuid.UUID, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *FinanceCommissionLineMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+func (m *FinanceCommissionManualAdjustmentMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -53218,19 +45535,19 @@ func (m *FinanceCommissionLineMutation) IDs(ctx context.Context) ([]uuid.UUID, e
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().FinanceCommissionLine.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().FinanceCommissionManualAdjustment.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (m *FinanceCommissionLineMutation) SetCreatedAt(t time.Time) {
+func (m *FinanceCommissionManualAdjustmentMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
 }
 
 // CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *FinanceCommissionLineMutation) CreatedAt() (r time.Time, exists bool) {
+func (m *FinanceCommissionManualAdjustmentMutation) CreatedAt() (r time.Time, exists bool) {
 	v := m.created_at
 	if v == nil {
 		return
@@ -53238,10 +45555,10 @@ func (m *FinanceCommissionLineMutation) CreatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreatedAt returns the old "created_at" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the FinanceCommissionManualAdjustment entity.
+// If the FinanceCommissionManualAdjustment object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *FinanceCommissionManualAdjustmentMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
@@ -53256,17 +45573,17 @@ func (m *FinanceCommissionLineMutation) OldCreatedAt(ctx context.Context) (v tim
 }
 
 // ResetCreatedAt resets all changes to the "created_at" field.
-func (m *FinanceCommissionLineMutation) ResetCreatedAt() {
+func (m *FinanceCommissionManualAdjustmentMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (m *FinanceCommissionLineMutation) SetUpdatedAt(t time.Time) {
+func (m *FinanceCommissionManualAdjustmentMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
 }
 
 // UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *FinanceCommissionLineMutation) UpdatedAt() (r time.Time, exists bool) {
+func (m *FinanceCommissionManualAdjustmentMutation) UpdatedAt() (r time.Time, exists bool) {
 	v := m.updated_at
 	if v == nil {
 		return
@@ -53274,10 +45591,10 @@ func (m *FinanceCommissionLineMutation) UpdatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdatedAt returns the old "updated_at" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdatedAt returns the old "updated_at" field's value of the FinanceCommissionManualAdjustment entity.
+// If the FinanceCommissionManualAdjustment object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *FinanceCommissionManualAdjustmentMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
 	}
@@ -53292,28 +45609,28 @@ func (m *FinanceCommissionLineMutation) OldUpdatedAt(ctx context.Context) (v tim
 }
 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *FinanceCommissionLineMutation) ResetUpdatedAt() {
+func (m *FinanceCommissionManualAdjustmentMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
 // SetOrganizationID sets the "organization_id" field.
-func (m *FinanceCommissionLineMutation) SetOrganizationID(u uuid.UUID) {
-	m.organization = &u
+func (m *FinanceCommissionManualAdjustmentMutation) SetOrganizationID(u uuid.UUID) {
+	m.organization_id = &u
 }
 
 // OrganizationID returns the value of the "organization_id" field in the mutation.
-func (m *FinanceCommissionLineMutation) OrganizationID() (r uuid.UUID, exists bool) {
-	v := m.organization
+func (m *FinanceCommissionManualAdjustmentMutation) OrganizationID() (r uuid.UUID, exists bool) {
+	v := m.organization_id
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldOrganizationID returns the old "organization_id" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
+// OldOrganizationID returns the old "organization_id" field's value of the FinanceCommissionManualAdjustment entity.
+// If the FinanceCommissionManualAdjustment object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldOrganizationID(ctx context.Context) (v uuid.UUID, err error) {
+func (m *FinanceCommissionManualAdjustmentMutation) OldOrganizationID(ctx context.Context) (v uuid.UUID, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldOrganizationID is only allowed on UpdateOne operations")
 	}
@@ -53328,561 +45645,53 @@ func (m *FinanceCommissionLineMutation) OldOrganizationID(ctx context.Context) (
 }
 
 // ResetOrganizationID resets all changes to the "organization_id" field.
-func (m *FinanceCommissionLineMutation) ResetOrganizationID() {
-	m.organization = nil
+func (m *FinanceCommissionManualAdjustmentMutation) ResetOrganizationID() {
+	m.organization_id = nil
 }
 
-// SetCommissionID sets the "commission_id" field.
-func (m *FinanceCommissionLineMutation) SetCommissionID(u uuid.UUID) {
-	m.commission = &u
+// SetIdempotencyKey sets the "idempotency_key" field.
+func (m *FinanceCommissionManualAdjustmentMutation) SetIdempotencyKey(s string) {
+	m.idempotency_key = &s
 }
 
-// CommissionID returns the value of the "commission_id" field in the mutation.
-func (m *FinanceCommissionLineMutation) CommissionID() (r uuid.UUID, exists bool) {
-	v := m.commission
+// IdempotencyKey returns the value of the "idempotency_key" field in the mutation.
+func (m *FinanceCommissionManualAdjustmentMutation) IdempotencyKey() (r string, exists bool) {
+	v := m.idempotency_key
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldCommissionID returns the old "commission_id" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
+// OldIdempotencyKey returns the old "idempotency_key" field's value of the FinanceCommissionManualAdjustment entity.
+// If the FinanceCommissionManualAdjustment object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldCommissionID(ctx context.Context) (v uuid.UUID, err error) {
+func (m *FinanceCommissionManualAdjustmentMutation) OldIdempotencyKey(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCommissionID is only allowed on UpdateOne operations")
+		return v, errors.New("OldIdempotencyKey is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCommissionID requires an ID field in the mutation")
+		return v, errors.New("OldIdempotencyKey requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCommissionID: %w", err)
+		return v, fmt.Errorf("querying old value for OldIdempotencyKey: %w", err)
 	}
-	return oldValue.CommissionID, nil
+	return oldValue.IdempotencyKey, nil
 }
 
-// ResetCommissionID resets all changes to the "commission_id" field.
-func (m *FinanceCommissionLineMutation) ResetCommissionID() {
-	m.commission = nil
-}
-
-// SetOrderID sets the "order_id" field.
-func (m *FinanceCommissionLineMutation) SetOrderID(u uuid.UUID) {
-	m._order = &u
-}
-
-// OrderID returns the value of the "order_id" field in the mutation.
-func (m *FinanceCommissionLineMutation) OrderID() (r uuid.UUID, exists bool) {
-	v := m._order
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOrderID returns the old "order_id" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldOrderID(ctx context.Context) (v uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOrderID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOrderID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOrderID: %w", err)
-	}
-	return oldValue.OrderID, nil
-}
-
-// ResetOrderID resets all changes to the "order_id" field.
-func (m *FinanceCommissionLineMutation) ResetOrderID() {
-	m._order = nil
-}
-
-// SetOrderNo sets the "order_no" field.
-func (m *FinanceCommissionLineMutation) SetOrderNo(s string) {
-	m.order_no = &s
-}
-
-// OrderNo returns the value of the "order_no" field in the mutation.
-func (m *FinanceCommissionLineMutation) OrderNo() (r string, exists bool) {
-	v := m.order_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOrderNo returns the old "order_no" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldOrderNo(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOrderNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOrderNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOrderNo: %w", err)
-	}
-	return oldValue.OrderNo, nil
-}
-
-// ResetOrderNo resets all changes to the "order_no" field.
-func (m *FinanceCommissionLineMutation) ResetOrderNo() {
-	m.order_no = nil
-}
-
-// SetOrderDate sets the "order_date" field.
-func (m *FinanceCommissionLineMutation) SetOrderDate(s string) {
-	m.order_date = &s
-}
-
-// OrderDate returns the value of the "order_date" field in the mutation.
-func (m *FinanceCommissionLineMutation) OrderDate() (r string, exists bool) {
-	v := m.order_date
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOrderDate returns the old "order_date" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldOrderDate(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOrderDate is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOrderDate requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOrderDate: %w", err)
-	}
-	return oldValue.OrderDate, nil
-}
-
-// ResetOrderDate resets all changes to the "order_date" field.
-func (m *FinanceCommissionLineMutation) ResetOrderDate() {
-	m.order_date = nil
-}
-
-// SetCustomerID sets the "customer_id" field.
-func (m *FinanceCommissionLineMutation) SetCustomerID(u uuid.UUID) {
-	m.customer_id = &u
-}
-
-// CustomerID returns the value of the "customer_id" field in the mutation.
-func (m *FinanceCommissionLineMutation) CustomerID() (r uuid.UUID, exists bool) {
-	v := m.customer_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCustomerID returns the old "customer_id" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldCustomerID(ctx context.Context) (v uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCustomerID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCustomerID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCustomerID: %w", err)
-	}
-	return oldValue.CustomerID, nil
-}
-
-// ResetCustomerID resets all changes to the "customer_id" field.
-func (m *FinanceCommissionLineMutation) ResetCustomerID() {
-	m.customer_id = nil
-}
-
-// SetCustomerCode sets the "customer_code" field.
-func (m *FinanceCommissionLineMutation) SetCustomerCode(s string) {
-	m.customer_code = &s
-}
-
-// CustomerCode returns the value of the "customer_code" field in the mutation.
-func (m *FinanceCommissionLineMutation) CustomerCode() (r string, exists bool) {
-	v := m.customer_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCustomerCode returns the old "customer_code" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldCustomerCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCustomerCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCustomerCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCustomerCode: %w", err)
-	}
-	return oldValue.CustomerCode, nil
-}
-
-// ResetCustomerCode resets all changes to the "customer_code" field.
-func (m *FinanceCommissionLineMutation) ResetCustomerCode() {
-	m.customer_code = nil
-}
-
-// SetCustomerName sets the "customer_name" field.
-func (m *FinanceCommissionLineMutation) SetCustomerName(s string) {
-	m.customer_name = &s
-}
-
-// CustomerName returns the value of the "customer_name" field in the mutation.
-func (m *FinanceCommissionLineMutation) CustomerName() (r string, exists bool) {
-	v := m.customer_name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCustomerName returns the old "customer_name" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldCustomerName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCustomerName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCustomerName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCustomerName: %w", err)
-	}
-	return oldValue.CustomerName, nil
-}
-
-// ResetCustomerName resets all changes to the "customer_name" field.
-func (m *FinanceCommissionLineMutation) ResetCustomerName() {
-	m.customer_name = nil
-}
-
-// SetPersonnelAssignmentID sets the "personnel_assignment_id" field.
-func (m *FinanceCommissionLineMutation) SetPersonnelAssignmentID(u uuid.UUID) {
-	m.personnel_assignment_id = &u
-}
-
-// PersonnelAssignmentID returns the value of the "personnel_assignment_id" field in the mutation.
-func (m *FinanceCommissionLineMutation) PersonnelAssignmentID() (r uuid.UUID, exists bool) {
-	v := m.personnel_assignment_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPersonnelAssignmentID returns the old "personnel_assignment_id" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldPersonnelAssignmentID(ctx context.Context) (v uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPersonnelAssignmentID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPersonnelAssignmentID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPersonnelAssignmentID: %w", err)
-	}
-	return oldValue.PersonnelAssignmentID, nil
-}
-
-// ResetPersonnelAssignmentID resets all changes to the "personnel_assignment_id" field.
-func (m *FinanceCommissionLineMutation) ResetPersonnelAssignmentID() {
-	m.personnel_assignment_id = nil
-}
-
-// SetPersonnelOrganizationID sets the "personnel_organization_id" field.
-func (m *FinanceCommissionLineMutation) SetPersonnelOrganizationID(u uuid.UUID) {
-	m.personnel_organization_id = &u
-}
-
-// PersonnelOrganizationID returns the value of the "personnel_organization_id" field in the mutation.
-func (m *FinanceCommissionLineMutation) PersonnelOrganizationID() (r uuid.UUID, exists bool) {
-	v := m.personnel_organization_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPersonnelOrganizationID returns the old "personnel_organization_id" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldPersonnelOrganizationID(ctx context.Context) (v uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPersonnelOrganizationID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPersonnelOrganizationID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPersonnelOrganizationID: %w", err)
-	}
-	return oldValue.PersonnelOrganizationID, nil
-}
-
-// ResetPersonnelOrganizationID resets all changes to the "personnel_organization_id" field.
-func (m *FinanceCommissionLineMutation) ResetPersonnelOrganizationID() {
-	m.personnel_organization_id = nil
-}
-
-// SetPersonnelAssignedAt sets the "personnel_assigned_at" field.
-func (m *FinanceCommissionLineMutation) SetPersonnelAssignedAt(t time.Time) {
-	m.personnel_assigned_at = &t
-}
-
-// PersonnelAssignedAt returns the value of the "personnel_assigned_at" field in the mutation.
-func (m *FinanceCommissionLineMutation) PersonnelAssignedAt() (r time.Time, exists bool) {
-	v := m.personnel_assigned_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPersonnelAssignedAt returns the old "personnel_assigned_at" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldPersonnelAssignedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPersonnelAssignedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPersonnelAssignedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPersonnelAssignedAt: %w", err)
-	}
-	return oldValue.PersonnelAssignedAt, nil
-}
-
-// ResetPersonnelAssignedAt resets all changes to the "personnel_assigned_at" field.
-func (m *FinanceCommissionLineMutation) ResetPersonnelAssignedAt() {
-	m.personnel_assigned_at = nil
-}
-
-// SetFeeCount sets the "fee_count" field.
-func (m *FinanceCommissionLineMutation) SetFeeCount(i int) {
-	m.fee_count = &i
-	m.addfee_count = nil
-}
-
-// FeeCount returns the value of the "fee_count" field in the mutation.
-func (m *FinanceCommissionLineMutation) FeeCount() (r int, exists bool) {
-	v := m.fee_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldFeeCount returns the old "fee_count" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldFeeCount(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFeeCount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFeeCount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFeeCount: %w", err)
-	}
-	return oldValue.FeeCount, nil
-}
-
-// AddFeeCount adds i to the "fee_count" field.
-func (m *FinanceCommissionLineMutation) AddFeeCount(i int) {
-	if m.addfee_count != nil {
-		*m.addfee_count += i
-	} else {
-		m.addfee_count = &i
-	}
-}
-
-// AddedFeeCount returns the value that was added to the "fee_count" field in this mutation.
-func (m *FinanceCommissionLineMutation) AddedFeeCount() (r int, exists bool) {
-	v := m.addfee_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetFeeCount resets all changes to the "fee_count" field.
-func (m *FinanceCommissionLineMutation) ResetFeeCount() {
-	m.fee_count = nil
-	m.addfee_count = nil
-}
-
-// SetFeeSnapshot sets the "fee_snapshot" field.
-func (m *FinanceCommissionLineMutation) SetFeeSnapshot(s string) {
-	m.fee_snapshot = &s
-}
-
-// FeeSnapshot returns the value of the "fee_snapshot" field in the mutation.
-func (m *FinanceCommissionLineMutation) FeeSnapshot() (r string, exists bool) {
-	v := m.fee_snapshot
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldFeeSnapshot returns the old "fee_snapshot" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldFeeSnapshot(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFeeSnapshot is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFeeSnapshot requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFeeSnapshot: %w", err)
-	}
-	return oldValue.FeeSnapshot, nil
-}
-
-// ResetFeeSnapshot resets all changes to the "fee_snapshot" field.
-func (m *FinanceCommissionLineMutation) ResetFeeSnapshot() {
-	m.fee_snapshot = nil
-}
-
-// SetFeeContentVersionSnapshot sets the "fee_content_version_snapshot" field.
-func (m *FinanceCommissionLineMutation) SetFeeContentVersionSnapshot(u uint64) {
-	m.fee_content_version_snapshot = &u
-	m.addfee_content_version_snapshot = nil
-}
-
-// FeeContentVersionSnapshot returns the value of the "fee_content_version_snapshot" field in the mutation.
-func (m *FinanceCommissionLineMutation) FeeContentVersionSnapshot() (r uint64, exists bool) {
-	v := m.fee_content_version_snapshot
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldFeeContentVersionSnapshot returns the old "fee_content_version_snapshot" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldFeeContentVersionSnapshot(ctx context.Context) (v uint64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFeeContentVersionSnapshot is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFeeContentVersionSnapshot requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFeeContentVersionSnapshot: %w", err)
-	}
-	return oldValue.FeeContentVersionSnapshot, nil
-}
-
-// AddFeeContentVersionSnapshot adds u to the "fee_content_version_snapshot" field.
-func (m *FinanceCommissionLineMutation) AddFeeContentVersionSnapshot(u int64) {
-	if m.addfee_content_version_snapshot != nil {
-		*m.addfee_content_version_snapshot += u
-	} else {
-		m.addfee_content_version_snapshot = &u
-	}
-}
-
-// AddedFeeContentVersionSnapshot returns the value that was added to the "fee_content_version_snapshot" field in this mutation.
-func (m *FinanceCommissionLineMutation) AddedFeeContentVersionSnapshot() (r int64, exists bool) {
-	v := m.addfee_content_version_snapshot
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetFeeContentVersionSnapshot resets all changes to the "fee_content_version_snapshot" field.
-func (m *FinanceCommissionLineMutation) ResetFeeContentVersionSnapshot() {
-	m.fee_content_version_snapshot = nil
-	m.addfee_content_version_snapshot = nil
-}
-
-// SetRealizationSnapshot sets the "realization_snapshot" field.
-func (m *FinanceCommissionLineMutation) SetRealizationSnapshot(s string) {
-	m.realization_snapshot = &s
-}
-
-// RealizationSnapshot returns the value of the "realization_snapshot" field in the mutation.
-func (m *FinanceCommissionLineMutation) RealizationSnapshot() (r string, exists bool) {
-	v := m.realization_snapshot
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRealizationSnapshot returns the old "realization_snapshot" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldRealizationSnapshot(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRealizationSnapshot is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRealizationSnapshot requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRealizationSnapshot: %w", err)
-	}
-	return oldValue.RealizationSnapshot, nil
-}
-
-// ResetRealizationSnapshot resets all changes to the "realization_snapshot" field.
-func (m *FinanceCommissionLineMutation) ResetRealizationSnapshot() {
-	m.realization_snapshot = nil
+// ResetIdempotencyKey resets all changes to the "idempotency_key" field.
+func (m *FinanceCommissionManualAdjustmentMutation) ResetIdempotencyKey() {
+	m.idempotency_key = nil
 }
 
 // SetEmployeeID sets the "employee_id" field.
-func (m *FinanceCommissionLineMutation) SetEmployeeID(u uuid.UUID) {
+func (m *FinanceCommissionManualAdjustmentMutation) SetEmployeeID(u uuid.UUID) {
 	m.employee_id = &u
 }
 
 // EmployeeID returns the value of the "employee_id" field in the mutation.
-func (m *FinanceCommissionLineMutation) EmployeeID() (r uuid.UUID, exists bool) {
+func (m *FinanceCommissionManualAdjustmentMutation) EmployeeID() (r uuid.UUID, exists bool) {
 	v := m.employee_id
 	if v == nil {
 		return
@@ -53890,10 +45699,10 @@ func (m *FinanceCommissionLineMutation) EmployeeID() (r uuid.UUID, exists bool) 
 	return *v, true
 }
 
-// OldEmployeeID returns the old "employee_id" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
+// OldEmployeeID returns the old "employee_id" field's value of the FinanceCommissionManualAdjustment entity.
+// If the FinanceCommissionManualAdjustment object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldEmployeeID(ctx context.Context) (v uuid.UUID, err error) {
+func (m *FinanceCommissionManualAdjustmentMutation) OldEmployeeID(ctx context.Context) (v uuid.UUID, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldEmployeeID is only allowed on UpdateOne operations")
 	}
@@ -53908,125 +45717,125 @@ func (m *FinanceCommissionLineMutation) OldEmployeeID(ctx context.Context) (v uu
 }
 
 // ResetEmployeeID resets all changes to the "employee_id" field.
-func (m *FinanceCommissionLineMutation) ResetEmployeeID() {
+func (m *FinanceCommissionManualAdjustmentMutation) ResetEmployeeID() {
 	m.employee_id = nil
 }
 
-// SetEmployeeName sets the "employee_name" field.
-func (m *FinanceCommissionLineMutation) SetEmployeeName(s string) {
-	m.employee_name = &s
+// SetCreatedBy sets the "created_by" field.
+func (m *FinanceCommissionManualAdjustmentMutation) SetCreatedBy(u uuid.UUID) {
+	m.created_by = &u
 }
 
-// EmployeeName returns the value of the "employee_name" field in the mutation.
-func (m *FinanceCommissionLineMutation) EmployeeName() (r string, exists bool) {
-	v := m.employee_name
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *FinanceCommissionManualAdjustmentMutation) CreatedBy() (r uuid.UUID, exists bool) {
+	v := m.created_by
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldEmployeeName returns the old "employee_name" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedBy returns the old "created_by" field's value of the FinanceCommissionManualAdjustment entity.
+// If the FinanceCommissionManualAdjustment object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldEmployeeName(ctx context.Context) (v string, err error) {
+func (m *FinanceCommissionManualAdjustmentMutation) OldCreatedBy(ctx context.Context) (v uuid.UUID, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEmployeeName is only allowed on UpdateOne operations")
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEmployeeName requires an ID field in the mutation")
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEmployeeName: %w", err)
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
 	}
-	return oldValue.EmployeeName, nil
+	return oldValue.CreatedBy, nil
 }
 
-// ResetEmployeeName resets all changes to the "employee_name" field.
-func (m *FinanceCommissionLineMutation) ResetEmployeeName() {
-	m.employee_name = nil
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *FinanceCommissionManualAdjustmentMutation) ResetCreatedBy() {
+	m.created_by = nil
 }
 
-// SetPersonnelRole sets the "personnel_role" field.
-func (m *FinanceCommissionLineMutation) SetPersonnelRole(s string) {
-	m.personnel_role = &s
+// SetDirection sets the "direction" field.
+func (m *FinanceCommissionManualAdjustmentMutation) SetDirection(f financecommissionmanualadjustment.Direction) {
+	m.direction = &f
 }
 
-// PersonnelRole returns the value of the "personnel_role" field in the mutation.
-func (m *FinanceCommissionLineMutation) PersonnelRole() (r string, exists bool) {
-	v := m.personnel_role
+// Direction returns the value of the "direction" field in the mutation.
+func (m *FinanceCommissionManualAdjustmentMutation) Direction() (r financecommissionmanualadjustment.Direction, exists bool) {
+	v := m.direction
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldPersonnelRole returns the old "personnel_role" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
+// OldDirection returns the old "direction" field's value of the FinanceCommissionManualAdjustment entity.
+// If the FinanceCommissionManualAdjustment object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldPersonnelRole(ctx context.Context) (v string, err error) {
+func (m *FinanceCommissionManualAdjustmentMutation) OldDirection(ctx context.Context) (v financecommissionmanualadjustment.Direction, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPersonnelRole is only allowed on UpdateOne operations")
+		return v, errors.New("OldDirection is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPersonnelRole requires an ID field in the mutation")
+		return v, errors.New("OldDirection requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPersonnelRole: %w", err)
+		return v, fmt.Errorf("querying old value for OldDirection: %w", err)
 	}
-	return oldValue.PersonnelRole, nil
+	return oldValue.Direction, nil
 }
 
-// ResetPersonnelRole resets all changes to the "personnel_role" field.
-func (m *FinanceCommissionLineMutation) ResetPersonnelRole() {
-	m.personnel_role = nil
+// ResetDirection resets all changes to the "direction" field.
+func (m *FinanceCommissionManualAdjustmentMutation) ResetDirection() {
+	m.direction = nil
 }
 
-// SetCalculationBasis sets the "calculation_basis" field.
-func (m *FinanceCommissionLineMutation) SetCalculationBasis(s string) {
-	m.calculation_basis = &s
+// SetAmount sets the "amount" field.
+func (m *FinanceCommissionManualAdjustmentMutation) SetAmount(s string) {
+	m.amount = &s
 }
 
-// CalculationBasis returns the value of the "calculation_basis" field in the mutation.
-func (m *FinanceCommissionLineMutation) CalculationBasis() (r string, exists bool) {
-	v := m.calculation_basis
+// Amount returns the value of the "amount" field in the mutation.
+func (m *FinanceCommissionManualAdjustmentMutation) Amount() (r string, exists bool) {
+	v := m.amount
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldCalculationBasis returns the old "calculation_basis" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
+// OldAmount returns the old "amount" field's value of the FinanceCommissionManualAdjustment entity.
+// If the FinanceCommissionManualAdjustment object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldCalculationBasis(ctx context.Context) (v string, err error) {
+func (m *FinanceCommissionManualAdjustmentMutation) OldAmount(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCalculationBasis is only allowed on UpdateOne operations")
+		return v, errors.New("OldAmount is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCalculationBasis requires an ID field in the mutation")
+		return v, errors.New("OldAmount requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCalculationBasis: %w", err)
+		return v, fmt.Errorf("querying old value for OldAmount: %w", err)
 	}
-	return oldValue.CalculationBasis, nil
+	return oldValue.Amount, nil
 }
 
-// ResetCalculationBasis resets all changes to the "calculation_basis" field.
-func (m *FinanceCommissionLineMutation) ResetCalculationBasis() {
-	m.calculation_basis = nil
+// ResetAmount resets all changes to the "amount" field.
+func (m *FinanceCommissionManualAdjustmentMutation) ResetAmount() {
+	m.amount = nil
 }
 
 // SetBaseCurrency sets the "base_currency" field.
-func (m *FinanceCommissionLineMutation) SetBaseCurrency(s string) {
+func (m *FinanceCommissionManualAdjustmentMutation) SetBaseCurrency(s string) {
 	m.base_currency = &s
 }
 
 // BaseCurrency returns the value of the "base_currency" field in the mutation.
-func (m *FinanceCommissionLineMutation) BaseCurrency() (r string, exists bool) {
+func (m *FinanceCommissionManualAdjustmentMutation) BaseCurrency() (r string, exists bool) {
 	v := m.base_currency
 	if v == nil {
 		return
@@ -54034,10 +45843,10 @@ func (m *FinanceCommissionLineMutation) BaseCurrency() (r string, exists bool) {
 	return *v, true
 }
 
-// OldBaseCurrency returns the old "base_currency" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
+// OldBaseCurrency returns the old "base_currency" field's value of the FinanceCommissionManualAdjustment entity.
+// If the FinanceCommissionManualAdjustment object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldBaseCurrency(ctx context.Context) (v string, err error) {
+func (m *FinanceCommissionManualAdjustmentMutation) OldBaseCurrency(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldBaseCurrency is only allowed on UpdateOne operations")
 	}
@@ -54052,659 +45861,109 @@ func (m *FinanceCommissionLineMutation) OldBaseCurrency(ctx context.Context) (v 
 }
 
 // ResetBaseCurrency resets all changes to the "base_currency" field.
-func (m *FinanceCommissionLineMutation) ResetBaseCurrency() {
+func (m *FinanceCommissionManualAdjustmentMutation) ResetBaseCurrency() {
 	m.base_currency = nil
 }
 
-// SetRealizedRevenue sets the "realized_revenue" field.
-func (m *FinanceCommissionLineMutation) SetRealizedRevenue(s string) {
-	m.realized_revenue = &s
+// SetReason sets the "reason" field.
+func (m *FinanceCommissionManualAdjustmentMutation) SetReason(s string) {
+	m.reason = &s
 }
 
-// RealizedRevenue returns the value of the "realized_revenue" field in the mutation.
-func (m *FinanceCommissionLineMutation) RealizedRevenue() (r string, exists bool) {
-	v := m.realized_revenue
+// Reason returns the value of the "reason" field in the mutation.
+func (m *FinanceCommissionManualAdjustmentMutation) Reason() (r string, exists bool) {
+	v := m.reason
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldRealizedRevenue returns the old "realized_revenue" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
+// OldReason returns the old "reason" field's value of the FinanceCommissionManualAdjustment entity.
+// If the FinanceCommissionManualAdjustment object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldRealizedRevenue(ctx context.Context) (v string, err error) {
+func (m *FinanceCommissionManualAdjustmentMutation) OldReason(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRealizedRevenue is only allowed on UpdateOne operations")
+		return v, errors.New("OldReason is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRealizedRevenue requires an ID field in the mutation")
+		return v, errors.New("OldReason requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRealizedRevenue: %w", err)
+		return v, fmt.Errorf("querying old value for OldReason: %w", err)
 	}
-	return oldValue.RealizedRevenue, nil
+	return oldValue.Reason, nil
 }
 
-// ResetRealizedRevenue resets all changes to the "realized_revenue" field.
-func (m *FinanceCommissionLineMutation) ResetRealizedRevenue() {
-	m.realized_revenue = nil
+// ResetReason resets all changes to the "reason" field.
+func (m *FinanceCommissionManualAdjustmentMutation) ResetReason() {
+	m.reason = nil
 }
 
-// SetAllocatedCost sets the "allocated_cost" field.
-func (m *FinanceCommissionLineMutation) SetAllocatedCost(s string) {
-	m.allocated_cost = &s
-}
-
-// AllocatedCost returns the value of the "allocated_cost" field in the mutation.
-func (m *FinanceCommissionLineMutation) AllocatedCost() (r string, exists bool) {
-	v := m.allocated_cost
-	if v == nil {
-		return
+// AddApplicationLineIDs adds the "application_lines" edge to the FinanceCommissionApplicationLine entity by ids.
+func (m *FinanceCommissionManualAdjustmentMutation) AddApplicationLineIDs(ids ...uuid.UUID) {
+	if m.application_lines == nil {
+		m.application_lines = make(map[uuid.UUID]struct{})
 	}
-	return *v, true
-}
-
-// OldAllocatedCost returns the old "allocated_cost" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldAllocatedCost(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAllocatedCost is only allowed on UpdateOne operations")
+	for i := range ids {
+		m.application_lines[ids[i]] = struct{}{}
 	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAllocatedCost requires an ID field in the mutation")
+}
+
+// ClearApplicationLines clears the "application_lines" edge to the FinanceCommissionApplicationLine entity.
+func (m *FinanceCommissionManualAdjustmentMutation) ClearApplicationLines() {
+	m.clearedapplication_lines = true
+}
+
+// ApplicationLinesCleared reports if the "application_lines" edge to the FinanceCommissionApplicationLine entity was cleared.
+func (m *FinanceCommissionManualAdjustmentMutation) ApplicationLinesCleared() bool {
+	return m.clearedapplication_lines
+}
+
+// RemoveApplicationLineIDs removes the "application_lines" edge to the FinanceCommissionApplicationLine entity by IDs.
+func (m *FinanceCommissionManualAdjustmentMutation) RemoveApplicationLineIDs(ids ...uuid.UUID) {
+	if m.removedapplication_lines == nil {
+		m.removedapplication_lines = make(map[uuid.UUID]struct{})
 	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAllocatedCost: %w", err)
+	for i := range ids {
+		delete(m.application_lines, ids[i])
+		m.removedapplication_lines[ids[i]] = struct{}{}
 	}
-	return oldValue.AllocatedCost, nil
 }
 
-// ResetAllocatedCost resets all changes to the "allocated_cost" field.
-func (m *FinanceCommissionLineMutation) ResetAllocatedCost() {
-	m.allocated_cost = nil
-}
-
-// SetRealizedProfit sets the "realized_profit" field.
-func (m *FinanceCommissionLineMutation) SetRealizedProfit(s string) {
-	m.realized_profit = &s
-}
-
-// RealizedProfit returns the value of the "realized_profit" field in the mutation.
-func (m *FinanceCommissionLineMutation) RealizedProfit() (r string, exists bool) {
-	v := m.realized_profit
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRealizedProfit returns the old "realized_profit" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldRealizedProfit(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRealizedProfit is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRealizedProfit requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRealizedProfit: %w", err)
-	}
-	return oldValue.RealizedProfit, nil
-}
-
-// ResetRealizedProfit resets all changes to the "realized_profit" field.
-func (m *FinanceCommissionLineMutation) ResetRealizedProfit() {
-	m.realized_profit = nil
-}
-
-// SetCommissionBaseAmount sets the "commission_base_amount" field.
-func (m *FinanceCommissionLineMutation) SetCommissionBaseAmount(s string) {
-	m.commission_base_amount = &s
-}
-
-// CommissionBaseAmount returns the value of the "commission_base_amount" field in the mutation.
-func (m *FinanceCommissionLineMutation) CommissionBaseAmount() (r string, exists bool) {
-	v := m.commission_base_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCommissionBaseAmount returns the old "commission_base_amount" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldCommissionBaseAmount(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCommissionBaseAmount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCommissionBaseAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCommissionBaseAmount: %w", err)
-	}
-	return oldValue.CommissionBaseAmount, nil
-}
-
-// ResetCommissionBaseAmount resets all changes to the "commission_base_amount" field.
-func (m *FinanceCommissionLineMutation) ResetCommissionBaseAmount() {
-	m.commission_base_amount = nil
-}
-
-// SetRatePercent sets the "rate_percent" field.
-func (m *FinanceCommissionLineMutation) SetRatePercent(s string) {
-	m.rate_percent = &s
-}
-
-// RatePercent returns the value of the "rate_percent" field in the mutation.
-func (m *FinanceCommissionLineMutation) RatePercent() (r string, exists bool) {
-	v := m.rate_percent
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRatePercent returns the old "rate_percent" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldRatePercent(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRatePercent is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRatePercent requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRatePercent: %w", err)
-	}
-	return oldValue.RatePercent, nil
-}
-
-// ResetRatePercent resets all changes to the "rate_percent" field.
-func (m *FinanceCommissionLineMutation) ResetRatePercent() {
-	m.rate_percent = nil
-}
-
-// SetCommissionAmount sets the "commission_amount" field.
-func (m *FinanceCommissionLineMutation) SetCommissionAmount(s string) {
-	m.commission_amount = &s
-}
-
-// CommissionAmount returns the value of the "commission_amount" field in the mutation.
-func (m *FinanceCommissionLineMutation) CommissionAmount() (r string, exists bool) {
-	v := m.commission_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCommissionAmount returns the old "commission_amount" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldCommissionAmount(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCommissionAmount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCommissionAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCommissionAmount: %w", err)
-	}
-	return oldValue.CommissionAmount, nil
-}
-
-// ResetCommissionAmount resets all changes to the "commission_amount" field.
-func (m *FinanceCommissionLineMutation) ResetCommissionAmount() {
-	m.commission_amount = nil
-}
-
-// SetTotalReceivableSnapshot sets the "total_receivable_snapshot" field.
-func (m *FinanceCommissionLineMutation) SetTotalReceivableSnapshot(s string) {
-	m.total_receivable_snapshot = &s
-}
-
-// TotalReceivableSnapshot returns the value of the "total_receivable_snapshot" field in the mutation.
-func (m *FinanceCommissionLineMutation) TotalReceivableSnapshot() (r string, exists bool) {
-	v := m.total_receivable_snapshot
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTotalReceivableSnapshot returns the old "total_receivable_snapshot" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldTotalReceivableSnapshot(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTotalReceivableSnapshot is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTotalReceivableSnapshot requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTotalReceivableSnapshot: %w", err)
-	}
-	return oldValue.TotalReceivableSnapshot, nil
-}
-
-// ClearTotalReceivableSnapshot clears the value of the "total_receivable_snapshot" field.
-func (m *FinanceCommissionLineMutation) ClearTotalReceivableSnapshot() {
-	m.total_receivable_snapshot = nil
-	m.clearedFields[financecommissionline.FieldTotalReceivableSnapshot] = struct{}{}
-}
-
-// TotalReceivableSnapshotCleared returns if the "total_receivable_snapshot" field was cleared in this mutation.
-func (m *FinanceCommissionLineMutation) TotalReceivableSnapshotCleared() bool {
-	_, ok := m.clearedFields[financecommissionline.FieldTotalReceivableSnapshot]
-	return ok
-}
-
-// ResetTotalReceivableSnapshot resets all changes to the "total_receivable_snapshot" field.
-func (m *FinanceCommissionLineMutation) ResetTotalReceivableSnapshot() {
-	m.total_receivable_snapshot = nil
-	delete(m.clearedFields, financecommissionline.FieldTotalReceivableSnapshot)
-}
-
-// SetTotalPayableSnapshot sets the "total_payable_snapshot" field.
-func (m *FinanceCommissionLineMutation) SetTotalPayableSnapshot(s string) {
-	m.total_payable_snapshot = &s
-}
-
-// TotalPayableSnapshot returns the value of the "total_payable_snapshot" field in the mutation.
-func (m *FinanceCommissionLineMutation) TotalPayableSnapshot() (r string, exists bool) {
-	v := m.total_payable_snapshot
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTotalPayableSnapshot returns the old "total_payable_snapshot" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldTotalPayableSnapshot(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTotalPayableSnapshot is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTotalPayableSnapshot requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTotalPayableSnapshot: %w", err)
-	}
-	return oldValue.TotalPayableSnapshot, nil
-}
-
-// ClearTotalPayableSnapshot clears the value of the "total_payable_snapshot" field.
-func (m *FinanceCommissionLineMutation) ClearTotalPayableSnapshot() {
-	m.total_payable_snapshot = nil
-	m.clearedFields[financecommissionline.FieldTotalPayableSnapshot] = struct{}{}
-}
-
-// TotalPayableSnapshotCleared returns if the "total_payable_snapshot" field was cleared in this mutation.
-func (m *FinanceCommissionLineMutation) TotalPayableSnapshotCleared() bool {
-	_, ok := m.clearedFields[financecommissionline.FieldTotalPayableSnapshot]
-	return ok
-}
-
-// ResetTotalPayableSnapshot resets all changes to the "total_payable_snapshot" field.
-func (m *FinanceCommissionLineMutation) ResetTotalPayableSnapshot() {
-	m.total_payable_snapshot = nil
-	delete(m.clearedFields, financecommissionline.FieldTotalPayableSnapshot)
-}
-
-// SetSnapshotStatus sets the "snapshot_status" field.
-func (m *FinanceCommissionLineMutation) SetSnapshotStatus(fs financecommissionline.SnapshotStatus) {
-	m.snapshot_status = &fs
-}
-
-// SnapshotStatus returns the value of the "snapshot_status" field in the mutation.
-func (m *FinanceCommissionLineMutation) SnapshotStatus() (r financecommissionline.SnapshotStatus, exists bool) {
-	v := m.snapshot_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSnapshotStatus returns the old "snapshot_status" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldSnapshotStatus(ctx context.Context) (v *financecommissionline.SnapshotStatus, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSnapshotStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSnapshotStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSnapshotStatus: %w", err)
-	}
-	return oldValue.SnapshotStatus, nil
-}
-
-// ClearSnapshotStatus clears the value of the "snapshot_status" field.
-func (m *FinanceCommissionLineMutation) ClearSnapshotStatus() {
-	m.snapshot_status = nil
-	m.clearedFields[financecommissionline.FieldSnapshotStatus] = struct{}{}
-}
-
-// SnapshotStatusCleared returns if the "snapshot_status" field was cleared in this mutation.
-func (m *FinanceCommissionLineMutation) SnapshotStatusCleared() bool {
-	_, ok := m.clearedFields[financecommissionline.FieldSnapshotStatus]
-	return ok
-}
-
-// ResetSnapshotStatus resets all changes to the "snapshot_status" field.
-func (m *FinanceCommissionLineMutation) ResetSnapshotStatus() {
-	m.snapshot_status = nil
-	delete(m.clearedFields, financecommissionline.FieldSnapshotStatus)
-}
-
-// SetSnapshotSource sets the "snapshot_source" field.
-func (m *FinanceCommissionLineMutation) SetSnapshotSource(fs financecommissionline.SnapshotSource) {
-	m.snapshot_source = &fs
-}
-
-// SnapshotSource returns the value of the "snapshot_source" field in the mutation.
-func (m *FinanceCommissionLineMutation) SnapshotSource() (r financecommissionline.SnapshotSource, exists bool) {
-	v := m.snapshot_source
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSnapshotSource returns the old "snapshot_source" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldSnapshotSource(ctx context.Context) (v *financecommissionline.SnapshotSource, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSnapshotSource is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSnapshotSource requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSnapshotSource: %w", err)
-	}
-	return oldValue.SnapshotSource, nil
-}
-
-// ClearSnapshotSource clears the value of the "snapshot_source" field.
-func (m *FinanceCommissionLineMutation) ClearSnapshotSource() {
-	m.snapshot_source = nil
-	m.clearedFields[financecommissionline.FieldSnapshotSource] = struct{}{}
-}
-
-// SnapshotSourceCleared returns if the "snapshot_source" field was cleared in this mutation.
-func (m *FinanceCommissionLineMutation) SnapshotSourceCleared() bool {
-	_, ok := m.clearedFields[financecommissionline.FieldSnapshotSource]
-	return ok
-}
-
-// ResetSnapshotSource resets all changes to the "snapshot_source" field.
-func (m *FinanceCommissionLineMutation) ResetSnapshotSource() {
-	m.snapshot_source = nil
-	delete(m.clearedFields, financecommissionline.FieldSnapshotSource)
-}
-
-// SetSnapshotBackfillVersion sets the "snapshot_backfill_version" field.
-func (m *FinanceCommissionLineMutation) SetSnapshotBackfillVersion(s string) {
-	m.snapshot_backfill_version = &s
-}
-
-// SnapshotBackfillVersion returns the value of the "snapshot_backfill_version" field in the mutation.
-func (m *FinanceCommissionLineMutation) SnapshotBackfillVersion() (r string, exists bool) {
-	v := m.snapshot_backfill_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSnapshotBackfillVersion returns the old "snapshot_backfill_version" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldSnapshotBackfillVersion(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSnapshotBackfillVersion is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSnapshotBackfillVersion requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSnapshotBackfillVersion: %w", err)
-	}
-	return oldValue.SnapshotBackfillVersion, nil
-}
-
-// ClearSnapshotBackfillVersion clears the value of the "snapshot_backfill_version" field.
-func (m *FinanceCommissionLineMutation) ClearSnapshotBackfillVersion() {
-	m.snapshot_backfill_version = nil
-	m.clearedFields[financecommissionline.FieldSnapshotBackfillVersion] = struct{}{}
-}
-
-// SnapshotBackfillVersionCleared returns if the "snapshot_backfill_version" field was cleared in this mutation.
-func (m *FinanceCommissionLineMutation) SnapshotBackfillVersionCleared() bool {
-	_, ok := m.clearedFields[financecommissionline.FieldSnapshotBackfillVersion]
-	return ok
-}
-
-// ResetSnapshotBackfillVersion resets all changes to the "snapshot_backfill_version" field.
-func (m *FinanceCommissionLineMutation) ResetSnapshotBackfillVersion() {
-	m.snapshot_backfill_version = nil
-	delete(m.clearedFields, financecommissionline.FieldSnapshotBackfillVersion)
-}
-
-// SetSnapshotEvidenceHash sets the "snapshot_evidence_hash" field.
-func (m *FinanceCommissionLineMutation) SetSnapshotEvidenceHash(s string) {
-	m.snapshot_evidence_hash = &s
-}
-
-// SnapshotEvidenceHash returns the value of the "snapshot_evidence_hash" field in the mutation.
-func (m *FinanceCommissionLineMutation) SnapshotEvidenceHash() (r string, exists bool) {
-	v := m.snapshot_evidence_hash
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSnapshotEvidenceHash returns the old "snapshot_evidence_hash" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldSnapshotEvidenceHash(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSnapshotEvidenceHash is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSnapshotEvidenceHash requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSnapshotEvidenceHash: %w", err)
-	}
-	return oldValue.SnapshotEvidenceHash, nil
-}
-
-// ClearSnapshotEvidenceHash clears the value of the "snapshot_evidence_hash" field.
-func (m *FinanceCommissionLineMutation) ClearSnapshotEvidenceHash() {
-	m.snapshot_evidence_hash = nil
-	m.clearedFields[financecommissionline.FieldSnapshotEvidenceHash] = struct{}{}
-}
-
-// SnapshotEvidenceHashCleared returns if the "snapshot_evidence_hash" field was cleared in this mutation.
-func (m *FinanceCommissionLineMutation) SnapshotEvidenceHashCleared() bool {
-	_, ok := m.clearedFields[financecommissionline.FieldSnapshotEvidenceHash]
-	return ok
-}
-
-// ResetSnapshotEvidenceHash resets all changes to the "snapshot_evidence_hash" field.
-func (m *FinanceCommissionLineMutation) ResetSnapshotEvidenceHash() {
-	m.snapshot_evidence_hash = nil
-	delete(m.clearedFields, financecommissionline.FieldSnapshotEvidenceHash)
-}
-
-// SetSnapshotUnavailableReasonCode sets the "snapshot_unavailable_reason_code" field.
-func (m *FinanceCommissionLineMutation) SetSnapshotUnavailableReasonCode(s string) {
-	m.snapshot_unavailable_reason_code = &s
-}
-
-// SnapshotUnavailableReasonCode returns the value of the "snapshot_unavailable_reason_code" field in the mutation.
-func (m *FinanceCommissionLineMutation) SnapshotUnavailableReasonCode() (r string, exists bool) {
-	v := m.snapshot_unavailable_reason_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSnapshotUnavailableReasonCode returns the old "snapshot_unavailable_reason_code" field's value of the FinanceCommissionLine entity.
-// If the FinanceCommissionLine object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceCommissionLineMutation) OldSnapshotUnavailableReasonCode(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSnapshotUnavailableReasonCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSnapshotUnavailableReasonCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSnapshotUnavailableReasonCode: %w", err)
-	}
-	return oldValue.SnapshotUnavailableReasonCode, nil
-}
-
-// ClearSnapshotUnavailableReasonCode clears the value of the "snapshot_unavailable_reason_code" field.
-func (m *FinanceCommissionLineMutation) ClearSnapshotUnavailableReasonCode() {
-	m.snapshot_unavailable_reason_code = nil
-	m.clearedFields[financecommissionline.FieldSnapshotUnavailableReasonCode] = struct{}{}
-}
-
-// SnapshotUnavailableReasonCodeCleared returns if the "snapshot_unavailable_reason_code" field was cleared in this mutation.
-func (m *FinanceCommissionLineMutation) SnapshotUnavailableReasonCodeCleared() bool {
-	_, ok := m.clearedFields[financecommissionline.FieldSnapshotUnavailableReasonCode]
-	return ok
-}
-
-// ResetSnapshotUnavailableReasonCode resets all changes to the "snapshot_unavailable_reason_code" field.
-func (m *FinanceCommissionLineMutation) ResetSnapshotUnavailableReasonCode() {
-	m.snapshot_unavailable_reason_code = nil
-	delete(m.clearedFields, financecommissionline.FieldSnapshotUnavailableReasonCode)
-}
-
-// ClearOrganization clears the "organization" edge to the Organization entity.
-func (m *FinanceCommissionLineMutation) ClearOrganization() {
-	m.clearedorganization = true
-	m.clearedFields[financecommissionline.FieldOrganizationID] = struct{}{}
-}
-
-// OrganizationCleared reports if the "organization" edge to the Organization entity was cleared.
-func (m *FinanceCommissionLineMutation) OrganizationCleared() bool {
-	return m.clearedorganization
-}
-
-// OrganizationIDs returns the "organization" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// OrganizationID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionLineMutation) OrganizationIDs() (ids []uuid.UUID) {
-	if id := m.organization; id != nil {
-		ids = append(ids, *id)
+// RemovedApplicationLines returns the removed IDs of the "application_lines" edge to the FinanceCommissionApplicationLine entity.
+func (m *FinanceCommissionManualAdjustmentMutation) RemovedApplicationLinesIDs() (ids []uuid.UUID) {
+	for id := range m.removedapplication_lines {
+		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetOrganization resets all changes to the "organization" edge.
-func (m *FinanceCommissionLineMutation) ResetOrganization() {
-	m.organization = nil
-	m.clearedorganization = false
-}
-
-// ClearCommission clears the "commission" edge to the FinanceCommission entity.
-func (m *FinanceCommissionLineMutation) ClearCommission() {
-	m.clearedcommission = true
-	m.clearedFields[financecommissionline.FieldCommissionID] = struct{}{}
-}
-
-// CommissionCleared reports if the "commission" edge to the FinanceCommission entity was cleared.
-func (m *FinanceCommissionLineMutation) CommissionCleared() bool {
-	return m.clearedcommission
-}
-
-// CommissionIDs returns the "commission" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// CommissionID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionLineMutation) CommissionIDs() (ids []uuid.UUID) {
-	if id := m.commission; id != nil {
-		ids = append(ids, *id)
+// ApplicationLinesIDs returns the "application_lines" edge IDs in the mutation.
+func (m *FinanceCommissionManualAdjustmentMutation) ApplicationLinesIDs() (ids []uuid.UUID) {
+	for id := range m.application_lines {
+		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetCommission resets all changes to the "commission" edge.
-func (m *FinanceCommissionLineMutation) ResetCommission() {
-	m.commission = nil
-	m.clearedcommission = false
+// ResetApplicationLines resets all changes to the "application_lines" edge.
+func (m *FinanceCommissionManualAdjustmentMutation) ResetApplicationLines() {
+	m.application_lines = nil
+	m.clearedapplication_lines = false
+	m.removedapplication_lines = nil
 }
 
-// ClearOrder clears the "order" edge to the Order entity.
-func (m *FinanceCommissionLineMutation) ClearOrder() {
-	m.cleared_order = true
-	m.clearedFields[financecommissionline.FieldOrderID] = struct{}{}
-}
-
-// OrderCleared reports if the "order" edge to the Order entity was cleared.
-func (m *FinanceCommissionLineMutation) OrderCleared() bool {
-	return m.cleared_order
-}
-
-// OrderIDs returns the "order" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// OrderID instead. It exists only for internal usage by the builders.
-func (m *FinanceCommissionLineMutation) OrderIDs() (ids []uuid.UUID) {
-	if id := m._order; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetOrder resets all changes to the "order" edge.
-func (m *FinanceCommissionLineMutation) ResetOrder() {
-	m._order = nil
-	m.cleared_order = false
-}
-
-// Where appends a list predicates to the FinanceCommissionLineMutation builder.
-func (m *FinanceCommissionLineMutation) Where(ps ...predicate.FinanceCommissionLine) {
+// Where appends a list predicates to the FinanceCommissionManualAdjustmentMutation builder.
+func (m *FinanceCommissionManualAdjustmentMutation) Where(ps ...predicate.FinanceCommissionManualAdjustment) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the FinanceCommissionLineMutation builder. Using this method,
+// WhereP appends storage-level predicates to the FinanceCommissionManualAdjustmentMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *FinanceCommissionLineMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.FinanceCommissionLine, len(ps))
+func (m *FinanceCommissionManualAdjustmentMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.FinanceCommissionManualAdjustment, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -54712,129 +45971,54 @@ func (m *FinanceCommissionLineMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *FinanceCommissionLineMutation) Op() Op {
+func (m *FinanceCommissionManualAdjustmentMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *FinanceCommissionLineMutation) SetOp(op Op) {
+func (m *FinanceCommissionManualAdjustmentMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (FinanceCommissionLine).
-func (m *FinanceCommissionLineMutation) Type() string {
+// Type returns the node type of this mutation (FinanceCommissionManualAdjustment).
+func (m *FinanceCommissionManualAdjustmentMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *FinanceCommissionLineMutation) Fields() []string {
-	fields := make([]string, 0, 35)
+func (m *FinanceCommissionManualAdjustmentMutation) Fields() []string {
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
-		fields = append(fields, financecommissionline.FieldCreatedAt)
+		fields = append(fields, financecommissionmanualadjustment.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
-		fields = append(fields, financecommissionline.FieldUpdatedAt)
+		fields = append(fields, financecommissionmanualadjustment.FieldUpdatedAt)
 	}
-	if m.organization != nil {
-		fields = append(fields, financecommissionline.FieldOrganizationID)
+	if m.organization_id != nil {
+		fields = append(fields, financecommissionmanualadjustment.FieldOrganizationID)
 	}
-	if m.commission != nil {
-		fields = append(fields, financecommissionline.FieldCommissionID)
-	}
-	if m._order != nil {
-		fields = append(fields, financecommissionline.FieldOrderID)
-	}
-	if m.order_no != nil {
-		fields = append(fields, financecommissionline.FieldOrderNo)
-	}
-	if m.order_date != nil {
-		fields = append(fields, financecommissionline.FieldOrderDate)
-	}
-	if m.customer_id != nil {
-		fields = append(fields, financecommissionline.FieldCustomerID)
-	}
-	if m.customer_code != nil {
-		fields = append(fields, financecommissionline.FieldCustomerCode)
-	}
-	if m.customer_name != nil {
-		fields = append(fields, financecommissionline.FieldCustomerName)
-	}
-	if m.personnel_assignment_id != nil {
-		fields = append(fields, financecommissionline.FieldPersonnelAssignmentID)
-	}
-	if m.personnel_organization_id != nil {
-		fields = append(fields, financecommissionline.FieldPersonnelOrganizationID)
-	}
-	if m.personnel_assigned_at != nil {
-		fields = append(fields, financecommissionline.FieldPersonnelAssignedAt)
-	}
-	if m.fee_count != nil {
-		fields = append(fields, financecommissionline.FieldFeeCount)
-	}
-	if m.fee_snapshot != nil {
-		fields = append(fields, financecommissionline.FieldFeeSnapshot)
-	}
-	if m.fee_content_version_snapshot != nil {
-		fields = append(fields, financecommissionline.FieldFeeContentVersionSnapshot)
-	}
-	if m.realization_snapshot != nil {
-		fields = append(fields, financecommissionline.FieldRealizationSnapshot)
+	if m.idempotency_key != nil {
+		fields = append(fields, financecommissionmanualadjustment.FieldIdempotencyKey)
 	}
 	if m.employee_id != nil {
-		fields = append(fields, financecommissionline.FieldEmployeeID)
+		fields = append(fields, financecommissionmanualadjustment.FieldEmployeeID)
 	}
-	if m.employee_name != nil {
-		fields = append(fields, financecommissionline.FieldEmployeeName)
+	if m.created_by != nil {
+		fields = append(fields, financecommissionmanualadjustment.FieldCreatedBy)
 	}
-	if m.personnel_role != nil {
-		fields = append(fields, financecommissionline.FieldPersonnelRole)
+	if m.direction != nil {
+		fields = append(fields, financecommissionmanualadjustment.FieldDirection)
 	}
-	if m.calculation_basis != nil {
-		fields = append(fields, financecommissionline.FieldCalculationBasis)
+	if m.amount != nil {
+		fields = append(fields, financecommissionmanualadjustment.FieldAmount)
 	}
 	if m.base_currency != nil {
-		fields = append(fields, financecommissionline.FieldBaseCurrency)
+		fields = append(fields, financecommissionmanualadjustment.FieldBaseCurrency)
 	}
-	if m.realized_revenue != nil {
-		fields = append(fields, financecommissionline.FieldRealizedRevenue)
-	}
-	if m.allocated_cost != nil {
-		fields = append(fields, financecommissionline.FieldAllocatedCost)
-	}
-	if m.realized_profit != nil {
-		fields = append(fields, financecommissionline.FieldRealizedProfit)
-	}
-	if m.commission_base_amount != nil {
-		fields = append(fields, financecommissionline.FieldCommissionBaseAmount)
-	}
-	if m.rate_percent != nil {
-		fields = append(fields, financecommissionline.FieldRatePercent)
-	}
-	if m.commission_amount != nil {
-		fields = append(fields, financecommissionline.FieldCommissionAmount)
-	}
-	if m.total_receivable_snapshot != nil {
-		fields = append(fields, financecommissionline.FieldTotalReceivableSnapshot)
-	}
-	if m.total_payable_snapshot != nil {
-		fields = append(fields, financecommissionline.FieldTotalPayableSnapshot)
-	}
-	if m.snapshot_status != nil {
-		fields = append(fields, financecommissionline.FieldSnapshotStatus)
-	}
-	if m.snapshot_source != nil {
-		fields = append(fields, financecommissionline.FieldSnapshotSource)
-	}
-	if m.snapshot_backfill_version != nil {
-		fields = append(fields, financecommissionline.FieldSnapshotBackfillVersion)
-	}
-	if m.snapshot_evidence_hash != nil {
-		fields = append(fields, financecommissionline.FieldSnapshotEvidenceHash)
-	}
-	if m.snapshot_unavailable_reason_code != nil {
-		fields = append(fields, financecommissionline.FieldSnapshotUnavailableReasonCode)
+	if m.reason != nil {
+		fields = append(fields, financecommissionmanualadjustment.FieldReason)
 	}
 	return fields
 }
@@ -54842,78 +46026,28 @@ func (m *FinanceCommissionLineMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *FinanceCommissionLineMutation) Field(name string) (ent.Value, bool) {
+func (m *FinanceCommissionManualAdjustmentMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case financecommissionline.FieldCreatedAt:
+	case financecommissionmanualadjustment.FieldCreatedAt:
 		return m.CreatedAt()
-	case financecommissionline.FieldUpdatedAt:
+	case financecommissionmanualadjustment.FieldUpdatedAt:
 		return m.UpdatedAt()
-	case financecommissionline.FieldOrganizationID:
+	case financecommissionmanualadjustment.FieldOrganizationID:
 		return m.OrganizationID()
-	case financecommissionline.FieldCommissionID:
-		return m.CommissionID()
-	case financecommissionline.FieldOrderID:
-		return m.OrderID()
-	case financecommissionline.FieldOrderNo:
-		return m.OrderNo()
-	case financecommissionline.FieldOrderDate:
-		return m.OrderDate()
-	case financecommissionline.FieldCustomerID:
-		return m.CustomerID()
-	case financecommissionline.FieldCustomerCode:
-		return m.CustomerCode()
-	case financecommissionline.FieldCustomerName:
-		return m.CustomerName()
-	case financecommissionline.FieldPersonnelAssignmentID:
-		return m.PersonnelAssignmentID()
-	case financecommissionline.FieldPersonnelOrganizationID:
-		return m.PersonnelOrganizationID()
-	case financecommissionline.FieldPersonnelAssignedAt:
-		return m.PersonnelAssignedAt()
-	case financecommissionline.FieldFeeCount:
-		return m.FeeCount()
-	case financecommissionline.FieldFeeSnapshot:
-		return m.FeeSnapshot()
-	case financecommissionline.FieldFeeContentVersionSnapshot:
-		return m.FeeContentVersionSnapshot()
-	case financecommissionline.FieldRealizationSnapshot:
-		return m.RealizationSnapshot()
-	case financecommissionline.FieldEmployeeID:
+	case financecommissionmanualadjustment.FieldIdempotencyKey:
+		return m.IdempotencyKey()
+	case financecommissionmanualadjustment.FieldEmployeeID:
 		return m.EmployeeID()
-	case financecommissionline.FieldEmployeeName:
-		return m.EmployeeName()
-	case financecommissionline.FieldPersonnelRole:
-		return m.PersonnelRole()
-	case financecommissionline.FieldCalculationBasis:
-		return m.CalculationBasis()
-	case financecommissionline.FieldBaseCurrency:
+	case financecommissionmanualadjustment.FieldCreatedBy:
+		return m.CreatedBy()
+	case financecommissionmanualadjustment.FieldDirection:
+		return m.Direction()
+	case financecommissionmanualadjustment.FieldAmount:
+		return m.Amount()
+	case financecommissionmanualadjustment.FieldBaseCurrency:
 		return m.BaseCurrency()
-	case financecommissionline.FieldRealizedRevenue:
-		return m.RealizedRevenue()
-	case financecommissionline.FieldAllocatedCost:
-		return m.AllocatedCost()
-	case financecommissionline.FieldRealizedProfit:
-		return m.RealizedProfit()
-	case financecommissionline.FieldCommissionBaseAmount:
-		return m.CommissionBaseAmount()
-	case financecommissionline.FieldRatePercent:
-		return m.RatePercent()
-	case financecommissionline.FieldCommissionAmount:
-		return m.CommissionAmount()
-	case financecommissionline.FieldTotalReceivableSnapshot:
-		return m.TotalReceivableSnapshot()
-	case financecommissionline.FieldTotalPayableSnapshot:
-		return m.TotalPayableSnapshot()
-	case financecommissionline.FieldSnapshotStatus:
-		return m.SnapshotStatus()
-	case financecommissionline.FieldSnapshotSource:
-		return m.SnapshotSource()
-	case financecommissionline.FieldSnapshotBackfillVersion:
-		return m.SnapshotBackfillVersion()
-	case financecommissionline.FieldSnapshotEvidenceHash:
-		return m.SnapshotEvidenceHash()
-	case financecommissionline.FieldSnapshotUnavailableReasonCode:
-		return m.SnapshotUnavailableReasonCode()
+	case financecommissionmanualadjustment.FieldReason:
+		return m.Reason()
 	}
 	return nil, false
 }
@@ -54921,670 +46055,272 @@ func (m *FinanceCommissionLineMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *FinanceCommissionLineMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *FinanceCommissionManualAdjustmentMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case financecommissionline.FieldCreatedAt:
+	case financecommissionmanualadjustment.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case financecommissionline.FieldUpdatedAt:
+	case financecommissionmanualadjustment.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
-	case financecommissionline.FieldOrganizationID:
+	case financecommissionmanualadjustment.FieldOrganizationID:
 		return m.OldOrganizationID(ctx)
-	case financecommissionline.FieldCommissionID:
-		return m.OldCommissionID(ctx)
-	case financecommissionline.FieldOrderID:
-		return m.OldOrderID(ctx)
-	case financecommissionline.FieldOrderNo:
-		return m.OldOrderNo(ctx)
-	case financecommissionline.FieldOrderDate:
-		return m.OldOrderDate(ctx)
-	case financecommissionline.FieldCustomerID:
-		return m.OldCustomerID(ctx)
-	case financecommissionline.FieldCustomerCode:
-		return m.OldCustomerCode(ctx)
-	case financecommissionline.FieldCustomerName:
-		return m.OldCustomerName(ctx)
-	case financecommissionline.FieldPersonnelAssignmentID:
-		return m.OldPersonnelAssignmentID(ctx)
-	case financecommissionline.FieldPersonnelOrganizationID:
-		return m.OldPersonnelOrganizationID(ctx)
-	case financecommissionline.FieldPersonnelAssignedAt:
-		return m.OldPersonnelAssignedAt(ctx)
-	case financecommissionline.FieldFeeCount:
-		return m.OldFeeCount(ctx)
-	case financecommissionline.FieldFeeSnapshot:
-		return m.OldFeeSnapshot(ctx)
-	case financecommissionline.FieldFeeContentVersionSnapshot:
-		return m.OldFeeContentVersionSnapshot(ctx)
-	case financecommissionline.FieldRealizationSnapshot:
-		return m.OldRealizationSnapshot(ctx)
-	case financecommissionline.FieldEmployeeID:
+	case financecommissionmanualadjustment.FieldIdempotencyKey:
+		return m.OldIdempotencyKey(ctx)
+	case financecommissionmanualadjustment.FieldEmployeeID:
 		return m.OldEmployeeID(ctx)
-	case financecommissionline.FieldEmployeeName:
-		return m.OldEmployeeName(ctx)
-	case financecommissionline.FieldPersonnelRole:
-		return m.OldPersonnelRole(ctx)
-	case financecommissionline.FieldCalculationBasis:
-		return m.OldCalculationBasis(ctx)
-	case financecommissionline.FieldBaseCurrency:
+	case financecommissionmanualadjustment.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case financecommissionmanualadjustment.FieldDirection:
+		return m.OldDirection(ctx)
+	case financecommissionmanualadjustment.FieldAmount:
+		return m.OldAmount(ctx)
+	case financecommissionmanualadjustment.FieldBaseCurrency:
 		return m.OldBaseCurrency(ctx)
-	case financecommissionline.FieldRealizedRevenue:
-		return m.OldRealizedRevenue(ctx)
-	case financecommissionline.FieldAllocatedCost:
-		return m.OldAllocatedCost(ctx)
-	case financecommissionline.FieldRealizedProfit:
-		return m.OldRealizedProfit(ctx)
-	case financecommissionline.FieldCommissionBaseAmount:
-		return m.OldCommissionBaseAmount(ctx)
-	case financecommissionline.FieldRatePercent:
-		return m.OldRatePercent(ctx)
-	case financecommissionline.FieldCommissionAmount:
-		return m.OldCommissionAmount(ctx)
-	case financecommissionline.FieldTotalReceivableSnapshot:
-		return m.OldTotalReceivableSnapshot(ctx)
-	case financecommissionline.FieldTotalPayableSnapshot:
-		return m.OldTotalPayableSnapshot(ctx)
-	case financecommissionline.FieldSnapshotStatus:
-		return m.OldSnapshotStatus(ctx)
-	case financecommissionline.FieldSnapshotSource:
-		return m.OldSnapshotSource(ctx)
-	case financecommissionline.FieldSnapshotBackfillVersion:
-		return m.OldSnapshotBackfillVersion(ctx)
-	case financecommissionline.FieldSnapshotEvidenceHash:
-		return m.OldSnapshotEvidenceHash(ctx)
-	case financecommissionline.FieldSnapshotUnavailableReasonCode:
-		return m.OldSnapshotUnavailableReasonCode(ctx)
+	case financecommissionmanualadjustment.FieldReason:
+		return m.OldReason(ctx)
 	}
-	return nil, fmt.Errorf("unknown FinanceCommissionLine field %s", name)
+	return nil, fmt.Errorf("unknown FinanceCommissionManualAdjustment field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *FinanceCommissionLineMutation) SetField(name string, value ent.Value) error {
+func (m *FinanceCommissionManualAdjustmentMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case financecommissionline.FieldCreatedAt:
+	case financecommissionmanualadjustment.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
 		return nil
-	case financecommissionline.FieldUpdatedAt:
+	case financecommissionmanualadjustment.FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
 		return nil
-	case financecommissionline.FieldOrganizationID:
+	case financecommissionmanualadjustment.FieldOrganizationID:
 		v, ok := value.(uuid.UUID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOrganizationID(v)
 		return nil
-	case financecommissionline.FieldCommissionID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCommissionID(v)
-		return nil
-	case financecommissionline.FieldOrderID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderID(v)
-		return nil
-	case financecommissionline.FieldOrderNo:
+	case financecommissionmanualadjustment.FieldIdempotencyKey:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetOrderNo(v)
+		m.SetIdempotencyKey(v)
 		return nil
-	case financecommissionline.FieldOrderDate:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderDate(v)
-		return nil
-	case financecommissionline.FieldCustomerID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCustomerID(v)
-		return nil
-	case financecommissionline.FieldCustomerCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCustomerCode(v)
-		return nil
-	case financecommissionline.FieldCustomerName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCustomerName(v)
-		return nil
-	case financecommissionline.FieldPersonnelAssignmentID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPersonnelAssignmentID(v)
-		return nil
-	case financecommissionline.FieldPersonnelOrganizationID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPersonnelOrganizationID(v)
-		return nil
-	case financecommissionline.FieldPersonnelAssignedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPersonnelAssignedAt(v)
-		return nil
-	case financecommissionline.FieldFeeCount:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFeeCount(v)
-		return nil
-	case financecommissionline.FieldFeeSnapshot:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFeeSnapshot(v)
-		return nil
-	case financecommissionline.FieldFeeContentVersionSnapshot:
-		v, ok := value.(uint64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFeeContentVersionSnapshot(v)
-		return nil
-	case financecommissionline.FieldRealizationSnapshot:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRealizationSnapshot(v)
-		return nil
-	case financecommissionline.FieldEmployeeID:
+	case financecommissionmanualadjustment.FieldEmployeeID:
 		v, ok := value.(uuid.UUID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEmployeeID(v)
 		return nil
-	case financecommissionline.FieldEmployeeName:
+	case financecommissionmanualadjustment.FieldCreatedBy:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case financecommissionmanualadjustment.FieldDirection:
+		v, ok := value.(financecommissionmanualadjustment.Direction)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDirection(v)
+		return nil
+	case financecommissionmanualadjustment.FieldAmount:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetEmployeeName(v)
+		m.SetAmount(v)
 		return nil
-	case financecommissionline.FieldPersonnelRole:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPersonnelRole(v)
-		return nil
-	case financecommissionline.FieldCalculationBasis:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCalculationBasis(v)
-		return nil
-	case financecommissionline.FieldBaseCurrency:
+	case financecommissionmanualadjustment.FieldBaseCurrency:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetBaseCurrency(v)
 		return nil
-	case financecommissionline.FieldRealizedRevenue:
+	case financecommissionmanualadjustment.FieldReason:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetRealizedRevenue(v)
-		return nil
-	case financecommissionline.FieldAllocatedCost:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAllocatedCost(v)
-		return nil
-	case financecommissionline.FieldRealizedProfit:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRealizedProfit(v)
-		return nil
-	case financecommissionline.FieldCommissionBaseAmount:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCommissionBaseAmount(v)
-		return nil
-	case financecommissionline.FieldRatePercent:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRatePercent(v)
-		return nil
-	case financecommissionline.FieldCommissionAmount:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCommissionAmount(v)
-		return nil
-	case financecommissionline.FieldTotalReceivableSnapshot:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTotalReceivableSnapshot(v)
-		return nil
-	case financecommissionline.FieldTotalPayableSnapshot:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTotalPayableSnapshot(v)
-		return nil
-	case financecommissionline.FieldSnapshotStatus:
-		v, ok := value.(financecommissionline.SnapshotStatus)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSnapshotStatus(v)
-		return nil
-	case financecommissionline.FieldSnapshotSource:
-		v, ok := value.(financecommissionline.SnapshotSource)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSnapshotSource(v)
-		return nil
-	case financecommissionline.FieldSnapshotBackfillVersion:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSnapshotBackfillVersion(v)
-		return nil
-	case financecommissionline.FieldSnapshotEvidenceHash:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSnapshotEvidenceHash(v)
-		return nil
-	case financecommissionline.FieldSnapshotUnavailableReasonCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSnapshotUnavailableReasonCode(v)
+		m.SetReason(v)
 		return nil
 	}
-	return fmt.Errorf("unknown FinanceCommissionLine field %s", name)
+	return fmt.Errorf("unknown FinanceCommissionManualAdjustment field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *FinanceCommissionLineMutation) AddedFields() []string {
-	var fields []string
-	if m.addfee_count != nil {
-		fields = append(fields, financecommissionline.FieldFeeCount)
-	}
-	if m.addfee_content_version_snapshot != nil {
-		fields = append(fields, financecommissionline.FieldFeeContentVersionSnapshot)
-	}
-	return fields
+func (m *FinanceCommissionManualAdjustmentMutation) AddedFields() []string {
+	return nil
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *FinanceCommissionLineMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case financecommissionline.FieldFeeCount:
-		return m.AddedFeeCount()
-	case financecommissionline.FieldFeeContentVersionSnapshot:
-		return m.AddedFeeContentVersionSnapshot()
-	}
+func (m *FinanceCommissionManualAdjustmentMutation) AddedField(name string) (ent.Value, bool) {
 	return nil, false
 }
 
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *FinanceCommissionLineMutation) AddField(name string, value ent.Value) error {
+func (m *FinanceCommissionManualAdjustmentMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case financecommissionline.FieldFeeCount:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddFeeCount(v)
-		return nil
-	case financecommissionline.FieldFeeContentVersionSnapshot:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddFeeContentVersionSnapshot(v)
-		return nil
 	}
-	return fmt.Errorf("unknown FinanceCommissionLine numeric field %s", name)
+	return fmt.Errorf("unknown FinanceCommissionManualAdjustment numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *FinanceCommissionLineMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(financecommissionline.FieldTotalReceivableSnapshot) {
-		fields = append(fields, financecommissionline.FieldTotalReceivableSnapshot)
-	}
-	if m.FieldCleared(financecommissionline.FieldTotalPayableSnapshot) {
-		fields = append(fields, financecommissionline.FieldTotalPayableSnapshot)
-	}
-	if m.FieldCleared(financecommissionline.FieldSnapshotStatus) {
-		fields = append(fields, financecommissionline.FieldSnapshotStatus)
-	}
-	if m.FieldCleared(financecommissionline.FieldSnapshotSource) {
-		fields = append(fields, financecommissionline.FieldSnapshotSource)
-	}
-	if m.FieldCleared(financecommissionline.FieldSnapshotBackfillVersion) {
-		fields = append(fields, financecommissionline.FieldSnapshotBackfillVersion)
-	}
-	if m.FieldCleared(financecommissionline.FieldSnapshotEvidenceHash) {
-		fields = append(fields, financecommissionline.FieldSnapshotEvidenceHash)
-	}
-	if m.FieldCleared(financecommissionline.FieldSnapshotUnavailableReasonCode) {
-		fields = append(fields, financecommissionline.FieldSnapshotUnavailableReasonCode)
-	}
-	return fields
+func (m *FinanceCommissionManualAdjustmentMutation) ClearedFields() []string {
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *FinanceCommissionLineMutation) FieldCleared(name string) bool {
+func (m *FinanceCommissionManualAdjustmentMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *FinanceCommissionLineMutation) ClearField(name string) error {
-	switch name {
-	case financecommissionline.FieldTotalReceivableSnapshot:
-		m.ClearTotalReceivableSnapshot()
-		return nil
-	case financecommissionline.FieldTotalPayableSnapshot:
-		m.ClearTotalPayableSnapshot()
-		return nil
-	case financecommissionline.FieldSnapshotStatus:
-		m.ClearSnapshotStatus()
-		return nil
-	case financecommissionline.FieldSnapshotSource:
-		m.ClearSnapshotSource()
-		return nil
-	case financecommissionline.FieldSnapshotBackfillVersion:
-		m.ClearSnapshotBackfillVersion()
-		return nil
-	case financecommissionline.FieldSnapshotEvidenceHash:
-		m.ClearSnapshotEvidenceHash()
-		return nil
-	case financecommissionline.FieldSnapshotUnavailableReasonCode:
-		m.ClearSnapshotUnavailableReasonCode()
-		return nil
-	}
-	return fmt.Errorf("unknown FinanceCommissionLine nullable field %s", name)
+func (m *FinanceCommissionManualAdjustmentMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown FinanceCommissionManualAdjustment nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *FinanceCommissionLineMutation) ResetField(name string) error {
+func (m *FinanceCommissionManualAdjustmentMutation) ResetField(name string) error {
 	switch name {
-	case financecommissionline.FieldCreatedAt:
+	case financecommissionmanualadjustment.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
-	case financecommissionline.FieldUpdatedAt:
+	case financecommissionmanualadjustment.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
-	case financecommissionline.FieldOrganizationID:
+	case financecommissionmanualadjustment.FieldOrganizationID:
 		m.ResetOrganizationID()
 		return nil
-	case financecommissionline.FieldCommissionID:
-		m.ResetCommissionID()
+	case financecommissionmanualadjustment.FieldIdempotencyKey:
+		m.ResetIdempotencyKey()
 		return nil
-	case financecommissionline.FieldOrderID:
-		m.ResetOrderID()
-		return nil
-	case financecommissionline.FieldOrderNo:
-		m.ResetOrderNo()
-		return nil
-	case financecommissionline.FieldOrderDate:
-		m.ResetOrderDate()
-		return nil
-	case financecommissionline.FieldCustomerID:
-		m.ResetCustomerID()
-		return nil
-	case financecommissionline.FieldCustomerCode:
-		m.ResetCustomerCode()
-		return nil
-	case financecommissionline.FieldCustomerName:
-		m.ResetCustomerName()
-		return nil
-	case financecommissionline.FieldPersonnelAssignmentID:
-		m.ResetPersonnelAssignmentID()
-		return nil
-	case financecommissionline.FieldPersonnelOrganizationID:
-		m.ResetPersonnelOrganizationID()
-		return nil
-	case financecommissionline.FieldPersonnelAssignedAt:
-		m.ResetPersonnelAssignedAt()
-		return nil
-	case financecommissionline.FieldFeeCount:
-		m.ResetFeeCount()
-		return nil
-	case financecommissionline.FieldFeeSnapshot:
-		m.ResetFeeSnapshot()
-		return nil
-	case financecommissionline.FieldFeeContentVersionSnapshot:
-		m.ResetFeeContentVersionSnapshot()
-		return nil
-	case financecommissionline.FieldRealizationSnapshot:
-		m.ResetRealizationSnapshot()
-		return nil
-	case financecommissionline.FieldEmployeeID:
+	case financecommissionmanualadjustment.FieldEmployeeID:
 		m.ResetEmployeeID()
 		return nil
-	case financecommissionline.FieldEmployeeName:
-		m.ResetEmployeeName()
+	case financecommissionmanualadjustment.FieldCreatedBy:
+		m.ResetCreatedBy()
 		return nil
-	case financecommissionline.FieldPersonnelRole:
-		m.ResetPersonnelRole()
+	case financecommissionmanualadjustment.FieldDirection:
+		m.ResetDirection()
 		return nil
-	case financecommissionline.FieldCalculationBasis:
-		m.ResetCalculationBasis()
+	case financecommissionmanualadjustment.FieldAmount:
+		m.ResetAmount()
 		return nil
-	case financecommissionline.FieldBaseCurrency:
+	case financecommissionmanualadjustment.FieldBaseCurrency:
 		m.ResetBaseCurrency()
 		return nil
-	case financecommissionline.FieldRealizedRevenue:
-		m.ResetRealizedRevenue()
-		return nil
-	case financecommissionline.FieldAllocatedCost:
-		m.ResetAllocatedCost()
-		return nil
-	case financecommissionline.FieldRealizedProfit:
-		m.ResetRealizedProfit()
-		return nil
-	case financecommissionline.FieldCommissionBaseAmount:
-		m.ResetCommissionBaseAmount()
-		return nil
-	case financecommissionline.FieldRatePercent:
-		m.ResetRatePercent()
-		return nil
-	case financecommissionline.FieldCommissionAmount:
-		m.ResetCommissionAmount()
-		return nil
-	case financecommissionline.FieldTotalReceivableSnapshot:
-		m.ResetTotalReceivableSnapshot()
-		return nil
-	case financecommissionline.FieldTotalPayableSnapshot:
-		m.ResetTotalPayableSnapshot()
-		return nil
-	case financecommissionline.FieldSnapshotStatus:
-		m.ResetSnapshotStatus()
-		return nil
-	case financecommissionline.FieldSnapshotSource:
-		m.ResetSnapshotSource()
-		return nil
-	case financecommissionline.FieldSnapshotBackfillVersion:
-		m.ResetSnapshotBackfillVersion()
-		return nil
-	case financecommissionline.FieldSnapshotEvidenceHash:
-		m.ResetSnapshotEvidenceHash()
-		return nil
-	case financecommissionline.FieldSnapshotUnavailableReasonCode:
-		m.ResetSnapshotUnavailableReasonCode()
+	case financecommissionmanualadjustment.FieldReason:
+		m.ResetReason()
 		return nil
 	}
-	return fmt.Errorf("unknown FinanceCommissionLine field %s", name)
+	return fmt.Errorf("unknown FinanceCommissionManualAdjustment field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *FinanceCommissionLineMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
-	if m.organization != nil {
-		edges = append(edges, financecommissionline.EdgeOrganization)
-	}
-	if m.commission != nil {
-		edges = append(edges, financecommissionline.EdgeCommission)
-	}
-	if m._order != nil {
-		edges = append(edges, financecommissionline.EdgeOrder)
+func (m *FinanceCommissionManualAdjustmentMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.application_lines != nil {
+		edges = append(edges, financecommissionmanualadjustment.EdgeApplicationLines)
 	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *FinanceCommissionLineMutation) AddedIDs(name string) []ent.Value {
+func (m *FinanceCommissionManualAdjustmentMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case financecommissionline.EdgeOrganization:
-		if id := m.organization; id != nil {
-			return []ent.Value{*id}
+	case financecommissionmanualadjustment.EdgeApplicationLines:
+		ids := make([]ent.Value, 0, len(m.application_lines))
+		for id := range m.application_lines {
+			ids = append(ids, id)
 		}
-	case financecommissionline.EdgeCommission:
-		if id := m.commission; id != nil {
-			return []ent.Value{*id}
-		}
-	case financecommissionline.EdgeOrder:
-		if id := m._order; id != nil {
-			return []ent.Value{*id}
-		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *FinanceCommissionLineMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+func (m *FinanceCommissionManualAdjustmentMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.removedapplication_lines != nil {
+		edges = append(edges, financecommissionmanualadjustment.EdgeApplicationLines)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *FinanceCommissionLineMutation) RemovedIDs(name string) []ent.Value {
+func (m *FinanceCommissionManualAdjustmentMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case financecommissionmanualadjustment.EdgeApplicationLines:
+		ids := make([]ent.Value, 0, len(m.removedapplication_lines))
+		for id := range m.removedapplication_lines {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *FinanceCommissionLineMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
-	if m.clearedorganization {
-		edges = append(edges, financecommissionline.EdgeOrganization)
-	}
-	if m.clearedcommission {
-		edges = append(edges, financecommissionline.EdgeCommission)
-	}
-	if m.cleared_order {
-		edges = append(edges, financecommissionline.EdgeOrder)
+func (m *FinanceCommissionManualAdjustmentMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedapplication_lines {
+		edges = append(edges, financecommissionmanualadjustment.EdgeApplicationLines)
 	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *FinanceCommissionLineMutation) EdgeCleared(name string) bool {
+func (m *FinanceCommissionManualAdjustmentMutation) EdgeCleared(name string) bool {
 	switch name {
-	case financecommissionline.EdgeOrganization:
-		return m.clearedorganization
-	case financecommissionline.EdgeCommission:
-		return m.clearedcommission
-	case financecommissionline.EdgeOrder:
-		return m.cleared_order
+	case financecommissionmanualadjustment.EdgeApplicationLines:
+		return m.clearedapplication_lines
 	}
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *FinanceCommissionLineMutation) ClearEdge(name string) error {
+func (m *FinanceCommissionManualAdjustmentMutation) ClearEdge(name string) error {
 	switch name {
-	case financecommissionline.EdgeOrganization:
-		m.ClearOrganization()
-		return nil
-	case financecommissionline.EdgeCommission:
-		m.ClearCommission()
-		return nil
-	case financecommissionline.EdgeOrder:
-		m.ClearOrder()
-		return nil
 	}
-	return fmt.Errorf("unknown FinanceCommissionLine unique edge %s", name)
+	return fmt.Errorf("unknown FinanceCommissionManualAdjustment unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *FinanceCommissionLineMutation) ResetEdge(name string) error {
+func (m *FinanceCommissionManualAdjustmentMutation) ResetEdge(name string) error {
 	switch name {
-	case financecommissionline.EdgeOrganization:
-		m.ResetOrganization()
-		return nil
-	case financecommissionline.EdgeCommission:
-		m.ResetCommission()
-		return nil
-	case financecommissionline.EdgeOrder:
-		m.ResetOrder()
+	case financecommissionmanualadjustment.EdgeApplicationLines:
+		m.ResetApplicationLines()
 		return nil
 	}
-	return fmt.Errorf("unknown FinanceCommissionLine edge %s", name)
+	return fmt.Errorf("unknown FinanceCommissionManualAdjustment edge %s", name)
 }
 
 // FinanceCommissionRuleMutation represents an operation that mutates the FinanceCommissionRule nodes in the graph.
@@ -55610,9 +46346,6 @@ type FinanceCommissionRuleMutation struct {
 	clearedFields       map[string]struct{}
 	organization        *uuid.UUID
 	clearedorganization bool
-	commissions         map[uuid.UUID]struct{}
-	removedcommissions  map[uuid.UUID]struct{}
-	clearedcommissions  bool
 	assignments         map[uuid.UUID]struct{}
 	removedassignments  map[uuid.UUID]struct{}
 	clearedassignments  bool
@@ -56315,60 +47048,6 @@ func (m *FinanceCommissionRuleMutation) ResetOrganization() {
 	m.clearedorganization = false
 }
 
-// AddCommissionIDs adds the "commissions" edge to the FinanceCommission entity by ids.
-func (m *FinanceCommissionRuleMutation) AddCommissionIDs(ids ...uuid.UUID) {
-	if m.commissions == nil {
-		m.commissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.commissions[ids[i]] = struct{}{}
-	}
-}
-
-// ClearCommissions clears the "commissions" edge to the FinanceCommission entity.
-func (m *FinanceCommissionRuleMutation) ClearCommissions() {
-	m.clearedcommissions = true
-}
-
-// CommissionsCleared reports if the "commissions" edge to the FinanceCommission entity was cleared.
-func (m *FinanceCommissionRuleMutation) CommissionsCleared() bool {
-	return m.clearedcommissions
-}
-
-// RemoveCommissionIDs removes the "commissions" edge to the FinanceCommission entity by IDs.
-func (m *FinanceCommissionRuleMutation) RemoveCommissionIDs(ids ...uuid.UUID) {
-	if m.removedcommissions == nil {
-		m.removedcommissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.commissions, ids[i])
-		m.removedcommissions[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCommissions returns the removed IDs of the "commissions" edge to the FinanceCommission entity.
-func (m *FinanceCommissionRuleMutation) RemovedCommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.removedcommissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// CommissionsIDs returns the "commissions" edge IDs in the mutation.
-func (m *FinanceCommissionRuleMutation) CommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.commissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetCommissions resets all changes to the "commissions" edge.
-func (m *FinanceCommissionRuleMutation) ResetCommissions() {
-	m.commissions = nil
-	m.clearedcommissions = false
-	m.removedcommissions = nil
-}
-
 // AddAssignmentIDs adds the "assignments" edge to the FinanceCommissionRuleAssignment entity by ids.
 func (m *FinanceCommissionRuleMutation) AddAssignmentIDs(ids ...uuid.UUID) {
 	if m.assignments == nil {
@@ -56813,12 +47492,9 @@ func (m *FinanceCommissionRuleMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *FinanceCommissionRuleMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 2)
 	if m.organization != nil {
 		edges = append(edges, financecommissionrule.EdgeOrganization)
-	}
-	if m.commissions != nil {
-		edges = append(edges, financecommissionrule.EdgeCommissions)
 	}
 	if m.assignments != nil {
 		edges = append(edges, financecommissionrule.EdgeAssignments)
@@ -56834,12 +47510,6 @@ func (m *FinanceCommissionRuleMutation) AddedIDs(name string) []ent.Value {
 		if id := m.organization; id != nil {
 			return []ent.Value{*id}
 		}
-	case financecommissionrule.EdgeCommissions:
-		ids := make([]ent.Value, 0, len(m.commissions))
-		for id := range m.commissions {
-			ids = append(ids, id)
-		}
-		return ids
 	case financecommissionrule.EdgeAssignments:
 		ids := make([]ent.Value, 0, len(m.assignments))
 		for id := range m.assignments {
@@ -56852,10 +47522,7 @@ func (m *FinanceCommissionRuleMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *FinanceCommissionRuleMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
-	if m.removedcommissions != nil {
-		edges = append(edges, financecommissionrule.EdgeCommissions)
-	}
+	edges := make([]string, 0, 2)
 	if m.removedassignments != nil {
 		edges = append(edges, financecommissionrule.EdgeAssignments)
 	}
@@ -56866,12 +47533,6 @@ func (m *FinanceCommissionRuleMutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *FinanceCommissionRuleMutation) RemovedIDs(name string) []ent.Value {
 	switch name {
-	case financecommissionrule.EdgeCommissions:
-		ids := make([]ent.Value, 0, len(m.removedcommissions))
-		for id := range m.removedcommissions {
-			ids = append(ids, id)
-		}
-		return ids
 	case financecommissionrule.EdgeAssignments:
 		ids := make([]ent.Value, 0, len(m.removedassignments))
 		for id := range m.removedassignments {
@@ -56884,12 +47545,9 @@ func (m *FinanceCommissionRuleMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *FinanceCommissionRuleMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 2)
 	if m.clearedorganization {
 		edges = append(edges, financecommissionrule.EdgeOrganization)
-	}
-	if m.clearedcommissions {
-		edges = append(edges, financecommissionrule.EdgeCommissions)
 	}
 	if m.clearedassignments {
 		edges = append(edges, financecommissionrule.EdgeAssignments)
@@ -56903,8 +47561,6 @@ func (m *FinanceCommissionRuleMutation) EdgeCleared(name string) bool {
 	switch name {
 	case financecommissionrule.EdgeOrganization:
 		return m.clearedorganization
-	case financecommissionrule.EdgeCommissions:
-		return m.clearedcommissions
 	case financecommissionrule.EdgeAssignments:
 		return m.clearedassignments
 	}
@@ -56928,9 +47584,6 @@ func (m *FinanceCommissionRuleMutation) ResetEdge(name string) error {
 	switch name {
 	case financecommissionrule.EdgeOrganization:
 		m.ResetOrganization()
-		return nil
-	case financecommissionrule.EdgeCommissions:
-		m.ResetCommissions()
 		return nil
 	case financecommissionrule.EdgeAssignments:
 		m.ResetAssignments()
@@ -69314,58 +59967,41 @@ func (m *FinanceInvoiceRevisionMutation) ResetEdge(name string) error {
 // FinanceNettingMutation represents an operation that mutates the FinanceNetting nodes in the graph.
 type FinanceNettingMutation struct {
 	config
-	op                                     Op
-	typ                                    string
-	id                                     *uuid.UUID
-	created_at                             *time.Time
-	updated_at                             *time.Time
-	search_keywords                        *string
-	netting_no                             *string
-	idempotency_key                        *string
-	request_hash                           *string
-	status                                 *financenetting.Status
-	settlement_party_name                  *string
-	currency                               *string
-	amount                                 *string
-	base_currency                          *string
-	base_currency_amount                   *string
-	payable_base_amount                    *string
-	exchange_gain_loss                     *string
-	note                                   *string
-	version                                *uint64
-	addversion                             *int64
-	confirmed_at                           *time.Time
-	cancelled_at                           *time.Time
-	cancellation_reason                    *string
-	reversed_at                            *time.Time
-	reversal_reason                        *string
-	clearedFields                          map[string]struct{}
-	correction_request                     *uuid.UUID
-	clearedcorrection_request              bool
-	commission_economic_adjustments        map[uuid.UUID]struct{}
-	removedcommission_economic_adjustments map[uuid.UUID]struct{}
-	clearedcommission_economic_adjustments bool
-	organization                           *uuid.UUID
-	clearedorganization                    bool
-	settlement_party                       *uuid.UUID
-	clearedsettlement_party                bool
-	batch                                  *uuid.UUID
-	clearedbatch                           bool
-	confirmed_by_user                      *uuid.UUID
-	clearedconfirmed_by_user               bool
-	cancelled_by_user                      *uuid.UUID
-	clearedcancelled_by_user               bool
-	reversed_by_user                       *uuid.UUID
-	clearedreversed_by_user                bool
-	allocations                            map[uuid.UUID]struct{}
-	removedallocations                     map[uuid.UUID]struct{}
-	clearedallocations                     bool
-	commissions                            map[uuid.UUID]struct{}
-	removedcommissions                     map[uuid.UUID]struct{}
-	clearedcommissions                     bool
-	done                                   bool
-	oldValue                               func(context.Context) (*FinanceNetting, error)
-	predicates                             []predicate.FinanceNetting
+	op                        Op
+	typ                       string
+	id                        *uuid.UUID
+	created_at                *time.Time
+	updated_at                *time.Time
+	search_keywords           *string
+	netting_no                *string
+	idempotency_key           *string
+	request_hash              *string
+	settlement_party_name     *string
+	currency                  *string
+	amount                    *string
+	base_currency             *string
+	base_currency_amount      *string
+	payable_base_amount       *string
+	exchange_gain_loss        *string
+	note                      *string
+	version                   *uint64
+	addversion                *int64
+	effective_at              *time.Time
+	clearedFields             map[string]struct{}
+	correction_request        *uuid.UUID
+	clearedcorrection_request bool
+	organization              *uuid.UUID
+	clearedorganization       bool
+	settlement_party          *uuid.UUID
+	clearedsettlement_party   bool
+	batch                     *uuid.UUID
+	clearedbatch              bool
+	allocations               map[uuid.UUID]struct{}
+	removedallocations        map[uuid.UUID]struct{}
+	clearedallocations        bool
+	done                      bool
+	oldValue                  func(context.Context) (*FinanceNetting, error)
+	predicates                []predicate.FinanceNetting
 }
 
 var _ ent.Mutation = (*FinanceNettingMutation)(nil)
@@ -69822,42 +60458,6 @@ func (m *FinanceNettingMutation) ResetBatchID() {
 	delete(m.clearedFields, financenetting.FieldBatchID)
 }
 
-// SetStatus sets the "status" field.
-func (m *FinanceNettingMutation) SetStatus(f financenetting.Status) {
-	m.status = &f
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *FinanceNettingMutation) Status() (r financenetting.Status, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the FinanceNetting entity.
-// If the FinanceNetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceNettingMutation) OldStatus(ctx context.Context) (v financenetting.Status, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *FinanceNettingMutation) ResetStatus() {
-	m.status = nil
-}
-
 // SetSettlementPartyID sets the "settlement_party_id" field.
 func (m *FinanceNettingMutation) SetSettlementPartyID(u uuid.UUID) {
 	m.settlement_party = &u
@@ -70251,396 +60851,40 @@ func (m *FinanceNettingMutation) ResetVersion() {
 	m.addversion = nil
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (m *FinanceNettingMutation) SetConfirmedAt(t time.Time) {
-	m.confirmed_at = &t
+// SetEffectiveAt sets the "effective_at" field.
+func (m *FinanceNettingMutation) SetEffectiveAt(t time.Time) {
+	m.effective_at = &t
 }
 
-// ConfirmedAt returns the value of the "confirmed_at" field in the mutation.
-func (m *FinanceNettingMutation) ConfirmedAt() (r time.Time, exists bool) {
-	v := m.confirmed_at
+// EffectiveAt returns the value of the "effective_at" field in the mutation.
+func (m *FinanceNettingMutation) EffectiveAt() (r time.Time, exists bool) {
+	v := m.effective_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldConfirmedAt returns the old "confirmed_at" field's value of the FinanceNetting entity.
+// OldEffectiveAt returns the old "effective_at" field's value of the FinanceNetting entity.
 // If the FinanceNetting object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceNettingMutation) OldConfirmedAt(ctx context.Context) (v *time.Time, err error) {
+func (m *FinanceNettingMutation) OldEffectiveAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConfirmedAt is only allowed on UpdateOne operations")
+		return v, errors.New("OldEffectiveAt is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConfirmedAt requires an ID field in the mutation")
+		return v, errors.New("OldEffectiveAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConfirmedAt: %w", err)
+		return v, fmt.Errorf("querying old value for OldEffectiveAt: %w", err)
 	}
-	return oldValue.ConfirmedAt, nil
+	return oldValue.EffectiveAt, nil
 }
 
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (m *FinanceNettingMutation) ClearConfirmedAt() {
-	m.confirmed_at = nil
-	m.clearedFields[financenetting.FieldConfirmedAt] = struct{}{}
-}
-
-// ConfirmedAtCleared returns if the "confirmed_at" field was cleared in this mutation.
-func (m *FinanceNettingMutation) ConfirmedAtCleared() bool {
-	_, ok := m.clearedFields[financenetting.FieldConfirmedAt]
-	return ok
-}
-
-// ResetConfirmedAt resets all changes to the "confirmed_at" field.
-func (m *FinanceNettingMutation) ResetConfirmedAt() {
-	m.confirmed_at = nil
-	delete(m.clearedFields, financenetting.FieldConfirmedAt)
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (m *FinanceNettingMutation) SetConfirmedBy(u uuid.UUID) {
-	m.confirmed_by_user = &u
-}
-
-// ConfirmedBy returns the value of the "confirmed_by" field in the mutation.
-func (m *FinanceNettingMutation) ConfirmedBy() (r uuid.UUID, exists bool) {
-	v := m.confirmed_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConfirmedBy returns the old "confirmed_by" field's value of the FinanceNetting entity.
-// If the FinanceNetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceNettingMutation) OldConfirmedBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConfirmedBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConfirmedBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConfirmedBy: %w", err)
-	}
-	return oldValue.ConfirmedBy, nil
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (m *FinanceNettingMutation) ClearConfirmedBy() {
-	m.confirmed_by_user = nil
-	m.clearedFields[financenetting.FieldConfirmedBy] = struct{}{}
-}
-
-// ConfirmedByCleared returns if the "confirmed_by" field was cleared in this mutation.
-func (m *FinanceNettingMutation) ConfirmedByCleared() bool {
-	_, ok := m.clearedFields[financenetting.FieldConfirmedBy]
-	return ok
-}
-
-// ResetConfirmedBy resets all changes to the "confirmed_by" field.
-func (m *FinanceNettingMutation) ResetConfirmedBy() {
-	m.confirmed_by_user = nil
-	delete(m.clearedFields, financenetting.FieldConfirmedBy)
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (m *FinanceNettingMutation) SetCancelledAt(t time.Time) {
-	m.cancelled_at = &t
-}
-
-// CancelledAt returns the value of the "cancelled_at" field in the mutation.
-func (m *FinanceNettingMutation) CancelledAt() (r time.Time, exists bool) {
-	v := m.cancelled_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancelledAt returns the old "cancelled_at" field's value of the FinanceNetting entity.
-// If the FinanceNetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceNettingMutation) OldCancelledAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancelledAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancelledAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancelledAt: %w", err)
-	}
-	return oldValue.CancelledAt, nil
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (m *FinanceNettingMutation) ClearCancelledAt() {
-	m.cancelled_at = nil
-	m.clearedFields[financenetting.FieldCancelledAt] = struct{}{}
-}
-
-// CancelledAtCleared returns if the "cancelled_at" field was cleared in this mutation.
-func (m *FinanceNettingMutation) CancelledAtCleared() bool {
-	_, ok := m.clearedFields[financenetting.FieldCancelledAt]
-	return ok
-}
-
-// ResetCancelledAt resets all changes to the "cancelled_at" field.
-func (m *FinanceNettingMutation) ResetCancelledAt() {
-	m.cancelled_at = nil
-	delete(m.clearedFields, financenetting.FieldCancelledAt)
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (m *FinanceNettingMutation) SetCancelledBy(u uuid.UUID) {
-	m.cancelled_by_user = &u
-}
-
-// CancelledBy returns the value of the "cancelled_by" field in the mutation.
-func (m *FinanceNettingMutation) CancelledBy() (r uuid.UUID, exists bool) {
-	v := m.cancelled_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancelledBy returns the old "cancelled_by" field's value of the FinanceNetting entity.
-// If the FinanceNetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceNettingMutation) OldCancelledBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancelledBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancelledBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancelledBy: %w", err)
-	}
-	return oldValue.CancelledBy, nil
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (m *FinanceNettingMutation) ClearCancelledBy() {
-	m.cancelled_by_user = nil
-	m.clearedFields[financenetting.FieldCancelledBy] = struct{}{}
-}
-
-// CancelledByCleared returns if the "cancelled_by" field was cleared in this mutation.
-func (m *FinanceNettingMutation) CancelledByCleared() bool {
-	_, ok := m.clearedFields[financenetting.FieldCancelledBy]
-	return ok
-}
-
-// ResetCancelledBy resets all changes to the "cancelled_by" field.
-func (m *FinanceNettingMutation) ResetCancelledBy() {
-	m.cancelled_by_user = nil
-	delete(m.clearedFields, financenetting.FieldCancelledBy)
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (m *FinanceNettingMutation) SetCancellationReason(s string) {
-	m.cancellation_reason = &s
-}
-
-// CancellationReason returns the value of the "cancellation_reason" field in the mutation.
-func (m *FinanceNettingMutation) CancellationReason() (r string, exists bool) {
-	v := m.cancellation_reason
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCancellationReason returns the old "cancellation_reason" field's value of the FinanceNetting entity.
-// If the FinanceNetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceNettingMutation) OldCancellationReason(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCancellationReason is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCancellationReason requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCancellationReason: %w", err)
-	}
-	return oldValue.CancellationReason, nil
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (m *FinanceNettingMutation) ClearCancellationReason() {
-	m.cancellation_reason = nil
-	m.clearedFields[financenetting.FieldCancellationReason] = struct{}{}
-}
-
-// CancellationReasonCleared returns if the "cancellation_reason" field was cleared in this mutation.
-func (m *FinanceNettingMutation) CancellationReasonCleared() bool {
-	_, ok := m.clearedFields[financenetting.FieldCancellationReason]
-	return ok
-}
-
-// ResetCancellationReason resets all changes to the "cancellation_reason" field.
-func (m *FinanceNettingMutation) ResetCancellationReason() {
-	m.cancellation_reason = nil
-	delete(m.clearedFields, financenetting.FieldCancellationReason)
-}
-
-// SetReversedAt sets the "reversed_at" field.
-func (m *FinanceNettingMutation) SetReversedAt(t time.Time) {
-	m.reversed_at = &t
-}
-
-// ReversedAt returns the value of the "reversed_at" field in the mutation.
-func (m *FinanceNettingMutation) ReversedAt() (r time.Time, exists bool) {
-	v := m.reversed_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReversedAt returns the old "reversed_at" field's value of the FinanceNetting entity.
-// If the FinanceNetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceNettingMutation) OldReversedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReversedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReversedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReversedAt: %w", err)
-	}
-	return oldValue.ReversedAt, nil
-}
-
-// ClearReversedAt clears the value of the "reversed_at" field.
-func (m *FinanceNettingMutation) ClearReversedAt() {
-	m.reversed_at = nil
-	m.clearedFields[financenetting.FieldReversedAt] = struct{}{}
-}
-
-// ReversedAtCleared returns if the "reversed_at" field was cleared in this mutation.
-func (m *FinanceNettingMutation) ReversedAtCleared() bool {
-	_, ok := m.clearedFields[financenetting.FieldReversedAt]
-	return ok
-}
-
-// ResetReversedAt resets all changes to the "reversed_at" field.
-func (m *FinanceNettingMutation) ResetReversedAt() {
-	m.reversed_at = nil
-	delete(m.clearedFields, financenetting.FieldReversedAt)
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (m *FinanceNettingMutation) SetReversedBy(u uuid.UUID) {
-	m.reversed_by_user = &u
-}
-
-// ReversedBy returns the value of the "reversed_by" field in the mutation.
-func (m *FinanceNettingMutation) ReversedBy() (r uuid.UUID, exists bool) {
-	v := m.reversed_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReversedBy returns the old "reversed_by" field's value of the FinanceNetting entity.
-// If the FinanceNetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceNettingMutation) OldReversedBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReversedBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReversedBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReversedBy: %w", err)
-	}
-	return oldValue.ReversedBy, nil
-}
-
-// ClearReversedBy clears the value of the "reversed_by" field.
-func (m *FinanceNettingMutation) ClearReversedBy() {
-	m.reversed_by_user = nil
-	m.clearedFields[financenetting.FieldReversedBy] = struct{}{}
-}
-
-// ReversedByCleared returns if the "reversed_by" field was cleared in this mutation.
-func (m *FinanceNettingMutation) ReversedByCleared() bool {
-	_, ok := m.clearedFields[financenetting.FieldReversedBy]
-	return ok
-}
-
-// ResetReversedBy resets all changes to the "reversed_by" field.
-func (m *FinanceNettingMutation) ResetReversedBy() {
-	m.reversed_by_user = nil
-	delete(m.clearedFields, financenetting.FieldReversedBy)
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (m *FinanceNettingMutation) SetReversalReason(s string) {
-	m.reversal_reason = &s
-}
-
-// ReversalReason returns the value of the "reversal_reason" field in the mutation.
-func (m *FinanceNettingMutation) ReversalReason() (r string, exists bool) {
-	v := m.reversal_reason
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReversalReason returns the old "reversal_reason" field's value of the FinanceNetting entity.
-// If the FinanceNetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceNettingMutation) OldReversalReason(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReversalReason is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReversalReason requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReversalReason: %w", err)
-	}
-	return oldValue.ReversalReason, nil
-}
-
-// ClearReversalReason clears the value of the "reversal_reason" field.
-func (m *FinanceNettingMutation) ClearReversalReason() {
-	m.reversal_reason = nil
-	m.clearedFields[financenetting.FieldReversalReason] = struct{}{}
-}
-
-// ReversalReasonCleared returns if the "reversal_reason" field was cleared in this mutation.
-func (m *FinanceNettingMutation) ReversalReasonCleared() bool {
-	_, ok := m.clearedFields[financenetting.FieldReversalReason]
-	return ok
-}
-
-// ResetReversalReason resets all changes to the "reversal_reason" field.
-func (m *FinanceNettingMutation) ResetReversalReason() {
-	m.reversal_reason = nil
-	delete(m.clearedFields, financenetting.FieldReversalReason)
+// ResetEffectiveAt resets all changes to the "effective_at" field.
+func (m *FinanceNettingMutation) ResetEffectiveAt() {
+	m.effective_at = nil
 }
 
 // ClearCorrectionRequest clears the "correction_request" edge to the OrderFeeCorrectionRequest entity.
@@ -70668,60 +60912,6 @@ func (m *FinanceNettingMutation) CorrectionRequestIDs() (ids []uuid.UUID) {
 func (m *FinanceNettingMutation) ResetCorrectionRequest() {
 	m.correction_request = nil
 	m.clearedcorrection_request = false
-}
-
-// AddCommissionEconomicAdjustmentIDs adds the "commission_economic_adjustments" edge to the FinanceCommissionAdjustment entity by ids.
-func (m *FinanceNettingMutation) AddCommissionEconomicAdjustmentIDs(ids ...uuid.UUID) {
-	if m.commission_economic_adjustments == nil {
-		m.commission_economic_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.commission_economic_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// ClearCommissionEconomicAdjustments clears the "commission_economic_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *FinanceNettingMutation) ClearCommissionEconomicAdjustments() {
-	m.clearedcommission_economic_adjustments = true
-}
-
-// CommissionEconomicAdjustmentsCleared reports if the "commission_economic_adjustments" edge to the FinanceCommissionAdjustment entity was cleared.
-func (m *FinanceNettingMutation) CommissionEconomicAdjustmentsCleared() bool {
-	return m.clearedcommission_economic_adjustments
-}
-
-// RemoveCommissionEconomicAdjustmentIDs removes the "commission_economic_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (m *FinanceNettingMutation) RemoveCommissionEconomicAdjustmentIDs(ids ...uuid.UUID) {
-	if m.removedcommission_economic_adjustments == nil {
-		m.removedcommission_economic_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.commission_economic_adjustments, ids[i])
-		m.removedcommission_economic_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCommissionEconomicAdjustments returns the removed IDs of the "commission_economic_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *FinanceNettingMutation) RemovedCommissionEconomicAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.removedcommission_economic_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// CommissionEconomicAdjustmentsIDs returns the "commission_economic_adjustments" edge IDs in the mutation.
-func (m *FinanceNettingMutation) CommissionEconomicAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.commission_economic_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetCommissionEconomicAdjustments resets all changes to the "commission_economic_adjustments" edge.
-func (m *FinanceNettingMutation) ResetCommissionEconomicAdjustments() {
-	m.commission_economic_adjustments = nil
-	m.clearedcommission_economic_adjustments = false
-	m.removedcommission_economic_adjustments = nil
 }
 
 // ClearOrganization clears the "organization" edge to the Organization entity.
@@ -70805,126 +60995,6 @@ func (m *FinanceNettingMutation) ResetBatch() {
 	m.clearedbatch = false
 }
 
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by id.
-func (m *FinanceNettingMutation) SetConfirmedByUserID(id uuid.UUID) {
-	m.confirmed_by_user = &id
-}
-
-// ClearConfirmedByUser clears the "confirmed_by_user" edge to the User entity.
-func (m *FinanceNettingMutation) ClearConfirmedByUser() {
-	m.clearedconfirmed_by_user = true
-	m.clearedFields[financenetting.FieldConfirmedBy] = struct{}{}
-}
-
-// ConfirmedByUserCleared reports if the "confirmed_by_user" edge to the User entity was cleared.
-func (m *FinanceNettingMutation) ConfirmedByUserCleared() bool {
-	return m.ConfirmedByCleared() || m.clearedconfirmed_by_user
-}
-
-// ConfirmedByUserID returns the "confirmed_by_user" edge ID in the mutation.
-func (m *FinanceNettingMutation) ConfirmedByUserID() (id uuid.UUID, exists bool) {
-	if m.confirmed_by_user != nil {
-		return *m.confirmed_by_user, true
-	}
-	return
-}
-
-// ConfirmedByUserIDs returns the "confirmed_by_user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// ConfirmedByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceNettingMutation) ConfirmedByUserIDs() (ids []uuid.UUID) {
-	if id := m.confirmed_by_user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetConfirmedByUser resets all changes to the "confirmed_by_user" edge.
-func (m *FinanceNettingMutation) ResetConfirmedByUser() {
-	m.confirmed_by_user = nil
-	m.clearedconfirmed_by_user = false
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by id.
-func (m *FinanceNettingMutation) SetCancelledByUserID(id uuid.UUID) {
-	m.cancelled_by_user = &id
-}
-
-// ClearCancelledByUser clears the "cancelled_by_user" edge to the User entity.
-func (m *FinanceNettingMutation) ClearCancelledByUser() {
-	m.clearedcancelled_by_user = true
-	m.clearedFields[financenetting.FieldCancelledBy] = struct{}{}
-}
-
-// CancelledByUserCleared reports if the "cancelled_by_user" edge to the User entity was cleared.
-func (m *FinanceNettingMutation) CancelledByUserCleared() bool {
-	return m.CancelledByCleared() || m.clearedcancelled_by_user
-}
-
-// CancelledByUserID returns the "cancelled_by_user" edge ID in the mutation.
-func (m *FinanceNettingMutation) CancelledByUserID() (id uuid.UUID, exists bool) {
-	if m.cancelled_by_user != nil {
-		return *m.cancelled_by_user, true
-	}
-	return
-}
-
-// CancelledByUserIDs returns the "cancelled_by_user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// CancelledByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceNettingMutation) CancelledByUserIDs() (ids []uuid.UUID) {
-	if id := m.cancelled_by_user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetCancelledByUser resets all changes to the "cancelled_by_user" edge.
-func (m *FinanceNettingMutation) ResetCancelledByUser() {
-	m.cancelled_by_user = nil
-	m.clearedcancelled_by_user = false
-}
-
-// SetReversedByUserID sets the "reversed_by_user" edge to the User entity by id.
-func (m *FinanceNettingMutation) SetReversedByUserID(id uuid.UUID) {
-	m.reversed_by_user = &id
-}
-
-// ClearReversedByUser clears the "reversed_by_user" edge to the User entity.
-func (m *FinanceNettingMutation) ClearReversedByUser() {
-	m.clearedreversed_by_user = true
-	m.clearedFields[financenetting.FieldReversedBy] = struct{}{}
-}
-
-// ReversedByUserCleared reports if the "reversed_by_user" edge to the User entity was cleared.
-func (m *FinanceNettingMutation) ReversedByUserCleared() bool {
-	return m.ReversedByCleared() || m.clearedreversed_by_user
-}
-
-// ReversedByUserID returns the "reversed_by_user" edge ID in the mutation.
-func (m *FinanceNettingMutation) ReversedByUserID() (id uuid.UUID, exists bool) {
-	if m.reversed_by_user != nil {
-		return *m.reversed_by_user, true
-	}
-	return
-}
-
-// ReversedByUserIDs returns the "reversed_by_user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// ReversedByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceNettingMutation) ReversedByUserIDs() (ids []uuid.UUID) {
-	if id := m.reversed_by_user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetReversedByUser resets all changes to the "reversed_by_user" edge.
-func (m *FinanceNettingMutation) ResetReversedByUser() {
-	m.reversed_by_user = nil
-	m.clearedreversed_by_user = false
-}
-
 // AddAllocationIDs adds the "allocations" edge to the FinanceNettingAllocation entity by ids.
 func (m *FinanceNettingMutation) AddAllocationIDs(ids ...uuid.UUID) {
 	if m.allocations == nil {
@@ -70979,60 +61049,6 @@ func (m *FinanceNettingMutation) ResetAllocations() {
 	m.removedallocations = nil
 }
 
-// AddCommissionIDs adds the "commissions" edge to the FinanceCommission entity by ids.
-func (m *FinanceNettingMutation) AddCommissionIDs(ids ...uuid.UUID) {
-	if m.commissions == nil {
-		m.commissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.commissions[ids[i]] = struct{}{}
-	}
-}
-
-// ClearCommissions clears the "commissions" edge to the FinanceCommission entity.
-func (m *FinanceNettingMutation) ClearCommissions() {
-	m.clearedcommissions = true
-}
-
-// CommissionsCleared reports if the "commissions" edge to the FinanceCommission entity was cleared.
-func (m *FinanceNettingMutation) CommissionsCleared() bool {
-	return m.clearedcommissions
-}
-
-// RemoveCommissionIDs removes the "commissions" edge to the FinanceCommission entity by IDs.
-func (m *FinanceNettingMutation) RemoveCommissionIDs(ids ...uuid.UUID) {
-	if m.removedcommissions == nil {
-		m.removedcommissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.commissions, ids[i])
-		m.removedcommissions[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCommissions returns the removed IDs of the "commissions" edge to the FinanceCommission entity.
-func (m *FinanceNettingMutation) RemovedCommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.removedcommissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// CommissionsIDs returns the "commissions" edge IDs in the mutation.
-func (m *FinanceNettingMutation) CommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.commissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetCommissions resets all changes to the "commissions" edge.
-func (m *FinanceNettingMutation) ResetCommissions() {
-	m.commissions = nil
-	m.clearedcommissions = false
-	m.removedcommissions = nil
-}
-
 // Where appends a list predicates to the FinanceNettingMutation builder.
 func (m *FinanceNettingMutation) Where(ps ...predicate.FinanceNetting) {
 	m.predicates = append(m.predicates, ps...)
@@ -71067,7 +61083,7 @@ func (m *FinanceNettingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceNettingMutation) Fields() []string {
-	fields := make([]string, 0, 28)
+	fields := make([]string, 0, 20)
 	if m.created_at != nil {
 		fields = append(fields, financenetting.FieldCreatedAt)
 	}
@@ -71094,9 +61110,6 @@ func (m *FinanceNettingMutation) Fields() []string {
 	}
 	if m.batch != nil {
 		fields = append(fields, financenetting.FieldBatchID)
-	}
-	if m.status != nil {
-		fields = append(fields, financenetting.FieldStatus)
 	}
 	if m.settlement_party != nil {
 		fields = append(fields, financenetting.FieldSettlementPartyID)
@@ -71128,29 +61141,8 @@ func (m *FinanceNettingMutation) Fields() []string {
 	if m.version != nil {
 		fields = append(fields, financenetting.FieldVersion)
 	}
-	if m.confirmed_at != nil {
-		fields = append(fields, financenetting.FieldConfirmedAt)
-	}
-	if m.confirmed_by_user != nil {
-		fields = append(fields, financenetting.FieldConfirmedBy)
-	}
-	if m.cancelled_at != nil {
-		fields = append(fields, financenetting.FieldCancelledAt)
-	}
-	if m.cancelled_by_user != nil {
-		fields = append(fields, financenetting.FieldCancelledBy)
-	}
-	if m.cancellation_reason != nil {
-		fields = append(fields, financenetting.FieldCancellationReason)
-	}
-	if m.reversed_at != nil {
-		fields = append(fields, financenetting.FieldReversedAt)
-	}
-	if m.reversed_by_user != nil {
-		fields = append(fields, financenetting.FieldReversedBy)
-	}
-	if m.reversal_reason != nil {
-		fields = append(fields, financenetting.FieldReversalReason)
+	if m.effective_at != nil {
+		fields = append(fields, financenetting.FieldEffectiveAt)
 	}
 	return fields
 }
@@ -71178,8 +61170,6 @@ func (m *FinanceNettingMutation) Field(name string) (ent.Value, bool) {
 		return m.RequestHash()
 	case financenetting.FieldBatchID:
 		return m.BatchID()
-	case financenetting.FieldStatus:
-		return m.Status()
 	case financenetting.FieldSettlementPartyID:
 		return m.SettlementPartyID()
 	case financenetting.FieldSettlementPartyName:
@@ -71200,22 +61190,8 @@ func (m *FinanceNettingMutation) Field(name string) (ent.Value, bool) {
 		return m.Note()
 	case financenetting.FieldVersion:
 		return m.Version()
-	case financenetting.FieldConfirmedAt:
-		return m.ConfirmedAt()
-	case financenetting.FieldConfirmedBy:
-		return m.ConfirmedBy()
-	case financenetting.FieldCancelledAt:
-		return m.CancelledAt()
-	case financenetting.FieldCancelledBy:
-		return m.CancelledBy()
-	case financenetting.FieldCancellationReason:
-		return m.CancellationReason()
-	case financenetting.FieldReversedAt:
-		return m.ReversedAt()
-	case financenetting.FieldReversedBy:
-		return m.ReversedBy()
-	case financenetting.FieldReversalReason:
-		return m.ReversalReason()
+	case financenetting.FieldEffectiveAt:
+		return m.EffectiveAt()
 	}
 	return nil, false
 }
@@ -71243,8 +61219,6 @@ func (m *FinanceNettingMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldRequestHash(ctx)
 	case financenetting.FieldBatchID:
 		return m.OldBatchID(ctx)
-	case financenetting.FieldStatus:
-		return m.OldStatus(ctx)
 	case financenetting.FieldSettlementPartyID:
 		return m.OldSettlementPartyID(ctx)
 	case financenetting.FieldSettlementPartyName:
@@ -71265,22 +61239,8 @@ func (m *FinanceNettingMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldNote(ctx)
 	case financenetting.FieldVersion:
 		return m.OldVersion(ctx)
-	case financenetting.FieldConfirmedAt:
-		return m.OldConfirmedAt(ctx)
-	case financenetting.FieldConfirmedBy:
-		return m.OldConfirmedBy(ctx)
-	case financenetting.FieldCancelledAt:
-		return m.OldCancelledAt(ctx)
-	case financenetting.FieldCancelledBy:
-		return m.OldCancelledBy(ctx)
-	case financenetting.FieldCancellationReason:
-		return m.OldCancellationReason(ctx)
-	case financenetting.FieldReversedAt:
-		return m.OldReversedAt(ctx)
-	case financenetting.FieldReversedBy:
-		return m.OldReversedBy(ctx)
-	case financenetting.FieldReversalReason:
-		return m.OldReversalReason(ctx)
+	case financenetting.FieldEffectiveAt:
+		return m.OldEffectiveAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown FinanceNetting field %s", name)
 }
@@ -71353,13 +61313,6 @@ func (m *FinanceNettingMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetBatchID(v)
 		return nil
-	case financenetting.FieldStatus:
-		v, ok := value.(financenetting.Status)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
 	case financenetting.FieldSettlementPartyID:
 		v, ok := value.(uuid.UUID)
 		if !ok {
@@ -71430,61 +61383,12 @@ func (m *FinanceNettingMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetVersion(v)
 		return nil
-	case financenetting.FieldConfirmedAt:
+	case financenetting.FieldEffectiveAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetConfirmedAt(v)
-		return nil
-	case financenetting.FieldConfirmedBy:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConfirmedBy(v)
-		return nil
-	case financenetting.FieldCancelledAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancelledAt(v)
-		return nil
-	case financenetting.FieldCancelledBy:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancelledBy(v)
-		return nil
-	case financenetting.FieldCancellationReason:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCancellationReason(v)
-		return nil
-	case financenetting.FieldReversedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReversedAt(v)
-		return nil
-	case financenetting.FieldReversedBy:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReversedBy(v)
-		return nil
-	case financenetting.FieldReversalReason:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReversalReason(v)
+		m.SetEffectiveAt(v)
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceNetting field %s", name)
@@ -71540,30 +61444,6 @@ func (m *FinanceNettingMutation) ClearedFields() []string {
 	if m.FieldCleared(financenetting.FieldNote) {
 		fields = append(fields, financenetting.FieldNote)
 	}
-	if m.FieldCleared(financenetting.FieldConfirmedAt) {
-		fields = append(fields, financenetting.FieldConfirmedAt)
-	}
-	if m.FieldCleared(financenetting.FieldConfirmedBy) {
-		fields = append(fields, financenetting.FieldConfirmedBy)
-	}
-	if m.FieldCleared(financenetting.FieldCancelledAt) {
-		fields = append(fields, financenetting.FieldCancelledAt)
-	}
-	if m.FieldCleared(financenetting.FieldCancelledBy) {
-		fields = append(fields, financenetting.FieldCancelledBy)
-	}
-	if m.FieldCleared(financenetting.FieldCancellationReason) {
-		fields = append(fields, financenetting.FieldCancellationReason)
-	}
-	if m.FieldCleared(financenetting.FieldReversedAt) {
-		fields = append(fields, financenetting.FieldReversedAt)
-	}
-	if m.FieldCleared(financenetting.FieldReversedBy) {
-		fields = append(fields, financenetting.FieldReversedBy)
-	}
-	if m.FieldCleared(financenetting.FieldReversalReason) {
-		fields = append(fields, financenetting.FieldReversalReason)
-	}
 	return fields
 }
 
@@ -71586,30 +61466,6 @@ func (m *FinanceNettingMutation) ClearField(name string) error {
 		return nil
 	case financenetting.FieldNote:
 		m.ClearNote()
-		return nil
-	case financenetting.FieldConfirmedAt:
-		m.ClearConfirmedAt()
-		return nil
-	case financenetting.FieldConfirmedBy:
-		m.ClearConfirmedBy()
-		return nil
-	case financenetting.FieldCancelledAt:
-		m.ClearCancelledAt()
-		return nil
-	case financenetting.FieldCancelledBy:
-		m.ClearCancelledBy()
-		return nil
-	case financenetting.FieldCancellationReason:
-		m.ClearCancellationReason()
-		return nil
-	case financenetting.FieldReversedAt:
-		m.ClearReversedAt()
-		return nil
-	case financenetting.FieldReversedBy:
-		m.ClearReversedBy()
-		return nil
-	case financenetting.FieldReversalReason:
-		m.ClearReversalReason()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceNetting nullable field %s", name)
@@ -71646,9 +61502,6 @@ func (m *FinanceNettingMutation) ResetField(name string) error {
 	case financenetting.FieldBatchID:
 		m.ResetBatchID()
 		return nil
-	case financenetting.FieldStatus:
-		m.ResetStatus()
-		return nil
 	case financenetting.FieldSettlementPartyID:
 		m.ResetSettlementPartyID()
 		return nil
@@ -71679,29 +61532,8 @@ func (m *FinanceNettingMutation) ResetField(name string) error {
 	case financenetting.FieldVersion:
 		m.ResetVersion()
 		return nil
-	case financenetting.FieldConfirmedAt:
-		m.ResetConfirmedAt()
-		return nil
-	case financenetting.FieldConfirmedBy:
-		m.ResetConfirmedBy()
-		return nil
-	case financenetting.FieldCancelledAt:
-		m.ResetCancelledAt()
-		return nil
-	case financenetting.FieldCancelledBy:
-		m.ResetCancelledBy()
-		return nil
-	case financenetting.FieldCancellationReason:
-		m.ResetCancellationReason()
-		return nil
-	case financenetting.FieldReversedAt:
-		m.ResetReversedAt()
-		return nil
-	case financenetting.FieldReversedBy:
-		m.ResetReversedBy()
-		return nil
-	case financenetting.FieldReversalReason:
-		m.ResetReversalReason()
+	case financenetting.FieldEffectiveAt:
+		m.ResetEffectiveAt()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceNetting field %s", name)
@@ -71709,12 +61541,9 @@ func (m *FinanceNettingMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *FinanceNettingMutation) AddedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 5)
 	if m.correction_request != nil {
 		edges = append(edges, financenetting.EdgeCorrectionRequest)
-	}
-	if m.commission_economic_adjustments != nil {
-		edges = append(edges, financenetting.EdgeCommissionEconomicAdjustments)
 	}
 	if m.organization != nil {
 		edges = append(edges, financenetting.EdgeOrganization)
@@ -71725,20 +61554,8 @@ func (m *FinanceNettingMutation) AddedEdges() []string {
 	if m.batch != nil {
 		edges = append(edges, financenetting.EdgeBatch)
 	}
-	if m.confirmed_by_user != nil {
-		edges = append(edges, financenetting.EdgeConfirmedByUser)
-	}
-	if m.cancelled_by_user != nil {
-		edges = append(edges, financenetting.EdgeCancelledByUser)
-	}
-	if m.reversed_by_user != nil {
-		edges = append(edges, financenetting.EdgeReversedByUser)
-	}
 	if m.allocations != nil {
 		edges = append(edges, financenetting.EdgeAllocations)
-	}
-	if m.commissions != nil {
-		edges = append(edges, financenetting.EdgeCommissions)
 	}
 	return edges
 }
@@ -71751,12 +61568,6 @@ func (m *FinanceNettingMutation) AddedIDs(name string) []ent.Value {
 		if id := m.correction_request; id != nil {
 			return []ent.Value{*id}
 		}
-	case financenetting.EdgeCommissionEconomicAdjustments:
-		ids := make([]ent.Value, 0, len(m.commission_economic_adjustments))
-		for id := range m.commission_economic_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
 	case financenetting.EdgeOrganization:
 		if id := m.organization; id != nil {
 			return []ent.Value{*id}
@@ -71769,27 +61580,9 @@ func (m *FinanceNettingMutation) AddedIDs(name string) []ent.Value {
 		if id := m.batch; id != nil {
 			return []ent.Value{*id}
 		}
-	case financenetting.EdgeConfirmedByUser:
-		if id := m.confirmed_by_user; id != nil {
-			return []ent.Value{*id}
-		}
-	case financenetting.EdgeCancelledByUser:
-		if id := m.cancelled_by_user; id != nil {
-			return []ent.Value{*id}
-		}
-	case financenetting.EdgeReversedByUser:
-		if id := m.reversed_by_user; id != nil {
-			return []ent.Value{*id}
-		}
 	case financenetting.EdgeAllocations:
 		ids := make([]ent.Value, 0, len(m.allocations))
 		for id := range m.allocations {
-			ids = append(ids, id)
-		}
-		return ids
-	case financenetting.EdgeCommissions:
-		ids := make([]ent.Value, 0, len(m.commissions))
-		for id := range m.commissions {
 			ids = append(ids, id)
 		}
 		return ids
@@ -71799,15 +61592,9 @@ func (m *FinanceNettingMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *FinanceNettingMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 10)
-	if m.removedcommission_economic_adjustments != nil {
-		edges = append(edges, financenetting.EdgeCommissionEconomicAdjustments)
-	}
+	edges := make([]string, 0, 5)
 	if m.removedallocations != nil {
 		edges = append(edges, financenetting.EdgeAllocations)
-	}
-	if m.removedcommissions != nil {
-		edges = append(edges, financenetting.EdgeCommissions)
 	}
 	return edges
 }
@@ -71816,21 +61603,9 @@ func (m *FinanceNettingMutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *FinanceNettingMutation) RemovedIDs(name string) []ent.Value {
 	switch name {
-	case financenetting.EdgeCommissionEconomicAdjustments:
-		ids := make([]ent.Value, 0, len(m.removedcommission_economic_adjustments))
-		for id := range m.removedcommission_economic_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
 	case financenetting.EdgeAllocations:
 		ids := make([]ent.Value, 0, len(m.removedallocations))
 		for id := range m.removedallocations {
-			ids = append(ids, id)
-		}
-		return ids
-	case financenetting.EdgeCommissions:
-		ids := make([]ent.Value, 0, len(m.removedcommissions))
-		for id := range m.removedcommissions {
 			ids = append(ids, id)
 		}
 		return ids
@@ -71840,12 +61615,9 @@ func (m *FinanceNettingMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *FinanceNettingMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 5)
 	if m.clearedcorrection_request {
 		edges = append(edges, financenetting.EdgeCorrectionRequest)
-	}
-	if m.clearedcommission_economic_adjustments {
-		edges = append(edges, financenetting.EdgeCommissionEconomicAdjustments)
 	}
 	if m.clearedorganization {
 		edges = append(edges, financenetting.EdgeOrganization)
@@ -71856,20 +61628,8 @@ func (m *FinanceNettingMutation) ClearedEdges() []string {
 	if m.clearedbatch {
 		edges = append(edges, financenetting.EdgeBatch)
 	}
-	if m.clearedconfirmed_by_user {
-		edges = append(edges, financenetting.EdgeConfirmedByUser)
-	}
-	if m.clearedcancelled_by_user {
-		edges = append(edges, financenetting.EdgeCancelledByUser)
-	}
-	if m.clearedreversed_by_user {
-		edges = append(edges, financenetting.EdgeReversedByUser)
-	}
 	if m.clearedallocations {
 		edges = append(edges, financenetting.EdgeAllocations)
-	}
-	if m.clearedcommissions {
-		edges = append(edges, financenetting.EdgeCommissions)
 	}
 	return edges
 }
@@ -71880,24 +61640,14 @@ func (m *FinanceNettingMutation) EdgeCleared(name string) bool {
 	switch name {
 	case financenetting.EdgeCorrectionRequest:
 		return m.clearedcorrection_request
-	case financenetting.EdgeCommissionEconomicAdjustments:
-		return m.clearedcommission_economic_adjustments
 	case financenetting.EdgeOrganization:
 		return m.clearedorganization
 	case financenetting.EdgeSettlementParty:
 		return m.clearedsettlement_party
 	case financenetting.EdgeBatch:
 		return m.clearedbatch
-	case financenetting.EdgeConfirmedByUser:
-		return m.clearedconfirmed_by_user
-	case financenetting.EdgeCancelledByUser:
-		return m.clearedcancelled_by_user
-	case financenetting.EdgeReversedByUser:
-		return m.clearedreversed_by_user
 	case financenetting.EdgeAllocations:
 		return m.clearedallocations
-	case financenetting.EdgeCommissions:
-		return m.clearedcommissions
 	}
 	return false
 }
@@ -71918,15 +61668,6 @@ func (m *FinanceNettingMutation) ClearEdge(name string) error {
 	case financenetting.EdgeBatch:
 		m.ClearBatch()
 		return nil
-	case financenetting.EdgeConfirmedByUser:
-		m.ClearConfirmedByUser()
-		return nil
-	case financenetting.EdgeCancelledByUser:
-		m.ClearCancelledByUser()
-		return nil
-	case financenetting.EdgeReversedByUser:
-		m.ClearReversedByUser()
-		return nil
 	}
 	return fmt.Errorf("unknown FinanceNetting unique edge %s", name)
 }
@@ -71938,9 +61679,6 @@ func (m *FinanceNettingMutation) ResetEdge(name string) error {
 	case financenetting.EdgeCorrectionRequest:
 		m.ResetCorrectionRequest()
 		return nil
-	case financenetting.EdgeCommissionEconomicAdjustments:
-		m.ResetCommissionEconomicAdjustments()
-		return nil
 	case financenetting.EdgeOrganization:
 		m.ResetOrganization()
 		return nil
@@ -71950,20 +61688,8 @@ func (m *FinanceNettingMutation) ResetEdge(name string) error {
 	case financenetting.EdgeBatch:
 		m.ResetBatch()
 		return nil
-	case financenetting.EdgeConfirmedByUser:
-		m.ResetConfirmedByUser()
-		return nil
-	case financenetting.EdgeCancelledByUser:
-		m.ResetCancelledByUser()
-		return nil
-	case financenetting.EdgeReversedByUser:
-		m.ResetReversedByUser()
-		return nil
 	case financenetting.EdgeAllocations:
 		m.ResetAllocations()
-		return nil
-	case financenetting.EdgeCommissions:
-		m.ResetCommissions()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceNetting edge %s", name)
@@ -71981,7 +61707,6 @@ type FinanceNettingAllocationMutation struct {
 	direction            *financenettingallocation.Direction
 	amount               *string
 	base_currency_amount *string
-	active               *bool
 	clearedFields        map[string]struct{}
 	source_fee           *uuid.UUID
 	clearedsource_fee    bool
@@ -72435,42 +62160,6 @@ func (m *FinanceNettingAllocationMutation) ResetBaseCurrencyAmount() {
 	m.base_currency_amount = nil
 }
 
-// SetActive sets the "active" field.
-func (m *FinanceNettingAllocationMutation) SetActive(b bool) {
-	m.active = &b
-}
-
-// Active returns the value of the "active" field in the mutation.
-func (m *FinanceNettingAllocationMutation) Active() (r bool, exists bool) {
-	v := m.active
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldActive returns the old "active" field's value of the FinanceNettingAllocation entity.
-// If the FinanceNettingAllocation object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceNettingAllocationMutation) OldActive(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldActive is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldActive requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldActive: %w", err)
-	}
-	return oldValue.Active, nil
-}
-
-// ResetActive resets all changes to the "active" field.
-func (m *FinanceNettingAllocationMutation) ResetActive() {
-	m.active = nil
-}
-
 // ClearSourceFee clears the "source_fee" edge to the OrderFee entity.
 func (m *FinanceNettingAllocationMutation) ClearSourceFee() {
 	m.clearedsource_fee = true
@@ -72586,7 +62275,7 @@ func (m *FinanceNettingAllocationMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceNettingAllocationMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, financenettingallocation.FieldCreatedAt)
 	}
@@ -72614,9 +62303,6 @@ func (m *FinanceNettingAllocationMutation) Fields() []string {
 	if m.base_currency_amount != nil {
 		fields = append(fields, financenettingallocation.FieldBaseCurrencyAmount)
 	}
-	if m.active != nil {
-		fields = append(fields, financenettingallocation.FieldActive)
-	}
 	return fields
 }
 
@@ -72643,8 +62329,6 @@ func (m *FinanceNettingAllocationMutation) Field(name string) (ent.Value, bool) 
 		return m.Amount()
 	case financenettingallocation.FieldBaseCurrencyAmount:
 		return m.BaseCurrencyAmount()
-	case financenettingallocation.FieldActive:
-		return m.Active()
 	}
 	return nil, false
 }
@@ -72672,8 +62356,6 @@ func (m *FinanceNettingAllocationMutation) OldField(ctx context.Context, name st
 		return m.OldAmount(ctx)
 	case financenettingallocation.FieldBaseCurrencyAmount:
 		return m.OldBaseCurrencyAmount(ctx)
-	case financenettingallocation.FieldActive:
-		return m.OldActive(ctx)
 	}
 	return nil, fmt.Errorf("unknown FinanceNettingAllocation field %s", name)
 }
@@ -72745,13 +62427,6 @@ func (m *FinanceNettingAllocationMutation) SetField(name string, value ent.Value
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetBaseCurrencyAmount(v)
-		return nil
-	case financenettingallocation.FieldActive:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetActive(v)
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceNettingAllocation field %s", name)
@@ -72837,9 +62512,6 @@ func (m *FinanceNettingAllocationMutation) ResetField(name string) error {
 		return nil
 	case financenettingallocation.FieldBaseCurrencyAmount:
 		m.ResetBaseCurrencyAmount()
-		return nil
-	case financenettingallocation.FieldActive:
-		m.ResetActive()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceNettingAllocation field %s", name)
@@ -72958,49 +62630,38 @@ func (m *FinanceNettingAllocationMutation) ResetEdge(name string) error {
 // FinanceVerificationMutation represents an operation that mutates the FinanceVerification nodes in the graph.
 type FinanceVerificationMutation struct {
 	config
-	op                                     Op
-	typ                                    string
-	id                                     *uuid.UUID
-	created_at                             *time.Time
-	updated_at                             *time.Time
-	search_keywords                        *string
-	verification_no                        *string
-	idempotency_key                        *string
-	status                                 *financeverification.Status
-	direction                              *financeverification.Direction
-	settlement_party_name                  *string
-	currency                               *string
-	amount                                 *string
-	base_currency                          *string
-	base_amount                            *string
-	bill_base_amount                       *string
-	cashflow_base_amount                   *string
-	exchange_gain_loss                     *string
-	verification_date                      *string
-	note                                   *string
-	version                                *uint64
-	addversion                             *int64
-	reversed_at                            *time.Time
-	reversal_reason                        *string
-	clearedFields                          map[string]struct{}
-	organization                           *uuid.UUID
-	clearedorganization                    bool
-	settlement_party                       *uuid.UUID
-	clearedsettlement_party                bool
-	reversed_by_user                       *uuid.UUID
-	clearedreversed_by_user                bool
-	allocations                            map[uuid.UUID]struct{}
-	removedallocations                     map[uuid.UUID]struct{}
-	clearedallocations                     bool
-	commissions                            map[uuid.UUID]struct{}
-	removedcommissions                     map[uuid.UUID]struct{}
-	clearedcommissions                     bool
-	commission_reversal_adjustments        map[uuid.UUID]struct{}
-	removedcommission_reversal_adjustments map[uuid.UUID]struct{}
-	clearedcommission_reversal_adjustments bool
-	done                                   bool
-	oldValue                               func(context.Context) (*FinanceVerification, error)
-	predicates                             []predicate.FinanceVerification
+	op                      Op
+	typ                     string
+	id                      *uuid.UUID
+	created_at              *time.Time
+	updated_at              *time.Time
+	search_keywords         *string
+	verification_no         *string
+	idempotency_key         *string
+	direction               *financeverification.Direction
+	settlement_party_name   *string
+	currency                *string
+	amount                  *string
+	base_currency           *string
+	base_amount             *string
+	bill_base_amount        *string
+	cashflow_base_amount    *string
+	exchange_gain_loss      *string
+	verification_date       *string
+	note                    *string
+	version                 *uint64
+	addversion              *int64
+	clearedFields           map[string]struct{}
+	organization            *uuid.UUID
+	clearedorganization     bool
+	settlement_party        *uuid.UUID
+	clearedsettlement_party bool
+	allocations             map[uuid.UUID]struct{}
+	removedallocations      map[uuid.UUID]struct{}
+	clearedallocations      bool
+	done                    bool
+	oldValue                func(context.Context) (*FinanceVerification, error)
+	predicates              []predicate.FinanceVerification
 }
 
 var _ ent.Mutation = (*FinanceVerificationMutation)(nil)
@@ -73321,42 +62982,6 @@ func (m *FinanceVerificationMutation) OldIdempotencyKey(ctx context.Context) (v 
 // ResetIdempotencyKey resets all changes to the "idempotency_key" field.
 func (m *FinanceVerificationMutation) ResetIdempotencyKey() {
 	m.idempotency_key = nil
-}
-
-// SetStatus sets the "status" field.
-func (m *FinanceVerificationMutation) SetStatus(f financeverification.Status) {
-	m.status = &f
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *FinanceVerificationMutation) Status() (r financeverification.Status, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the FinanceVerification entity.
-// If the FinanceVerification object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceVerificationMutation) OldStatus(ctx context.Context) (v financeverification.Status, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *FinanceVerificationMutation) ResetStatus() {
-	m.status = nil
 }
 
 // SetDirection sets the "direction" field.
@@ -73860,153 +63485,6 @@ func (m *FinanceVerificationMutation) ResetVersion() {
 	m.addversion = nil
 }
 
-// SetReversedAt sets the "reversed_at" field.
-func (m *FinanceVerificationMutation) SetReversedAt(t time.Time) {
-	m.reversed_at = &t
-}
-
-// ReversedAt returns the value of the "reversed_at" field in the mutation.
-func (m *FinanceVerificationMutation) ReversedAt() (r time.Time, exists bool) {
-	v := m.reversed_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReversedAt returns the old "reversed_at" field's value of the FinanceVerification entity.
-// If the FinanceVerification object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceVerificationMutation) OldReversedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReversedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReversedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReversedAt: %w", err)
-	}
-	return oldValue.ReversedAt, nil
-}
-
-// ClearReversedAt clears the value of the "reversed_at" field.
-func (m *FinanceVerificationMutation) ClearReversedAt() {
-	m.reversed_at = nil
-	m.clearedFields[financeverification.FieldReversedAt] = struct{}{}
-}
-
-// ReversedAtCleared returns if the "reversed_at" field was cleared in this mutation.
-func (m *FinanceVerificationMutation) ReversedAtCleared() bool {
-	_, ok := m.clearedFields[financeverification.FieldReversedAt]
-	return ok
-}
-
-// ResetReversedAt resets all changes to the "reversed_at" field.
-func (m *FinanceVerificationMutation) ResetReversedAt() {
-	m.reversed_at = nil
-	delete(m.clearedFields, financeverification.FieldReversedAt)
-}
-
-// SetReversedBy sets the "reversed_by" field.
-func (m *FinanceVerificationMutation) SetReversedBy(u uuid.UUID) {
-	m.reversed_by_user = &u
-}
-
-// ReversedBy returns the value of the "reversed_by" field in the mutation.
-func (m *FinanceVerificationMutation) ReversedBy() (r uuid.UUID, exists bool) {
-	v := m.reversed_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReversedBy returns the old "reversed_by" field's value of the FinanceVerification entity.
-// If the FinanceVerification object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceVerificationMutation) OldReversedBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReversedBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReversedBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReversedBy: %w", err)
-	}
-	return oldValue.ReversedBy, nil
-}
-
-// ClearReversedBy clears the value of the "reversed_by" field.
-func (m *FinanceVerificationMutation) ClearReversedBy() {
-	m.reversed_by_user = nil
-	m.clearedFields[financeverification.FieldReversedBy] = struct{}{}
-}
-
-// ReversedByCleared returns if the "reversed_by" field was cleared in this mutation.
-func (m *FinanceVerificationMutation) ReversedByCleared() bool {
-	_, ok := m.clearedFields[financeverification.FieldReversedBy]
-	return ok
-}
-
-// ResetReversedBy resets all changes to the "reversed_by" field.
-func (m *FinanceVerificationMutation) ResetReversedBy() {
-	m.reversed_by_user = nil
-	delete(m.clearedFields, financeverification.FieldReversedBy)
-}
-
-// SetReversalReason sets the "reversal_reason" field.
-func (m *FinanceVerificationMutation) SetReversalReason(s string) {
-	m.reversal_reason = &s
-}
-
-// ReversalReason returns the value of the "reversal_reason" field in the mutation.
-func (m *FinanceVerificationMutation) ReversalReason() (r string, exists bool) {
-	v := m.reversal_reason
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReversalReason returns the old "reversal_reason" field's value of the FinanceVerification entity.
-// If the FinanceVerification object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceVerificationMutation) OldReversalReason(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReversalReason is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReversalReason requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReversalReason: %w", err)
-	}
-	return oldValue.ReversalReason, nil
-}
-
-// ClearReversalReason clears the value of the "reversal_reason" field.
-func (m *FinanceVerificationMutation) ClearReversalReason() {
-	m.reversal_reason = nil
-	m.clearedFields[financeverification.FieldReversalReason] = struct{}{}
-}
-
-// ReversalReasonCleared returns if the "reversal_reason" field was cleared in this mutation.
-func (m *FinanceVerificationMutation) ReversalReasonCleared() bool {
-	_, ok := m.clearedFields[financeverification.FieldReversalReason]
-	return ok
-}
-
-// ResetReversalReason resets all changes to the "reversal_reason" field.
-func (m *FinanceVerificationMutation) ResetReversalReason() {
-	m.reversal_reason = nil
-	delete(m.clearedFields, financeverification.FieldReversalReason)
-}
-
 // ClearOrganization clears the "organization" edge to the Organization entity.
 func (m *FinanceVerificationMutation) ClearOrganization() {
 	m.clearedorganization = true
@@ -74059,46 +63537,6 @@ func (m *FinanceVerificationMutation) SettlementPartyIDs() (ids []uuid.UUID) {
 func (m *FinanceVerificationMutation) ResetSettlementParty() {
 	m.settlement_party = nil
 	m.clearedsettlement_party = false
-}
-
-// SetReversedByUserID sets the "reversed_by_user" edge to the User entity by id.
-func (m *FinanceVerificationMutation) SetReversedByUserID(id uuid.UUID) {
-	m.reversed_by_user = &id
-}
-
-// ClearReversedByUser clears the "reversed_by_user" edge to the User entity.
-func (m *FinanceVerificationMutation) ClearReversedByUser() {
-	m.clearedreversed_by_user = true
-	m.clearedFields[financeverification.FieldReversedBy] = struct{}{}
-}
-
-// ReversedByUserCleared reports if the "reversed_by_user" edge to the User entity was cleared.
-func (m *FinanceVerificationMutation) ReversedByUserCleared() bool {
-	return m.ReversedByCleared() || m.clearedreversed_by_user
-}
-
-// ReversedByUserID returns the "reversed_by_user" edge ID in the mutation.
-func (m *FinanceVerificationMutation) ReversedByUserID() (id uuid.UUID, exists bool) {
-	if m.reversed_by_user != nil {
-		return *m.reversed_by_user, true
-	}
-	return
-}
-
-// ReversedByUserIDs returns the "reversed_by_user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// ReversedByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceVerificationMutation) ReversedByUserIDs() (ids []uuid.UUID) {
-	if id := m.reversed_by_user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetReversedByUser resets all changes to the "reversed_by_user" edge.
-func (m *FinanceVerificationMutation) ResetReversedByUser() {
-	m.reversed_by_user = nil
-	m.clearedreversed_by_user = false
 }
 
 // AddAllocationIDs adds the "allocations" edge to the FinanceVerificationAllocation entity by ids.
@@ -74155,114 +63593,6 @@ func (m *FinanceVerificationMutation) ResetAllocations() {
 	m.removedallocations = nil
 }
 
-// AddCommissionIDs adds the "commissions" edge to the FinanceCommission entity by ids.
-func (m *FinanceVerificationMutation) AddCommissionIDs(ids ...uuid.UUID) {
-	if m.commissions == nil {
-		m.commissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.commissions[ids[i]] = struct{}{}
-	}
-}
-
-// ClearCommissions clears the "commissions" edge to the FinanceCommission entity.
-func (m *FinanceVerificationMutation) ClearCommissions() {
-	m.clearedcommissions = true
-}
-
-// CommissionsCleared reports if the "commissions" edge to the FinanceCommission entity was cleared.
-func (m *FinanceVerificationMutation) CommissionsCleared() bool {
-	return m.clearedcommissions
-}
-
-// RemoveCommissionIDs removes the "commissions" edge to the FinanceCommission entity by IDs.
-func (m *FinanceVerificationMutation) RemoveCommissionIDs(ids ...uuid.UUID) {
-	if m.removedcommissions == nil {
-		m.removedcommissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.commissions, ids[i])
-		m.removedcommissions[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCommissions returns the removed IDs of the "commissions" edge to the FinanceCommission entity.
-func (m *FinanceVerificationMutation) RemovedCommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.removedcommissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// CommissionsIDs returns the "commissions" edge IDs in the mutation.
-func (m *FinanceVerificationMutation) CommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.commissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetCommissions resets all changes to the "commissions" edge.
-func (m *FinanceVerificationMutation) ResetCommissions() {
-	m.commissions = nil
-	m.clearedcommissions = false
-	m.removedcommissions = nil
-}
-
-// AddCommissionReversalAdjustmentIDs adds the "commission_reversal_adjustments" edge to the FinanceCommissionAdjustment entity by ids.
-func (m *FinanceVerificationMutation) AddCommissionReversalAdjustmentIDs(ids ...uuid.UUID) {
-	if m.commission_reversal_adjustments == nil {
-		m.commission_reversal_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.commission_reversal_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// ClearCommissionReversalAdjustments clears the "commission_reversal_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *FinanceVerificationMutation) ClearCommissionReversalAdjustments() {
-	m.clearedcommission_reversal_adjustments = true
-}
-
-// CommissionReversalAdjustmentsCleared reports if the "commission_reversal_adjustments" edge to the FinanceCommissionAdjustment entity was cleared.
-func (m *FinanceVerificationMutation) CommissionReversalAdjustmentsCleared() bool {
-	return m.clearedcommission_reversal_adjustments
-}
-
-// RemoveCommissionReversalAdjustmentIDs removes the "commission_reversal_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (m *FinanceVerificationMutation) RemoveCommissionReversalAdjustmentIDs(ids ...uuid.UUID) {
-	if m.removedcommission_reversal_adjustments == nil {
-		m.removedcommission_reversal_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.commission_reversal_adjustments, ids[i])
-		m.removedcommission_reversal_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCommissionReversalAdjustments returns the removed IDs of the "commission_reversal_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *FinanceVerificationMutation) RemovedCommissionReversalAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.removedcommission_reversal_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// CommissionReversalAdjustmentsIDs returns the "commission_reversal_adjustments" edge IDs in the mutation.
-func (m *FinanceVerificationMutation) CommissionReversalAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.commission_reversal_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetCommissionReversalAdjustments resets all changes to the "commission_reversal_adjustments" edge.
-func (m *FinanceVerificationMutation) ResetCommissionReversalAdjustments() {
-	m.commission_reversal_adjustments = nil
-	m.clearedcommission_reversal_adjustments = false
-	m.removedcommission_reversal_adjustments = nil
-}
-
 // Where appends a list predicates to the FinanceVerificationMutation builder.
 func (m *FinanceVerificationMutation) Where(ps ...predicate.FinanceVerification) {
 	m.predicates = append(m.predicates, ps...)
@@ -74297,7 +63627,7 @@ func (m *FinanceVerificationMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceVerificationMutation) Fields() []string {
-	fields := make([]string, 0, 23)
+	fields := make([]string, 0, 19)
 	if m.created_at != nil {
 		fields = append(fields, financeverification.FieldCreatedAt)
 	}
@@ -74315,9 +63645,6 @@ func (m *FinanceVerificationMutation) Fields() []string {
 	}
 	if m.idempotency_key != nil {
 		fields = append(fields, financeverification.FieldIdempotencyKey)
-	}
-	if m.status != nil {
-		fields = append(fields, financeverification.FieldStatus)
 	}
 	if m.direction != nil {
 		fields = append(fields, financeverification.FieldDirection)
@@ -74358,15 +63685,6 @@ func (m *FinanceVerificationMutation) Fields() []string {
 	if m.version != nil {
 		fields = append(fields, financeverification.FieldVersion)
 	}
-	if m.reversed_at != nil {
-		fields = append(fields, financeverification.FieldReversedAt)
-	}
-	if m.reversed_by_user != nil {
-		fields = append(fields, financeverification.FieldReversedBy)
-	}
-	if m.reversal_reason != nil {
-		fields = append(fields, financeverification.FieldReversalReason)
-	}
 	return fields
 }
 
@@ -74387,8 +63705,6 @@ func (m *FinanceVerificationMutation) Field(name string) (ent.Value, bool) {
 		return m.VerificationNo()
 	case financeverification.FieldIdempotencyKey:
 		return m.IdempotencyKey()
-	case financeverification.FieldStatus:
-		return m.Status()
 	case financeverification.FieldDirection:
 		return m.Direction()
 	case financeverification.FieldSettlementPartyID:
@@ -74415,12 +63731,6 @@ func (m *FinanceVerificationMutation) Field(name string) (ent.Value, bool) {
 		return m.Note()
 	case financeverification.FieldVersion:
 		return m.Version()
-	case financeverification.FieldReversedAt:
-		return m.ReversedAt()
-	case financeverification.FieldReversedBy:
-		return m.ReversedBy()
-	case financeverification.FieldReversalReason:
-		return m.ReversalReason()
 	}
 	return nil, false
 }
@@ -74442,8 +63752,6 @@ func (m *FinanceVerificationMutation) OldField(ctx context.Context, name string)
 		return m.OldVerificationNo(ctx)
 	case financeverification.FieldIdempotencyKey:
 		return m.OldIdempotencyKey(ctx)
-	case financeverification.FieldStatus:
-		return m.OldStatus(ctx)
 	case financeverification.FieldDirection:
 		return m.OldDirection(ctx)
 	case financeverification.FieldSettlementPartyID:
@@ -74470,12 +63778,6 @@ func (m *FinanceVerificationMutation) OldField(ctx context.Context, name string)
 		return m.OldNote(ctx)
 	case financeverification.FieldVersion:
 		return m.OldVersion(ctx)
-	case financeverification.FieldReversedAt:
-		return m.OldReversedAt(ctx)
-	case financeverification.FieldReversedBy:
-		return m.OldReversedBy(ctx)
-	case financeverification.FieldReversalReason:
-		return m.OldReversalReason(ctx)
 	}
 	return nil, fmt.Errorf("unknown FinanceVerification field %s", name)
 }
@@ -74526,13 +63828,6 @@ func (m *FinanceVerificationMutation) SetField(name string, value ent.Value) err
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIdempotencyKey(v)
-		return nil
-	case financeverification.FieldStatus:
-		v, ok := value.(financeverification.Status)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
 		return nil
 	case financeverification.FieldDirection:
 		v, ok := value.(financeverification.Direction)
@@ -74625,27 +63920,6 @@ func (m *FinanceVerificationMutation) SetField(name string, value ent.Value) err
 		}
 		m.SetVersion(v)
 		return nil
-	case financeverification.FieldReversedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReversedAt(v)
-		return nil
-	case financeverification.FieldReversedBy:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReversedBy(v)
-		return nil
-	case financeverification.FieldReversalReason:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReversalReason(v)
-		return nil
 	}
 	return fmt.Errorf("unknown FinanceVerification field %s", name)
 }
@@ -74694,15 +63968,6 @@ func (m *FinanceVerificationMutation) ClearedFields() []string {
 	if m.FieldCleared(financeverification.FieldNote) {
 		fields = append(fields, financeverification.FieldNote)
 	}
-	if m.FieldCleared(financeverification.FieldReversedAt) {
-		fields = append(fields, financeverification.FieldReversedAt)
-	}
-	if m.FieldCleared(financeverification.FieldReversedBy) {
-		fields = append(fields, financeverification.FieldReversedBy)
-	}
-	if m.FieldCleared(financeverification.FieldReversalReason) {
-		fields = append(fields, financeverification.FieldReversalReason)
-	}
 	return fields
 }
 
@@ -74719,15 +63984,6 @@ func (m *FinanceVerificationMutation) ClearField(name string) error {
 	switch name {
 	case financeverification.FieldNote:
 		m.ClearNote()
-		return nil
-	case financeverification.FieldReversedAt:
-		m.ClearReversedAt()
-		return nil
-	case financeverification.FieldReversedBy:
-		m.ClearReversedBy()
-		return nil
-	case financeverification.FieldReversalReason:
-		m.ClearReversalReason()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceVerification nullable field %s", name)
@@ -74754,9 +64010,6 @@ func (m *FinanceVerificationMutation) ResetField(name string) error {
 		return nil
 	case financeverification.FieldIdempotencyKey:
 		m.ResetIdempotencyKey()
-		return nil
-	case financeverification.FieldStatus:
-		m.ResetStatus()
 		return nil
 	case financeverification.FieldDirection:
 		m.ResetDirection()
@@ -74797,39 +64050,21 @@ func (m *FinanceVerificationMutation) ResetField(name string) error {
 	case financeverification.FieldVersion:
 		m.ResetVersion()
 		return nil
-	case financeverification.FieldReversedAt:
-		m.ResetReversedAt()
-		return nil
-	case financeverification.FieldReversedBy:
-		m.ResetReversedBy()
-		return nil
-	case financeverification.FieldReversalReason:
-		m.ResetReversalReason()
-		return nil
 	}
 	return fmt.Errorf("unknown FinanceVerification field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *FinanceVerificationMutation) AddedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 3)
 	if m.organization != nil {
 		edges = append(edges, financeverification.EdgeOrganization)
 	}
 	if m.settlement_party != nil {
 		edges = append(edges, financeverification.EdgeSettlementParty)
 	}
-	if m.reversed_by_user != nil {
-		edges = append(edges, financeverification.EdgeReversedByUser)
-	}
 	if m.allocations != nil {
 		edges = append(edges, financeverification.EdgeAllocations)
-	}
-	if m.commissions != nil {
-		edges = append(edges, financeverification.EdgeCommissions)
-	}
-	if m.commission_reversal_adjustments != nil {
-		edges = append(edges, financeverification.EdgeCommissionReversalAdjustments)
 	}
 	return edges
 }
@@ -74846,25 +64081,9 @@ func (m *FinanceVerificationMutation) AddedIDs(name string) []ent.Value {
 		if id := m.settlement_party; id != nil {
 			return []ent.Value{*id}
 		}
-	case financeverification.EdgeReversedByUser:
-		if id := m.reversed_by_user; id != nil {
-			return []ent.Value{*id}
-		}
 	case financeverification.EdgeAllocations:
 		ids := make([]ent.Value, 0, len(m.allocations))
 		for id := range m.allocations {
-			ids = append(ids, id)
-		}
-		return ids
-	case financeverification.EdgeCommissions:
-		ids := make([]ent.Value, 0, len(m.commissions))
-		for id := range m.commissions {
-			ids = append(ids, id)
-		}
-		return ids
-	case financeverification.EdgeCommissionReversalAdjustments:
-		ids := make([]ent.Value, 0, len(m.commission_reversal_adjustments))
-		for id := range m.commission_reversal_adjustments {
 			ids = append(ids, id)
 		}
 		return ids
@@ -74874,15 +64093,9 @@ func (m *FinanceVerificationMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *FinanceVerificationMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 3)
 	if m.removedallocations != nil {
 		edges = append(edges, financeverification.EdgeAllocations)
-	}
-	if m.removedcommissions != nil {
-		edges = append(edges, financeverification.EdgeCommissions)
-	}
-	if m.removedcommission_reversal_adjustments != nil {
-		edges = append(edges, financeverification.EdgeCommissionReversalAdjustments)
 	}
 	return edges
 }
@@ -74897,42 +64110,21 @@ func (m *FinanceVerificationMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case financeverification.EdgeCommissions:
-		ids := make([]ent.Value, 0, len(m.removedcommissions))
-		for id := range m.removedcommissions {
-			ids = append(ids, id)
-		}
-		return ids
-	case financeverification.EdgeCommissionReversalAdjustments:
-		ids := make([]ent.Value, 0, len(m.removedcommission_reversal_adjustments))
-		for id := range m.removedcommission_reversal_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *FinanceVerificationMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 3)
 	if m.clearedorganization {
 		edges = append(edges, financeverification.EdgeOrganization)
 	}
 	if m.clearedsettlement_party {
 		edges = append(edges, financeverification.EdgeSettlementParty)
 	}
-	if m.clearedreversed_by_user {
-		edges = append(edges, financeverification.EdgeReversedByUser)
-	}
 	if m.clearedallocations {
 		edges = append(edges, financeverification.EdgeAllocations)
-	}
-	if m.clearedcommissions {
-		edges = append(edges, financeverification.EdgeCommissions)
-	}
-	if m.clearedcommission_reversal_adjustments {
-		edges = append(edges, financeverification.EdgeCommissionReversalAdjustments)
 	}
 	return edges
 }
@@ -74945,14 +64137,8 @@ func (m *FinanceVerificationMutation) EdgeCleared(name string) bool {
 		return m.clearedorganization
 	case financeverification.EdgeSettlementParty:
 		return m.clearedsettlement_party
-	case financeverification.EdgeReversedByUser:
-		return m.clearedreversed_by_user
 	case financeverification.EdgeAllocations:
 		return m.clearedallocations
-	case financeverification.EdgeCommissions:
-		return m.clearedcommissions
-	case financeverification.EdgeCommissionReversalAdjustments:
-		return m.clearedcommission_reversal_adjustments
 	}
 	return false
 }
@@ -74966,9 +64152,6 @@ func (m *FinanceVerificationMutation) ClearEdge(name string) error {
 		return nil
 	case financeverification.EdgeSettlementParty:
 		m.ClearSettlementParty()
-		return nil
-	case financeverification.EdgeReversedByUser:
-		m.ClearReversedByUser()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceVerification unique edge %s", name)
@@ -74984,17 +64167,8 @@ func (m *FinanceVerificationMutation) ResetEdge(name string) error {
 	case financeverification.EdgeSettlementParty:
 		m.ResetSettlementParty()
 		return nil
-	case financeverification.EdgeReversedByUser:
-		m.ResetReversedByUser()
-		return nil
 	case financeverification.EdgeAllocations:
 		m.ResetAllocations()
-		return nil
-	case financeverification.EdgeCommissions:
-		m.ResetCommissions()
-		return nil
-	case financeverification.EdgeCommissionReversalAdjustments:
-		m.ResetCommissionReversalAdjustments()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceVerification edge %s", name)
@@ -75014,7 +64188,6 @@ type FinanceVerificationAllocationMutation struct {
 	bill_base_amount     *string
 	cashflow_base_amount *string
 	exchange_gain_loss   *string
-	active               *bool
 	clearedFields        map[string]struct{}
 	verification         *uuid.UUID
 	clearedverification  bool
@@ -75527,42 +64700,6 @@ func (m *FinanceVerificationAllocationMutation) ResetExchangeGainLoss() {
 	m.exchange_gain_loss = nil
 }
 
-// SetActive sets the "active" field.
-func (m *FinanceVerificationAllocationMutation) SetActive(b bool) {
-	m.active = &b
-}
-
-// Active returns the value of the "active" field in the mutation.
-func (m *FinanceVerificationAllocationMutation) Active() (r bool, exists bool) {
-	v := m.active
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldActive returns the old "active" field's value of the FinanceVerificationAllocation entity.
-// If the FinanceVerificationAllocation object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceVerificationAllocationMutation) OldActive(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldActive is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldActive requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldActive: %w", err)
-	}
-	return oldValue.Active, nil
-}
-
-// ResetActive resets all changes to the "active" field.
-func (m *FinanceVerificationAllocationMutation) ResetActive() {
-	m.active = nil
-}
-
 // ClearVerification clears the "verification" edge to the FinanceVerification entity.
 func (m *FinanceVerificationAllocationMutation) ClearVerification() {
 	m.clearedverification = true
@@ -75678,7 +64815,7 @@ func (m *FinanceVerificationAllocationMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceVerificationAllocationMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 11)
 	if m.created_at != nil {
 		fields = append(fields, financeverificationallocation.FieldCreatedAt)
 	}
@@ -75712,9 +64849,6 @@ func (m *FinanceVerificationAllocationMutation) Fields() []string {
 	if m.exchange_gain_loss != nil {
 		fields = append(fields, financeverificationallocation.FieldExchangeGainLoss)
 	}
-	if m.active != nil {
-		fields = append(fields, financeverificationallocation.FieldActive)
-	}
 	return fields
 }
 
@@ -75745,8 +64879,6 @@ func (m *FinanceVerificationAllocationMutation) Field(name string) (ent.Value, b
 		return m.CashflowBaseAmount()
 	case financeverificationallocation.FieldExchangeGainLoss:
 		return m.ExchangeGainLoss()
-	case financeverificationallocation.FieldActive:
-		return m.Active()
 	}
 	return nil, false
 }
@@ -75778,8 +64910,6 @@ func (m *FinanceVerificationAllocationMutation) OldField(ctx context.Context, na
 		return m.OldCashflowBaseAmount(ctx)
 	case financeverificationallocation.FieldExchangeGainLoss:
 		return m.OldExchangeGainLoss(ctx)
-	case financeverificationallocation.FieldActive:
-		return m.OldActive(ctx)
 	}
 	return nil, fmt.Errorf("unknown FinanceVerificationAllocation field %s", name)
 }
@@ -75866,13 +64996,6 @@ func (m *FinanceVerificationAllocationMutation) SetField(name string, value ent.
 		}
 		m.SetExchangeGainLoss(v)
 		return nil
-	case financeverificationallocation.FieldActive:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetActive(v)
-		return nil
 	}
 	return fmt.Errorf("unknown FinanceVerificationAllocation field %s", name)
 }
@@ -75954,9 +65077,6 @@ func (m *FinanceVerificationAllocationMutation) ResetField(name string) error {
 		return nil
 	case financeverificationallocation.FieldExchangeGainLoss:
 		m.ResetExchangeGainLoss()
-		return nil
-	case financeverificationallocation.FieldActive:
-		m.ResetActive()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceVerificationAllocation field %s", name)
@@ -81801,193 +70921,190 @@ func (m *ObjectStorageDeletionMutation) ResetEdge(name string) error {
 // OrderMutation represents an operation that mutates the Order nodes in the graph.
 type OrderMutation struct {
 	config
-	op                                      Op
-	typ                                     string
-	id                                      *uuid.UUID
-	created_at                              *time.Time
-	updated_at                              *time.Time
-	search_keywords                         *string
-	shipper_search_keywords                 *string
-	consignee_search_keywords               *string
-	order_no                                *string
-	idempotency_key                         *string
-	customer_reference_no                   *string
-	internal_reference_no                   *string
-	shipper_short_name                      *string
-	consignee_short_name                    *string
-	booking_agent_id                        *uuid.UUID
-	foreign_agent_id                        *uuid.UUID
-	shipping_agent_id                       *uuid.UUID
-	contract_no                             *string
-	cargo_value                             *string
-	cargo_currency                          *string
-	insurance_premium                       *string
-	insurance_currency                      *string
-	un_number                               *string
-	hazard_class                            *string
-	dangerous_packing_group                 *order.DangerousPackingGroup
-	factory_name                            *string
-	cargo_ready_at                          *string
-	declaration_cutoff_at                   *string
-	received_at                             *string
-	business_type                           *order.BusinessType
-	trade_direction                         *order.TradeDirection
-	trade_term                              *order.TradeTerm
-	payment_term                            *order.PaymentTerm
-	shipment_type                           *order.ShipmentType
-	container_ownership                     *order.ContainerOwnership
-	flow_status                             *order.FlowStatus
-	termination_status                      *order.TerminationStatus
-	termination_type                        *order.TerminationType
-	termination_reason                      *string
-	terminated_at                           *time.Time
-	terminated_by                           *uuid.UUID
-	closure_status                          *order.ClosureStatus
-	closure_reason                          *string
-	closed_at                               *time.Time
-	closed_by                               *uuid.UUID
-	locked_at                               *time.Time
-	lock_generation                         *uint64
-	addlock_generation                      *int64
-	lock_source                             *order.LockSource
-	auto_lock_trigger_type                  *order.AutoLockTriggerType
-	auto_lock_trigger_resource_id           *uuid.UUID
-	auto_lock_triggered_by                  *uuid.UUID
-	is_shared                               *bool
-	version                                 *uint64
-	addversion                              *int64
-	fee_review_status                       *order.FeeReviewStatus
-	fee_content_version                     *uint64
-	addfee_content_version                  *int64
-	fee_review_version                      *uint64
-	addfee_review_version                   *int64
-	current_fee_review_event_id             *uuid.UUID
-	approved_fee_review_event_id            *uuid.UUID
-	origin_location_id                      *uuid.UUID
-	destination_location_id                 *uuid.UUID
-	discharge_location_id                   *uuid.UUID
-	transit_location_id                     *uuid.UUID
-	vessel_voyage                           *string
-	etd                                     *string
-	eta                                     *string
-	si_cutoff                               *string
-	doc_cutoff                              *string
-	customs_cutoff                          *string
-	vgm_cutoff                              *string
-	goods_description                       *string
-	total_packages                          *int
-	addtotal_packages                       *int
-	total_gross_weight_kg                   *float64
-	addtotal_gross_weight_kg                *float64
-	total_volume_cbm                        *float64
-	addtotal_volume_cbm                     *float64
-	total_package_unit                      *string
-	special_requirements                    *string
-	order_date                              *string
-	booking_no                              *string
-	notes                                   *string
-	booking_notes                           *string
-	allocation_notes                        *string
-	operation_notes                         *string
-	clearedFields                           map[string]struct{}
-	organization                            *uuid.UUID
-	clearedorganization                     bool
-	customer                                *uuid.UUID
-	clearedcustomer                         bool
-	shipping_line                           *uuid.UUID
-	clearedshipping_line                    bool
-	lifecycle_events                        map[uuid.UUID]struct{}
-	removedlifecycle_events                 map[uuid.UUID]struct{}
-	clearedlifecycle_events                 bool
-	cargo_categories                        map[uuid.UUID]struct{}
-	removedcargo_categories                 map[uuid.UUID]struct{}
-	clearedcargo_categories                 bool
-	attachments                             map[uuid.UUID]struct{}
-	removedattachments                      map[uuid.UUID]struct{}
-	clearedattachments                      bool
-	personnel                               map[uuid.UUID]struct{}
-	removedpersonnel                        map[uuid.UUID]struct{}
-	clearedpersonnel                        bool
-	containers                              map[uuid.UUID]struct{}
-	removedcontainers                       map[uuid.UUID]struct{}
-	clearedcontainers                       bool
-	container_requests                      map[uuid.UUID]struct{}
-	removedcontainer_requests               map[uuid.UUID]struct{}
-	clearedcontainer_requests               bool
-	cargo_items                             map[uuid.UUID]struct{}
-	removedcargo_items                      map[uuid.UUID]struct{}
-	clearedcargo_items                      bool
-	shipping_documents                      map[uuid.UUID]struct{}
-	removedshipping_documents               map[uuid.UUID]struct{}
-	clearedshipping_documents               bool
-	release_pods                            map[uuid.UUID]struct{}
-	removedrelease_pods                     map[uuid.UUID]struct{}
-	clearedrelease_pods                     bool
-	abnormal_cases                          map[uuid.UUID]struct{}
-	removedabnormal_cases                   map[uuid.UUID]struct{}
-	clearedabnormal_cases                   bool
-	fee_review_events                       map[uuid.UUID]struct{}
-	removedfee_review_events                map[uuid.UUID]struct{}
-	clearedfee_review_events                bool
-	fees                                    map[uuid.UUID]struct{}
-	removedfees                             map[uuid.UUID]struct{}
-	clearedfees                             bool
-	fee_supplement_requests                 map[uuid.UUID]struct{}
-	removedfee_supplement_requests          map[uuid.UUID]struct{}
-	clearedfee_supplement_requests          bool
-	fee_correction_requests                 map[uuid.UUID]struct{}
-	removedfee_correction_requests          map[uuid.UUID]struct{}
-	clearedfee_correction_requests          bool
-	finance_bill_lines                      map[uuid.UUID]struct{}
-	removedfinance_bill_lines               map[uuid.UUID]struct{}
-	clearedfinance_bill_lines               bool
-	finance_commission_lines                map[uuid.UUID]struct{}
-	removedfinance_commission_lines         map[uuid.UUID]struct{}
-	clearedfinance_commission_lines         bool
-	finance_commission_adjustments          map[uuid.UUID]struct{}
-	removedfinance_commission_adjustments   map[uuid.UUID]struct{}
-	clearedfinance_commission_adjustments   bool
-	commission_attributions                 map[uuid.UUID]struct{}
-	removedcommission_attributions          map[uuid.UUID]struct{}
-	clearedcommission_attributions          bool
-	sea_master_bill_links                   map[uuid.UUID]struct{}
-	removedsea_master_bill_links            map[uuid.UUID]struct{}
-	clearedsea_master_bill_links            bool
-	sea_house_bills                         map[uuid.UUID]struct{}
-	removedsea_house_bills                  map[uuid.UUID]struct{}
-	clearedsea_house_bills                  bool
-	sea_document_mode_change_events         map[uuid.UUID]struct{}
-	removedsea_document_mode_change_events  map[uuid.UUID]struct{}
-	clearedsea_document_mode_change_events  bool
-	sea_shared_container_allocations        map[uuid.UUID]struct{}
-	removedsea_shared_container_allocations map[uuid.UUID]struct{}
-	clearedsea_shared_container_allocations bool
-	sea_order_split_events                  map[uuid.UUID]struct{}
-	removedsea_order_split_events           map[uuid.UUID]struct{}
-	clearedsea_order_split_events           bool
-	sea_order_split_results                 map[uuid.UUID]struct{}
-	removedsea_order_split_results          map[uuid.UUID]struct{}
-	clearedsea_order_split_results          bool
-	sea_order_reassignment_events           map[uuid.UUID]struct{}
-	removedsea_order_reassignment_events    map[uuid.UUID]struct{}
-	clearedsea_order_reassignment_events    bool
-	locked_by_user                          *uuid.UUID
-	clearedlocked_by_user                   bool
-	lock_records                            map[uuid.UUID]struct{}
-	removedlock_records                     map[uuid.UUID]struct{}
-	clearedlock_records                     bool
-	unlock_requests                         map[uuid.UUID]struct{}
-	removedunlock_requests                  map[uuid.UUID]struct{}
-	clearedunlock_requests                  bool
-	sea_house_bill_versions                 map[uuid.UUID]struct{}
-	removedsea_house_bill_versions          map[uuid.UUID]struct{}
-	clearedsea_house_bill_versions          bool
-	sea_document_void_events                map[uuid.UUID]struct{}
-	removedsea_document_void_events         map[uuid.UUID]struct{}
-	clearedsea_document_void_events         bool
-	done                                    bool
-	oldValue                                func(context.Context) (*Order, error)
-	predicates                              []predicate.Order
+	op                                          Op
+	typ                                         string
+	id                                          *uuid.UUID
+	created_at                                  *time.Time
+	updated_at                                  *time.Time
+	search_keywords                             *string
+	shipper_search_keywords                     *string
+	consignee_search_keywords                   *string
+	order_no                                    *string
+	idempotency_key                             *string
+	customer_reference_no                       *string
+	internal_reference_no                       *string
+	shipper_short_name                          *string
+	consignee_short_name                        *string
+	booking_agent_id                            *uuid.UUID
+	foreign_agent_id                            *uuid.UUID
+	shipping_agent_id                           *uuid.UUID
+	contract_no                                 *string
+	cargo_value                                 *string
+	cargo_currency                              *string
+	insurance_premium                           *string
+	insurance_currency                          *string
+	un_number                                   *string
+	hazard_class                                *string
+	dangerous_packing_group                     *order.DangerousPackingGroup
+	factory_name                                *string
+	cargo_ready_at                              *string
+	declaration_cutoff_at                       *string
+	received_at                                 *string
+	business_type                               *order.BusinessType
+	trade_direction                             *order.TradeDirection
+	trade_term                                  *order.TradeTerm
+	payment_term                                *order.PaymentTerm
+	shipment_type                               *order.ShipmentType
+	container_ownership                         *order.ContainerOwnership
+	flow_status                                 *order.FlowStatus
+	termination_status                          *order.TerminationStatus
+	termination_type                            *order.TerminationType
+	termination_reason                          *string
+	terminated_at                               *time.Time
+	terminated_by                               *uuid.UUID
+	closure_status                              *order.ClosureStatus
+	closure_reason                              *string
+	closed_at                                   *time.Time
+	closed_by                                   *uuid.UUID
+	locked_at                                   *time.Time
+	lock_generation                             *uint64
+	addlock_generation                          *int64
+	lock_source                                 *order.LockSource
+	auto_lock_trigger_type                      *order.AutoLockTriggerType
+	auto_lock_trigger_resource_id               *uuid.UUID
+	auto_lock_triggered_by                      *uuid.UUID
+	is_shared                                   *bool
+	version                                     *uint64
+	addversion                                  *int64
+	fee_review_status                           *order.FeeReviewStatus
+	fee_content_version                         *uint64
+	addfee_content_version                      *int64
+	fee_review_version                          *uint64
+	addfee_review_version                       *int64
+	current_fee_review_event_id                 *uuid.UUID
+	approved_fee_review_event_id                *uuid.UUID
+	origin_location_id                          *uuid.UUID
+	destination_location_id                     *uuid.UUID
+	discharge_location_id                       *uuid.UUID
+	transit_location_id                         *uuid.UUID
+	vessel_voyage                               *string
+	etd                                         *string
+	eta                                         *string
+	si_cutoff                                   *string
+	doc_cutoff                                  *string
+	customs_cutoff                              *string
+	vgm_cutoff                                  *string
+	goods_description                           *string
+	total_packages                              *int
+	addtotal_packages                           *int
+	total_gross_weight_kg                       *float64
+	addtotal_gross_weight_kg                    *float64
+	total_volume_cbm                            *float64
+	addtotal_volume_cbm                         *float64
+	total_package_unit                          *string
+	special_requirements                        *string
+	order_date                                  *string
+	booking_no                                  *string
+	notes                                       *string
+	booking_notes                               *string
+	allocation_notes                            *string
+	operation_notes                             *string
+	clearedFields                               map[string]struct{}
+	finance_commission_application_lines        map[uuid.UUID]struct{}
+	removedfinance_commission_application_lines map[uuid.UUID]struct{}
+	clearedfinance_commission_application_lines bool
+	organization                                *uuid.UUID
+	clearedorganization                         bool
+	customer                                    *uuid.UUID
+	clearedcustomer                             bool
+	shipping_line                               *uuid.UUID
+	clearedshipping_line                        bool
+	lifecycle_events                            map[uuid.UUID]struct{}
+	removedlifecycle_events                     map[uuid.UUID]struct{}
+	clearedlifecycle_events                     bool
+	cargo_categories                            map[uuid.UUID]struct{}
+	removedcargo_categories                     map[uuid.UUID]struct{}
+	clearedcargo_categories                     bool
+	attachments                                 map[uuid.UUID]struct{}
+	removedattachments                          map[uuid.UUID]struct{}
+	clearedattachments                          bool
+	personnel                                   map[uuid.UUID]struct{}
+	removedpersonnel                            map[uuid.UUID]struct{}
+	clearedpersonnel                            bool
+	containers                                  map[uuid.UUID]struct{}
+	removedcontainers                           map[uuid.UUID]struct{}
+	clearedcontainers                           bool
+	container_requests                          map[uuid.UUID]struct{}
+	removedcontainer_requests                   map[uuid.UUID]struct{}
+	clearedcontainer_requests                   bool
+	cargo_items                                 map[uuid.UUID]struct{}
+	removedcargo_items                          map[uuid.UUID]struct{}
+	clearedcargo_items                          bool
+	shipping_documents                          map[uuid.UUID]struct{}
+	removedshipping_documents                   map[uuid.UUID]struct{}
+	clearedshipping_documents                   bool
+	release_pods                                map[uuid.UUID]struct{}
+	removedrelease_pods                         map[uuid.UUID]struct{}
+	clearedrelease_pods                         bool
+	abnormal_cases                              map[uuid.UUID]struct{}
+	removedabnormal_cases                       map[uuid.UUID]struct{}
+	clearedabnormal_cases                       bool
+	fee_review_events                           map[uuid.UUID]struct{}
+	removedfee_review_events                    map[uuid.UUID]struct{}
+	clearedfee_review_events                    bool
+	fees                                        map[uuid.UUID]struct{}
+	removedfees                                 map[uuid.UUID]struct{}
+	clearedfees                                 bool
+	fee_supplement_requests                     map[uuid.UUID]struct{}
+	removedfee_supplement_requests              map[uuid.UUID]struct{}
+	clearedfee_supplement_requests              bool
+	fee_correction_requests                     map[uuid.UUID]struct{}
+	removedfee_correction_requests              map[uuid.UUID]struct{}
+	clearedfee_correction_requests              bool
+	finance_bill_lines                          map[uuid.UUID]struct{}
+	removedfinance_bill_lines                   map[uuid.UUID]struct{}
+	clearedfinance_bill_lines                   bool
+	commission_attributions                     map[uuid.UUID]struct{}
+	removedcommission_attributions              map[uuid.UUID]struct{}
+	clearedcommission_attributions              bool
+	sea_master_bill_links                       map[uuid.UUID]struct{}
+	removedsea_master_bill_links                map[uuid.UUID]struct{}
+	clearedsea_master_bill_links                bool
+	sea_house_bills                             map[uuid.UUID]struct{}
+	removedsea_house_bills                      map[uuid.UUID]struct{}
+	clearedsea_house_bills                      bool
+	sea_document_mode_change_events             map[uuid.UUID]struct{}
+	removedsea_document_mode_change_events      map[uuid.UUID]struct{}
+	clearedsea_document_mode_change_events      bool
+	sea_shared_container_allocations            map[uuid.UUID]struct{}
+	removedsea_shared_container_allocations     map[uuid.UUID]struct{}
+	clearedsea_shared_container_allocations     bool
+	sea_order_split_events                      map[uuid.UUID]struct{}
+	removedsea_order_split_events               map[uuid.UUID]struct{}
+	clearedsea_order_split_events               bool
+	sea_order_split_results                     map[uuid.UUID]struct{}
+	removedsea_order_split_results              map[uuid.UUID]struct{}
+	clearedsea_order_split_results              bool
+	sea_order_reassignment_events               map[uuid.UUID]struct{}
+	removedsea_order_reassignment_events        map[uuid.UUID]struct{}
+	clearedsea_order_reassignment_events        bool
+	locked_by_user                              *uuid.UUID
+	clearedlocked_by_user                       bool
+	lock_records                                map[uuid.UUID]struct{}
+	removedlock_records                         map[uuid.UUID]struct{}
+	clearedlock_records                         bool
+	unlock_requests                             map[uuid.UUID]struct{}
+	removedunlock_requests                      map[uuid.UUID]struct{}
+	clearedunlock_requests                      bool
+	sea_house_bill_versions                     map[uuid.UUID]struct{}
+	removedsea_house_bill_versions              map[uuid.UUID]struct{}
+	clearedsea_house_bill_versions              bool
+	sea_document_void_events                    map[uuid.UUID]struct{}
+	removedsea_document_void_events             map[uuid.UUID]struct{}
+	clearedsea_document_void_events             bool
+	done                                        bool
+	oldValue                                    func(context.Context) (*Order, error)
+	predicates                                  []predicate.Order
 }
 
 var _ ent.Mutation = (*OrderMutation)(nil)
@@ -85956,6 +75073,60 @@ func (m *OrderMutation) ResetOperationNotes() {
 	delete(m.clearedFields, order.FieldOperationNotes)
 }
 
+// AddFinanceCommissionApplicationLineIDs adds the "finance_commission_application_lines" edge to the FinanceCommissionApplicationLine entity by ids.
+func (m *OrderMutation) AddFinanceCommissionApplicationLineIDs(ids ...uuid.UUID) {
+	if m.finance_commission_application_lines == nil {
+		m.finance_commission_application_lines = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.finance_commission_application_lines[ids[i]] = struct{}{}
+	}
+}
+
+// ClearFinanceCommissionApplicationLines clears the "finance_commission_application_lines" edge to the FinanceCommissionApplicationLine entity.
+func (m *OrderMutation) ClearFinanceCommissionApplicationLines() {
+	m.clearedfinance_commission_application_lines = true
+}
+
+// FinanceCommissionApplicationLinesCleared reports if the "finance_commission_application_lines" edge to the FinanceCommissionApplicationLine entity was cleared.
+func (m *OrderMutation) FinanceCommissionApplicationLinesCleared() bool {
+	return m.clearedfinance_commission_application_lines
+}
+
+// RemoveFinanceCommissionApplicationLineIDs removes the "finance_commission_application_lines" edge to the FinanceCommissionApplicationLine entity by IDs.
+func (m *OrderMutation) RemoveFinanceCommissionApplicationLineIDs(ids ...uuid.UUID) {
+	if m.removedfinance_commission_application_lines == nil {
+		m.removedfinance_commission_application_lines = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.finance_commission_application_lines, ids[i])
+		m.removedfinance_commission_application_lines[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedFinanceCommissionApplicationLines returns the removed IDs of the "finance_commission_application_lines" edge to the FinanceCommissionApplicationLine entity.
+func (m *OrderMutation) RemovedFinanceCommissionApplicationLinesIDs() (ids []uuid.UUID) {
+	for id := range m.removedfinance_commission_application_lines {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// FinanceCommissionApplicationLinesIDs returns the "finance_commission_application_lines" edge IDs in the mutation.
+func (m *OrderMutation) FinanceCommissionApplicationLinesIDs() (ids []uuid.UUID) {
+	for id := range m.finance_commission_application_lines {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetFinanceCommissionApplicationLines resets all changes to the "finance_commission_application_lines" edge.
+func (m *OrderMutation) ResetFinanceCommissionApplicationLines() {
+	m.finance_commission_application_lines = nil
+	m.clearedfinance_commission_application_lines = false
+	m.removedfinance_commission_application_lines = nil
+}
+
 // ClearOrganization clears the "organization" edge to the Organization entity.
 func (m *OrderMutation) ClearOrganization() {
 	m.clearedorganization = true
@@ -86845,114 +76016,6 @@ func (m *OrderMutation) ResetFinanceBillLines() {
 	m.finance_bill_lines = nil
 	m.clearedfinance_bill_lines = false
 	m.removedfinance_bill_lines = nil
-}
-
-// AddFinanceCommissionLineIDs adds the "finance_commission_lines" edge to the FinanceCommissionLine entity by ids.
-func (m *OrderMutation) AddFinanceCommissionLineIDs(ids ...uuid.UUID) {
-	if m.finance_commission_lines == nil {
-		m.finance_commission_lines = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.finance_commission_lines[ids[i]] = struct{}{}
-	}
-}
-
-// ClearFinanceCommissionLines clears the "finance_commission_lines" edge to the FinanceCommissionLine entity.
-func (m *OrderMutation) ClearFinanceCommissionLines() {
-	m.clearedfinance_commission_lines = true
-}
-
-// FinanceCommissionLinesCleared reports if the "finance_commission_lines" edge to the FinanceCommissionLine entity was cleared.
-func (m *OrderMutation) FinanceCommissionLinesCleared() bool {
-	return m.clearedfinance_commission_lines
-}
-
-// RemoveFinanceCommissionLineIDs removes the "finance_commission_lines" edge to the FinanceCommissionLine entity by IDs.
-func (m *OrderMutation) RemoveFinanceCommissionLineIDs(ids ...uuid.UUID) {
-	if m.removedfinance_commission_lines == nil {
-		m.removedfinance_commission_lines = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.finance_commission_lines, ids[i])
-		m.removedfinance_commission_lines[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedFinanceCommissionLines returns the removed IDs of the "finance_commission_lines" edge to the FinanceCommissionLine entity.
-func (m *OrderMutation) RemovedFinanceCommissionLinesIDs() (ids []uuid.UUID) {
-	for id := range m.removedfinance_commission_lines {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// FinanceCommissionLinesIDs returns the "finance_commission_lines" edge IDs in the mutation.
-func (m *OrderMutation) FinanceCommissionLinesIDs() (ids []uuid.UUID) {
-	for id := range m.finance_commission_lines {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetFinanceCommissionLines resets all changes to the "finance_commission_lines" edge.
-func (m *OrderMutation) ResetFinanceCommissionLines() {
-	m.finance_commission_lines = nil
-	m.clearedfinance_commission_lines = false
-	m.removedfinance_commission_lines = nil
-}
-
-// AddFinanceCommissionAdjustmentIDs adds the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by ids.
-func (m *OrderMutation) AddFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.finance_commission_adjustments == nil {
-		m.finance_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.finance_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// ClearFinanceCommissionAdjustments clears the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *OrderMutation) ClearFinanceCommissionAdjustments() {
-	m.clearedfinance_commission_adjustments = true
-}
-
-// FinanceCommissionAdjustmentsCleared reports if the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity was cleared.
-func (m *OrderMutation) FinanceCommissionAdjustmentsCleared() bool {
-	return m.clearedfinance_commission_adjustments
-}
-
-// RemoveFinanceCommissionAdjustmentIDs removes the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (m *OrderMutation) RemoveFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.removedfinance_commission_adjustments == nil {
-		m.removedfinance_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.finance_commission_adjustments, ids[i])
-		m.removedfinance_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedFinanceCommissionAdjustments returns the removed IDs of the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *OrderMutation) RemovedFinanceCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.removedfinance_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// FinanceCommissionAdjustmentsIDs returns the "finance_commission_adjustments" edge IDs in the mutation.
-func (m *OrderMutation) FinanceCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.finance_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetFinanceCommissionAdjustments resets all changes to the "finance_commission_adjustments" edge.
-func (m *OrderMutation) ResetFinanceCommissionAdjustments() {
-	m.finance_commission_adjustments = nil
-	m.clearedfinance_commission_adjustments = false
-	m.removedfinance_commission_adjustments = nil
 }
 
 // AddCommissionAttributionIDs adds the "commission_attributions" edge to the OrderCommissionAttribution entity by ids.
@@ -89597,7 +78660,10 @@ func (m *OrderMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *OrderMutation) AddedEdges() []string {
-	edges := make([]string, 0, 33)
+	edges := make([]string, 0, 32)
+	if m.finance_commission_application_lines != nil {
+		edges = append(edges, order.EdgeFinanceCommissionApplicationLines)
+	}
 	if m.organization != nil {
 		edges = append(edges, order.EdgeOrganization)
 	}
@@ -89652,12 +78718,6 @@ func (m *OrderMutation) AddedEdges() []string {
 	if m.finance_bill_lines != nil {
 		edges = append(edges, order.EdgeFinanceBillLines)
 	}
-	if m.finance_commission_lines != nil {
-		edges = append(edges, order.EdgeFinanceCommissionLines)
-	}
-	if m.finance_commission_adjustments != nil {
-		edges = append(edges, order.EdgeFinanceCommissionAdjustments)
-	}
 	if m.commission_attributions != nil {
 		edges = append(edges, order.EdgeCommissionAttributions)
 	}
@@ -89704,6 +78764,12 @@ func (m *OrderMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *OrderMutation) AddedIDs(name string) []ent.Value {
 	switch name {
+	case order.EdgeFinanceCommissionApplicationLines:
+		ids := make([]ent.Value, 0, len(m.finance_commission_application_lines))
+		for id := range m.finance_commission_application_lines {
+			ids = append(ids, id)
+		}
+		return ids
 	case order.EdgeOrganization:
 		if id := m.organization; id != nil {
 			return []ent.Value{*id}
@@ -89806,18 +78872,6 @@ func (m *OrderMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case order.EdgeFinanceCommissionLines:
-		ids := make([]ent.Value, 0, len(m.finance_commission_lines))
-		for id := range m.finance_commission_lines {
-			ids = append(ids, id)
-		}
-		return ids
-	case order.EdgeFinanceCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.finance_commission_adjustments))
-		for id := range m.finance_commission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
 	case order.EdgeCommissionAttributions:
 		ids := make([]ent.Value, 0, len(m.commission_attributions))
 		for id := range m.commission_attributions {
@@ -89900,7 +78954,10 @@ func (m *OrderMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *OrderMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 33)
+	edges := make([]string, 0, 32)
+	if m.removedfinance_commission_application_lines != nil {
+		edges = append(edges, order.EdgeFinanceCommissionApplicationLines)
+	}
 	if m.removedlifecycle_events != nil {
 		edges = append(edges, order.EdgeLifecycleEvents)
 	}
@@ -89946,12 +79003,6 @@ func (m *OrderMutation) RemovedEdges() []string {
 	if m.removedfinance_bill_lines != nil {
 		edges = append(edges, order.EdgeFinanceBillLines)
 	}
-	if m.removedfinance_commission_lines != nil {
-		edges = append(edges, order.EdgeFinanceCommissionLines)
-	}
-	if m.removedfinance_commission_adjustments != nil {
-		edges = append(edges, order.EdgeFinanceCommissionAdjustments)
-	}
 	if m.removedcommission_attributions != nil {
 		edges = append(edges, order.EdgeCommissionAttributions)
 	}
@@ -89995,6 +79046,12 @@ func (m *OrderMutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *OrderMutation) RemovedIDs(name string) []ent.Value {
 	switch name {
+	case order.EdgeFinanceCommissionApplicationLines:
+		ids := make([]ent.Value, 0, len(m.removedfinance_commission_application_lines))
+		for id := range m.removedfinance_commission_application_lines {
+			ids = append(ids, id)
+		}
+		return ids
 	case order.EdgeLifecycleEvents:
 		ids := make([]ent.Value, 0, len(m.removedlifecycle_events))
 		for id := range m.removedlifecycle_events {
@@ -90085,18 +79142,6 @@ func (m *OrderMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case order.EdgeFinanceCommissionLines:
-		ids := make([]ent.Value, 0, len(m.removedfinance_commission_lines))
-		for id := range m.removedfinance_commission_lines {
-			ids = append(ids, id)
-		}
-		return ids
-	case order.EdgeFinanceCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.removedfinance_commission_adjustments))
-		for id := range m.removedfinance_commission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
 	case order.EdgeCommissionAttributions:
 		ids := make([]ent.Value, 0, len(m.removedcommission_attributions))
 		for id := range m.removedcommission_attributions {
@@ -90175,7 +79220,10 @@ func (m *OrderMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *OrderMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 33)
+	edges := make([]string, 0, 32)
+	if m.clearedfinance_commission_application_lines {
+		edges = append(edges, order.EdgeFinanceCommissionApplicationLines)
+	}
 	if m.clearedorganization {
 		edges = append(edges, order.EdgeOrganization)
 	}
@@ -90230,12 +79278,6 @@ func (m *OrderMutation) ClearedEdges() []string {
 	if m.clearedfinance_bill_lines {
 		edges = append(edges, order.EdgeFinanceBillLines)
 	}
-	if m.clearedfinance_commission_lines {
-		edges = append(edges, order.EdgeFinanceCommissionLines)
-	}
-	if m.clearedfinance_commission_adjustments {
-		edges = append(edges, order.EdgeFinanceCommissionAdjustments)
-	}
 	if m.clearedcommission_attributions {
 		edges = append(edges, order.EdgeCommissionAttributions)
 	}
@@ -90282,6 +79324,8 @@ func (m *OrderMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *OrderMutation) EdgeCleared(name string) bool {
 	switch name {
+	case order.EdgeFinanceCommissionApplicationLines:
+		return m.clearedfinance_commission_application_lines
 	case order.EdgeOrganization:
 		return m.clearedorganization
 	case order.EdgeCustomer:
@@ -90318,10 +79362,6 @@ func (m *OrderMutation) EdgeCleared(name string) bool {
 		return m.clearedfee_correction_requests
 	case order.EdgeFinanceBillLines:
 		return m.clearedfinance_bill_lines
-	case order.EdgeFinanceCommissionLines:
-		return m.clearedfinance_commission_lines
-	case order.EdgeFinanceCommissionAdjustments:
-		return m.clearedfinance_commission_adjustments
 	case order.EdgeCommissionAttributions:
 		return m.clearedcommission_attributions
 	case order.EdgeSeaMasterBillLinks:
@@ -90376,6 +79416,9 @@ func (m *OrderMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *OrderMutation) ResetEdge(name string) error {
 	switch name {
+	case order.EdgeFinanceCommissionApplicationLines:
+		m.ResetFinanceCommissionApplicationLines()
+		return nil
 	case order.EdgeOrganization:
 		m.ResetOrganization()
 		return nil
@@ -90429,12 +79472,6 @@ func (m *OrderMutation) ResetEdge(name string) error {
 		return nil
 	case order.EdgeFinanceBillLines:
 		m.ResetFinanceBillLines()
-		return nil
-	case order.EdgeFinanceCommissionLines:
-		m.ResetFinanceCommissionLines()
-		return nil
-	case order.EdgeFinanceCommissionAdjustments:
-		m.ResetFinanceCommissionAdjustments()
 		return nil
 	case order.EdgeCommissionAttributions:
 		m.ResetCommissionAttributions()
@@ -101648,68 +90685,62 @@ func (m *OrderFeeMutation) ResetEdge(name string) error {
 // OrderFeeCorrectionRequestMutation represents an operation that mutates the OrderFeeCorrectionRequest nodes in the graph.
 type OrderFeeCorrectionRequestMutation struct {
 	config
-	op                                       Op
-	typ                                      string
-	id                                       *uuid.UUID
-	created_at                               *time.Time
-	updated_at                               *time.Time
-	operation                                *orderfeecorrectionrequest.Operation
-	source_fee_version                       *uint64
-	addsource_fee_version                    *int64
-	before_snapshot                          *json.RawMessage
-	appendbefore_snapshot                    json.RawMessage
-	after_snapshot                           *json.RawMessage
-	appendafter_snapshot                     json.RawMessage
-	approved_fee_review_event_id             *uuid.UUID
-	lock_generation                          *uint64
-	addlock_generation                       *int64
-	approved_fee_content_version             *uint64
-	addapproved_fee_content_version          *int64
-	approved_fee_review_version              *uint64
-	addapproved_fee_review_version           *int64
-	approval_result_snapshot                 *json.RawMessage
-	appendapproval_result_snapshot           json.RawMessage
-	reason                                   *string
-	idempotency_key                          *string
-	request_fingerprint                      *string
-	requested_at                             *time.Time
-	status                                   *orderfeecorrectionrequest.Status
-	version                                  *uint64
-	addversion                               *int64
-	decided_at                               *time.Time
-	decision_reason                          *string
-	approval_token                           *string
-	clearedFields                            map[string]struct{}
-	lock_record                              *uuid.UUID
-	clearedlock_record                       bool
-	organization                             *uuid.UUID
-	clearedorganization                      bool
-	_order                                   *uuid.UUID
-	cleared_order                            bool
-	requested_by_user                        *uuid.UUID
-	clearedrequested_by_user                 bool
-	decided_by_user                          *uuid.UUID
-	cleareddecided_by_user                   bool
-	source_fee                               *uuid.UUID
-	clearedsource_fee                        bool
-	nettings                                 map[uuid.UUID]struct{}
-	removednettings                          map[uuid.UUID]struct{}
-	clearednettings                          bool
-	commission_adjustments                   map[uuid.UUID]struct{}
-	removedcommission_adjustments            map[uuid.UUID]struct{}
-	clearedcommission_adjustments            bool
-	superseded_commission_adjustments        map[uuid.UUID]struct{}
-	removedsuperseded_commission_adjustments map[uuid.UUID]struct{}
-	clearedsuperseded_commission_adjustments bool
-	generated_fees                           map[uuid.UUID]struct{}
-	removedgenerated_fees                    map[uuid.UUID]struct{}
-	clearedgenerated_fees                    bool
-	superseded_fees                          map[uuid.UUID]struct{}
-	removedsuperseded_fees                   map[uuid.UUID]struct{}
-	clearedsuperseded_fees                   bool
-	done                                     bool
-	oldValue                                 func(context.Context) (*OrderFeeCorrectionRequest, error)
-	predicates                               []predicate.OrderFeeCorrectionRequest
+	op                              Op
+	typ                             string
+	id                              *uuid.UUID
+	created_at                      *time.Time
+	updated_at                      *time.Time
+	operation                       *orderfeecorrectionrequest.Operation
+	source_fee_version              *uint64
+	addsource_fee_version           *int64
+	before_snapshot                 *json.RawMessage
+	appendbefore_snapshot           json.RawMessage
+	after_snapshot                  *json.RawMessage
+	appendafter_snapshot            json.RawMessage
+	approved_fee_review_event_id    *uuid.UUID
+	lock_generation                 *uint64
+	addlock_generation              *int64
+	approved_fee_content_version    *uint64
+	addapproved_fee_content_version *int64
+	approved_fee_review_version     *uint64
+	addapproved_fee_review_version  *int64
+	approval_result_snapshot        *json.RawMessage
+	appendapproval_result_snapshot  json.RawMessage
+	reason                          *string
+	idempotency_key                 *string
+	request_fingerprint             *string
+	requested_at                    *time.Time
+	status                          *orderfeecorrectionrequest.Status
+	version                         *uint64
+	addversion                      *int64
+	decided_at                      *time.Time
+	decision_reason                 *string
+	approval_token                  *string
+	clearedFields                   map[string]struct{}
+	lock_record                     *uuid.UUID
+	clearedlock_record              bool
+	organization                    *uuid.UUID
+	clearedorganization             bool
+	_order                          *uuid.UUID
+	cleared_order                   bool
+	requested_by_user               *uuid.UUID
+	clearedrequested_by_user        bool
+	decided_by_user                 *uuid.UUID
+	cleareddecided_by_user          bool
+	source_fee                      *uuid.UUID
+	clearedsource_fee               bool
+	nettings                        map[uuid.UUID]struct{}
+	removednettings                 map[uuid.UUID]struct{}
+	clearednettings                 bool
+	generated_fees                  map[uuid.UUID]struct{}
+	removedgenerated_fees           map[uuid.UUID]struct{}
+	clearedgenerated_fees           bool
+	superseded_fees                 map[uuid.UUID]struct{}
+	removedsuperseded_fees          map[uuid.UUID]struct{}
+	clearedsuperseded_fees          bool
+	done                            bool
+	oldValue                        func(context.Context) (*OrderFeeCorrectionRequest, error)
+	predicates                      []predicate.OrderFeeCorrectionRequest
 }
 
 var _ ent.Mutation = (*OrderFeeCorrectionRequestMutation)(nil)
@@ -103300,114 +92331,6 @@ func (m *OrderFeeCorrectionRequestMutation) ResetNettings() {
 	m.removednettings = nil
 }
 
-// AddCommissionAdjustmentIDs adds the "commission_adjustments" edge to the FinanceCommissionAdjustment entity by ids.
-func (m *OrderFeeCorrectionRequestMutation) AddCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.commission_adjustments == nil {
-		m.commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// ClearCommissionAdjustments clears the "commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *OrderFeeCorrectionRequestMutation) ClearCommissionAdjustments() {
-	m.clearedcommission_adjustments = true
-}
-
-// CommissionAdjustmentsCleared reports if the "commission_adjustments" edge to the FinanceCommissionAdjustment entity was cleared.
-func (m *OrderFeeCorrectionRequestMutation) CommissionAdjustmentsCleared() bool {
-	return m.clearedcommission_adjustments
-}
-
-// RemoveCommissionAdjustmentIDs removes the "commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (m *OrderFeeCorrectionRequestMutation) RemoveCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.removedcommission_adjustments == nil {
-		m.removedcommission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.commission_adjustments, ids[i])
-		m.removedcommission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCommissionAdjustments returns the removed IDs of the "commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *OrderFeeCorrectionRequestMutation) RemovedCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.removedcommission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// CommissionAdjustmentsIDs returns the "commission_adjustments" edge IDs in the mutation.
-func (m *OrderFeeCorrectionRequestMutation) CommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetCommissionAdjustments resets all changes to the "commission_adjustments" edge.
-func (m *OrderFeeCorrectionRequestMutation) ResetCommissionAdjustments() {
-	m.commission_adjustments = nil
-	m.clearedcommission_adjustments = false
-	m.removedcommission_adjustments = nil
-}
-
-// AddSupersededCommissionAdjustmentIDs adds the "superseded_commission_adjustments" edge to the FinanceCommissionAdjustment entity by ids.
-func (m *OrderFeeCorrectionRequestMutation) AddSupersededCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.superseded_commission_adjustments == nil {
-		m.superseded_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.superseded_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// ClearSupersededCommissionAdjustments clears the "superseded_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *OrderFeeCorrectionRequestMutation) ClearSupersededCommissionAdjustments() {
-	m.clearedsuperseded_commission_adjustments = true
-}
-
-// SupersededCommissionAdjustmentsCleared reports if the "superseded_commission_adjustments" edge to the FinanceCommissionAdjustment entity was cleared.
-func (m *OrderFeeCorrectionRequestMutation) SupersededCommissionAdjustmentsCleared() bool {
-	return m.clearedsuperseded_commission_adjustments
-}
-
-// RemoveSupersededCommissionAdjustmentIDs removes the "superseded_commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (m *OrderFeeCorrectionRequestMutation) RemoveSupersededCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.removedsuperseded_commission_adjustments == nil {
-		m.removedsuperseded_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.superseded_commission_adjustments, ids[i])
-		m.removedsuperseded_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedSupersededCommissionAdjustments returns the removed IDs of the "superseded_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *OrderFeeCorrectionRequestMutation) RemovedSupersededCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.removedsuperseded_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// SupersededCommissionAdjustmentsIDs returns the "superseded_commission_adjustments" edge IDs in the mutation.
-func (m *OrderFeeCorrectionRequestMutation) SupersededCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.superseded_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetSupersededCommissionAdjustments resets all changes to the "superseded_commission_adjustments" edge.
-func (m *OrderFeeCorrectionRequestMutation) ResetSupersededCommissionAdjustments() {
-	m.superseded_commission_adjustments = nil
-	m.clearedsuperseded_commission_adjustments = false
-	m.removedsuperseded_commission_adjustments = nil
-}
-
 // AddGeneratedFeeIDs adds the "generated_fees" edge to the OrderFee entity by ids.
 func (m *OrderFeeCorrectionRequestMutation) AddGeneratedFeeIDs(ids ...uuid.UUID) {
 	if m.generated_fees == nil {
@@ -104212,7 +93135,7 @@ func (m *OrderFeeCorrectionRequestMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *OrderFeeCorrectionRequestMutation) AddedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 9)
 	if m.lock_record != nil {
 		edges = append(edges, orderfeecorrectionrequest.EdgeLockRecord)
 	}
@@ -104233,12 +93156,6 @@ func (m *OrderFeeCorrectionRequestMutation) AddedEdges() []string {
 	}
 	if m.nettings != nil {
 		edges = append(edges, orderfeecorrectionrequest.EdgeNettings)
-	}
-	if m.commission_adjustments != nil {
-		edges = append(edges, orderfeecorrectionrequest.EdgeCommissionAdjustments)
-	}
-	if m.superseded_commission_adjustments != nil {
-		edges = append(edges, orderfeecorrectionrequest.EdgeSupersededCommissionAdjustments)
 	}
 	if m.generated_fees != nil {
 		edges = append(edges, orderfeecorrectionrequest.EdgeGeneratedFees)
@@ -104283,18 +93200,6 @@ func (m *OrderFeeCorrectionRequestMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case orderfeecorrectionrequest.EdgeCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.commission_adjustments))
-		for id := range m.commission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
-	case orderfeecorrectionrequest.EdgeSupersededCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.superseded_commission_adjustments))
-		for id := range m.superseded_commission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
 	case orderfeecorrectionrequest.EdgeGeneratedFees:
 		ids := make([]ent.Value, 0, len(m.generated_fees))
 		for id := range m.generated_fees {
@@ -104313,15 +93218,9 @@ func (m *OrderFeeCorrectionRequestMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *OrderFeeCorrectionRequestMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 9)
 	if m.removednettings != nil {
 		edges = append(edges, orderfeecorrectionrequest.EdgeNettings)
-	}
-	if m.removedcommission_adjustments != nil {
-		edges = append(edges, orderfeecorrectionrequest.EdgeCommissionAdjustments)
-	}
-	if m.removedsuperseded_commission_adjustments != nil {
-		edges = append(edges, orderfeecorrectionrequest.EdgeSupersededCommissionAdjustments)
 	}
 	if m.removedgenerated_fees != nil {
 		edges = append(edges, orderfeecorrectionrequest.EdgeGeneratedFees)
@@ -104339,18 +93238,6 @@ func (m *OrderFeeCorrectionRequestMutation) RemovedIDs(name string) []ent.Value 
 	case orderfeecorrectionrequest.EdgeNettings:
 		ids := make([]ent.Value, 0, len(m.removednettings))
 		for id := range m.removednettings {
-			ids = append(ids, id)
-		}
-		return ids
-	case orderfeecorrectionrequest.EdgeCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.removedcommission_adjustments))
-		for id := range m.removedcommission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
-	case orderfeecorrectionrequest.EdgeSupersededCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.removedsuperseded_commission_adjustments))
-		for id := range m.removedsuperseded_commission_adjustments {
 			ids = append(ids, id)
 		}
 		return ids
@@ -104372,7 +93259,7 @@ func (m *OrderFeeCorrectionRequestMutation) RemovedIDs(name string) []ent.Value 
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *OrderFeeCorrectionRequestMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 9)
 	if m.clearedlock_record {
 		edges = append(edges, orderfeecorrectionrequest.EdgeLockRecord)
 	}
@@ -104393,12 +93280,6 @@ func (m *OrderFeeCorrectionRequestMutation) ClearedEdges() []string {
 	}
 	if m.clearednettings {
 		edges = append(edges, orderfeecorrectionrequest.EdgeNettings)
-	}
-	if m.clearedcommission_adjustments {
-		edges = append(edges, orderfeecorrectionrequest.EdgeCommissionAdjustments)
-	}
-	if m.clearedsuperseded_commission_adjustments {
-		edges = append(edges, orderfeecorrectionrequest.EdgeSupersededCommissionAdjustments)
 	}
 	if m.clearedgenerated_fees {
 		edges = append(edges, orderfeecorrectionrequest.EdgeGeneratedFees)
@@ -104427,10 +93308,6 @@ func (m *OrderFeeCorrectionRequestMutation) EdgeCleared(name string) bool {
 		return m.clearedsource_fee
 	case orderfeecorrectionrequest.EdgeNettings:
 		return m.clearednettings
-	case orderfeecorrectionrequest.EdgeCommissionAdjustments:
-		return m.clearedcommission_adjustments
-	case orderfeecorrectionrequest.EdgeSupersededCommissionAdjustments:
-		return m.clearedsuperseded_commission_adjustments
 	case orderfeecorrectionrequest.EdgeGeneratedFees:
 		return m.clearedgenerated_fees
 	case orderfeecorrectionrequest.EdgeSupersededFees:
@@ -104489,12 +93366,6 @@ func (m *OrderFeeCorrectionRequestMutation) ResetEdge(name string) error {
 		return nil
 	case orderfeecorrectionrequest.EdgeNettings:
 		m.ResetNettings()
-		return nil
-	case orderfeecorrectionrequest.EdgeCommissionAdjustments:
-		m.ResetCommissionAdjustments()
-		return nil
-	case orderfeecorrectionrequest.EdgeSupersededCommissionAdjustments:
-		m.ResetSupersededCommissionAdjustments()
 		return nil
 	case orderfeecorrectionrequest.EdgeGeneratedFees:
 		m.ResetGeneratedFees()
@@ -105930,9 +94801,6 @@ type OrderFeeSupplementRequestMutation struct {
 	fees                               map[uuid.UUID]struct{}
 	removedfees                        map[uuid.UUID]struct{}
 	clearedfees                        bool
-	commission_adjustments             map[uuid.UUID]struct{}
-	removedcommission_adjustments      map[uuid.UUID]struct{}
-	clearedcommission_adjustments      bool
 	done                               bool
 	oldValue                           func(context.Context) (*OrderFeeSupplementRequest, error)
 	predicates                         []predicate.OrderFeeSupplementRequest
@@ -108120,60 +96988,6 @@ func (m *OrderFeeSupplementRequestMutation) ResetFees() {
 	m.removedfees = nil
 }
 
-// AddCommissionAdjustmentIDs adds the "commission_adjustments" edge to the FinanceCommissionAdjustment entity by ids.
-func (m *OrderFeeSupplementRequestMutation) AddCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.commission_adjustments == nil {
-		m.commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// ClearCommissionAdjustments clears the "commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *OrderFeeSupplementRequestMutation) ClearCommissionAdjustments() {
-	m.clearedcommission_adjustments = true
-}
-
-// CommissionAdjustmentsCleared reports if the "commission_adjustments" edge to the FinanceCommissionAdjustment entity was cleared.
-func (m *OrderFeeSupplementRequestMutation) CommissionAdjustmentsCleared() bool {
-	return m.clearedcommission_adjustments
-}
-
-// RemoveCommissionAdjustmentIDs removes the "commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (m *OrderFeeSupplementRequestMutation) RemoveCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.removedcommission_adjustments == nil {
-		m.removedcommission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.commission_adjustments, ids[i])
-		m.removedcommission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCommissionAdjustments returns the removed IDs of the "commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *OrderFeeSupplementRequestMutation) RemovedCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.removedcommission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// CommissionAdjustmentsIDs returns the "commission_adjustments" edge IDs in the mutation.
-func (m *OrderFeeSupplementRequestMutation) CommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetCommissionAdjustments resets all changes to the "commission_adjustments" edge.
-func (m *OrderFeeSupplementRequestMutation) ResetCommissionAdjustments() {
-	m.commission_adjustments = nil
-	m.clearedcommission_adjustments = false
-	m.removedcommission_adjustments = nil
-}
-
 // Where appends a list predicates to the OrderFeeSupplementRequestMutation builder.
 func (m *OrderFeeSupplementRequestMutation) Where(ps ...predicate.OrderFeeSupplementRequest) {
 	m.predicates = append(m.predicates, ps...)
@@ -109193,7 +98007,7 @@ func (m *OrderFeeSupplementRequestMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *OrderFeeSupplementRequestMutation) AddedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 5)
 	if m.organization != nil {
 		edges = append(edges, orderfeesupplementrequest.EdgeOrganization)
 	}
@@ -109208,9 +98022,6 @@ func (m *OrderFeeSupplementRequestMutation) AddedEdges() []string {
 	}
 	if m.fees != nil {
 		edges = append(edges, orderfeesupplementrequest.EdgeFees)
-	}
-	if m.commission_adjustments != nil {
-		edges = append(edges, orderfeesupplementrequest.EdgeCommissionAdjustments)
 	}
 	return edges
 }
@@ -109241,24 +98052,15 @@ func (m *OrderFeeSupplementRequestMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case orderfeesupplementrequest.EdgeCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.commission_adjustments))
-		for id := range m.commission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *OrderFeeSupplementRequestMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 5)
 	if m.removedfees != nil {
 		edges = append(edges, orderfeesupplementrequest.EdgeFees)
-	}
-	if m.removedcommission_adjustments != nil {
-		edges = append(edges, orderfeesupplementrequest.EdgeCommissionAdjustments)
 	}
 	return edges
 }
@@ -109273,19 +98075,13 @@ func (m *OrderFeeSupplementRequestMutation) RemovedIDs(name string) []ent.Value 
 			ids = append(ids, id)
 		}
 		return ids
-	case orderfeesupplementrequest.EdgeCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.removedcommission_adjustments))
-		for id := range m.removedcommission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *OrderFeeSupplementRequestMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 5)
 	if m.clearedorganization {
 		edges = append(edges, orderfeesupplementrequest.EdgeOrganization)
 	}
@@ -109300,9 +98096,6 @@ func (m *OrderFeeSupplementRequestMutation) ClearedEdges() []string {
 	}
 	if m.clearedfees {
 		edges = append(edges, orderfeesupplementrequest.EdgeFees)
-	}
-	if m.clearedcommission_adjustments {
-		edges = append(edges, orderfeesupplementrequest.EdgeCommissionAdjustments)
 	}
 	return edges
 }
@@ -109321,8 +98114,6 @@ func (m *OrderFeeSupplementRequestMutation) EdgeCleared(name string) bool {
 		return m.cleareddecided_by_user
 	case orderfeesupplementrequest.EdgeFees:
 		return m.clearedfees
-	case orderfeesupplementrequest.EdgeCommissionAdjustments:
-		return m.clearedcommission_adjustments
 	}
 	return false
 }
@@ -109365,9 +98156,6 @@ func (m *OrderFeeSupplementRequestMutation) ResetEdge(name string) error {
 		return nil
 	case orderfeesupplementrequest.EdgeFees:
 		m.ResetFees()
-		return nil
-	case orderfeesupplementrequest.EdgeCommissionAdjustments:
-		m.ResetCommissionAdjustments()
 		return nil
 	}
 	return fmt.Errorf("unknown OrderFeeSupplementRequest edge %s", name)
@@ -121857,15 +110645,6 @@ type OrganizationMutation struct {
 	finance_nettings                            map[uuid.UUID]struct{}
 	removedfinance_nettings                     map[uuid.UUID]struct{}
 	clearedfinance_nettings                     bool
-	finance_commissions                         map[uuid.UUID]struct{}
-	removedfinance_commissions                  map[uuid.UUID]struct{}
-	clearedfinance_commissions                  bool
-	finance_commission_lines                    map[uuid.UUID]struct{}
-	removedfinance_commission_lines             map[uuid.UUID]struct{}
-	clearedfinance_commission_lines             bool
-	finance_commission_adjustments              map[uuid.UUID]struct{}
-	removedfinance_commission_adjustments       map[uuid.UUID]struct{}
-	clearedfinance_commission_adjustments       bool
 	finance_commission_rules                    map[uuid.UUID]struct{}
 	removedfinance_commission_rules             map[uuid.UUID]struct{}
 	clearedfinance_commission_rules             bool
@@ -124059,168 +112838,6 @@ func (m *OrganizationMutation) ResetFinanceNettings() {
 	m.removedfinance_nettings = nil
 }
 
-// AddFinanceCommissionIDs adds the "finance_commissions" edge to the FinanceCommission entity by ids.
-func (m *OrganizationMutation) AddFinanceCommissionIDs(ids ...uuid.UUID) {
-	if m.finance_commissions == nil {
-		m.finance_commissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.finance_commissions[ids[i]] = struct{}{}
-	}
-}
-
-// ClearFinanceCommissions clears the "finance_commissions" edge to the FinanceCommission entity.
-func (m *OrganizationMutation) ClearFinanceCommissions() {
-	m.clearedfinance_commissions = true
-}
-
-// FinanceCommissionsCleared reports if the "finance_commissions" edge to the FinanceCommission entity was cleared.
-func (m *OrganizationMutation) FinanceCommissionsCleared() bool {
-	return m.clearedfinance_commissions
-}
-
-// RemoveFinanceCommissionIDs removes the "finance_commissions" edge to the FinanceCommission entity by IDs.
-func (m *OrganizationMutation) RemoveFinanceCommissionIDs(ids ...uuid.UUID) {
-	if m.removedfinance_commissions == nil {
-		m.removedfinance_commissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.finance_commissions, ids[i])
-		m.removedfinance_commissions[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedFinanceCommissions returns the removed IDs of the "finance_commissions" edge to the FinanceCommission entity.
-func (m *OrganizationMutation) RemovedFinanceCommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.removedfinance_commissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// FinanceCommissionsIDs returns the "finance_commissions" edge IDs in the mutation.
-func (m *OrganizationMutation) FinanceCommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.finance_commissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetFinanceCommissions resets all changes to the "finance_commissions" edge.
-func (m *OrganizationMutation) ResetFinanceCommissions() {
-	m.finance_commissions = nil
-	m.clearedfinance_commissions = false
-	m.removedfinance_commissions = nil
-}
-
-// AddFinanceCommissionLineIDs adds the "finance_commission_lines" edge to the FinanceCommissionLine entity by ids.
-func (m *OrganizationMutation) AddFinanceCommissionLineIDs(ids ...uuid.UUID) {
-	if m.finance_commission_lines == nil {
-		m.finance_commission_lines = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.finance_commission_lines[ids[i]] = struct{}{}
-	}
-}
-
-// ClearFinanceCommissionLines clears the "finance_commission_lines" edge to the FinanceCommissionLine entity.
-func (m *OrganizationMutation) ClearFinanceCommissionLines() {
-	m.clearedfinance_commission_lines = true
-}
-
-// FinanceCommissionLinesCleared reports if the "finance_commission_lines" edge to the FinanceCommissionLine entity was cleared.
-func (m *OrganizationMutation) FinanceCommissionLinesCleared() bool {
-	return m.clearedfinance_commission_lines
-}
-
-// RemoveFinanceCommissionLineIDs removes the "finance_commission_lines" edge to the FinanceCommissionLine entity by IDs.
-func (m *OrganizationMutation) RemoveFinanceCommissionLineIDs(ids ...uuid.UUID) {
-	if m.removedfinance_commission_lines == nil {
-		m.removedfinance_commission_lines = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.finance_commission_lines, ids[i])
-		m.removedfinance_commission_lines[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedFinanceCommissionLines returns the removed IDs of the "finance_commission_lines" edge to the FinanceCommissionLine entity.
-func (m *OrganizationMutation) RemovedFinanceCommissionLinesIDs() (ids []uuid.UUID) {
-	for id := range m.removedfinance_commission_lines {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// FinanceCommissionLinesIDs returns the "finance_commission_lines" edge IDs in the mutation.
-func (m *OrganizationMutation) FinanceCommissionLinesIDs() (ids []uuid.UUID) {
-	for id := range m.finance_commission_lines {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetFinanceCommissionLines resets all changes to the "finance_commission_lines" edge.
-func (m *OrganizationMutation) ResetFinanceCommissionLines() {
-	m.finance_commission_lines = nil
-	m.clearedfinance_commission_lines = false
-	m.removedfinance_commission_lines = nil
-}
-
-// AddFinanceCommissionAdjustmentIDs adds the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by ids.
-func (m *OrganizationMutation) AddFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.finance_commission_adjustments == nil {
-		m.finance_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.finance_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// ClearFinanceCommissionAdjustments clears the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *OrganizationMutation) ClearFinanceCommissionAdjustments() {
-	m.clearedfinance_commission_adjustments = true
-}
-
-// FinanceCommissionAdjustmentsCleared reports if the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity was cleared.
-func (m *OrganizationMutation) FinanceCommissionAdjustmentsCleared() bool {
-	return m.clearedfinance_commission_adjustments
-}
-
-// RemoveFinanceCommissionAdjustmentIDs removes the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (m *OrganizationMutation) RemoveFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.removedfinance_commission_adjustments == nil {
-		m.removedfinance_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.finance_commission_adjustments, ids[i])
-		m.removedfinance_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedFinanceCommissionAdjustments returns the removed IDs of the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *OrganizationMutation) RemovedFinanceCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.removedfinance_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// FinanceCommissionAdjustmentsIDs returns the "finance_commission_adjustments" edge IDs in the mutation.
-func (m *OrganizationMutation) FinanceCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.finance_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetFinanceCommissionAdjustments resets all changes to the "finance_commission_adjustments" edge.
-func (m *OrganizationMutation) ResetFinanceCommissionAdjustments() {
-	m.finance_commission_adjustments = nil
-	m.clearedfinance_commission_adjustments = false
-	m.removedfinance_commission_adjustments = nil
-}
-
 // AddFinanceCommissionRuleIDs adds the "finance_commission_rules" edge to the FinanceCommissionRule entity by ids.
 func (m *OrganizationMutation) AddFinanceCommissionRuleIDs(ids ...uuid.UUID) {
 	if m.finance_commission_rules == nil {
@@ -126009,7 +114626,7 @@ func (m *OrganizationMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *OrganizationMutation) AddedEdges() []string {
-	edges := make([]string, 0, 59)
+	edges := make([]string, 0, 56)
 	if m.parent != nil {
 		edges = append(edges, organization.EdgeParent)
 	}
@@ -126096,15 +114713,6 @@ func (m *OrganizationMutation) AddedEdges() []string {
 	}
 	if m.finance_nettings != nil {
 		edges = append(edges, organization.EdgeFinanceNettings)
-	}
-	if m.finance_commissions != nil {
-		edges = append(edges, organization.EdgeFinanceCommissions)
-	}
-	if m.finance_commission_lines != nil {
-		edges = append(edges, organization.EdgeFinanceCommissionLines)
-	}
-	if m.finance_commission_adjustments != nil {
-		edges = append(edges, organization.EdgeFinanceCommissionAdjustments)
 	}
 	if m.finance_commission_rules != nil {
 		edges = append(edges, organization.EdgeFinanceCommissionRules)
@@ -126366,24 +114974,6 @@ func (m *OrganizationMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case organization.EdgeFinanceCommissions:
-		ids := make([]ent.Value, 0, len(m.finance_commissions))
-		for id := range m.finance_commissions {
-			ids = append(ids, id)
-		}
-		return ids
-	case organization.EdgeFinanceCommissionLines:
-		ids := make([]ent.Value, 0, len(m.finance_commission_lines))
-		for id := range m.finance_commission_lines {
-			ids = append(ids, id)
-		}
-		return ids
-	case organization.EdgeFinanceCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.finance_commission_adjustments))
-		for id := range m.finance_commission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
 	case organization.EdgeFinanceCommissionRules:
 		ids := make([]ent.Value, 0, len(m.finance_commission_rules))
 		for id := range m.finance_commission_rules {
@@ -126552,7 +115142,7 @@ func (m *OrganizationMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *OrganizationMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 59)
+	edges := make([]string, 0, 56)
 	if m.removedchildren != nil {
 		edges = append(edges, organization.EdgeChildren)
 	}
@@ -126636,15 +115226,6 @@ func (m *OrganizationMutation) RemovedEdges() []string {
 	}
 	if m.removedfinance_nettings != nil {
 		edges = append(edges, organization.EdgeFinanceNettings)
-	}
-	if m.removedfinance_commissions != nil {
-		edges = append(edges, organization.EdgeFinanceCommissions)
-	}
-	if m.removedfinance_commission_lines != nil {
-		edges = append(edges, organization.EdgeFinanceCommissionLines)
-	}
-	if m.removedfinance_commission_adjustments != nil {
-		edges = append(edges, organization.EdgeFinanceCommissionAdjustments)
 	}
 	if m.removedfinance_commission_rules != nil {
 		edges = append(edges, organization.EdgeFinanceCommissionRules)
@@ -126902,24 +115483,6 @@ func (m *OrganizationMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case organization.EdgeFinanceCommissions:
-		ids := make([]ent.Value, 0, len(m.removedfinance_commissions))
-		for id := range m.removedfinance_commissions {
-			ids = append(ids, id)
-		}
-		return ids
-	case organization.EdgeFinanceCommissionLines:
-		ids := make([]ent.Value, 0, len(m.removedfinance_commission_lines))
-		for id := range m.removedfinance_commission_lines {
-			ids = append(ids, id)
-		}
-		return ids
-	case organization.EdgeFinanceCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.removedfinance_commission_adjustments))
-		for id := range m.removedfinance_commission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
 	case organization.EdgeFinanceCommissionRules:
 		ids := make([]ent.Value, 0, len(m.removedfinance_commission_rules))
 		for id := range m.removedfinance_commission_rules {
@@ -127088,7 +115651,7 @@ func (m *OrganizationMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *OrganizationMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 59)
+	edges := make([]string, 0, 56)
 	if m.clearedparent {
 		edges = append(edges, organization.EdgeParent)
 	}
@@ -127175,15 +115738,6 @@ func (m *OrganizationMutation) ClearedEdges() []string {
 	}
 	if m.clearedfinance_nettings {
 		edges = append(edges, organization.EdgeFinanceNettings)
-	}
-	if m.clearedfinance_commissions {
-		edges = append(edges, organization.EdgeFinanceCommissions)
-	}
-	if m.clearedfinance_commission_lines {
-		edges = append(edges, organization.EdgeFinanceCommissionLines)
-	}
-	if m.clearedfinance_commission_adjustments {
-		edges = append(edges, organization.EdgeFinanceCommissionAdjustments)
 	}
 	if m.clearedfinance_commission_rules {
 		edges = append(edges, organization.EdgeFinanceCommissionRules)
@@ -127331,12 +115885,6 @@ func (m *OrganizationMutation) EdgeCleared(name string) bool {
 		return m.clearedfinance_verifications
 	case organization.EdgeFinanceNettings:
 		return m.clearedfinance_nettings
-	case organization.EdgeFinanceCommissions:
-		return m.clearedfinance_commissions
-	case organization.EdgeFinanceCommissionLines:
-		return m.clearedfinance_commission_lines
-	case organization.EdgeFinanceCommissionAdjustments:
-		return m.clearedfinance_commission_adjustments
 	case organization.EdgeFinanceCommissionRules:
 		return m.clearedfinance_commission_rules
 	case organization.EdgeFinanceCommissionRuleAssignments:
@@ -127496,15 +116044,6 @@ func (m *OrganizationMutation) ResetEdge(name string) error {
 		return nil
 	case organization.EdgeFinanceNettings:
 		m.ResetFinanceNettings()
-		return nil
-	case organization.EdgeFinanceCommissions:
-		m.ResetFinanceCommissions()
-		return nil
-	case organization.EdgeFinanceCommissionLines:
-		m.ResetFinanceCommissionLines()
-		return nil
-	case organization.EdgeFinanceCommissionAdjustments:
-		m.ResetFinanceCommissionAdjustments()
 		return nil
 	case organization.EdgeFinanceCommissionRules:
 		m.ResetFinanceCommissionRules()
@@ -180058,51 +168597,9 @@ type UserMutation struct {
 	red_flushed_finance_invoices                          map[uuid.UUID]struct{}
 	removedred_flushed_finance_invoices                   map[uuid.UUID]struct{}
 	clearedred_flushed_finance_invoices                   bool
-	confirmed_finance_cashflows                           map[uuid.UUID]struct{}
-	removedconfirmed_finance_cashflows                    map[uuid.UUID]struct{}
-	clearedconfirmed_finance_cashflows                    bool
-	cancelled_finance_cashflows                           map[uuid.UUID]struct{}
-	removedcancelled_finance_cashflows                    map[uuid.UUID]struct{}
-	clearedcancelled_finance_cashflows                    bool
-	reversed_finance_verifications                        map[uuid.UUID]struct{}
-	removedreversed_finance_verifications                 map[uuid.UUID]struct{}
-	clearedreversed_finance_verifications                 bool
-	confirmed_finance_nettings                            map[uuid.UUID]struct{}
-	removedconfirmed_finance_nettings                     map[uuid.UUID]struct{}
-	clearedconfirmed_finance_nettings                     bool
-	cancelled_finance_nettings                            map[uuid.UUID]struct{}
-	removedcancelled_finance_nettings                     map[uuid.UUID]struct{}
-	clearedcancelled_finance_nettings                     bool
-	reversed_finance_nettings                             map[uuid.UUID]struct{}
-	removedreversed_finance_nettings                      map[uuid.UUID]struct{}
-	clearedreversed_finance_nettings                      bool
-	finance_commissions                                   map[uuid.UUID]struct{}
-	removedfinance_commissions                            map[uuid.UUID]struct{}
-	clearedfinance_commissions                            bool
-	confirmed_finance_commissions                         map[uuid.UUID]struct{}
-	removedconfirmed_finance_commissions                  map[uuid.UUID]struct{}
-	clearedconfirmed_finance_commissions                  bool
-	paid_finance_commissions                              map[uuid.UUID]struct{}
-	removedpaid_finance_commissions                       map[uuid.UUID]struct{}
-	clearedpaid_finance_commissions                       bool
-	cancelled_finance_commissions                         map[uuid.UUID]struct{}
-	removedcancelled_finance_commissions                  map[uuid.UUID]struct{}
-	clearedcancelled_finance_commissions                  bool
-	finance_commission_adjustments                        map[uuid.UUID]struct{}
-	removedfinance_commission_adjustments                 map[uuid.UUID]struct{}
-	clearedfinance_commission_adjustments                 bool
 	order_commission_attributions                         map[uuid.UUID]struct{}
 	removedorder_commission_attributions                  map[uuid.UUID]struct{}
 	clearedorder_commission_attributions                  bool
-	confirmed_finance_commission_adjustments              map[uuid.UUID]struct{}
-	removedconfirmed_finance_commission_adjustments       map[uuid.UUID]struct{}
-	clearedconfirmed_finance_commission_adjustments       bool
-	paid_finance_commission_adjustments                   map[uuid.UUID]struct{}
-	removedpaid_finance_commission_adjustments            map[uuid.UUID]struct{}
-	clearedpaid_finance_commission_adjustments            bool
-	cancelled_finance_commission_adjustments              map[uuid.UUID]struct{}
-	removedcancelled_finance_commission_adjustments       map[uuid.UUID]struct{}
-	clearedcancelled_finance_commission_adjustments       bool
 	updated_finance_custom_settings                       map[uuid.UUID]struct{}
 	removedupdated_finance_custom_settings                map[uuid.UUID]struct{}
 	clearedupdated_finance_custom_settings                bool
@@ -181821,600 +170318,6 @@ func (m *UserMutation) ResetRedFlushedFinanceInvoices() {
 	m.removedred_flushed_finance_invoices = nil
 }
 
-// AddConfirmedFinanceCashflowIDs adds the "confirmed_finance_cashflows" edge to the FinanceCashflow entity by ids.
-func (m *UserMutation) AddConfirmedFinanceCashflowIDs(ids ...uuid.UUID) {
-	if m.confirmed_finance_cashflows == nil {
-		m.confirmed_finance_cashflows = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.confirmed_finance_cashflows[ids[i]] = struct{}{}
-	}
-}
-
-// ClearConfirmedFinanceCashflows clears the "confirmed_finance_cashflows" edge to the FinanceCashflow entity.
-func (m *UserMutation) ClearConfirmedFinanceCashflows() {
-	m.clearedconfirmed_finance_cashflows = true
-}
-
-// ConfirmedFinanceCashflowsCleared reports if the "confirmed_finance_cashflows" edge to the FinanceCashflow entity was cleared.
-func (m *UserMutation) ConfirmedFinanceCashflowsCleared() bool {
-	return m.clearedconfirmed_finance_cashflows
-}
-
-// RemoveConfirmedFinanceCashflowIDs removes the "confirmed_finance_cashflows" edge to the FinanceCashflow entity by IDs.
-func (m *UserMutation) RemoveConfirmedFinanceCashflowIDs(ids ...uuid.UUID) {
-	if m.removedconfirmed_finance_cashflows == nil {
-		m.removedconfirmed_finance_cashflows = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.confirmed_finance_cashflows, ids[i])
-		m.removedconfirmed_finance_cashflows[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedConfirmedFinanceCashflows returns the removed IDs of the "confirmed_finance_cashflows" edge to the FinanceCashflow entity.
-func (m *UserMutation) RemovedConfirmedFinanceCashflowsIDs() (ids []uuid.UUID) {
-	for id := range m.removedconfirmed_finance_cashflows {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ConfirmedFinanceCashflowsIDs returns the "confirmed_finance_cashflows" edge IDs in the mutation.
-func (m *UserMutation) ConfirmedFinanceCashflowsIDs() (ids []uuid.UUID) {
-	for id := range m.confirmed_finance_cashflows {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetConfirmedFinanceCashflows resets all changes to the "confirmed_finance_cashflows" edge.
-func (m *UserMutation) ResetConfirmedFinanceCashflows() {
-	m.confirmed_finance_cashflows = nil
-	m.clearedconfirmed_finance_cashflows = false
-	m.removedconfirmed_finance_cashflows = nil
-}
-
-// AddCancelledFinanceCashflowIDs adds the "cancelled_finance_cashflows" edge to the FinanceCashflow entity by ids.
-func (m *UserMutation) AddCancelledFinanceCashflowIDs(ids ...uuid.UUID) {
-	if m.cancelled_finance_cashflows == nil {
-		m.cancelled_finance_cashflows = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.cancelled_finance_cashflows[ids[i]] = struct{}{}
-	}
-}
-
-// ClearCancelledFinanceCashflows clears the "cancelled_finance_cashflows" edge to the FinanceCashflow entity.
-func (m *UserMutation) ClearCancelledFinanceCashflows() {
-	m.clearedcancelled_finance_cashflows = true
-}
-
-// CancelledFinanceCashflowsCleared reports if the "cancelled_finance_cashflows" edge to the FinanceCashflow entity was cleared.
-func (m *UserMutation) CancelledFinanceCashflowsCleared() bool {
-	return m.clearedcancelled_finance_cashflows
-}
-
-// RemoveCancelledFinanceCashflowIDs removes the "cancelled_finance_cashflows" edge to the FinanceCashflow entity by IDs.
-func (m *UserMutation) RemoveCancelledFinanceCashflowIDs(ids ...uuid.UUID) {
-	if m.removedcancelled_finance_cashflows == nil {
-		m.removedcancelled_finance_cashflows = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.cancelled_finance_cashflows, ids[i])
-		m.removedcancelled_finance_cashflows[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCancelledFinanceCashflows returns the removed IDs of the "cancelled_finance_cashflows" edge to the FinanceCashflow entity.
-func (m *UserMutation) RemovedCancelledFinanceCashflowsIDs() (ids []uuid.UUID) {
-	for id := range m.removedcancelled_finance_cashflows {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// CancelledFinanceCashflowsIDs returns the "cancelled_finance_cashflows" edge IDs in the mutation.
-func (m *UserMutation) CancelledFinanceCashflowsIDs() (ids []uuid.UUID) {
-	for id := range m.cancelled_finance_cashflows {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetCancelledFinanceCashflows resets all changes to the "cancelled_finance_cashflows" edge.
-func (m *UserMutation) ResetCancelledFinanceCashflows() {
-	m.cancelled_finance_cashflows = nil
-	m.clearedcancelled_finance_cashflows = false
-	m.removedcancelled_finance_cashflows = nil
-}
-
-// AddReversedFinanceVerificationIDs adds the "reversed_finance_verifications" edge to the FinanceVerification entity by ids.
-func (m *UserMutation) AddReversedFinanceVerificationIDs(ids ...uuid.UUID) {
-	if m.reversed_finance_verifications == nil {
-		m.reversed_finance_verifications = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.reversed_finance_verifications[ids[i]] = struct{}{}
-	}
-}
-
-// ClearReversedFinanceVerifications clears the "reversed_finance_verifications" edge to the FinanceVerification entity.
-func (m *UserMutation) ClearReversedFinanceVerifications() {
-	m.clearedreversed_finance_verifications = true
-}
-
-// ReversedFinanceVerificationsCleared reports if the "reversed_finance_verifications" edge to the FinanceVerification entity was cleared.
-func (m *UserMutation) ReversedFinanceVerificationsCleared() bool {
-	return m.clearedreversed_finance_verifications
-}
-
-// RemoveReversedFinanceVerificationIDs removes the "reversed_finance_verifications" edge to the FinanceVerification entity by IDs.
-func (m *UserMutation) RemoveReversedFinanceVerificationIDs(ids ...uuid.UUID) {
-	if m.removedreversed_finance_verifications == nil {
-		m.removedreversed_finance_verifications = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.reversed_finance_verifications, ids[i])
-		m.removedreversed_finance_verifications[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedReversedFinanceVerifications returns the removed IDs of the "reversed_finance_verifications" edge to the FinanceVerification entity.
-func (m *UserMutation) RemovedReversedFinanceVerificationsIDs() (ids []uuid.UUID) {
-	for id := range m.removedreversed_finance_verifications {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ReversedFinanceVerificationsIDs returns the "reversed_finance_verifications" edge IDs in the mutation.
-func (m *UserMutation) ReversedFinanceVerificationsIDs() (ids []uuid.UUID) {
-	for id := range m.reversed_finance_verifications {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetReversedFinanceVerifications resets all changes to the "reversed_finance_verifications" edge.
-func (m *UserMutation) ResetReversedFinanceVerifications() {
-	m.reversed_finance_verifications = nil
-	m.clearedreversed_finance_verifications = false
-	m.removedreversed_finance_verifications = nil
-}
-
-// AddConfirmedFinanceNettingIDs adds the "confirmed_finance_nettings" edge to the FinanceNetting entity by ids.
-func (m *UserMutation) AddConfirmedFinanceNettingIDs(ids ...uuid.UUID) {
-	if m.confirmed_finance_nettings == nil {
-		m.confirmed_finance_nettings = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.confirmed_finance_nettings[ids[i]] = struct{}{}
-	}
-}
-
-// ClearConfirmedFinanceNettings clears the "confirmed_finance_nettings" edge to the FinanceNetting entity.
-func (m *UserMutation) ClearConfirmedFinanceNettings() {
-	m.clearedconfirmed_finance_nettings = true
-}
-
-// ConfirmedFinanceNettingsCleared reports if the "confirmed_finance_nettings" edge to the FinanceNetting entity was cleared.
-func (m *UserMutation) ConfirmedFinanceNettingsCleared() bool {
-	return m.clearedconfirmed_finance_nettings
-}
-
-// RemoveConfirmedFinanceNettingIDs removes the "confirmed_finance_nettings" edge to the FinanceNetting entity by IDs.
-func (m *UserMutation) RemoveConfirmedFinanceNettingIDs(ids ...uuid.UUID) {
-	if m.removedconfirmed_finance_nettings == nil {
-		m.removedconfirmed_finance_nettings = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.confirmed_finance_nettings, ids[i])
-		m.removedconfirmed_finance_nettings[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedConfirmedFinanceNettings returns the removed IDs of the "confirmed_finance_nettings" edge to the FinanceNetting entity.
-func (m *UserMutation) RemovedConfirmedFinanceNettingsIDs() (ids []uuid.UUID) {
-	for id := range m.removedconfirmed_finance_nettings {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ConfirmedFinanceNettingsIDs returns the "confirmed_finance_nettings" edge IDs in the mutation.
-func (m *UserMutation) ConfirmedFinanceNettingsIDs() (ids []uuid.UUID) {
-	for id := range m.confirmed_finance_nettings {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetConfirmedFinanceNettings resets all changes to the "confirmed_finance_nettings" edge.
-func (m *UserMutation) ResetConfirmedFinanceNettings() {
-	m.confirmed_finance_nettings = nil
-	m.clearedconfirmed_finance_nettings = false
-	m.removedconfirmed_finance_nettings = nil
-}
-
-// AddCancelledFinanceNettingIDs adds the "cancelled_finance_nettings" edge to the FinanceNetting entity by ids.
-func (m *UserMutation) AddCancelledFinanceNettingIDs(ids ...uuid.UUID) {
-	if m.cancelled_finance_nettings == nil {
-		m.cancelled_finance_nettings = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.cancelled_finance_nettings[ids[i]] = struct{}{}
-	}
-}
-
-// ClearCancelledFinanceNettings clears the "cancelled_finance_nettings" edge to the FinanceNetting entity.
-func (m *UserMutation) ClearCancelledFinanceNettings() {
-	m.clearedcancelled_finance_nettings = true
-}
-
-// CancelledFinanceNettingsCleared reports if the "cancelled_finance_nettings" edge to the FinanceNetting entity was cleared.
-func (m *UserMutation) CancelledFinanceNettingsCleared() bool {
-	return m.clearedcancelled_finance_nettings
-}
-
-// RemoveCancelledFinanceNettingIDs removes the "cancelled_finance_nettings" edge to the FinanceNetting entity by IDs.
-func (m *UserMutation) RemoveCancelledFinanceNettingIDs(ids ...uuid.UUID) {
-	if m.removedcancelled_finance_nettings == nil {
-		m.removedcancelled_finance_nettings = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.cancelled_finance_nettings, ids[i])
-		m.removedcancelled_finance_nettings[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCancelledFinanceNettings returns the removed IDs of the "cancelled_finance_nettings" edge to the FinanceNetting entity.
-func (m *UserMutation) RemovedCancelledFinanceNettingsIDs() (ids []uuid.UUID) {
-	for id := range m.removedcancelled_finance_nettings {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// CancelledFinanceNettingsIDs returns the "cancelled_finance_nettings" edge IDs in the mutation.
-func (m *UserMutation) CancelledFinanceNettingsIDs() (ids []uuid.UUID) {
-	for id := range m.cancelled_finance_nettings {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetCancelledFinanceNettings resets all changes to the "cancelled_finance_nettings" edge.
-func (m *UserMutation) ResetCancelledFinanceNettings() {
-	m.cancelled_finance_nettings = nil
-	m.clearedcancelled_finance_nettings = false
-	m.removedcancelled_finance_nettings = nil
-}
-
-// AddReversedFinanceNettingIDs adds the "reversed_finance_nettings" edge to the FinanceNetting entity by ids.
-func (m *UserMutation) AddReversedFinanceNettingIDs(ids ...uuid.UUID) {
-	if m.reversed_finance_nettings == nil {
-		m.reversed_finance_nettings = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.reversed_finance_nettings[ids[i]] = struct{}{}
-	}
-}
-
-// ClearReversedFinanceNettings clears the "reversed_finance_nettings" edge to the FinanceNetting entity.
-func (m *UserMutation) ClearReversedFinanceNettings() {
-	m.clearedreversed_finance_nettings = true
-}
-
-// ReversedFinanceNettingsCleared reports if the "reversed_finance_nettings" edge to the FinanceNetting entity was cleared.
-func (m *UserMutation) ReversedFinanceNettingsCleared() bool {
-	return m.clearedreversed_finance_nettings
-}
-
-// RemoveReversedFinanceNettingIDs removes the "reversed_finance_nettings" edge to the FinanceNetting entity by IDs.
-func (m *UserMutation) RemoveReversedFinanceNettingIDs(ids ...uuid.UUID) {
-	if m.removedreversed_finance_nettings == nil {
-		m.removedreversed_finance_nettings = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.reversed_finance_nettings, ids[i])
-		m.removedreversed_finance_nettings[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedReversedFinanceNettings returns the removed IDs of the "reversed_finance_nettings" edge to the FinanceNetting entity.
-func (m *UserMutation) RemovedReversedFinanceNettingsIDs() (ids []uuid.UUID) {
-	for id := range m.removedreversed_finance_nettings {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ReversedFinanceNettingsIDs returns the "reversed_finance_nettings" edge IDs in the mutation.
-func (m *UserMutation) ReversedFinanceNettingsIDs() (ids []uuid.UUID) {
-	for id := range m.reversed_finance_nettings {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetReversedFinanceNettings resets all changes to the "reversed_finance_nettings" edge.
-func (m *UserMutation) ResetReversedFinanceNettings() {
-	m.reversed_finance_nettings = nil
-	m.clearedreversed_finance_nettings = false
-	m.removedreversed_finance_nettings = nil
-}
-
-// AddFinanceCommissionIDs adds the "finance_commissions" edge to the FinanceCommission entity by ids.
-func (m *UserMutation) AddFinanceCommissionIDs(ids ...uuid.UUID) {
-	if m.finance_commissions == nil {
-		m.finance_commissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.finance_commissions[ids[i]] = struct{}{}
-	}
-}
-
-// ClearFinanceCommissions clears the "finance_commissions" edge to the FinanceCommission entity.
-func (m *UserMutation) ClearFinanceCommissions() {
-	m.clearedfinance_commissions = true
-}
-
-// FinanceCommissionsCleared reports if the "finance_commissions" edge to the FinanceCommission entity was cleared.
-func (m *UserMutation) FinanceCommissionsCleared() bool {
-	return m.clearedfinance_commissions
-}
-
-// RemoveFinanceCommissionIDs removes the "finance_commissions" edge to the FinanceCommission entity by IDs.
-func (m *UserMutation) RemoveFinanceCommissionIDs(ids ...uuid.UUID) {
-	if m.removedfinance_commissions == nil {
-		m.removedfinance_commissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.finance_commissions, ids[i])
-		m.removedfinance_commissions[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedFinanceCommissions returns the removed IDs of the "finance_commissions" edge to the FinanceCommission entity.
-func (m *UserMutation) RemovedFinanceCommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.removedfinance_commissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// FinanceCommissionsIDs returns the "finance_commissions" edge IDs in the mutation.
-func (m *UserMutation) FinanceCommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.finance_commissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetFinanceCommissions resets all changes to the "finance_commissions" edge.
-func (m *UserMutation) ResetFinanceCommissions() {
-	m.finance_commissions = nil
-	m.clearedfinance_commissions = false
-	m.removedfinance_commissions = nil
-}
-
-// AddConfirmedFinanceCommissionIDs adds the "confirmed_finance_commissions" edge to the FinanceCommission entity by ids.
-func (m *UserMutation) AddConfirmedFinanceCommissionIDs(ids ...uuid.UUID) {
-	if m.confirmed_finance_commissions == nil {
-		m.confirmed_finance_commissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.confirmed_finance_commissions[ids[i]] = struct{}{}
-	}
-}
-
-// ClearConfirmedFinanceCommissions clears the "confirmed_finance_commissions" edge to the FinanceCommission entity.
-func (m *UserMutation) ClearConfirmedFinanceCommissions() {
-	m.clearedconfirmed_finance_commissions = true
-}
-
-// ConfirmedFinanceCommissionsCleared reports if the "confirmed_finance_commissions" edge to the FinanceCommission entity was cleared.
-func (m *UserMutation) ConfirmedFinanceCommissionsCleared() bool {
-	return m.clearedconfirmed_finance_commissions
-}
-
-// RemoveConfirmedFinanceCommissionIDs removes the "confirmed_finance_commissions" edge to the FinanceCommission entity by IDs.
-func (m *UserMutation) RemoveConfirmedFinanceCommissionIDs(ids ...uuid.UUID) {
-	if m.removedconfirmed_finance_commissions == nil {
-		m.removedconfirmed_finance_commissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.confirmed_finance_commissions, ids[i])
-		m.removedconfirmed_finance_commissions[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedConfirmedFinanceCommissions returns the removed IDs of the "confirmed_finance_commissions" edge to the FinanceCommission entity.
-func (m *UserMutation) RemovedConfirmedFinanceCommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.removedconfirmed_finance_commissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ConfirmedFinanceCommissionsIDs returns the "confirmed_finance_commissions" edge IDs in the mutation.
-func (m *UserMutation) ConfirmedFinanceCommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.confirmed_finance_commissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetConfirmedFinanceCommissions resets all changes to the "confirmed_finance_commissions" edge.
-func (m *UserMutation) ResetConfirmedFinanceCommissions() {
-	m.confirmed_finance_commissions = nil
-	m.clearedconfirmed_finance_commissions = false
-	m.removedconfirmed_finance_commissions = nil
-}
-
-// AddPaidFinanceCommissionIDs adds the "paid_finance_commissions" edge to the FinanceCommission entity by ids.
-func (m *UserMutation) AddPaidFinanceCommissionIDs(ids ...uuid.UUID) {
-	if m.paid_finance_commissions == nil {
-		m.paid_finance_commissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.paid_finance_commissions[ids[i]] = struct{}{}
-	}
-}
-
-// ClearPaidFinanceCommissions clears the "paid_finance_commissions" edge to the FinanceCommission entity.
-func (m *UserMutation) ClearPaidFinanceCommissions() {
-	m.clearedpaid_finance_commissions = true
-}
-
-// PaidFinanceCommissionsCleared reports if the "paid_finance_commissions" edge to the FinanceCommission entity was cleared.
-func (m *UserMutation) PaidFinanceCommissionsCleared() bool {
-	return m.clearedpaid_finance_commissions
-}
-
-// RemovePaidFinanceCommissionIDs removes the "paid_finance_commissions" edge to the FinanceCommission entity by IDs.
-func (m *UserMutation) RemovePaidFinanceCommissionIDs(ids ...uuid.UUID) {
-	if m.removedpaid_finance_commissions == nil {
-		m.removedpaid_finance_commissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.paid_finance_commissions, ids[i])
-		m.removedpaid_finance_commissions[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedPaidFinanceCommissions returns the removed IDs of the "paid_finance_commissions" edge to the FinanceCommission entity.
-func (m *UserMutation) RemovedPaidFinanceCommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.removedpaid_finance_commissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// PaidFinanceCommissionsIDs returns the "paid_finance_commissions" edge IDs in the mutation.
-func (m *UserMutation) PaidFinanceCommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.paid_finance_commissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetPaidFinanceCommissions resets all changes to the "paid_finance_commissions" edge.
-func (m *UserMutation) ResetPaidFinanceCommissions() {
-	m.paid_finance_commissions = nil
-	m.clearedpaid_finance_commissions = false
-	m.removedpaid_finance_commissions = nil
-}
-
-// AddCancelledFinanceCommissionIDs adds the "cancelled_finance_commissions" edge to the FinanceCommission entity by ids.
-func (m *UserMutation) AddCancelledFinanceCommissionIDs(ids ...uuid.UUID) {
-	if m.cancelled_finance_commissions == nil {
-		m.cancelled_finance_commissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.cancelled_finance_commissions[ids[i]] = struct{}{}
-	}
-}
-
-// ClearCancelledFinanceCommissions clears the "cancelled_finance_commissions" edge to the FinanceCommission entity.
-func (m *UserMutation) ClearCancelledFinanceCommissions() {
-	m.clearedcancelled_finance_commissions = true
-}
-
-// CancelledFinanceCommissionsCleared reports if the "cancelled_finance_commissions" edge to the FinanceCommission entity was cleared.
-func (m *UserMutation) CancelledFinanceCommissionsCleared() bool {
-	return m.clearedcancelled_finance_commissions
-}
-
-// RemoveCancelledFinanceCommissionIDs removes the "cancelled_finance_commissions" edge to the FinanceCommission entity by IDs.
-func (m *UserMutation) RemoveCancelledFinanceCommissionIDs(ids ...uuid.UUID) {
-	if m.removedcancelled_finance_commissions == nil {
-		m.removedcancelled_finance_commissions = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.cancelled_finance_commissions, ids[i])
-		m.removedcancelled_finance_commissions[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCancelledFinanceCommissions returns the removed IDs of the "cancelled_finance_commissions" edge to the FinanceCommission entity.
-func (m *UserMutation) RemovedCancelledFinanceCommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.removedcancelled_finance_commissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// CancelledFinanceCommissionsIDs returns the "cancelled_finance_commissions" edge IDs in the mutation.
-func (m *UserMutation) CancelledFinanceCommissionsIDs() (ids []uuid.UUID) {
-	for id := range m.cancelled_finance_commissions {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetCancelledFinanceCommissions resets all changes to the "cancelled_finance_commissions" edge.
-func (m *UserMutation) ResetCancelledFinanceCommissions() {
-	m.cancelled_finance_commissions = nil
-	m.clearedcancelled_finance_commissions = false
-	m.removedcancelled_finance_commissions = nil
-}
-
-// AddFinanceCommissionAdjustmentIDs adds the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by ids.
-func (m *UserMutation) AddFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.finance_commission_adjustments == nil {
-		m.finance_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.finance_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// ClearFinanceCommissionAdjustments clears the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *UserMutation) ClearFinanceCommissionAdjustments() {
-	m.clearedfinance_commission_adjustments = true
-}
-
-// FinanceCommissionAdjustmentsCleared reports if the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity was cleared.
-func (m *UserMutation) FinanceCommissionAdjustmentsCleared() bool {
-	return m.clearedfinance_commission_adjustments
-}
-
-// RemoveFinanceCommissionAdjustmentIDs removes the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (m *UserMutation) RemoveFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.removedfinance_commission_adjustments == nil {
-		m.removedfinance_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.finance_commission_adjustments, ids[i])
-		m.removedfinance_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedFinanceCommissionAdjustments returns the removed IDs of the "finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *UserMutation) RemovedFinanceCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.removedfinance_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// FinanceCommissionAdjustmentsIDs returns the "finance_commission_adjustments" edge IDs in the mutation.
-func (m *UserMutation) FinanceCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.finance_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetFinanceCommissionAdjustments resets all changes to the "finance_commission_adjustments" edge.
-func (m *UserMutation) ResetFinanceCommissionAdjustments() {
-	m.finance_commission_adjustments = nil
-	m.clearedfinance_commission_adjustments = false
-	m.removedfinance_commission_adjustments = nil
-}
-
 // AddOrderCommissionAttributionIDs adds the "order_commission_attributions" edge to the OrderCommissionAttribution entity by ids.
 func (m *UserMutation) AddOrderCommissionAttributionIDs(ids ...uuid.UUID) {
 	if m.order_commission_attributions == nil {
@@ -182467,168 +170370,6 @@ func (m *UserMutation) ResetOrderCommissionAttributions() {
 	m.order_commission_attributions = nil
 	m.clearedorder_commission_attributions = false
 	m.removedorder_commission_attributions = nil
-}
-
-// AddConfirmedFinanceCommissionAdjustmentIDs adds the "confirmed_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by ids.
-func (m *UserMutation) AddConfirmedFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.confirmed_finance_commission_adjustments == nil {
-		m.confirmed_finance_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.confirmed_finance_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// ClearConfirmedFinanceCommissionAdjustments clears the "confirmed_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *UserMutation) ClearConfirmedFinanceCommissionAdjustments() {
-	m.clearedconfirmed_finance_commission_adjustments = true
-}
-
-// ConfirmedFinanceCommissionAdjustmentsCleared reports if the "confirmed_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity was cleared.
-func (m *UserMutation) ConfirmedFinanceCommissionAdjustmentsCleared() bool {
-	return m.clearedconfirmed_finance_commission_adjustments
-}
-
-// RemoveConfirmedFinanceCommissionAdjustmentIDs removes the "confirmed_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (m *UserMutation) RemoveConfirmedFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.removedconfirmed_finance_commission_adjustments == nil {
-		m.removedconfirmed_finance_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.confirmed_finance_commission_adjustments, ids[i])
-		m.removedconfirmed_finance_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedConfirmedFinanceCommissionAdjustments returns the removed IDs of the "confirmed_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *UserMutation) RemovedConfirmedFinanceCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.removedconfirmed_finance_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ConfirmedFinanceCommissionAdjustmentsIDs returns the "confirmed_finance_commission_adjustments" edge IDs in the mutation.
-func (m *UserMutation) ConfirmedFinanceCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.confirmed_finance_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetConfirmedFinanceCommissionAdjustments resets all changes to the "confirmed_finance_commission_adjustments" edge.
-func (m *UserMutation) ResetConfirmedFinanceCommissionAdjustments() {
-	m.confirmed_finance_commission_adjustments = nil
-	m.clearedconfirmed_finance_commission_adjustments = false
-	m.removedconfirmed_finance_commission_adjustments = nil
-}
-
-// AddPaidFinanceCommissionAdjustmentIDs adds the "paid_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by ids.
-func (m *UserMutation) AddPaidFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.paid_finance_commission_adjustments == nil {
-		m.paid_finance_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.paid_finance_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// ClearPaidFinanceCommissionAdjustments clears the "paid_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *UserMutation) ClearPaidFinanceCommissionAdjustments() {
-	m.clearedpaid_finance_commission_adjustments = true
-}
-
-// PaidFinanceCommissionAdjustmentsCleared reports if the "paid_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity was cleared.
-func (m *UserMutation) PaidFinanceCommissionAdjustmentsCleared() bool {
-	return m.clearedpaid_finance_commission_adjustments
-}
-
-// RemovePaidFinanceCommissionAdjustmentIDs removes the "paid_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (m *UserMutation) RemovePaidFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.removedpaid_finance_commission_adjustments == nil {
-		m.removedpaid_finance_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.paid_finance_commission_adjustments, ids[i])
-		m.removedpaid_finance_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedPaidFinanceCommissionAdjustments returns the removed IDs of the "paid_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *UserMutation) RemovedPaidFinanceCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.removedpaid_finance_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// PaidFinanceCommissionAdjustmentsIDs returns the "paid_finance_commission_adjustments" edge IDs in the mutation.
-func (m *UserMutation) PaidFinanceCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.paid_finance_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetPaidFinanceCommissionAdjustments resets all changes to the "paid_finance_commission_adjustments" edge.
-func (m *UserMutation) ResetPaidFinanceCommissionAdjustments() {
-	m.paid_finance_commission_adjustments = nil
-	m.clearedpaid_finance_commission_adjustments = false
-	m.removedpaid_finance_commission_adjustments = nil
-}
-
-// AddCancelledFinanceCommissionAdjustmentIDs adds the "cancelled_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by ids.
-func (m *UserMutation) AddCancelledFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.cancelled_finance_commission_adjustments == nil {
-		m.cancelled_finance_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.cancelled_finance_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// ClearCancelledFinanceCommissionAdjustments clears the "cancelled_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *UserMutation) ClearCancelledFinanceCommissionAdjustments() {
-	m.clearedcancelled_finance_commission_adjustments = true
-}
-
-// CancelledFinanceCommissionAdjustmentsCleared reports if the "cancelled_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity was cleared.
-func (m *UserMutation) CancelledFinanceCommissionAdjustmentsCleared() bool {
-	return m.clearedcancelled_finance_commission_adjustments
-}
-
-// RemoveCancelledFinanceCommissionAdjustmentIDs removes the "cancelled_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity by IDs.
-func (m *UserMutation) RemoveCancelledFinanceCommissionAdjustmentIDs(ids ...uuid.UUID) {
-	if m.removedcancelled_finance_commission_adjustments == nil {
-		m.removedcancelled_finance_commission_adjustments = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.cancelled_finance_commission_adjustments, ids[i])
-		m.removedcancelled_finance_commission_adjustments[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCancelledFinanceCommissionAdjustments returns the removed IDs of the "cancelled_finance_commission_adjustments" edge to the FinanceCommissionAdjustment entity.
-func (m *UserMutation) RemovedCancelledFinanceCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.removedcancelled_finance_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// CancelledFinanceCommissionAdjustmentsIDs returns the "cancelled_finance_commission_adjustments" edge IDs in the mutation.
-func (m *UserMutation) CancelledFinanceCommissionAdjustmentsIDs() (ids []uuid.UUID) {
-	for id := range m.cancelled_finance_commission_adjustments {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetCancelledFinanceCommissionAdjustments resets all changes to the "cancelled_finance_commission_adjustments" edge.
-func (m *UserMutation) ResetCancelledFinanceCommissionAdjustments() {
-	m.cancelled_finance_commission_adjustments = nil
-	m.clearedcancelled_finance_commission_adjustments = false
-	m.removedcancelled_finance_commission_adjustments = nil
 }
 
 // AddUpdatedFinanceCustomSettingIDs adds the "updated_finance_custom_settings" edge to the FinanceCustomSetting entity by ids.
@@ -185139,7 +172880,7 @@ func (m *UserMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 63)
+	edges := make([]string, 0, 49)
 	if m.memberships != nil {
 		edges = append(edges, user.EdgeMemberships)
 	}
@@ -185173,50 +172914,8 @@ func (m *UserMutation) AddedEdges() []string {
 	if m.red_flushed_finance_invoices != nil {
 		edges = append(edges, user.EdgeRedFlushedFinanceInvoices)
 	}
-	if m.confirmed_finance_cashflows != nil {
-		edges = append(edges, user.EdgeConfirmedFinanceCashflows)
-	}
-	if m.cancelled_finance_cashflows != nil {
-		edges = append(edges, user.EdgeCancelledFinanceCashflows)
-	}
-	if m.reversed_finance_verifications != nil {
-		edges = append(edges, user.EdgeReversedFinanceVerifications)
-	}
-	if m.confirmed_finance_nettings != nil {
-		edges = append(edges, user.EdgeConfirmedFinanceNettings)
-	}
-	if m.cancelled_finance_nettings != nil {
-		edges = append(edges, user.EdgeCancelledFinanceNettings)
-	}
-	if m.reversed_finance_nettings != nil {
-		edges = append(edges, user.EdgeReversedFinanceNettings)
-	}
-	if m.finance_commissions != nil {
-		edges = append(edges, user.EdgeFinanceCommissions)
-	}
-	if m.confirmed_finance_commissions != nil {
-		edges = append(edges, user.EdgeConfirmedFinanceCommissions)
-	}
-	if m.paid_finance_commissions != nil {
-		edges = append(edges, user.EdgePaidFinanceCommissions)
-	}
-	if m.cancelled_finance_commissions != nil {
-		edges = append(edges, user.EdgeCancelledFinanceCommissions)
-	}
-	if m.finance_commission_adjustments != nil {
-		edges = append(edges, user.EdgeFinanceCommissionAdjustments)
-	}
 	if m.order_commission_attributions != nil {
 		edges = append(edges, user.EdgeOrderCommissionAttributions)
-	}
-	if m.confirmed_finance_commission_adjustments != nil {
-		edges = append(edges, user.EdgeConfirmedFinanceCommissionAdjustments)
-	}
-	if m.paid_finance_commission_adjustments != nil {
-		edges = append(edges, user.EdgePaidFinanceCommissionAdjustments)
-	}
-	if m.cancelled_finance_commission_adjustments != nil {
-		edges = append(edges, user.EdgeCancelledFinanceCommissionAdjustments)
 	}
 	if m.updated_finance_custom_settings != nil {
 		edges = append(edges, user.EdgeUpdatedFinanceCustomSettings)
@@ -185402,93 +173101,9 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case user.EdgeConfirmedFinanceCashflows:
-		ids := make([]ent.Value, 0, len(m.confirmed_finance_cashflows))
-		for id := range m.confirmed_finance_cashflows {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeCancelledFinanceCashflows:
-		ids := make([]ent.Value, 0, len(m.cancelled_finance_cashflows))
-		for id := range m.cancelled_finance_cashflows {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeReversedFinanceVerifications:
-		ids := make([]ent.Value, 0, len(m.reversed_finance_verifications))
-		for id := range m.reversed_finance_verifications {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeConfirmedFinanceNettings:
-		ids := make([]ent.Value, 0, len(m.confirmed_finance_nettings))
-		for id := range m.confirmed_finance_nettings {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeCancelledFinanceNettings:
-		ids := make([]ent.Value, 0, len(m.cancelled_finance_nettings))
-		for id := range m.cancelled_finance_nettings {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeReversedFinanceNettings:
-		ids := make([]ent.Value, 0, len(m.reversed_finance_nettings))
-		for id := range m.reversed_finance_nettings {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeFinanceCommissions:
-		ids := make([]ent.Value, 0, len(m.finance_commissions))
-		for id := range m.finance_commissions {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeConfirmedFinanceCommissions:
-		ids := make([]ent.Value, 0, len(m.confirmed_finance_commissions))
-		for id := range m.confirmed_finance_commissions {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgePaidFinanceCommissions:
-		ids := make([]ent.Value, 0, len(m.paid_finance_commissions))
-		for id := range m.paid_finance_commissions {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeCancelledFinanceCommissions:
-		ids := make([]ent.Value, 0, len(m.cancelled_finance_commissions))
-		for id := range m.cancelled_finance_commissions {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeFinanceCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.finance_commission_adjustments))
-		for id := range m.finance_commission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
 	case user.EdgeOrderCommissionAttributions:
 		ids := make([]ent.Value, 0, len(m.order_commission_attributions))
 		for id := range m.order_commission_attributions {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeConfirmedFinanceCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.confirmed_finance_commission_adjustments))
-		for id := range m.confirmed_finance_commission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgePaidFinanceCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.paid_finance_commission_adjustments))
-		for id := range m.paid_finance_commission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeCancelledFinanceCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.cancelled_finance_commission_adjustments))
-		for id := range m.cancelled_finance_commission_adjustments {
 			ids = append(ids, id)
 		}
 		return ids
@@ -185718,7 +173333,7 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 63)
+	edges := make([]string, 0, 49)
 	if m.removedmemberships != nil {
 		edges = append(edges, user.EdgeMemberships)
 	}
@@ -185752,50 +173367,8 @@ func (m *UserMutation) RemovedEdges() []string {
 	if m.removedred_flushed_finance_invoices != nil {
 		edges = append(edges, user.EdgeRedFlushedFinanceInvoices)
 	}
-	if m.removedconfirmed_finance_cashflows != nil {
-		edges = append(edges, user.EdgeConfirmedFinanceCashflows)
-	}
-	if m.removedcancelled_finance_cashflows != nil {
-		edges = append(edges, user.EdgeCancelledFinanceCashflows)
-	}
-	if m.removedreversed_finance_verifications != nil {
-		edges = append(edges, user.EdgeReversedFinanceVerifications)
-	}
-	if m.removedconfirmed_finance_nettings != nil {
-		edges = append(edges, user.EdgeConfirmedFinanceNettings)
-	}
-	if m.removedcancelled_finance_nettings != nil {
-		edges = append(edges, user.EdgeCancelledFinanceNettings)
-	}
-	if m.removedreversed_finance_nettings != nil {
-		edges = append(edges, user.EdgeReversedFinanceNettings)
-	}
-	if m.removedfinance_commissions != nil {
-		edges = append(edges, user.EdgeFinanceCommissions)
-	}
-	if m.removedconfirmed_finance_commissions != nil {
-		edges = append(edges, user.EdgeConfirmedFinanceCommissions)
-	}
-	if m.removedpaid_finance_commissions != nil {
-		edges = append(edges, user.EdgePaidFinanceCommissions)
-	}
-	if m.removedcancelled_finance_commissions != nil {
-		edges = append(edges, user.EdgeCancelledFinanceCommissions)
-	}
-	if m.removedfinance_commission_adjustments != nil {
-		edges = append(edges, user.EdgeFinanceCommissionAdjustments)
-	}
 	if m.removedorder_commission_attributions != nil {
 		edges = append(edges, user.EdgeOrderCommissionAttributions)
-	}
-	if m.removedconfirmed_finance_commission_adjustments != nil {
-		edges = append(edges, user.EdgeConfirmedFinanceCommissionAdjustments)
-	}
-	if m.removedpaid_finance_commission_adjustments != nil {
-		edges = append(edges, user.EdgePaidFinanceCommissionAdjustments)
-	}
-	if m.removedcancelled_finance_commission_adjustments != nil {
-		edges = append(edges, user.EdgeCancelledFinanceCommissionAdjustments)
 	}
 	if m.removedupdated_finance_custom_settings != nil {
 		edges = append(edges, user.EdgeUpdatedFinanceCustomSettings)
@@ -185978,93 +173551,9 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case user.EdgeConfirmedFinanceCashflows:
-		ids := make([]ent.Value, 0, len(m.removedconfirmed_finance_cashflows))
-		for id := range m.removedconfirmed_finance_cashflows {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeCancelledFinanceCashflows:
-		ids := make([]ent.Value, 0, len(m.removedcancelled_finance_cashflows))
-		for id := range m.removedcancelled_finance_cashflows {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeReversedFinanceVerifications:
-		ids := make([]ent.Value, 0, len(m.removedreversed_finance_verifications))
-		for id := range m.removedreversed_finance_verifications {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeConfirmedFinanceNettings:
-		ids := make([]ent.Value, 0, len(m.removedconfirmed_finance_nettings))
-		for id := range m.removedconfirmed_finance_nettings {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeCancelledFinanceNettings:
-		ids := make([]ent.Value, 0, len(m.removedcancelled_finance_nettings))
-		for id := range m.removedcancelled_finance_nettings {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeReversedFinanceNettings:
-		ids := make([]ent.Value, 0, len(m.removedreversed_finance_nettings))
-		for id := range m.removedreversed_finance_nettings {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeFinanceCommissions:
-		ids := make([]ent.Value, 0, len(m.removedfinance_commissions))
-		for id := range m.removedfinance_commissions {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeConfirmedFinanceCommissions:
-		ids := make([]ent.Value, 0, len(m.removedconfirmed_finance_commissions))
-		for id := range m.removedconfirmed_finance_commissions {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgePaidFinanceCommissions:
-		ids := make([]ent.Value, 0, len(m.removedpaid_finance_commissions))
-		for id := range m.removedpaid_finance_commissions {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeCancelledFinanceCommissions:
-		ids := make([]ent.Value, 0, len(m.removedcancelled_finance_commissions))
-		for id := range m.removedcancelled_finance_commissions {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeFinanceCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.removedfinance_commission_adjustments))
-		for id := range m.removedfinance_commission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
 	case user.EdgeOrderCommissionAttributions:
 		ids := make([]ent.Value, 0, len(m.removedorder_commission_attributions))
 		for id := range m.removedorder_commission_attributions {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeConfirmedFinanceCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.removedconfirmed_finance_commission_adjustments))
-		for id := range m.removedconfirmed_finance_commission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgePaidFinanceCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.removedpaid_finance_commission_adjustments))
-		for id := range m.removedpaid_finance_commission_adjustments {
-			ids = append(ids, id)
-		}
-		return ids
-	case user.EdgeCancelledFinanceCommissionAdjustments:
-		ids := make([]ent.Value, 0, len(m.removedcancelled_finance_commission_adjustments))
-		for id := range m.removedcancelled_finance_commission_adjustments {
 			ids = append(ids, id)
 		}
 		return ids
@@ -186290,7 +173779,7 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 63)
+	edges := make([]string, 0, 49)
 	if m.clearedmemberships {
 		edges = append(edges, user.EdgeMemberships)
 	}
@@ -186324,50 +173813,8 @@ func (m *UserMutation) ClearedEdges() []string {
 	if m.clearedred_flushed_finance_invoices {
 		edges = append(edges, user.EdgeRedFlushedFinanceInvoices)
 	}
-	if m.clearedconfirmed_finance_cashflows {
-		edges = append(edges, user.EdgeConfirmedFinanceCashflows)
-	}
-	if m.clearedcancelled_finance_cashflows {
-		edges = append(edges, user.EdgeCancelledFinanceCashflows)
-	}
-	if m.clearedreversed_finance_verifications {
-		edges = append(edges, user.EdgeReversedFinanceVerifications)
-	}
-	if m.clearedconfirmed_finance_nettings {
-		edges = append(edges, user.EdgeConfirmedFinanceNettings)
-	}
-	if m.clearedcancelled_finance_nettings {
-		edges = append(edges, user.EdgeCancelledFinanceNettings)
-	}
-	if m.clearedreversed_finance_nettings {
-		edges = append(edges, user.EdgeReversedFinanceNettings)
-	}
-	if m.clearedfinance_commissions {
-		edges = append(edges, user.EdgeFinanceCommissions)
-	}
-	if m.clearedconfirmed_finance_commissions {
-		edges = append(edges, user.EdgeConfirmedFinanceCommissions)
-	}
-	if m.clearedpaid_finance_commissions {
-		edges = append(edges, user.EdgePaidFinanceCommissions)
-	}
-	if m.clearedcancelled_finance_commissions {
-		edges = append(edges, user.EdgeCancelledFinanceCommissions)
-	}
-	if m.clearedfinance_commission_adjustments {
-		edges = append(edges, user.EdgeFinanceCommissionAdjustments)
-	}
 	if m.clearedorder_commission_attributions {
 		edges = append(edges, user.EdgeOrderCommissionAttributions)
-	}
-	if m.clearedconfirmed_finance_commission_adjustments {
-		edges = append(edges, user.EdgeConfirmedFinanceCommissionAdjustments)
-	}
-	if m.clearedpaid_finance_commission_adjustments {
-		edges = append(edges, user.EdgePaidFinanceCommissionAdjustments)
-	}
-	if m.clearedcancelled_finance_commission_adjustments {
-		edges = append(edges, user.EdgeCancelledFinanceCommissionAdjustments)
 	}
 	if m.clearedupdated_finance_custom_settings {
 		edges = append(edges, user.EdgeUpdatedFinanceCustomSettings)
@@ -186509,36 +173956,8 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 		return m.clearedcancelled_finance_invoices
 	case user.EdgeRedFlushedFinanceInvoices:
 		return m.clearedred_flushed_finance_invoices
-	case user.EdgeConfirmedFinanceCashflows:
-		return m.clearedconfirmed_finance_cashflows
-	case user.EdgeCancelledFinanceCashflows:
-		return m.clearedcancelled_finance_cashflows
-	case user.EdgeReversedFinanceVerifications:
-		return m.clearedreversed_finance_verifications
-	case user.EdgeConfirmedFinanceNettings:
-		return m.clearedconfirmed_finance_nettings
-	case user.EdgeCancelledFinanceNettings:
-		return m.clearedcancelled_finance_nettings
-	case user.EdgeReversedFinanceNettings:
-		return m.clearedreversed_finance_nettings
-	case user.EdgeFinanceCommissions:
-		return m.clearedfinance_commissions
-	case user.EdgeConfirmedFinanceCommissions:
-		return m.clearedconfirmed_finance_commissions
-	case user.EdgePaidFinanceCommissions:
-		return m.clearedpaid_finance_commissions
-	case user.EdgeCancelledFinanceCommissions:
-		return m.clearedcancelled_finance_commissions
-	case user.EdgeFinanceCommissionAdjustments:
-		return m.clearedfinance_commission_adjustments
 	case user.EdgeOrderCommissionAttributions:
 		return m.clearedorder_commission_attributions
-	case user.EdgeConfirmedFinanceCommissionAdjustments:
-		return m.clearedconfirmed_finance_commission_adjustments
-	case user.EdgePaidFinanceCommissionAdjustments:
-		return m.clearedpaid_finance_commission_adjustments
-	case user.EdgeCancelledFinanceCommissionAdjustments:
-		return m.clearedcancelled_finance_commission_adjustments
 	case user.EdgeUpdatedFinanceCustomSettings:
 		return m.clearedupdated_finance_custom_settings
 	case user.EdgeCreatedEnterpriseResources:
@@ -186665,50 +174084,8 @@ func (m *UserMutation) ResetEdge(name string) error {
 	case user.EdgeRedFlushedFinanceInvoices:
 		m.ResetRedFlushedFinanceInvoices()
 		return nil
-	case user.EdgeConfirmedFinanceCashflows:
-		m.ResetConfirmedFinanceCashflows()
-		return nil
-	case user.EdgeCancelledFinanceCashflows:
-		m.ResetCancelledFinanceCashflows()
-		return nil
-	case user.EdgeReversedFinanceVerifications:
-		m.ResetReversedFinanceVerifications()
-		return nil
-	case user.EdgeConfirmedFinanceNettings:
-		m.ResetConfirmedFinanceNettings()
-		return nil
-	case user.EdgeCancelledFinanceNettings:
-		m.ResetCancelledFinanceNettings()
-		return nil
-	case user.EdgeReversedFinanceNettings:
-		m.ResetReversedFinanceNettings()
-		return nil
-	case user.EdgeFinanceCommissions:
-		m.ResetFinanceCommissions()
-		return nil
-	case user.EdgeConfirmedFinanceCommissions:
-		m.ResetConfirmedFinanceCommissions()
-		return nil
-	case user.EdgePaidFinanceCommissions:
-		m.ResetPaidFinanceCommissions()
-		return nil
-	case user.EdgeCancelledFinanceCommissions:
-		m.ResetCancelledFinanceCommissions()
-		return nil
-	case user.EdgeFinanceCommissionAdjustments:
-		m.ResetFinanceCommissionAdjustments()
-		return nil
 	case user.EdgeOrderCommissionAttributions:
 		m.ResetOrderCommissionAttributions()
-		return nil
-	case user.EdgeConfirmedFinanceCommissionAdjustments:
-		m.ResetConfirmedFinanceCommissionAdjustments()
-		return nil
-	case user.EdgePaidFinanceCommissionAdjustments:
-		m.ResetPaidFinanceCommissionAdjustments()
-		return nil
-	case user.EdgeCancelledFinanceCommissionAdjustments:
-		m.ResetCancelledFinanceCommissionAdjustments()
 		return nil
 	case user.EdgeUpdatedFinanceCustomSettings:
 		m.ResetUpdatedFinanceCustomSettings()

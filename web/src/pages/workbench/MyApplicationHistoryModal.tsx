@@ -19,7 +19,9 @@ import { useAccess } from '@/app/access';
 import { BusinessModal, ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { WorkbenchCommissionApplicationStatus } from '@/enums.generated';
+import { monthlyLineColumns } from '@/features/finance/commission-monthly';
 import {
+  workbenchServiceDeleteMyCommissionApplication,
   workbenchServiceGetMyCommissionApplication,
   workbenchServiceListMyCommissionApplications,
   workbenchServiceResubmitMyCommissionApplication,
@@ -27,17 +29,12 @@ import {
 import { isWriteResponse } from '@/utils/api';
 import { formatDate } from '@/utils/format';
 import { applicationStatusTag } from './applicationDisplay';
-import {
-  amountWithCurrency,
-  workbenchCalculationBasisText,
-  workbenchPersonnelRoleText,
-  workbenchSourceNo,
-} from './display';
+import { amountWithCurrency } from './display';
 
 const { Text } = Typography;
 
 type Application = API.WorkbenchMyCommissionApplication;
-type ApplicationLine = API.WorkbenchMyApplicationLine;
+type ApplicationLine = API.FinanceCommissionApplicationLine;
 
 type HistoryQuery = {
   page: number;
@@ -199,53 +196,35 @@ export default function MyApplicationHistoryModal({
       );
   };
 
+  const deleteApplication = (record: Application) => {
+    if (!canOperateBusiness || !record.id || !record.version) return;
+    modal.confirm({
+      title: '删除该申请？',
+      content: '申请明细将释放，可按最新事实重新申请。',
+      onOk: async () => {
+        const response = await workbenchServiceDeleteMyCommissionApplication({
+          id: record.id as string,
+          expectedVersion: record.version,
+        });
+        if (!isWriteResponse(response)) throw new Error('删除未完成');
+        backToList();
+        await queryClient.invalidateQueries({
+          queryKey: [...APPLICATIONS_QUERY_BASE],
+        });
+        await onResubmitted?.();
+      },
+    });
+  };
   const currency = baseCurrency || undefined;
   const application = detail?.application;
+  const canDeleteApplication =
+    application &&
+    [
+      WorkbenchCommissionApplicationStatus.WORKBENCH_COMMISSION_APPLICATION_STATUS_PENDING_REVIEW,
+      WorkbenchCommissionApplicationStatus.WORKBENCH_COMMISSION_APPLICATION_STATUS_REJECTED,
+    ].some((status) => status === application.status);
 
-  const lineColumns: TableColumnsType<ApplicationLine> = [
-    {
-      title: '归属日期',
-      dataIndex: 'commissionDate',
-      width: 110,
-      render: (_, record) => formatDate(record.commissionDate, 'date'),
-    },
-    {
-      title: '来源单号',
-      dataIndex: 'sourceNo',
-      width: 150,
-      render: (_, record) => workbenchSourceNo(record),
-    },
-    {
-      title: '人员身份',
-      dataIndex: 'personnelRole',
-      width: 100,
-      render: (_, record) => workbenchPersonnelRoleText(record.personnelRole),
-    },
-    {
-      title: '提成方案',
-      dataIndex: 'ruleName',
-      width: 150,
-      render: (_, record) => record.ruleName || '-',
-    },
-    {
-      title: '计提口径',
-      dataIndex: 'calculationBasis',
-      width: 110,
-      render: (_, record) =>
-        workbenchCalculationBasisText(record.calculationBasis),
-    },
-    {
-      title: '提成金额',
-      dataIndex: 'commissionAmount',
-      width: 130,
-      align: 'right',
-      render: (_, record) =>
-        amountWithCurrency(
-          record.commissionAmount,
-          record.baseCurrency || currency,
-        ),
-    },
-  ];
+  const lineColumns: TableColumnsType<ApplicationLine> = monthlyLineColumns;
 
   const lineSettings = useColumnSettings<
     TableColumnsType<ApplicationLine>[number]
@@ -275,10 +254,10 @@ export default function MyApplicationHistoryModal({
     },
     {
       title: '笔数',
-      dataIndex: 'commissionCount',
+      dataIndex: 'lineCount',
       width: 70,
       align: 'right',
-      render: (_, record) => record.commissionCount ?? 0,
+      render: (_, record) => record.lineCount ?? 0,
     },
     {
       title: '总额',
@@ -310,6 +289,10 @@ export default function MyApplicationHistoryModal({
       render: (_, record) => (
         <Space size={8}>
           <a onClick={() => openDetail(record)}>明细</a>
+          {canOperateBusiness &&
+            (record.status === 1 || record.status === 2) && (
+              <a onClick={() => deleteApplication(record)}>删除</a>
+            )}
           {canOperateBusiness &&
           record.status ===
             WorkbenchCommissionApplicationStatus.WORKBENCH_COMMISSION_APPLICATION_STATUS_REJECTED ? (
@@ -355,6 +338,14 @@ export default function MyApplicationHistoryModal({
               </Button>
             ) : null}
           </Space>
+          {canDeleteApplication && (
+            <Button
+              danger
+              onClick={() => application && deleteApplication(application)}
+            >
+              删除申请
+            </Button>
+          )}
           <Descriptions
             size="small"
             column={2}
@@ -373,7 +364,7 @@ export default function MyApplicationHistoryModal({
               {
                 key: 'count',
                 label: '笔数',
-                children: application?.commissionCount ?? 0,
+                children: application?.lineCount ?? 0,
               },
               {
                 key: 'amount',
@@ -410,7 +401,7 @@ export default function MyApplicationHistoryModal({
             {lineSettings.entry}
           </div>
           <Table<ApplicationLine>
-            rowKey={(record) => record.id || record.commissionId || ''}
+            rowKey={(record) => record.id || ''}
             size="small"
             loading={detailFetching}
             columns={lineSettings.columns}

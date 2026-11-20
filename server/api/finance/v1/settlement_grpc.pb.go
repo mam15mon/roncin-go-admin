@@ -52,49 +52,34 @@ const (
 	SettlementService_ListCashflows_FullMethodName                             = "/finance.v1.SettlementService/ListCashflows"
 	SettlementService_ListFinanceSettlementPartyOptions_FullMethodName         = "/finance.v1.SettlementService/ListFinanceSettlementPartyOptions"
 	SettlementService_CreateCashflow_FullMethodName                            = "/finance.v1.SettlementService/CreateCashflow"
-	SettlementService_ConfirmCashflow_FullMethodName                           = "/finance.v1.SettlementService/ConfirmCashflow"
-	SettlementService_CancelCashflow_FullMethodName                            = "/finance.v1.SettlementService/CancelCashflow"
+	SettlementService_DeleteCashflow_FullMethodName                            = "/finance.v1.SettlementService/DeleteCashflow"
 	SettlementService_ListVerificationCashflowCandidates_FullMethodName        = "/finance.v1.SettlementService/ListVerificationCashflowCandidates"
 	SettlementService_ListVerificationBillCandidates_FullMethodName            = "/finance.v1.SettlementService/ListVerificationBillCandidates"
 	SettlementService_ListVerifications_FullMethodName                         = "/finance.v1.SettlementService/ListVerifications"
-	SettlementService_ListCommissionVerificationCandidates_FullMethodName      = "/finance.v1.SettlementService/ListCommissionVerificationCandidates"
-	SettlementService_ListCommissionNettingCandidates_FullMethodName           = "/finance.v1.SettlementService/ListCommissionNettingCandidates"
 	SettlementService_CreateVerification_FullMethodName                        = "/finance.v1.SettlementService/CreateVerification"
-	SettlementService_ReverseVerification_FullMethodName                       = "/finance.v1.SettlementService/ReverseVerification"
+	SettlementService_DeleteVerification_FullMethodName                        = "/finance.v1.SettlementService/DeleteVerification"
 	SettlementService_ListNettings_FullMethodName                              = "/finance.v1.SettlementService/ListNettings"
 	SettlementService_PreviewNetting_FullMethodName                            = "/finance.v1.SettlementService/PreviewNetting"
 	SettlementService_CreateNetting_FullMethodName                             = "/finance.v1.SettlementService/CreateNetting"
 	SettlementService_GetNetting_FullMethodName                                = "/finance.v1.SettlementService/GetNetting"
-	SettlementService_ConfirmNetting_FullMethodName                            = "/finance.v1.SettlementService/ConfirmNetting"
-	SettlementService_CancelNetting_FullMethodName                             = "/finance.v1.SettlementService/CancelNetting"
-	SettlementService_ReverseNetting_FullMethodName                            = "/finance.v1.SettlementService/ReverseNetting"
-	SettlementService_ListCommissions_FullMethodName                           = "/finance.v1.SettlementService/ListCommissions"
-	SettlementService_ExportCommissions_FullMethodName                         = "/finance.v1.SettlementService/ExportCommissions"
+	SettlementService_DeleteNetting_FullMethodName                             = "/finance.v1.SettlementService/DeleteNetting"
 	SettlementService_ListCommissionEmployees_FullMethodName                   = "/finance.v1.SettlementService/ListCommissionEmployees"
-	SettlementService_ListCommissionCandidates_FullMethodName                  = "/finance.v1.SettlementService/ListCommissionCandidates"
-	SettlementService_GetCommission_FullMethodName                             = "/finance.v1.SettlementService/GetCommission"
 	SettlementService_ListCommissionRules_FullMethodName                       = "/finance.v1.SettlementService/ListCommissionRules"
 	SettlementService_CreateCommissionRule_FullMethodName                      = "/finance.v1.SettlementService/CreateCommissionRule"
 	SettlementService_UpdateCommissionRule_FullMethodName                      = "/finance.v1.SettlementService/UpdateCommissionRule"
 	SettlementService_AssignCommissionRuleEmployees_FullMethodName             = "/finance.v1.SettlementService/AssignCommissionRuleEmployees"
 	SettlementService_RemoveCommissionRuleEmployees_FullMethodName             = "/finance.v1.SettlementService/RemoveCommissionRuleEmployees"
 	SettlementService_CopyCommissionRule_FullMethodName                        = "/finance.v1.SettlementService/CopyCommissionRule"
-	SettlementService_PreviewCommission_FullMethodName                         = "/finance.v1.SettlementService/PreviewCommission"
-	SettlementService_CreateCommission_FullMethodName                          = "/finance.v1.SettlementService/CreateCommission"
-	SettlementService_ConfirmCommission_FullMethodName                         = "/finance.v1.SettlementService/ConfirmCommission"
-	SettlementService_PreviewCommissionPayment_FullMethodName                  = "/finance.v1.SettlementService/PreviewCommissionPayment"
-	SettlementService_MarkCommissionPaid_FullMethodName                        = "/finance.v1.SettlementService/MarkCommissionPaid"
-	SettlementService_CancelCommission_FullMethodName                          = "/finance.v1.SettlementService/CancelCommission"
-	SettlementService_CreateCommissionAdjustment_FullMethodName                = "/finance.v1.SettlementService/CreateCommissionAdjustment"
-	SettlementService_ConfirmCommissionAdjustment_FullMethodName               = "/finance.v1.SettlementService/ConfirmCommissionAdjustment"
-	SettlementService_MarkCommissionAdjustmentPaid_FullMethodName              = "/finance.v1.SettlementService/MarkCommissionAdjustmentPaid"
-	SettlementService_CancelCommissionAdjustment_FullMethodName                = "/finance.v1.SettlementService/CancelCommissionAdjustment"
-	SettlementService_ListCommissionAdjustments_FullMethodName                 = "/finance.v1.SettlementService/ListCommissionAdjustments"
+	SettlementService_MarkCommissionApplicationsPaid_FullMethodName            = "/finance.v1.SettlementService/MarkCommissionApplicationsPaid"
+	SettlementService_GetEmployeeCommissionEstimate_FullMethodName             = "/finance.v1.SettlementService/GetEmployeeCommissionEstimate"
+	SettlementService_ListCommissionManualAdjustments_FullMethodName           = "/finance.v1.SettlementService/ListCommissionManualAdjustments"
+	SettlementService_CreateCommissionManualAdjustment_FullMethodName          = "/finance.v1.SettlementService/CreateCommissionManualAdjustment"
+	SettlementService_DeleteCommissionManualAdjustment_FullMethodName          = "/finance.v1.SettlementService/DeleteCommissionManualAdjustment"
+	SettlementService_ExportCommissionApplications_FullMethodName              = "/finance.v1.SettlementService/ExportCommissionApplications"
 	SettlementService_ListCommissionApplications_FullMethodName                = "/finance.v1.SettlementService/ListCommissionApplications"
 	SettlementService_GetCommissionApplication_FullMethodName                  = "/finance.v1.SettlementService/GetCommissionApplication"
 	SettlementService_ApproveCommissionApplication_FullMethodName              = "/finance.v1.SettlementService/ApproveCommissionApplication"
 	SettlementService_RejectCommissionApplication_FullMethodName               = "/finance.v1.SettlementService/RejectCommissionApplication"
-	SettlementService_GetMyFeeSupplementAdjustmentSource_FullMethodName        = "/finance.v1.SettlementService/GetMyFeeSupplementAdjustmentSource"
 )
 
 // SettlementServiceClient is the client API for SettlementService service.
@@ -147,32 +132,19 @@ type SettlementServiceClient interface {
 	ListCashflows(ctx context.Context, in *ListCashflowsRequest, opts ...grpc.CallOption) (*ListCashflowsResponse, error)
 	ListFinanceSettlementPartyOptions(ctx context.Context, in *ListFinanceSettlementPartyOptionsRequest, opts ...grpc.CallOption) (*ListFinanceSettlementPartyOptionsResponse, error)
 	CreateCashflow(ctx context.Context, in *CreateCashflowRequest, opts ...grpc.CallOption) (*CreateCashflowResponse, error)
-	ConfirmCashflow(ctx context.Context, in *ConfirmCashflowRequest, opts ...grpc.CallOption) (*ConfirmCashflowResponse, error)
-	CancelCashflow(ctx context.Context, in *CancelCashflowRequest, opts ...grpc.CallOption) (*CancelCashflowResponse, error)
+	DeleteCashflow(ctx context.Context, in *DeleteCashflowRequest, opts ...grpc.CallOption) (*DeleteCashflowResponse, error)
 	ListVerificationCashflowCandidates(ctx context.Context, in *ListVerificationCashflowCandidatesRequest, opts ...grpc.CallOption) (*ListVerificationCashflowCandidatesResponse, error)
 	ListVerificationBillCandidates(ctx context.Context, in *ListVerificationBillCandidatesRequest, opts ...grpc.CallOption) (*ListVerificationBillCandidatesResponse, error)
 	ListVerifications(ctx context.Context, in *ListVerificationsRequest, opts ...grpc.CallOption) (*ListVerificationsResponse, error)
-	ListCommissionVerificationCandidates(ctx context.Context, in *ListCommissionVerificationCandidatesRequest, opts ...grpc.CallOption) (*ListCommissionVerificationCandidatesResponse, error)
-	// ListCommissionNettingCandidates 为对冲提成提供已确认且存在应收分摊的对冲单候选，按 commission.manage 可写组织过滤。
-	ListCommissionNettingCandidates(ctx context.Context, in *ListCommissionNettingCandidatesRequest, opts ...grpc.CallOption) (*ListCommissionNettingCandidatesResponse, error)
 	CreateVerification(ctx context.Context, in *CreateVerificationRequest, opts ...grpc.CallOption) (*CreateVerificationResponse, error)
-	ReverseVerification(ctx context.Context, in *ReverseVerificationRequest, opts ...grpc.CallOption) (*ReverseVerificationResponse, error)
-	// 对冲单：按组织、结算单位和账单币种预览双方未结余额，创建、确认、取消与反转同币种抵销。
+	DeleteVerification(ctx context.Context, in *DeleteVerificationRequest, opts ...grpc.CallOption) (*DeleteVerificationResponse, error)
+	// 对冲单：按组织、结算单位和账单币种预览双方未结余额，提交即生效，按同账单结算顺序删除。
 	ListNettings(ctx context.Context, in *ListNettingsRequest, opts ...grpc.CallOption) (*ListNettingsResponse, error)
 	PreviewNetting(ctx context.Context, in *PreviewNettingRequest, opts ...grpc.CallOption) (*PreviewNettingResponse, error)
 	CreateNetting(ctx context.Context, in *CreateNettingRequest, opts ...grpc.CallOption) (*CreateNettingResponse, error)
 	GetNetting(ctx context.Context, in *GetNettingRequest, opts ...grpc.CallOption) (*GetNettingResponse, error)
-	ConfirmNetting(ctx context.Context, in *ConfirmNettingRequest, opts ...grpc.CallOption) (*ConfirmNettingResponse, error)
-	CancelNetting(ctx context.Context, in *CancelNettingRequest, opts ...grpc.CallOption) (*CancelNettingResponse, error)
-	ReverseNetting(ctx context.Context, in *ReverseNettingRequest, opts ...grpc.CallOption) (*ReverseNettingResponse, error)
-	ListCommissions(ctx context.Context, in *ListCommissionsRequest, opts ...grpc.CallOption) (*ListCommissionsResponse, error)
-	ExportCommissions(ctx context.Context, in *ExportCommissionsRequest, opts ...grpc.CallOption) (*ExportCommissionsResponse, error)
+	DeleteNetting(ctx context.Context, in *DeleteNettingRequest, opts ...grpc.CallOption) (*DeleteNettingResponse, error)
 	ListCommissionEmployees(ctx context.Context, in *ListCommissionEmployeesRequest, opts ...grpc.CallOption) (*ListCommissionEmployeesResponse, error)
-	// ListCommissionCandidates 按来源单发现「员工 + 人员身份 + 已解析方案」的计提
-	// 候选：来源二选一，服务端按来源订单提成归属与归属日期自动解析唯一有效方案，
-	// 不再接受客户端指定规则。按 commission.manage 可写组织过滤。
-	ListCommissionCandidates(ctx context.Context, in *ListCommissionCandidatesRequest, opts ...grpc.CallOption) (*ListCommissionCandidatesResponse, error)
-	GetCommission(ctx context.Context, in *GetCommissionRequest, opts ...grpc.CallOption) (*GetCommissionResponse, error)
 	ListCommissionRules(ctx context.Context, in *ListCommissionRulesRequest, opts ...grpc.CallOption) (*ListCommissionRulesResponse, error)
 	CreateCommissionRule(ctx context.Context, in *CreateCommissionRuleRequest, opts ...grpc.CallOption) (*CreateCommissionRuleResponse, error)
 	UpdateCommissionRule(ctx context.Context, in *UpdateCommissionRuleRequest, opts ...grpc.CallOption) (*UpdateCommissionRuleResponse, error)
@@ -184,21 +156,12 @@ type SettlementServiceClient interface {
 	// CopyCommissionRule 实现【复制为新方案】：新方案以当天或未来日期生效，源方案
 	// 终止日衔接为新方案生效日前一日。按 commission.manage 可写组织过滤。
 	CopyCommissionRule(ctx context.Context, in *CopyCommissionRuleRequest, opts ...grpc.CallOption) (*CopyCommissionRuleResponse, error)
-	PreviewCommission(ctx context.Context, in *PreviewCommissionRequest, opts ...grpc.CallOption) (*PreviewCommissionResponse, error)
-	CreateCommission(ctx context.Context, in *CreateCommissionRequest, opts ...grpc.CallOption) (*CreateCommissionResponse, error)
-	ConfirmCommission(ctx context.Context, in *ConfirmCommissionRequest, opts ...grpc.CallOption) (*ConfirmCommissionResponse, error)
-	PreviewCommissionPayment(ctx context.Context, in *PreviewCommissionPaymentRequest, opts ...grpc.CallOption) (*PreviewCommissionPaymentResponse, error)
-	MarkCommissionPaid(ctx context.Context, in *MarkCommissionPaidRequest, opts ...grpc.CallOption) (*MarkCommissionPaidResponse, error)
-	CancelCommission(ctx context.Context, in *CancelCommissionRequest, opts ...grpc.CallOption) (*CancelCommissionResponse, error)
-	CreateCommissionAdjustment(ctx context.Context, in *CreateCommissionAdjustmentRequest, opts ...grpc.CallOption) (*CreateCommissionAdjustmentResponse, error)
-	ConfirmCommissionAdjustment(ctx context.Context, in *ConfirmCommissionAdjustmentRequest, opts ...grpc.CallOption) (*ConfirmCommissionAdjustmentResponse, error)
-	MarkCommissionAdjustmentPaid(ctx context.Context, in *MarkCommissionAdjustmentPaidRequest, opts ...grpc.CallOption) (*MarkCommissionAdjustmentPaidResponse, error)
-	CancelCommissionAdjustment(ctx context.Context, in *CancelCommissionAdjustmentRequest, opts ...grpc.CallOption) (*CancelCommissionAdjustmentResponse, error)
-	// ListCommissionAdjustments 财务调整列表：服务端分页，支持状态、来源、员工与
-	// 订单号/提成号关键字过滤，默认 created_at 倒序；组织范围按 commission.read 解析。
-	ListCommissionAdjustments(ctx context.Context, in *ListCommissionAdjustmentsRequest, opts ...grpc.CallOption) (*ListCommissionAdjustmentsResponse, error)
-	// 月度提成申请：财务按员工申请批次整单处理。列表与详情沿用目标组织
-	// commission.read；批准与驳回沿用 commission.manage 并按当前组织实时鉴权。
+	MarkCommissionApplicationsPaid(ctx context.Context, in *MarkCommissionApplicationsPaidRequest, opts ...grpc.CallOption) (*MarkCommissionApplicationsPaidResponse, error)
+	GetEmployeeCommissionEstimate(ctx context.Context, in *GetEmployeeCommissionEstimateRequest, opts ...grpc.CallOption) (*GetEmployeeCommissionEstimateResponse, error)
+	ListCommissionManualAdjustments(ctx context.Context, in *ListCommissionManualAdjustmentsRequest, opts ...grpc.CallOption) (*ListCommissionManualAdjustmentsResponse, error)
+	CreateCommissionManualAdjustment(ctx context.Context, in *CreateCommissionManualAdjustmentRequest, opts ...grpc.CallOption) (*CreateCommissionManualAdjustmentResponse, error)
+	DeleteCommissionManualAdjustment(ctx context.Context, in *DeleteCommissionManualAdjustmentRequest, opts ...grpc.CallOption) (*DeleteCommissionManualAdjustmentResponse, error)
+	ExportCommissionApplications(ctx context.Context, in *ExportCommissionApplicationsRequest, opts ...grpc.CallOption) (*ExportCommissionApplicationsResponse, error)
 	// ListCommissionApplications 组织内申请批次列表：按员工/状态/提交月过滤，服务端分页。
 	ListCommissionApplications(ctx context.Context, in *ListCommissionApplicationsRequest, opts ...grpc.CallOption) (*ListCommissionApplicationsResponse, error)
 	// GetCommissionApplication 单张申请详情：申请头审计字段与明细快照下钻。
@@ -206,14 +169,8 @@ type SettlementServiceClient interface {
 	// ApproveCommissionApplication 整单批准：expected_version 防并发审批；批准只
 	// 确认申请内提成计算结果，不代表银行付款或工资发放。
 	ApproveCommissionApplication(ctx context.Context, in *ApproveCommissionApplicationRequest, opts ...grpc.CallOption) (*ApproveCommissionApplicationResponse, error)
-	// RejectCommissionApplication 整单驳回：原因必填；驳回后员工只能在原申请上重提，
-	// 不产生同月替代申请。
+	// RejectCommissionApplication 整单驳回：原因必填；员工可删除申请或按原提交月重新计算。
 	RejectCommissionApplication(ctx context.Context, in *RejectCommissionApplicationRequest, opts ...grpc.CallOption) (*RejectCommissionApplicationResponse, error)
-	// GetMyFeeSupplementAdjustmentSource 员工本人专属冲减来源最小详情：只返回
-	// employee_id 等于当前用户且具备组织成员关系的补录冲减调整的订单号、原提成号、
-	// 补录费用摘要、建议金额、状态与生成时间；不要求组织级 commission.read，
-	// 查询他人调整稳定返回不存在，不泄露记录事实。
-	GetMyFeeSupplementAdjustmentSource(ctx context.Context, in *GetMyFeeSupplementAdjustmentSourceRequest, opts ...grpc.CallOption) (*GetMyFeeSupplementAdjustmentSourceResponse, error)
 }
 
 type settlementServiceClient struct {
@@ -554,20 +511,10 @@ func (c *settlementServiceClient) CreateCashflow(ctx context.Context, in *Create
 	return out, nil
 }
 
-func (c *settlementServiceClient) ConfirmCashflow(ctx context.Context, in *ConfirmCashflowRequest, opts ...grpc.CallOption) (*ConfirmCashflowResponse, error) {
+func (c *settlementServiceClient) DeleteCashflow(ctx context.Context, in *DeleteCashflowRequest, opts ...grpc.CallOption) (*DeleteCashflowResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ConfirmCashflowResponse)
-	err := c.cc.Invoke(ctx, SettlementService_ConfirmCashflow_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) CancelCashflow(ctx context.Context, in *CancelCashflowRequest, opts ...grpc.CallOption) (*CancelCashflowResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CancelCashflowResponse)
-	err := c.cc.Invoke(ctx, SettlementService_CancelCashflow_FullMethodName, in, out, cOpts...)
+	out := new(DeleteCashflowResponse)
+	err := c.cc.Invoke(ctx, SettlementService_DeleteCashflow_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -604,26 +551,6 @@ func (c *settlementServiceClient) ListVerifications(ctx context.Context, in *Lis
 	return out, nil
 }
 
-func (c *settlementServiceClient) ListCommissionVerificationCandidates(ctx context.Context, in *ListCommissionVerificationCandidatesRequest, opts ...grpc.CallOption) (*ListCommissionVerificationCandidatesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListCommissionVerificationCandidatesResponse)
-	err := c.cc.Invoke(ctx, SettlementService_ListCommissionVerificationCandidates_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) ListCommissionNettingCandidates(ctx context.Context, in *ListCommissionNettingCandidatesRequest, opts ...grpc.CallOption) (*ListCommissionNettingCandidatesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListCommissionNettingCandidatesResponse)
-	err := c.cc.Invoke(ctx, SettlementService_ListCommissionNettingCandidates_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *settlementServiceClient) CreateVerification(ctx context.Context, in *CreateVerificationRequest, opts ...grpc.CallOption) (*CreateVerificationResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateVerificationResponse)
@@ -634,10 +561,10 @@ func (c *settlementServiceClient) CreateVerification(ctx context.Context, in *Cr
 	return out, nil
 }
 
-func (c *settlementServiceClient) ReverseVerification(ctx context.Context, in *ReverseVerificationRequest, opts ...grpc.CallOption) (*ReverseVerificationResponse, error) {
+func (c *settlementServiceClient) DeleteVerification(ctx context.Context, in *DeleteVerificationRequest, opts ...grpc.CallOption) (*DeleteVerificationResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ReverseVerificationResponse)
-	err := c.cc.Invoke(ctx, SettlementService_ReverseVerification_FullMethodName, in, out, cOpts...)
+	out := new(DeleteVerificationResponse)
+	err := c.cc.Invoke(ctx, SettlementService_DeleteVerification_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -684,50 +611,10 @@ func (c *settlementServiceClient) GetNetting(ctx context.Context, in *GetNetting
 	return out, nil
 }
 
-func (c *settlementServiceClient) ConfirmNetting(ctx context.Context, in *ConfirmNettingRequest, opts ...grpc.CallOption) (*ConfirmNettingResponse, error) {
+func (c *settlementServiceClient) DeleteNetting(ctx context.Context, in *DeleteNettingRequest, opts ...grpc.CallOption) (*DeleteNettingResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ConfirmNettingResponse)
-	err := c.cc.Invoke(ctx, SettlementService_ConfirmNetting_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) CancelNetting(ctx context.Context, in *CancelNettingRequest, opts ...grpc.CallOption) (*CancelNettingResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CancelNettingResponse)
-	err := c.cc.Invoke(ctx, SettlementService_CancelNetting_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) ReverseNetting(ctx context.Context, in *ReverseNettingRequest, opts ...grpc.CallOption) (*ReverseNettingResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ReverseNettingResponse)
-	err := c.cc.Invoke(ctx, SettlementService_ReverseNetting_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) ListCommissions(ctx context.Context, in *ListCommissionsRequest, opts ...grpc.CallOption) (*ListCommissionsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListCommissionsResponse)
-	err := c.cc.Invoke(ctx, SettlementService_ListCommissions_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) ExportCommissions(ctx context.Context, in *ExportCommissionsRequest, opts ...grpc.CallOption) (*ExportCommissionsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ExportCommissionsResponse)
-	err := c.cc.Invoke(ctx, SettlementService_ExportCommissions_FullMethodName, in, out, cOpts...)
+	out := new(DeleteNettingResponse)
+	err := c.cc.Invoke(ctx, SettlementService_DeleteNetting_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -738,26 +625,6 @@ func (c *settlementServiceClient) ListCommissionEmployees(ctx context.Context, i
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListCommissionEmployeesResponse)
 	err := c.cc.Invoke(ctx, SettlementService_ListCommissionEmployees_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) ListCommissionCandidates(ctx context.Context, in *ListCommissionCandidatesRequest, opts ...grpc.CallOption) (*ListCommissionCandidatesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListCommissionCandidatesResponse)
-	err := c.cc.Invoke(ctx, SettlementService_ListCommissionCandidates_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) GetCommission(ctx context.Context, in *GetCommissionRequest, opts ...grpc.CallOption) (*GetCommissionResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetCommissionResponse)
-	err := c.cc.Invoke(ctx, SettlementService_GetCommission_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -824,110 +691,60 @@ func (c *settlementServiceClient) CopyCommissionRule(ctx context.Context, in *Co
 	return out, nil
 }
 
-func (c *settlementServiceClient) PreviewCommission(ctx context.Context, in *PreviewCommissionRequest, opts ...grpc.CallOption) (*PreviewCommissionResponse, error) {
+func (c *settlementServiceClient) MarkCommissionApplicationsPaid(ctx context.Context, in *MarkCommissionApplicationsPaidRequest, opts ...grpc.CallOption) (*MarkCommissionApplicationsPaidResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PreviewCommissionResponse)
-	err := c.cc.Invoke(ctx, SettlementService_PreviewCommission_FullMethodName, in, out, cOpts...)
+	out := new(MarkCommissionApplicationsPaidResponse)
+	err := c.cc.Invoke(ctx, SettlementService_MarkCommissionApplicationsPaid_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *settlementServiceClient) CreateCommission(ctx context.Context, in *CreateCommissionRequest, opts ...grpc.CallOption) (*CreateCommissionResponse, error) {
+func (c *settlementServiceClient) GetEmployeeCommissionEstimate(ctx context.Context, in *GetEmployeeCommissionEstimateRequest, opts ...grpc.CallOption) (*GetEmployeeCommissionEstimateResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateCommissionResponse)
-	err := c.cc.Invoke(ctx, SettlementService_CreateCommission_FullMethodName, in, out, cOpts...)
+	out := new(GetEmployeeCommissionEstimateResponse)
+	err := c.cc.Invoke(ctx, SettlementService_GetEmployeeCommissionEstimate_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *settlementServiceClient) ConfirmCommission(ctx context.Context, in *ConfirmCommissionRequest, opts ...grpc.CallOption) (*ConfirmCommissionResponse, error) {
+func (c *settlementServiceClient) ListCommissionManualAdjustments(ctx context.Context, in *ListCommissionManualAdjustmentsRequest, opts ...grpc.CallOption) (*ListCommissionManualAdjustmentsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ConfirmCommissionResponse)
-	err := c.cc.Invoke(ctx, SettlementService_ConfirmCommission_FullMethodName, in, out, cOpts...)
+	out := new(ListCommissionManualAdjustmentsResponse)
+	err := c.cc.Invoke(ctx, SettlementService_ListCommissionManualAdjustments_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *settlementServiceClient) PreviewCommissionPayment(ctx context.Context, in *PreviewCommissionPaymentRequest, opts ...grpc.CallOption) (*PreviewCommissionPaymentResponse, error) {
+func (c *settlementServiceClient) CreateCommissionManualAdjustment(ctx context.Context, in *CreateCommissionManualAdjustmentRequest, opts ...grpc.CallOption) (*CreateCommissionManualAdjustmentResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PreviewCommissionPaymentResponse)
-	err := c.cc.Invoke(ctx, SettlementService_PreviewCommissionPayment_FullMethodName, in, out, cOpts...)
+	out := new(CreateCommissionManualAdjustmentResponse)
+	err := c.cc.Invoke(ctx, SettlementService_CreateCommissionManualAdjustment_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *settlementServiceClient) MarkCommissionPaid(ctx context.Context, in *MarkCommissionPaidRequest, opts ...grpc.CallOption) (*MarkCommissionPaidResponse, error) {
+func (c *settlementServiceClient) DeleteCommissionManualAdjustment(ctx context.Context, in *DeleteCommissionManualAdjustmentRequest, opts ...grpc.CallOption) (*DeleteCommissionManualAdjustmentResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(MarkCommissionPaidResponse)
-	err := c.cc.Invoke(ctx, SettlementService_MarkCommissionPaid_FullMethodName, in, out, cOpts...)
+	out := new(DeleteCommissionManualAdjustmentResponse)
+	err := c.cc.Invoke(ctx, SettlementService_DeleteCommissionManualAdjustment_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *settlementServiceClient) CancelCommission(ctx context.Context, in *CancelCommissionRequest, opts ...grpc.CallOption) (*CancelCommissionResponse, error) {
+func (c *settlementServiceClient) ExportCommissionApplications(ctx context.Context, in *ExportCommissionApplicationsRequest, opts ...grpc.CallOption) (*ExportCommissionApplicationsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CancelCommissionResponse)
-	err := c.cc.Invoke(ctx, SettlementService_CancelCommission_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) CreateCommissionAdjustment(ctx context.Context, in *CreateCommissionAdjustmentRequest, opts ...grpc.CallOption) (*CreateCommissionAdjustmentResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateCommissionAdjustmentResponse)
-	err := c.cc.Invoke(ctx, SettlementService_CreateCommissionAdjustment_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) ConfirmCommissionAdjustment(ctx context.Context, in *ConfirmCommissionAdjustmentRequest, opts ...grpc.CallOption) (*ConfirmCommissionAdjustmentResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ConfirmCommissionAdjustmentResponse)
-	err := c.cc.Invoke(ctx, SettlementService_ConfirmCommissionAdjustment_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) MarkCommissionAdjustmentPaid(ctx context.Context, in *MarkCommissionAdjustmentPaidRequest, opts ...grpc.CallOption) (*MarkCommissionAdjustmentPaidResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(MarkCommissionAdjustmentPaidResponse)
-	err := c.cc.Invoke(ctx, SettlementService_MarkCommissionAdjustmentPaid_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) CancelCommissionAdjustment(ctx context.Context, in *CancelCommissionAdjustmentRequest, opts ...grpc.CallOption) (*CancelCommissionAdjustmentResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CancelCommissionAdjustmentResponse)
-	err := c.cc.Invoke(ctx, SettlementService_CancelCommissionAdjustment_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) ListCommissionAdjustments(ctx context.Context, in *ListCommissionAdjustmentsRequest, opts ...grpc.CallOption) (*ListCommissionAdjustmentsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListCommissionAdjustmentsResponse)
-	err := c.cc.Invoke(ctx, SettlementService_ListCommissionAdjustments_FullMethodName, in, out, cOpts...)
+	out := new(ExportCommissionApplicationsResponse)
+	err := c.cc.Invoke(ctx, SettlementService_ExportCommissionApplications_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -968,16 +785,6 @@ func (c *settlementServiceClient) RejectCommissionApplication(ctx context.Contex
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(RejectCommissionApplicationResponse)
 	err := c.cc.Invoke(ctx, SettlementService_RejectCommissionApplication_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *settlementServiceClient) GetMyFeeSupplementAdjustmentSource(ctx context.Context, in *GetMyFeeSupplementAdjustmentSourceRequest, opts ...grpc.CallOption) (*GetMyFeeSupplementAdjustmentSourceResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetMyFeeSupplementAdjustmentSourceResponse)
-	err := c.cc.Invoke(ctx, SettlementService_GetMyFeeSupplementAdjustmentSource_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1034,32 +841,19 @@ type SettlementServiceServer interface {
 	ListCashflows(context.Context, *ListCashflowsRequest) (*ListCashflowsResponse, error)
 	ListFinanceSettlementPartyOptions(context.Context, *ListFinanceSettlementPartyOptionsRequest) (*ListFinanceSettlementPartyOptionsResponse, error)
 	CreateCashflow(context.Context, *CreateCashflowRequest) (*CreateCashflowResponse, error)
-	ConfirmCashflow(context.Context, *ConfirmCashflowRequest) (*ConfirmCashflowResponse, error)
-	CancelCashflow(context.Context, *CancelCashflowRequest) (*CancelCashflowResponse, error)
+	DeleteCashflow(context.Context, *DeleteCashflowRequest) (*DeleteCashflowResponse, error)
 	ListVerificationCashflowCandidates(context.Context, *ListVerificationCashflowCandidatesRequest) (*ListVerificationCashflowCandidatesResponse, error)
 	ListVerificationBillCandidates(context.Context, *ListVerificationBillCandidatesRequest) (*ListVerificationBillCandidatesResponse, error)
 	ListVerifications(context.Context, *ListVerificationsRequest) (*ListVerificationsResponse, error)
-	ListCommissionVerificationCandidates(context.Context, *ListCommissionVerificationCandidatesRequest) (*ListCommissionVerificationCandidatesResponse, error)
-	// ListCommissionNettingCandidates 为对冲提成提供已确认且存在应收分摊的对冲单候选，按 commission.manage 可写组织过滤。
-	ListCommissionNettingCandidates(context.Context, *ListCommissionNettingCandidatesRequest) (*ListCommissionNettingCandidatesResponse, error)
 	CreateVerification(context.Context, *CreateVerificationRequest) (*CreateVerificationResponse, error)
-	ReverseVerification(context.Context, *ReverseVerificationRequest) (*ReverseVerificationResponse, error)
-	// 对冲单：按组织、结算单位和账单币种预览双方未结余额，创建、确认、取消与反转同币种抵销。
+	DeleteVerification(context.Context, *DeleteVerificationRequest) (*DeleteVerificationResponse, error)
+	// 对冲单：按组织、结算单位和账单币种预览双方未结余额，提交即生效，按同账单结算顺序删除。
 	ListNettings(context.Context, *ListNettingsRequest) (*ListNettingsResponse, error)
 	PreviewNetting(context.Context, *PreviewNettingRequest) (*PreviewNettingResponse, error)
 	CreateNetting(context.Context, *CreateNettingRequest) (*CreateNettingResponse, error)
 	GetNetting(context.Context, *GetNettingRequest) (*GetNettingResponse, error)
-	ConfirmNetting(context.Context, *ConfirmNettingRequest) (*ConfirmNettingResponse, error)
-	CancelNetting(context.Context, *CancelNettingRequest) (*CancelNettingResponse, error)
-	ReverseNetting(context.Context, *ReverseNettingRequest) (*ReverseNettingResponse, error)
-	ListCommissions(context.Context, *ListCommissionsRequest) (*ListCommissionsResponse, error)
-	ExportCommissions(context.Context, *ExportCommissionsRequest) (*ExportCommissionsResponse, error)
+	DeleteNetting(context.Context, *DeleteNettingRequest) (*DeleteNettingResponse, error)
 	ListCommissionEmployees(context.Context, *ListCommissionEmployeesRequest) (*ListCommissionEmployeesResponse, error)
-	// ListCommissionCandidates 按来源单发现「员工 + 人员身份 + 已解析方案」的计提
-	// 候选：来源二选一，服务端按来源订单提成归属与归属日期自动解析唯一有效方案，
-	// 不再接受客户端指定规则。按 commission.manage 可写组织过滤。
-	ListCommissionCandidates(context.Context, *ListCommissionCandidatesRequest) (*ListCommissionCandidatesResponse, error)
-	GetCommission(context.Context, *GetCommissionRequest) (*GetCommissionResponse, error)
 	ListCommissionRules(context.Context, *ListCommissionRulesRequest) (*ListCommissionRulesResponse, error)
 	CreateCommissionRule(context.Context, *CreateCommissionRuleRequest) (*CreateCommissionRuleResponse, error)
 	UpdateCommissionRule(context.Context, *UpdateCommissionRuleRequest) (*UpdateCommissionRuleResponse, error)
@@ -1071,21 +865,12 @@ type SettlementServiceServer interface {
 	// CopyCommissionRule 实现【复制为新方案】：新方案以当天或未来日期生效，源方案
 	// 终止日衔接为新方案生效日前一日。按 commission.manage 可写组织过滤。
 	CopyCommissionRule(context.Context, *CopyCommissionRuleRequest) (*CopyCommissionRuleResponse, error)
-	PreviewCommission(context.Context, *PreviewCommissionRequest) (*PreviewCommissionResponse, error)
-	CreateCommission(context.Context, *CreateCommissionRequest) (*CreateCommissionResponse, error)
-	ConfirmCommission(context.Context, *ConfirmCommissionRequest) (*ConfirmCommissionResponse, error)
-	PreviewCommissionPayment(context.Context, *PreviewCommissionPaymentRequest) (*PreviewCommissionPaymentResponse, error)
-	MarkCommissionPaid(context.Context, *MarkCommissionPaidRequest) (*MarkCommissionPaidResponse, error)
-	CancelCommission(context.Context, *CancelCommissionRequest) (*CancelCommissionResponse, error)
-	CreateCommissionAdjustment(context.Context, *CreateCommissionAdjustmentRequest) (*CreateCommissionAdjustmentResponse, error)
-	ConfirmCommissionAdjustment(context.Context, *ConfirmCommissionAdjustmentRequest) (*ConfirmCommissionAdjustmentResponse, error)
-	MarkCommissionAdjustmentPaid(context.Context, *MarkCommissionAdjustmentPaidRequest) (*MarkCommissionAdjustmentPaidResponse, error)
-	CancelCommissionAdjustment(context.Context, *CancelCommissionAdjustmentRequest) (*CancelCommissionAdjustmentResponse, error)
-	// ListCommissionAdjustments 财务调整列表：服务端分页，支持状态、来源、员工与
-	// 订单号/提成号关键字过滤，默认 created_at 倒序；组织范围按 commission.read 解析。
-	ListCommissionAdjustments(context.Context, *ListCommissionAdjustmentsRequest) (*ListCommissionAdjustmentsResponse, error)
-	// 月度提成申请：财务按员工申请批次整单处理。列表与详情沿用目标组织
-	// commission.read；批准与驳回沿用 commission.manage 并按当前组织实时鉴权。
+	MarkCommissionApplicationsPaid(context.Context, *MarkCommissionApplicationsPaidRequest) (*MarkCommissionApplicationsPaidResponse, error)
+	GetEmployeeCommissionEstimate(context.Context, *GetEmployeeCommissionEstimateRequest) (*GetEmployeeCommissionEstimateResponse, error)
+	ListCommissionManualAdjustments(context.Context, *ListCommissionManualAdjustmentsRequest) (*ListCommissionManualAdjustmentsResponse, error)
+	CreateCommissionManualAdjustment(context.Context, *CreateCommissionManualAdjustmentRequest) (*CreateCommissionManualAdjustmentResponse, error)
+	DeleteCommissionManualAdjustment(context.Context, *DeleteCommissionManualAdjustmentRequest) (*DeleteCommissionManualAdjustmentResponse, error)
+	ExportCommissionApplications(context.Context, *ExportCommissionApplicationsRequest) (*ExportCommissionApplicationsResponse, error)
 	// ListCommissionApplications 组织内申请批次列表：按员工/状态/提交月过滤，服务端分页。
 	ListCommissionApplications(context.Context, *ListCommissionApplicationsRequest) (*ListCommissionApplicationsResponse, error)
 	// GetCommissionApplication 单张申请详情：申请头审计字段与明细快照下钻。
@@ -1093,14 +878,8 @@ type SettlementServiceServer interface {
 	// ApproveCommissionApplication 整单批准：expected_version 防并发审批；批准只
 	// 确认申请内提成计算结果，不代表银行付款或工资发放。
 	ApproveCommissionApplication(context.Context, *ApproveCommissionApplicationRequest) (*ApproveCommissionApplicationResponse, error)
-	// RejectCommissionApplication 整单驳回：原因必填；驳回后员工只能在原申请上重提，
-	// 不产生同月替代申请。
+	// RejectCommissionApplication 整单驳回：原因必填；员工可删除申请或按原提交月重新计算。
 	RejectCommissionApplication(context.Context, *RejectCommissionApplicationRequest) (*RejectCommissionApplicationResponse, error)
-	// GetMyFeeSupplementAdjustmentSource 员工本人专属冲减来源最小详情：只返回
-	// employee_id 等于当前用户且具备组织成员关系的补录冲减调整的订单号、原提成号、
-	// 补录费用摘要、建议金额、状态与生成时间；不要求组织级 commission.read，
-	// 查询他人调整稳定返回不存在，不泄露记录事实。
-	GetMyFeeSupplementAdjustmentSource(context.Context, *GetMyFeeSupplementAdjustmentSourceRequest) (*GetMyFeeSupplementAdjustmentSourceResponse, error)
 	mustEmbedUnimplementedSettlementServiceServer()
 }
 
@@ -1210,11 +989,8 @@ func (UnimplementedSettlementServiceServer) ListFinanceSettlementPartyOptions(co
 func (UnimplementedSettlementServiceServer) CreateCashflow(context.Context, *CreateCashflowRequest) (*CreateCashflowResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateCashflow not implemented")
 }
-func (UnimplementedSettlementServiceServer) ConfirmCashflow(context.Context, *ConfirmCashflowRequest) (*ConfirmCashflowResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ConfirmCashflow not implemented")
-}
-func (UnimplementedSettlementServiceServer) CancelCashflow(context.Context, *CancelCashflowRequest) (*CancelCashflowResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CancelCashflow not implemented")
+func (UnimplementedSettlementServiceServer) DeleteCashflow(context.Context, *DeleteCashflowRequest) (*DeleteCashflowResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteCashflow not implemented")
 }
 func (UnimplementedSettlementServiceServer) ListVerificationCashflowCandidates(context.Context, *ListVerificationCashflowCandidatesRequest) (*ListVerificationCashflowCandidatesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListVerificationCashflowCandidates not implemented")
@@ -1225,17 +1001,11 @@ func (UnimplementedSettlementServiceServer) ListVerificationBillCandidates(conte
 func (UnimplementedSettlementServiceServer) ListVerifications(context.Context, *ListVerificationsRequest) (*ListVerificationsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListVerifications not implemented")
 }
-func (UnimplementedSettlementServiceServer) ListCommissionVerificationCandidates(context.Context, *ListCommissionVerificationCandidatesRequest) (*ListCommissionVerificationCandidatesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListCommissionVerificationCandidates not implemented")
-}
-func (UnimplementedSettlementServiceServer) ListCommissionNettingCandidates(context.Context, *ListCommissionNettingCandidatesRequest) (*ListCommissionNettingCandidatesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListCommissionNettingCandidates not implemented")
-}
 func (UnimplementedSettlementServiceServer) CreateVerification(context.Context, *CreateVerificationRequest) (*CreateVerificationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateVerification not implemented")
 }
-func (UnimplementedSettlementServiceServer) ReverseVerification(context.Context, *ReverseVerificationRequest) (*ReverseVerificationResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReverseVerification not implemented")
+func (UnimplementedSettlementServiceServer) DeleteVerification(context.Context, *DeleteVerificationRequest) (*DeleteVerificationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteVerification not implemented")
 }
 func (UnimplementedSettlementServiceServer) ListNettings(context.Context, *ListNettingsRequest) (*ListNettingsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListNettings not implemented")
@@ -1249,29 +1019,11 @@ func (UnimplementedSettlementServiceServer) CreateNetting(context.Context, *Crea
 func (UnimplementedSettlementServiceServer) GetNetting(context.Context, *GetNettingRequest) (*GetNettingResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetNetting not implemented")
 }
-func (UnimplementedSettlementServiceServer) ConfirmNetting(context.Context, *ConfirmNettingRequest) (*ConfirmNettingResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ConfirmNetting not implemented")
-}
-func (UnimplementedSettlementServiceServer) CancelNetting(context.Context, *CancelNettingRequest) (*CancelNettingResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CancelNetting not implemented")
-}
-func (UnimplementedSettlementServiceServer) ReverseNetting(context.Context, *ReverseNettingRequest) (*ReverseNettingResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReverseNetting not implemented")
-}
-func (UnimplementedSettlementServiceServer) ListCommissions(context.Context, *ListCommissionsRequest) (*ListCommissionsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListCommissions not implemented")
-}
-func (UnimplementedSettlementServiceServer) ExportCommissions(context.Context, *ExportCommissionsRequest) (*ExportCommissionsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ExportCommissions not implemented")
+func (UnimplementedSettlementServiceServer) DeleteNetting(context.Context, *DeleteNettingRequest) (*DeleteNettingResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteNetting not implemented")
 }
 func (UnimplementedSettlementServiceServer) ListCommissionEmployees(context.Context, *ListCommissionEmployeesRequest) (*ListCommissionEmployeesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListCommissionEmployees not implemented")
-}
-func (UnimplementedSettlementServiceServer) ListCommissionCandidates(context.Context, *ListCommissionCandidatesRequest) (*ListCommissionCandidatesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListCommissionCandidates not implemented")
-}
-func (UnimplementedSettlementServiceServer) GetCommission(context.Context, *GetCommissionRequest) (*GetCommissionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetCommission not implemented")
 }
 func (UnimplementedSettlementServiceServer) ListCommissionRules(context.Context, *ListCommissionRulesRequest) (*ListCommissionRulesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListCommissionRules not implemented")
@@ -1291,38 +1043,23 @@ func (UnimplementedSettlementServiceServer) RemoveCommissionRuleEmployees(contex
 func (UnimplementedSettlementServiceServer) CopyCommissionRule(context.Context, *CopyCommissionRuleRequest) (*CopyCommissionRuleResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CopyCommissionRule not implemented")
 }
-func (UnimplementedSettlementServiceServer) PreviewCommission(context.Context, *PreviewCommissionRequest) (*PreviewCommissionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method PreviewCommission not implemented")
+func (UnimplementedSettlementServiceServer) MarkCommissionApplicationsPaid(context.Context, *MarkCommissionApplicationsPaidRequest) (*MarkCommissionApplicationsPaidResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method MarkCommissionApplicationsPaid not implemented")
 }
-func (UnimplementedSettlementServiceServer) CreateCommission(context.Context, *CreateCommissionRequest) (*CreateCommissionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateCommission not implemented")
+func (UnimplementedSettlementServiceServer) GetEmployeeCommissionEstimate(context.Context, *GetEmployeeCommissionEstimateRequest) (*GetEmployeeCommissionEstimateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetEmployeeCommissionEstimate not implemented")
 }
-func (UnimplementedSettlementServiceServer) ConfirmCommission(context.Context, *ConfirmCommissionRequest) (*ConfirmCommissionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ConfirmCommission not implemented")
+func (UnimplementedSettlementServiceServer) ListCommissionManualAdjustments(context.Context, *ListCommissionManualAdjustmentsRequest) (*ListCommissionManualAdjustmentsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListCommissionManualAdjustments not implemented")
 }
-func (UnimplementedSettlementServiceServer) PreviewCommissionPayment(context.Context, *PreviewCommissionPaymentRequest) (*PreviewCommissionPaymentResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method PreviewCommissionPayment not implemented")
+func (UnimplementedSettlementServiceServer) CreateCommissionManualAdjustment(context.Context, *CreateCommissionManualAdjustmentRequest) (*CreateCommissionManualAdjustmentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateCommissionManualAdjustment not implemented")
 }
-func (UnimplementedSettlementServiceServer) MarkCommissionPaid(context.Context, *MarkCommissionPaidRequest) (*MarkCommissionPaidResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method MarkCommissionPaid not implemented")
+func (UnimplementedSettlementServiceServer) DeleteCommissionManualAdjustment(context.Context, *DeleteCommissionManualAdjustmentRequest) (*DeleteCommissionManualAdjustmentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteCommissionManualAdjustment not implemented")
 }
-func (UnimplementedSettlementServiceServer) CancelCommission(context.Context, *CancelCommissionRequest) (*CancelCommissionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CancelCommission not implemented")
-}
-func (UnimplementedSettlementServiceServer) CreateCommissionAdjustment(context.Context, *CreateCommissionAdjustmentRequest) (*CreateCommissionAdjustmentResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateCommissionAdjustment not implemented")
-}
-func (UnimplementedSettlementServiceServer) ConfirmCommissionAdjustment(context.Context, *ConfirmCommissionAdjustmentRequest) (*ConfirmCommissionAdjustmentResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ConfirmCommissionAdjustment not implemented")
-}
-func (UnimplementedSettlementServiceServer) MarkCommissionAdjustmentPaid(context.Context, *MarkCommissionAdjustmentPaidRequest) (*MarkCommissionAdjustmentPaidResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method MarkCommissionAdjustmentPaid not implemented")
-}
-func (UnimplementedSettlementServiceServer) CancelCommissionAdjustment(context.Context, *CancelCommissionAdjustmentRequest) (*CancelCommissionAdjustmentResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CancelCommissionAdjustment not implemented")
-}
-func (UnimplementedSettlementServiceServer) ListCommissionAdjustments(context.Context, *ListCommissionAdjustmentsRequest) (*ListCommissionAdjustmentsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListCommissionAdjustments not implemented")
+func (UnimplementedSettlementServiceServer) ExportCommissionApplications(context.Context, *ExportCommissionApplicationsRequest) (*ExportCommissionApplicationsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExportCommissionApplications not implemented")
 }
 func (UnimplementedSettlementServiceServer) ListCommissionApplications(context.Context, *ListCommissionApplicationsRequest) (*ListCommissionApplicationsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListCommissionApplications not implemented")
@@ -1335,9 +1072,6 @@ func (UnimplementedSettlementServiceServer) ApproveCommissionApplication(context
 }
 func (UnimplementedSettlementServiceServer) RejectCommissionApplication(context.Context, *RejectCommissionApplicationRequest) (*RejectCommissionApplicationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RejectCommissionApplication not implemented")
-}
-func (UnimplementedSettlementServiceServer) GetMyFeeSupplementAdjustmentSource(context.Context, *GetMyFeeSupplementAdjustmentSourceRequest) (*GetMyFeeSupplementAdjustmentSourceResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetMyFeeSupplementAdjustmentSource not implemented")
 }
 func (UnimplementedSettlementServiceServer) mustEmbedUnimplementedSettlementServiceServer() {}
 func (UnimplementedSettlementServiceServer) testEmbeddedByValue()                           {}
@@ -1954,38 +1688,20 @@ func _SettlementService_CreateCashflow_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SettlementService_ConfirmCashflow_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ConfirmCashflowRequest)
+func _SettlementService_DeleteCashflow_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteCashflowRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(SettlementServiceServer).ConfirmCashflow(ctx, in)
+		return srv.(SettlementServiceServer).DeleteCashflow(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: SettlementService_ConfirmCashflow_FullMethodName,
+		FullMethod: SettlementService_DeleteCashflow_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).ConfirmCashflow(ctx, req.(*ConfirmCashflowRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_CancelCashflow_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CancelCashflowRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).CancelCashflow(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_CancelCashflow_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).CancelCashflow(ctx, req.(*CancelCashflowRequest))
+		return srv.(SettlementServiceServer).DeleteCashflow(ctx, req.(*DeleteCashflowRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2044,42 +1760,6 @@ func _SettlementService_ListVerifications_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SettlementService_ListCommissionVerificationCandidates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListCommissionVerificationCandidatesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).ListCommissionVerificationCandidates(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_ListCommissionVerificationCandidates_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).ListCommissionVerificationCandidates(ctx, req.(*ListCommissionVerificationCandidatesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_ListCommissionNettingCandidates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListCommissionNettingCandidatesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).ListCommissionNettingCandidates(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_ListCommissionNettingCandidates_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).ListCommissionNettingCandidates(ctx, req.(*ListCommissionNettingCandidatesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _SettlementService_CreateVerification_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateVerificationRequest)
 	if err := dec(in); err != nil {
@@ -2098,20 +1778,20 @@ func _SettlementService_CreateVerification_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SettlementService_ReverseVerification_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ReverseVerificationRequest)
+func _SettlementService_DeleteVerification_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteVerificationRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(SettlementServiceServer).ReverseVerification(ctx, in)
+		return srv.(SettlementServiceServer).DeleteVerification(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: SettlementService_ReverseVerification_FullMethodName,
+		FullMethod: SettlementService_DeleteVerification_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).ReverseVerification(ctx, req.(*ReverseVerificationRequest))
+		return srv.(SettlementServiceServer).DeleteVerification(ctx, req.(*DeleteVerificationRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2188,92 +1868,20 @@ func _SettlementService_GetNetting_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SettlementService_ConfirmNetting_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ConfirmNettingRequest)
+func _SettlementService_DeleteNetting_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteNettingRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(SettlementServiceServer).ConfirmNetting(ctx, in)
+		return srv.(SettlementServiceServer).DeleteNetting(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: SettlementService_ConfirmNetting_FullMethodName,
+		FullMethod: SettlementService_DeleteNetting_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).ConfirmNetting(ctx, req.(*ConfirmNettingRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_CancelNetting_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CancelNettingRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).CancelNetting(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_CancelNetting_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).CancelNetting(ctx, req.(*CancelNettingRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_ReverseNetting_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ReverseNettingRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).ReverseNetting(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_ReverseNetting_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).ReverseNetting(ctx, req.(*ReverseNettingRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_ListCommissions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListCommissionsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).ListCommissions(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_ListCommissions_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).ListCommissions(ctx, req.(*ListCommissionsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_ExportCommissions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ExportCommissionsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).ExportCommissions(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_ExportCommissions_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).ExportCommissions(ctx, req.(*ExportCommissionsRequest))
+		return srv.(SettlementServiceServer).DeleteNetting(ctx, req.(*DeleteNettingRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2292,42 +1900,6 @@ func _SettlementService_ListCommissionEmployees_Handler(srv interface{}, ctx con
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(SettlementServiceServer).ListCommissionEmployees(ctx, req.(*ListCommissionEmployeesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_ListCommissionCandidates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListCommissionCandidatesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).ListCommissionCandidates(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_ListCommissionCandidates_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).ListCommissionCandidates(ctx, req.(*ListCommissionCandidatesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_GetCommission_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetCommissionRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).GetCommission(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_GetCommission_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).GetCommission(ctx, req.(*GetCommissionRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2440,200 +2012,110 @@ func _SettlementService_CopyCommissionRule_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SettlementService_PreviewCommission_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PreviewCommissionRequest)
+func _SettlementService_MarkCommissionApplicationsPaid_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MarkCommissionApplicationsPaidRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(SettlementServiceServer).PreviewCommission(ctx, in)
+		return srv.(SettlementServiceServer).MarkCommissionApplicationsPaid(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: SettlementService_PreviewCommission_FullMethodName,
+		FullMethod: SettlementService_MarkCommissionApplicationsPaid_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).PreviewCommission(ctx, req.(*PreviewCommissionRequest))
+		return srv.(SettlementServiceServer).MarkCommissionApplicationsPaid(ctx, req.(*MarkCommissionApplicationsPaidRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SettlementService_CreateCommission_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateCommissionRequest)
+func _SettlementService_GetEmployeeCommissionEstimate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetEmployeeCommissionEstimateRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(SettlementServiceServer).CreateCommission(ctx, in)
+		return srv.(SettlementServiceServer).GetEmployeeCommissionEstimate(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: SettlementService_CreateCommission_FullMethodName,
+		FullMethod: SettlementService_GetEmployeeCommissionEstimate_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).CreateCommission(ctx, req.(*CreateCommissionRequest))
+		return srv.(SettlementServiceServer).GetEmployeeCommissionEstimate(ctx, req.(*GetEmployeeCommissionEstimateRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SettlementService_ConfirmCommission_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ConfirmCommissionRequest)
+func _SettlementService_ListCommissionManualAdjustments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListCommissionManualAdjustmentsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(SettlementServiceServer).ConfirmCommission(ctx, in)
+		return srv.(SettlementServiceServer).ListCommissionManualAdjustments(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: SettlementService_ConfirmCommission_FullMethodName,
+		FullMethod: SettlementService_ListCommissionManualAdjustments_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).ConfirmCommission(ctx, req.(*ConfirmCommissionRequest))
+		return srv.(SettlementServiceServer).ListCommissionManualAdjustments(ctx, req.(*ListCommissionManualAdjustmentsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SettlementService_PreviewCommissionPayment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PreviewCommissionPaymentRequest)
+func _SettlementService_CreateCommissionManualAdjustment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateCommissionManualAdjustmentRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(SettlementServiceServer).PreviewCommissionPayment(ctx, in)
+		return srv.(SettlementServiceServer).CreateCommissionManualAdjustment(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: SettlementService_PreviewCommissionPayment_FullMethodName,
+		FullMethod: SettlementService_CreateCommissionManualAdjustment_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).PreviewCommissionPayment(ctx, req.(*PreviewCommissionPaymentRequest))
+		return srv.(SettlementServiceServer).CreateCommissionManualAdjustment(ctx, req.(*CreateCommissionManualAdjustmentRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SettlementService_MarkCommissionPaid_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(MarkCommissionPaidRequest)
+func _SettlementService_DeleteCommissionManualAdjustment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteCommissionManualAdjustmentRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(SettlementServiceServer).MarkCommissionPaid(ctx, in)
+		return srv.(SettlementServiceServer).DeleteCommissionManualAdjustment(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: SettlementService_MarkCommissionPaid_FullMethodName,
+		FullMethod: SettlementService_DeleteCommissionManualAdjustment_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).MarkCommissionPaid(ctx, req.(*MarkCommissionPaidRequest))
+		return srv.(SettlementServiceServer).DeleteCommissionManualAdjustment(ctx, req.(*DeleteCommissionManualAdjustmentRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SettlementService_CancelCommission_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CancelCommissionRequest)
+func _SettlementService_ExportCommissionApplications_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExportCommissionApplicationsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(SettlementServiceServer).CancelCommission(ctx, in)
+		return srv.(SettlementServiceServer).ExportCommissionApplications(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: SettlementService_CancelCommission_FullMethodName,
+		FullMethod: SettlementService_ExportCommissionApplications_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).CancelCommission(ctx, req.(*CancelCommissionRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_CreateCommissionAdjustment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateCommissionAdjustmentRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).CreateCommissionAdjustment(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_CreateCommissionAdjustment_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).CreateCommissionAdjustment(ctx, req.(*CreateCommissionAdjustmentRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_ConfirmCommissionAdjustment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ConfirmCommissionAdjustmentRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).ConfirmCommissionAdjustment(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_ConfirmCommissionAdjustment_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).ConfirmCommissionAdjustment(ctx, req.(*ConfirmCommissionAdjustmentRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_MarkCommissionAdjustmentPaid_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(MarkCommissionAdjustmentPaidRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).MarkCommissionAdjustmentPaid(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_MarkCommissionAdjustmentPaid_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).MarkCommissionAdjustmentPaid(ctx, req.(*MarkCommissionAdjustmentPaidRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_CancelCommissionAdjustment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CancelCommissionAdjustmentRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).CancelCommissionAdjustment(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_CancelCommissionAdjustment_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).CancelCommissionAdjustment(ctx, req.(*CancelCommissionAdjustmentRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_ListCommissionAdjustments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListCommissionAdjustmentsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).ListCommissionAdjustments(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_ListCommissionAdjustments_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).ListCommissionAdjustments(ctx, req.(*ListCommissionAdjustmentsRequest))
+		return srv.(SettlementServiceServer).ExportCommissionApplications(ctx, req.(*ExportCommissionApplicationsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2706,24 +2188,6 @@ func _SettlementService_RejectCommissionApplication_Handler(srv interface{}, ctx
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(SettlementServiceServer).RejectCommissionApplication(ctx, req.(*RejectCommissionApplicationRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SettlementService_GetMyFeeSupplementAdjustmentSource_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetMyFeeSupplementAdjustmentSourceRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SettlementServiceServer).GetMyFeeSupplementAdjustmentSource(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SettlementService_GetMyFeeSupplementAdjustmentSource_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SettlementServiceServer).GetMyFeeSupplementAdjustmentSource(ctx, req.(*GetMyFeeSupplementAdjustmentSourceRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2868,12 +2332,8 @@ var SettlementService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _SettlementService_CreateCashflow_Handler,
 		},
 		{
-			MethodName: "ConfirmCashflow",
-			Handler:    _SettlementService_ConfirmCashflow_Handler,
-		},
-		{
-			MethodName: "CancelCashflow",
-			Handler:    _SettlementService_CancelCashflow_Handler,
+			MethodName: "DeleteCashflow",
+			Handler:    _SettlementService_DeleteCashflow_Handler,
 		},
 		{
 			MethodName: "ListVerificationCashflowCandidates",
@@ -2888,20 +2348,12 @@ var SettlementService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _SettlementService_ListVerifications_Handler,
 		},
 		{
-			MethodName: "ListCommissionVerificationCandidates",
-			Handler:    _SettlementService_ListCommissionVerificationCandidates_Handler,
-		},
-		{
-			MethodName: "ListCommissionNettingCandidates",
-			Handler:    _SettlementService_ListCommissionNettingCandidates_Handler,
-		},
-		{
 			MethodName: "CreateVerification",
 			Handler:    _SettlementService_CreateVerification_Handler,
 		},
 		{
-			MethodName: "ReverseVerification",
-			Handler:    _SettlementService_ReverseVerification_Handler,
+			MethodName: "DeleteVerification",
+			Handler:    _SettlementService_DeleteVerification_Handler,
 		},
 		{
 			MethodName: "ListNettings",
@@ -2920,36 +2372,12 @@ var SettlementService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _SettlementService_GetNetting_Handler,
 		},
 		{
-			MethodName: "ConfirmNetting",
-			Handler:    _SettlementService_ConfirmNetting_Handler,
-		},
-		{
-			MethodName: "CancelNetting",
-			Handler:    _SettlementService_CancelNetting_Handler,
-		},
-		{
-			MethodName: "ReverseNetting",
-			Handler:    _SettlementService_ReverseNetting_Handler,
-		},
-		{
-			MethodName: "ListCommissions",
-			Handler:    _SettlementService_ListCommissions_Handler,
-		},
-		{
-			MethodName: "ExportCommissions",
-			Handler:    _SettlementService_ExportCommissions_Handler,
+			MethodName: "DeleteNetting",
+			Handler:    _SettlementService_DeleteNetting_Handler,
 		},
 		{
 			MethodName: "ListCommissionEmployees",
 			Handler:    _SettlementService_ListCommissionEmployees_Handler,
-		},
-		{
-			MethodName: "ListCommissionCandidates",
-			Handler:    _SettlementService_ListCommissionCandidates_Handler,
-		},
-		{
-			MethodName: "GetCommission",
-			Handler:    _SettlementService_GetCommission_Handler,
 		},
 		{
 			MethodName: "ListCommissionRules",
@@ -2976,48 +2404,28 @@ var SettlementService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _SettlementService_CopyCommissionRule_Handler,
 		},
 		{
-			MethodName: "PreviewCommission",
-			Handler:    _SettlementService_PreviewCommission_Handler,
+			MethodName: "MarkCommissionApplicationsPaid",
+			Handler:    _SettlementService_MarkCommissionApplicationsPaid_Handler,
 		},
 		{
-			MethodName: "CreateCommission",
-			Handler:    _SettlementService_CreateCommission_Handler,
+			MethodName: "GetEmployeeCommissionEstimate",
+			Handler:    _SettlementService_GetEmployeeCommissionEstimate_Handler,
 		},
 		{
-			MethodName: "ConfirmCommission",
-			Handler:    _SettlementService_ConfirmCommission_Handler,
+			MethodName: "ListCommissionManualAdjustments",
+			Handler:    _SettlementService_ListCommissionManualAdjustments_Handler,
 		},
 		{
-			MethodName: "PreviewCommissionPayment",
-			Handler:    _SettlementService_PreviewCommissionPayment_Handler,
+			MethodName: "CreateCommissionManualAdjustment",
+			Handler:    _SettlementService_CreateCommissionManualAdjustment_Handler,
 		},
 		{
-			MethodName: "MarkCommissionPaid",
-			Handler:    _SettlementService_MarkCommissionPaid_Handler,
+			MethodName: "DeleteCommissionManualAdjustment",
+			Handler:    _SettlementService_DeleteCommissionManualAdjustment_Handler,
 		},
 		{
-			MethodName: "CancelCommission",
-			Handler:    _SettlementService_CancelCommission_Handler,
-		},
-		{
-			MethodName: "CreateCommissionAdjustment",
-			Handler:    _SettlementService_CreateCommissionAdjustment_Handler,
-		},
-		{
-			MethodName: "ConfirmCommissionAdjustment",
-			Handler:    _SettlementService_ConfirmCommissionAdjustment_Handler,
-		},
-		{
-			MethodName: "MarkCommissionAdjustmentPaid",
-			Handler:    _SettlementService_MarkCommissionAdjustmentPaid_Handler,
-		},
-		{
-			MethodName: "CancelCommissionAdjustment",
-			Handler:    _SettlementService_CancelCommissionAdjustment_Handler,
-		},
-		{
-			MethodName: "ListCommissionAdjustments",
-			Handler:    _SettlementService_ListCommissionAdjustments_Handler,
+			MethodName: "ExportCommissionApplications",
+			Handler:    _SettlementService_ExportCommissionApplications_Handler,
 		},
 		{
 			MethodName: "ListCommissionApplications",
@@ -3034,10 +2442,6 @@ var SettlementService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RejectCommissionApplication",
 			Handler:    _SettlementService_RejectCommissionApplication_Handler,
-		},
-		{
-			MethodName: "GetMyFeeSupplementAdjustmentSource",
-			Handler:    _SettlementService_GetMyFeeSupplementAdjustmentSource_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

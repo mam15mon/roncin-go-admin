@@ -50,11 +50,10 @@ const permissions = {
   financeCashflowUpdate: 'system.finance.cashflow.update',
   financeVerificationRead: 'system.finance.verification.read',
   financeVerificationCreate: 'system.finance.verification.create',
-  financeVerificationReverse: 'system.finance.verification.reverse',
+  financeVerificationDelete: 'system.finance.verification.delete',
   financeNettingRead: 'system.finance.netting.read',
   financeNettingCreate: 'system.finance.netting.create',
-  financeNettingConfirm: 'system.finance.netting.confirm',
-  financeNettingReverse: 'system.finance.netting.reverse',
+  financeNettingDelete: 'system.finance.netting.delete',
   financeCommissionRead: 'system.finance.commission.read',
   financeCommissionManage: 'system.finance.commission.manage',
   financeCommissionConfigure: 'system.finance.commission.configure',
@@ -264,16 +263,14 @@ export default function access(
       canOperateBusiness && has(permissions.financeVerificationRead),
     canCreateFinanceVerifications:
       canOperateBusiness && has(permissions.financeVerificationCreate),
-    canReverseFinanceVerifications:
-      canOperateBusiness && has(permissions.financeVerificationReverse),
+    canDeleteFinanceVerifications:
+      canOperateBusiness && has(permissions.financeVerificationDelete),
     canReadFinanceNettings:
       canOperateBusiness && has(permissions.financeNettingRead),
     canCreateFinanceNettings:
       canOperateBusiness && has(permissions.financeNettingCreate),
-    canConfirmFinanceNettings:
-      canOperateBusiness && has(permissions.financeNettingConfirm),
-    canReverseFinanceNettings:
-      canOperateBusiness && has(permissions.financeNettingReverse),
+    canDeleteFinanceNettings:
+      canOperateBusiness && has(permissions.financeNettingDelete),
     canReadFinanceCommissions:
       canOperateBusiness && has(permissions.financeCommissionRead),
     canManageFinanceCommissions:

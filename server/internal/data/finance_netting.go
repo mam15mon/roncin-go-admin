@@ -2,6 +2,8 @@ package data
 
 import (
 	"context"
+	"github.com/go-kratos/kratos/v3/errors"
+	"strings"
 	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
@@ -39,9 +41,6 @@ func (r *financeNettingRepo) List(ctx context.Context, organizationIDs []uuid.UU
 			financenettingent.SettlementPartyNameContainsFold(filter.Keyword), financenettingent.SearchKeywordsContainsFold(filter.Keyword), financenettingent.HasSettlementPartyWith(financePartyKeywordPredicate(filter.Keyword)),
 		))
 	}
-	if filter.Status != "" {
-		predicates = append(predicates, financenettingent.StatusEQ(financenettingent.Status(filter.Status)))
-	}
 	if filter.SettlementPartyID != nil {
 		predicates = append(predicates, financenettingent.SettlementPartyIDEQ(*filter.SettlementPartyID))
 	}
@@ -55,17 +54,8 @@ func (r *financeNettingRepo) List(ctx context.Context, organizationIDs []uuid.UU
 	}
 
 	total := int(matchedSummary.Count)
-	// 汇总口径只统计已确认对冲；草稿、已取消与已反转记录保留审计但不进入有效金额。
-	summaryPredicates := append([]predicate.FinanceNetting{}, predicates...)
-	summaryPredicates = append(summaryPredicates, financenettingent.StatusEQ(financenettingent.StatusCONFIRMED))
-
-	summaryQuery := client.FinanceNetting.Query().Where(summaryPredicates...)
-	confirmedCount, err := summaryQuery.Clone().Count(ctx)
-	if err != nil {
-		return nil, err
-	}
 	summaryRows := make([]financeNettingSummaryRow, 0)
-	if err := summaryQuery.Clone().
+	if err := query.Clone().
 		GroupBy(financenettingent.FieldBaseCurrency).
 		Aggregate(ent.As(ent.Sum(financenettingent.FieldBaseCurrencyAmount), "base_amount")).
 		Scan(ctx, &summaryRows); err != nil {
@@ -85,13 +75,16 @@ func (r *financeNettingRepo) List(ctx context.Context, organizationIDs []uuid.UU
 	if err != nil {
 		return nil, err
 	}
-	result := &biz.FinanceNettingListResult{MatchedSummary: matchedSummary, Items: make([]*biz.FinanceNetting, 0, len(items)), Total: int64(total), Summary: biz.FinanceNettingSummary{AmountsByBaseCurrency: amounts, ConfirmedCount: int64(confirmedCount)}}
+	result := &biz.FinanceNettingListResult{MatchedSummary: matchedSummary, Items: make([]*biz.FinanceNetting, 0, len(items)), Total: int64(total), Summary: biz.FinanceNettingSummary{AmountsByBaseCurrency: amounts}}
 	for _, item := range items {
 		converted, convertErr := financeNettingToBiz(item)
 		if convertErr != nil {
 			return nil, convertErr
 		}
 		result.Items = append(result.Items, converted)
+	}
+	if err := enrichNettingDeletion(ctx, client, result.Items); err != nil {
+		return nil, err
 	}
 	return result, nil
 }
@@ -112,7 +105,14 @@ func (r *financeNettingRepo) Get(ctx context.Context, organizationIDs []uuid.UUI
 	if err != nil {
 		return nil, mapEntError(err, biz.ErrFinanceNettingNotFound, nil)
 	}
-	return financeNettingToBiz(item)
+	result, err := financeNettingToBiz(item)
+	if err != nil {
+		return nil, err
+	}
+	if err := enrichNettingDeletion(ctx, client, []*biz.FinanceNetting{result}); err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 func (r *financeNettingRepo) GetByKey(ctx context.Context, organizationID uuid.UUID, idempotencyKey string) (*biz.FinanceNetting, error) {
@@ -149,7 +149,7 @@ func (r *financeNettingRepo) LockNetting(ctx context.Context, organizationIDs []
 		if err != nil {
 			return nil, mapEntError(err, biz.ErrFinanceNettingNotFound, nil)
 		}
-		orders, err := commissionEconomicAffectedOrderIDs(ctx, client, parent.OrganizationID, ids)
+		orders, err := financeSettlementOrderIDs(ctx, client, parent.OrganizationID, ids)
 		if err != nil {
 			return nil, err
 		}
@@ -248,7 +248,7 @@ func loadFinanceBillVerifiedAmounts(ctx context.Context, client *ent.Client, bil
 		return result, nil
 	}
 	allocations, err := client.FinanceVerificationAllocation.Query().
-		Where(verificationallocationent.BillIDIn(billIDs...), verificationallocationent.ActiveEQ(true)).All(ctx)
+		Where(verificationallocationent.BillIDIn(billIDs...)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -268,7 +268,7 @@ func loadFinanceBillNettedAmounts(ctx context.Context, client *ent.Client, billI
 		return result, nil
 	}
 	allocations, err := client.FinanceNettingAllocation.Query().
-		Where(financenettingallocationent.BillIDIn(billIDs...), financenettingallocationent.ActiveEQ(true)).All(ctx)
+		Where(financenettingallocationent.BillIDIn(billIDs...)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -290,7 +290,7 @@ func (r *financeNettingRepo) LockNettingBills(ctx context.Context, organizationI
 		return nil, err
 	}
 	if _, transactional := transactionFromContext(ctx); transactional {
-		orders, err := commissionEconomicAffectedOrderIDs(ctx, client, organizationID, billIDs)
+		orders, err := financeSettlementOrderIDs(ctx, client, organizationID, billIDs)
 		if err != nil {
 			return nil, err
 		}
@@ -366,7 +366,7 @@ func (r *financeNettingRepo) Create(ctx context.Context, organizationID, _ uuid.
 		_, err = tx.FinanceNetting.Create().
 			SetID(netting.ID).SetOrganizationID(organizationID).SetNettingNo(netting.NettingNo).
 			SetIdempotencyKey(netting.IdempotencyKey).SetRequestHash(netting.RequestHash).
-			SetNillableCorrectionRequestID(netting.CorrectionRequestID).SetNillableBatchID(netting.BatchID).SetStatus(financenettingent.StatusDRAFT).
+			SetNillableCorrectionRequestID(netting.CorrectionRequestID).SetNillableBatchID(netting.BatchID).SetEffectiveAt(now).
 			SetSettlementPartyID(netting.SettlementPartyID).SetSettlementPartyName(netting.SettlementPartyName).
 			SetCurrency(netting.Currency).SetAmount(netting.Amount.StringFixed(8)).
 			SetBaseCurrency(netting.BaseCurrency).SetBaseCurrencyAmount(netting.BaseCurrencyAmount.StringFixed(8)).
@@ -381,11 +381,13 @@ func (r *financeNettingRepo) Create(ctx context.Context, organizationID, _ uuid.
 			builders = append(builders, tx.FinanceNettingAllocation.Create().
 				SetNillableSourceFeeID(allocation.SourceFeeID).SetID(allocation.ID).SetNettingID(netting.ID).SetBillID(allocation.BillID).SetBillNo(allocation.BillNo).
 				SetDirection(financenettingallocationent.Direction(allocation.Direction)).
-				SetAmount(allocation.Amount.StringFixed(8)).SetBaseCurrencyAmount(allocation.BaseCurrencyAmount.StringFixed(8)).
-				SetActive(false))
+				SetAmount(allocation.Amount.StringFixed(8)).SetBaseCurrencyAmount(allocation.BaseCurrencyAmount.StringFixed(8)))
 		}
 		if _, err = tx.FinanceNettingAllocation.CreateBulk(builders...).Save(ctx); err != nil {
 			return mapEntConstraint(err, "netting_allocation_pair_unique", biz.ErrFinanceNettingInvalid)
+		}
+		if err := validateFinanceCorrectionCoverages(ctx, tx.Client(), nettingBillIDs(netting)); err != nil {
+			return err
 		}
 		return writeAudit(ctx, tx.AuditLog, audit)
 	}); err != nil {
@@ -397,170 +399,84 @@ func (r *financeNettingRepo) Create(ctx context.Context, organizationID, _ uuid.
 	return r.Get(ctx, []uuid.UUID{organizationID}, netting.ID)
 }
 
-func (r *financeNettingRepo) Confirm(ctx context.Context, organizationID, actorID, id uuid.UUID, expectedVersion uint64, audit *biz.AuditEvent) (*biz.FinanceNetting, error) {
-	if err := r.data.WithinTransaction(ctx, func(txCtx context.Context) error {
-		return r.data.WithTx(txCtx, func(tx *ent.Tx) error {
-			ctx := txCtx
-			locked, err := r.LockNetting(ctx, []uuid.UUID{organizationID}, id)
-			if err != nil {
-				return err
-			}
-			ids := make([]uuid.UUID, 0, len(locked.Allocations))
-			for _, allocation := range locked.Allocations {
-				ids = append(ids, allocation.BillID)
-			}
-			facts, err := r.LockNettingBills(ctx, organizationID, ids)
-			if err != nil {
-				return err
-			}
-			if err := biz.ValidateFinanceNettingConfirmation(locked, facts); err != nil {
-				return err
-			}
-			item, err := tx.FinanceNetting.Query().Where(financenettingent.IDEQ(id), financenettingent.OrganizationIDEQ(organizationID)).ForUpdate().Only(ctx)
-			if err != nil {
-				return mapEntError(err, biz.ErrFinanceNettingNotFound, nil)
-			}
-			if item.Version != expectedVersion {
-				return biz.ErrFinanceNettingVersionConflict
-			}
-			if item.Status != financenettingent.StatusDRAFT {
-				return biz.ErrFinanceNettingTransition
-			}
-			// 草稿不冻结账单汇率：批量建账后仍可修改草稿账单日期。
-			// 确认按当前已锁账单快照重算双端本位币，再使分摊生效。
-			billByID := make(map[uuid.UUID]*biz.FinanceNettingBill, len(facts))
-			for _, bill := range facts {
-				billByID[bill.ID] = bill
-			}
-			receivableBase, payableBase := decimal.Zero, decimal.Zero
-			for _, allocation := range locked.Allocations {
-				bill := billByID[allocation.BillID]
-				if bill.BaseCurrency != locked.BaseCurrency || !bill.ExchangeRate.IsPositive() {
-					return biz.ErrFinanceNettingMismatch
-				}
-				base := allocation.Amount.Mul(bill.ExchangeRate).RoundBank(8)
-				if err := tx.FinanceNettingAllocation.UpdateOneID(allocation.ID).SetBaseCurrencyAmount(base.StringFixed(8)).Exec(ctx); err != nil {
-					return err
-				}
-				if allocation.Direction == biz.OrderFeeReceivable {
-					receivableBase = receivableBase.Add(base)
-				} else {
-					payableBase = payableBase.Add(base)
-				}
-			}
-			// 分摊在确认时才生效；生效后立即参与账单可用余额计算。
-			if _, err = tx.FinanceNettingAllocation.Update().Where(financenettingallocationent.NettingIDEQ(id), financenettingallocationent.ActiveEQ(false)).SetActive(true).Save(ctx); err != nil {
-				return err
-			}
-			now := time.Now().UTC()
-			if _, err = tx.FinanceNetting.UpdateOneID(id).
-				SetBaseCurrencyAmount(receivableBase.StringFixed(8)).SetPayableBaseAmount(payableBase.StringFixed(8)).
-				SetExchangeGainLoss(payableBase.Sub(receivableBase).StringFixed(8)).
-				SetStatus(financenettingent.StatusCONFIRMED).SetConfirmedAt(now).SetConfirmedBy(actorID).
-				SetVersion(item.Version + 1).Save(ctx); err != nil {
-				return err
-			}
-			if err := validateFinanceCorrectionCoverages(ctx, tx.Client(), ids); err != nil {
-				return err
-			}
-			if err := reconcileCommissionEconomicSource(ctx, tx.Client(), organizationID, actorID, "NETTING_CONFIRM", id, expectedVersion+1); err != nil {
-				return err
-			}
-			return writeAudit(ctx, tx.AuditLog, audit)
+func nettingBillIDs(item *biz.FinanceNetting) []uuid.UUID {
+	ids := make([]uuid.UUID, 0, len(item.Allocations))
+	for _, row := range item.Allocations {
+		ids = append(ids, row.BillID)
+	}
+	return ids
+}
+
+func enrichNettingDeletion(ctx context.Context, client *ent.Client, items []*biz.FinanceNetting) error {
+	var ids []uuid.UUID
+	for _, item := range items {
+		ids = append(ids, nettingBillIDs(item)...)
+	}
+	latest, err := latestFinanceSettlementsOnBills(ctx, client, uniqueSortedUUIDs(ids))
+	if err != nil {
+		return err
+	}
+	for _, item := range items {
+		blockers := financeSettlementBlockers(latest, nettingBillIDs(item), biz.FinanceSettlementEvent{
+			SourceType: "NETTING", SourceID: item.ID, EffectiveAt: item.EffectiveAt,
 		})
-	}); err != nil {
-		return nil, err
+		item.CanDelete = len(blockers) == 0
+		item.DeleteBlockedReason = financeSettlementDeletionReason(blockers)
 	}
-	return r.Get(ctx, []uuid.UUID{organizationID}, id)
+	return nil
 }
 
-func (r *financeNettingRepo) Cancel(ctx context.Context, organizationID, actorID, id uuid.UUID, expectedVersion uint64, reason string, audit *biz.AuditEvent) (*biz.FinanceNetting, error) {
-	if err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		item, err := tx.FinanceNetting.Query().Where(financenettingent.IDEQ(id), financenettingent.OrganizationIDEQ(organizationID)).ForUpdate().Only(ctx)
+func (r *financeNettingRepo) Delete(ctx context.Context, orgs []uuid.UUID, actor, id uuid.UUID, version uint64) error {
+	return r.data.WithinTransaction(ctx, func(txCtx context.Context) error {
+		item, err := r.LockNetting(txCtx, orgs, id)
 		if err != nil {
-			return mapEntError(err, biz.ErrFinanceNettingNotFound, nil)
+			return err
 		}
-		if item.Version != expectedVersion {
+		if item.Version != version {
 			return biz.ErrFinanceNettingVersionConflict
 		}
-		// 只有未生效草稿可以取消；已确认对冲必须走反转恢复双方余额。
-		if item.Status != financenettingent.StatusDRAFT {
-			return biz.ErrFinanceNettingTransition
-		}
-		now := time.Now().UTC()
-		if _, err = tx.FinanceNetting.UpdateOneID(id).
-			SetStatus(financenettingent.StatusCANCELLED).SetCancelledAt(now).SetCancelledBy(actorID).
-			SetCancellationReason(reason).SetVersion(item.Version + 1).Save(ctx); err != nil {
-			return err
-		}
-		return writeAudit(ctx, tx.AuditLog, audit)
-	}); err != nil {
-		return nil, err
-	}
-	return r.Get(ctx, []uuid.UUID{organizationID}, id)
-}
-
-// Reverse 沿用创建/确认的锁顺序（先对冲单后分摊），反转后分摊失效、双方账单未结余额恢复。
-// 账单余额由有效分摊派生，反转不需要改写账单行，也不触碰发票与账单折算快照。
-// 来源为该对冲单的提成在同一事务内执行与反核销同款处理：未支付取消、有已支付
-// 敞口生成 CONFIRMED 冲减调整（Clawback）。
-func (r *financeNettingRepo) Reverse(ctx context.Context, organizationID, actorID, id uuid.UUID, expectedVersion uint64, reason string, audit *biz.AuditEvent) (*biz.FinanceNetting, error) {
-	if err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		// 1. 只读解析本次反转涉及的订单：分摊 → 账单 → 账单行。
-		allocations, resolveErr := tx.FinanceNettingAllocation.Query().
-			Where(financenettingallocationent.NettingIDEQ(id)).
-			All(ctx)
-		if resolveErr != nil {
-			return resolveErr
-		}
-		billIDs := make([]uuid.UUID, 0, len(allocations))
-		for _, allocation := range allocations {
-			billIDs = append(billIDs, allocation.BillID)
-		}
-		affectedOrderIDs, resolveErr := commissionEconomicAffectedOrderIDs(ctx, tx.Client(), organizationID, billIDs)
-		if resolveErr != nil {
-			return resolveErr
-		}
-		// 2. Order 优先固定锁序：仅用于与自动锁定线性化，不施加业务内容门禁，
-		//    订单已锁定不得阻止财务反转。
-		if lockErr := lockOrdersForFinanceReversal(ctx, tx, affectedOrderIDs); lockErr != nil {
-			return lockErr
-		}
-		if err := validateFinanceEconomicOrderSet(ctx, tx.Client(), organizationID, billIDs, affectedOrderIDs); err != nil {
-			return err
-		}
-		// 3. 锁定来源单并重验版本、状态。
-		item, err := tx.FinanceNetting.Query().Where(financenettingent.IDEQ(id), financenettingent.OrganizationIDEQ(organizationID)).ForUpdate().Only(ctx)
+		client, err := r.data.client(txCtx)
 		if err != nil {
-			return mapEntError(err, biz.ErrFinanceNettingNotFound, nil)
+			return err
 		}
-		if item.Version != expectedVersion {
+		bills := uniqueSortedUUIDs(nettingBillIDs(item))
+		if _, err := client.FinanceBill.Query().Where(financebillent.IDIn(bills...), financebillent.OrganizationIDEQ(item.OrganizationID)).
+			Order(financebillent.ByID()).ForUpdate().All(txCtx); err != nil {
+			return err
+		}
+		blockers, err := laterFinanceSettlementBlockers(txCtx, client, bills, biz.FinanceSettlementEvent{
+			SourceType: "NETTING", SourceID: id, EffectiveAt: item.EffectiveAt,
+		})
+		if err != nil {
+			return err
+		}
+		if len(blockers) != 0 {
+			return errors.Conflict(biz.ErrFinanceNettingDeleteBlocked.Reason, financeSettlementDeletionReason(blockers))
+		}
+		count, err := client.FinanceNettingAllocation.Delete().Where(financenettingallocationent.NettingIDEQ(id)).Exec(txCtx)
+		if err != nil {
+			return err
+		}
+		if count != len(item.Allocations) {
 			return biz.ErrFinanceNettingVersionConflict
 		}
-		if item.Status != financenettingent.StatusCONFIRMED {
-			return biz.ErrFinanceNettingTransition
-		}
-
-		if _, err = tx.FinanceNettingAllocation.Update().Where(financenettingallocationent.NettingIDEQ(id), financenettingallocationent.ActiveEQ(true)).SetActive(false).Save(ctx); err != nil {
+		if err := client.FinanceNetting.DeleteOneID(id).Exec(txCtx); err != nil {
 			return err
 		}
-		now := time.Now().UTC()
-		if _, err = tx.FinanceNetting.UpdateOneID(id).
-			SetStatus(financenettingent.StatusREVERSED).SetReversedAt(now).SetReversedBy(actorID).
-			SetReversalReason(reason).SetVersion(item.Version + 1).Save(ctx); err != nil {
+		if err := validateFinanceCorrectionCoverages(txCtx, client, bills); err != nil {
 			return err
 		}
-		if err := validateFinanceCorrectionCoverages(ctx, tx.Client(), billIDs); err != nil {
-			return err
+		numbers := make([]string, 0, len(item.Allocations))
+		for _, row := range item.Allocations {
+			numbers = append(numbers, row.BillNo)
 		}
-		if err := reconcileCommissionEconomicSource(ctx, tx.Client(), organizationID, actorID, "NETTING_REVERSE", id, expectedVersion+1); err != nil {
-			return err
-		}
-		return writeAudit(ctx, tx.AuditLog, audit)
-	}); err != nil {
-		return nil, err
-	}
-	return r.Get(ctx, []uuid.UUID{organizationID}, id)
+		return writeAudit(txCtx, client.AuditLog, &biz.AuditEvent{
+			OrganizationID: &item.OrganizationID, UserID: &actor, Action: "finance.netting.delete", Result: "success",
+			ResourceType: "finance_netting", ResourceID: id.String(),
+			Details: map[string]string{"netting_no": item.NettingNo, "settlement_party": item.SettlementPartyName,
+				"currency": item.Currency, "amount": item.Amount.StringFixed(8), "bill_nos": strings.Join(numbers, ",")},
+		})
+	})
 }
 
 func financeNettingToBiz(item *ent.FinanceNetting) (*biz.FinanceNetting, error) {
@@ -582,14 +498,12 @@ func financeNettingToBiz(item *ent.FinanceNetting) (*biz.FinanceNetting, error) 
 	}
 	result := &biz.FinanceNetting{
 		CorrectionRequestID: item.CorrectionRequestID, ID: item.ID, OrganizationID: item.OrganizationID, BatchID: item.BatchID, NettingNo: item.NettingNo,
-		IdempotencyKey: item.IdempotencyKey, RequestHash: item.RequestHash, Status: biz.FinanceNettingStatus(item.Status),
+		IdempotencyKey: item.IdempotencyKey, RequestHash: item.RequestHash,
 		SettlementPartyID: item.SettlementPartyID, SettlementPartyName: item.SettlementPartyName,
 		Currency: item.Currency, Amount: amount, BaseCurrency: item.BaseCurrency, BaseCurrencyAmount: baseAmount,
 		PayableBaseAmount: payableBaseAmount, ExchangeGainLoss: exchangeGainLoss,
 		Note: item.Note, Version: item.Version,
-		ConfirmedAt: item.ConfirmedAt, ConfirmedBy: item.ConfirmedBy,
-		CancelledAt: item.CancelledAt, CancelledBy: item.CancelledBy, CancellationReason: item.CancellationReason,
-		ReversedAt: item.ReversedAt, ReversedBy: item.ReversedBy, ReversalReason: item.ReversalReason,
+		EffectiveAt: item.EffectiveAt,
 		Allocations: make([]*biz.FinanceNettingAllocation, 0, len(item.Edges.Allocations)),
 		CreatedAt:   item.CreatedAt, UpdatedAt: item.UpdatedAt,
 	}
@@ -611,7 +525,6 @@ func financeNettingToBiz(item *ent.FinanceNetting) (*biz.FinanceNetting, error) 
 		result.Allocations = append(result.Allocations, &biz.FinanceNettingAllocation{
 			SourceFeeID: allocation.SourceFeeID, ID: allocation.ID, NettingID: allocation.NettingID, BillID: allocation.BillID, BillNo: allocation.BillNo,
 			Direction: biz.OrderFeeDirection(allocation.Direction), Amount: allocationAmount, BaseCurrencyAmount: allocationBaseAmount,
-			Active: allocation.Active,
 		})
 	}
 	return result, nil

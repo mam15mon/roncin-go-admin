@@ -18,7 +18,7 @@ type LedgerProps = {
   customSearch: ReactElement<{
     initialValues: Record<string, unknown>;
     onReset: () => void;
-    onSearch: (v: { direction: string; status: string }) => void;
+    onSearch: (v: { direction: string; status?: string }) => void;
   }>;
   pagination: { defaultCurrent: number; defaultPageSize: number };
   request: (p: {
@@ -161,7 +161,6 @@ describe('流水原生搜索恢复消费', () => {
     );
     expect(state.ledger?.customSearch.props.initialValues).toMatchObject({
       direction: 'PAYABLE',
-      status: '2',
     });
     expect(state.ledger?.pagination).toMatchObject({
       defaultCurrent: 2,
@@ -175,7 +174,7 @@ describe('流水原生搜索恢复消费', () => {
         page: 2,
         pageSize: 20,
         direction: 'PAYABLE',
-        status: 2,
+
         organizationId: 'workspace-org',
       }),
       { skipErrorHandler: true },
@@ -186,13 +185,12 @@ describe('流水原生搜索恢复消费', () => {
         current: 1,
         pageSize: 20,
         direction: 'PAYABLE',
-        status: '2',
       });
     });
     expect(settlementServiceListCashflows).toHaveBeenLastCalledWith(
       expect.objectContaining({
         direction: undefined,
-        status: undefined,
+
         organizationId: 'workspace-org',
       }),
       { skipErrorHandler: true },
@@ -200,14 +198,13 @@ describe('流水原生搜索恢复消费', () => {
     act(() =>
       state.ledger?.customSearch.props.onSearch({
         direction: 'RECEIVABLE',
-        status: '1',
       }),
     );
     await act(async () => {
       await state.ledger?.request({ current: 1, pageSize: 20 });
     });
     expect(settlementServiceListCashflows).toHaveBeenLastCalledWith(
-      expect.objectContaining({ direction: 'RECEIVABLE', status: 1 }),
+      expect.objectContaining({ direction: 'RECEIVABLE' }),
       { skipErrorHandler: true },
     );
   });

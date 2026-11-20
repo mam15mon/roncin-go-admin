@@ -15,7 +15,7 @@ describe('nettings 台账导出字段', () => {
       createdAt: '2026-10-17T14:44:52Z',
       note: '备注,含"引号"\n第二行',
       nettingNo: 'N001',
-      status: 4,
+
       amount: '-3.50000000',
       baseCurrencyAmount: '-23.41000000',
       payableBaseAmount: '-23.51000000',
@@ -29,9 +29,9 @@ describe('nettings 台账导出字段', () => {
         },
       ],
       batchNo: 'BAT001',
-      confirmedAt: '2026-10-17T14:44:52Z',
-      cancelledAt: '2026-10-17T14:44:52Z',
-      reversedAt: '2026-10-17T14:44:52Z',
+
+
+
     };
     const values = Object.fromEntries(
       nettingExportColumns.map((column) => [column.header, column.value(row)]),
@@ -43,7 +43,7 @@ describe('nettings 台账导出字段', () => {
       创建时间: '2026-10-17 22:44:52',
       备注: '备注,含"引号"\n第二行',
       对冲单号: 'N001',
-      状态: '已反转',
+
       抵销金额: '-3.50',
       应收本币抵销额: '-23.41',
       应付本币抵销额: '-23.51',
@@ -51,13 +51,13 @@ describe('nettings 台账导出字段', () => {
       分摊数: 2,
       关联批次: 'BAT001',
       关联账单: 'B001；B002',
-      确认时间: '2026-10-17 22:44:52',
-      取消时间: '2026-10-17 22:44:52',
-      反转时间: '2026-10-17 22:44:52',
+
+
+
     });
     expect(
       new Set(nettingExportColumns.map((column) => column.header)).size,
-    ).toBe(17);
+    ).toBe(13);
     const csv = serializeCsv(
       [row, { ...row, currency: 'EUR', baseCurrency: 'HKD' }],
       nettingExportColumns,

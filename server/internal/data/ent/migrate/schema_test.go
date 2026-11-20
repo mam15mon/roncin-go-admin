@@ -33,10 +33,6 @@ func TestGeneratedMigrateTables_CheckConstraints(t *testing.T) {
 			expectedChecks: map[string]string{"order_fee_review_events_action_check": "action IN ('SUBMIT','WITHDRAW','APPROVE','REJECT','REVOKE','SUPPLEMENT_APPROVE','CORRECTION_APPROVE')"},
 		},
 		{
-			tableName: "finance_commission_adjustments", table: FinanceCommissionAdjustmentsTable,
-			expectedChecks: map[string]string{"commission_adjustment_execution_check": "(execution_method IS NULL AND parent_payment_id IS NULL) OR (execution_method = 'OFFSET_WITH_PARENT' AND parent_payment_id = commission_id) OR (execution_method = 'SEPARATE' AND parent_payment_id IS NULL)"},
-		},
-		{
 			tableName: "order_attachment_assets",
 			table:     OrderAttachmentAssetsTable,
 			expectedChecks: map[string]string{
@@ -105,29 +101,10 @@ func TestGeneratedMigrateTables_CheckConstraints(t *testing.T) {
 			tableName: "finance_nettings",
 			table:     FinanceNettingsTable,
 			expectedChecks: map[string]string{
-				"financenetting_status_check":                     "status IN ('DRAFT', 'CONFIRMED', 'CANCELLED', 'REVERSED')",
+
 				"financenetting_amount_positive":                  "amount > 0",
 				"financenetting_base_amount_non_negative":         "base_currency_amount >= 0",
 				"financenetting_payable_base_amount_non_negative": "payable_base_amount >= 0",
-			},
-		},
-		{
-			tableName: "finance_commission_adjustments",
-			table:     FinanceCommissionAdjustmentsTable,
-			expectedChecks: map[string]string{
-				"commission_adjustment_amount_positive":           "amount > 0",
-				"commission_adjustment_direction_check":           "direction IN ('INCREASE', 'DECREASE')",
-				"commission_adjustment_source_supplement_check":   "(source_type = 'LOCKED_FEE_SUPPLEMENT' AND source_fee_supplement_request_id IS NOT NULL) OR (source_type <> 'LOCKED_FEE_SUPPLEMENT' AND source_fee_supplement_request_id IS NULL)",
-				"commission_adjustment_source_type_check":         "source_type IN ('MANUAL', 'VERIFICATION_REVERSAL', 'NETTING_REVERSAL', 'LOCKED_FEE_SUPPLEMENT','FEE_CORRECTION','ECONOMIC_REALLOCATION','FEE_MUTATION')",
-				"commission_adjustment_source_fee_mutation_check": "source_type <> 'FEE_MUTATION' OR (source_verification_id IS NULL AND source_netting_id IS NULL)",
-				"commission_adjustment_status_check":              "status IN ('DRAFT', 'CONFIRMED', 'PAID', 'CANCELLED')",
-			},
-		},
-		{
-			tableName: "finance_commission_lines",
-			table:     FinanceCommissionLinesTable,
-			expectedChecks: map[string]string{
-				"finance_commission_lines_snapshot_consistency_check": "(snapshot_status IS NULL AND total_receivable_snapshot IS NULL AND total_payable_snapshot IS NULL AND snapshot_source IS NULL AND snapshot_backfill_version IS NULL AND snapshot_evidence_hash IS NULL AND snapshot_unavailable_reason_code IS NULL) OR (snapshot_status = 'READY' AND total_receivable_snapshot IS NOT NULL AND total_payable_snapshot IS NOT NULL AND snapshot_unavailable_reason_code IS NULL AND snapshot_source IS NOT NULL AND ((snapshot_source = 'NATIVE' AND snapshot_backfill_version IS NULL AND snapshot_evidence_hash IS NULL) OR (snapshot_source = 'MIGRATED' AND snapshot_backfill_version IS NOT NULL AND snapshot_evidence_hash IS NOT NULL))) OR (snapshot_status = 'UNAVAILABLE' AND total_receivable_snapshot IS NULL AND total_payable_snapshot IS NULL AND snapshot_source IS NULL AND snapshot_backfill_version IS NULL AND snapshot_evidence_hash IS NULL AND snapshot_unavailable_reason_code IS NOT NULL)",
 			},
 		},
 		{
@@ -143,8 +120,8 @@ func TestGeneratedMigrateTables_CheckConstraints(t *testing.T) {
 			tableName: "finance_commission_applications",
 			table:     FinanceCommissionApplicationsTable,
 			expectedChecks: map[string]string{
-				"finance_commission_applications_status_check":                             "status IN ('PENDING_REVIEW', 'REJECTED', 'APPROVED')",
-				"finance_commission_applications_commission_count_non_negative":            "commission_count >= 0",
+				"finance_commission_applications_status_check":                             "status IN ('PENDING_REVIEW', 'REJECTED', 'APPROVED', 'PAID')",
+				"finance_commission_applications_commission_count_non_negative":            "line_count >= 0",
 				"finance_commission_applications_total_commission_amount_non_negative":     "total_commission_amount >= 0",
 				"finance_commission_applications_total_cny_commission_amount_non_negative": "total_cny_commission_amount >= 0",
 			},
@@ -153,8 +130,7 @@ func TestGeneratedMigrateTables_CheckConstraints(t *testing.T) {
 			tableName: "finance_commission_application_lines",
 			table:     FinanceCommissionApplicationLinesTable,
 			expectedChecks: map[string]string{
-				"finance_commission_application_lines_commission_amount_non_negative":     "commission_amount >= 0",
-				"finance_commission_application_lines_cny_commission_amount_non_negative": "cny_commission_amount >= 0",
+				"commission_application_line_kind": "(line_type='ORDER' AND order_id IS NOT NULL AND manual_adjustment_id IS NULL) OR (line_type='MANUAL' AND order_id IS NULL AND manual_adjustment_id IS NOT NULL)",
 			},
 		},
 		{
@@ -169,7 +145,7 @@ func TestGeneratedMigrateTables_CheckConstraints(t *testing.T) {
 			tableName: "notification_deliveries",
 			table:     NotificationDeliveriesTable,
 			expectedChecks: map[string]string{
-				"notification_deliveries_template_check": "template IN ('ORDER_PERSONNEL_ASSIGNED', 'USER_AUTHORIZED', 'DINGTALK_REGISTRATION_PENDING', 'DINGTALK_REGISTRATION_REJECTED', 'DINGTALK_INVITATION_ACTIVATED', 'EXCHANGE_RATE_WEEKLY_REMINDER', 'FEE_SUPPLEMENT_APPROVAL_PENDING', 'COMMISSION_DECREASE_SUGGESTED', 'FEE_REVIEW_PENDING', 'FEE_REVIEW_RESULT')",
+				"notification_deliveries_template_check": "template IN ('ORDER_PERSONNEL_ASSIGNED', 'USER_AUTHORIZED', 'DINGTALK_REGISTRATION_PENDING', 'DINGTALK_REGISTRATION_REJECTED', 'DINGTALK_INVITATION_ACTIVATED', 'EXCHANGE_RATE_WEEKLY_REMINDER', 'FEE_SUPPLEMENT_APPROVAL_PENDING', 'FEE_REVIEW_PENDING', 'FEE_REVIEW_RESULT')",
 			},
 		},
 		{

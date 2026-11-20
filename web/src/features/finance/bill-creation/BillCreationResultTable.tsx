@@ -111,7 +111,7 @@ export default function BillCreationResultTable({
       title: '状态',
       dataIndex: 'status',
       width: 90,
-      render: () => <Tag color="default">草稿</Tag>,
+      render: () => <Tag color="green">已生效</Tag>,
     },
     { title: '结算单位', dataIndex: 'settlementPartyName' },
     { title: '币种', dataIndex: 'currency', width: 80 },
@@ -247,7 +247,7 @@ export default function BillCreationResultTable({
             }}
           >
             对冲结算单
-            <HintTip content="对冲结算单初始为草稿；请在对冲管理中确认对冲单，抵销才会占用账单余额。" />
+            <HintTip content="对冲已生效，双方账单余额已按抵销额扣减。" />
           </div>
           <div
             style={{

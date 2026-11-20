@@ -17,7 +17,6 @@ import (
 	financebilllineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	financeinvoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	financeinvoicebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
-	financenettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	nettingallocent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	orderfeeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
@@ -592,7 +591,7 @@ func TestFinanceBillFeeUpdatePostgres(t *testing.T) {
 			}
 			_, createErr := tx.FinanceVerificationAllocation.Create().SetVerificationID(verification.ID).SetCashflowID(cash.ID).SetBillID(locked.ID).
 				SetCashflowNo(cash.FlowNo).SetBillNo(locked.BillNo).SetAmount("50.00000000").SetBillBaseAmount("50.00000000").SetCashflowBaseAmount("50.00000000").
-				SetExchangeGainLoss("0.00000000").SetActive(true).Save(ctx)
+				SetExchangeGainLoss("0.00000000").Save(ctx)
 			return createErr
 		})
 		hold.waitLocked(t)
@@ -631,40 +630,17 @@ func TestFinanceBillFeeUpdatePostgres(t *testing.T) {
 			t.Fatalf("对冲侧读取=%#v", bills)
 		}
 
-		// 草稿对冲同样阻止增删；对冲确认先获锁时增删等待后看到已确认对冲，拒绝。
 		entBill := f.entBill(bill.ID)
-		draft, _ := f.createNetting("draft", financenettingent.StatusDRAFT, entBill, "10", false)
+		n, _ := f.createNetting("effective", "CONFIRMED", entBill, "10", true)
 		if _, err := f.update(bill.ID, 2, nil, []uuid.UUID{extra}); !errors.Is(err, biz.ErrFinanceBillFeesLocked) {
-			t.Fatalf("草稿对冲应阻止增删: %v", err)
+			t.Fatalf("对冲应锁定: %v", err)
 		}
-		hold := holdTransaction(data, func(ctx context.Context, tx *ent.Tx) error {
-			if _, lockErr := lockBillLikeFinanceWriter(ctx, tx, f.organizationID, bill.ID); lockErr != nil {
-				return lockErr
-			}
-			if _, updateErr := tx.FinanceNetting.UpdateOneID(draft.ID).SetStatus(financenettingent.StatusCONFIRMED).SetConfirmedAt(time.Now()).Save(ctx); updateErr != nil {
-				return updateErr
-			}
-			_, updateErr := tx.FinanceNettingAllocation.Update().Where(nettingallocent.NettingIDEQ(draft.ID)).SetActive(true).Save(ctx)
-			return updateErr
-		})
-		hold.waitLocked(t)
-		done := f.updateAsync(bill.ID, 2, nil, []uuid.UUID{extra})
-		requireBlocked(t, done)
-		hold.commit(t)
-		err := awaitResult(t, done)
-		if !errors.Is(err, biz.ErrFinanceBillFeesLocked) {
-			t.Fatalf("对冲确认后增删应锁定: %v", err)
-		}
-		facts, factErr := billFeeLockFacts(f.ctx, data.db, bill.ID)
-		if factErr != nil || !equalFeeLockFacts(facts, []biz.FinanceBillFeeLockFact{biz.FinanceBillFeeLockNetting}) {
-			t.Fatalf("锁定事实=%v（%v）", facts, factErr)
-		}
-		// 撤销对冲（分摊失效、对冲反转）后恢复增删。
-		data.db.FinanceNettingAllocation.Update().Where(nettingallocent.NettingIDEQ(draft.ID)).SetActive(false).ExecX(f.ctx)
-		data.db.FinanceNetting.UpdateOneID(draft.ID).SetStatus(financenettingent.StatusREVERSED).SetReversedAt(time.Now()).ExecX(f.ctx)
+		data.db.FinanceNettingAllocation.Delete().Where(nettingallocent.NettingIDEQ(n.ID)).ExecX(f.ctx)
+		data.db.FinanceNetting.DeleteOneID(n.ID).ExecX(f.ctx)
 		if _, err := f.update(bill.ID, 2, nil, []uuid.UUID{extra}); err != nil {
-			t.Fatalf("对冲撤销后应恢复增删: %v", err)
+			t.Fatal(err)
 		}
+
 	})
 
 	t.Run("增删与删除账单并发只有一方成功", func(t *testing.T) {

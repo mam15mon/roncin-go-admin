@@ -13,7 +13,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	financeinvoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	financeinvoicebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
-	financenettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	verificationallocent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 )
 
@@ -100,13 +99,11 @@ func TestFinanceBillProgressProjectionPostgres(t *testing.T) {
 	addInvoice("invoiced-only", invoicedOnly, "100")
 	completed := newBill("completed")
 	verify("completed", completed, "40")
-	f.createNetting("completed", financenettingent.StatusCONFIRMED, completed, "60", true)
+	f.createNetting("completed", "CONFIRMED", completed, "60", true)
 	addInvoice("completed", completed, "100")
 	partial := newBill("partial")
 	verify("partial", partial, "40")
 	addInvoice("partial", partial, "30")
-	draftNetting := newBill("draft-netting")
-	f.createNetting("draft-netting", financenettingent.StatusDRAFT, draftNetting, "100", false)
 
 	expected := map[uuid.UUID]struct {
 		settlement biz.FinanceBillSettlementProgress
@@ -120,12 +117,10 @@ func TestFinanceBillProgressProjectionPostgres(t *testing.T) {
 		invoicedOnly.ID: {biz.FinanceBillSettlementUnsettled, biz.FinanceBillInvoiceFull, false, []biz.FinanceBillFeeLockFact{biz.FinanceBillFeeLockInvoice}, true},
 		completed.ID:    {biz.FinanceBillSettlementSettled, biz.FinanceBillInvoiceFull, true, []biz.FinanceBillFeeLockFact{biz.FinanceBillFeeLockInvoice, biz.FinanceBillFeeLockVerification, biz.FinanceBillFeeLockNetting}, true},
 		partial.ID:      {biz.FinanceBillSettlementPartial, biz.FinanceBillInvoicePartial, false, []biz.FinanceBillFeeLockFact{biz.FinanceBillFeeLockInvoice, biz.FinanceBillFeeLockVerification}, true},
-		// 草稿对冲只锁定费用增删，不进入受保护事实（账单字段与汇率联动口径不变），也不抵减余额。
-		draftNetting.ID: {biz.FinanceBillSettlementUnsettled, biz.FinanceBillInvoiceNone, false, []biz.FinanceBillFeeLockFact{biz.FinanceBillFeeLockNettingDraft}, false},
 	}
 
 	t.Run("详情投影与费用锁定事实", func(t *testing.T) {
-		for _, bill := range []*ent.FinanceBill{none, settledOnly, invoicedOnly, completed, partial, draftNetting} {
+		for _, bill := range []*ent.FinanceBill{none, settledOnly, invoicedOnly, completed, partial} {
 			want := expected[bill.ID]
 			got := get(bill)
 			if got.SettlementProgress != want.settlement || got.InvoiceProgress != want.invoice || got.Completed != want.completed {
@@ -213,7 +208,7 @@ func TestFinanceBillProgressProjectionPostgres(t *testing.T) {
 		if got := get(bill); got.InvoiceProgress != biz.FinanceBillInvoiceNone || !equalFeeLockFacts(got.FeeLockFacts, []biz.FinanceBillFeeLockFact{biz.FinanceBillFeeLockVerification}) {
 			t.Fatalf("发票全部作废但仍有核销应保持锁定: %v %v", got.InvoiceProgress, got.FeeLockFacts)
 		}
-		data.db.FinanceVerificationAllocation.Update().Where(verificationallocent.BillIDEQ(bill.ID)).SetActive(false).ExecX(ctx)
+		data.db.FinanceVerificationAllocation.Delete().Where(verificationallocent.BillIDEQ(bill.ID)).ExecX(ctx)
 		got := get(bill)
 		if got.SettlementProgress != biz.FinanceBillSettlementUnsettled || got.FeesLocked() {
 			t.Fatalf("最后一项撤销后应恢复: %v %v", got.SettlementProgress, got.FeeLockFacts)

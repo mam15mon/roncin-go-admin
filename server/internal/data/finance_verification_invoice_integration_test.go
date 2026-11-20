@@ -102,7 +102,7 @@ func TestVerificationInvoicePrerequisitePostgres(t *testing.T) {
 				}
 			}
 			// 撤销核销不受新的新增准入影响，保持反向业务可办理。
-			if _, err := uc.Reverse(ctx, f.organizationID, f.actorID, created.ID, created.Version, "核对后反核销"); err != nil {
+			if err := uc.Delete(ctx, f.organizationID, f.actorID, created.ID, created.Version); err != nil {
 				t.Fatal(err)
 			}
 		})

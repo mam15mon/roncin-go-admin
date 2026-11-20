@@ -2,23 +2,18 @@ package data
 
 import (
 	"context"
-	"encoding/json"
+
 	"os"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 
 	currencyent "github.com/roncin/roncin-go-admin/server/internal/data/ent/currency"
-	commissionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommission"
-	commissionadjustmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionadjustment"
-	commissionlineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionline"
-	commissionruleent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionrule"
 
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	orderfeeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
@@ -228,294 +223,18 @@ func (f *feeSupplementPostgresFixture) approverPrincipal() *biz.Principal {
 	return &biz.Principal{UserID: f.approverID, Organization: biz.Organization{ID: f.organizationID, Kind: biz.OrganizationKindCompany}, OrganizationNodes: []biz.OrganizationScopeNode{{ID: f.organizationID, Kind: biz.OrganizationKindCompany}}}
 }
 
-func (f *feeSupplementPostgresFixture) createConfirmedCommission(order *ent.Order, commissionAmount, allocatedCost, realizedRevenue string) *ent.FinanceCommission {
-	f.t.Helper()
-	return f.insertCommission(order, commissionAmount, allocatedCost, realizedRevenue, nil, nil, biz.CommissionBasisRealizedProfit)
-}
-
-// createConfirmedCommissionWithSnapshot 插入带 READY + NATIVE 复算快照的
 // CONFIRMED 提成行：历史总应收等于冻结已实现收入，总应付为指定快照。
-func (f *feeSupplementPostgresFixture) createConfirmedCommissionWithSnapshot(order *ent.Order, commissionAmount, ratePercent, realizedRevenue, totalPayableSnapshot string) *ent.FinanceCommission {
-	f.t.Helper()
-	receivable := decimal.RequireFromString(realizedRevenue)
-	payable := decimal.RequireFromString(totalPayableSnapshot)
-	return f.insertCommission(order, commissionAmount, payable.StringFixed(8), realizedRevenue, &receivable, &payable, biz.CommissionBasisRealizedProfit)
-}
 
-func (f *feeSupplementPostgresFixture) insertCommission(order *ent.Order, commissionAmount, allocatedCost, realizedRevenue string, receivableSnapshot, payableSnapshot *decimal.Decimal, basis biz.CommissionCalculationBasis) *ent.FinanceCommission {
-	f.t.Helper()
-	sourceID, personnelRole := f.supplementCommissionSourceFixture(order)
-	suffix := strings.ReplaceAll(uuid.NewString(), "-", "")[:8]
-	commissionNo := "FC-FSUP-" + suffix
-	// 数据库 CHECK 要求规则快照三元组完整：rule_id 与 rule_name 同时非空。
-	rule, ruleErr := f.data.db.FinanceCommissionRule.Create().
-		SetOrganizationID(f.organizationID).
-		SetName("补录测试规则-" + suffix).
-		SetPersonnelRole(commissionruleent.PersonnelRole(personnelRole)).
-		SetCalculationBasis(commissionruleent.CalculationBasis(basis)).
-		SetRatePercent("10.0000").
-		SetEnabled(true).
-		SetVersion(1).
-		Save(f.ctx)
-	if ruleErr != nil {
-		f.t.Fatalf("插入提成规则: %v", ruleErr)
-	}
-	parent, err := f.data.db.FinanceCommission.Create().
-		SetOrganizationID(f.organizationID).
-		SetCommissionNo(commissionNo).
-		SetIdempotencyKey("fsup-commission-" + suffix).
-		SetVerificationID(sourceID).
-		SetVerificationNo("测试核销").
-		SetEmployeeID(f.employeeID).
-		SetEmployeeName("补录员工-" + suffix).
-		SetCustomerCount(1).
-		SetOrderCount(1).
-		SetFeeCount(1).
-		SetRuleID(rule.ID).
-		SetRuleName("补录测试规则-" + suffix).
-		SetPersonnelRole(personnelRole).
-		SetCalculationBasis(string(basis)).
-		SetCalculationVersion(biz.CommissionCalculationVersion).
-		SetSourceFingerprint(strings.Repeat("f", 64)).
-		SetStatus(commissionent.StatusCONFIRMED).
-		SetBaseCurrency("CNY").
-		SetRealizedRevenue(realizedRevenue).
-		SetAllocatedCost(allocatedCost).
-		SetRealizedProfit(realizedRevenue).
-		SetCommissionBaseAmount(realizedRevenue).
-		SetRatePercent("10.0000").
-		SetCommissionAmount(commissionAmount).
-		SetCommissionDate("2026-09-01").
-		SetCnyExchangeRate("1.00000000").
-		SetCnyExchangeRateSource(commissionent.CnyExchangeRateSourceBASE_CURRENCY).
-		SetCnyExchangeRateDate("2026-09-01").
-		SetCnyCommissionAmount(commissionAmount).
-		SetVersion(1).
-		Save(f.ctx)
-	if err != nil {
-		f.t.Fatalf("插入提成父单: %v", err)
-	}
-	savedFees, err := f.data.db.OrderFee.Query().Where(orderfeeent.OrderIDEQ(order.ID)).All(f.ctx)
-	if err != nil {
-		f.t.Fatal(err)
-	}
-	snapshot := make([]*biz.CommissionFeeDetail, 0, len(savedFees))
-	for _, fee := range savedFees {
-		snapshot = append(snapshot, &biz.CommissionFeeDetail{FeeID: fee.ID, Direction: string(fee.Direction), BaseCurrency: fee.BaseCurrency, BaseCurrencyAmount: decimal.RequireFromString(fee.BaseCurrencyAmount)})
-	}
-	feeSnapshot, err := json.Marshal(snapshot)
-	if err != nil {
-		f.t.Fatal(err)
-	}
-	lineCreate := f.data.db.FinanceCommissionLine.Create().
-		SetOrganizationID(f.organizationID).
-		SetCommissionID(parent.ID).
-		SetOrderID(order.ID).
-		SetOrderNo(order.OrderNo).
-		SetOrderDate("2026-08-01").
-		SetCustomerID(f.customerID).
-		SetCustomerCode("CUST").
-		SetCustomerName("费用补录测试客户").
-		SetPersonnelAssignmentID(uuid.New()).
-		SetPersonnelOrganizationID(f.organizationID).
-		SetPersonnelAssignedAt(time.Now().UTC()).
-		SetFeeCount(1).
-		SetFeeSnapshot(string(feeSnapshot)).
-		SetEmployeeID(f.employeeID).
-		SetEmployeeName("补录员工-" + suffix).
-		SetPersonnelRole(personnelRole).
-		SetCalculationBasis(string(basis)).
-		SetBaseCurrency("CNY").
-		SetRealizedRevenue(realizedRevenue).
-		SetAllocatedCost(allocatedCost).
-		SetRealizedProfit(realizedRevenue).
-		SetCommissionBaseAmount(realizedRevenue).
-		SetRatePercent("10.0000").
-		SetCommissionAmount(commissionAmount)
-	if receivableSnapshot != nil && payableSnapshot != nil {
-		lineCreate = lineCreate.
-			SetTotalReceivableSnapshot(receivableSnapshot.StringFixed(8)).
-			SetTotalPayableSnapshot(payableSnapshot.StringFixed(8)).
-			SetSnapshotStatus(commissionlineent.SnapshotStatusREADY).
-			SetSnapshotSource(commissionlineent.SnapshotSourceNATIVE)
-	}
-	if _, lineErr := lineCreate.Save(f.ctx); lineErr != nil {
-		f.t.Fatalf("插入提成订单行: %v", lineErr)
-	}
-	return parent
-}
-
-func (f *feeSupplementPostgresFixture) commissionForOrder(orderID uuid.UUID) *ent.FinanceCommission {
-	f.t.Helper()
-	line, err := f.data.db.FinanceCommissionLine.Query().Where(commissionlineent.OrderIDEQ(orderID)).WithCommission().First(f.ctx)
-	if err != nil {
-		f.t.Fatalf("读取订单提成行: %v", err)
-	}
-	return line.Edges.Commission
-}
+// 数据库 CHECK 要求规则快照三元组完整：rule_id 与 rule_name 同时非空。
 
 // createConfirmedDecrease 插入一条 CONFIRMED 冲减调整（改变证据集合 / 释放净额）。
-func (f *feeSupplementPostgresFixture) createConfirmedDecrease(order *ent.Order, parent *ent.FinanceCommission, amount, key string) {
-	f.t.Helper()
-	if _, err := f.data.db.FinanceCommissionAdjustment.Create().
-		SetOrganizationID(f.organizationID).
-		SetCommissionID(parent.ID).
-		SetOrderID(order.ID).
-		SetAdjustmentNo(parent.CommissionNo + "-ADJ9" + key[len(key)-1:]).
-		SetIdempotencyKey(key).
-		SetCommissionNo(parent.CommissionNo).
-		SetOrderNo(order.OrderNo).
-		SetEmployeeID(parent.EmployeeID).
-		SetEmployeeName(parent.EmployeeName).
-		SetSourceType(commissionadjustmentent.SourceTypeMANUAL).
-		SetDirection(commissionadjustmentent.DirectionDECREASE).
-		SetStatus(commissionadjustmentent.StatusCONFIRMED).
-		SetBaseCurrency("CNY").
-		SetAmount(amount).
-		SetReason("证据集合调整测试").
-		SetVersion(1).
-		Save(f.ctx); err != nil {
-		f.t.Fatalf("插入确认冲减调整: %v", err)
-	}
-}
 
 // ---------------------------------------------------------------------------
 // 场景 1：创建入口的锁判定、审批人解析与幂等
 // ---------------------------------------------------------------------------
 
-func (f *feeSupplementPostgresFixture) insertDraftDecrease(order *ent.Order, parent *ent.FinanceCommission, amount, key string) *ent.FinanceCommissionAdjustment {
-	f.t.Helper()
-	adjustment, err := f.data.db.FinanceCommissionAdjustment.Create().
-		SetOrganizationID(f.organizationID).
-		SetCommissionID(parent.ID).
-		SetOrderID(order.ID).
-		SetAdjustmentNo(parent.CommissionNo + "-ADJ99" + key[len(key)-1:]).
-		SetIdempotencyKey(key).
-		SetCommissionNo(parent.CommissionNo).
-		SetOrderNo(order.OrderNo).
-		SetEmployeeID(parent.EmployeeID).
-		SetEmployeeName(parent.EmployeeName).
-		SetSourceType(commissionadjustmentent.SourceTypeMANUAL).
-		SetDirection(commissionadjustmentent.DirectionDECREASE).
-		SetStatus(commissionadjustmentent.StatusDRAFT).
-		SetBaseCurrency("CNY").
-		SetAmount(amount).
-		SetReason("并发确认测试").
-		SetVersion(1).
-		Save(f.ctx)
-	if err != nil {
-		f.t.Fatalf("插入 DRAFT 冲减: %v", err)
-	}
-	return adjustment
-}
-
-// insertCommissionWithLineContext 插入指定计算版本/计提口径/行本位币与快照的
 // CONFIRMED 提成，供成本敏感路由失败关闭测试使用；行上下文字段不可变，直接按
 // 上下文插入。
-func (f *feeSupplementPostgresFixture) insertCommissionWithLineContext(order *ent.Order, calculationVersion string, basis biz.CommissionCalculationBasis, lineBaseCurrency string, withSnapshot bool) *ent.FinanceCommission {
-	f.t.Helper()
-	suffix := strings.ReplaceAll(uuid.NewString(), "-", "")[:8]
-	amount := "60.00000000"
-	if basis == biz.CommissionBasisRealizedRevenue {
-		amount = "100.00000000"
-	}
-	rule, ruleErr := f.data.db.FinanceCommissionRule.Create().
-		SetOrganizationID(f.organizationID).
-		SetName("补录路由规则-" + suffix).
-		SetPersonnelRole(commissionruleent.PersonnelRoleSALES).
-		SetCalculationBasis(commissionruleent.CalculationBasis(basis)).
-		SetRatePercent("10.0000").
-		SetEnabled(true).
-		SetVersion(1).
-		Save(f.ctx)
-	if ruleErr != nil {
-		f.t.Fatalf("插入路由规则: %v", ruleErr)
-	}
-	sourceID, personnelRole := f.supplementCommissionSourceFixture(order)
-	parent, err := f.data.db.FinanceCommission.Create().
-		SetOrganizationID(f.organizationID).
-		SetCommissionNo("FC-FSUP-" + suffix).
-		SetIdempotencyKey("fsup-route-" + suffix).
-		SetVerificationID(sourceID).
-		SetVerificationNo("测试核销").
-		SetEmployeeID(f.employeeID).
-		SetEmployeeName("补录员工-" + suffix).
-		SetCustomerCount(1).
-		SetOrderCount(1).
-		SetFeeCount(1).
-		SetRuleID(rule.ID).
-		SetRuleName("补录路由规则-" + suffix).
-		SetPersonnelRole(personnelRole).
-		SetCalculationBasis(string(basis)).
-		SetCalculationVersion(calculationVersion).
-		SetSourceFingerprint(strings.Repeat("f", 64)).
-		SetStatus(commissionent.StatusCONFIRMED).
-		SetBaseCurrency("CNY").
-		SetRealizedRevenue("1000.00000000").
-		SetAllocatedCost("400.00000000").
-		SetRealizedProfit("1000.00000000").
-		SetCommissionBaseAmount("1000.00000000").
-		SetRatePercent("10.0000").
-		SetCommissionAmount(amount).
-		SetCommissionDate("2026-09-01").
-		SetCnyExchangeRate("1.00000000").
-		SetCnyExchangeRateSource(commissionent.CnyExchangeRateSourceBASE_CURRENCY).
-		SetCnyExchangeRateDate("2026-09-01").
-		SetCnyCommissionAmount(amount).
-		SetVersion(1).
-		Save(f.ctx)
-	if err != nil {
-		f.t.Fatalf("插入路由提成父单: %v", err)
-	}
-	savedFees, err := f.data.db.OrderFee.Query().Where(orderfeeent.OrderIDEQ(order.ID)).All(f.ctx)
-	if err != nil {
-		f.t.Fatal(err)
-	}
-	snapshot := make([]*biz.CommissionFeeDetail, 0, len(savedFees))
-	for _, fee := range savedFees {
-		snapshot = append(snapshot, &biz.CommissionFeeDetail{FeeID: fee.ID, Direction: string(fee.Direction), BaseCurrency: fee.BaseCurrency, BaseCurrencyAmount: decimal.RequireFromString(fee.BaseCurrencyAmount)})
-	}
-	feeSnapshot, err := json.Marshal(snapshot)
-	if err != nil {
-		f.t.Fatal(err)
-	}
-	lineCreate := f.data.db.FinanceCommissionLine.Create().
-		SetOrganizationID(f.organizationID).
-		SetCommissionID(parent.ID).
-		SetOrderID(order.ID).
-		SetOrderNo(order.OrderNo).
-		SetOrderDate("2026-08-01").
-		SetCustomerID(f.customerID).
-		SetCustomerCode("CUST").
-		SetCustomerName("费用补录测试客户").
-		SetPersonnelAssignmentID(uuid.New()).
-		SetPersonnelOrganizationID(f.organizationID).
-		SetPersonnelAssignedAt(time.Now().UTC()).
-		SetFeeCount(1).
-		SetFeeSnapshot(string(feeSnapshot)).
-		SetEmployeeID(f.employeeID).
-		SetEmployeeName("补录员工-" + suffix).
-		SetPersonnelRole(personnelRole).
-		SetCalculationBasis(string(basis)).
-		SetBaseCurrency(lineBaseCurrency).
-		SetRealizedRevenue("1000.00000000").
-		SetAllocatedCost("400.00000000").
-		SetRealizedProfit("1000.00000000").
-		SetCommissionBaseAmount("1000.00000000").
-		SetRatePercent("10.0000").
-		SetCommissionAmount(amount)
-	if withSnapshot {
-		lineCreate = lineCreate.
-			SetTotalReceivableSnapshot("1000.00000000").
-			SetTotalPayableSnapshot("400.00000000").
-			SetSnapshotStatus(commissionlineent.SnapshotStatusREADY).
-			SetSnapshotSource(commissionlineent.SnapshotSourceNATIVE)
-	}
-	if _, lineErr := lineCreate.Save(f.ctx); lineErr != nil {
-		f.t.Fatalf("插入路由提成行: %v", lineErr)
-	}
-	return parent
-}
 
 // approveInitialFees 构造基础费用与明确的人工订单审核事实。
 func (f *feeSupplementPostgresFixture) approveInitialFees(order *ent.Order) {

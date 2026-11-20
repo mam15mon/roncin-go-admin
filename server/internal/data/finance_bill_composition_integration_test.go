@@ -91,7 +91,7 @@ func compositionFixture(t *testing.T, data *Data) (*financeBillBatchPostgresFixt
 	exchange := biz.NewExchangeRateUsecase(NewExchangeRateRepo(data), nil)
 	operations := biz.FinanceBillBatchOperations{Invoices: biz.NewFinanceInvoiceUsecase(NewFinanceInvoiceRepo(data), biz.NewOrderConfigUsecase(NewOrderConfigRepo(data)), exchange, data),
 		Verifications: biz.NewVerificationUsecase(NewVerificationRepo(data), exchange, data, nil), Cashflows: biz.NewFinanceCashflowUsecase(NewFinanceCashflowRepo(data), exchange),
-		Permissions: biz.FinanceBillBatchOperationPermissions{RegisterInvoices: true, CreateVerifications: true, CreateCashflows: true, ConfirmCashflows: true, OverrideCashflowRate: true}}
+		Permissions: biz.FinanceBillBatchOperationPermissions{RegisterInvoices: true, CreateVerifications: true, CreateCashflows: true, OverrideCashflowRate: true}}
 	return f, operations, profile.ID
 }
 
@@ -150,7 +150,7 @@ func TestFinanceBillCompositionAtomicPostgres(t *testing.T) {
 				group.Verifications[1] = compositionShortfall(61)
 				expectFailure = true
 			case "缺附带权限整组拒绝":
-				operations.Permissions.ConfirmCashflows = false
+				operations.Permissions.CreateCashflows = false
 				expectFailure = true
 			}
 			if scenario == "同键并发不重复组合" {

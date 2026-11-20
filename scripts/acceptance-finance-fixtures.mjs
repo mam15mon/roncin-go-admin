@@ -73,8 +73,8 @@ export async function prepareAcceptanceCompany(
   return current.data;
 }
 
-// 独立未核销样本验证建账占用与取消释放，不扰动主闭环。
-export async function verifyDraftFeeBillLifecycle(
+// 独立未核销样本验证建账占用与删除释放。
+export async function verifyFeeBillDeletionLifecycle(
   request,
   raw,
   {
@@ -125,7 +125,7 @@ export async function verifyDraftFeeBillLifecycle(
       groupToken: group.groupToken,
       feeIds: (group.fees || []).map((item) => item.id),
       settlementAccountId,
-      statementTitle: '取消重建验收',
+      statementTitle: '删除重建验收',
       paymentTermsDays: 30,
     })),
   });
@@ -164,15 +164,12 @@ export async function verifyDraftFeeBillLifecycle(
       removal.body.reason === 'ORDER_FEE_BILL_OCCUPIED',
     '已建账费用普通删除必须返回占用冲突',
   );
-  await post(`/api/v1/finance/bills/${bill.id}/cancel`, {
-    id: bill.id,
-    expectedVersion: bill.version,
-    reason: '独立样本取消释放验证',
-  });
+  await request(`/api/v1/finance/bills/${bill.id}?expectedVersion=${bill.version}`, { method: 'DELETE' });
+  assert((await raw(`/api/v1/finance/bills/${bill.id}`)).response.status === 404, '删除后账单应找不到');
   const releasedFee = (
     await request(`/api/v1/orders/${order.id}/fees`)
   ).data.find((item) => item.id === fee.id);
-  assert(releasedFee.hasActiveBill !== true, '取消账单必须释放费用占用');
+  assert(releasedFee.hasActiveBill !== true, '删除账单必须释放费用占用');
   assert(
     releasedFee.totalAmount === fee.totalAmount,
     '拒绝修改后费用金额必须保持原值',
@@ -186,14 +183,14 @@ export async function verifyDraftFeeBillLifecycle(
   return {
     orderId: order.id,
     feeId: fee.id,
-    cancelledBillId: bill.id,
+    deletedBillId: bill.id,
     rebuiltBillId: rebuilt.bills[0].id,
     amount: fee.totalAmount,
-    draftOccupied: true,
+    billOccupied: true,
     duplicateRejected: true,
     updateRejected: true,
     deleteRejected: true,
-    cancellationReleased: true,
+    deletionReleased: true,
     rebuildSucceeded: true,
   };
 }
@@ -296,7 +293,7 @@ export async function verifyCompositeFinanceWorkflow(request, { organizationId, 
     const matches = source.data?.filter((item) => item.id === row.id) ?? [];
     assert(matches.length === 1, '按流水号读取的正式资金列表须包含唯一来源事实');
     const fact = matches[0];
-    assert(fact.status === 2, '实际收付报表只允许采用已确认资金流水');
+    assert(fact.verifiedAmount === fact.amount && fact.canDelete !== true, '差额流水提交即生效，且已被同批核销引用');
     assert(fact.amount === row.amount && fact.baseAmount === row.baseAmount && fact.transactionDate === row.transactionDate, '实际收付报表应直接采用流水经济快照');
     return fact;
   }));

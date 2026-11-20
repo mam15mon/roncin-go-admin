@@ -2,7 +2,9 @@ package data
 
 import (
 	"context"
+	kratoserrors "github.com/go-kratos/kratos/v3/errors"
 	"sort"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -39,9 +41,6 @@ func (r *verificationRepo) ListScoped(ctx context.Context, organizationIDs []uui
 	if f.Keyword != "" {
 		p = append(p, ver.Or(ver.VerificationNoContainsFold(f.Keyword), ver.SettlementPartyNameContainsFold(f.Keyword), ver.SearchKeywordsContainsFold(f.Keyword), ver.HasSettlementPartyWith(financePartyKeywordPredicate(f.Keyword)), ver.HasAllocationsWith(alloc.Or(alloc.BillNoContainsFold(f.Keyword), alloc.CashflowNoContainsFold(f.Keyword)))))
 	}
-	if f.Status != "" {
-		p = append(p, ver.StatusEQ(ver.Status(f.Status)))
-	}
 	if f.Direction != "" {
 		p = append(p, ver.DirectionEQ(ver.Direction(f.Direction)))
 	}
@@ -58,7 +57,6 @@ func (r *verificationRepo) ListScoped(ctx context.Context, organizationIDs []uui
 	n := int(matchedSummary.Count)
 	var e error
 	summaryPredicates := append([]predicate.FinanceVerification{}, p...)
-	summaryPredicates = append(summaryPredicates, ver.StatusEQ(ver.StatusACTIVE))
 	summaryRows := make([]verificationSummaryRow, 0)
 	if e := client.FinanceVerification.Query().Where(summaryPredicates...).
 		GroupBy(ver.FieldDirection, ver.FieldBaseCurrency).
@@ -93,6 +91,9 @@ func (r *verificationRepo) ListScoped(ctx context.Context, organizationIDs []uui
 		}
 		out.Items = append(out.Items, v)
 	}
+	if err := enrichVerificationDeleteCapabilities(ctx, client, out.Items); err != nil {
+		return nil, err
+	}
 	return out, nil
 }
 func (r *verificationRepo) Get(ctx context.Context, org, id uuid.UUID) (*biz.FinanceVerification, error) {
@@ -107,7 +108,14 @@ func (r *verificationRepo) GetScoped(ctx context.Context, organizationIDs []uuid
 	if e != nil {
 		return nil, mapEntError(e, biz.ErrVerificationNotFound, nil)
 	}
-	return verificationToBiz(x)
+	item, err := verificationToBiz(x)
+	if err != nil {
+		return nil, err
+	}
+	if err := enrichVerificationDeleteCapabilities(ctx, client, []*biz.FinanceVerification{item}); err != nil {
+		return nil, err
+	}
+	return item, nil
 }
 func (r *verificationRepo) GetByKey(ctx context.Context, org uuid.UUID, key string) (*biz.FinanceVerification, error) {
 	client, e := r.data.client(ctx)
@@ -142,7 +150,7 @@ func (r *verificationRepo) LoadCashflowContextScoped(ctx context.Context, organi
 func (r *verificationRepo) ListCashflowCandidates(ctx context.Context, organizationID uuid.UUID, filter biz.VerificationCreationCandidateFilter) (*biz.FinanceCashflowListResult, error) {
 	return (&financeCashflowRepo{data: r.data}).ListScoped(ctx, []uuid.UUID{organizationID}, biz.FinanceCashflowFilter{
 		Page: filter.Page, PageSize: filter.PageSize, Keyword: filter.Keyword,
-		Direction: filter.Direction, Status: biz.FinanceCashflowConfirmed,
+		Direction:         filter.Direction,
 		SettlementPartyID: &filter.SettlementPartyID, Currency: filter.Currency, OnlyUnverified: true,
 	})
 }
@@ -174,7 +182,7 @@ func (r *verificationRepo) LockBillOrders(ctx context.Context, org uuid.UUID, bi
 	if count != len(billIDs) {
 		return biz.ErrVerificationMismatch
 	}
-	orders, err := commissionEconomicAffectedOrderIDs(ctx, client, org, billIDs)
+	orders, err := financeSettlementOrderIDs(ctx, client, org, billIDs)
 	if err != nil {
 		return err
 	}
@@ -232,7 +240,7 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 		}
 		cashIDs := sortedFinanceUUIDs(cashSet)
 		billIDs := sortedFinanceUUIDs(billSet)
-		affectedOrderIDs, e := commissionEconomicAffectedOrderIDs(ctx, tx.Client(), org, billIDs)
+		affectedOrderIDs, e := financeSettlementOrderIDs(ctx, tx.Client(), org, billIDs)
 		if e != nil {
 			return e
 		}
@@ -268,7 +276,7 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 		}
 		usedCash, usedBill := map[uuid.UUID]decimal.Decimal{}, map[uuid.UUID]decimal.Decimal{}
 		v.BaseAmount, v.BillBaseAmount, v.CashflowBaseAmount, v.ExchangeGainLoss = decimal.Zero, decimal.Zero, decimal.Zero, decimal.Zero
-		existing, e := tx.FinanceVerificationAllocation.Query().Where(alloc.ActiveEQ(true), alloc.Or(alloc.CashflowIDIn(cashIDs...), alloc.BillIDIn(billIDs...))).All(ctx)
+		existing, e := tx.FinanceVerificationAllocation.Query().Where(alloc.Or(alloc.CashflowIDIn(cashIDs...), alloc.BillIDIn(billIDs...))).All(ctx)
 		if e != nil {
 			return e
 		}
@@ -281,7 +289,7 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 			usedBill[x.BillID] = usedBill[x.BillID].Add(z)
 		}
 		// 有效对冲分摊同样占用账单余额；普通资金核销只能处理抵销后的剩余余额。
-		nettingExisting, e := tx.FinanceNettingAllocation.Query().Where(nettingallocent.BillIDIn(billIDs...), nettingallocent.ActiveEQ(true)).All(ctx)
+		nettingExisting, e := tx.FinanceNettingAllocation.Query().Where(nettingallocent.BillIDIn(billIDs...)).All(ctx)
 		if e != nil {
 			return e
 		}
@@ -294,7 +302,7 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 		}
 		for i, x := range v.Allocations {
 			c, b := cm[x.CashflowID], bm[x.BillID]
-			if c == nil || b == nil || c.Status != cash.StatusCONFIRMED || b.Status != bill.StatusCONFIRMED {
+			if c == nil || b == nil || b.Status != bill.StatusCONFIRMED {
 				return biz.ErrVerificationBalance
 			}
 			billTotal, parseErr := decimalOf(b.TotalAmount)
@@ -366,13 +374,13 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 		if e != nil {
 			return e
 		}
-		_, e = tx.FinanceVerification.Create().SetID(v.ID).SetOrganizationID(org).SetVerificationNo(v.VerificationNo).SetIdempotencyKey(v.IdempotencyKey).SetStatus(ver.StatusACTIVE).SetDirection(ver.Direction(v.Direction)).SetSettlementPartyID(v.SettlementPartyID).SetSettlementPartyName(v.SettlementPartyName).SetCurrency(v.Currency).SetAmount(v.Amount.StringFixed(8)).SetBaseCurrency(v.BaseCurrency).SetBaseAmount(v.BaseAmount.StringFixed(8)).SetBillBaseAmount(v.BillBaseAmount.StringFixed(8)).SetCashflowBaseAmount(v.CashflowBaseAmount.StringFixed(8)).SetExchangeGainLoss(v.ExchangeGainLoss.StringFixed(8)).SetVerificationDate(v.VerificationDate).SetNillableNote(v.Note).SetVersion(1).Save(ctx)
+		_, e = tx.FinanceVerification.Create().SetID(v.ID).SetOrganizationID(org).SetVerificationNo(v.VerificationNo).SetIdempotencyKey(v.IdempotencyKey).SetDirection(ver.Direction(v.Direction)).SetSettlementPartyID(v.SettlementPartyID).SetSettlementPartyName(v.SettlementPartyName).SetCurrency(v.Currency).SetAmount(v.Amount.StringFixed(8)).SetBaseCurrency(v.BaseCurrency).SetBaseAmount(v.BaseAmount.StringFixed(8)).SetBillBaseAmount(v.BillBaseAmount.StringFixed(8)).SetCashflowBaseAmount(v.CashflowBaseAmount.StringFixed(8)).SetExchangeGainLoss(v.ExchangeGainLoss.StringFixed(8)).SetVerificationDate(v.VerificationDate).SetNillableNote(v.Note).SetVersion(1).Save(ctx)
 		if e != nil {
 			return mapEntConstraint(e, "financeverification_org_idempotency", biz.ErrVerificationIdempotency)
 		}
 		builders := make([]*ent.FinanceVerificationAllocationCreate, 0, len(v.Allocations))
 		for _, x := range v.Allocations {
-			builders = append(builders, tx.FinanceVerificationAllocation.Create().SetID(x.ID).SetVerificationID(v.ID).SetCashflowID(x.CashflowID).SetBillID(x.BillID).SetCashflowNo(x.CashflowNo).SetBillNo(x.BillNo).SetAmount(x.Amount.StringFixed(8)).SetBillBaseAmount(x.BillBaseAmount.StringFixed(8)).SetCashflowBaseAmount(x.CashflowBaseAmount.StringFixed(8)).SetExchangeGainLoss(x.ExchangeGainLoss.StringFixed(8)).SetActive(true))
+			builders = append(builders, tx.FinanceVerificationAllocation.Create().SetID(x.ID).SetVerificationID(v.ID).SetCashflowID(x.CashflowID).SetBillID(x.BillID).SetCashflowNo(x.CashflowNo).SetBillNo(x.BillNo).SetAmount(x.Amount.StringFixed(8)).SetBillBaseAmount(x.BillBaseAmount.StringFixed(8)).SetCashflowBaseAmount(x.CashflowBaseAmount.StringFixed(8)).SetExchangeGainLoss(x.ExchangeGainLoss.StringFixed(8)))
 		}
 		if _, e = tx.FinanceVerificationAllocation.CreateBulk(builders...).Save(ctx); e != nil {
 			return mapEntConstraint(e, "verification_allocation_pair_unique", biz.ErrVerificationInvalid)
@@ -383,7 +391,7 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 		if err := validateFinanceCorrectionCoverages(ctx, tx.Client(), billIDs); err != nil {
 			return err
 		}
-		return reconcileCommissionEconomicSource(ctx, tx.Client(), org, actor, "VERIFICATION_CREATE", v.ID, 1)
+		return nil
 	})
 	if e != nil {
 		return nil, e
@@ -403,59 +411,98 @@ func sortedFinanceUUIDs(values map[uuid.UUID]struct{}) []uuid.UUID {
 	return ids
 }
 
-func (r *verificationRepo) Reverse(ctx context.Context, org, id, actor uuid.UUID, version uint64, reason string, audit *biz.AuditEvent) (*biz.FinanceVerification, error) {
-	e := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		// 1. 只读解析本次反转涉及的订单：有效分摊 → 账单 → 账单行。
-		allocations, resolveErr := tx.FinanceVerificationAllocation.Query().
-			Where(alloc.VerificationIDEQ(id)).
-			All(ctx)
-		if resolveErr != nil {
-			return resolveErr
+func (r *verificationRepo) Delete(ctx context.Context, org, id, actor uuid.UUID, version uint64, audit *biz.AuditEvent) error {
+	return r.data.WithTx(ctx, func(tx *ent.Tx) error {
+		_, err := tx.FinanceVerification.Query().Where(ver.IDEQ(id), ver.OrganizationIDEQ(org)).Only(ctx)
+		if err != nil {
+			return mapEntError(err, biz.ErrVerificationNotFound, nil)
 		}
-		billIDs := make([]uuid.UUID, 0, len(allocations))
-		for _, a := range allocations {
-			billIDs = append(billIDs, a.BillID)
-		}
-		affectedOrderIDs, resolveErr := commissionEconomicAffectedOrderIDs(ctx, tx.Client(), org, billIDs)
-		if resolveErr != nil {
-			return resolveErr
-		}
-		// 2. Order 优先固定锁序：仅用于与自动锁定线性化，不施加业务内容门禁，
-		//    订单已锁定不得阻止财务反转。
-		if lockErr := lockOrdersForFinanceReversal(ctx, tx, affectedOrderIDs); lockErr != nil {
-			return lockErr
-		}
-		if err := validateFinanceEconomicOrderSet(ctx, tx.Client(), org, billIDs, affectedOrderIDs); err != nil {
+		rows, err := tx.FinanceVerificationAllocation.Query().Where(alloc.VerificationIDEQ(id)).All(ctx)
+		if err != nil {
 			return err
 		}
-		// 3. 锁定来源单并重验版本、状态。
-		x, queryErr := tx.FinanceVerification.Query().Where(ver.IDEQ(id), ver.OrganizationIDEQ(org)).ForUpdate().Only(ctx)
-		if queryErr != nil {
-			return mapEntError(queryErr, biz.ErrVerificationNotFound, nil)
+		billSet, cashSet := map[uuid.UUID]struct{}{}, map[uuid.UUID]struct{}{}
+		for _, row := range rows {
+			billSet[row.BillID] = struct{}{}
+			cashSet[row.CashflowID] = struct{}{}
 		}
-		if x.Version != version || x.Status != ver.StatusACTIVE {
-			return biz.ErrVerificationTransition
-		}
-
-		if _, updateErr := tx.FinanceVerificationAllocation.Update().Where(alloc.VerificationIDEQ(id), alloc.ActiveEQ(true)).SetActive(false).Save(ctx); updateErr != nil {
-			return updateErr
-		}
-		now := time.Now()
-		if _, updateErr := tx.FinanceVerification.UpdateOneID(id).SetStatus(ver.StatusREVERSED).SetReversedAt(now).SetReversedBy(actor).SetReversalReason(reason).SetVersion(version + 1).Save(ctx); updateErr != nil {
-			return updateErr
-		}
-		if err := validateFinanceCorrectionCoverages(ctx, tx.Client(), billIDs); err != nil {
+		bills, cashflows := sortedFinanceUUIDs(billSet), sortedFinanceUUIDs(cashSet)
+		orders, err := financeSettlementOrderIDs(ctx, tx.Client(), org, bills)
+		if err != nil {
 			return err
 		}
-		if err := reconcileCommissionEconomicSource(ctx, tx.Client(), org, actor, "VERIFICATION_REVERSE", id, version+1); err != nil {
+		if err := lockOrdersForFinanceReversal(ctx, tx, orders); err != nil {
 			return err
 		}
+		if err := validateFinanceEconomicOrderSet(ctx, tx.Client(), org, bills, orders); err != nil {
+			return err
+		}
+		if _, err := tx.FinanceCashflow.Query().Where(cash.IDIn(cashflows...), cash.OrganizationIDEQ(org)).Order(cash.ByID()).ForUpdate().All(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.FinanceBill.Query().Where(bill.IDIn(bills...), bill.OrganizationIDEQ(org)).Order(bill.ByID()).ForUpdate().All(ctx); err != nil {
+			return err
+		}
+		row, err := tx.FinanceVerification.Query().Where(ver.IDEQ(id), ver.OrganizationIDEQ(org)).ForUpdate().Only(ctx)
+		if err != nil {
+			return mapEntError(err, biz.ErrVerificationNotFound, nil)
+		}
+		if row.Version != version {
+			return biz.ErrVerificationVersionConflict
+		}
+		blockers, err := laterFinanceSettlementBlockers(ctx, tx.Client(), bills, biz.FinanceSettlementEvent{SourceType: "VERIFICATION", SourceID: id, EffectiveAt: row.CreatedAt})
+		if err != nil {
+			return err
+		}
+		if len(blockers) > 0 {
+			return kratoserrors.Conflict(biz.ErrVerificationDeleteBlocked.Reason, financeSettlementDeletionReason(blockers))
+		}
+		deleted, err := tx.FinanceVerificationAllocation.Delete().Where(alloc.VerificationIDEQ(id)).Exec(ctx)
+		if err != nil {
+			return err
+		}
+		if deleted != len(rows) {
+			return biz.ErrVerificationVersionConflict
+		}
+		if err := tx.FinanceVerification.DeleteOneID(id).Exec(ctx); err != nil {
+			return err
+		}
+		if err := validateFinanceCorrectionCoverages(ctx, tx.Client(), bills); err != nil {
+			return err
+		}
+		billNos, cashNos := []string{}, []string{}
+		for _, allocation := range rows {
+			billNos = append(billNos, allocation.BillNo)
+			cashNos = append(cashNos, allocation.CashflowNo)
+		}
+		audit.OrganizationID, audit.UserID = &org, &actor
+		audit.ResourceType, audit.ResourceID = "finance_verification", id.String()
+		audit.Details = map[string]string{"verification_no": row.VerificationNo, "direction": string(row.Direction), "settlement_party": row.SettlementPartyName, "currency": row.Currency, "amount": row.Amount, "bill_nos": strings.Join(billNos, ","), "cashflow_nos": strings.Join(cashNos, ",")}
 		return writeAudit(ctx, tx.AuditLog, audit)
 	})
-	if e != nil {
-		return nil, e
+}
+
+func enrichVerificationDeleteCapabilities(ctx context.Context, client *ent.Client, items []*biz.FinanceVerification) error {
+	allBillIDs := make([]uuid.UUID, 0)
+	for _, item := range items {
+		for _, row := range item.Allocations {
+			allBillIDs = append(allBillIDs, row.BillID)
+		}
 	}
-	return r.Get(ctx, org, id)
+	latest, err := latestFinanceSettlementsOnBills(ctx, client, allBillIDs)
+	if err != nil {
+		return err
+	}
+	for _, item := range items {
+		ids := make([]uuid.UUID, 0, len(item.Allocations))
+		for _, row := range item.Allocations {
+			ids = append(ids, row.BillID)
+		}
+		blockers := financeSettlementBlockers(latest, ids, biz.FinanceSettlementEvent{SourceType: "VERIFICATION", SourceID: item.ID, EffectiveAt: item.CreatedAt})
+		item.CanDelete = len(blockers) == 0
+		item.DeleteBlockedReason = financeSettlementDeletionReason(blockers)
+	}
+	return nil
 }
 
 func limitedFinanceReason(value string) string {
@@ -486,7 +533,7 @@ func verificationToBiz(x *ent.FinanceVerification) (*biz.FinanceVerification, er
 	if e != nil {
 		return nil, e
 	}
-	v := &biz.FinanceVerification{ID: x.ID, OrganizationID: x.OrganizationID, VerificationNo: x.VerificationNo, IdempotencyKey: x.IdempotencyKey, Status: biz.VerificationStatus(x.Status), Direction: biz.OrderFeeDirection(x.Direction), SettlementPartyID: x.SettlementPartyID, SettlementPartyName: x.SettlementPartyName, Currency: x.Currency, Amount: amount, BaseCurrency: x.BaseCurrency, BaseAmount: baseAmount, BillBaseAmount: billBaseAmount, CashflowBaseAmount: cashflowBaseAmount, ExchangeGainLoss: exchangeGainLoss, VerificationDate: x.VerificationDate, Note: x.Note, Version: x.Version, ReversedAt: x.ReversedAt, ReversedBy: x.ReversedBy, ReversalReason: x.ReversalReason, CreatedAt: x.CreatedAt, UpdatedAt: x.UpdatedAt, Allocations: make([]*biz.VerificationAllocation, 0, len(x.Edges.Allocations))}
+	v := &biz.FinanceVerification{ID: x.ID, OrganizationID: x.OrganizationID, VerificationNo: x.VerificationNo, IdempotencyKey: x.IdempotencyKey, Direction: biz.OrderFeeDirection(x.Direction), SettlementPartyID: x.SettlementPartyID, SettlementPartyName: x.SettlementPartyName, Currency: x.Currency, Amount: amount, BaseCurrency: x.BaseCurrency, BaseAmount: baseAmount, BillBaseAmount: billBaseAmount, CashflowBaseAmount: cashflowBaseAmount, ExchangeGainLoss: exchangeGainLoss, VerificationDate: x.VerificationDate, Note: x.Note, Version: x.Version, CreatedAt: x.CreatedAt, UpdatedAt: x.UpdatedAt, Allocations: make([]*biz.VerificationAllocation, 0, len(x.Edges.Allocations))}
 	if organization, edgeErr := x.Edges.OrganizationOrErr(); edgeErr == nil {
 		v.OrganizationName = organization.Name
 	}
@@ -507,7 +554,7 @@ func verificationToBiz(x *ent.FinanceVerification) (*biz.FinanceVerification, er
 		if e != nil {
 			return nil, e
 		}
-		v.Allocations = append(v.Allocations, &biz.VerificationAllocation{ID: a.ID, VerificationID: a.VerificationID, CashflowID: a.CashflowID, BillID: a.BillID, CashflowNo: a.CashflowNo, BillNo: a.BillNo, Amount: z, BillBaseAmount: billBase, CashflowBaseAmount: cashBase, ExchangeGainLoss: gainLoss, Active: a.Active})
+		v.Allocations = append(v.Allocations, &biz.VerificationAllocation{ID: a.ID, VerificationID: a.VerificationID, CashflowID: a.CashflowID, BillID: a.BillID, CashflowNo: a.CashflowNo, BillNo: a.BillNo, Amount: z, BillBaseAmount: billBase, CashflowBaseAmount: cashBase, ExchangeGainLoss: gainLoss})
 	}
 	return v, nil
 }

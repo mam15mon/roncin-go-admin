@@ -6806,36 +6806,35 @@ func (x *WithdrawOrderFeeCorrectionRequest) GetExpectedVersion() uint64 {
 }
 
 type OrderFeeCorrectionRequestData struct {
-	state                    protoimpl.MessageState               `protogen:"open.v1"`
-	Id                       string                               `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	OrderId                  string                               `protobuf:"bytes,2,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
-	OrganizationId           string                               `protobuf:"bytes,3,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
-	Operation                OrderFeeCorrectionOperation          `protobuf:"varint,4,opt,name=operation,proto3,enum=order.v1.OrderFeeCorrectionOperation" json:"operation,omitempty"`
-	Status                   string                               `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
-	Version                  uint64                               `protobuf:"varint,6,opt,name=version,proto3" json:"version,omitempty"`
-	SourceFeeId              *string                              `protobuf:"bytes,7,opt,name=source_fee_id,json=sourceFeeId,proto3,oneof" json:"source_fee_id,omitempty"`
-	SourceFeeVersion         *uint64                              `protobuf:"varint,8,opt,name=source_fee_version,json=sourceFeeVersion,proto3,oneof" json:"source_fee_version,omitempty"`
-	BeforeFee                *OrderFee                            `protobuf:"bytes,9,opt,name=before_fee,json=beforeFee,proto3" json:"before_fee,omitempty"`
-	AfterFee                 *OrderFee                            `protobuf:"bytes,10,opt,name=after_fee,json=afterFee,proto3" json:"after_fee,omitempty"`
-	Reason                   string                               `protobuf:"bytes,11,opt,name=reason,proto3" json:"reason,omitempty"`
-	RequestedBy              string                               `protobuf:"bytes,12,opt,name=requested_by,json=requestedBy,proto3" json:"requested_by,omitempty"`
-	RequestedByName          string                               `protobuf:"bytes,13,opt,name=requested_by_name,json=requestedByName,proto3" json:"requested_by_name,omitempty"`
-	RequestedAt              string                               `protobuf:"bytes,14,opt,name=requested_at,json=requestedAt,proto3" json:"requested_at,omitempty"`
-	DecidedBy                *string                              `protobuf:"bytes,15,opt,name=decided_by,json=decidedBy,proto3,oneof" json:"decided_by,omitempty"`
-	DecidedByName            string                               `protobuf:"bytes,16,opt,name=decided_by_name,json=decidedByName,proto3" json:"decided_by_name,omitempty"`
-	DecidedAt                *string                              `protobuf:"bytes,17,opt,name=decided_at,json=decidedAt,proto3,oneof" json:"decided_at,omitempty"`
-	DecisionReason           *string                              `protobuf:"bytes,18,opt,name=decision_reason,json=decisionReason,proto3,oneof" json:"decision_reason,omitempty"`
-	ReversalFeeId            *string                              `protobuf:"bytes,19,opt,name=reversal_fee_id,json=reversalFeeId,proto3,oneof" json:"reversal_fee_id,omitempty"`
-	ReplacementFeeId         *string                              `protobuf:"bytes,20,opt,name=replacement_fee_id,json=replacementFeeId,proto3,oneof" json:"replacement_fee_id,omitempty"`
-	CanApprove               bool                                 `protobuf:"varint,21,opt,name=can_approve,json=canApprove,proto3" json:"can_approve,omitempty"`
-	CanWithdraw              bool                                 `protobuf:"varint,22,opt,name=can_withdraw,json=canWithdraw,proto3" json:"can_withdraw,omitempty"`
-	ApproverAvailable        bool                                 `protobuf:"varint,23,opt,name=approver_available,json=approverAvailable,proto3" json:"approver_available,omitempty"`
-	FinancialStatus          string                               `protobuf:"bytes,24,opt,name=financial_status,json=financialStatus,proto3" json:"financial_status,omitempty"`
-	CommissionImpacts        []*FeeCorrectionCommissionImpactData `protobuf:"bytes,25,rep,name=commission_impacts,json=commissionImpacts,proto3" json:"commission_impacts,omitempty"`
-	ApprovedCurrentSummary   *OrderFeeReviewSummary               `protobuf:"bytes,26,opt,name=approved_current_summary,json=approvedCurrentSummary,proto3" json:"approved_current_summary,omitempty"`
-	ApprovedProjectedSummary *OrderFeeReviewSummary               `protobuf:"bytes,27,opt,name=approved_projected_summary,json=approvedProjectedSummary,proto3" json:"approved_projected_summary,omitempty"`
-	LockRecordId             *string                              `protobuf:"bytes,28,opt,name=lock_record_id,json=lockRecordId,proto3,oneof" json:"lock_record_id,omitempty"`
-	LockGeneration           *uint64                              `protobuf:"varint,29,opt,name=lock_generation,json=lockGeneration,proto3,oneof" json:"lock_generation,omitempty"`
+	state                    protoimpl.MessageState      `protogen:"open.v1"`
+	Id                       string                      `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	OrderId                  string                      `protobuf:"bytes,2,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	OrganizationId           string                      `protobuf:"bytes,3,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
+	Operation                OrderFeeCorrectionOperation `protobuf:"varint,4,opt,name=operation,proto3,enum=order.v1.OrderFeeCorrectionOperation" json:"operation,omitempty"`
+	Status                   string                      `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
+	Version                  uint64                      `protobuf:"varint,6,opt,name=version,proto3" json:"version,omitempty"`
+	SourceFeeId              *string                     `protobuf:"bytes,7,opt,name=source_fee_id,json=sourceFeeId,proto3,oneof" json:"source_fee_id,omitempty"`
+	SourceFeeVersion         *uint64                     `protobuf:"varint,8,opt,name=source_fee_version,json=sourceFeeVersion,proto3,oneof" json:"source_fee_version,omitempty"`
+	BeforeFee                *OrderFee                   `protobuf:"bytes,9,opt,name=before_fee,json=beforeFee,proto3" json:"before_fee,omitempty"`
+	AfterFee                 *OrderFee                   `protobuf:"bytes,10,opt,name=after_fee,json=afterFee,proto3" json:"after_fee,omitempty"`
+	Reason                   string                      `protobuf:"bytes,11,opt,name=reason,proto3" json:"reason,omitempty"`
+	RequestedBy              string                      `protobuf:"bytes,12,opt,name=requested_by,json=requestedBy,proto3" json:"requested_by,omitempty"`
+	RequestedByName          string                      `protobuf:"bytes,13,opt,name=requested_by_name,json=requestedByName,proto3" json:"requested_by_name,omitempty"`
+	RequestedAt              string                      `protobuf:"bytes,14,opt,name=requested_at,json=requestedAt,proto3" json:"requested_at,omitempty"`
+	DecidedBy                *string                     `protobuf:"bytes,15,opt,name=decided_by,json=decidedBy,proto3,oneof" json:"decided_by,omitempty"`
+	DecidedByName            string                      `protobuf:"bytes,16,opt,name=decided_by_name,json=decidedByName,proto3" json:"decided_by_name,omitempty"`
+	DecidedAt                *string                     `protobuf:"bytes,17,opt,name=decided_at,json=decidedAt,proto3,oneof" json:"decided_at,omitempty"`
+	DecisionReason           *string                     `protobuf:"bytes,18,opt,name=decision_reason,json=decisionReason,proto3,oneof" json:"decision_reason,omitempty"`
+	ReversalFeeId            *string                     `protobuf:"bytes,19,opt,name=reversal_fee_id,json=reversalFeeId,proto3,oneof" json:"reversal_fee_id,omitempty"`
+	ReplacementFeeId         *string                     `protobuf:"bytes,20,opt,name=replacement_fee_id,json=replacementFeeId,proto3,oneof" json:"replacement_fee_id,omitempty"`
+	CanApprove               bool                        `protobuf:"varint,21,opt,name=can_approve,json=canApprove,proto3" json:"can_approve,omitempty"`
+	CanWithdraw              bool                        `protobuf:"varint,22,opt,name=can_withdraw,json=canWithdraw,proto3" json:"can_withdraw,omitempty"`
+	ApproverAvailable        bool                        `protobuf:"varint,23,opt,name=approver_available,json=approverAvailable,proto3" json:"approver_available,omitempty"`
+	FinancialStatus          string                      `protobuf:"bytes,24,opt,name=financial_status,json=financialStatus,proto3" json:"financial_status,omitempty"`
+	ApprovedCurrentSummary   *OrderFeeReviewSummary      `protobuf:"bytes,26,opt,name=approved_current_summary,json=approvedCurrentSummary,proto3" json:"approved_current_summary,omitempty"`
+	ApprovedProjectedSummary *OrderFeeReviewSummary      `protobuf:"bytes,27,opt,name=approved_projected_summary,json=approvedProjectedSummary,proto3" json:"approved_projected_summary,omitempty"`
+	LockRecordId             *string                     `protobuf:"bytes,28,opt,name=lock_record_id,json=lockRecordId,proto3,oneof" json:"lock_record_id,omitempty"`
+	LockGeneration           *uint64                     `protobuf:"varint,29,opt,name=lock_generation,json=lockGeneration,proto3,oneof" json:"lock_generation,omitempty"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -7038,13 +7037,6 @@ func (x *OrderFeeCorrectionRequestData) GetFinancialStatus() string {
 	return ""
 }
 
-func (x *OrderFeeCorrectionRequestData) GetCommissionImpacts() []*FeeCorrectionCommissionImpactData {
-	if x != nil {
-		return x.CommissionImpacts
-	}
-	return nil
-}
-
 func (x *OrderFeeCorrectionRequestData) GetApprovedCurrentSummary() *OrderFeeReviewSummary {
 	if x != nil {
 		return x.ApprovedCurrentSummary
@@ -7073,143 +7065,26 @@ func (x *OrderFeeCorrectionRequestData) GetLockGeneration() uint64 {
 	return 0
 }
 
-type FeeCorrectionCommissionImpactData struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	CommissionId   string                 `protobuf:"bytes,1,opt,name=commission_id,json=commissionId,proto3" json:"commission_id,omitempty"`
-	CommissionNo   string                 `protobuf:"bytes,2,opt,name=commission_no,json=commissionNo,proto3" json:"commission_no,omitempty"`
-	OrderId        string                 `protobuf:"bytes,3,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
-	EmployeeId     string                 `protobuf:"bytes,4,opt,name=employee_id,json=employeeId,proto3" json:"employee_id,omitempty"`
-	EmployeeName   string                 `protobuf:"bytes,5,opt,name=employee_name,json=employeeName,proto3" json:"employee_name,omitempty"`
-	BaseCurrency   string                 `protobuf:"bytes,6,opt,name=base_currency,json=baseCurrency,proto3" json:"base_currency,omitempty"`
-	OriginalAmount string                 `protobuf:"bytes,7,opt,name=original_amount,json=originalAmount,proto3" json:"original_amount,omitempty"`
-	CurrentAmount  string                 `protobuf:"bytes,8,opt,name=current_amount,json=currentAmount,proto3" json:"current_amount,omitempty"`
-	TargetAmount   string                 `protobuf:"bytes,9,opt,name=target_amount,json=targetAmount,proto3" json:"target_amount,omitempty"`
-	Difference     string                 `protobuf:"bytes,10,opt,name=difference,proto3" json:"difference,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *FeeCorrectionCommissionImpactData) Reset() {
-	*x = FeeCorrectionCommissionImpactData{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[74]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FeeCorrectionCommissionImpactData) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FeeCorrectionCommissionImpactData) ProtoMessage() {}
-
-func (x *FeeCorrectionCommissionImpactData) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[74]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FeeCorrectionCommissionImpactData.ProtoReflect.Descriptor instead.
-func (*FeeCorrectionCommissionImpactData) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{74}
-}
-
-func (x *FeeCorrectionCommissionImpactData) GetCommissionId() string {
-	if x != nil {
-		return x.CommissionId
-	}
-	return ""
-}
-
-func (x *FeeCorrectionCommissionImpactData) GetCommissionNo() string {
-	if x != nil {
-		return x.CommissionNo
-	}
-	return ""
-}
-
-func (x *FeeCorrectionCommissionImpactData) GetOrderId() string {
-	if x != nil {
-		return x.OrderId
-	}
-	return ""
-}
-
-func (x *FeeCorrectionCommissionImpactData) GetEmployeeId() string {
-	if x != nil {
-		return x.EmployeeId
-	}
-	return ""
-}
-
-func (x *FeeCorrectionCommissionImpactData) GetEmployeeName() string {
-	if x != nil {
-		return x.EmployeeName
-	}
-	return ""
-}
-
-func (x *FeeCorrectionCommissionImpactData) GetBaseCurrency() string {
-	if x != nil {
-		return x.BaseCurrency
-	}
-	return ""
-}
-
-func (x *FeeCorrectionCommissionImpactData) GetOriginalAmount() string {
-	if x != nil {
-		return x.OriginalAmount
-	}
-	return ""
-}
-
-func (x *FeeCorrectionCommissionImpactData) GetCurrentAmount() string {
-	if x != nil {
-		return x.CurrentAmount
-	}
-	return ""
-}
-
-func (x *FeeCorrectionCommissionImpactData) GetTargetAmount() string {
-	if x != nil {
-		return x.TargetAmount
-	}
-	return ""
-}
-
-func (x *FeeCorrectionCommissionImpactData) GetDifference() string {
-	if x != nil {
-		return x.Difference
-	}
-	return ""
-}
-
 type OrderFeeCorrectionApprovalData struct {
-	state               protoimpl.MessageState               `protogen:"open.v1"`
-	Request             *OrderFeeCorrectionRequestData       `protobuf:"bytes,1,opt,name=request,proto3" json:"request,omitempty"`
-	BaseCurrency        string                               `protobuf:"bytes,2,opt,name=base_currency,json=baseCurrency,proto3" json:"base_currency,omitempty"`
-	CurrentReceivable   string                               `protobuf:"bytes,3,opt,name=current_receivable,json=currentReceivable,proto3" json:"current_receivable,omitempty"`
-	CurrentPayable      string                               `protobuf:"bytes,4,opt,name=current_payable,json=currentPayable,proto3" json:"current_payable,omitempty"`
-	CurrentProfit       string                               `protobuf:"bytes,5,opt,name=current_profit,json=currentProfit,proto3" json:"current_profit,omitempty"`
-	ProjectedReceivable string                               `protobuf:"bytes,6,opt,name=projected_receivable,json=projectedReceivable,proto3" json:"projected_receivable,omitempty"`
-	ProjectedPayable    string                               `protobuf:"bytes,7,opt,name=projected_payable,json=projectedPayable,proto3" json:"projected_payable,omitempty"`
-	ProjectedProfit     string                               `protobuf:"bytes,8,opt,name=projected_profit,json=projectedProfit,proto3" json:"projected_profit,omitempty"`
-	ProfitChange        string                               `protobuf:"bytes,9,opt,name=profit_change,json=profitChange,proto3" json:"profit_change,omitempty"`
-	ProjectedProfitRate *string                              `protobuf:"bytes,10,opt,name=projected_profit_rate,json=projectedProfitRate,proto3,oneof" json:"projected_profit_rate,omitempty"`
-	CommissionImpacts   []*FeeCorrectionCommissionImpactData `protobuf:"bytes,11,rep,name=commission_impacts,json=commissionImpacts,proto3" json:"commission_impacts,omitempty"`
-	PreviewToken        string                               `protobuf:"bytes,12,opt,name=preview_token,json=previewToken,proto3" json:"preview_token,omitempty"`
+	state               protoimpl.MessageState         `protogen:"open.v1"`
+	Request             *OrderFeeCorrectionRequestData `protobuf:"bytes,1,opt,name=request,proto3" json:"request,omitempty"`
+	BaseCurrency        string                         `protobuf:"bytes,2,opt,name=base_currency,json=baseCurrency,proto3" json:"base_currency,omitempty"`
+	CurrentReceivable   string                         `protobuf:"bytes,3,opt,name=current_receivable,json=currentReceivable,proto3" json:"current_receivable,omitempty"`
+	CurrentPayable      string                         `protobuf:"bytes,4,opt,name=current_payable,json=currentPayable,proto3" json:"current_payable,omitempty"`
+	CurrentProfit       string                         `protobuf:"bytes,5,opt,name=current_profit,json=currentProfit,proto3" json:"current_profit,omitempty"`
+	ProjectedReceivable string                         `protobuf:"bytes,6,opt,name=projected_receivable,json=projectedReceivable,proto3" json:"projected_receivable,omitempty"`
+	ProjectedPayable    string                         `protobuf:"bytes,7,opt,name=projected_payable,json=projectedPayable,proto3" json:"projected_payable,omitempty"`
+	ProjectedProfit     string                         `protobuf:"bytes,8,opt,name=projected_profit,json=projectedProfit,proto3" json:"projected_profit,omitempty"`
+	ProfitChange        string                         `protobuf:"bytes,9,opt,name=profit_change,json=profitChange,proto3" json:"profit_change,omitempty"`
+	ProjectedProfitRate *string                        `protobuf:"bytes,10,opt,name=projected_profit_rate,json=projectedProfitRate,proto3,oneof" json:"projected_profit_rate,omitempty"`
+	PreviewToken        string                         `protobuf:"bytes,12,opt,name=preview_token,json=previewToken,proto3" json:"preview_token,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
 
 func (x *OrderFeeCorrectionApprovalData) Reset() {
 	*x = OrderFeeCorrectionApprovalData{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[75]
+	mi := &file_order_v1_order_fee_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7221,7 +7096,7 @@ func (x *OrderFeeCorrectionApprovalData) String() string {
 func (*OrderFeeCorrectionApprovalData) ProtoMessage() {}
 
 func (x *OrderFeeCorrectionApprovalData) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[75]
+	mi := &file_order_v1_order_fee_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7234,7 +7109,7 @@ func (x *OrderFeeCorrectionApprovalData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OrderFeeCorrectionApprovalData.ProtoReflect.Descriptor instead.
 func (*OrderFeeCorrectionApprovalData) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{75}
+	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *OrderFeeCorrectionApprovalData) GetRequest() *OrderFeeCorrectionRequestData {
@@ -7307,13 +7182,6 @@ func (x *OrderFeeCorrectionApprovalData) GetProjectedProfitRate() string {
 	return ""
 }
 
-func (x *OrderFeeCorrectionApprovalData) GetCommissionImpacts() []*FeeCorrectionCommissionImpactData {
-	if x != nil {
-		return x.CommissionImpacts
-	}
-	return nil
-}
-
 func (x *OrderFeeCorrectionApprovalData) GetPreviewToken() string {
 	if x != nil {
 		return x.PreviewToken
@@ -7334,7 +7202,7 @@ type CreateOrderFeeCorrectionResponse struct {
 
 func (x *CreateOrderFeeCorrectionResponse) Reset() {
 	*x = CreateOrderFeeCorrectionResponse{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[76]
+	mi := &file_order_v1_order_fee_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7346,7 +7214,7 @@ func (x *CreateOrderFeeCorrectionResponse) String() string {
 func (*CreateOrderFeeCorrectionResponse) ProtoMessage() {}
 
 func (x *CreateOrderFeeCorrectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[76]
+	mi := &file_order_v1_order_fee_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7359,7 +7227,7 @@ func (x *CreateOrderFeeCorrectionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateOrderFeeCorrectionResponse.ProtoReflect.Descriptor instead.
 func (*CreateOrderFeeCorrectionResponse) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{76}
+	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *CreateOrderFeeCorrectionResponse) GetSuccess() bool {
@@ -7410,7 +7278,7 @@ type GetOrderFeeCorrectionRequestResponse struct {
 
 func (x *GetOrderFeeCorrectionRequestResponse) Reset() {
 	*x = GetOrderFeeCorrectionRequestResponse{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[77]
+	mi := &file_order_v1_order_fee_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7422,7 +7290,7 @@ func (x *GetOrderFeeCorrectionRequestResponse) String() string {
 func (*GetOrderFeeCorrectionRequestResponse) ProtoMessage() {}
 
 func (x *GetOrderFeeCorrectionRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[77]
+	mi := &file_order_v1_order_fee_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7435,7 +7303,7 @@ func (x *GetOrderFeeCorrectionRequestResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use GetOrderFeeCorrectionRequestResponse.ProtoReflect.Descriptor instead.
 func (*GetOrderFeeCorrectionRequestResponse) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{77}
+	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *GetOrderFeeCorrectionRequestResponse) GetSuccess() bool {
@@ -7486,7 +7354,7 @@ type PreviewOrderFeeCorrectionApprovalResponse struct {
 
 func (x *PreviewOrderFeeCorrectionApprovalResponse) Reset() {
 	*x = PreviewOrderFeeCorrectionApprovalResponse{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[78]
+	mi := &file_order_v1_order_fee_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7498,7 +7366,7 @@ func (x *PreviewOrderFeeCorrectionApprovalResponse) String() string {
 func (*PreviewOrderFeeCorrectionApprovalResponse) ProtoMessage() {}
 
 func (x *PreviewOrderFeeCorrectionApprovalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[78]
+	mi := &file_order_v1_order_fee_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7511,7 +7379,7 @@ func (x *PreviewOrderFeeCorrectionApprovalResponse) ProtoReflect() protoreflect.
 
 // Deprecated: Use PreviewOrderFeeCorrectionApprovalResponse.ProtoReflect.Descriptor instead.
 func (*PreviewOrderFeeCorrectionApprovalResponse) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{78}
+	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *PreviewOrderFeeCorrectionApprovalResponse) GetSuccess() bool {
@@ -7562,7 +7430,7 @@ type ApproveOrderFeeCorrectionResponse struct {
 
 func (x *ApproveOrderFeeCorrectionResponse) Reset() {
 	*x = ApproveOrderFeeCorrectionResponse{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[79]
+	mi := &file_order_v1_order_fee_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7574,7 +7442,7 @@ func (x *ApproveOrderFeeCorrectionResponse) String() string {
 func (*ApproveOrderFeeCorrectionResponse) ProtoMessage() {}
 
 func (x *ApproveOrderFeeCorrectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[79]
+	mi := &file_order_v1_order_fee_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7587,7 +7455,7 @@ func (x *ApproveOrderFeeCorrectionResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ApproveOrderFeeCorrectionResponse.ProtoReflect.Descriptor instead.
 func (*ApproveOrderFeeCorrectionResponse) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{79}
+	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *ApproveOrderFeeCorrectionResponse) GetSuccess() bool {
@@ -7638,7 +7506,7 @@ type RejectOrderFeeCorrectionResponse struct {
 
 func (x *RejectOrderFeeCorrectionResponse) Reset() {
 	*x = RejectOrderFeeCorrectionResponse{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[80]
+	mi := &file_order_v1_order_fee_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7650,7 +7518,7 @@ func (x *RejectOrderFeeCorrectionResponse) String() string {
 func (*RejectOrderFeeCorrectionResponse) ProtoMessage() {}
 
 func (x *RejectOrderFeeCorrectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[80]
+	mi := &file_order_v1_order_fee_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7663,7 +7531,7 @@ func (x *RejectOrderFeeCorrectionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RejectOrderFeeCorrectionResponse.ProtoReflect.Descriptor instead.
 func (*RejectOrderFeeCorrectionResponse) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{80}
+	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *RejectOrderFeeCorrectionResponse) GetSuccess() bool {
@@ -7714,7 +7582,7 @@ type WithdrawOrderFeeCorrectionResponse struct {
 
 func (x *WithdrawOrderFeeCorrectionResponse) Reset() {
 	*x = WithdrawOrderFeeCorrectionResponse{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[81]
+	mi := &file_order_v1_order_fee_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7726,7 +7594,7 @@ func (x *WithdrawOrderFeeCorrectionResponse) String() string {
 func (*WithdrawOrderFeeCorrectionResponse) ProtoMessage() {}
 
 func (x *WithdrawOrderFeeCorrectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[81]
+	mi := &file_order_v1_order_fee_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7739,7 +7607,7 @@ func (x *WithdrawOrderFeeCorrectionResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use WithdrawOrderFeeCorrectionResponse.ProtoReflect.Descriptor instead.
 func (*WithdrawOrderFeeCorrectionResponse) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{81}
+	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *WithdrawOrderFeeCorrectionResponse) GetSuccess() bool {
@@ -7793,7 +7661,7 @@ type ListOrderFeeCorrectionRequestsResponse struct {
 
 func (x *ListOrderFeeCorrectionRequestsResponse) Reset() {
 	*x = ListOrderFeeCorrectionRequestsResponse{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[82]
+	mi := &file_order_v1_order_fee_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7805,7 +7673,7 @@ func (x *ListOrderFeeCorrectionRequestsResponse) String() string {
 func (*ListOrderFeeCorrectionRequestsResponse) ProtoMessage() {}
 
 func (x *ListOrderFeeCorrectionRequestsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[82]
+	mi := &file_order_v1_order_fee_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7818,7 +7686,7 @@ func (x *ListOrderFeeCorrectionRequestsResponse) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use ListOrderFeeCorrectionRequestsResponse.ProtoReflect.Descriptor instead.
 func (*ListOrderFeeCorrectionRequestsResponse) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{82}
+	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *ListOrderFeeCorrectionRequestsResponse) GetSuccess() bool {
@@ -7890,7 +7758,7 @@ type PreviewFeeQuantityRequest struct {
 
 func (x *PreviewFeeQuantityRequest) Reset() {
 	*x = PreviewFeeQuantityRequest{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[83]
+	mi := &file_order_v1_order_fee_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7902,7 +7770,7 @@ func (x *PreviewFeeQuantityRequest) String() string {
 func (*PreviewFeeQuantityRequest) ProtoMessage() {}
 
 func (x *PreviewFeeQuantityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[83]
+	mi := &file_order_v1_order_fee_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7915,7 +7783,7 @@ func (x *PreviewFeeQuantityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewFeeQuantityRequest.ProtoReflect.Descriptor instead.
 func (*PreviewFeeQuantityRequest) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{83}
+	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *PreviewFeeQuantityRequest) GetOrderId() string {
@@ -7957,7 +7825,7 @@ type FeeQuantityInput struct {
 
 func (x *FeeQuantityInput) Reset() {
 	*x = FeeQuantityInput{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[84]
+	mi := &file_order_v1_order_fee_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7969,7 +7837,7 @@ func (x *FeeQuantityInput) String() string {
 func (*FeeQuantityInput) ProtoMessage() {}
 
 func (x *FeeQuantityInput) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[84]
+	mi := &file_order_v1_order_fee_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7982,7 +7850,7 @@ func (x *FeeQuantityInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeeQuantityInput.ProtoReflect.Descriptor instead.
 func (*FeeQuantityInput) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{84}
+	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *FeeQuantityInput) GetLabel() string {
@@ -8021,7 +7889,7 @@ type FeeQuantityPreview struct {
 
 func (x *FeeQuantityPreview) Reset() {
 	*x = FeeQuantityPreview{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[85]
+	mi := &file_order_v1_order_fee_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8033,7 +7901,7 @@ func (x *FeeQuantityPreview) String() string {
 func (*FeeQuantityPreview) ProtoMessage() {}
 
 func (x *FeeQuantityPreview) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[85]
+	mi := &file_order_v1_order_fee_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8046,7 +7914,7 @@ func (x *FeeQuantityPreview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeeQuantityPreview.ProtoReflect.Descriptor instead.
 func (*FeeQuantityPreview) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{85}
+	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *FeeQuantityPreview) GetAvailable() bool {
@@ -8117,7 +7985,7 @@ type FeeQuantitySelection struct {
 
 func (x *FeeQuantitySelection) Reset() {
 	*x = FeeQuantitySelection{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[86]
+	mi := &file_order_v1_order_fee_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8129,7 +7997,7 @@ func (x *FeeQuantitySelection) String() string {
 func (*FeeQuantitySelection) ProtoMessage() {}
 
 func (x *FeeQuantitySelection) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[86]
+	mi := &file_order_v1_order_fee_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8142,7 +8010,7 @@ func (x *FeeQuantitySelection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeeQuantitySelection.ProtoReflect.Descriptor instead.
 func (*FeeQuantitySelection) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{86}
+	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *FeeQuantitySelection) GetMode() string {
@@ -8221,7 +8089,7 @@ type PreviewFeeQuantityResponse struct {
 
 func (x *PreviewFeeQuantityResponse) Reset() {
 	*x = PreviewFeeQuantityResponse{}
-	mi := &file_order_v1_order_fee_proto_msgTypes[87]
+	mi := &file_order_v1_order_fee_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8233,7 +8101,7 @@ func (x *PreviewFeeQuantityResponse) String() string {
 func (*PreviewFeeQuantityResponse) ProtoMessage() {}
 
 func (x *PreviewFeeQuantityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_fee_proto_msgTypes[87]
+	mi := &file_order_v1_order_fee_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8246,7 +8114,7 @@ func (x *PreviewFeeQuantityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewFeeQuantityResponse.ProtoReflect.Descriptor instead.
 func (*PreviewFeeQuantityResponse) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{87}
+	return file_order_v1_order_fee_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *PreviewFeeQuantityResponse) GetSuccess() bool {
@@ -8971,7 +8839,7 @@ const file_order_v1_order_fee_proto_rawDesc = "" +
 	"!WithdrawOrderFeeCorrectionRequest\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12)\n" +
-	"\x10expected_version\x18\x03 \x01(\x04R\x0fexpectedVersion\"\xec\v\n" +
+	"\x10expected_version\x18\x03 \x01(\x04R\x0fexpectedVersion\"\x96\v\n" +
 	"\x1dOrderFeeCorrectionRequestData\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\tR\aorderId\x12'\n" +
@@ -9001,8 +8869,7 @@ const file_order_v1_order_fee_proto_rawDesc = "" +
 	"canApprove\x12!\n" +
 	"\fcan_withdraw\x18\x16 \x01(\bR\vcanWithdraw\x12-\n" +
 	"\x12approver_available\x18\x17 \x01(\bR\x11approverAvailable\x12)\n" +
-	"\x10financial_status\x18\x18 \x01(\tR\x0ffinancialStatus\x12Z\n" +
-	"\x12commission_impacts\x18\x19 \x03(\v2+.order.v1.FeeCorrectionCommissionImpactDataR\x11commissionImpacts\x12Y\n" +
+	"\x10financial_status\x18\x18 \x01(\tR\x0ffinancialStatus\x12Y\n" +
 	"\x18approved_current_summary\x18\x1a \x01(\v2\x1f.order.v1.OrderFeeReviewSummaryR\x16approvedCurrentSummary\x12]\n" +
 	"\x1aapproved_projected_summary\x18\x1b \x01(\v2\x1f.order.v1.OrderFeeReviewSummaryR\x18approvedProjectedSummary\x12)\n" +
 	"\x0elock_record_id\x18\x1c \x01(\tH\aR\flockRecordId\x88\x01\x01\x12,\n" +
@@ -9015,22 +8882,7 @@ const file_order_v1_order_fee_proto_rawDesc = "" +
 	"\x10_reversal_fee_idB\x15\n" +
 	"\x13_replacement_fee_idB\x11\n" +
 	"\x0f_lock_record_idB\x12\n" +
-	"\x10_lock_generation\"\x88\x03\n" +
-	"!FeeCorrectionCommissionImpactData\x12#\n" +
-	"\rcommission_id\x18\x01 \x01(\tR\fcommissionId\x12#\n" +
-	"\rcommission_no\x18\x02 \x01(\tR\fcommissionNo\x12\x19\n" +
-	"\border_id\x18\x03 \x01(\tR\aorderId\x12\x1f\n" +
-	"\vemployee_id\x18\x04 \x01(\tR\n" +
-	"employeeId\x12#\n" +
-	"\remployee_name\x18\x05 \x01(\tR\femployeeName\x12#\n" +
-	"\rbase_currency\x18\x06 \x01(\tR\fbaseCurrency\x12'\n" +
-	"\x0foriginal_amount\x18\a \x01(\tR\x0eoriginalAmount\x12%\n" +
-	"\x0ecurrent_amount\x18\b \x01(\tR\rcurrentAmount\x12#\n" +
-	"\rtarget_amount\x18\t \x01(\tR\ftargetAmount\x12\x1e\n" +
-	"\n" +
-	"difference\x18\n" +
-	" \x01(\tR\n" +
-	"difference\"\x8b\x05\n" +
+	"\x10_lock_generationJ\x04\b\x19\x10\x1a\"\xb5\x04\n" +
 	"\x1eOrderFeeCorrectionApprovalData\x12A\n" +
 	"\arequest\x18\x01 \x01(\v2'.order.v1.OrderFeeCorrectionRequestDataR\arequest\x12#\n" +
 	"\rbase_currency\x18\x02 \x01(\tR\fbaseCurrency\x12-\n" +
@@ -9042,10 +8894,9 @@ const file_order_v1_order_fee_proto_rawDesc = "" +
 	"\x10projected_profit\x18\b \x01(\tR\x0fprojectedProfit\x12#\n" +
 	"\rprofit_change\x18\t \x01(\tR\fprofitChange\x127\n" +
 	"\x15projected_profit_rate\x18\n" +
-	" \x01(\tH\x00R\x13projectedProfitRate\x88\x01\x01\x12Z\n" +
-	"\x12commission_impacts\x18\v \x03(\v2+.order.v1.FeeCorrectionCommissionImpactDataR\x11commissionImpacts\x12#\n" +
+	" \x01(\tH\x00R\x13projectedProfitRate\x88\x01\x01\x12#\n" +
 	"\rpreview_token\x18\f \x01(\tR\fpreviewTokenB\x18\n" +
-	"\x16_projected_profit_rate\"\xc2\x01\n" +
+	"\x16_projected_profit_rateJ\x04\b\v\x10\f\"\xc2\x01\n" +
 	" CreateOrderFeeCorrectionResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
@@ -9174,7 +9025,7 @@ func file_order_v1_order_fee_proto_rawDescGZIP() []byte {
 }
 
 var file_order_v1_order_fee_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_order_v1_order_fee_proto_msgTypes = make([]protoimpl.MessageInfo, 88)
+var file_order_v1_order_fee_proto_msgTypes = make([]protoimpl.MessageInfo, 87)
 var file_order_v1_order_fee_proto_goTypes = []any{
 	(OrderFeeDirection)(0),                            // 0: order.v1.OrderFeeDirection
 	(OrderFeeCorrectionOperation)(0),                  // 1: order.v1.OrderFeeCorrectionOperation
@@ -9252,34 +9103,33 @@ var file_order_v1_order_fee_proto_goTypes = []any{
 	(*RejectOrderFeeCorrectionRequest)(nil),           // 73: order.v1.RejectOrderFeeCorrectionRequest
 	(*WithdrawOrderFeeCorrectionRequest)(nil),         // 74: order.v1.WithdrawOrderFeeCorrectionRequest
 	(*OrderFeeCorrectionRequestData)(nil),             // 75: order.v1.OrderFeeCorrectionRequestData
-	(*FeeCorrectionCommissionImpactData)(nil),         // 76: order.v1.FeeCorrectionCommissionImpactData
-	(*OrderFeeCorrectionApprovalData)(nil),            // 77: order.v1.OrderFeeCorrectionApprovalData
-	(*CreateOrderFeeCorrectionResponse)(nil),          // 78: order.v1.CreateOrderFeeCorrectionResponse
-	(*GetOrderFeeCorrectionRequestResponse)(nil),      // 79: order.v1.GetOrderFeeCorrectionRequestResponse
-	(*PreviewOrderFeeCorrectionApprovalResponse)(nil), // 80: order.v1.PreviewOrderFeeCorrectionApprovalResponse
-	(*ApproveOrderFeeCorrectionResponse)(nil),         // 81: order.v1.ApproveOrderFeeCorrectionResponse
-	(*RejectOrderFeeCorrectionResponse)(nil),          // 82: order.v1.RejectOrderFeeCorrectionResponse
-	(*WithdrawOrderFeeCorrectionResponse)(nil),        // 83: order.v1.WithdrawOrderFeeCorrectionResponse
-	(*ListOrderFeeCorrectionRequestsResponse)(nil),    // 84: order.v1.ListOrderFeeCorrectionRequestsResponse
-	(*PreviewFeeQuantityRequest)(nil),                 // 85: order.v1.PreviewFeeQuantityRequest
-	(*FeeQuantityInput)(nil),                          // 86: order.v1.FeeQuantityInput
-	(*FeeQuantityPreview)(nil),                        // 87: order.v1.FeeQuantityPreview
-	(*FeeQuantitySelection)(nil),                      // 88: order.v1.FeeQuantitySelection
-	(*PreviewFeeQuantityResponse)(nil),                // 89: order.v1.PreviewFeeQuantityResponse
-	(*OrderFeeReviewSummary)(nil),                     // 90: order.v1.OrderFeeReviewSummary
+	(*OrderFeeCorrectionApprovalData)(nil),            // 76: order.v1.OrderFeeCorrectionApprovalData
+	(*CreateOrderFeeCorrectionResponse)(nil),          // 77: order.v1.CreateOrderFeeCorrectionResponse
+	(*GetOrderFeeCorrectionRequestResponse)(nil),      // 78: order.v1.GetOrderFeeCorrectionRequestResponse
+	(*PreviewOrderFeeCorrectionApprovalResponse)(nil), // 79: order.v1.PreviewOrderFeeCorrectionApprovalResponse
+	(*ApproveOrderFeeCorrectionResponse)(nil),         // 80: order.v1.ApproveOrderFeeCorrectionResponse
+	(*RejectOrderFeeCorrectionResponse)(nil),          // 81: order.v1.RejectOrderFeeCorrectionResponse
+	(*WithdrawOrderFeeCorrectionResponse)(nil),        // 82: order.v1.WithdrawOrderFeeCorrectionResponse
+	(*ListOrderFeeCorrectionRequestsResponse)(nil),    // 83: order.v1.ListOrderFeeCorrectionRequestsResponse
+	(*PreviewFeeQuantityRequest)(nil),                 // 84: order.v1.PreviewFeeQuantityRequest
+	(*FeeQuantityInput)(nil),                          // 85: order.v1.FeeQuantityInput
+	(*FeeQuantityPreview)(nil),                        // 86: order.v1.FeeQuantityPreview
+	(*FeeQuantitySelection)(nil),                      // 87: order.v1.FeeQuantitySelection
+	(*PreviewFeeQuantityResponse)(nil),                // 88: order.v1.PreviewFeeQuantityResponse
+	(*OrderFeeReviewSummary)(nil),                     // 89: order.v1.OrderFeeReviewSummary
 }
 var file_order_v1_order_fee_proto_depIdxs = []int32{
 	0,  // 0: order.v1.OrderFee.direction:type_name -> order.v1.OrderFeeDirection
-	88, // 1: order.v1.OrderFee.quantity_source:type_name -> order.v1.FeeQuantitySelection
+	87, // 1: order.v1.OrderFee.quantity_source:type_name -> order.v1.FeeQuantitySelection
 	5,  // 2: order.v1.ListFeeOptionsResponse.settlement_parties:type_name -> order.v1.OrderFeeSettlementPartyOption
 	6,  // 3: order.v1.ListFeeOptionsResponse.currencies:type_name -> order.v1.OrderFeeCurrencyOption
 	7,  // 4: order.v1.ListFeeOptionsResponse.fee_settings:type_name -> order.v1.OrderFeeSettingOption
 	8,  // 5: order.v1.ListFeeOptionsResponse.billing_units:type_name -> order.v1.OrderFeeBillingUnitOption
 	0,  // 6: order.v1.AddFeeRequest.direction:type_name -> order.v1.OrderFeeDirection
-	88, // 7: order.v1.AddFeeRequest.quantity_source:type_name -> order.v1.FeeQuantitySelection
+	87, // 7: order.v1.AddFeeRequest.quantity_source:type_name -> order.v1.FeeQuantitySelection
 	0,  // 8: order.v1.UpdateFeeRequest.direction:type_name -> order.v1.OrderFeeDirection
-	88, // 9: order.v1.UpdateFeeRequest.quantity_source:type_name -> order.v1.FeeQuantitySelection
-	88, // 10: order.v1.SaveOrderFeeRow.quantity_source:type_name -> order.v1.FeeQuantitySelection
+	87, // 9: order.v1.UpdateFeeRequest.quantity_source:type_name -> order.v1.FeeQuantitySelection
+	87, // 10: order.v1.SaveOrderFeeRow.quantity_source:type_name -> order.v1.FeeQuantitySelection
 	0,  // 11: order.v1.SaveOrderFeesRequest.direction:type_name -> order.v1.OrderFeeDirection
 	12, // 12: order.v1.SaveOrderFeesRequest.rows:type_name -> order.v1.SaveOrderFeeRow
 	2,  // 13: order.v1.SaveOrderFeesResponse.data:type_name -> order.v1.OrderFee
@@ -9301,8 +9151,8 @@ var file_order_v1_order_fee_proto_depIdxs = []int32{
 	27, // 29: order.v1.RejectOrderFeeSupplementResponse.data:type_name -> order.v1.OrderFeeSupplementRequestData
 	27, // 30: order.v1.WithdrawOrderFeeSupplementResponse.data:type_name -> order.v1.OrderFeeSupplementRequestData
 	27, // 31: order.v1.CancelApprovedOrderFeeSupplementResponse.data:type_name -> order.v1.OrderFeeSupplementRequestData
-	90, // 32: order.v1.OrderFeeReviewEventData.summary:type_name -> order.v1.OrderFeeReviewSummary
-	90, // 33: order.v1.OrderFeeReviewData.summary:type_name -> order.v1.OrderFeeReviewSummary
+	89, // 32: order.v1.OrderFeeReviewEventData.summary:type_name -> order.v1.OrderFeeReviewSummary
+	89, // 33: order.v1.OrderFeeReviewData.summary:type_name -> order.v1.OrderFeeReviewSummary
 	2,  // 34: order.v1.OrderFeeReviewData.fees:type_name -> order.v1.OrderFee
 	53, // 35: order.v1.OrderFeeReviewData.history:type_name -> order.v1.OrderFeeReviewEventData
 	54, // 36: order.v1.GetOrderFeeReviewResponse.data:type_name -> order.v1.OrderFeeReviewData
@@ -9322,66 +9172,64 @@ var file_order_v1_order_fee_proto_depIdxs = []int32{
 	1,  // 50: order.v1.OrderFeeCorrectionRequestData.operation:type_name -> order.v1.OrderFeeCorrectionOperation
 	2,  // 51: order.v1.OrderFeeCorrectionRequestData.before_fee:type_name -> order.v1.OrderFee
 	2,  // 52: order.v1.OrderFeeCorrectionRequestData.after_fee:type_name -> order.v1.OrderFee
-	76, // 53: order.v1.OrderFeeCorrectionRequestData.commission_impacts:type_name -> order.v1.FeeCorrectionCommissionImpactData
-	90, // 54: order.v1.OrderFeeCorrectionRequestData.approved_current_summary:type_name -> order.v1.OrderFeeReviewSummary
-	90, // 55: order.v1.OrderFeeCorrectionRequestData.approved_projected_summary:type_name -> order.v1.OrderFeeReviewSummary
-	75, // 56: order.v1.OrderFeeCorrectionApprovalData.request:type_name -> order.v1.OrderFeeCorrectionRequestData
-	76, // 57: order.v1.OrderFeeCorrectionApprovalData.commission_impacts:type_name -> order.v1.FeeCorrectionCommissionImpactData
-	75, // 58: order.v1.CreateOrderFeeCorrectionResponse.data:type_name -> order.v1.OrderFeeCorrectionRequestData
-	75, // 59: order.v1.GetOrderFeeCorrectionRequestResponse.data:type_name -> order.v1.OrderFeeCorrectionRequestData
-	77, // 60: order.v1.PreviewOrderFeeCorrectionApprovalResponse.data:type_name -> order.v1.OrderFeeCorrectionApprovalData
-	75, // 61: order.v1.ApproveOrderFeeCorrectionResponse.data:type_name -> order.v1.OrderFeeCorrectionRequestData
-	75, // 62: order.v1.RejectOrderFeeCorrectionResponse.data:type_name -> order.v1.OrderFeeCorrectionRequestData
-	75, // 63: order.v1.WithdrawOrderFeeCorrectionResponse.data:type_name -> order.v1.OrderFeeCorrectionRequestData
-	75, // 64: order.v1.ListOrderFeeCorrectionRequestsResponse.data:type_name -> order.v1.OrderFeeCorrectionRequestData
-	86, // 65: order.v1.FeeQuantityPreview.inputs:type_name -> order.v1.FeeQuantityInput
-	88, // 66: order.v1.FeeQuantityPreview.quantity_source:type_name -> order.v1.FeeQuantitySelection
-	87, // 67: order.v1.PreviewFeeQuantityResponse.data:type_name -> order.v1.FeeQuantityPreview
-	68, // 68: order.v1.OrderFeeService.CreateOrderFeeCorrection:input_type -> order.v1.CreateOrderFeeCorrectionRequest
-	69, // 69: order.v1.OrderFeeService.ListOrderFeeCorrectionRequests:input_type -> order.v1.ListOrderFeeCorrectionRequestsRequest
-	70, // 70: order.v1.OrderFeeService.GetOrderFeeCorrectionRequest:input_type -> order.v1.GetOrderFeeCorrectionRequestRequest
-	71, // 71: order.v1.OrderFeeService.PreviewOrderFeeCorrectionApproval:input_type -> order.v1.PreviewOrderFeeCorrectionApprovalRequest
-	72, // 72: order.v1.OrderFeeService.ApproveOrderFeeCorrection:input_type -> order.v1.ApproveOrderFeeCorrectionRequest
-	73, // 73: order.v1.OrderFeeService.RejectOrderFeeCorrection:input_type -> order.v1.RejectOrderFeeCorrectionRequest
-	74, // 74: order.v1.OrderFeeService.WithdrawOrderFeeCorrection:input_type -> order.v1.WithdrawOrderFeeCorrectionRequest
-	45, // 75: order.v1.OrderFeeService.GetOrderFeeReview:input_type -> order.v1.GetOrderFeeReviewRequest
-	4,  // 76: order.v1.OrderFeeService.ListFeeOptions:input_type -> order.v1.ListFeeOptionsRequest
-	3,  // 77: order.v1.OrderFeeService.ListFees:input_type -> order.v1.ListFeesRequest
-	85, // 78: order.v1.OrderFeeService.PreviewFeeQuantity:input_type -> order.v1.PreviewFeeQuantityRequest
-	16, // 79: order.v1.OrderFeeService.ResolveFeeExchangeRate:input_type -> order.v1.ResolveFeeExchangeRateRequest
-	10, // 80: order.v1.OrderFeeService.AddFee:input_type -> order.v1.AddFeeRequest
-	11, // 81: order.v1.OrderFeeService.UpdateFee:input_type -> order.v1.UpdateFeeRequest
-	15, // 82: order.v1.OrderFeeService.RemoveFee:input_type -> order.v1.RemoveFeeRequest
-	13, // 83: order.v1.OrderFeeService.SaveOrderFees:input_type -> order.v1.SaveOrderFeesRequest
-	23, // 84: order.v1.OrderFeeService.BulkUpdateOrderFees:input_type -> order.v1.BulkUpdateOrderFeesRequest
-	25, // 85: order.v1.OrderFeeService.BulkRemoveOrderFees:input_type -> order.v1.BulkRemoveOrderFeesRequest
-	30, // 86: order.v1.OrderFeeService.ListOrderFeeSupplementRequests:input_type -> order.v1.ListOrderFeeSupplementRequestsRequest
-	34, // 87: order.v1.OrderFeeService.PreviewOrderFeeSupplementApproval:input_type -> order.v1.PreviewOrderFeeSupplementApprovalRequest
-	78, // 88: order.v1.OrderFeeService.CreateOrderFeeCorrection:output_type -> order.v1.CreateOrderFeeCorrectionResponse
-	84, // 89: order.v1.OrderFeeService.ListOrderFeeCorrectionRequests:output_type -> order.v1.ListOrderFeeCorrectionRequestsResponse
-	79, // 90: order.v1.OrderFeeService.GetOrderFeeCorrectionRequest:output_type -> order.v1.GetOrderFeeCorrectionRequestResponse
-	80, // 91: order.v1.OrderFeeService.PreviewOrderFeeCorrectionApproval:output_type -> order.v1.PreviewOrderFeeCorrectionApprovalResponse
-	81, // 92: order.v1.OrderFeeService.ApproveOrderFeeCorrection:output_type -> order.v1.ApproveOrderFeeCorrectionResponse
-	82, // 93: order.v1.OrderFeeService.RejectOrderFeeCorrection:output_type -> order.v1.RejectOrderFeeCorrectionResponse
-	83, // 94: order.v1.OrderFeeService.WithdrawOrderFeeCorrection:output_type -> order.v1.WithdrawOrderFeeCorrectionResponse
-	55, // 95: order.v1.OrderFeeService.GetOrderFeeReview:output_type -> order.v1.GetOrderFeeReviewResponse
-	9,  // 96: order.v1.OrderFeeService.ListFeeOptions:output_type -> order.v1.ListFeeOptionsResponse
-	18, // 97: order.v1.OrderFeeService.ListFees:output_type -> order.v1.ListFeesResponse
-	89, // 98: order.v1.OrderFeeService.PreviewFeeQuantity:output_type -> order.v1.PreviewFeeQuantityResponse
-	17, // 99: order.v1.OrderFeeService.ResolveFeeExchangeRate:output_type -> order.v1.ResolveFeeExchangeRateResponse
-	19, // 100: order.v1.OrderFeeService.AddFee:output_type -> order.v1.AddFeeResponse
-	20, // 101: order.v1.OrderFeeService.UpdateFee:output_type -> order.v1.UpdateFeeResponse
-	21, // 102: order.v1.OrderFeeService.RemoveFee:output_type -> order.v1.RemoveFeeResponse
-	14, // 103: order.v1.OrderFeeService.SaveOrderFees:output_type -> order.v1.SaveOrderFeesResponse
-	24, // 104: order.v1.OrderFeeService.BulkUpdateOrderFees:output_type -> order.v1.BulkUpdateOrderFeesResponse
-	26, // 105: order.v1.OrderFeeService.BulkRemoveOrderFees:output_type -> order.v1.BulkRemoveOrderFeesResponse
-	32, // 106: order.v1.OrderFeeService.ListOrderFeeSupplementRequests:output_type -> order.v1.ListOrderFeeSupplementRequestsResponse
-	36, // 107: order.v1.OrderFeeService.PreviewOrderFeeSupplementApproval:output_type -> order.v1.PreviewOrderFeeSupplementApprovalResponse
-	88, // [88:108] is the sub-list for method output_type
-	68, // [68:88] is the sub-list for method input_type
-	68, // [68:68] is the sub-list for extension type_name
-	68, // [68:68] is the sub-list for extension extendee
-	0,  // [0:68] is the sub-list for field type_name
+	89, // 53: order.v1.OrderFeeCorrectionRequestData.approved_current_summary:type_name -> order.v1.OrderFeeReviewSummary
+	89, // 54: order.v1.OrderFeeCorrectionRequestData.approved_projected_summary:type_name -> order.v1.OrderFeeReviewSummary
+	75, // 55: order.v1.OrderFeeCorrectionApprovalData.request:type_name -> order.v1.OrderFeeCorrectionRequestData
+	75, // 56: order.v1.CreateOrderFeeCorrectionResponse.data:type_name -> order.v1.OrderFeeCorrectionRequestData
+	75, // 57: order.v1.GetOrderFeeCorrectionRequestResponse.data:type_name -> order.v1.OrderFeeCorrectionRequestData
+	76, // 58: order.v1.PreviewOrderFeeCorrectionApprovalResponse.data:type_name -> order.v1.OrderFeeCorrectionApprovalData
+	75, // 59: order.v1.ApproveOrderFeeCorrectionResponse.data:type_name -> order.v1.OrderFeeCorrectionRequestData
+	75, // 60: order.v1.RejectOrderFeeCorrectionResponse.data:type_name -> order.v1.OrderFeeCorrectionRequestData
+	75, // 61: order.v1.WithdrawOrderFeeCorrectionResponse.data:type_name -> order.v1.OrderFeeCorrectionRequestData
+	75, // 62: order.v1.ListOrderFeeCorrectionRequestsResponse.data:type_name -> order.v1.OrderFeeCorrectionRequestData
+	85, // 63: order.v1.FeeQuantityPreview.inputs:type_name -> order.v1.FeeQuantityInput
+	87, // 64: order.v1.FeeQuantityPreview.quantity_source:type_name -> order.v1.FeeQuantitySelection
+	86, // 65: order.v1.PreviewFeeQuantityResponse.data:type_name -> order.v1.FeeQuantityPreview
+	68, // 66: order.v1.OrderFeeService.CreateOrderFeeCorrection:input_type -> order.v1.CreateOrderFeeCorrectionRequest
+	69, // 67: order.v1.OrderFeeService.ListOrderFeeCorrectionRequests:input_type -> order.v1.ListOrderFeeCorrectionRequestsRequest
+	70, // 68: order.v1.OrderFeeService.GetOrderFeeCorrectionRequest:input_type -> order.v1.GetOrderFeeCorrectionRequestRequest
+	71, // 69: order.v1.OrderFeeService.PreviewOrderFeeCorrectionApproval:input_type -> order.v1.PreviewOrderFeeCorrectionApprovalRequest
+	72, // 70: order.v1.OrderFeeService.ApproveOrderFeeCorrection:input_type -> order.v1.ApproveOrderFeeCorrectionRequest
+	73, // 71: order.v1.OrderFeeService.RejectOrderFeeCorrection:input_type -> order.v1.RejectOrderFeeCorrectionRequest
+	74, // 72: order.v1.OrderFeeService.WithdrawOrderFeeCorrection:input_type -> order.v1.WithdrawOrderFeeCorrectionRequest
+	45, // 73: order.v1.OrderFeeService.GetOrderFeeReview:input_type -> order.v1.GetOrderFeeReviewRequest
+	4,  // 74: order.v1.OrderFeeService.ListFeeOptions:input_type -> order.v1.ListFeeOptionsRequest
+	3,  // 75: order.v1.OrderFeeService.ListFees:input_type -> order.v1.ListFeesRequest
+	84, // 76: order.v1.OrderFeeService.PreviewFeeQuantity:input_type -> order.v1.PreviewFeeQuantityRequest
+	16, // 77: order.v1.OrderFeeService.ResolveFeeExchangeRate:input_type -> order.v1.ResolveFeeExchangeRateRequest
+	10, // 78: order.v1.OrderFeeService.AddFee:input_type -> order.v1.AddFeeRequest
+	11, // 79: order.v1.OrderFeeService.UpdateFee:input_type -> order.v1.UpdateFeeRequest
+	15, // 80: order.v1.OrderFeeService.RemoveFee:input_type -> order.v1.RemoveFeeRequest
+	13, // 81: order.v1.OrderFeeService.SaveOrderFees:input_type -> order.v1.SaveOrderFeesRequest
+	23, // 82: order.v1.OrderFeeService.BulkUpdateOrderFees:input_type -> order.v1.BulkUpdateOrderFeesRequest
+	25, // 83: order.v1.OrderFeeService.BulkRemoveOrderFees:input_type -> order.v1.BulkRemoveOrderFeesRequest
+	30, // 84: order.v1.OrderFeeService.ListOrderFeeSupplementRequests:input_type -> order.v1.ListOrderFeeSupplementRequestsRequest
+	34, // 85: order.v1.OrderFeeService.PreviewOrderFeeSupplementApproval:input_type -> order.v1.PreviewOrderFeeSupplementApprovalRequest
+	77, // 86: order.v1.OrderFeeService.CreateOrderFeeCorrection:output_type -> order.v1.CreateOrderFeeCorrectionResponse
+	83, // 87: order.v1.OrderFeeService.ListOrderFeeCorrectionRequests:output_type -> order.v1.ListOrderFeeCorrectionRequestsResponse
+	78, // 88: order.v1.OrderFeeService.GetOrderFeeCorrectionRequest:output_type -> order.v1.GetOrderFeeCorrectionRequestResponse
+	79, // 89: order.v1.OrderFeeService.PreviewOrderFeeCorrectionApproval:output_type -> order.v1.PreviewOrderFeeCorrectionApprovalResponse
+	80, // 90: order.v1.OrderFeeService.ApproveOrderFeeCorrection:output_type -> order.v1.ApproveOrderFeeCorrectionResponse
+	81, // 91: order.v1.OrderFeeService.RejectOrderFeeCorrection:output_type -> order.v1.RejectOrderFeeCorrectionResponse
+	82, // 92: order.v1.OrderFeeService.WithdrawOrderFeeCorrection:output_type -> order.v1.WithdrawOrderFeeCorrectionResponse
+	55, // 93: order.v1.OrderFeeService.GetOrderFeeReview:output_type -> order.v1.GetOrderFeeReviewResponse
+	9,  // 94: order.v1.OrderFeeService.ListFeeOptions:output_type -> order.v1.ListFeeOptionsResponse
+	18, // 95: order.v1.OrderFeeService.ListFees:output_type -> order.v1.ListFeesResponse
+	88, // 96: order.v1.OrderFeeService.PreviewFeeQuantity:output_type -> order.v1.PreviewFeeQuantityResponse
+	17, // 97: order.v1.OrderFeeService.ResolveFeeExchangeRate:output_type -> order.v1.ResolveFeeExchangeRateResponse
+	19, // 98: order.v1.OrderFeeService.AddFee:output_type -> order.v1.AddFeeResponse
+	20, // 99: order.v1.OrderFeeService.UpdateFee:output_type -> order.v1.UpdateFeeResponse
+	21, // 100: order.v1.OrderFeeService.RemoveFee:output_type -> order.v1.RemoveFeeResponse
+	14, // 101: order.v1.OrderFeeService.SaveOrderFees:output_type -> order.v1.SaveOrderFeesResponse
+	24, // 102: order.v1.OrderFeeService.BulkUpdateOrderFees:output_type -> order.v1.BulkUpdateOrderFeesResponse
+	26, // 103: order.v1.OrderFeeService.BulkRemoveOrderFees:output_type -> order.v1.BulkRemoveOrderFeesResponse
+	32, // 104: order.v1.OrderFeeService.ListOrderFeeSupplementRequests:output_type -> order.v1.ListOrderFeeSupplementRequestsResponse
+	36, // 105: order.v1.OrderFeeService.PreviewOrderFeeSupplementApproval:output_type -> order.v1.PreviewOrderFeeSupplementApprovalResponse
+	86, // [86:106] is the sub-list for method output_type
+	66, // [66:86] is the sub-list for method input_type
+	66, // [66:66] is the sub-list for extension type_name
+	66, // [66:66] is the sub-list for extension extendee
+	0,  // [0:66] is the sub-list for field type_name
 }
 
 func init() { file_order_v1_order_fee_proto_init() }
@@ -9406,14 +9254,14 @@ func file_order_v1_order_fee_proto_init() {
 	file_order_v1_order_fee_proto_msgTypes[65].OneofWrappers = []any{}
 	file_order_v1_order_fee_proto_msgTypes[66].OneofWrappers = []any{}
 	file_order_v1_order_fee_proto_msgTypes[73].OneofWrappers = []any{}
-	file_order_v1_order_fee_proto_msgTypes[75].OneofWrappers = []any{}
+	file_order_v1_order_fee_proto_msgTypes[74].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_order_v1_order_fee_proto_rawDesc), len(file_order_v1_order_fee_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   88,
+			NumMessages:   87,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

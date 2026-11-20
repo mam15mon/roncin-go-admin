@@ -347,7 +347,6 @@ describe('TagsView Component', () => {
     ['/finance/nettings', '对冲管理'],
     ['/enterprise-resources/config', '配置管理'],
     ['/orders/air-export/masters/MAWB-1', '航空共享主单'],
-    ['/commission-adjustments/ADJ-1/my-supplement-source', '我的冲减来源'],
   ])('直接进入 %s 时页签与顶栏均显示 %s', (path, title) => {
     mockPathname = path;
     render(

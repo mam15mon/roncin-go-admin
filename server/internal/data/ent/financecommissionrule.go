@@ -57,13 +57,11 @@ type FinanceCommissionRule struct {
 type FinanceCommissionRuleEdges struct {
 	// Organization holds the value of the organization edge.
 	Organization *Organization `json:"organization,omitempty"`
-	// Commissions holds the value of the commissions edge.
-	Commissions []*FinanceCommission `json:"commissions,omitempty"`
 	// Assignments holds the value of the assignments edge.
 	Assignments []*FinanceCommissionRuleAssignment `json:"assignments,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [2]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -77,19 +75,10 @@ func (e FinanceCommissionRuleEdges) OrganizationOrErr() (*Organization, error) {
 	return nil, &NotLoadedError{edge: "organization"}
 }
 
-// CommissionsOrErr returns the Commissions value or an error if the edge
-// was not loaded in eager-loading.
-func (e FinanceCommissionRuleEdges) CommissionsOrErr() ([]*FinanceCommission, error) {
-	if e.loadedTypes[1] {
-		return e.Commissions, nil
-	}
-	return nil, &NotLoadedError{edge: "commissions"}
-}
-
 // AssignmentsOrErr returns the Assignments value or an error if the edge
 // was not loaded in eager-loading.
 func (e FinanceCommissionRuleEdges) AssignmentsOrErr() ([]*FinanceCommissionRuleAssignment, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[1] {
 		return e.Assignments, nil
 	}
 	return nil, &NotLoadedError{edge: "assignments"}
@@ -234,11 +223,6 @@ func (_m *FinanceCommissionRule) Value(name string) (ent.Value, error) {
 // QueryOrganization queries the "organization" edge of the FinanceCommissionRule entity.
 func (_m *FinanceCommissionRule) QueryOrganization() *OrganizationQuery {
 	return NewFinanceCommissionRuleClient(_m.config).QueryOrganization(_m)
-}
-
-// QueryCommissions queries the "commissions" edge of the FinanceCommissionRule entity.
-func (_m *FinanceCommissionRule) QueryCommissions() *FinanceCommissionQuery {
-	return NewFinanceCommissionRuleClient(_m.config).QueryCommissions(_m)
 }
 
 // QueryAssignments queries the "assignments" edge of the FinanceCommissionRule entity.

@@ -146,21 +146,6 @@ func Version(v uint64) predicate.FinanceVerification {
 	return predicate.FinanceVerification(sql.FieldEQ(FieldVersion, v))
 }
 
-// ReversedAt applies equality check predicate on the "reversed_at" field. It's identical to ReversedAtEQ.
-func ReversedAt(v time.Time) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldEQ(FieldReversedAt, v))
-}
-
-// ReversedBy applies equality check predicate on the "reversed_by" field. It's identical to ReversedByEQ.
-func ReversedBy(v uuid.UUID) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldEQ(FieldReversedBy, v))
-}
-
-// ReversalReason applies equality check predicate on the "reversal_reason" field. It's identical to ReversalReasonEQ.
-func ReversalReason(v string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldEQ(FieldReversalReason, v))
-}
-
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.FinanceVerification {
 	return predicate.FinanceVerification(sql.FieldEQ(FieldCreatedAt, v))
@@ -454,26 +439,6 @@ func IdempotencyKeyEqualFold(v string) predicate.FinanceVerification {
 // IdempotencyKeyContainsFold applies the ContainsFold predicate on the "idempotency_key" field.
 func IdempotencyKeyContainsFold(v string) predicate.FinanceVerification {
 	return predicate.FinanceVerification(sql.FieldContainsFold(FieldIdempotencyKey, v))
-}
-
-// StatusEQ applies the EQ predicate on the "status" field.
-func StatusEQ(v Status) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldEQ(FieldStatus, v))
-}
-
-// StatusNEQ applies the NEQ predicate on the "status" field.
-func StatusNEQ(v Status) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldNEQ(FieldStatus, v))
-}
-
-// StatusIn applies the In predicate on the "status" field.
-func StatusIn(vs ...Status) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldIn(FieldStatus, vs...))
-}
-
-// StatusNotIn applies the NotIn predicate on the "status" field.
-func StatusNotIn(vs ...Status) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldNotIn(FieldStatus, vs...))
 }
 
 // DirectionEQ applies the EQ predicate on the "direction" field.
@@ -1216,161 +1181,6 @@ func VersionLTE(v uint64) predicate.FinanceVerification {
 	return predicate.FinanceVerification(sql.FieldLTE(FieldVersion, v))
 }
 
-// ReversedAtEQ applies the EQ predicate on the "reversed_at" field.
-func ReversedAtEQ(v time.Time) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldEQ(FieldReversedAt, v))
-}
-
-// ReversedAtNEQ applies the NEQ predicate on the "reversed_at" field.
-func ReversedAtNEQ(v time.Time) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldNEQ(FieldReversedAt, v))
-}
-
-// ReversedAtIn applies the In predicate on the "reversed_at" field.
-func ReversedAtIn(vs ...time.Time) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldIn(FieldReversedAt, vs...))
-}
-
-// ReversedAtNotIn applies the NotIn predicate on the "reversed_at" field.
-func ReversedAtNotIn(vs ...time.Time) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldNotIn(FieldReversedAt, vs...))
-}
-
-// ReversedAtGT applies the GT predicate on the "reversed_at" field.
-func ReversedAtGT(v time.Time) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldGT(FieldReversedAt, v))
-}
-
-// ReversedAtGTE applies the GTE predicate on the "reversed_at" field.
-func ReversedAtGTE(v time.Time) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldGTE(FieldReversedAt, v))
-}
-
-// ReversedAtLT applies the LT predicate on the "reversed_at" field.
-func ReversedAtLT(v time.Time) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldLT(FieldReversedAt, v))
-}
-
-// ReversedAtLTE applies the LTE predicate on the "reversed_at" field.
-func ReversedAtLTE(v time.Time) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldLTE(FieldReversedAt, v))
-}
-
-// ReversedAtIsNil applies the IsNil predicate on the "reversed_at" field.
-func ReversedAtIsNil() predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldIsNull(FieldReversedAt))
-}
-
-// ReversedAtNotNil applies the NotNil predicate on the "reversed_at" field.
-func ReversedAtNotNil() predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldNotNull(FieldReversedAt))
-}
-
-// ReversedByEQ applies the EQ predicate on the "reversed_by" field.
-func ReversedByEQ(v uuid.UUID) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldEQ(FieldReversedBy, v))
-}
-
-// ReversedByNEQ applies the NEQ predicate on the "reversed_by" field.
-func ReversedByNEQ(v uuid.UUID) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldNEQ(FieldReversedBy, v))
-}
-
-// ReversedByIn applies the In predicate on the "reversed_by" field.
-func ReversedByIn(vs ...uuid.UUID) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldIn(FieldReversedBy, vs...))
-}
-
-// ReversedByNotIn applies the NotIn predicate on the "reversed_by" field.
-func ReversedByNotIn(vs ...uuid.UUID) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldNotIn(FieldReversedBy, vs...))
-}
-
-// ReversedByIsNil applies the IsNil predicate on the "reversed_by" field.
-func ReversedByIsNil() predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldIsNull(FieldReversedBy))
-}
-
-// ReversedByNotNil applies the NotNil predicate on the "reversed_by" field.
-func ReversedByNotNil() predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldNotNull(FieldReversedBy))
-}
-
-// ReversalReasonEQ applies the EQ predicate on the "reversal_reason" field.
-func ReversalReasonEQ(v string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldEQ(FieldReversalReason, v))
-}
-
-// ReversalReasonNEQ applies the NEQ predicate on the "reversal_reason" field.
-func ReversalReasonNEQ(v string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldNEQ(FieldReversalReason, v))
-}
-
-// ReversalReasonIn applies the In predicate on the "reversal_reason" field.
-func ReversalReasonIn(vs ...string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldIn(FieldReversalReason, vs...))
-}
-
-// ReversalReasonNotIn applies the NotIn predicate on the "reversal_reason" field.
-func ReversalReasonNotIn(vs ...string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldNotIn(FieldReversalReason, vs...))
-}
-
-// ReversalReasonGT applies the GT predicate on the "reversal_reason" field.
-func ReversalReasonGT(v string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldGT(FieldReversalReason, v))
-}
-
-// ReversalReasonGTE applies the GTE predicate on the "reversal_reason" field.
-func ReversalReasonGTE(v string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldGTE(FieldReversalReason, v))
-}
-
-// ReversalReasonLT applies the LT predicate on the "reversal_reason" field.
-func ReversalReasonLT(v string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldLT(FieldReversalReason, v))
-}
-
-// ReversalReasonLTE applies the LTE predicate on the "reversal_reason" field.
-func ReversalReasonLTE(v string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldLTE(FieldReversalReason, v))
-}
-
-// ReversalReasonContains applies the Contains predicate on the "reversal_reason" field.
-func ReversalReasonContains(v string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldContains(FieldReversalReason, v))
-}
-
-// ReversalReasonHasPrefix applies the HasPrefix predicate on the "reversal_reason" field.
-func ReversalReasonHasPrefix(v string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldHasPrefix(FieldReversalReason, v))
-}
-
-// ReversalReasonHasSuffix applies the HasSuffix predicate on the "reversal_reason" field.
-func ReversalReasonHasSuffix(v string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldHasSuffix(FieldReversalReason, v))
-}
-
-// ReversalReasonIsNil applies the IsNil predicate on the "reversal_reason" field.
-func ReversalReasonIsNil() predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldIsNull(FieldReversalReason))
-}
-
-// ReversalReasonNotNil applies the NotNil predicate on the "reversal_reason" field.
-func ReversalReasonNotNil() predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldNotNull(FieldReversalReason))
-}
-
-// ReversalReasonEqualFold applies the EqualFold predicate on the "reversal_reason" field.
-func ReversalReasonEqualFold(v string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldEqualFold(FieldReversalReason, v))
-}
-
-// ReversalReasonContainsFold applies the ContainsFold predicate on the "reversal_reason" field.
-func ReversalReasonContainsFold(v string) predicate.FinanceVerification {
-	return predicate.FinanceVerification(sql.FieldContainsFold(FieldReversalReason, v))
-}
-
 // HasOrganization applies the HasEdge predicate on the "organization" edge.
 func HasOrganization() predicate.FinanceVerification {
 	return predicate.FinanceVerification(func(s *sql.Selector) {
@@ -1417,29 +1227,6 @@ func HasSettlementPartyWith(preds ...predicate.Partner) predicate.FinanceVerific
 	})
 }
 
-// HasReversedByUser applies the HasEdge predicate on the "reversed_by_user" edge.
-func HasReversedByUser() predicate.FinanceVerification {
-	return predicate.FinanceVerification(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, ReversedByUserTable, ReversedByUserColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasReversedByUserWith applies the HasEdge predicate on the "reversed_by_user" edge with a given conditions (other predicates).
-func HasReversedByUserWith(preds ...predicate.User) predicate.FinanceVerification {
-	return predicate.FinanceVerification(func(s *sql.Selector) {
-		step := newReversedByUserStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasAllocations applies the HasEdge predicate on the "allocations" edge.
 func HasAllocations() predicate.FinanceVerification {
 	return predicate.FinanceVerification(func(s *sql.Selector) {
@@ -1455,52 +1242,6 @@ func HasAllocations() predicate.FinanceVerification {
 func HasAllocationsWith(preds ...predicate.FinanceVerificationAllocation) predicate.FinanceVerification {
 	return predicate.FinanceVerification(func(s *sql.Selector) {
 		step := newAllocationsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasCommissions applies the HasEdge predicate on the "commissions" edge.
-func HasCommissions() predicate.FinanceVerification {
-	return predicate.FinanceVerification(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, CommissionsTable, CommissionsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasCommissionsWith applies the HasEdge predicate on the "commissions" edge with a given conditions (other predicates).
-func HasCommissionsWith(preds ...predicate.FinanceCommission) predicate.FinanceVerification {
-	return predicate.FinanceVerification(func(s *sql.Selector) {
-		step := newCommissionsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasCommissionReversalAdjustments applies the HasEdge predicate on the "commission_reversal_adjustments" edge.
-func HasCommissionReversalAdjustments() predicate.FinanceVerification {
-	return predicate.FinanceVerification(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, CommissionReversalAdjustmentsTable, CommissionReversalAdjustmentsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasCommissionReversalAdjustmentsWith applies the HasEdge predicate on the "commission_reversal_adjustments" edge with a given conditions (other predicates).
-func HasCommissionReversalAdjustmentsWith(preds ...predicate.FinanceCommissionAdjustment) predicate.FinanceVerification {
-	return predicate.FinanceVerification(func(s *sql.Selector) {
-		step := newCommissionReversalAdjustmentsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

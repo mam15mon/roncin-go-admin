@@ -17,7 +17,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 )
 
 // FinanceCashflowCreate is the builder for creating a FinanceCashflow entity.
@@ -91,20 +90,6 @@ func (_c *FinanceCashflowCreate) SetIdempotencyKey(v string) *FinanceCashflowCre
 // SetDirection sets the "direction" field.
 func (_c *FinanceCashflowCreate) SetDirection(v financecashflow.Direction) *FinanceCashflowCreate {
 	_c.mutation.SetDirection(v)
-	return _c
-}
-
-// SetStatus sets the "status" field.
-func (_c *FinanceCashflowCreate) SetStatus(v financecashflow.Status) *FinanceCashflowCreate {
-	_c.mutation.SetStatus(v)
-	return _c
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_c *FinanceCashflowCreate) SetNillableStatus(v *financecashflow.Status) *FinanceCashflowCreate {
-	if v != nil {
-		_c.SetStatus(*v)
-	}
 	return _c
 }
 
@@ -250,76 +235,6 @@ func (_c *FinanceCashflowCreate) SetNillableVersion(v *uint64) *FinanceCashflowC
 	return _c
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (_c *FinanceCashflowCreate) SetConfirmedAt(v time.Time) *FinanceCashflowCreate {
-	_c.mutation.SetConfirmedAt(v)
-	return _c
-}
-
-// SetNillableConfirmedAt sets the "confirmed_at" field if the given value is not nil.
-func (_c *FinanceCashflowCreate) SetNillableConfirmedAt(v *time.Time) *FinanceCashflowCreate {
-	if v != nil {
-		_c.SetConfirmedAt(*v)
-	}
-	return _c
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (_c *FinanceCashflowCreate) SetConfirmedBy(v uuid.UUID) *FinanceCashflowCreate {
-	_c.mutation.SetConfirmedBy(v)
-	return _c
-}
-
-// SetNillableConfirmedBy sets the "confirmed_by" field if the given value is not nil.
-func (_c *FinanceCashflowCreate) SetNillableConfirmedBy(v *uuid.UUID) *FinanceCashflowCreate {
-	if v != nil {
-		_c.SetConfirmedBy(*v)
-	}
-	return _c
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (_c *FinanceCashflowCreate) SetCancelledAt(v time.Time) *FinanceCashflowCreate {
-	_c.mutation.SetCancelledAt(v)
-	return _c
-}
-
-// SetNillableCancelledAt sets the "cancelled_at" field if the given value is not nil.
-func (_c *FinanceCashflowCreate) SetNillableCancelledAt(v *time.Time) *FinanceCashflowCreate {
-	if v != nil {
-		_c.SetCancelledAt(*v)
-	}
-	return _c
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (_c *FinanceCashflowCreate) SetCancelledBy(v uuid.UUID) *FinanceCashflowCreate {
-	_c.mutation.SetCancelledBy(v)
-	return _c
-}
-
-// SetNillableCancelledBy sets the "cancelled_by" field if the given value is not nil.
-func (_c *FinanceCashflowCreate) SetNillableCancelledBy(v *uuid.UUID) *FinanceCashflowCreate {
-	if v != nil {
-		_c.SetCancelledBy(*v)
-	}
-	return _c
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (_c *FinanceCashflowCreate) SetCancellationReason(v string) *FinanceCashflowCreate {
-	_c.mutation.SetCancellationReason(v)
-	return _c
-}
-
-// SetNillableCancellationReason sets the "cancellation_reason" field if the given value is not nil.
-func (_c *FinanceCashflowCreate) SetNillableCancellationReason(v *string) *FinanceCashflowCreate {
-	if v != nil {
-		_c.SetCancellationReason(*v)
-	}
-	return _c
-}
-
 // SetID sets the "id" field.
 func (_c *FinanceCashflowCreate) SetID(v uuid.UUID) *FinanceCashflowCreate {
 	_c.mutation.SetID(v)
@@ -342,44 +257,6 @@ func (_c *FinanceCashflowCreate) SetOrganization(v *Organization) *FinanceCashfl
 // SetSettlementParty sets the "settlement_party" edge to the Partner entity.
 func (_c *FinanceCashflowCreate) SetSettlementParty(v *Partner) *FinanceCashflowCreate {
 	return _c.SetSettlementPartyID(v.ID)
-}
-
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID.
-func (_c *FinanceCashflowCreate) SetConfirmedByUserID(id uuid.UUID) *FinanceCashflowCreate {
-	_c.mutation.SetConfirmedByUserID(id)
-	return _c
-}
-
-// SetNillableConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_c *FinanceCashflowCreate) SetNillableConfirmedByUserID(id *uuid.UUID) *FinanceCashflowCreate {
-	if id != nil {
-		_c = _c.SetConfirmedByUserID(*id)
-	}
-	return _c
-}
-
-// SetConfirmedByUser sets the "confirmed_by_user" edge to the User entity.
-func (_c *FinanceCashflowCreate) SetConfirmedByUser(v *User) *FinanceCashflowCreate {
-	return _c.SetConfirmedByUserID(v.ID)
-}
-
-// SetCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID.
-func (_c *FinanceCashflowCreate) SetCancelledByUserID(id uuid.UUID) *FinanceCashflowCreate {
-	_c.mutation.SetCancelledByUserID(id)
-	return _c
-}
-
-// SetNillableCancelledByUserID sets the "cancelled_by_user" edge to the User entity by ID if the given value is not nil.
-func (_c *FinanceCashflowCreate) SetNillableCancelledByUserID(id *uuid.UUID) *FinanceCashflowCreate {
-	if id != nil {
-		_c = _c.SetCancelledByUserID(*id)
-	}
-	return _c
-}
-
-// SetCancelledByUser sets the "cancelled_by_user" edge to the User entity.
-func (_c *FinanceCashflowCreate) SetCancelledByUser(v *User) *FinanceCashflowCreate {
-	return _c.SetCancelledByUserID(v.ID)
 }
 
 // AddVerificationAllocationIDs adds the "verification_allocations" edge to the FinanceVerificationAllocation entity by IDs.
@@ -452,10 +329,6 @@ func (_c *FinanceCashflowCreate) defaults() error {
 		v := financecashflow.DefaultSearchKeywords
 		_c.mutation.SetSearchKeywords(v)
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		v := financecashflow.DefaultStatus
-		_c.mutation.SetStatus(v)
-	}
 	if _, ok := _c.mutation.Version(); !ok {
 		v := financecashflow.DefaultVersion
 		_c.mutation.SetVersion(v)
@@ -506,14 +379,6 @@ func (_c *FinanceCashflowCreate) check() error {
 	if v, ok := _c.mutation.Direction(); ok {
 		if err := financecashflow.DirectionValidator(v); err != nil {
 			return &ValidationError{Name: "direction", err: fmt.Errorf(`ent: validator failed for field "FinanceCashflow.direction": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.Status(); !ok {
-		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "FinanceCashflow.status"`)}
-	}
-	if v, ok := _c.mutation.Status(); ok {
-		if err := financecashflow.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceCashflow.status": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.SettlementPartyID(); !ok {
@@ -610,11 +475,6 @@ func (_c *FinanceCashflowCreate) check() error {
 	if _, ok := _c.mutation.Version(); !ok {
 		return &ValidationError{Name: "version", err: errors.New(`ent: missing required field "FinanceCashflow.version"`)}
 	}
-	if v, ok := _c.mutation.CancellationReason(); ok {
-		if err := financecashflow.CancellationReasonValidator(v); err != nil {
-			return &ValidationError{Name: "cancellation_reason", err: fmt.Errorf(`ent: validator failed for field "FinanceCashflow.cancellation_reason": %w`, err)}
-		}
-	}
 	if len(_c.mutation.OrganizationIDs()) == 0 {
 		return &ValidationError{Name: "organization", err: errors.New(`ent: missing required edge "FinanceCashflow.organization"`)}
 	}
@@ -681,10 +541,6 @@ func (_c *FinanceCashflowCreate) createSpec() (*FinanceCashflow, *sqlgraph.Creat
 		_spec.SetField(financecashflow.FieldDirection, field.TypeEnum, value)
 		_node.Direction = value
 	}
-	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(financecashflow.FieldStatus, field.TypeEnum, value)
-		_node.Status = value
-	}
 	if value, ok := _c.mutation.SettlementPartyName(); ok {
 		_spec.SetField(financecashflow.FieldSettlementPartyName, field.TypeString, value)
 		_node.SettlementPartyName = value
@@ -749,18 +605,6 @@ func (_c *FinanceCashflowCreate) createSpec() (*FinanceCashflow, *sqlgraph.Creat
 		_spec.SetField(financecashflow.FieldVersion, field.TypeUint64, value)
 		_node.Version = value
 	}
-	if value, ok := _c.mutation.ConfirmedAt(); ok {
-		_spec.SetField(financecashflow.FieldConfirmedAt, field.TypeTime, value)
-		_node.ConfirmedAt = &value
-	}
-	if value, ok := _c.mutation.CancelledAt(); ok {
-		_spec.SetField(financecashflow.FieldCancelledAt, field.TypeTime, value)
-		_node.CancelledAt = &value
-	}
-	if value, ok := _c.mutation.CancellationReason(); ok {
-		_spec.SetField(financecashflow.FieldCancellationReason, field.TypeString, value)
-		_node.CancellationReason = &value
-	}
 	if nodes := _c.mutation.OrganizationIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -793,40 +637,6 @@ func (_c *FinanceCashflowCreate) createSpec() (*FinanceCashflow, *sqlgraph.Creat
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.SettlementPartyID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.ConfirmedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financecashflow.ConfirmedByUserTable,
-			Columns: []string{financecashflow.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.ConfirmedBy = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.CancelledByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financecashflow.CancelledByUserTable,
-			Columns: []string{financecashflow.CancelledByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.CancelledBy = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.VerificationAllocationsIDs(); len(nodes) > 0 {
@@ -918,18 +728,6 @@ func (u *FinanceCashflowUpsert) SetSearchKeywords(v string) *FinanceCashflowUpse
 // UpdateSearchKeywords sets the "search_keywords" field to the value that was provided on create.
 func (u *FinanceCashflowUpsert) UpdateSearchKeywords() *FinanceCashflowUpsert {
 	u.SetExcluded(financecashflow.FieldSearchKeywords)
-	return u
-}
-
-// SetStatus sets the "status" field.
-func (u *FinanceCashflowUpsert) SetStatus(v financecashflow.Status) *FinanceCashflowUpsert {
-	u.Set(financecashflow.FieldStatus, v)
-	return u
-}
-
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *FinanceCashflowUpsert) UpdateStatus() *FinanceCashflowUpsert {
-	u.SetExcluded(financecashflow.FieldStatus)
 	return u
 }
 
@@ -1038,96 +836,6 @@ func (u *FinanceCashflowUpsert) UpdateVersion() *FinanceCashflowUpsert {
 // AddVersion adds v to the "version" field.
 func (u *FinanceCashflowUpsert) AddVersion(v uint64) *FinanceCashflowUpsert {
 	u.Add(financecashflow.FieldVersion, v)
-	return u
-}
-
-// SetConfirmedAt sets the "confirmed_at" field.
-func (u *FinanceCashflowUpsert) SetConfirmedAt(v time.Time) *FinanceCashflowUpsert {
-	u.Set(financecashflow.FieldConfirmedAt, v)
-	return u
-}
-
-// UpdateConfirmedAt sets the "confirmed_at" field to the value that was provided on create.
-func (u *FinanceCashflowUpsert) UpdateConfirmedAt() *FinanceCashflowUpsert {
-	u.SetExcluded(financecashflow.FieldConfirmedAt)
-	return u
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (u *FinanceCashflowUpsert) ClearConfirmedAt() *FinanceCashflowUpsert {
-	u.SetNull(financecashflow.FieldConfirmedAt)
-	return u
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (u *FinanceCashflowUpsert) SetConfirmedBy(v uuid.UUID) *FinanceCashflowUpsert {
-	u.Set(financecashflow.FieldConfirmedBy, v)
-	return u
-}
-
-// UpdateConfirmedBy sets the "confirmed_by" field to the value that was provided on create.
-func (u *FinanceCashflowUpsert) UpdateConfirmedBy() *FinanceCashflowUpsert {
-	u.SetExcluded(financecashflow.FieldConfirmedBy)
-	return u
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (u *FinanceCashflowUpsert) ClearConfirmedBy() *FinanceCashflowUpsert {
-	u.SetNull(financecashflow.FieldConfirmedBy)
-	return u
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (u *FinanceCashflowUpsert) SetCancelledAt(v time.Time) *FinanceCashflowUpsert {
-	u.Set(financecashflow.FieldCancelledAt, v)
-	return u
-}
-
-// UpdateCancelledAt sets the "cancelled_at" field to the value that was provided on create.
-func (u *FinanceCashflowUpsert) UpdateCancelledAt() *FinanceCashflowUpsert {
-	u.SetExcluded(financecashflow.FieldCancelledAt)
-	return u
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (u *FinanceCashflowUpsert) ClearCancelledAt() *FinanceCashflowUpsert {
-	u.SetNull(financecashflow.FieldCancelledAt)
-	return u
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (u *FinanceCashflowUpsert) SetCancelledBy(v uuid.UUID) *FinanceCashflowUpsert {
-	u.Set(financecashflow.FieldCancelledBy, v)
-	return u
-}
-
-// UpdateCancelledBy sets the "cancelled_by" field to the value that was provided on create.
-func (u *FinanceCashflowUpsert) UpdateCancelledBy() *FinanceCashflowUpsert {
-	u.SetExcluded(financecashflow.FieldCancelledBy)
-	return u
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (u *FinanceCashflowUpsert) ClearCancelledBy() *FinanceCashflowUpsert {
-	u.SetNull(financecashflow.FieldCancelledBy)
-	return u
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (u *FinanceCashflowUpsert) SetCancellationReason(v string) *FinanceCashflowUpsert {
-	u.Set(financecashflow.FieldCancellationReason, v)
-	return u
-}
-
-// UpdateCancellationReason sets the "cancellation_reason" field to the value that was provided on create.
-func (u *FinanceCashflowUpsert) UpdateCancellationReason() *FinanceCashflowUpsert {
-	u.SetExcluded(financecashflow.FieldCancellationReason)
-	return u
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (u *FinanceCashflowUpsert) ClearCancellationReason() *FinanceCashflowUpsert {
-	u.SetNull(financecashflow.FieldCancellationReason)
 	return u
 }
 
@@ -1249,20 +957,6 @@ func (u *FinanceCashflowUpsertOne) SetSearchKeywords(v string) *FinanceCashflowU
 func (u *FinanceCashflowUpsertOne) UpdateSearchKeywords() *FinanceCashflowUpsertOne {
 	return u.Update(func(s *FinanceCashflowUpsert) {
 		s.UpdateSearchKeywords()
-	})
-}
-
-// SetStatus sets the "status" field.
-func (u *FinanceCashflowUpsertOne) SetStatus(v financecashflow.Status) *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.SetStatus(v)
-	})
-}
-
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *FinanceCashflowUpsertOne) UpdateStatus() *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.UpdateStatus()
 	})
 }
 
@@ -1389,111 +1083,6 @@ func (u *FinanceCashflowUpsertOne) AddVersion(v uint64) *FinanceCashflowUpsertOn
 func (u *FinanceCashflowUpsertOne) UpdateVersion() *FinanceCashflowUpsertOne {
 	return u.Update(func(s *FinanceCashflowUpsert) {
 		s.UpdateVersion()
-	})
-}
-
-// SetConfirmedAt sets the "confirmed_at" field.
-func (u *FinanceCashflowUpsertOne) SetConfirmedAt(v time.Time) *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.SetConfirmedAt(v)
-	})
-}
-
-// UpdateConfirmedAt sets the "confirmed_at" field to the value that was provided on create.
-func (u *FinanceCashflowUpsertOne) UpdateConfirmedAt() *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.UpdateConfirmedAt()
-	})
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (u *FinanceCashflowUpsertOne) ClearConfirmedAt() *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.ClearConfirmedAt()
-	})
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (u *FinanceCashflowUpsertOne) SetConfirmedBy(v uuid.UUID) *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.SetConfirmedBy(v)
-	})
-}
-
-// UpdateConfirmedBy sets the "confirmed_by" field to the value that was provided on create.
-func (u *FinanceCashflowUpsertOne) UpdateConfirmedBy() *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.UpdateConfirmedBy()
-	})
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (u *FinanceCashflowUpsertOne) ClearConfirmedBy() *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.ClearConfirmedBy()
-	})
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (u *FinanceCashflowUpsertOne) SetCancelledAt(v time.Time) *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.SetCancelledAt(v)
-	})
-}
-
-// UpdateCancelledAt sets the "cancelled_at" field to the value that was provided on create.
-func (u *FinanceCashflowUpsertOne) UpdateCancelledAt() *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.UpdateCancelledAt()
-	})
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (u *FinanceCashflowUpsertOne) ClearCancelledAt() *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.ClearCancelledAt()
-	})
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (u *FinanceCashflowUpsertOne) SetCancelledBy(v uuid.UUID) *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.SetCancelledBy(v)
-	})
-}
-
-// UpdateCancelledBy sets the "cancelled_by" field to the value that was provided on create.
-func (u *FinanceCashflowUpsertOne) UpdateCancelledBy() *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.UpdateCancelledBy()
-	})
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (u *FinanceCashflowUpsertOne) ClearCancelledBy() *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.ClearCancelledBy()
-	})
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (u *FinanceCashflowUpsertOne) SetCancellationReason(v string) *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.SetCancellationReason(v)
-	})
-}
-
-// UpdateCancellationReason sets the "cancellation_reason" field to the value that was provided on create.
-func (u *FinanceCashflowUpsertOne) UpdateCancellationReason() *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.UpdateCancellationReason()
-	})
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (u *FinanceCashflowUpsertOne) ClearCancellationReason() *FinanceCashflowUpsertOne {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.ClearCancellationReason()
 	})
 }
 
@@ -1785,20 +1374,6 @@ func (u *FinanceCashflowUpsertBulk) UpdateSearchKeywords() *FinanceCashflowUpser
 	})
 }
 
-// SetStatus sets the "status" field.
-func (u *FinanceCashflowUpsertBulk) SetStatus(v financecashflow.Status) *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.SetStatus(v)
-	})
-}
-
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *FinanceCashflowUpsertBulk) UpdateStatus() *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.UpdateStatus()
-	})
-}
-
 // SetTransactionDate sets the "transaction_date" field.
 func (u *FinanceCashflowUpsertBulk) SetTransactionDate(v string) *FinanceCashflowUpsertBulk {
 	return u.Update(func(s *FinanceCashflowUpsert) {
@@ -1922,111 +1497,6 @@ func (u *FinanceCashflowUpsertBulk) AddVersion(v uint64) *FinanceCashflowUpsertB
 func (u *FinanceCashflowUpsertBulk) UpdateVersion() *FinanceCashflowUpsertBulk {
 	return u.Update(func(s *FinanceCashflowUpsert) {
 		s.UpdateVersion()
-	})
-}
-
-// SetConfirmedAt sets the "confirmed_at" field.
-func (u *FinanceCashflowUpsertBulk) SetConfirmedAt(v time.Time) *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.SetConfirmedAt(v)
-	})
-}
-
-// UpdateConfirmedAt sets the "confirmed_at" field to the value that was provided on create.
-func (u *FinanceCashflowUpsertBulk) UpdateConfirmedAt() *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.UpdateConfirmedAt()
-	})
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (u *FinanceCashflowUpsertBulk) ClearConfirmedAt() *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.ClearConfirmedAt()
-	})
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (u *FinanceCashflowUpsertBulk) SetConfirmedBy(v uuid.UUID) *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.SetConfirmedBy(v)
-	})
-}
-
-// UpdateConfirmedBy sets the "confirmed_by" field to the value that was provided on create.
-func (u *FinanceCashflowUpsertBulk) UpdateConfirmedBy() *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.UpdateConfirmedBy()
-	})
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (u *FinanceCashflowUpsertBulk) ClearConfirmedBy() *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.ClearConfirmedBy()
-	})
-}
-
-// SetCancelledAt sets the "cancelled_at" field.
-func (u *FinanceCashflowUpsertBulk) SetCancelledAt(v time.Time) *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.SetCancelledAt(v)
-	})
-}
-
-// UpdateCancelledAt sets the "cancelled_at" field to the value that was provided on create.
-func (u *FinanceCashflowUpsertBulk) UpdateCancelledAt() *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.UpdateCancelledAt()
-	})
-}
-
-// ClearCancelledAt clears the value of the "cancelled_at" field.
-func (u *FinanceCashflowUpsertBulk) ClearCancelledAt() *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.ClearCancelledAt()
-	})
-}
-
-// SetCancelledBy sets the "cancelled_by" field.
-func (u *FinanceCashflowUpsertBulk) SetCancelledBy(v uuid.UUID) *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.SetCancelledBy(v)
-	})
-}
-
-// UpdateCancelledBy sets the "cancelled_by" field to the value that was provided on create.
-func (u *FinanceCashflowUpsertBulk) UpdateCancelledBy() *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.UpdateCancelledBy()
-	})
-}
-
-// ClearCancelledBy clears the value of the "cancelled_by" field.
-func (u *FinanceCashflowUpsertBulk) ClearCancelledBy() *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.ClearCancelledBy()
-	})
-}
-
-// SetCancellationReason sets the "cancellation_reason" field.
-func (u *FinanceCashflowUpsertBulk) SetCancellationReason(v string) *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.SetCancellationReason(v)
-	})
-}
-
-// UpdateCancellationReason sets the "cancellation_reason" field to the value that was provided on create.
-func (u *FinanceCashflowUpsertBulk) UpdateCancellationReason() *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.UpdateCancellationReason()
-	})
-}
-
-// ClearCancellationReason clears the value of the "cancellation_reason" field.
-func (u *FinanceCashflowUpsertBulk) ClearCancellationReason() *FinanceCashflowUpsertBulk {
-	return u.Update(func(s *FinanceCashflowUpsert) {
-		s.ClearCancellationReason()
 	})
 }
 

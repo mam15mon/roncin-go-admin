@@ -269,8 +269,8 @@ func scopedFinancePermissionWrites(permission string) (bool, bool) {
 		return false, true
 	case access.FinanceBillCreate, access.FinanceBillUpdate,
 		access.FinanceInvoiceCreate, access.FinanceInvoiceUpdate, access.FinanceCashflowCreate,
-		access.FinanceCashflowUpdate, access.FinanceVerificationCreate, access.FinanceVerificationReverse,
-		access.FinanceNettingCreate, access.FinanceNettingConfirm, access.FinanceNettingReverse,
+		access.FinanceCashflowUpdate, access.FinanceVerificationCreate, access.FinanceVerificationDelete,
+		access.FinanceNettingCreate, access.FinanceNettingDelete,
 		access.FinanceCommissionManage:
 		return true, true
 	default:

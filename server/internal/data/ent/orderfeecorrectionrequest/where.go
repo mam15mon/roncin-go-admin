@@ -1327,52 +1327,6 @@ func HasNettingsWith(preds ...predicate.FinanceNetting) predicate.OrderFeeCorrec
 	})
 }
 
-// HasCommissionAdjustments applies the HasEdge predicate on the "commission_adjustments" edge.
-func HasCommissionAdjustments() predicate.OrderFeeCorrectionRequest {
-	return predicate.OrderFeeCorrectionRequest(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, CommissionAdjustmentsTable, CommissionAdjustmentsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasCommissionAdjustmentsWith applies the HasEdge predicate on the "commission_adjustments" edge with a given conditions (other predicates).
-func HasCommissionAdjustmentsWith(preds ...predicate.FinanceCommissionAdjustment) predicate.OrderFeeCorrectionRequest {
-	return predicate.OrderFeeCorrectionRequest(func(s *sql.Selector) {
-		step := newCommissionAdjustmentsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasSupersededCommissionAdjustments applies the HasEdge predicate on the "superseded_commission_adjustments" edge.
-func HasSupersededCommissionAdjustments() predicate.OrderFeeCorrectionRequest {
-	return predicate.OrderFeeCorrectionRequest(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, SupersededCommissionAdjustmentsTable, SupersededCommissionAdjustmentsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasSupersededCommissionAdjustmentsWith applies the HasEdge predicate on the "superseded_commission_adjustments" edge with a given conditions (other predicates).
-func HasSupersededCommissionAdjustmentsWith(preds ...predicate.FinanceCommissionAdjustment) predicate.OrderFeeCorrectionRequest {
-	return predicate.OrderFeeCorrectionRequest(func(s *sql.Selector) {
-		step := newSupersededCommissionAdjustmentsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasGeneratedFees applies the HasEdge predicate on the "generated_fees" edge.
 func HasGeneratedFees() predicate.OrderFeeCorrectionRequest {
 	return predicate.OrderFeeCorrectionRequest(func(s *sql.Selector) {

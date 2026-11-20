@@ -91,36 +91,8 @@ type UserEdges struct {
 	CancelledFinanceInvoices []*FinanceInvoice `json:"cancelled_finance_invoices,omitempty"`
 	// RedFlushedFinanceInvoices holds the value of the red_flushed_finance_invoices edge.
 	RedFlushedFinanceInvoices []*FinanceInvoice `json:"red_flushed_finance_invoices,omitempty"`
-	// ConfirmedFinanceCashflows holds the value of the confirmed_finance_cashflows edge.
-	ConfirmedFinanceCashflows []*FinanceCashflow `json:"confirmed_finance_cashflows,omitempty"`
-	// CancelledFinanceCashflows holds the value of the cancelled_finance_cashflows edge.
-	CancelledFinanceCashflows []*FinanceCashflow `json:"cancelled_finance_cashflows,omitempty"`
-	// ReversedFinanceVerifications holds the value of the reversed_finance_verifications edge.
-	ReversedFinanceVerifications []*FinanceVerification `json:"reversed_finance_verifications,omitempty"`
-	// ConfirmedFinanceNettings holds the value of the confirmed_finance_nettings edge.
-	ConfirmedFinanceNettings []*FinanceNetting `json:"confirmed_finance_nettings,omitempty"`
-	// CancelledFinanceNettings holds the value of the cancelled_finance_nettings edge.
-	CancelledFinanceNettings []*FinanceNetting `json:"cancelled_finance_nettings,omitempty"`
-	// ReversedFinanceNettings holds the value of the reversed_finance_nettings edge.
-	ReversedFinanceNettings []*FinanceNetting `json:"reversed_finance_nettings,omitempty"`
-	// FinanceCommissions holds the value of the finance_commissions edge.
-	FinanceCommissions []*FinanceCommission `json:"finance_commissions,omitempty"`
-	// ConfirmedFinanceCommissions holds the value of the confirmed_finance_commissions edge.
-	ConfirmedFinanceCommissions []*FinanceCommission `json:"confirmed_finance_commissions,omitempty"`
-	// PaidFinanceCommissions holds the value of the paid_finance_commissions edge.
-	PaidFinanceCommissions []*FinanceCommission `json:"paid_finance_commissions,omitempty"`
-	// CancelledFinanceCommissions holds the value of the cancelled_finance_commissions edge.
-	CancelledFinanceCommissions []*FinanceCommission `json:"cancelled_finance_commissions,omitempty"`
-	// FinanceCommissionAdjustments holds the value of the finance_commission_adjustments edge.
-	FinanceCommissionAdjustments []*FinanceCommissionAdjustment `json:"finance_commission_adjustments,omitempty"`
 	// OrderCommissionAttributions holds the value of the order_commission_attributions edge.
 	OrderCommissionAttributions []*OrderCommissionAttribution `json:"order_commission_attributions,omitempty"`
-	// ConfirmedFinanceCommissionAdjustments holds the value of the confirmed_finance_commission_adjustments edge.
-	ConfirmedFinanceCommissionAdjustments []*FinanceCommissionAdjustment `json:"confirmed_finance_commission_adjustments,omitempty"`
-	// PaidFinanceCommissionAdjustments holds the value of the paid_finance_commission_adjustments edge.
-	PaidFinanceCommissionAdjustments []*FinanceCommissionAdjustment `json:"paid_finance_commission_adjustments,omitempty"`
-	// CancelledFinanceCommissionAdjustments holds the value of the cancelled_finance_commission_adjustments edge.
-	CancelledFinanceCommissionAdjustments []*FinanceCommissionAdjustment `json:"cancelled_finance_commission_adjustments,omitempty"`
 	// UpdatedFinanceCustomSettings holds the value of the updated_finance_custom_settings edge.
 	UpdatedFinanceCustomSettings []*FinanceCustomSetting `json:"updated_finance_custom_settings,omitempty"`
 	// CreatedEnterpriseResources holds the value of the created_enterprise_resources edge.
@@ -197,7 +169,7 @@ type UserEdges struct {
 	DingtalkRequestedOrganization *Organization `json:"dingtalk_requested_organization,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [63]bool
+	loadedTypes [49]bool
 }
 
 // MembershipsOrErr returns the Memberships value or an error if the edge
@@ -299,145 +271,19 @@ func (e UserEdges) RedFlushedFinanceInvoicesOrErr() ([]*FinanceInvoice, error) {
 	return nil, &NotLoadedError{edge: "red_flushed_finance_invoices"}
 }
 
-// ConfirmedFinanceCashflowsOrErr returns the ConfirmedFinanceCashflows value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) ConfirmedFinanceCashflowsOrErr() ([]*FinanceCashflow, error) {
-	if e.loadedTypes[11] {
-		return e.ConfirmedFinanceCashflows, nil
-	}
-	return nil, &NotLoadedError{edge: "confirmed_finance_cashflows"}
-}
-
-// CancelledFinanceCashflowsOrErr returns the CancelledFinanceCashflows value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) CancelledFinanceCashflowsOrErr() ([]*FinanceCashflow, error) {
-	if e.loadedTypes[12] {
-		return e.CancelledFinanceCashflows, nil
-	}
-	return nil, &NotLoadedError{edge: "cancelled_finance_cashflows"}
-}
-
-// ReversedFinanceVerificationsOrErr returns the ReversedFinanceVerifications value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) ReversedFinanceVerificationsOrErr() ([]*FinanceVerification, error) {
-	if e.loadedTypes[13] {
-		return e.ReversedFinanceVerifications, nil
-	}
-	return nil, &NotLoadedError{edge: "reversed_finance_verifications"}
-}
-
-// ConfirmedFinanceNettingsOrErr returns the ConfirmedFinanceNettings value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) ConfirmedFinanceNettingsOrErr() ([]*FinanceNetting, error) {
-	if e.loadedTypes[14] {
-		return e.ConfirmedFinanceNettings, nil
-	}
-	return nil, &NotLoadedError{edge: "confirmed_finance_nettings"}
-}
-
-// CancelledFinanceNettingsOrErr returns the CancelledFinanceNettings value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) CancelledFinanceNettingsOrErr() ([]*FinanceNetting, error) {
-	if e.loadedTypes[15] {
-		return e.CancelledFinanceNettings, nil
-	}
-	return nil, &NotLoadedError{edge: "cancelled_finance_nettings"}
-}
-
-// ReversedFinanceNettingsOrErr returns the ReversedFinanceNettings value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) ReversedFinanceNettingsOrErr() ([]*FinanceNetting, error) {
-	if e.loadedTypes[16] {
-		return e.ReversedFinanceNettings, nil
-	}
-	return nil, &NotLoadedError{edge: "reversed_finance_nettings"}
-}
-
-// FinanceCommissionsOrErr returns the FinanceCommissions value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) FinanceCommissionsOrErr() ([]*FinanceCommission, error) {
-	if e.loadedTypes[17] {
-		return e.FinanceCommissions, nil
-	}
-	return nil, &NotLoadedError{edge: "finance_commissions"}
-}
-
-// ConfirmedFinanceCommissionsOrErr returns the ConfirmedFinanceCommissions value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) ConfirmedFinanceCommissionsOrErr() ([]*FinanceCommission, error) {
-	if e.loadedTypes[18] {
-		return e.ConfirmedFinanceCommissions, nil
-	}
-	return nil, &NotLoadedError{edge: "confirmed_finance_commissions"}
-}
-
-// PaidFinanceCommissionsOrErr returns the PaidFinanceCommissions value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) PaidFinanceCommissionsOrErr() ([]*FinanceCommission, error) {
-	if e.loadedTypes[19] {
-		return e.PaidFinanceCommissions, nil
-	}
-	return nil, &NotLoadedError{edge: "paid_finance_commissions"}
-}
-
-// CancelledFinanceCommissionsOrErr returns the CancelledFinanceCommissions value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) CancelledFinanceCommissionsOrErr() ([]*FinanceCommission, error) {
-	if e.loadedTypes[20] {
-		return e.CancelledFinanceCommissions, nil
-	}
-	return nil, &NotLoadedError{edge: "cancelled_finance_commissions"}
-}
-
-// FinanceCommissionAdjustmentsOrErr returns the FinanceCommissionAdjustments value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) FinanceCommissionAdjustmentsOrErr() ([]*FinanceCommissionAdjustment, error) {
-	if e.loadedTypes[21] {
-		return e.FinanceCommissionAdjustments, nil
-	}
-	return nil, &NotLoadedError{edge: "finance_commission_adjustments"}
-}
-
 // OrderCommissionAttributionsOrErr returns the OrderCommissionAttributions value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) OrderCommissionAttributionsOrErr() ([]*OrderCommissionAttribution, error) {
-	if e.loadedTypes[22] {
+	if e.loadedTypes[11] {
 		return e.OrderCommissionAttributions, nil
 	}
 	return nil, &NotLoadedError{edge: "order_commission_attributions"}
 }
 
-// ConfirmedFinanceCommissionAdjustmentsOrErr returns the ConfirmedFinanceCommissionAdjustments value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) ConfirmedFinanceCommissionAdjustmentsOrErr() ([]*FinanceCommissionAdjustment, error) {
-	if e.loadedTypes[23] {
-		return e.ConfirmedFinanceCommissionAdjustments, nil
-	}
-	return nil, &NotLoadedError{edge: "confirmed_finance_commission_adjustments"}
-}
-
-// PaidFinanceCommissionAdjustmentsOrErr returns the PaidFinanceCommissionAdjustments value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) PaidFinanceCommissionAdjustmentsOrErr() ([]*FinanceCommissionAdjustment, error) {
-	if e.loadedTypes[24] {
-		return e.PaidFinanceCommissionAdjustments, nil
-	}
-	return nil, &NotLoadedError{edge: "paid_finance_commission_adjustments"}
-}
-
-// CancelledFinanceCommissionAdjustmentsOrErr returns the CancelledFinanceCommissionAdjustments value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) CancelledFinanceCommissionAdjustmentsOrErr() ([]*FinanceCommissionAdjustment, error) {
-	if e.loadedTypes[25] {
-		return e.CancelledFinanceCommissionAdjustments, nil
-	}
-	return nil, &NotLoadedError{edge: "cancelled_finance_commission_adjustments"}
-}
-
 // UpdatedFinanceCustomSettingsOrErr returns the UpdatedFinanceCustomSettings value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) UpdatedFinanceCustomSettingsOrErr() ([]*FinanceCustomSetting, error) {
-	if e.loadedTypes[26] {
+	if e.loadedTypes[12] {
 		return e.UpdatedFinanceCustomSettings, nil
 	}
 	return nil, &NotLoadedError{edge: "updated_finance_custom_settings"}
@@ -446,7 +292,7 @@ func (e UserEdges) UpdatedFinanceCustomSettingsOrErr() ([]*FinanceCustomSetting,
 // CreatedEnterpriseResourcesOrErr returns the CreatedEnterpriseResources value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) CreatedEnterpriseResourcesOrErr() ([]*EnterpriseResource, error) {
-	if e.loadedTypes[27] {
+	if e.loadedTypes[13] {
 		return e.CreatedEnterpriseResources, nil
 	}
 	return nil, &NotLoadedError{edge: "created_enterprise_resources"}
@@ -455,7 +301,7 @@ func (e UserEdges) CreatedEnterpriseResourcesOrErr() ([]*EnterpriseResource, err
 // UpdatedEnterpriseResourcesOrErr returns the UpdatedEnterpriseResources value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) UpdatedEnterpriseResourcesOrErr() ([]*EnterpriseResource, error) {
-	if e.loadedTypes[28] {
+	if e.loadedTypes[14] {
 		return e.UpdatedEnterpriseResources, nil
 	}
 	return nil, &NotLoadedError{edge: "updated_enterprise_resources"}
@@ -464,7 +310,7 @@ func (e UserEdges) UpdatedEnterpriseResourcesOrErr() ([]*EnterpriseResource, err
 // UploadedEnterpriseResourceImagesOrErr returns the UploadedEnterpriseResourceImages value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) UploadedEnterpriseResourceImagesOrErr() ([]*EnterpriseResourceImage, error) {
-	if e.loadedTypes[29] {
+	if e.loadedTypes[15] {
 		return e.UploadedEnterpriseResourceImages, nil
 	}
 	return nil, &NotLoadedError{edge: "uploaded_enterprise_resource_images"}
@@ -473,7 +319,7 @@ func (e UserEdges) UploadedEnterpriseResourceImagesOrErr() ([]*EnterpriseResourc
 // EnterpriseResourceAssignmentsOrErr returns the EnterpriseResourceAssignments value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) EnterpriseResourceAssignmentsOrErr() ([]*EnterpriseResourceAssignee, error) {
-	if e.loadedTypes[30] {
+	if e.loadedTypes[16] {
 		return e.EnterpriseResourceAssignments, nil
 	}
 	return nil, &NotLoadedError{edge: "enterprise_resource_assignments"}
@@ -482,7 +328,7 @@ func (e UserEdges) EnterpriseResourceAssignmentsOrErr() ([]*EnterpriseResourceAs
 // CreatedSeaOrderSplitEventsOrErr returns the CreatedSeaOrderSplitEvents value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) CreatedSeaOrderSplitEventsOrErr() ([]*SeaOrderSplitEvent, error) {
-	if e.loadedTypes[31] {
+	if e.loadedTypes[17] {
 		return e.CreatedSeaOrderSplitEvents, nil
 	}
 	return nil, &NotLoadedError{edge: "created_sea_order_split_events"}
@@ -491,7 +337,7 @@ func (e UserEdges) CreatedSeaOrderSplitEventsOrErr() ([]*SeaOrderSplitEvent, err
 // CreatedSeaOrderReassignmentEventsOrErr returns the CreatedSeaOrderReassignmentEvents value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) CreatedSeaOrderReassignmentEventsOrErr() ([]*SeaOrderReassignmentEvent, error) {
-	if e.loadedTypes[32] {
+	if e.loadedTypes[18] {
 		return e.CreatedSeaOrderReassignmentEvents, nil
 	}
 	return nil, &NotLoadedError{edge: "created_sea_order_reassignment_events"}
@@ -500,7 +346,7 @@ func (e UserEdges) CreatedSeaOrderReassignmentEventsOrErr() ([]*SeaOrderReassign
 // UploadedAttachmentAssetsOrErr returns the UploadedAttachmentAssets value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) UploadedAttachmentAssetsOrErr() ([]*OrderAttachmentAsset, error) {
-	if e.loadedTypes[33] {
+	if e.loadedTypes[19] {
 		return e.UploadedAttachmentAssets, nil
 	}
 	return nil, &NotLoadedError{edge: "uploaded_attachment_assets"}
@@ -509,7 +355,7 @@ func (e UserEdges) UploadedAttachmentAssetsOrErr() ([]*OrderAttachmentAsset, err
 // CreatedOrderAttachmentsOrErr returns the CreatedOrderAttachments value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) CreatedOrderAttachmentsOrErr() ([]*OrderAttachment, error) {
-	if e.loadedTypes[34] {
+	if e.loadedTypes[20] {
 		return e.CreatedOrderAttachments, nil
 	}
 	return nil, &NotLoadedError{edge: "created_order_attachments"}
@@ -518,7 +364,7 @@ func (e UserEdges) CreatedOrderAttachmentsOrErr() ([]*OrderAttachment, error) {
 // LockedOrdersOrErr returns the LockedOrders value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) LockedOrdersOrErr() ([]*Order, error) {
-	if e.loadedTypes[35] {
+	if e.loadedTypes[21] {
 		return e.LockedOrders, nil
 	}
 	return nil, &NotLoadedError{edge: "locked_orders"}
@@ -527,7 +373,7 @@ func (e UserEdges) LockedOrdersOrErr() ([]*Order, error) {
 // OrderLockRecordsOrErr returns the OrderLockRecords value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) OrderLockRecordsOrErr() ([]*OrderLockRecord, error) {
-	if e.loadedTypes[36] {
+	if e.loadedTypes[22] {
 		return e.OrderLockRecords, nil
 	}
 	return nil, &NotLoadedError{edge: "order_lock_records"}
@@ -536,7 +382,7 @@ func (e UserEdges) OrderLockRecordsOrErr() ([]*OrderLockRecord, error) {
 // UnlockedOrderLockRecordsOrErr returns the UnlockedOrderLockRecords value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) UnlockedOrderLockRecordsOrErr() ([]*OrderLockRecord, error) {
-	if e.loadedTypes[37] {
+	if e.loadedTypes[23] {
 		return e.UnlockedOrderLockRecords, nil
 	}
 	return nil, &NotLoadedError{edge: "unlocked_order_lock_records"}
@@ -545,7 +391,7 @@ func (e UserEdges) UnlockedOrderLockRecordsOrErr() ([]*OrderLockRecord, error) {
 // AutoTriggeredOrderLockRecordsOrErr returns the AutoTriggeredOrderLockRecords value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) AutoTriggeredOrderLockRecordsOrErr() ([]*OrderLockRecord, error) {
-	if e.loadedTypes[38] {
+	if e.loadedTypes[24] {
 		return e.AutoTriggeredOrderLockRecords, nil
 	}
 	return nil, &NotLoadedError{edge: "auto_triggered_order_lock_records"}
@@ -554,7 +400,7 @@ func (e UserEdges) AutoTriggeredOrderLockRecordsOrErr() ([]*OrderLockRecord, err
 // OrderUnlockRequestsOrErr returns the OrderUnlockRequests value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) OrderUnlockRequestsOrErr() ([]*OrderUnlockRequest, error) {
-	if e.loadedTypes[39] {
+	if e.loadedTypes[25] {
 		return e.OrderUnlockRequests, nil
 	}
 	return nil, &NotLoadedError{edge: "order_unlock_requests"}
@@ -563,7 +409,7 @@ func (e UserEdges) OrderUnlockRequestsOrErr() ([]*OrderUnlockRequest, error) {
 // DecidedOrderUnlockRequestsOrErr returns the DecidedOrderUnlockRequests value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) DecidedOrderUnlockRequestsOrErr() ([]*OrderUnlockRequest, error) {
-	if e.loadedTypes[40] {
+	if e.loadedTypes[26] {
 		return e.DecidedOrderUnlockRequests, nil
 	}
 	return nil, &NotLoadedError{edge: "decided_order_unlock_requests"}
@@ -572,7 +418,7 @@ func (e UserEdges) DecidedOrderUnlockRequestsOrErr() ([]*OrderUnlockRequest, err
 // OrderUnlockApproverCandidatesOrErr returns the OrderUnlockApproverCandidates value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) OrderUnlockApproverCandidatesOrErr() ([]*OrderUnlockApproverCandidate, error) {
-	if e.loadedTypes[41] {
+	if e.loadedTypes[27] {
 		return e.OrderUnlockApproverCandidates, nil
 	}
 	return nil, &NotLoadedError{edge: "order_unlock_approver_candidates"}
@@ -581,7 +427,7 @@ func (e UserEdges) OrderUnlockApproverCandidatesOrErr() ([]*OrderUnlockApproverC
 // RequestedOrderFeeSupplementRequestsOrErr returns the RequestedOrderFeeSupplementRequests value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) RequestedOrderFeeSupplementRequestsOrErr() ([]*OrderFeeSupplementRequest, error) {
-	if e.loadedTypes[42] {
+	if e.loadedTypes[28] {
 		return e.RequestedOrderFeeSupplementRequests, nil
 	}
 	return nil, &NotLoadedError{edge: "requested_order_fee_supplement_requests"}
@@ -590,7 +436,7 @@ func (e UserEdges) RequestedOrderFeeSupplementRequestsOrErr() ([]*OrderFeeSupple
 // RequestedFeeCorrectionRequestsOrErr returns the RequestedFeeCorrectionRequests value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) RequestedFeeCorrectionRequestsOrErr() ([]*OrderFeeCorrectionRequest, error) {
-	if e.loadedTypes[43] {
+	if e.loadedTypes[29] {
 		return e.RequestedFeeCorrectionRequests, nil
 	}
 	return nil, &NotLoadedError{edge: "requested_fee_correction_requests"}
@@ -599,7 +445,7 @@ func (e UserEdges) RequestedFeeCorrectionRequestsOrErr() ([]*OrderFeeCorrectionR
 // DecidedFeeCorrectionRequestsOrErr returns the DecidedFeeCorrectionRequests value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) DecidedFeeCorrectionRequestsOrErr() ([]*OrderFeeCorrectionRequest, error) {
-	if e.loadedTypes[44] {
+	if e.loadedTypes[30] {
 		return e.DecidedFeeCorrectionRequests, nil
 	}
 	return nil, &NotLoadedError{edge: "decided_fee_correction_requests"}
@@ -608,7 +454,7 @@ func (e UserEdges) DecidedFeeCorrectionRequestsOrErr() ([]*OrderFeeCorrectionReq
 // DecidedOrderFeeSupplementRequestsOrErr returns the DecidedOrderFeeSupplementRequests value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) DecidedOrderFeeSupplementRequestsOrErr() ([]*OrderFeeSupplementRequest, error) {
-	if e.loadedTypes[45] {
+	if e.loadedTypes[31] {
 		return e.DecidedOrderFeeSupplementRequests, nil
 	}
 	return nil, &NotLoadedError{edge: "decided_order_fee_supplement_requests"}
@@ -617,7 +463,7 @@ func (e UserEdges) DecidedOrderFeeSupplementRequestsOrErr() ([]*OrderFeeSuppleme
 // FinanceCommissionRuleAssignmentsOrErr returns the FinanceCommissionRuleAssignments value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) FinanceCommissionRuleAssignmentsOrErr() ([]*FinanceCommissionRuleAssignment, error) {
-	if e.loadedTypes[46] {
+	if e.loadedTypes[32] {
 		return e.FinanceCommissionRuleAssignments, nil
 	}
 	return nil, &NotLoadedError{edge: "finance_commission_rule_assignments"}
@@ -626,7 +472,7 @@ func (e UserEdges) FinanceCommissionRuleAssignmentsOrErr() ([]*FinanceCommission
 // CreatedFinanceCommissionRuleAssignmentsOrErr returns the CreatedFinanceCommissionRuleAssignments value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) CreatedFinanceCommissionRuleAssignmentsOrErr() ([]*FinanceCommissionRuleAssignment, error) {
-	if e.loadedTypes[47] {
+	if e.loadedTypes[33] {
 		return e.CreatedFinanceCommissionRuleAssignments, nil
 	}
 	return nil, &NotLoadedError{edge: "created_finance_commission_rule_assignments"}
@@ -635,7 +481,7 @@ func (e UserEdges) CreatedFinanceCommissionRuleAssignmentsOrErr() ([]*FinanceCom
 // CancelledFinanceCommissionRuleAssignmentsOrErr returns the CancelledFinanceCommissionRuleAssignments value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) CancelledFinanceCommissionRuleAssignmentsOrErr() ([]*FinanceCommissionRuleAssignment, error) {
-	if e.loadedTypes[48] {
+	if e.loadedTypes[34] {
 		return e.CancelledFinanceCommissionRuleAssignments, nil
 	}
 	return nil, &NotLoadedError{edge: "cancelled_finance_commission_rule_assignments"}
@@ -644,7 +490,7 @@ func (e UserEdges) CancelledFinanceCommissionRuleAssignmentsOrErr() ([]*FinanceC
 // TerminatedFinanceCommissionRuleAssignmentsOrErr returns the TerminatedFinanceCommissionRuleAssignments value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) TerminatedFinanceCommissionRuleAssignmentsOrErr() ([]*FinanceCommissionRuleAssignment, error) {
-	if e.loadedTypes[49] {
+	if e.loadedTypes[35] {
 		return e.TerminatedFinanceCommissionRuleAssignments, nil
 	}
 	return nil, &NotLoadedError{edge: "terminated_finance_commission_rule_assignments"}
@@ -653,7 +499,7 @@ func (e UserEdges) TerminatedFinanceCommissionRuleAssignmentsOrErr() ([]*Finance
 // FinanceCommissionApplicationsOrErr returns the FinanceCommissionApplications value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) FinanceCommissionApplicationsOrErr() ([]*FinanceCommissionApplication, error) {
-	if e.loadedTypes[50] {
+	if e.loadedTypes[36] {
 		return e.FinanceCommissionApplications, nil
 	}
 	return nil, &NotLoadedError{edge: "finance_commission_applications"}
@@ -662,7 +508,7 @@ func (e UserEdges) FinanceCommissionApplicationsOrErr() ([]*FinanceCommissionApp
 // SubmittedFinanceCommissionApplicationsOrErr returns the SubmittedFinanceCommissionApplications value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) SubmittedFinanceCommissionApplicationsOrErr() ([]*FinanceCommissionApplication, error) {
-	if e.loadedTypes[51] {
+	if e.loadedTypes[37] {
 		return e.SubmittedFinanceCommissionApplications, nil
 	}
 	return nil, &NotLoadedError{edge: "submitted_finance_commission_applications"}
@@ -671,7 +517,7 @@ func (e UserEdges) SubmittedFinanceCommissionApplicationsOrErr() ([]*FinanceComm
 // DecidedFinanceCommissionApplicationsOrErr returns the DecidedFinanceCommissionApplications value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) DecidedFinanceCommissionApplicationsOrErr() ([]*FinanceCommissionApplication, error) {
-	if e.loadedTypes[52] {
+	if e.loadedTypes[38] {
 		return e.DecidedFinanceCommissionApplications, nil
 	}
 	return nil, &NotLoadedError{edge: "decided_finance_commission_applications"}
@@ -680,7 +526,7 @@ func (e UserEdges) DecidedFinanceCommissionApplicationsOrErr() ([]*FinanceCommis
 // FinanceCommissionApplicationLinesOrErr returns the FinanceCommissionApplicationLines value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) FinanceCommissionApplicationLinesOrErr() ([]*FinanceCommissionApplicationLine, error) {
-	if e.loadedTypes[53] {
+	if e.loadedTypes[39] {
 		return e.FinanceCommissionApplicationLines, nil
 	}
 	return nil, &NotLoadedError{edge: "finance_commission_application_lines"}
@@ -689,7 +535,7 @@ func (e UserEdges) FinanceCommissionApplicationLinesOrErr() ([]*FinanceCommissio
 // CreatedSeaMasterBillVersionsOrErr returns the CreatedSeaMasterBillVersions value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) CreatedSeaMasterBillVersionsOrErr() ([]*SeaMasterBillVersion, error) {
-	if e.loadedTypes[54] {
+	if e.loadedTypes[40] {
 		return e.CreatedSeaMasterBillVersions, nil
 	}
 	return nil, &NotLoadedError{edge: "created_sea_master_bill_versions"}
@@ -698,7 +544,7 @@ func (e UserEdges) CreatedSeaMasterBillVersionsOrErr() ([]*SeaMasterBillVersion,
 // CreatedSeaHouseBillVersionsOrErr returns the CreatedSeaHouseBillVersions value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) CreatedSeaHouseBillVersionsOrErr() ([]*SeaHouseBillVersion, error) {
-	if e.loadedTypes[55] {
+	if e.loadedTypes[41] {
 		return e.CreatedSeaHouseBillVersions, nil
 	}
 	return nil, &NotLoadedError{edge: "created_sea_house_bill_versions"}
@@ -707,7 +553,7 @@ func (e UserEdges) CreatedSeaHouseBillVersionsOrErr() ([]*SeaHouseBillVersion, e
 // CreatedSeaDocumentVoidEventsOrErr returns the CreatedSeaDocumentVoidEvents value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) CreatedSeaDocumentVoidEventsOrErr() ([]*SeaDocumentVoidEvent, error) {
-	if e.loadedTypes[56] {
+	if e.loadedTypes[42] {
 		return e.CreatedSeaDocumentVoidEvents, nil
 	}
 	return nil, &NotLoadedError{edge: "created_sea_document_void_events"}
@@ -716,7 +562,7 @@ func (e UserEdges) CreatedSeaDocumentVoidEventsOrErr() ([]*SeaDocumentVoidEvent,
 // CreatedSeaTransportExecutionVersionsOrErr returns the CreatedSeaTransportExecutionVersions value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) CreatedSeaTransportExecutionVersionsOrErr() ([]*SeaTransportExecutionVersion, error) {
-	if e.loadedTypes[57] {
+	if e.loadedTypes[43] {
 		return e.CreatedSeaTransportExecutionVersions, nil
 	}
 	return nil, &NotLoadedError{edge: "created_sea_transport_execution_versions"}
@@ -725,7 +571,7 @@ func (e UserEdges) CreatedSeaTransportExecutionVersionsOrErr() ([]*SeaTransportE
 // CreatedSeaDocumentModeChangeEventsOrErr returns the CreatedSeaDocumentModeChangeEvents value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) CreatedSeaDocumentModeChangeEventsOrErr() ([]*SeaDocumentModeChangeEvent, error) {
-	if e.loadedTypes[58] {
+	if e.loadedTypes[44] {
 		return e.CreatedSeaDocumentModeChangeEvents, nil
 	}
 	return nil, &NotLoadedError{edge: "created_sea_document_mode_change_events"}
@@ -734,7 +580,7 @@ func (e UserEdges) CreatedSeaDocumentModeChangeEventsOrErr() ([]*SeaDocumentMode
 // ConfirmedSeaSharedContainersOrErr returns the ConfirmedSeaSharedContainers value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) ConfirmedSeaSharedContainersOrErr() ([]*SeaSharedContainer, error) {
-	if e.loadedTypes[59] {
+	if e.loadedTypes[45] {
 		return e.ConfirmedSeaSharedContainers, nil
 	}
 	return nil, &NotLoadedError{edge: "confirmed_sea_shared_containers"}
@@ -743,7 +589,7 @@ func (e UserEdges) ConfirmedSeaSharedContainersOrErr() ([]*SeaSharedContainer, e
 // CreatedDingtalkInvitationsOrErr returns the CreatedDingtalkInvitations value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) CreatedDingtalkInvitationsOrErr() ([]*DingTalkInvitation, error) {
-	if e.loadedTypes[60] {
+	if e.loadedTypes[46] {
 		return e.CreatedDingtalkInvitations, nil
 	}
 	return nil, &NotLoadedError{edge: "created_dingtalk_invitations"}
@@ -752,7 +598,7 @@ func (e UserEdges) CreatedDingtalkInvitationsOrErr() ([]*DingTalkInvitation, err
 // ConsumedDingtalkInvitationsOrErr returns the ConsumedDingtalkInvitations value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) ConsumedDingtalkInvitationsOrErr() ([]*DingTalkInvitation, error) {
-	if e.loadedTypes[61] {
+	if e.loadedTypes[47] {
 		return e.ConsumedDingtalkInvitations, nil
 	}
 	return nil, &NotLoadedError{edge: "consumed_dingtalk_invitations"}
@@ -763,7 +609,7 @@ func (e UserEdges) ConsumedDingtalkInvitationsOrErr() ([]*DingTalkInvitation, er
 func (e UserEdges) DingtalkRequestedOrganizationOrErr() (*Organization, error) {
 	if e.DingtalkRequestedOrganization != nil {
 		return e.DingtalkRequestedOrganization, nil
-	} else if e.loadedTypes[62] {
+	} else if e.loadedTypes[48] {
 		return nil, &NotFoundError{label: organization.Label}
 	}
 	return nil, &NotLoadedError{edge: "dingtalk_requested_organization"}
@@ -1008,79 +854,9 @@ func (_m *User) QueryRedFlushedFinanceInvoices() *FinanceInvoiceQuery {
 	return NewUserClient(_m.config).QueryRedFlushedFinanceInvoices(_m)
 }
 
-// QueryConfirmedFinanceCashflows queries the "confirmed_finance_cashflows" edge of the User entity.
-func (_m *User) QueryConfirmedFinanceCashflows() *FinanceCashflowQuery {
-	return NewUserClient(_m.config).QueryConfirmedFinanceCashflows(_m)
-}
-
-// QueryCancelledFinanceCashflows queries the "cancelled_finance_cashflows" edge of the User entity.
-func (_m *User) QueryCancelledFinanceCashflows() *FinanceCashflowQuery {
-	return NewUserClient(_m.config).QueryCancelledFinanceCashflows(_m)
-}
-
-// QueryReversedFinanceVerifications queries the "reversed_finance_verifications" edge of the User entity.
-func (_m *User) QueryReversedFinanceVerifications() *FinanceVerificationQuery {
-	return NewUserClient(_m.config).QueryReversedFinanceVerifications(_m)
-}
-
-// QueryConfirmedFinanceNettings queries the "confirmed_finance_nettings" edge of the User entity.
-func (_m *User) QueryConfirmedFinanceNettings() *FinanceNettingQuery {
-	return NewUserClient(_m.config).QueryConfirmedFinanceNettings(_m)
-}
-
-// QueryCancelledFinanceNettings queries the "cancelled_finance_nettings" edge of the User entity.
-func (_m *User) QueryCancelledFinanceNettings() *FinanceNettingQuery {
-	return NewUserClient(_m.config).QueryCancelledFinanceNettings(_m)
-}
-
-// QueryReversedFinanceNettings queries the "reversed_finance_nettings" edge of the User entity.
-func (_m *User) QueryReversedFinanceNettings() *FinanceNettingQuery {
-	return NewUserClient(_m.config).QueryReversedFinanceNettings(_m)
-}
-
-// QueryFinanceCommissions queries the "finance_commissions" edge of the User entity.
-func (_m *User) QueryFinanceCommissions() *FinanceCommissionQuery {
-	return NewUserClient(_m.config).QueryFinanceCommissions(_m)
-}
-
-// QueryConfirmedFinanceCommissions queries the "confirmed_finance_commissions" edge of the User entity.
-func (_m *User) QueryConfirmedFinanceCommissions() *FinanceCommissionQuery {
-	return NewUserClient(_m.config).QueryConfirmedFinanceCommissions(_m)
-}
-
-// QueryPaidFinanceCommissions queries the "paid_finance_commissions" edge of the User entity.
-func (_m *User) QueryPaidFinanceCommissions() *FinanceCommissionQuery {
-	return NewUserClient(_m.config).QueryPaidFinanceCommissions(_m)
-}
-
-// QueryCancelledFinanceCommissions queries the "cancelled_finance_commissions" edge of the User entity.
-func (_m *User) QueryCancelledFinanceCommissions() *FinanceCommissionQuery {
-	return NewUserClient(_m.config).QueryCancelledFinanceCommissions(_m)
-}
-
-// QueryFinanceCommissionAdjustments queries the "finance_commission_adjustments" edge of the User entity.
-func (_m *User) QueryFinanceCommissionAdjustments() *FinanceCommissionAdjustmentQuery {
-	return NewUserClient(_m.config).QueryFinanceCommissionAdjustments(_m)
-}
-
 // QueryOrderCommissionAttributions queries the "order_commission_attributions" edge of the User entity.
 func (_m *User) QueryOrderCommissionAttributions() *OrderCommissionAttributionQuery {
 	return NewUserClient(_m.config).QueryOrderCommissionAttributions(_m)
-}
-
-// QueryConfirmedFinanceCommissionAdjustments queries the "confirmed_finance_commission_adjustments" edge of the User entity.
-func (_m *User) QueryConfirmedFinanceCommissionAdjustments() *FinanceCommissionAdjustmentQuery {
-	return NewUserClient(_m.config).QueryConfirmedFinanceCommissionAdjustments(_m)
-}
-
-// QueryPaidFinanceCommissionAdjustments queries the "paid_finance_commission_adjustments" edge of the User entity.
-func (_m *User) QueryPaidFinanceCommissionAdjustments() *FinanceCommissionAdjustmentQuery {
-	return NewUserClient(_m.config).QueryPaidFinanceCommissionAdjustments(_m)
-}
-
-// QueryCancelledFinanceCommissionAdjustments queries the "cancelled_finance_commission_adjustments" edge of the User entity.
-func (_m *User) QueryCancelledFinanceCommissionAdjustments() *FinanceCommissionAdjustmentQuery {
-	return NewUserClient(_m.config).QueryCancelledFinanceCommissionAdjustments(_m)
 }
 
 // QueryUpdatedFinanceCustomSettings queries the "updated_finance_custom_settings" edge of the User entity.

@@ -116,6 +116,18 @@ export default function BillGroupCard({
         </Text>
       }
     >
+      {group.availableAfterNetting !== undefined && (
+        <Space style={{ marginBottom: 12 }}>
+          <span>
+            对冲抵扣：{formatAmount(group.nettingAmount ?? '0')}{' '}
+            {group.currency}
+          </span>
+          <span>
+            可核销余额：{formatAmount(group.availableAfterNetting)}{' '}
+            {group.currency}
+          </span>
+        </Space>
+      )}
       {!group.configurationComplete && (
         <Alert
           type="warning"

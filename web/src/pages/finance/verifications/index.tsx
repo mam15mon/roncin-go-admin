@@ -1,4 +1,4 @@
-import { EyeOutlined, PlusOutlined, RollbackOutlined } from '@ant-design/icons';
+import { EyeOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { App, Descriptions, type TableColumnsType, Tag } from 'antd';
 import { useRef, useState } from 'react';
@@ -6,6 +6,7 @@ import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
 import {
+  AsyncPopconfirm,
   BusinessModal,
   type FinanceLedgerMetricCard,
   FinanceLedgerTemplate,
@@ -23,7 +24,6 @@ import {
   useFilterSettings,
 } from '@/components/ui/filter-settings';
 import { useListQueryState } from '@/components/ui/list-query-state';
-import { FinanceVerificationStatus } from '@/enums.generated';
 import { ExchangeGainLossTag } from '@/features/finance/exchange-gain-loss';
 import {
   mapMatchedSummary,
@@ -31,8 +31,8 @@ import {
   verificationLedgerSummaryConfig,
 } from '@/features/finance/ledger-summary';
 import {
+  settlementServiceDeleteVerification,
   settlementServiceListVerifications,
-  settlementServiceReverseVerification,
 } from '@/services/roncin/settlementService';
 import {
   ensureListResponse,
@@ -42,21 +42,16 @@ import {
 } from '@/utils/api';
 import { formatAmount, formatDate } from '@/utils/format';
 import { makeVersionActions } from '@/utils/versionActions';
-import {
-  verificationExportColumns,
-  verificationStatusText,
-} from './ledgerExport';
+import { verificationExportColumns } from './ledgerExport';
 import VerificationWorkbench from './VerificationWorkbench';
 
 /** 台账内置搜索表单提交的筛选字段（keyword 等分页字段由模板统一注入，不在此声明） */
 type VerificationLedgerFilterParams = {
   keyword?: string;
-  status?: string;
 };
 
 const filterFields: FilterSettingsField[] = [
   { name: 'keyword', label: '综合搜索', defaultVisible: true },
-  { name: 'status', label: '核销状态', defaultVisible: true },
 ];
 
 export default function FinanceVerificationsPage() {
@@ -113,29 +108,17 @@ export default function FinanceVerificationsPage() {
     { modal, message },
     getModalOwnerSignal,
   );
-  const reverse = (r: API.FinanceVerification) => {
-    verificationActions.confirm(
-      r,
-      `确认反核销 ${r.verificationNo || ''} 的该批分配？`,
-      async ({ id, expectedVersion }, reason): Promise<false | undefined> => {
-        const writeResponse1 = await settlementServiceReverseVerification(
-          { id },
-          { id, expectedVersion, reason },
-        );
-        if (!isWriteResponse(writeResponse1, true)) return false;
-        message.success(
-          '反核销成功；相关未支付提成已自动取消，资金与账单余额已释放',
-        );
-        reload();
-
-        return undefined;
-      },
-      {
-        placeholder: '请输入反核销原因（必填）',
-        requiredMessage: '请输入原因',
-      },
-    );
-  };
+  const deleteVerification = (r: API.FinanceVerification) =>
+    verificationActions.run(r, async ({ id, expectedVersion }) => {
+      const response = await settlementServiceDeleteVerification({
+        id,
+        expectedVersion,
+      });
+      if (!isWriteResponse(response)) return false;
+      message.success('核销已删除，资金与账单余额已恢复');
+      reload();
+      return undefined;
+    });
 
   const metricCards: FinanceLedgerMetricCard[] = [
     {
@@ -164,25 +147,6 @@ export default function FinanceVerificationsPage() {
       label: '综合搜索',
       placeholder: '核销号／结算单位／账单号／流水号',
     },
-    {
-      name: 'status',
-      label: '核销状态',
-      type: 'select',
-      options: [
-        {
-          value: String(
-            FinanceVerificationStatus.FINANCE_VERIFICATION_STATUS_ACTIVE,
-          ),
-          label: '有效',
-        },
-        {
-          value: String(
-            FinanceVerificationStatus.FINANCE_VERIFICATION_STATUS_REVERSED,
-          ),
-          label: '已反核销',
-        },
-      ],
-    },
   ];
 
   const columns: ProColumns<API.FinanceVerification>[] = [
@@ -199,33 +163,6 @@ export default function FinanceVerificationsPage() {
       width: 170,
       copyable: true,
       search: false,
-    },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      width: 90,
-      valueType: 'select',
-      valueEnum: {
-        [FinanceVerificationStatus.FINANCE_VERIFICATION_STATUS_ACTIVE]: {
-          text: '有效',
-        },
-        [FinanceVerificationStatus.FINANCE_VERIFICATION_STATUS_REVERSED]: {
-          text: '已反核销',
-        },
-      },
-      render: (_, r) => (
-        <Tag
-          color={
-            r.status ===
-            FinanceVerificationStatus.FINANCE_VERIFICATION_STATUS_ACTIVE
-              ? 'green'
-              : 'default'
-          }
-          style={{ margin: 0 }}
-        >
-          {verificationStatusText(r.status)}
-        </Tag>
-      ),
     },
     {
       title: '方向',
@@ -341,22 +278,25 @@ export default function FinanceVerificationsPage() {
         >
           详情
         </RowAction>,
-        access.canReverseFinanceVerifications &&
+        access.canDeleteFinanceVerifications &&
         access.canOperateOrganization(r.organizationId) ? (
-          <RowAction
-            key="reverse"
-            danger
-            icon={<RollbackOutlined />}
-            onClick={() => reverse(r)}
-            disabledReason={
-              r.status ===
-              FinanceVerificationStatus.FINANCE_VERIFICATION_STATUS_ACTIVE
-                ? undefined
-                : '核销已反核销'
-            }
+          <AsyncPopconfirm
+            key="delete"
+            title="删除该核销并恢复资金与账单余额？"
+            disabled={!r.canDelete}
+            onConfirm={() => deleteVerification(r)}
           >
-            反核销
-          </RowAction>
+            <RowAction
+              danger
+              disabledReason={
+                r.canDelete
+                  ? undefined
+                  : r.deleteBlockedReason || '存在后续结算'
+              }
+            >
+              删除
+            </RowAction>
+          </AsyncPopconfirm>
         ) : null,
       ],
     },
@@ -401,14 +341,6 @@ export default function FinanceVerificationsPage() {
           if (num < 0) return <Tag color="red">{formatAmount(val)} (损失)</Tag>;
           return <span style={{ color: '#8c8c8c' }}>0.00</span>;
         },
-      },
-      {
-        title: '状态',
-        key: 'active',
-        render: (_, r) =>
-          r.active ? <Tag color="blue">有效</Tag> : <Tag>已冲销</Tag>,
-        width: 80,
-        align: 'center',
       },
     ];
 
@@ -482,9 +414,6 @@ export default function FinanceVerificationsPage() {
               page: p.current,
               pageSize: p.pageSize,
               keyword: queryState.snapshotRef.current.filters.keyword,
-              status: queryState.snapshotRef.current.filters.status
-                ? Number(queryState.snapshotRef.current.filters.status)
-                : undefined,
               organizationId,
             },
             { skipErrorHandler: true },
@@ -519,21 +448,6 @@ export default function FinanceVerificationsPage() {
               column={2}
               style={{ marginBottom: 16 }}
             >
-              <Descriptions.Item label="核销状态">
-                <Tag
-                  color={
-                    detail.status ===
-                    FinanceVerificationStatus.FINANCE_VERIFICATION_STATUS_ACTIVE
-                      ? 'green'
-                      : 'default'
-                  }
-                >
-                  {detail.status ===
-                  FinanceVerificationStatus.FINANCE_VERIFICATION_STATUS_ACTIVE
-                    ? '有效'
-                    : '已反核销'}
-                </Tag>
-              </Descriptions.Item>
               <Descriptions.Item label="核销方向">
                 {detail.direction === 'RECEIVABLE' ? '应收核销' : '应付核销'}
               </Descriptions.Item>
@@ -575,11 +489,6 @@ export default function FinanceVerificationsPage() {
               <Descriptions.Item label="备注" span={2}>
                 {detail.note || '-'}
               </Descriptions.Item>
-              {detail.reversalReason && (
-                <Descriptions.Item label="反核销原因" span={2}>
-                  {detail.reversalReason}
-                </Descriptions.Item>
-              )}
             </Descriptions>
 
             <SectionCard
