@@ -253,7 +253,7 @@ func TestFeeRateRefreshMatrixPostgres(t *testing.T) {
 			SetOrganizationID(f.organizationID).SetRecordNo("INV-RR-" + f.suffix).SetIdempotencyKey("inv-rr-" + f.suffix).
 			SetDirection(financeinvoiceent.DirectionRECEIVABLE).SetInvoiceType(financeinvoiceent.InvoiceTypeDIGITAL_NORMAL).
 			SetSettlementPartyID(f.partnerID).SetSettlementPartyName("联动").SetCurrency("CNY").SetBaseCurrency("CNY").
-			SetTotalAmount("100").SetNetAmount("100").SetTaxAmount("0").SetBillCount(1).SetStatus(financeinvoiceent.StatusDRAFT).Save(ctx)
+			SetTotalAmount("100").SetNetAmount("100").SetTaxAmount("0").SetBillCount(1).SetStatus(financeinvoiceent.StatusISSUED).SetTaxInvoiceNo("TAX-RR-" + f.suffix).SetInvoiceDate(financeInvoiceIntegrationDate).SetIssuedAt(time.Now()).SetIssuedBy(f.actorID).SetExchangeRate("1").SetExchangeRateSource(financeinvoiceent.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeInvoiceIntegrationDate).SetBaseCurrencyAmount("100").Save(ctx)
 		if err != nil {
 			t.Fatal(err)
 		}

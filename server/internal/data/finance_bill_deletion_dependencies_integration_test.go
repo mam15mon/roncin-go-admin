@@ -147,7 +147,7 @@ func TestFinanceBillDeletionDependenciesPostgres(t *testing.T) {
 			}
 			invoice := invoices[0]
 			bill = data.db.FinanceBill.GetX(ctx, bill.ID)
-			requireBlockedBillDeletion(t, data, bill, f.actorID, invoice.RecordNo, "红冲", access.FinanceInvoiceUpdate)
+			requireBlockedBillDeletion(t, data, bill, f.actorID, invoice.RecordNo, "处理关联发票", access.FinanceInvoiceUpdate)
 			repo := NewFinanceInvoiceRepo(data)
 			if tc.cancel {
 				_, err = repo.Cancel(ctx, f.organizationID, invoice.ID, f.actorID, invoice.Version, "作废关联登记", financeInvoiceTestAudit("finance.invoice.cancel", f.organizationID, f.actorID, invoice.ID))

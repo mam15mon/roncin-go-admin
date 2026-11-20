@@ -106,4 +106,25 @@ describe('开票记录操作列', () => {
       expect(screen.getByRole('tooltip')).toHaveTextContent(/不能操作/),
     );
   });
+  it.each([undefined, 0, 1, 999])(
+    '异常状态 %s 明确提示且不能修订、作废或红冲',
+    async (status) => {
+      const view = renderActions({ ...issued, status });
+      const statusColumn = state.columns.find((item) => item.title === '状态');
+      render(statusColumn?.render?.(undefined, { ...issued, status }));
+      expect(screen.getByText('状态异常')).toBeInTheDocument();
+      const revise = within(view.container).getByText('修订');
+      expect(revise.closest('[aria-disabled]')).not.toBeNull();
+      fireEvent.mouseEnter(revise);
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(
+        '发票状态异常，不能操作',
+      );
+      fireEvent.click(within(view.container).getByText('更多'));
+      const items = await screen.findAllByRole('menuitem');
+      expect(items).toHaveLength(2);
+      expect(
+        items.every((item) => item.getAttribute('aria-disabled') === 'true'),
+      ).toBe(true);
+    },
+  );
 });

@@ -84,4 +84,15 @@ describe('invoices 台账导出字段', () => {
     );
     expect(column?.value({ status: 3, direction: 'PAYABLE' })).toBe('已作废');
   });
+  it.each([undefined, 0, 1, 999])(
+    '状态 %s 异常时导出明确异常文案',
+    (status) => {
+      const column = invoiceExportColumns.find(
+        (item) => item.header === '状态',
+      );
+      expect(column?.value({ status, direction: 'RECEIVABLE' })).toBe(
+        '状态异常',
+      );
+    },
+  );
 });

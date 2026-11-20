@@ -174,7 +174,6 @@ export type FinanceBillFeeLockFact = (typeof FinanceBillFeeLockFact)[keyof typeo
 
 export const FinanceInvoiceStatus = {
   FINANCE_INVOICE_STATUS_UNSPECIFIED: 0,
-  FINANCE_INVOICE_STATUS_DRAFT: 1,
   FINANCE_INVOICE_STATUS_ISSUED: 2,
   FINANCE_INVOICE_STATUS_CANCELLED: 3,
   FINANCE_INVOICE_STATUS_RED_FLUSHED: 4,

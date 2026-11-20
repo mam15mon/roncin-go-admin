@@ -55,8 +55,9 @@ func TestPostgresFeeCorrectionReplacesEntIndex(t *testing.T) {
 		ON "finance_commission_adjustments" ("commission_id", "order_id", "source_type", "source_verification_id")`); err != nil {
 		t.Fatalf("构造 Ent 同列索引失败: %v", err)
 	}
+	afterDir := postgresMigrationDirThrough(t, dir, "20261013120000_order_fee_correction.sql")
 	for attempt := 1; attempt <= 2; attempt++ {
-		if err := Apply(ctx, db, dir); err != nil {
+		if err := Apply(ctx, db, afterDir); err != nil {
 			t.Fatalf("第 %d 次应用费用更正迁移失败: %v", attempt, err)
 		}
 	}

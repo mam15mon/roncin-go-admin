@@ -53,7 +53,6 @@ import InvoiceCancelModal from './components/InvoiceCancelModal';
 import InvoiceDetailModal from './components/InvoiceDetailModal';
 import { InvoiceRedFlushModal } from './components/InvoiceIssueAndRedFlushModals';
 import {
-  invoiceCancelSuccessText,
   invoiceStates,
   invoiceStateText,
   invoiceVoidSuccessText,
@@ -193,10 +192,12 @@ export default function FinanceInvoicesPage() {
   };
 
   const cancelInvoice = async (): Promise<false | undefined> => {
-    if (!cancelTarget?.id || !cancelTarget.version) return;
-    const issued =
-      cancelTarget.status ===
-      FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED;
+    if (
+      !cancelTarget?.id ||
+      !cancelTarget.version ||
+      cancelTarget.status !== FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED
+    )
+      return;
     const values = await cancelForm.validateFields();
     setSubmitting(true);
     try {
@@ -209,17 +210,11 @@ export default function FinanceInvoicesPage() {
         },
       );
       if (!isWriteResponse(writeResponse3, true)) return false;
-      message.success(
-        issued
-          ? invoiceVoidSuccessText(cancelTarget.direction)
-          : invoiceCancelSuccessText(cancelTarget.direction),
-      );
+      message.success(invoiceVoidSuccessText(cancelTarget.direction));
       setCancelTarget(undefined);
       reload();
     } catch (error) {
-      message.error(
-        getErrorMessage(error, issued ? '作废发票失败' : '取消开票记录失败'),
-      );
+      message.error(getErrorMessage(error, '作废发票失败'));
     } finally {
       setSubmitting(false);
     }
@@ -228,7 +223,13 @@ export default function FinanceInvoicesPage() {
   };
 
   const redFlushInvoice = async (): Promise<false | undefined> => {
-    if (!redFlushTarget?.id || !redFlushTarget.version) return;
+    if (
+      !redFlushTarget?.id ||
+      !redFlushTarget.version ||
+      redFlushTarget.status !==
+        FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED
+    )
+      return;
     const values = await redFlushForm.validateFields();
     setSubmitting(true);
     try {
@@ -305,12 +306,11 @@ export default function FinanceInvoicesPage() {
         ]),
       ),
       render: (_, r) => {
-        const v =
-          invoiceStates[
-            r.status ?? FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_DRAFT
-          ];
+        const v = r.status === undefined ? undefined : invoiceStates[r.status];
         return (
-          <Tag color={v?.color}>{invoiceStateText(r.status, r.direction)}</Tag>
+          <Tag color={v?.color ?? 'error'}>
+            {invoiceStateText(r.status, r.direction)}
+          </Tag>
         );
       },
     },
@@ -389,12 +389,7 @@ export default function FinanceInvoicesPage() {
       search: false,
       render: (_, r) => {
         if (!r.exchangeRate) {
-          return r.status ===
-            FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_DRAFT ? (
-            <span style={{ color: '#8c8c8c' }}>开票时确定</span>
-          ) : (
-            '-'
-          );
+          return '-';
         }
         const sourceLabel =
           r.exchangeRateSource === 'MANUAL'
@@ -481,6 +476,7 @@ export default function FinanceInvoicesPage() {
                   },
                 ],
                 onClick: ({ key }) => {
+                  if (reverseBlocked) return;
                   if (key === 'cancel') {
                     cancelForm.resetFields();
                     setCancelTarget(r);
@@ -521,7 +517,7 @@ export default function FinanceInvoicesPage() {
       valueColor: '#fa8c16',
     },
     {
-      // 草稿已退役，筛选结果中非已开具/已收票的即为已作废或已红冲。
+      // 筛选结果中非已开具/已收票的即为已作废或已红冲。
       key: 'reversed-count',
       title: '已作废 / 已红冲',
       value: Math.max(metricStats.totalCount - metricStats.issuedCount, 0),

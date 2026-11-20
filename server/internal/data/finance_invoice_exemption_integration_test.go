@@ -139,7 +139,7 @@ func TestFinanceInvoiceExemptionPostgres(t *testing.T) {
 	t.Run("已有发票不能免票且跨公司不可写", func(t *testing.T) {
 		f := newFinanceInvoicePostgresFixture(t, data)
 		bill := f.createConfirmedBill("invoiced")
-		f.createInvoiceWithStatus("invoiced", financeinvoice.StatusDRAFT, bill)
+		f.createInvoiceWithStatus("invoiced", financeinvoice.StatusISSUED, bill)
 		uc := biz.NewFinanceInvoiceUsecase(NewFinanceInvoiceRepo(data), nil, nil, data)
 		if err := uc.SetBillInvoiceExemption(ctx, []uuid.UUID{f.organizationID}, f.actorID, bill.ID, 1, "免票", false); !errors.Is(err, biz.ErrFinanceInvoiceExemptionConflict) {
 			t.Fatalf("已有部分或全部有效发票应拒绝免票: %v", err)

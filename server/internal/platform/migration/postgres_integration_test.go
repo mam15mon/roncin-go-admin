@@ -196,6 +196,7 @@ func TestPostgresSeaShippingLineIdentityMigration(t *testing.T) {
 	const baselineMigration = "20260905140000_release_pod_sea_documents.sql"
 	const targetRevision = "20260906120000_sea_shipping_line_identity"
 	fullDir := filepath.Join("..", "..", "..", "migrations")
+	targetDir := postgresMigrationDirThrough(t, fullDir, targetRevision+".sql")
 	baselineDir := t.TempDir()
 	entries, err := os.ReadDir(fullDir)
 	if err != nil {
@@ -260,7 +261,7 @@ func TestPostgresSeaShippingLineIdentityMigration(t *testing.T) {
 				t.Fatalf("写入第 %d 条船公司失败: %v", i+1, err)
 			}
 		}
-		if err := Apply(ctx, db, fullDir); err != nil {
+		if err := Apply(ctx, db, targetDir); err != nil {
 			t.Fatalf("执行船公司身份迁移失败: %v", err)
 		}
 		var count int

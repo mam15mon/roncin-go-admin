@@ -53,7 +53,8 @@ func TestFinanceBillProgressProjectionPostgres(t *testing.T) {
 			SetOrganizationID(f.organizationID).SetRecordNo("INV-PG-" + key + "-" + f.suffix).SetIdempotencyKey("inv-pg-" + key + "-" + f.suffix).
 			SetDirection(financeinvoiceent.DirectionRECEIVABLE).SetInvoiceType(financeinvoiceent.InvoiceTypeDIGITAL_NORMAL).
 			SetSettlementPartyID(f.partnerID).SetSettlementPartyName("进度投影").SetCurrency("CNY").SetBaseCurrency("CNY").
-			SetTotalAmount(amount8).SetNetAmount(amount8).SetTaxAmount("0").SetBillCount(1).SetStatus(financeinvoiceent.StatusDRAFT).
+			SetTotalAmount(amount8).SetNetAmount(amount8).SetTaxAmount("0").SetBillCount(1).SetStatus(financeinvoiceent.StatusISSUED).
+			SetTaxInvoiceNo("TAX-PG-" + key + "-" + f.suffix).SetInvoiceDate(financeBillIntegrationDate).SetIssuedAt(time.Now()).SetIssuedBy(f.actorID).SetExchangeRate("1").SetExchangeRateSource(financeinvoiceent.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).SetBaseCurrencyAmount(amount8).
 			Save(ctx)
 		if err != nil {
 			t.Fatalf("创建发票 %s: %v", key, err)

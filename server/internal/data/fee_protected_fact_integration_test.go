@@ -15,7 +15,7 @@ import (
 )
 
 // TestFeeHasProtectedFinanceFactPostgres 验证账单级受保护财务事实判定：
-// 发票 DRAFT/ISSUED、核销 ACTIVE、对冲 CONFIRMED 才保护；取消/红冲发票、反转核销与对冲、
+// 发票 ISSUED、核销 ACTIVE、对冲 CONFIRMED 才保护；取消/红冲发票、反转核销与对冲、
 // 草稿对冲、已取消账单均不保护；事实落在账单上，同账单其他费用同样受保护。
 func TestFeeHasProtectedFinanceFactPostgres(t *testing.T) {
 	if os.Getenv("RONCIN_INTEGRATION_DATABASE_SOURCE") == "" {
@@ -51,7 +51,8 @@ func TestFeeHasProtectedFinanceFactPostgres(t *testing.T) {
 			SetOrganizationID(f.organizationID).SetRecordNo("INV-" + key + "-" + f.suffix).SetIdempotencyKey("inv-" + key + "-" + f.suffix).
 			SetDirection(financeinvoiceent.DirectionRECEIVABLE).SetInvoiceType(financeinvoiceent.InvoiceTypeDIGITAL_NORMAL).
 			SetSettlementPartyID(f.partnerID).SetSettlementPartyName("保护事实").SetCurrency("CNY").SetBaseCurrency("CNY").
-			SetTotalAmount("100").SetNetAmount("100").SetTaxAmount("0").SetBillCount(1)
+			SetTotalAmount("100").SetNetAmount("100").SetTaxAmount("0").SetBillCount(1).
+			SetTaxInvoiceNo("TAX-" + key + "-" + f.suffix).SetInvoiceDate(financeInvoiceIntegrationDate).SetIssuedAt(time.Now()).SetIssuedBy(f.actorID)
 		switch status {
 		case financeinvoiceent.StatusISSUED:
 			create.SetBaseCurrencyAmount("100").SetExchangeRate("1").SetExchangeRateSource(financeinvoiceent.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate)
@@ -102,11 +103,10 @@ func TestFeeHasProtectedFinanceFactPostgres(t *testing.T) {
 			linkActive bool
 			want       bool
 		}{
-			{"inv-draft", financeinvoiceent.StatusDRAFT, true, true},
 			{"inv-issued", financeinvoiceent.StatusISSUED, true, true},
 			{"inv-cancelled", financeinvoiceent.StatusCANCELLED, true, false},
 			{"inv-red", financeinvoiceent.StatusRED_FLUSHED, true, false},
-			{"inv-released", financeinvoiceent.StatusDRAFT, false, false},
+			{"inv-released", financeinvoiceent.StatusISSUED, false, false},
 		} {
 			feeID, bill := newBilledFee(tc.key)
 			addInvoice(tc.key, bill, tc.status, tc.linkActive)

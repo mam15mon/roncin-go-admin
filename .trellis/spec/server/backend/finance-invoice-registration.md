@@ -4,6 +4,8 @@
 
 本契约覆盖独立发票台账、账单详情和批量建账附带的已有票据登记；修改 `finance_invoice*`、逐费分配 Schema、登记弹窗或发票进度投影时必须对照。只登记已有票据，不接在线税务；`CreateInvoice/IssueInvoice` 草稿→开具双步骤 RPC 与产品入口已退役，不保留双写或运行期旧流程适配。
 
+登记成功即为 `ISSUED`。发票开具状态与活动账单关联共同决定开票占用，只有关联仍有效的已开具发票计入。登记、作废与红冲对应 `ISSUED`、`CANCELLED`、`RED_FLUSHED`；前端遇到缺失或未知状态时明确显示异常并禁用该行写操作。
+
 唯一传输真相源为 `api/finance/v1/settlement.proto`。领域在 `biz/finance_invoice_registration.go`，持久化在 `data/finance_invoice{,_registration,_reverse,_progress}.go`；共用前端能力经 `features/finance/invoice-registration/index.ts` 公开。免票与账单保护同时遵循 [账单契约](./finance-bill-currency.md)，公司范围遵循 [当前工作区](../../web/frontend/finance-current-workspace.md)。
 
 ## 2. 签名与数据形状
@@ -91,7 +93,7 @@ ReviseInvoiceRegistrations = {
 
 ## 6. 生成、迁移与验证入口
 
-Schema为真相源，新增 `FinanceInvoiceFeeAllocation` / `FinanceInvoiceCommand` / `FinanceInvoiceRevision`，票据及行增加修订序号；正式迁移为 `server/migrations/20261114140000_finance_invoice_registration.sql`。同一账单可多张部分登记，移除旧 `finance_invoice_bills_active_bill_unique`，逐费事实用 `invoice_bill_id+bill_line_id` 唯一及含税/未税/税额CHECK。旧记录只从当时账单行快照补齐，来源计数/金额/税额必须核对一致，未设来源税率保持NULL；无法确定的草稿或已删除来源显式拒绝。不上线运行期双流程、不清库。
+逐费登记迁移 `server/migrations/20261114140000_finance_invoice_registration.sql` 增加 `FinanceInvoiceFeeAllocation`、`FinanceInvoiceCommand`、`FinanceInvoiceRevision` 和修订序号。账单可有多张部分登记，每个分配以 `invoice_bill_id+bill_line_id` 唯一。旧记录按账单行快照补齐，校验数量、金额、税额，保留来源税率的 NULL。退役草稿迁移 `20261120150000_retire_finance_invoice_draft.sql` 遇到草稿会拒绝执行，已有票据及发票历史原样保留。
 
 按 `.proto` / Ent Schema 修改后依次执行API/Ent生成、`pnpm run generate:web-client`；权限键变动执行 `pnpm run generate:permission-keys`，源与生成物同组提交。不得手修生成文件。
 

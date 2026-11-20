@@ -7,7 +7,6 @@ import {
   ResponsiveTable as Table,
 } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
-import { FinanceInvoiceStatus } from '@/enums.generated';
 import {
   InvoiceAllocationDetails,
   InvoiceRevisionHistory,
@@ -15,7 +14,6 @@ import {
 import { formatAmount, trimDecimal } from '@/utils/format';
 import {
   invoiceIssueDateLabel,
-  invoiceIssueVerb,
   invoiceRecordNoun,
   invoiceStates,
   invoiceStateText,
@@ -112,10 +110,9 @@ export default function InvoiceDetailModal({
           <Descriptions.Item label="状态">
             <Tag
               color={
-                invoiceStates[
-                  detail.status ??
-                    FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_DRAFT
-                ]?.color
+                detail.status === undefined
+                  ? 'error'
+                  : (invoiceStates[detail.status]?.color ?? 'error')
               }
             >
               {invoiceStateText(detail.status, detail.direction)}
@@ -172,9 +169,7 @@ export default function InvoiceDetailModal({
                 </Tag>
               </Space>
             ) : (
-              <span style={{ color: '#8c8c8c' }}>
-                草稿（{invoiceIssueVerb(detail.direction)}时固化）
-              </span>
+              '-'
             )}
           </Descriptions.Item>
           <Descriptions.Item label="发票折本币">
@@ -193,7 +188,7 @@ export default function InvoiceDetailModal({
             {detail.note}
           </DItem>
           {detail.cancellationReason && (
-            <Descriptions.Item label="取消原因" span={2}>
+            <Descriptions.Item label="作废原因" span={2}>
               {detail.cancellationReason}
             </Descriptions.Item>
           )}

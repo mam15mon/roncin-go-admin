@@ -4,18 +4,13 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { FinanceInvoiceStatus } from '@/enums.generated';
 import InvoiceCancelModal from './InvoiceCancelModal';
-import {
-  invoiceCancelSuccessText,
-  invoiceDraftCancelTitle,
-  invoiceVoidSuccessText,
-  invoiceVoidTitle,
-} from './invoiceConstants';
+import { invoiceVoidSuccessText, invoiceVoidTitle } from './invoiceConstants';
 
 function CancelModalHarness({
   status,
   direction,
 }: {
-  status: number;
+  status?: number;
   direction?: string;
 }) {
   const [form] = Form.useForm();
@@ -38,27 +33,9 @@ function CancelModalHarness({
 }
 
 describe('发票终态确认文案（INV-01）', () => {
-  it('草稿呈现取消确认与释放说明，不出现线下税务提示', () => {
-    render(
-      <CancelModalHarness
-        status={FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_DRAFT}
-        direction="RECEIVABLE"
-      />,
-    );
-    expect(
-      screen.getByText('取消开票记录草稿并释放关联账单？'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('取消草稿并释放关联账单，取消后不可恢复。'),
-    ).toBeInTheDocument();
-    expect(screen.getByLabelText('取消原因')).toBeInTheDocument();
-    expect(
-      screen.getByPlaceholderText('请输入取消原因（必填）'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: '确认取消' }),
-    ).toBeInTheDocument();
-    expect(screen.queryByText('线下税务条件确认')).not.toBeInTheDocument();
+  it('缺失状态的发票不可提交作废', () => {
+    render(<CancelModalHarness direction="RECEIVABLE" />);
+    expect(screen.getByRole('button', { name: '确认作废' })).toBeDisabled();
   });
 
   it('已开票呈现作废确认并包含线下税务条件危险提示', () => {
@@ -92,12 +69,6 @@ describe('发票终态确认文案（INV-01）', () => {
   it('作废标题与成功提示保持销项/进项方向语义', () => {
     expect(invoiceVoidTitle('RECEIVABLE')).toBe('作废开票记录并释放关联账单？');
     expect(invoiceVoidTitle('PAYABLE')).toBe('作废收票记录并释放关联账单？');
-    expect(invoiceDraftCancelTitle('PAYABLE')).toBe(
-      '取消收票记录草稿并释放关联账单？',
-    );
-    expect(invoiceCancelSuccessText('RECEIVABLE')).toBe(
-      '开票记录草稿已取消，关联账单已释放',
-    );
     expect(invoiceVoidSuccessText('PAYABLE')).toBe(
       '收票记录已作废，关联账单已释放',
     );

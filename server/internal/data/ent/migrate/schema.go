@@ -2301,7 +2301,7 @@ var (
 		{Name: "record_no", Type: field.TypeString, Size: 64},
 		{Name: "idempotency_key", Type: field.TypeString, Size: 128},
 		{Name: "direction", Type: field.TypeEnum, Enums: []string{"RECEIVABLE", "PAYABLE"}},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"DRAFT", "ISSUED", "CANCELLED", "RED_FLUSHED"}, Default: "DRAFT"},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"ISSUED", "CANCELLED", "RED_FLUSHED"}, Default: "ISSUED"},
 		{Name: "invoice_type", Type: field.TypeEnum, Enums: []string{"DIGITAL_NORMAL", "DIGITAL_SPECIAL", "PAPER_NORMAL", "PAPER_SPECIAL", "ELECTRONIC_NORMAL", "ELECTRONIC_SPECIAL"}},
 		{Name: "settlement_party_name", Type: field.TypeString, Size: 200},
 		{Name: "invoice_title", Type: field.TypeString, Nullable: true, Size: 200},
@@ -7612,6 +7612,12 @@ func init() {
 	FinanceInvoicesTable.ForeignKeys[3].RefTable = UsersTable
 	FinanceInvoicesTable.ForeignKeys[4].RefTable = UsersTable
 	FinanceInvoicesTable.ForeignKeys[5].RefTable = UsersTable
+	FinanceInvoicesTable.Annotation = &entsql.Annotation{}
+	FinanceInvoicesTable.Annotation.Checks = map[string]string{
+		"finance_invoices_exchange_snapshot_consistency": "(status = 'CANCELLED' AND exchange_rate IS NULL AND exchange_rate_source IS NULL AND exchange_rate_date IS NULL AND base_currency_amount IS NULL) OR (exchange_rate IS NOT NULL AND exchange_rate_source IS NOT NULL AND exchange_rate_date IS NOT NULL AND (exchange_rate_source = 'DERIVED' OR base_currency_amount = ROUND(total_amount * exchange_rate, 8)))",
+		"finance_invoices_issue_consistency":             "(tax_invoice_no IS NULL AND invoice_date IS NULL AND issued_at IS NULL AND issued_by IS NULL) OR (tax_invoice_no IS NOT NULL AND invoice_date IS NOT NULL AND issued_at IS NOT NULL AND issued_by IS NOT NULL)",
+		"finance_invoices_status_check":                  "status IN ('ISSUED', 'CANCELLED', 'RED_FLUSHED')",
+	}
 	FinanceInvoiceBillsTable.ForeignKeys[0].RefTable = FinanceBillsTable
 	FinanceInvoiceBillsTable.ForeignKeys[1].RefTable = FinanceInvoicesTable
 	FinanceInvoiceCommandsTable.ForeignKeys[0].RefTable = OrganizationsTable

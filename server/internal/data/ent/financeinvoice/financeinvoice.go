@@ -347,12 +347,11 @@ func DirectionValidator(d Direction) error {
 // Status defines the type for the "status" enum field.
 type Status string
 
-// StatusDRAFT is the default value of the Status enum.
-const DefaultStatus = StatusDRAFT
+// StatusISSUED is the default value of the Status enum.
+const DefaultStatus = StatusISSUED
 
 // Status values.
 const (
-	StatusDRAFT       Status = "DRAFT"
 	StatusISSUED      Status = "ISSUED"
 	StatusCANCELLED   Status = "CANCELLED"
 	StatusRED_FLUSHED Status = "RED_FLUSHED"
@@ -365,7 +364,7 @@ func (s Status) String() string {
 // StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
 func StatusValidator(s Status) error {
 	switch s {
-	case StatusDRAFT, StatusISSUED, StatusCANCELLED, StatusRED_FLUSHED:
+	case StatusISSUED, StatusCANCELLED, StatusRED_FLUSHED:
 		return nil
 	default:
 		return fmt.Errorf("financeinvoice: invalid enum value for status field: %q", s)

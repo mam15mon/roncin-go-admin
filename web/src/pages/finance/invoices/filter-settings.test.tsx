@@ -3,7 +3,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { MutableRefObject, ReactNode } from 'react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthOrganizationKind } from '@/enums.generated';
+import { AuthOrganizationKind, FinanceInvoiceStatus } from '@/enums.generated';
 import FinanceInvoicesPage from './index';
 
 type LedgerProps = {
@@ -68,7 +68,8 @@ describe('发票列表筛选设置', () => {
       { target: { value: '测试单位' } },
     );
     fireEvent.mouseDown(screen.getByLabelText('发票状态'));
-    fireEvent.click(await screen.findByText('草稿'));
+    expect(screen.queryByText('草稿')).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByText('已开具 / 已收票'));
     fireEvent.click(screen.getByRole('button', { name: /查\s*询/ }));
     await waitFor(() => expect(mocks.reload).toHaveBeenCalledWith(true));
     await act(async () => {
@@ -77,7 +78,7 @@ describe('发票列表筛选设置', () => {
     expect(mocks.list).toHaveBeenLastCalledWith(
       expect.objectContaining({
         keyword: '测试单位',
-        status: 1,
+        status: FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED,
         organizationId: 'company-a',
       }),
       expect.anything(),
@@ -91,7 +92,11 @@ describe('发票列表筛选设置', () => {
       ).not.toBeInTheDocument(),
     );
     await act(async () => {
-      await mocks.ledger?.request({ current: 1, pageSize: 40, status: '1' });
+      await mocks.ledger?.request({
+        current: 1,
+        pageSize: 40,
+        status: String(FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED),
+      });
     });
     expect(mocks.list).toHaveBeenLastCalledWith(
       expect.objectContaining({

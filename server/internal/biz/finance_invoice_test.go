@@ -95,3 +95,22 @@ func TestFinanceInvoiceCreationCandidatesValidateAndForwardScopedInputs(t *testi
 		t.Fatalf("资料查询错误 = %v，期望原样返回 %v", err, databaseErr)
 	}
 }
+
+func (s *financeInvoiceCandidateRepoStub) ListScoped(_ context.Context, _ []uuid.UUID, _ FinanceInvoiceFilter) (*FinanceInvoiceListResult, error) {
+	return &FinanceInvoiceListResult{}, nil
+}
+
+func TestFinanceInvoiceListAcceptsOnlyCurrentStatuses(t *testing.T) {
+	uc := NewFinanceInvoiceUsecase(&financeInvoiceCandidateRepoStub{}, nil, nil, nil)
+	organizationID := uuid.New()
+	for _, status := range []FinanceInvoiceStatus{"", FinanceInvoiceIssued, FinanceInvoiceCancelled, FinanceInvoiceRedFlushed} {
+		if _, err := uc.List(context.Background(), organizationID, FinanceInvoiceFilter{Page: 1, PageSize: 20, Status: status}); err != nil {
+			t.Fatalf("当前状态 %q 应可筛选: %v", status, err)
+		}
+	}
+	for _, status := range []FinanceInvoiceStatus{"DRAFT", "UNKNOWN"} {
+		if _, err := uc.List(context.Background(), organizationID, FinanceInvoiceFilter{Page: 1, PageSize: 20, Status: status}); !errors.Is(err, ErrFinanceInvoiceInvalidArgument) {
+			t.Fatalf("无效状态 %q 必须拒绝: %v", status, err)
+		}
+	}
+}

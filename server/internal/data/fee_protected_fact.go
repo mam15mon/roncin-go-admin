@@ -21,7 +21,7 @@ import (
 // 判定是账单级的：费用所在有效账单（活动账单行）上只要存在下列任一有效事实即受保护，
 // 不要求事实逐行落到该费用上：
 //
-//   - 发票：活动开票关联且发票状态为 DRAFT 或 ISSUED（CANCELLED、RED_FLUSHED 不算）；
+//   - 发票：活动开票关联且发票状态为 ISSUED（CANCELLED、RED_FLUSHED 不算）；
 //
 //   - 核销、对冲：存在即生效并保护对应账单。
 //
@@ -65,7 +65,7 @@ func protectedFinanceFactPredicate() predicate.FinanceBill {
 		financebill.HasInvoiceExemptionsWith(financeinvoiceexemption.RevokedAtIsNil()),
 		financebill.HasInvoiceLinksWith(
 			financeinvoicebill.ActiveEQ(true),
-			financeinvoicebill.HasInvoiceWith(financeinvoice.StatusIn(financeinvoice.StatusDRAFT, financeinvoice.StatusISSUED)),
+			financeinvoicebill.HasInvoiceWith(financeinvoice.StatusEQ(financeinvoice.StatusISSUED)),
 		),
 		financebill.HasVerificationAllocations(),
 		financebill.HasNettingAllocations(),
@@ -101,7 +101,7 @@ func loadFinanceBillFeeLockFacts(ctx context.Context, client *ent.Client, billID
 		Where(
 			financeinvoicebill.BillIDIn(billIDs...),
 			financeinvoicebill.ActiveEQ(true),
-			financeinvoicebill.HasInvoiceWith(financeinvoice.StatusIn(financeinvoice.StatusDRAFT, financeinvoice.StatusISSUED)),
+			financeinvoicebill.HasInvoiceWith(financeinvoice.StatusEQ(financeinvoice.StatusISSUED)),
 		).
 		Select(financeinvoicebill.FieldBillID, financeinvoicebill.FieldAmount).
 		All(ctx)

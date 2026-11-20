@@ -279,7 +279,7 @@ func (f *financeInvoicePostgresFixture) requireBillVersion(bills []*ent.FinanceB
 }
 
 // TestFinanceInvoiceTerminalStateMachinePostgres 验证 INV-01 状态矩阵：
-// Cancel 只接受 DRAFT/ISSUED，RedFlush 只接受 ISSUED，两个终态不可重复执行或互转。
+// Cancel 与 RedFlush 只接受 ISSUED，两个终态不可重复执行或互转。
 func TestFinanceInvoiceTerminalStateMachinePostgres(t *testing.T) {
 	data, cleanup := getIntegrationData(t)
 	defer cleanup()
@@ -289,7 +289,6 @@ func TestFinanceInvoiceTerminalStateMachinePostgres(t *testing.T) {
 		status financeinvoiceent.Status
 		allow  bool
 	}{
-		{name: "DRAFT 拒绝反向操作", status: financeinvoiceent.StatusDRAFT, allow: false},
 		{name: "ISSUED 允许作废", status: financeinvoiceent.StatusISSUED, allow: true},
 		{name: "CANCELLED 拒绝重复取消", status: financeinvoiceent.StatusCANCELLED, allow: false},
 		{name: "RED_FLUSHED 拒绝取消", status: financeinvoiceent.StatusRED_FLUSHED, allow: false},
@@ -323,7 +322,6 @@ func TestFinanceInvoiceTerminalStateMachinePostgres(t *testing.T) {
 		status financeinvoiceent.Status
 		allow  bool
 	}{
-		{name: "DRAFT 拒绝红冲", status: financeinvoiceent.StatusDRAFT, allow: false},
 		{name: "ISSUED 允许红冲", status: financeinvoiceent.StatusISSUED, allow: true},
 		{name: "CANCELLED 拒绝红冲", status: financeinvoiceent.StatusCANCELLED, allow: false},
 		{name: "RED_FLUSHED 拒绝重复红冲", status: financeinvoiceent.StatusRED_FLUSHED, allow: false},

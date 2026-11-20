@@ -165,8 +165,6 @@ func financeInvoiceStatusFromAPI(value *v1.FinanceInvoiceStatus) biz.FinanceInvo
 
 func financeInvoiceStatusToAPI(value biz.FinanceInvoiceStatus) v1.FinanceInvoiceStatus {
 	switch value {
-	case biz.FinanceInvoiceDraft:
-		return v1.FinanceInvoiceStatus_FINANCE_INVOICE_STATUS_DRAFT
 	case biz.FinanceInvoiceIssued:
 		return v1.FinanceInvoiceStatus_FINANCE_INVOICE_STATUS_ISSUED
 	case biz.FinanceInvoiceCancelled:

@@ -4,6 +4,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/entsql"
+	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -22,7 +23,7 @@ func (FinanceInvoice) Fields() []ent.Field {
 		field.String("record_no").NotEmpty().MaxLen(64).Immutable(),
 		field.String("idempotency_key").NotEmpty().MaxLen(128).Immutable(),
 		field.Enum("direction").Values("RECEIVABLE", "PAYABLE").Immutable(),
-		field.Enum("status").Values("DRAFT", "ISSUED", "CANCELLED", "RED_FLUSHED").Default("DRAFT"),
+		field.Enum("status").Values("ISSUED", "CANCELLED", "RED_FLUSHED").Default("ISSUED"),
 		field.Enum("invoice_type").Values("DIGITAL_NORMAL", "DIGITAL_SPECIAL", "PAPER_NORMAL", "PAPER_SPECIAL", "ELECTRONIC_NORMAL", "ELECTRONIC_SPECIAL"),
 		field.UUID("invoice_profile_id", uuid.Nil).Optional().Nillable().Immutable(),
 		field.UUID("settlement_party_id", uuid.Nil).Immutable(),
@@ -92,4 +93,12 @@ func (FinanceInvoice) Indexes() []ent.Index {
 
 func (FinanceInvoice) Hooks() []ent.Hook {
 	return []ent.Hook{searchKeywordsHook("settlement_party_name")}
+}
+
+func (FinanceInvoice) Annotations() []schema.Annotation {
+	return []schema.Annotation{entsql.Checks(map[string]string{
+		"finance_invoices_status_check":                  "status IN ('ISSUED', 'CANCELLED', 'RED_FLUSHED')",
+		"finance_invoices_issue_consistency":             "(tax_invoice_no IS NULL AND invoice_date IS NULL AND issued_at IS NULL AND issued_by IS NULL) OR (tax_invoice_no IS NOT NULL AND invoice_date IS NOT NULL AND issued_at IS NOT NULL AND issued_by IS NOT NULL)",
+		"finance_invoices_exchange_snapshot_consistency": "(status = 'CANCELLED' AND exchange_rate IS NULL AND exchange_rate_source IS NULL AND exchange_rate_date IS NULL AND base_currency_amount IS NULL) OR (exchange_rate IS NOT NULL AND exchange_rate_source IS NOT NULL AND exchange_rate_date IS NOT NULL AND (exchange_rate_source = 'DERIVED' OR base_currency_amount = ROUND(total_amount * exchange_rate, 8)))",
+	})}
 }

@@ -21,7 +21,7 @@ import (
 // 账单进度的 SQL 侧定义。展示侧等价定义见 enrichFinanceBillProjection 与
 // biz.ResolveFinanceBillProgress，三处口径须同步维护：
 //   - 结算净额 = 有效核销分摊 + 有效对冲分摊（带符号，分摊随单据生效或删除）；
-//   - 开票额 = 有效发票关联（active=TRUE 且发票为 DRAFT/ISSUED）的登记额；需开票额取账单总额；
+//   - 开票额 = 有效发票关联（active=TRUE 且发票为 ISSUED）的登记额；需开票额取账单总额；
 //   - 余额 = 总额 − 结算净额，不钳零。
 
 // writeBillSettledSum 写出账单带符号结算净额子表达式。
@@ -37,7 +37,7 @@ func writeBillSettledSum(builder *entsql.Builder, billID string) {
 func writeBillInvoicedSum(builder *entsql.Builder, billID string) {
 	builder.WriteString("COALESCE((SELECT SUM(fib.amount) FROM finance_invoice_bills AS fib JOIN finance_invoices AS fi ON fi.id = fib.invoice_id WHERE fib.bill_id = ")
 	builder.Ident(billID)
-	builder.WriteString(" AND fib.active = TRUE AND fi.status IN ('DRAFT', 'ISSUED')), 0)")
+	builder.WriteString(" AND fib.active = TRUE AND fi.status = 'ISSUED'), 0)")
 }
 
 func writeBillInvoiceExempt(builder *entsql.Builder, billID string) {

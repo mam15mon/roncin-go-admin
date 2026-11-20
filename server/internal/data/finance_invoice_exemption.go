@@ -44,7 +44,7 @@ func (r *financeInvoiceRepo) SetBillInvoiceExemption(ctx context.Context, organi
 			if active != nil {
 				return biz.ErrFinanceInvoiceExemptionConflict
 			}
-			hasInvoice, err := tx.FinanceInvoiceBill.Query().Where(financeinvoicebill.BillIDEQ(billID), financeinvoicebill.ActiveEQ(true), financeinvoicebill.HasInvoiceWith(financeinvoice.StatusIn(financeinvoice.StatusDRAFT, financeinvoice.StatusISSUED))).Exist(ctx)
+			hasInvoice, err := tx.FinanceInvoiceBill.Query().Where(financeinvoicebill.BillIDEQ(billID), financeinvoicebill.ActiveEQ(true), financeinvoicebill.HasInvoiceWith(financeinvoice.StatusEQ(financeinvoice.StatusISSUED))).Exist(ctx)
 			if err != nil {
 				return err
 			}

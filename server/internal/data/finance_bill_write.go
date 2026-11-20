@@ -14,6 +14,7 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	financebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	financebilllineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
+	financeinvoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	financeinvoicebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoiceexemption"
 	financeinvoicefeeallocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicefeeallocation"
@@ -511,17 +512,13 @@ func loadBillDeletionBlockers(ctx context.Context, client *ent.Client, billIDs [
 	for _, item := range exemptions {
 		blockers[item.BillID].addDependency("撤销无需发票标记", "invoice_exemption:"+item.BillID.String(), access.FinanceInvoiceExempt)
 	}
-	invoices, err := client.FinanceInvoiceBill.Query().Where(financeinvoicebillent.BillIDIn(billIDs...), financeinvoicebillent.ActiveEQ(true)).WithInvoice().Order(financeinvoicebillent.ByID()).All(ctx)
+	invoices, err := client.FinanceInvoiceBill.Query().Where(financeinvoicebillent.BillIDIn(billIDs...), financeinvoicebillent.ActiveEQ(true), financeinvoicebillent.HasInvoiceWith(financeinvoiceent.StatusEQ(financeinvoiceent.StatusISSUED))).WithInvoice().Order(financeinvoicebillent.ByID()).All(ctx)
 	if err != nil {
 		return nil, err
 	}
 	for _, link := range invoices {
 		head := link.Edges.Invoice
-		action := "取消草稿发票"
-		if string(head.Status) != "DRAFT" {
-			action = "红冲已开具发票"
-		}
-		blockers[link.BillID].addDependency(action+" "+head.RecordNo, "invoice:"+head.ID.String(), access.FinanceInvoiceUpdate)
+		blockers[link.BillID].addDependency("处理关联发票 "+head.RecordNo, "invoice:"+head.ID.String(), access.FinanceInvoiceUpdate)
 	}
 	verifications, err := client.FinanceVerificationAllocation.Query().Where(verificationallocationent.BillIDIn(billIDs...)).WithVerification().Order(verificationallocationent.ByID()).All(ctx)
 	if err != nil {

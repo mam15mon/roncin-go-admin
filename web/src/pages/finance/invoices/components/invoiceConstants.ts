@@ -1,10 +1,6 @@
 import { FinanceInvoiceStatus } from '@/enums.generated';
 
 export const invoiceStates: Record<number, { text: string; color: string }> = {
-  [FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_DRAFT]: {
-    text: '草稿',
-    color: 'default',
-  },
   [FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED]: {
     text: '已开具',
     color: 'green',
@@ -46,28 +42,16 @@ export const invoiceStateText = (
   if (status === FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED) {
     return invoiceIssuedStateText(direction);
   }
-  const state =
-    invoiceStates[status ?? FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_DRAFT];
-  return state?.text ?? '';
+  const state = status === undefined ? undefined : invoiceStates[status];
+  return state?.text ?? '状态异常';
 };
-
-// 草稿「取消」与已开票「作废」是两个语义不同的终态操作，确认文案不得混用。
-export const invoiceDraftCancelTitle = (
-  direction: string | undefined,
-): string => `取消${invoiceRecordNoun(direction)}草稿并释放关联账单？`;
 
 export const invoiceVoidTitle = (direction: string | undefined): string =>
   `作废${invoiceRecordNoun(direction)}并释放关联账单？`;
 
-export const invoiceDraftCancelDescription =
-  '取消草稿并释放关联账单，取消后不可恢复。';
-
 // 系统不判断税期：作废只允许在已满足线下税务条件时由操作者确认执行。
 export const invoiceVoidTaxConditionNotice =
   '仅当已于线下税控/开票系统完成作废或满足当期作废条件时才能执行；系统不判断税期，不会代替线下税务判断。作废后关联账单将被释放且不可恢复。';
-
-export const invoiceCancelSuccessText = (direction?: string): string =>
-  `${invoiceRecordNoun(direction)}草稿已取消，关联账单已释放`;
 
 export const invoiceVoidSuccessText = (direction?: string): string =>
   `${invoiceRecordNoun(direction)}已作废，关联账单已释放`;

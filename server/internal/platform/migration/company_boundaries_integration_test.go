@@ -109,7 +109,7 @@ func TestCompanyBoundaryMigrationCopiesPoliciesAndPreservesRoots(t *testing.T) {
 	mustBoundarySQL(t, db, `INSERT INTO users(id,created_at,updated_at,username,display_name,password_hash) VALUES('20000000-0000-0000-0000-000000000001',now(),now(),'migration-user','管理员','unused');
  INSERT INTO finance_custom_settings(id,created_at,updated_at,organization_id,billed_fee_edit_enabled,billed_fee_name_editable,credit_limit_selection_allowed,version,updated_by) VALUES(gen_random_uuid(),'2026-09-01T00:00:00Z','2026-09-02T00:00:00Z','10000000-0000-0000-0000-000000000001',true,true,false,7,'20000000-0000-0000-0000-000000000001');
  INSERT INTO ports(id,created_at,updated_at,un_locode,name_en,country_code,transport_modes,organization_id) VALUES('30000000-0000-0000-0000-000000000001',now(),now(),'CNXYZ','Test','CN','["SEA"]','10000000-0000-0000-0000-000000000002');`)
-	if err := Apply(context.Background(), db, dir); err != nil {
+	if err := Apply(context.Background(), db, boundaryOnlyDir(t, dir)); err != nil {
 		t.Fatal(err)
 	}
 	assertBoundaryCount(t, db, `SELECT count(*) FROM organizations WHERE id='10000000-0000-0000-0000-000000000001' AND kind='system' AND name='系统管理' AND parent_id IS NULL`, 1)

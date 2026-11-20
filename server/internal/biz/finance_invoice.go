@@ -29,7 +29,6 @@ type FinanceInvoiceStatus string
 type FinanceInvoiceType string
 
 const (
-	FinanceInvoiceDraft      FinanceInvoiceStatus = "DRAFT"
 	FinanceInvoiceIssued     FinanceInvoiceStatus = "ISSUED"
 	FinanceInvoiceCancelled  FinanceInvoiceStatus = "CANCELLED"
 	FinanceInvoiceRedFlushed FinanceInvoiceStatus = "RED_FLUSHED"
@@ -193,7 +192,7 @@ func (uc *FinanceInvoiceUsecase) List(ctx context.Context, organizationID uuid.U
 
 func (uc *FinanceInvoiceUsecase) ListScoped(ctx context.Context, organizationIDs []uuid.UUID, filter FinanceInvoiceFilter) (*FinanceInvoiceListResult, error) {
 	filter.Keyword = strings.TrimSpace(filter.Keyword)
-	if !validFinanceOrganizationIDs(organizationIDs) || !ValidListPagination(filter.Page, filter.PageSize) || (filter.BillID != nil && *filter.BillID == uuid.Nil) || utf8.RuneCountInString(filter.Keyword) > 100 || (filter.Direction != "" && filter.Direction != OrderFeeReceivable && filter.Direction != OrderFeePayable) || (filter.Status != "" && filter.Status != FinanceInvoiceDraft && filter.Status != FinanceInvoiceIssued && filter.Status != FinanceInvoiceCancelled && filter.Status != FinanceInvoiceRedFlushed) {
+	if !validFinanceOrganizationIDs(organizationIDs) || !ValidListPagination(filter.Page, filter.PageSize) || (filter.BillID != nil && *filter.BillID == uuid.Nil) || utf8.RuneCountInString(filter.Keyword) > 100 || (filter.Direction != "" && filter.Direction != OrderFeeReceivable && filter.Direction != OrderFeePayable) || (filter.Status != "" && filter.Status != FinanceInvoiceIssued && filter.Status != FinanceInvoiceCancelled && filter.Status != FinanceInvoiceRedFlushed) {
 		return nil, ErrFinanceInvoiceInvalidArgument
 	}
 	return uc.repo.ListScoped(ctx, organizationIDs, filter)
