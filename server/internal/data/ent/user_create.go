@@ -428,19 +428,19 @@ func (_c *UserCreate) AddPartnerAssignments(v ...*PartnerAssignment) *UserCreate
 	return _c.AddPartnerAssignmentIDs(ids...)
 }
 
-// AddConfirmedFinanceBillIDs adds the "confirmed_finance_bills" edge to the FinanceBill entity by IDs.
-func (_c *UserCreate) AddConfirmedFinanceBillIDs(ids ...uuid.UUID) *UserCreate {
-	_c.mutation.AddConfirmedFinanceBillIDs(ids...)
+// AddCreatedFinanceBillIDs adds the "created_finance_bills" edge to the FinanceBill entity by IDs.
+func (_c *UserCreate) AddCreatedFinanceBillIDs(ids ...uuid.UUID) *UserCreate {
+	_c.mutation.AddCreatedFinanceBillIDs(ids...)
 	return _c
 }
 
-// AddConfirmedFinanceBills adds the "confirmed_finance_bills" edges to the FinanceBill entity.
-func (_c *UserCreate) AddConfirmedFinanceBills(v ...*FinanceBill) *UserCreate {
+// AddCreatedFinanceBills adds the "created_finance_bills" edges to the FinanceBill entity.
+func (_c *UserCreate) AddCreatedFinanceBills(v ...*FinanceBill) *UserCreate {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddConfirmedFinanceBillIDs(ids...)
+	return _c.AddCreatedFinanceBillIDs(ids...)
 }
 
 // AddCreatedFinanceBillBatchIDs adds the "created_finance_bill_batches" edge to the FinanceBillBatch entity by IDs.
@@ -1421,12 +1421,12 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.ConfirmedFinanceBillsIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.CreatedFinanceBillsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   user.ConfirmedFinanceBillsTable,
-			Columns: []string{user.ConfirmedFinanceBillsColumn},
+			Table:   user.CreatedFinanceBillsTable,
+			Columns: []string{user.CreatedFinanceBillsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),

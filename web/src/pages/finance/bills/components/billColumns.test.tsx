@@ -5,7 +5,6 @@ import {
   FinanceBillFeeLockFact,
   FinanceBillInvoiceProgress,
   FinanceBillSettlementProgress,
-  FinanceBillStatus,
 } from '@/enums.generated';
 import { getFinanceBillColumns } from './billColumns';
 
@@ -29,7 +28,6 @@ describe('getFinanceBillColumns', () => {
       render(
         actions(undefined, {
           organizationId,
-          status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
           canDelete: true,
         }),
       );
@@ -39,12 +37,11 @@ describe('getFinanceBillColumns', () => {
     },
   );
 
-  it('当前公司的正常账单列表只保留详情与删除，编辑移入详情', () => {
+  it('当前公司账单列表只保留详情与删除，编辑移入详情', () => {
     const actions = columns.find((col) => col.valueType === 'option')
       ?.render as any;
     const row = {
       organizationId: 'company-a',
-      status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
       canDelete: true,
     };
     render(actions(undefined, row));
@@ -63,7 +60,6 @@ describe('getFinanceBillColumns', () => {
       render(
         actions(undefined, {
           organizationId: 'company-a',
-          status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
           canDelete,
           deleteBlockedReason:
             canDelete === false

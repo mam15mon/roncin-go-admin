@@ -172,7 +172,7 @@ func (r *financeNettingRepo) LockNetting(ctx context.Context, organizationIDs []
 	return financeNettingToBiz(item)
 }
 
-// LoadPreview 按组织、结算单位和账单币种读取已确认账单的双向余额事实；预览只读，不加锁。
+// LoadPreview 按组织、结算单位和账单币种读取账单的双向余额事实；预览只读，不加锁。
 func (r *financeNettingRepo) LoadPreview(ctx context.Context, organizationID, settlementPartyID uuid.UUID, currency string) (*biz.FinanceNettingPreview, error) {
 	client, err := r.data.client(ctx)
 	if err != nil {
@@ -191,7 +191,6 @@ func (r *financeNettingRepo) LoadPreview(ctx context.Context, organizationID, se
 			financebillent.OrganizationIDEQ(organizationID),
 			financebillent.SettlementPartyIDEQ(settlementPartyID),
 			financebillent.CurrencyEQ(currency),
-			financebillent.StatusEQ(financebillent.StatusCONFIRMED),
 			billPositiveOutstandingPredicate(),
 		).Order(financebillent.ByID()).
 		Limit(biz.MaxFinanceNettingBills + 1).
@@ -339,7 +338,7 @@ func (r *financeNettingRepo) LockNettingBills(ctx context.Context, organizationI
 		}
 		result = append(result, &biz.FinanceNettingBill{
 			ID: bill.ID, BillNo: bill.BillNo, BillDate: bill.BillDate,
-			Status: biz.FinanceBillStatus(bill.Status), Direction: biz.OrderFeeDirection(bill.Direction),
+			Direction:         biz.OrderFeeDirection(bill.Direction),
 			SettlementPartyID: bill.SettlementPartyID, SettlementPartyName: party.LegalName,
 			Currency: bill.Currency, BaseCurrency: bill.BaseCurrency, ExchangeRate: exchangeRate,
 			TotalAmount: total, VerifiedAmount: verifiedSums[bill.ID].Round(8), NettedAmount: nettedSums[bill.ID].Round(8),

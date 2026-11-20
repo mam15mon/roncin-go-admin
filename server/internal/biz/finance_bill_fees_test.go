@@ -28,7 +28,7 @@ func (s *billFeeCandidateRepoStub) ListBillFeeCandidates(_ context.Context, _ *F
 }
 
 func billFeeTestBill() *FinanceBill {
-	return &FinanceBill{ID: uuid.New(), OrganizationID: uuid.New(), Status: FinanceBillConfirmed, Purpose: FinanceBillNormal, Direction: OrderFeeReceivable, SettlementPartyID: uuid.New(), Currency: "USD", BaseCurrency: "CNY", ExchangeRate: decimal.RequireFromString("7.1234")}
+	return &FinanceBill{ID: uuid.New(), OrganizationID: uuid.New(), Purpose: FinanceBillNormal, Direction: OrderFeeReceivable, SettlementPartyID: uuid.New(), Currency: "USD", BaseCurrency: "CNY", ExchangeRate: decimal.RequireFromString("7.1234")}
 }
 
 func billFeeTestCandidate(bill *FinanceBill) *FinanceBillableFee {
@@ -80,10 +80,6 @@ func TestListFeeCandidatesMarksScopeMismatchAndRejectsCancelledBill(t *testing.T
 	}
 	if !result.Items[0].CanBill || result.Items[1].CanBill || len(result.Items[1].BlockedReasons) != 1 {
 		t.Fatalf("候选须与提交同口径复核: %#v %#v", result.Items[0], result.Items[1])
-	}
-	bill.Status = FinanceBillDraft
-	if _, err := usecase.ListFeeCandidates(context.Background(), []uuid.UUID{bill.OrganizationID}, bill.ID, FinanceBillFeeCandidateFilter{Page: 1, PageSize: 20}); !errors.Is(err, ErrFinanceBillInvalidTransition) {
-		t.Fatalf("非已确认账单不应返回候选: %v", err)
 	}
 }
 

@@ -2,25 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   FinanceBillFeeLockFact,
   FinanceBillInvoiceProgress,
-  FinanceBillStatus,
 } from '@/enums.generated';
 import {
   billFeeLockFactLabels,
   billInvoiceProgressMeta,
-  billStatusMeta,
   isBillFieldProtected,
 } from './index';
-
-describe('账单状态映射', () => {
-  it('仅包含免确认后仍会产生的账单状态', () => {
-    expect(Object.keys(billStatusMeta).map(Number)).toEqual([
-      FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
-    ]);
-    expect(
-      billStatusMeta[FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED].text,
-    ).toBe('正常');
-  });
-});
 
 describe('账单费用锁定事实', () => {
   it('已有对冲同时锁定费用和账单字段', () => {

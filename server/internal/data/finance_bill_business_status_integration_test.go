@@ -149,7 +149,7 @@ func TestFinanceBillBusinessStatusFilterPostgres(t *testing.T) {
 			}
 			seen := map[uuid.UUID]bool{}
 			for page := 1; page <= len(wanted)+1; page++ {
-				result, err := repo.List(ctx, []uuid.UUID{f.organizationID}, biz.FinanceBillFilter{Page: page, PageSize: 1, Status: biz.FinanceBillConfirmed, BusinessStatuses: selected})
+				result, err := repo.List(ctx, []uuid.UUID{f.organizationID}, biz.FinanceBillFilter{Page: page, PageSize: 1, BusinessStatuses: selected})
 				if err != nil {
 					t.Fatal(err)
 				}

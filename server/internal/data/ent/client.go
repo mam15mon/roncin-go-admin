@@ -6241,15 +6241,15 @@ func (c *FinanceBillClient) QuerySettlementParty(_m *FinanceBill) *PartnerQuery 
 	return query
 }
 
-// QueryConfirmedByUser queries the confirmed_by_user edge of a FinanceBill.
-func (c *FinanceBillClient) QueryConfirmedByUser(_m *FinanceBill) *UserQuery {
+// QueryCreatedByUser queries the created_by_user edge of a FinanceBill.
+func (c *FinanceBillClient) QueryCreatedByUser(_m *FinanceBill) *UserQuery {
 	query := (&UserClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(financebill.Table, financebill.FieldID, id),
 			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financebill.ConfirmedByUserTable, financebill.ConfirmedByUserColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, financebill.CreatedByUserTable, financebill.CreatedByUserColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -24884,15 +24884,15 @@ func (c *UserClient) QueryPartnerAssignments(_m *User) *PartnerAssignmentQuery {
 	return query
 }
 
-// QueryConfirmedFinanceBills queries the confirmed_finance_bills edge of a User.
-func (c *UserClient) QueryConfirmedFinanceBills(_m *User) *FinanceBillQuery {
+// QueryCreatedFinanceBills queries the created_finance_bills edge of a User.
+func (c *UserClient) QueryCreatedFinanceBills(_m *User) *FinanceBillQuery {
 	query := (&FinanceBillClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(user.Table, user.FieldID, id),
 			sqlgraph.To(financebill.Table, financebill.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.ConfirmedFinanceBillsTable, user.ConfirmedFinanceBillsColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.CreatedFinanceBillsTable, user.CreatedFinanceBillsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

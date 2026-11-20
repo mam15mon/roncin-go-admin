@@ -25,8 +25,8 @@ func ValidFinanceBillBusinessStatus(value FinanceBillBusinessStatus) bool {
 
 // ResolveFinanceBillBusinessStatus 与 data.billBusinessStatusPredicate 同源。
 // 开票待办优先；纯对冲不冒充实际核销，完成条件由完整账务投影决定。
-func ResolveFinanceBillBusinessStatus(status FinanceBillStatus, settlement FinanceBillSettlementProgress, invoice FinanceBillInvoiceProgress, completed bool, verified decimal.Decimal) FinanceBillBusinessStatus {
-	if status != FinanceBillConfirmed || !ValidFinanceBillSettlementProgress(settlement) || !ValidFinanceBillInvoiceProgress(invoice) {
+func ResolveFinanceBillBusinessStatus(settlement FinanceBillSettlementProgress, invoice FinanceBillInvoiceProgress, completed bool, verified decimal.Decimal) FinanceBillBusinessStatus {
+	if !ValidFinanceBillSettlementProgress(settlement) || !ValidFinanceBillInvoiceProgress(invoice) {
 		return ""
 	}
 	if completed {
@@ -117,15 +117,14 @@ func ValidFinanceBillInvoiceProgress(value FinanceBillInvoiceProgress) bool {
 
 // ResolveFinanceBillProgress 按账单币种、带符号金额推导结算进度、开票进度与是否完成。
 //
-//   - settled 为有效核销分摊与有效对冲分摊的带符号合计；invoiced 为有效发票（草稿或已开具、
+//   - settled 为有效核销分摊与有效对冲分摊的带符号合计；invoiced 为有效发票（已开具、
 //     关联有效）对本账单登记额的合计，需开票额取账单总额。
 //   - 零额账单：无需核销、无需开票，结算进度为已结清、开票进度为无需开票（读取时推导，不冻结）。
 //   - 负数账单：带符号净额等于账单总额即结清；开票仍按需票规则判定，不因负数自动免票。
 //   - invoiceExempt 表示当前存在未撤销的「无需发票」决定。
-//   - 只有已确认账单可以完成；草稿账单的进度仍按事实投影，但不算完成。
 //
 // SQL 侧开票、结算及完成筛选谓词必须与本函数同源，修改时同步。
-func ResolveFinanceBillProgress(status FinanceBillStatus, total, settled, invoiced decimal.Decimal, invoiceExempt bool) (FinanceBillSettlementProgress, FinanceBillInvoiceProgress, bool) {
+func ResolveFinanceBillProgress(total, settled, invoiced decimal.Decimal, invoiceExempt bool) (FinanceBillSettlementProgress, FinanceBillInvoiceProgress, bool) {
 	var settlement FinanceBillSettlementProgress
 	switch {
 	case total.IsZero() || settled.Equal(total):
@@ -146,7 +145,7 @@ func ResolveFinanceBillProgress(status FinanceBillStatus, total, settled, invoic
 	default:
 		invoice = FinanceBillInvoicePartial
 	}
-	completed := status == FinanceBillConfirmed && settlement == FinanceBillSettlementSettled &&
+	completed := settlement == FinanceBillSettlementSettled &&
 		(invoice == FinanceBillInvoiceFull || invoice == FinanceBillInvoiceNotRequired)
 	return settlement, invoice, completed
 }

@@ -5,7 +5,6 @@ import {
   type Page,
   test,
 } from '@playwright/test';
-import { FinanceBillStatus } from '../../src/enums.generated';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
 const orderKind = process.env.RONCIN_ACCEPTANCE_ORDER_KIND || 'sea-export';
@@ -437,14 +436,13 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
   expect(bill.lines).toHaveLength(1);
   expect(bill.lines[0].orderId).toBe(order.id);
   expect(bill.lines[0].orderFeeId).toBe(fee.id);
-  const feesInDraft = (await api(`/api/v1/orders/${order.id}/fees`)).data;
+  const billedFees = (await api(`/api/v1/orders/${order.id}/fees`)).data;
   expect(
-    feesInDraft.find((item: { id: string }) => item.id === fee.id)
-      .hasActiveBill,
+    billedFees.find((item: { id: string }) => item.id === fee.id).hasActiveBill,
   ).toBe(true);
-  // 账单免人工确认：生成即为正常状态，结果页不再提供确认入口。
-  expect(bill.status).toBe(FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED);
-  await expect(billDrawer.getByText(/账单无需确认/)).toBeVisible();
+  await expect(
+    billDrawer.getByText(bill.billNo, { exact: true }).first(),
+  ).toBeVisible();
   await expect(
     billDrawer.getByRole('button', { name: '确认本批全部账单' }),
   ).toHaveCount(0);
@@ -759,9 +757,6 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
       })
     ).data;
     const payableBill = payableBatch.bills[0];
-    expect(payableBill.status).toBe(
-      FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
-    );
     expect(payableBill.direction).toBe('PAYABLE');
     // 本段验证应付核销，显式免票后再进入资金分配。
     await api(`/api/v1/finance/bills/${payableBill.id}/invoice-exemption`, {
@@ -813,6 +808,20 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
       contentType: 'application/json',
     });
   }
+  await page.goto('/finance/invoices');
+  const invoiceRow = page
+    .getByRole('row')
+    .filter({ hasText: issuedInvoice.recordNo });
+  await expect(invoiceRow.getByText('已开具', { exact: true })).toBeVisible();
+
+  await page.goto('/finance/fee-settings?tab=custom-settings');
+  await expect(
+    page.getByRole('switch', { name: '信用额度管控开关' }),
+  ).toBeEnabled();
+  await expect(page.getByText('账单费用修改策略', { exact: true })).toHaveCount(
+    0,
+  );
+
   await inspectFinanceReports(page, async (name, body) => {
     const path = testInfo.outputPath(`${name}.png`);
     await writeFile(path, body);

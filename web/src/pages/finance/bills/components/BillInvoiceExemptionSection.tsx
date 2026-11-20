@@ -6,7 +6,7 @@ import {
   SectionCard,
   ResponsiveTable as Table,
 } from '@/components/ui';
-import { FinanceBillFeeLockFact, FinanceBillStatus } from '@/enums.generated';
+import { FinanceBillFeeLockFact } from '@/enums.generated';
 import { useAsyncGuard } from '@/hooks/useAsyncGuard';
 import {
   settlementServiceRevokeBillInvoiceExemption,
@@ -137,12 +137,7 @@ function ExemptionActions({
   const hasInvoice = (bill.feeLockFacts ?? []).includes(
     FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_INVOICE,
   );
-  const editable = Boolean(
-    bill.id &&
-      bill.organizationId &&
-      bill.version &&
-      bill.status === FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
-  );
+  const editable = Boolean(bill.id && bill.organizationId && bill.version);
   const { changed } = useBillChangeNotice({
     billId: operation?.billId,
     version: operation?.expectedVersion,
@@ -233,8 +228,7 @@ function ExemptionActions({
           const current = latestRef.current.bill;
           if (
             current.id !== operation.billId ||
-            current.organizationId !== operation.organizationId ||
-            current.status !== FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED
+            current.organizationId !== operation.organizationId
           )
             return false;
           let saved = false;

@@ -8,13 +8,6 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-type FinanceBillStatus string
-
-const (
-	FinanceBillDraft     FinanceBillStatus = "DRAFT"
-	FinanceBillConfirmed FinanceBillStatus = "CONFIRMED"
-)
-
 type FinanceBillPurpose string
 
 const (
@@ -39,45 +32,45 @@ type FinanceBill struct {
 	BillNo                                                        string
 	IdempotencyKey                                                string
 	Direction                                                     OrderFeeDirection
-	Status                                                        FinanceBillStatus
-	SettlementPartyID                                             uuid.UUID
-	SettlementPartyName                                           string
-	SettlementAccountID                                           uuid.UUID
-	SettlementAccountName                                         string
-	SettlementAccountHolder                                       string
-	SettlementBankName                                            string
-	SettlementBankAccount                                         string
-	SettlementAccountCurrency                                     string
-	SettlementSwiftCode                                           string
-	EstimatedInvoiceCurrency                                      *string
-	EstimatedInvoiceRate                                          *decimal.Decimal
-	EstimatedInvoiceAmount                                        *decimal.Decimal
-	Currency                                                      string
-	BaseCurrency                                                  string
-	ExchangeRate                                                  decimal.Decimal
-	ExchangeRateSource                                            string
-	ExchangeRateDate                                              string
-	ExchangeRateSettingID                                         *uuid.UUID
-	TotalAmount                                                   decimal.Decimal
-	NetAmount                                                     decimal.Decimal
-	TaxAmount                                                     decimal.Decimal
-	BaseCurrencyAmount                                            decimal.Decimal
-	VerifiedAmount                                                decimal.Decimal
-	NettedAmount                                                  decimal.Decimal
-	UnverifiedAmount                                              decimal.Decimal
-	OverdueDays                                                   int32
-	FeeCount                                                      int
-	BillDate                                                      string
-	StatementTitle                                                *string
-	PaymentTermsDays                                              *int
-	DueDate                                                       *string
-	Note                                                          *string
-	Version                                                       uint64
-	ConfirmedAt                                                   *time.Time
-	ConfirmedBy                                                   *uuid.UUID
-	Lines                                                         []*FinanceBillLine
-	CreatedAt                                                     time.Time
-	UpdatedAt                                                     time.Time
+
+	SettlementPartyID         uuid.UUID
+	SettlementPartyName       string
+	SettlementAccountID       uuid.UUID
+	SettlementAccountName     string
+	SettlementAccountHolder   string
+	SettlementBankName        string
+	SettlementBankAccount     string
+	SettlementAccountCurrency string
+	SettlementSwiftCode       string
+	EstimatedInvoiceCurrency  *string
+	EstimatedInvoiceRate      *decimal.Decimal
+	EstimatedInvoiceAmount    *decimal.Decimal
+	Currency                  string
+	BaseCurrency              string
+	ExchangeRate              decimal.Decimal
+	ExchangeRateSource        string
+	ExchangeRateDate          string
+	ExchangeRateSettingID     *uuid.UUID
+	TotalAmount               decimal.Decimal
+	NetAmount                 decimal.Decimal
+	TaxAmount                 decimal.Decimal
+	BaseCurrencyAmount        decimal.Decimal
+	VerifiedAmount            decimal.Decimal
+	NettedAmount              decimal.Decimal
+	UnverifiedAmount          decimal.Decimal
+	OverdueDays               int32
+	FeeCount                  int
+	BillDate                  string
+	StatementTitle            *string
+	PaymentTermsDays          *int
+	DueDate                   *string
+	Note                      *string
+	Version                   uint64
+
+	CreatedBy uuid.UUID
+	Lines     []*FinanceBillLine
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	// CreateRequestHash 仅单张建账幂等读取使用，从不可变创建审计注入，不对外返回。
 	CreateRequestHash string
 	// 以下为列表与详情读取时推导的投影（见 ResolveFinanceBillProgress），不落库；
@@ -137,11 +130,11 @@ type FinanceBillableFee struct {
 }
 
 type FinanceBillFilter struct {
-	Page              int
-	PageSize          int
-	Keyword           string
-	Direction         OrderFeeDirection
-	Status            FinanceBillStatus
+	Page      int
+	PageSize  int
+	Keyword   string
+	Direction OrderFeeDirection
+
 	SettlementPartyID *uuid.UUID
 	Currency          string
 	BillDateFrom      string
@@ -253,7 +246,7 @@ type FinanceBillBatchPreviewGroup struct {
 	IsCasual                                              bool
 	DefaultPaymentTermsDays                               *int
 	// CreditLimitAmount / CreditCurrency / CurrentUnsettledAmount 来自客户角色激活结算规则与
-	// 已确认应收账单折本币未核销总额（本位币口径，仅提醒信息，不在建账入账环节拦截）。
+	// 应收账单折本币未核销总额（本位币口径，仅提醒信息，不在建账入账环节拦截）。
 	CreditLimitAmount      *decimal.Decimal
 	CreditCurrency         *string
 	CurrentUnsettledAmount *decimal.Decimal
@@ -385,7 +378,7 @@ type FinanceBillRepo interface {
 	ValidateBillCurrencies(ctx context.Context, currencies []string) error
 	HydrateBillSettlementAccounts(ctx context.Context, bills []*FinanceBill) error
 	Update(ctx context.Context, organizationIDs []uuid.UUID, input UpdateFinanceBillInput, audit *AuditEvent) (*FinanceBill, error)
-	// HasProtectedFinanceFact 在已锁定账单的事务内判断是否存在有效发票、核销或已确认对冲。
+	// HasProtectedFinanceFact 在已锁定账单的事务内判断是否存在有效发票、核销或对冲。
 	HasProtectedFinanceFact(ctx context.Context, billID uuid.UUID) (bool, error)
 	// Delete 在单事务内物理删除账单及其行与已失效关联，返回释放的费用笔数。
 	Delete(ctx context.Context, organizationIDs []uuid.UUID, id, actorID uuid.UUID, expectedVersion uint64, audit *AuditEvent) (int, error)
@@ -394,7 +387,7 @@ type FinanceBillRepo interface {
 	// UpdateFees 须在共享事务内调用：按「订单闭包升序 → 账单 → 费用升序 → 账单行」加锁，锁内复核费用锁定事实、
 	// 逐项校验后沿用已存日期与汇率重算账单金额，并写入审计。
 	UpdateFees(ctx context.Context, organizationIDs []uuid.UUID, input UpdateFinanceBillFeesInput, audit *AuditEvent) error
-	// GetPartnerUnsettledReceivableBaseAmount 返回指定往来户在组织内已确认应收账单的折本币未核销总额
+	// GetPartnerUnsettledReceivableBaseAmount 返回指定往来户在组织内应收账单的折本币未核销总额
 	// （总额 - 有效核销 - 有效对冲，负值钳零），口径与列表汇总的 unverified_base_amount 一致。
 	GetPartnerUnsettledReceivableBaseAmount(ctx context.Context, organizationID, partnerID uuid.UUID) (decimal.Decimal, error)
 	// GetPartnerCreditSummaries 批量返回往来户的默认账期、信用额度（客户角色激活规则）与折本币未核销应收总额。

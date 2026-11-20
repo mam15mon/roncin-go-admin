@@ -40,8 +40,6 @@ type FinanceBill struct {
 	BatchID *uuid.UUID `json:"batch_id,omitempty"`
 	// Direction holds the value of the "direction" field.
 	Direction financebill.Direction `json:"direction,omitempty"`
-	// Status holds the value of the "status" field.
-	Status financebill.Status `json:"status,omitempty"`
 	// SettlementPartyID holds the value of the "settlement_party_id" field.
 	SettlementPartyID uuid.UUID `json:"settlement_party_id,omitempty"`
 	// SettlementPartyName holds the value of the "settlement_party_name" field.
@@ -100,10 +98,8 @@ type FinanceBill struct {
 	Note *string `json:"note,omitempty"`
 	// Version holds the value of the "version" field.
 	Version uint64 `json:"version,omitempty"`
-	// ConfirmedAt holds the value of the "confirmed_at" field.
-	ConfirmedAt *time.Time `json:"confirmed_at,omitempty"`
-	// ConfirmedBy holds the value of the "confirmed_by" field.
-	ConfirmedBy *uuid.UUID `json:"confirmed_by,omitempty"`
+	// CreatedBy holds the value of the "created_by" field.
+	CreatedBy uuid.UUID `json:"created_by,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the FinanceBillQuery when eager-loading is set.
 	Edges        FinanceBillEdges `json:"edges"`
@@ -118,8 +114,8 @@ type FinanceBillEdges struct {
 	Batch *FinanceBillBatch `json:"batch,omitempty"`
 	// SettlementParty holds the value of the settlement_party edge.
 	SettlementParty *Partner `json:"settlement_party,omitempty"`
-	// ConfirmedByUser holds the value of the confirmed_by_user edge.
-	ConfirmedByUser *User `json:"confirmed_by_user,omitempty"`
+	// CreatedByUser holds the value of the created_by_user edge.
+	CreatedByUser *User `json:"created_by_user,omitempty"`
 	// Lines holds the value of the lines edge.
 	Lines []*FinanceBillLine `json:"lines,omitempty"`
 	// InvoiceLinks holds the value of the invoice_links edge.
@@ -168,15 +164,15 @@ func (e FinanceBillEdges) SettlementPartyOrErr() (*Partner, error) {
 	return nil, &NotLoadedError{edge: "settlement_party"}
 }
 
-// ConfirmedByUserOrErr returns the ConfirmedByUser value or an error if the edge
+// CreatedByUserOrErr returns the CreatedByUser value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e FinanceBillEdges) ConfirmedByUserOrErr() (*User, error) {
-	if e.ConfirmedByUser != nil {
-		return e.ConfirmedByUser, nil
+func (e FinanceBillEdges) CreatedByUserOrErr() (*User, error) {
+	if e.CreatedByUser != nil {
+		return e.CreatedByUser, nil
 	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: user.Label}
 	}
-	return nil, &NotLoadedError{edge: "confirmed_by_user"}
+	return nil, &NotLoadedError{edge: "created_by_user"}
 }
 
 // LinesOrErr returns the Lines value or an error if the edge
@@ -229,15 +225,15 @@ func (*FinanceBill) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case financebill.FieldBatchID, financebill.FieldExchangeRateSettingID, financebill.FieldConfirmedBy:
+		case financebill.FieldBatchID, financebill.FieldExchangeRateSettingID:
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case financebill.FieldFeeCount, financebill.FieldPaymentTermsDays, financebill.FieldVersion:
 			values[i] = new(sql.NullInt64)
-		case financebill.FieldSearchKeywords, financebill.FieldPurpose, financebill.FieldBillNo, financebill.FieldIdempotencyKey, financebill.FieldDirection, financebill.FieldStatus, financebill.FieldSettlementPartyName, financebill.FieldSettlementAccountName, financebill.FieldSettlementAccountHolder, financebill.FieldSettlementBankName, financebill.FieldSettlementBankAccount, financebill.FieldSettlementAccountCurrency, financebill.FieldSettlementSwiftCode, financebill.FieldEstimatedInvoiceCurrency, financebill.FieldEstimatedInvoiceRate, financebill.FieldEstimatedInvoiceAmount, financebill.FieldCurrency, financebill.FieldBaseCurrency, financebill.FieldExchangeRate, financebill.FieldExchangeRateSource, financebill.FieldExchangeRateDate, financebill.FieldTotalAmount, financebill.FieldNetAmount, financebill.FieldTaxAmount, financebill.FieldBaseCurrencyAmount, financebill.FieldBillDate, financebill.FieldStatementTitle, financebill.FieldDueDate, financebill.FieldNote:
+		case financebill.FieldSearchKeywords, financebill.FieldPurpose, financebill.FieldBillNo, financebill.FieldIdempotencyKey, financebill.FieldDirection, financebill.FieldSettlementPartyName, financebill.FieldSettlementAccountName, financebill.FieldSettlementAccountHolder, financebill.FieldSettlementBankName, financebill.FieldSettlementBankAccount, financebill.FieldSettlementAccountCurrency, financebill.FieldSettlementSwiftCode, financebill.FieldEstimatedInvoiceCurrency, financebill.FieldEstimatedInvoiceRate, financebill.FieldEstimatedInvoiceAmount, financebill.FieldCurrency, financebill.FieldBaseCurrency, financebill.FieldExchangeRate, financebill.FieldExchangeRateSource, financebill.FieldExchangeRateDate, financebill.FieldTotalAmount, financebill.FieldNetAmount, financebill.FieldTaxAmount, financebill.FieldBaseCurrencyAmount, financebill.FieldBillDate, financebill.FieldStatementTitle, financebill.FieldDueDate, financebill.FieldNote:
 			values[i] = new(sql.NullString)
-		case financebill.FieldCreatedAt, financebill.FieldUpdatedAt, financebill.FieldConfirmedAt:
+		case financebill.FieldCreatedAt, financebill.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
-		case financebill.FieldID, financebill.FieldOrganizationID, financebill.FieldSettlementPartyID, financebill.FieldSettlementAccountID:
+		case financebill.FieldID, financebill.FieldOrganizationID, financebill.FieldSettlementPartyID, financebill.FieldSettlementAccountID, financebill.FieldCreatedBy:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -314,12 +310,6 @@ func (_m *FinanceBill) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field direction", values[i])
 			} else if value.Valid {
 				_m.Direction = financebill.Direction(value.String)
-			}
-		case financebill.FieldStatus:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field status", values[i])
-			} else if value.Valid {
-				_m.Status = financebill.Status(value.String)
 			}
 		case financebill.FieldSettlementPartyID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
@@ -503,19 +493,11 @@ func (_m *FinanceBill) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Version = uint64(value.Int64)
 			}
-		case financebill.FieldConfirmedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field confirmed_at", values[i])
-			} else if value.Valid {
-				_m.ConfirmedAt = new(time.Time)
-				*_m.ConfirmedAt = value.Time
-			}
-		case financebill.FieldConfirmedBy:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field confirmed_by", values[i])
-			} else if value.Valid {
-				_m.ConfirmedBy = new(uuid.UUID)
-				*_m.ConfirmedBy = *value.S.(*uuid.UUID)
+		case financebill.FieldCreatedBy:
+			if value, ok := values[i].(*uuid.UUID); !ok {
+				return fmt.Errorf("unexpected type %T for field created_by", values[i])
+			} else if value != nil {
+				_m.CreatedBy = *value
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -545,9 +527,9 @@ func (_m *FinanceBill) QuerySettlementParty() *PartnerQuery {
 	return NewFinanceBillClient(_m.config).QuerySettlementParty(_m)
 }
 
-// QueryConfirmedByUser queries the "confirmed_by_user" edge of the FinanceBill entity.
-func (_m *FinanceBill) QueryConfirmedByUser() *UserQuery {
-	return NewFinanceBillClient(_m.config).QueryConfirmedByUser(_m)
+// QueryCreatedByUser queries the "created_by_user" edge of the FinanceBill entity.
+func (_m *FinanceBill) QueryCreatedByUser() *UserQuery {
+	return NewFinanceBillClient(_m.config).QueryCreatedByUser(_m)
 }
 
 // QueryLines queries the "lines" edge of the FinanceBill entity.
@@ -626,9 +608,6 @@ func (_m *FinanceBill) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("direction=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Direction))
-	builder.WriteString(", ")
-	builder.WriteString("status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Status))
 	builder.WriteString(", ")
 	builder.WriteString("settlement_party_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SettlementPartyID))
@@ -733,15 +712,8 @@ func (_m *FinanceBill) String() string {
 	builder.WriteString("version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Version))
 	builder.WriteString(", ")
-	if v := _m.ConfirmedAt; v != nil {
-		builder.WriteString("confirmed_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.ConfirmedBy; v != nil {
-		builder.WriteString("confirmed_by=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
+	builder.WriteString("created_by=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CreatedBy))
 	builder.WriteByte(')')
 	return builder.String()
 }

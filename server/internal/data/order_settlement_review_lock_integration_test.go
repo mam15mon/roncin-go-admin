@@ -203,7 +203,7 @@ func (f *settlementOrderLockFixture) createPlainOrder(orderNo string, businessTy
 	return order
 }
 
-// createReceivableBill 为订单集合创建一张已确认应收账单：账单总额等于全部
+// createReceivableBill 为订单集合创建一张应收账单：账单总额等于全部
 // 账单行合计，每张订单挂一条等额账单行。返回账单 ID。
 func (f *settlementOrderLockFixture) createReceivableBill(orders []*ent.Order, lineAmount string) uuid.UUID {
 	f.t.Helper()
@@ -242,12 +242,11 @@ func (f *settlementOrderLockFixture) createReceivableBillAmounts(orders []*ent.O
 		accountID = account.ID
 	}
 	billNo := "BILL-AL-" + uuid.NewString()[:8]
-	billCreate := f.data.db.FinanceBill.Create().
+	billCreate := f.data.db.FinanceBill.Create().SetCreatedBy(f.actorID).
 		SetOrganizationID(f.organizationID).
 		SetBillNo(billNo).
 		SetIdempotencyKey("bill-" + billNo).
 		SetDirection(financebillent.DirectionRECEIVABLE).
-		SetStatus(financebillent.StatusCONFIRMED).
 		SetSettlementPartyID(f.partnerID).
 		SetSettlementPartyName("自动锁定测试客户").
 		SetCurrency(currency).

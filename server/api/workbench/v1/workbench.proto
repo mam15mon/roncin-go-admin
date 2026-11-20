@@ -187,7 +187,7 @@ message ListMyReceivablesResponse {
   repeated WorkbenchMyReceivable data = 8;
 }
 
-// WorkbenchMyReceivable 是单张已确认应收账单的未结投影：金额全部为账单原币，
+// WorkbenchMyReceivable 是单张未结应收账单的投影，金额均为账单原币。
 // 不同币种不合计；未结余额口径与账单台账一致（总额 - 有效核销 - 有效对冲）。
 message WorkbenchMyReceivable {
   string bill_id = 1;
@@ -199,7 +199,8 @@ message WorkbenchMyReceivable {
   optional string bill_date = 7;
   optional string due_date = 8;
   int32 overdue_days = 9;
-  string confirmed_at = 10;
+  reserved 10;
+  reserved "confirmed_at";
 }
 
 message ListMyRecentOrdersRequest {

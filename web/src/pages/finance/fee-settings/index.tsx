@@ -76,7 +76,7 @@ export default function FeeSettingsPage() {
         'custom-settings',
         access,
       ),
-      tooltip: '配置账单创建后允许修改的费用字段等组织级自定义财务规则',
+      tooltip: '配置公司往来单位的信用额度管控策略',
       children: <CustomSettingsPanel />,
     },
   ];

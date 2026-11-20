@@ -55,9 +55,6 @@ func (r *financeBillRepo) List(ctx context.Context, organizationIDs []uuid.UUID,
 	if filter.Direction != "" {
 		predicates = append(predicates, financebillent.DirectionEQ(financebillent.Direction(filter.Direction)))
 	}
-	if filter.Status != "" {
-		predicates = append(predicates, financebillent.StatusEQ(financebillent.Status(filter.Status)))
-	}
 	if filter.SettlementPartyID != nil {
 		predicates = append(predicates, financebillent.SettlementPartyIDEQ(*filter.SettlementPartyID))
 	}
@@ -77,9 +74,6 @@ func (r *financeBillRepo) List(ctx context.Context, organizationIDs []uuid.UUID,
 		predicates = append(predicates, financebillent.DueDateLTE(filter.DueDateTo))
 	}
 	if filter.OnlyUnsettled {
-		if filter.Status == "" {
-			predicates = append(predicates, financebillent.StatusEQ(financebillent.StatusCONFIRMED))
-		}
 		predicates = append(predicates, billUnsettledPredicate())
 	}
 	currentBusinessDate := time.Now().In(biz.ExchangeRateBusinessLocation()).Format("2006-01-02")
@@ -113,7 +107,6 @@ func (r *financeBillRepo) List(ctx context.Context, organizationIDs []uuid.UUID,
 
 	total := int(matchedSummary.Count)
 	summaryPredicates := append([]predicate.FinanceBill{}, predicates...)
-	summaryPredicates = append(summaryPredicates, financebillent.StatusEQ(financebillent.StatusCONFIRMED))
 	summaryRows := make([]financeBillSummaryRow, 0)
 	if err := client.FinanceBill.Query().Where(summaryPredicates...).
 		GroupBy(financebillent.FieldDirection, financebillent.FieldBaseCurrency).
@@ -342,7 +335,7 @@ func (r *financeBillRepo) enrichVerificationAmounts(ctx context.Context, bills [
 		bill.VerifiedAmount = bill.VerifiedAmount.Round(8)
 		bill.NettedAmount = nettedSums[bill.ID].Round(8)
 		bill.UnverifiedAmount = bill.TotalAmount.Sub(bill.VerifiedAmount).Sub(bill.NettedAmount).Round(8)
-		bill.OverdueDays = biz.CalculateOverdueDays(bill.Direction, bill.Status, bill.UnverifiedAmount, bill.DueDate, currentBusinessDate)
+		bill.OverdueDays = biz.CalculateOverdueDays(bill.Direction, bill.UnverifiedAmount, bill.DueDate, currentBusinessDate)
 	}
 	return nil
 }
@@ -382,8 +375,8 @@ func (r *financeBillRepo) enrichFinanceBillProjection(ctx context.Context, bills
 		for _, fact := range bill.FeeLockFacts {
 			exempt = exempt || fact == biz.FinanceBillFeeLockInvoiceExemption
 		}
-		bill.SettlementProgress, bill.InvoiceProgress, bill.Completed = biz.ResolveFinanceBillProgress(bill.Status, bill.TotalAmount, settled, invoiced[bill.ID].Round(8), exempt)
-		bill.BusinessStatus = biz.ResolveFinanceBillBusinessStatus(bill.Status, bill.SettlementProgress, bill.InvoiceProgress, bill.Completed, bill.VerifiedAmount)
+		bill.SettlementProgress, bill.InvoiceProgress, bill.Completed = biz.ResolveFinanceBillProgress(bill.TotalAmount, settled, invoiced[bill.ID].Round(8), exempt)
+		bill.BusinessStatus = biz.ResolveFinanceBillBusinessStatus(bill.SettlementProgress, bill.InvoiceProgress, bill.Completed, bill.VerifiedAmount)
 	}
 	return enrichInvoiceableBalances(ctx, client, bills, nil)
 }
@@ -585,7 +578,7 @@ func (r *financeBillRepo) ListCreationCandidates(ctx context.Context, organizati
 	if err != nil {
 		return nil, err
 	}
-	// 候选口径 = 未被有效账单关联占用（活动账单行，含草稿账单）。
+	// 候选口径 = 未被有效账单关联占用（活动账单行）。
 	predicates := []predicate.OrderFee{orderfeeent.AccountingRequiredEQ(true), orderfeeent.SupersededByRequestIDIsNil(), orderfeeent.HasOrderWith(orderent.OrganizationIDEQ(organizationID)), orderfeeent.Not(orderfeeent.HasFinanceBillLinesWith(effectiveBillLinePredicate()))}
 	if filter.Keyword != "" {
 		predicates = append(predicates, orderfeeent.Or(financeBillFeeKeywordPredicate(organizationID, filter.Keyword), orderfeeent.HasSettlementPartyWith(partnerent.Or(partnerent.CodeContainsFold(filter.Keyword), partnerent.LegalNameContainsFold(filter.Keyword), partnerent.SearchKeywordsContainsFold(filter.Keyword), partnerent.HasAliasesWith(partneraliasent.Or(partneraliasent.AliasNameContainsFold(filter.Keyword), partneraliasent.SearchKeywordsContainsFold(filter.Keyword)))))))

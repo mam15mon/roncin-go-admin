@@ -33963,7 +33963,6 @@ type FinanceBillMutation struct {
 	bill_no                         *string
 	idempotency_key                 *string
 	direction                       *financebill.Direction
-	status                          *financebill.Status
 	settlement_party_name           *string
 	settlement_account_id           *uuid.UUID
 	settlement_account_name         *string
@@ -33995,7 +33994,6 @@ type FinanceBillMutation struct {
 	note                            *string
 	version                         *uint64
 	addversion                      *int64
-	confirmed_at                    *time.Time
 	clearedFields                   map[string]struct{}
 	organization                    *uuid.UUID
 	clearedorganization             bool
@@ -34003,8 +34001,8 @@ type FinanceBillMutation struct {
 	clearedbatch                    bool
 	settlement_party                *uuid.UUID
 	clearedsettlement_party         bool
-	confirmed_by_user               *uuid.UUID
-	clearedconfirmed_by_user        bool
+	created_by_user                 *uuid.UUID
+	clearedcreated_by_user          bool
 	lines                           map[uuid.UUID]struct{}
 	removedlines                    map[uuid.UUID]struct{}
 	clearedlines                    bool
@@ -34464,42 +34462,6 @@ func (m *FinanceBillMutation) OldDirection(ctx context.Context) (v financebill.D
 // ResetDirection resets all changes to the "direction" field.
 func (m *FinanceBillMutation) ResetDirection() {
 	m.direction = nil
-}
-
-// SetStatus sets the "status" field.
-func (m *FinanceBillMutation) SetStatus(f financebill.Status) {
-	m.status = &f
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *FinanceBillMutation) Status() (r financebill.Status, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the FinanceBill entity.
-// If the FinanceBill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceBillMutation) OldStatus(ctx context.Context) (v financebill.Status, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *FinanceBillMutation) ResetStatus() {
-	m.status = nil
 }
 
 // SetSettlementPartyID sets the "settlement_party_id" field.
@@ -35724,102 +35686,40 @@ func (m *FinanceBillMutation) ResetVersion() {
 	m.addversion = nil
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (m *FinanceBillMutation) SetConfirmedAt(t time.Time) {
-	m.confirmed_at = &t
+// SetCreatedBy sets the "created_by" field.
+func (m *FinanceBillMutation) SetCreatedBy(u uuid.UUID) {
+	m.created_by_user = &u
 }
 
-// ConfirmedAt returns the value of the "confirmed_at" field in the mutation.
-func (m *FinanceBillMutation) ConfirmedAt() (r time.Time, exists bool) {
-	v := m.confirmed_at
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *FinanceBillMutation) CreatedBy() (r uuid.UUID, exists bool) {
+	v := m.created_by_user
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldConfirmedAt returns the old "confirmed_at" field's value of the FinanceBill entity.
+// OldCreatedBy returns the old "created_by" field's value of the FinanceBill entity.
 // If the FinanceBill object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceBillMutation) OldConfirmedAt(ctx context.Context) (v *time.Time, err error) {
+func (m *FinanceBillMutation) OldCreatedBy(ctx context.Context) (v uuid.UUID, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConfirmedAt is only allowed on UpdateOne operations")
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConfirmedAt requires an ID field in the mutation")
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConfirmedAt: %w", err)
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
 	}
-	return oldValue.ConfirmedAt, nil
+	return oldValue.CreatedBy, nil
 }
 
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (m *FinanceBillMutation) ClearConfirmedAt() {
-	m.confirmed_at = nil
-	m.clearedFields[financebill.FieldConfirmedAt] = struct{}{}
-}
-
-// ConfirmedAtCleared returns if the "confirmed_at" field was cleared in this mutation.
-func (m *FinanceBillMutation) ConfirmedAtCleared() bool {
-	_, ok := m.clearedFields[financebill.FieldConfirmedAt]
-	return ok
-}
-
-// ResetConfirmedAt resets all changes to the "confirmed_at" field.
-func (m *FinanceBillMutation) ResetConfirmedAt() {
-	m.confirmed_at = nil
-	delete(m.clearedFields, financebill.FieldConfirmedAt)
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (m *FinanceBillMutation) SetConfirmedBy(u uuid.UUID) {
-	m.confirmed_by_user = &u
-}
-
-// ConfirmedBy returns the value of the "confirmed_by" field in the mutation.
-func (m *FinanceBillMutation) ConfirmedBy() (r uuid.UUID, exists bool) {
-	v := m.confirmed_by_user
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConfirmedBy returns the old "confirmed_by" field's value of the FinanceBill entity.
-// If the FinanceBill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceBillMutation) OldConfirmedBy(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConfirmedBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConfirmedBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConfirmedBy: %w", err)
-	}
-	return oldValue.ConfirmedBy, nil
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (m *FinanceBillMutation) ClearConfirmedBy() {
-	m.confirmed_by_user = nil
-	m.clearedFields[financebill.FieldConfirmedBy] = struct{}{}
-}
-
-// ConfirmedByCleared returns if the "confirmed_by" field was cleared in this mutation.
-func (m *FinanceBillMutation) ConfirmedByCleared() bool {
-	_, ok := m.clearedFields[financebill.FieldConfirmedBy]
-	return ok
-}
-
-// ResetConfirmedBy resets all changes to the "confirmed_by" field.
-func (m *FinanceBillMutation) ResetConfirmedBy() {
-	m.confirmed_by_user = nil
-	delete(m.clearedFields, financebill.FieldConfirmedBy)
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *FinanceBillMutation) ResetCreatedBy() {
+	m.created_by_user = nil
 }
 
 // ClearOrganization clears the "organization" edge to the Organization entity.
@@ -35903,44 +35803,44 @@ func (m *FinanceBillMutation) ResetSettlementParty() {
 	m.clearedsettlement_party = false
 }
 
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by id.
-func (m *FinanceBillMutation) SetConfirmedByUserID(id uuid.UUID) {
-	m.confirmed_by_user = &id
+// SetCreatedByUserID sets the "created_by_user" edge to the User entity by id.
+func (m *FinanceBillMutation) SetCreatedByUserID(id uuid.UUID) {
+	m.created_by_user = &id
 }
 
-// ClearConfirmedByUser clears the "confirmed_by_user" edge to the User entity.
-func (m *FinanceBillMutation) ClearConfirmedByUser() {
-	m.clearedconfirmed_by_user = true
-	m.clearedFields[financebill.FieldConfirmedBy] = struct{}{}
+// ClearCreatedByUser clears the "created_by_user" edge to the User entity.
+func (m *FinanceBillMutation) ClearCreatedByUser() {
+	m.clearedcreated_by_user = true
+	m.clearedFields[financebill.FieldCreatedBy] = struct{}{}
 }
 
-// ConfirmedByUserCleared reports if the "confirmed_by_user" edge to the User entity was cleared.
-func (m *FinanceBillMutation) ConfirmedByUserCleared() bool {
-	return m.ConfirmedByCleared() || m.clearedconfirmed_by_user
+// CreatedByUserCleared reports if the "created_by_user" edge to the User entity was cleared.
+func (m *FinanceBillMutation) CreatedByUserCleared() bool {
+	return m.clearedcreated_by_user
 }
 
-// ConfirmedByUserID returns the "confirmed_by_user" edge ID in the mutation.
-func (m *FinanceBillMutation) ConfirmedByUserID() (id uuid.UUID, exists bool) {
-	if m.confirmed_by_user != nil {
-		return *m.confirmed_by_user, true
+// CreatedByUserID returns the "created_by_user" edge ID in the mutation.
+func (m *FinanceBillMutation) CreatedByUserID() (id uuid.UUID, exists bool) {
+	if m.created_by_user != nil {
+		return *m.created_by_user, true
 	}
 	return
 }
 
-// ConfirmedByUserIDs returns the "confirmed_by_user" edge IDs in the mutation.
+// CreatedByUserIDs returns the "created_by_user" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// ConfirmedByUserID instead. It exists only for internal usage by the builders.
-func (m *FinanceBillMutation) ConfirmedByUserIDs() (ids []uuid.UUID) {
-	if id := m.confirmed_by_user; id != nil {
+// CreatedByUserID instead. It exists only for internal usage by the builders.
+func (m *FinanceBillMutation) CreatedByUserIDs() (ids []uuid.UUID) {
+	if id := m.created_by_user; id != nil {
 		ids = append(ids, *id)
 	}
 	return
 }
 
-// ResetConfirmedByUser resets all changes to the "confirmed_by_user" edge.
-func (m *FinanceBillMutation) ResetConfirmedByUser() {
-	m.confirmed_by_user = nil
-	m.clearedconfirmed_by_user = false
+// ResetCreatedByUser resets all changes to the "created_by_user" edge.
+func (m *FinanceBillMutation) ResetCreatedByUser() {
+	m.created_by_user = nil
+	m.clearedcreated_by_user = false
 }
 
 // AddLineIDs adds the "lines" edge to the FinanceBillLine entity by ids.
@@ -36247,7 +36147,7 @@ func (m *FinanceBillMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceBillMutation) Fields() []string {
-	fields := make([]string, 0, 41)
+	fields := make([]string, 0, 39)
 	if m.created_at != nil {
 		fields = append(fields, financebill.FieldCreatedAt)
 	}
@@ -36274,9 +36174,6 @@ func (m *FinanceBillMutation) Fields() []string {
 	}
 	if m.direction != nil {
 		fields = append(fields, financebill.FieldDirection)
-	}
-	if m.status != nil {
-		fields = append(fields, financebill.FieldStatus)
 	}
 	if m.settlement_party != nil {
 		fields = append(fields, financebill.FieldSettlementPartyID)
@@ -36365,11 +36262,8 @@ func (m *FinanceBillMutation) Fields() []string {
 	if m.version != nil {
 		fields = append(fields, financebill.FieldVersion)
 	}
-	if m.confirmed_at != nil {
-		fields = append(fields, financebill.FieldConfirmedAt)
-	}
-	if m.confirmed_by_user != nil {
-		fields = append(fields, financebill.FieldConfirmedBy)
+	if m.created_by_user != nil {
+		fields = append(fields, financebill.FieldCreatedBy)
 	}
 	return fields
 }
@@ -36397,8 +36291,6 @@ func (m *FinanceBillMutation) Field(name string) (ent.Value, bool) {
 		return m.BatchID()
 	case financebill.FieldDirection:
 		return m.Direction()
-	case financebill.FieldStatus:
-		return m.Status()
 	case financebill.FieldSettlementPartyID:
 		return m.SettlementPartyID()
 	case financebill.FieldSettlementPartyName:
@@ -36457,10 +36349,8 @@ func (m *FinanceBillMutation) Field(name string) (ent.Value, bool) {
 		return m.Note()
 	case financebill.FieldVersion:
 		return m.Version()
-	case financebill.FieldConfirmedAt:
-		return m.ConfirmedAt()
-	case financebill.FieldConfirmedBy:
-		return m.ConfirmedBy()
+	case financebill.FieldCreatedBy:
+		return m.CreatedBy()
 	}
 	return nil, false
 }
@@ -36488,8 +36378,6 @@ func (m *FinanceBillMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldBatchID(ctx)
 	case financebill.FieldDirection:
 		return m.OldDirection(ctx)
-	case financebill.FieldStatus:
-		return m.OldStatus(ctx)
 	case financebill.FieldSettlementPartyID:
 		return m.OldSettlementPartyID(ctx)
 	case financebill.FieldSettlementPartyName:
@@ -36548,10 +36436,8 @@ func (m *FinanceBillMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldNote(ctx)
 	case financebill.FieldVersion:
 		return m.OldVersion(ctx)
-	case financebill.FieldConfirmedAt:
-		return m.OldConfirmedAt(ctx)
-	case financebill.FieldConfirmedBy:
-		return m.OldConfirmedBy(ctx)
+	case financebill.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
 	}
 	return nil, fmt.Errorf("unknown FinanceBill field %s", name)
 }
@@ -36623,13 +36509,6 @@ func (m *FinanceBillMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDirection(v)
-		return nil
-	case financebill.FieldStatus:
-		v, ok := value.(financebill.Status)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
 		return nil
 	case financebill.FieldSettlementPartyID:
 		v, ok := value.(uuid.UUID)
@@ -36834,19 +36713,12 @@ func (m *FinanceBillMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetVersion(v)
 		return nil
-	case financebill.FieldConfirmedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConfirmedAt(v)
-		return nil
-	case financebill.FieldConfirmedBy:
+	case financebill.FieldCreatedBy:
 		v, ok := value.(uuid.UUID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetConfirmedBy(v)
+		m.SetCreatedBy(v)
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceBill field %s", name)
@@ -36947,12 +36819,6 @@ func (m *FinanceBillMutation) ClearedFields() []string {
 	if m.FieldCleared(financebill.FieldNote) {
 		fields = append(fields, financebill.FieldNote)
 	}
-	if m.FieldCleared(financebill.FieldConfirmedAt) {
-		fields = append(fields, financebill.FieldConfirmedAt)
-	}
-	if m.FieldCleared(financebill.FieldConfirmedBy) {
-		fields = append(fields, financebill.FieldConfirmedBy)
-	}
 	return fields
 }
 
@@ -36997,12 +36863,6 @@ func (m *FinanceBillMutation) ClearField(name string) error {
 	case financebill.FieldNote:
 		m.ClearNote()
 		return nil
-	case financebill.FieldConfirmedAt:
-		m.ClearConfirmedAt()
-		return nil
-	case financebill.FieldConfirmedBy:
-		m.ClearConfirmedBy()
-		return nil
 	}
 	return fmt.Errorf("unknown FinanceBill nullable field %s", name)
 }
@@ -37037,9 +36897,6 @@ func (m *FinanceBillMutation) ResetField(name string) error {
 		return nil
 	case financebill.FieldDirection:
 		m.ResetDirection()
-		return nil
-	case financebill.FieldStatus:
-		m.ResetStatus()
 		return nil
 	case financebill.FieldSettlementPartyID:
 		m.ResetSettlementPartyID()
@@ -37128,11 +36985,8 @@ func (m *FinanceBillMutation) ResetField(name string) error {
 	case financebill.FieldVersion:
 		m.ResetVersion()
 		return nil
-	case financebill.FieldConfirmedAt:
-		m.ResetConfirmedAt()
-		return nil
-	case financebill.FieldConfirmedBy:
-		m.ResetConfirmedBy()
+	case financebill.FieldCreatedBy:
+		m.ResetCreatedBy()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceBill field %s", name)
@@ -37150,8 +37004,8 @@ func (m *FinanceBillMutation) AddedEdges() []string {
 	if m.settlement_party != nil {
 		edges = append(edges, financebill.EdgeSettlementParty)
 	}
-	if m.confirmed_by_user != nil {
-		edges = append(edges, financebill.EdgeConfirmedByUser)
+	if m.created_by_user != nil {
+		edges = append(edges, financebill.EdgeCreatedByUser)
 	}
 	if m.lines != nil {
 		edges = append(edges, financebill.EdgeLines)
@@ -37187,8 +37041,8 @@ func (m *FinanceBillMutation) AddedIDs(name string) []ent.Value {
 		if id := m.settlement_party; id != nil {
 			return []ent.Value{*id}
 		}
-	case financebill.EdgeConfirmedByUser:
-		if id := m.confirmed_by_user; id != nil {
+	case financebill.EdgeCreatedByUser:
+		if id := m.created_by_user; id != nil {
 			return []ent.Value{*id}
 		}
 	case financebill.EdgeLines:
@@ -37296,8 +37150,8 @@ func (m *FinanceBillMutation) ClearedEdges() []string {
 	if m.clearedsettlement_party {
 		edges = append(edges, financebill.EdgeSettlementParty)
 	}
-	if m.clearedconfirmed_by_user {
-		edges = append(edges, financebill.EdgeConfirmedByUser)
+	if m.clearedcreated_by_user {
+		edges = append(edges, financebill.EdgeCreatedByUser)
 	}
 	if m.clearedlines {
 		edges = append(edges, financebill.EdgeLines)
@@ -37327,8 +37181,8 @@ func (m *FinanceBillMutation) EdgeCleared(name string) bool {
 		return m.clearedbatch
 	case financebill.EdgeSettlementParty:
 		return m.clearedsettlement_party
-	case financebill.EdgeConfirmedByUser:
-		return m.clearedconfirmed_by_user
+	case financebill.EdgeCreatedByUser:
+		return m.clearedcreated_by_user
 	case financebill.EdgeLines:
 		return m.clearedlines
 	case financebill.EdgeInvoiceLinks:
@@ -37356,8 +37210,8 @@ func (m *FinanceBillMutation) ClearEdge(name string) error {
 	case financebill.EdgeSettlementParty:
 		m.ClearSettlementParty()
 		return nil
-	case financebill.EdgeConfirmedByUser:
-		m.ClearConfirmedByUser()
+	case financebill.EdgeCreatedByUser:
+		m.ClearCreatedByUser()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceBill unique edge %s", name)
@@ -37376,8 +37230,8 @@ func (m *FinanceBillMutation) ResetEdge(name string) error {
 	case financebill.EdgeSettlementParty:
 		m.ResetSettlementParty()
 		return nil
-	case financebill.EdgeConfirmedByUser:
-		m.ResetConfirmedByUser()
+	case financebill.EdgeCreatedByUser:
+		m.ResetCreatedByUser()
 		return nil
 	case financebill.EdgeLines:
 		m.ResetLines()
@@ -168204,9 +168058,9 @@ type UserMutation struct {
 	partner_assignments                                   map[uuid.UUID]struct{}
 	removedpartner_assignments                            map[uuid.UUID]struct{}
 	clearedpartner_assignments                            bool
-	confirmed_finance_bills                               map[uuid.UUID]struct{}
-	removedconfirmed_finance_bills                        map[uuid.UUID]struct{}
-	clearedconfirmed_finance_bills                        bool
+	created_finance_bills                                 map[uuid.UUID]struct{}
+	removedcreated_finance_bills                          map[uuid.UUID]struct{}
+	clearedcreated_finance_bills                          bool
 	created_finance_bill_batches                          map[uuid.UUID]struct{}
 	removedcreated_finance_bill_batches                   map[uuid.UUID]struct{}
 	clearedcreated_finance_bill_batches                   bool
@@ -169670,58 +169524,58 @@ func (m *UserMutation) ResetPartnerAssignments() {
 	m.removedpartner_assignments = nil
 }
 
-// AddConfirmedFinanceBillIDs adds the "confirmed_finance_bills" edge to the FinanceBill entity by ids.
-func (m *UserMutation) AddConfirmedFinanceBillIDs(ids ...uuid.UUID) {
-	if m.confirmed_finance_bills == nil {
-		m.confirmed_finance_bills = make(map[uuid.UUID]struct{})
+// AddCreatedFinanceBillIDs adds the "created_finance_bills" edge to the FinanceBill entity by ids.
+func (m *UserMutation) AddCreatedFinanceBillIDs(ids ...uuid.UUID) {
+	if m.created_finance_bills == nil {
+		m.created_finance_bills = make(map[uuid.UUID]struct{})
 	}
 	for i := range ids {
-		m.confirmed_finance_bills[ids[i]] = struct{}{}
+		m.created_finance_bills[ids[i]] = struct{}{}
 	}
 }
 
-// ClearConfirmedFinanceBills clears the "confirmed_finance_bills" edge to the FinanceBill entity.
-func (m *UserMutation) ClearConfirmedFinanceBills() {
-	m.clearedconfirmed_finance_bills = true
+// ClearCreatedFinanceBills clears the "created_finance_bills" edge to the FinanceBill entity.
+func (m *UserMutation) ClearCreatedFinanceBills() {
+	m.clearedcreated_finance_bills = true
 }
 
-// ConfirmedFinanceBillsCleared reports if the "confirmed_finance_bills" edge to the FinanceBill entity was cleared.
-func (m *UserMutation) ConfirmedFinanceBillsCleared() bool {
-	return m.clearedconfirmed_finance_bills
+// CreatedFinanceBillsCleared reports if the "created_finance_bills" edge to the FinanceBill entity was cleared.
+func (m *UserMutation) CreatedFinanceBillsCleared() bool {
+	return m.clearedcreated_finance_bills
 }
 
-// RemoveConfirmedFinanceBillIDs removes the "confirmed_finance_bills" edge to the FinanceBill entity by IDs.
-func (m *UserMutation) RemoveConfirmedFinanceBillIDs(ids ...uuid.UUID) {
-	if m.removedconfirmed_finance_bills == nil {
-		m.removedconfirmed_finance_bills = make(map[uuid.UUID]struct{})
+// RemoveCreatedFinanceBillIDs removes the "created_finance_bills" edge to the FinanceBill entity by IDs.
+func (m *UserMutation) RemoveCreatedFinanceBillIDs(ids ...uuid.UUID) {
+	if m.removedcreated_finance_bills == nil {
+		m.removedcreated_finance_bills = make(map[uuid.UUID]struct{})
 	}
 	for i := range ids {
-		delete(m.confirmed_finance_bills, ids[i])
-		m.removedconfirmed_finance_bills[ids[i]] = struct{}{}
+		delete(m.created_finance_bills, ids[i])
+		m.removedcreated_finance_bills[ids[i]] = struct{}{}
 	}
 }
 
-// RemovedConfirmedFinanceBills returns the removed IDs of the "confirmed_finance_bills" edge to the FinanceBill entity.
-func (m *UserMutation) RemovedConfirmedFinanceBillsIDs() (ids []uuid.UUID) {
-	for id := range m.removedconfirmed_finance_bills {
+// RemovedCreatedFinanceBills returns the removed IDs of the "created_finance_bills" edge to the FinanceBill entity.
+func (m *UserMutation) RemovedCreatedFinanceBillsIDs() (ids []uuid.UUID) {
+	for id := range m.removedcreated_finance_bills {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ConfirmedFinanceBillsIDs returns the "confirmed_finance_bills" edge IDs in the mutation.
-func (m *UserMutation) ConfirmedFinanceBillsIDs() (ids []uuid.UUID) {
-	for id := range m.confirmed_finance_bills {
+// CreatedFinanceBillsIDs returns the "created_finance_bills" edge IDs in the mutation.
+func (m *UserMutation) CreatedFinanceBillsIDs() (ids []uuid.UUID) {
+	for id := range m.created_finance_bills {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetConfirmedFinanceBills resets all changes to the "confirmed_finance_bills" edge.
-func (m *UserMutation) ResetConfirmedFinanceBills() {
-	m.confirmed_finance_bills = nil
-	m.clearedconfirmed_finance_bills = false
-	m.removedconfirmed_finance_bills = nil
+// ResetCreatedFinanceBills resets all changes to the "created_finance_bills" edge.
+func (m *UserMutation) ResetCreatedFinanceBills() {
+	m.created_finance_bills = nil
+	m.clearedcreated_finance_bills = false
+	m.removedcreated_finance_bills = nil
 }
 
 // AddCreatedFinanceBillBatchIDs adds the "created_finance_bill_batches" edge to the FinanceBillBatch entity by ids.
@@ -172521,8 +172375,8 @@ func (m *UserMutation) AddedEdges() []string {
 	if m.partner_assignments != nil {
 		edges = append(edges, user.EdgePartnerAssignments)
 	}
-	if m.confirmed_finance_bills != nil {
-		edges = append(edges, user.EdgeConfirmedFinanceBills)
+	if m.created_finance_bills != nil {
+		edges = append(edges, user.EdgeCreatedFinanceBills)
 	}
 	if m.created_finance_bill_batches != nil {
 		edges = append(edges, user.EdgeCreatedFinanceBillBatches)
@@ -172693,9 +172547,9 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case user.EdgeConfirmedFinanceBills:
-		ids := make([]ent.Value, 0, len(m.confirmed_finance_bills))
-		for id := range m.confirmed_finance_bills {
+	case user.EdgeCreatedFinanceBills:
+		ids := make([]ent.Value, 0, len(m.created_finance_bills))
+		for id := range m.created_finance_bills {
 			ids = append(ids, id)
 		}
 		return ids
@@ -172974,8 +172828,8 @@ func (m *UserMutation) RemovedEdges() []string {
 	if m.removedpartner_assignments != nil {
 		edges = append(edges, user.EdgePartnerAssignments)
 	}
-	if m.removedconfirmed_finance_bills != nil {
-		edges = append(edges, user.EdgeConfirmedFinanceBills)
+	if m.removedcreated_finance_bills != nil {
+		edges = append(edges, user.EdgeCreatedFinanceBills)
 	}
 	if m.removedcreated_finance_bill_batches != nil {
 		edges = append(edges, user.EdgeCreatedFinanceBillBatches)
@@ -173143,9 +172997,9 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case user.EdgeConfirmedFinanceBills:
-		ids := make([]ent.Value, 0, len(m.removedconfirmed_finance_bills))
-		for id := range m.removedconfirmed_finance_bills {
+	case user.EdgeCreatedFinanceBills:
+		ids := make([]ent.Value, 0, len(m.removedcreated_finance_bills))
+		for id := range m.removedcreated_finance_bills {
 			ids = append(ids, id)
 		}
 		return ids
@@ -173420,8 +173274,8 @@ func (m *UserMutation) ClearedEdges() []string {
 	if m.clearedpartner_assignments {
 		edges = append(edges, user.EdgePartnerAssignments)
 	}
-	if m.clearedconfirmed_finance_bills {
-		edges = append(edges, user.EdgeConfirmedFinanceBills)
+	if m.clearedcreated_finance_bills {
+		edges = append(edges, user.EdgeCreatedFinanceBills)
 	}
 	if m.clearedcreated_finance_bill_batches {
 		edges = append(edges, user.EdgeCreatedFinanceBillBatches)
@@ -173568,8 +173422,8 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 		return m.clearednotification_deliveries
 	case user.EdgePartnerAssignments:
 		return m.clearedpartner_assignments
-	case user.EdgeConfirmedFinanceBills:
-		return m.clearedconfirmed_finance_bills
+	case user.EdgeCreatedFinanceBills:
+		return m.clearedcreated_finance_bills
 	case user.EdgeCreatedFinanceBillBatches:
 		return m.clearedcreated_finance_bill_batches
 	case user.EdgeIssuedFinanceInvoices:
@@ -173691,8 +173545,8 @@ func (m *UserMutation) ResetEdge(name string) error {
 	case user.EdgePartnerAssignments:
 		m.ResetPartnerAssignments()
 		return nil
-	case user.EdgeConfirmedFinanceBills:
-		m.ResetConfirmedFinanceBills()
+	case user.EdgeCreatedFinanceBills:
+		m.ResetCreatedFinanceBills()
 		return nil
 	case user.EdgeCreatedFinanceBillBatches:
 		m.ResetCreatedFinanceBillBatches()

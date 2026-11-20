@@ -4,7 +4,6 @@ import (
 	"context"
 	applicationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionapplication"
 	manualent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecommissionmanualadjustment"
-	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
@@ -392,7 +391,6 @@ func (r *workbenchRepo) ListMyReceivables(ctx context.Context, scope biz.Workben
 	predicates := []predicate.FinanceBill{
 		bill.OrganizationIDEQ(scope.OrganizationID),
 		bill.DirectionEQ(bill.DirectionRECEIVABLE),
-		bill.StatusEQ(bill.StatusCONFIRMED),
 		billUnsettledPredicate(),
 		bill.HasLinesWith(billline.ActiveEQ(true), billline.HasOrderWith(
 			orderent.HasCommissionAttributionsWith(attribution.EmployeeIDEQ(scope.UserID)),
@@ -423,20 +421,14 @@ func (r *workbenchRepo) workbenchMyReceivableToBiz(ctx context.Context, item *en
 		ID:                  item.ID,
 		BillNo:              item.BillNo,
 		Direction:           biz.OrderFeeDirection(item.Direction),
-		Status:              biz.FinanceBillStatus(item.Status),
 		SettlementPartyName: item.SettlementPartyName,
 		Currency:            item.Currency,
 		TotalAmount:         totalAmount,
 		BillDate:            item.BillDate,
 		DueDate:             item.DueDate,
-		ConfirmedAt:         item.ConfirmedAt,
 	}
 	if enrichErr := (&financeBillRepo{data: r.data}).enrichVerificationAmounts(ctx, []*biz.FinanceBill{projected}, scope.Today); enrichErr != nil {
 		return nil, enrichErr
-	}
-	confirmedAt := time.Time{}
-	if item.ConfirmedAt != nil {
-		confirmedAt = *item.ConfirmedAt
 	}
 	return &biz.WorkbenchMyReceivable{
 		BillID:              item.ID,
@@ -448,7 +440,6 @@ func (r *workbenchRepo) workbenchMyReceivableToBiz(ctx context.Context, item *en
 		BillDate:            &item.BillDate,
 		DueDate:             item.DueDate,
 		OverdueDays:         projected.OverdueDays,
-		ConfirmedAt:         confirmedAt,
 	}, nil
 }
 

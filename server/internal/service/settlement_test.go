@@ -210,14 +210,6 @@ func TestFinanceStatusEnumConversions(t *testing.T) {
 		t.Fatalf("空财务进度 = %q", got)
 	}
 
-	bill := v1.FinanceBillStatus_FINANCE_BILL_STATUS_CONFIRMED
-	if got := financeBillStatusFromAPI(&bill); got != biz.FinanceBillConfirmed {
-		t.Fatalf("账单状态 = %q", got)
-	}
-	if got := financeBillStatusToAPI(biz.FinanceBillDraft); got != v1.FinanceBillStatus_FINANCE_BILL_STATUS_DRAFT {
-		t.Fatalf("账单 API 状态 = %v", got)
-	}
-
 	invoice := v1.FinanceInvoiceStatus_FINANCE_INVOICE_STATUS_RED_FLUSHED
 	if got := financeInvoiceStatusFromAPI(&invoice); got != biz.FinanceInvoiceRedFlushed {
 		t.Fatalf("发票状态 = %q", got)
@@ -229,9 +221,6 @@ func TestFinanceStatusEnumConversions(t *testing.T) {
 }
 
 func TestFinanceStatusEnumConversionsKeepEmptyFilter(t *testing.T) {
-	if got := financeBillStatusFromAPI(nil); got != "" {
-		t.Fatalf("空账单筛选 = %q", got)
-	}
 	if got := financeInvoiceStatusFromAPI(nil); got != "" {
 		t.Fatalf("空发票筛选 = %q", got)
 	}
@@ -370,25 +359,6 @@ func TestBillSettlementAccountCandidatesUseBillCreateScopeAndDirection(t *testin
 	}
 	if len(response.Data) != 2 || response.Data[0].Name != "应收账户" || response.Data[1].Name != "双向账户" || !response.Data[0].IsDefault {
 		t.Fatalf("应收候选必须排除用途不符账户并保留默认标记: %#v", response.Data)
-	}
-}
-
-func TestBillSettlementAccountUpdateCandidatesRejectNonConfirmedBill(t *testing.T) {
-	organizationID, billID := uuid.New(), uuid.New()
-	principal := &biz.Principal{Organization: biz.Organization{Kind: biz.OrganizationKindCompany, ID: organizationID}, OrganizationNodes: []biz.OrganizationScopeNode{{ID: organizationID, Kind: biz.OrganizationKindCompany}}, RoleGrants: []biz.RoleGrant{{
-		RoleCode: "bill-editor", DataScope: biz.DataScopeOrganization,
-		Permissions: map[string]struct{}{access.FinanceBillUpdate: {}},
-	}}}
-	billRepo := &billSettlementAccountUpdateRepoStub{bill: &biz.FinanceBill{
-		ID: billID, OrganizationID: organizationID, SettlementPartyID: uuid.New(), Direction: biz.OrderFeeReceivable,
-		Currency: "CNY", Status: biz.FinanceBillDraft,
-	}}
-	service := &SettlementService{
-		billUsecase:    biz.NewFinanceBillUsecase(billRepo, nil, nil, nil),
-		accountUsecase: biz.NewPartnerAccountUsecase(&billSettlementAccountRepoStub{}),
-	}
-	if _, err := service.ListBillSettlementAccountUpdateCandidates(biz.WithPrincipal(context.Background(), principal), &v1.ListBillSettlementAccountUpdateCandidatesRequest{BillId: billID.String()}); !errors.Is(err, biz.ErrFinanceBillInvalidTransition) {
-		t.Fatalf("非已确认账单不能加载改选账户候选: %v", err)
 	}
 }
 
@@ -538,8 +508,7 @@ func TestListVerificationCashflowCandidatesUsesCreateWritableOrganization(t *tes
 
 func TestFinanceBillProgressProjectionToAPI(t *testing.T) {
 	item := &biz.FinanceBill{
-		ID: uuid.New(), Status: biz.FinanceBillConfirmed,
-		SettlementProgress: biz.FinanceBillSettlementSettled, InvoiceProgress: biz.FinanceBillInvoiceNotRequired, Completed: true,
+		ID: uuid.New(), SettlementProgress: biz.FinanceBillSettlementSettled, InvoiceProgress: biz.FinanceBillInvoiceNotRequired, Completed: true,
 		FeeLockFacts: []biz.FinanceBillFeeLockFact{biz.FinanceBillFeeLockInvoice, biz.FinanceBillFeeLockNetting},
 	}
 	converted := financeBillToAPI(item)

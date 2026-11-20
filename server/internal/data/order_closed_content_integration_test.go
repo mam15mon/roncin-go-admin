@@ -39,7 +39,7 @@ func TestClosedOrderFeeContentEditableUntilReviewPostgres(t *testing.T) {
 	bill := createOccupiedTestFeeBill(t, f, o, fee)
 	assertCapabilities(false, false)
 	if _, err = normalFeeUsecaseForRollback(f).Update(f.ctx, f.organizationID, f.approverID, o.ID, fee.ID, fee, false, false); err != biz.ErrOrderFeeBillOccupied {
-		t.Fatalf("已建草稿账单仍须阻止直接改费: %v", err)
+		t.Fatalf("已建账单仍须阻止直接改费: %v", err)
 	}
 	if _, err = NewFinanceBillRepo(f.data).Delete(f.ctx, []uuid.UUID{f.organizationID}, bill.ID, f.approverID, bill.Version, &biz.AuditEvent{OrganizationID: &f.organizationID, UserID: &f.approverID, Action: "finance.bill.cancel", Result: "success"}); err != nil {
 		t.Fatal(err)

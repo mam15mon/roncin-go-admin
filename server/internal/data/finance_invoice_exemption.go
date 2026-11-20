@@ -26,9 +26,6 @@ func (r *financeInvoiceRepo) SetBillInvoiceExemption(ctx context.Context, organi
 		if bill.Version != expectedVersion {
 			return biz.ErrFinanceBillVersionConflict
 		}
-		if bill.Status != financebill.StatusCONFIRMED {
-			return biz.ErrFinanceBillInvalidTransition
-		}
 		active, err := tx.FinanceInvoiceExemption.Query().Where(financeinvoiceexemption.BillIDEQ(billID), financeinvoiceexemption.RevokedAtIsNil()).ForUpdate().Only(ctx)
 		if err != nil && !ent.IsNotFound(err) {
 			return err

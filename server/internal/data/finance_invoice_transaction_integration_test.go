@@ -23,7 +23,7 @@ import (
 
 const financeInvoiceIntegrationDate = "2026-09-10"
 
-// financeInvoicePostgresFixture 直接用 Ent 夹具构造已确认账单与开票记录，
+// financeInvoicePostgresFixture 直接用 Ent 夹具构造账单与开票记录，
 // 验证发票终态命令的状态机、锁序和账单版本推进，不依赖建账用例。
 type financeInvoicePostgresFixture struct {
 	t              *testing.T
@@ -94,7 +94,7 @@ func newFinanceInvoiceFixture(t *testing.T, data *Data, beforePinyin bool) *fina
 	}
 }
 
-// createConfirmedBill 创建带活动明细与 BILLED 费用的已确认账单（version 1），
+// createConfirmedBill 创建带活动明细与 BILLED 费用的账单（version 1），
 // 使其同时满足发票关联与账单取消路径的前置事实。
 func (f *financeInvoicePostgresFixture) createConfirmedBill(key string) *ent.FinanceBill {
 	f.t.Helper()
@@ -128,7 +128,6 @@ func (f *financeInvoicePostgresFixture) createConfirmedBill(key string) *ent.Fin
 		SetBillNo("INV-BILL-" + key + "-" + f.suffix).
 		SetIdempotencyKey("inv-bill-" + key + "-" + f.suffix).
 		SetDirection(financebillent.DirectionRECEIVABLE).
-		SetStatus(financebillent.StatusCONFIRMED).
 		SetSettlementPartyID(f.partnerID).
 		SetSettlementPartyName("发票事务测试客户-" + f.suffix).
 		SetCurrency("CNY").
@@ -146,8 +145,11 @@ func (f *financeInvoicePostgresFixture) createConfirmedBill(key string) *ent.Fin
 	var bill *ent.FinanceBill
 	if f.beforePinyin {
 		bill, err = insertMigrationFixture[ent.FinanceBill](ctx, f.data, "finance_bills", billCreate.Mutation())
+		if err == nil {
+			_, err = f.data.sqlDB.ExecContext(ctx, "UPDATE finance_bills SET status='CONFIRMED', confirmed_by=$1, confirmed_at=created_at WHERE id=$2", f.actorID, bill.ID)
+		}
 	} else {
-		bill, err = billCreate.Save(ctx)
+		bill, err = billCreate.SetCreatedBy(f.actorID).Save(ctx)
 	}
 	if err != nil {
 		f.t.Fatalf("创建测试账单: %v", err)
@@ -575,8 +577,8 @@ func TestFinanceInvoiceTerminalConcurrencyPostgres(t *testing.T) {
 		}
 		ctx := context.Background()
 		currentBill, err := fixture.data.db.FinanceBill.Get(ctx, bill.ID)
-		if err != nil || currentBill.Status != financebillent.StatusCONFIRMED || currentBill.Version != 2 {
-			t.Fatalf("并发后账单状态 = %s version = %d，期望 CONFIRMED/2，error=%v", currentBill.Status, currentBill.Version, err)
+		if err != nil || currentBill.Version != 2 {
+			t.Fatalf("并发后账单 version = %d，期望 2，error=%v", currentBill.Version, err)
 		}
 		currentInvoice, err := fixture.data.db.FinanceInvoice.Get(ctx, invoice.ID)
 		if err != nil || currentInvoice.Status != financeinvoiceent.StatusCANCELLED {

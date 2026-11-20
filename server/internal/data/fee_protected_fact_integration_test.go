@@ -15,8 +15,8 @@ import (
 )
 
 // TestFeeHasProtectedFinanceFactPostgres 验证账单级受保护财务事实判定：
-// 发票 ISSUED、核销 ACTIVE、对冲 CONFIRMED 才保护；取消/红冲发票、反转核销与对冲、
-// 草稿对冲、已取消账单均不保护；事实落在账单上，同账单其他费用同样受保护。
+// 活动的已开具发票、核销与对冲保护账单；作废/红冲发票或删除核销与对冲后释放。
+// 事实落在账单上，同账单其他费用同样受保护。
 func TestFeeHasProtectedFinanceFactPostgres(t *testing.T) {
 	if os.Getenv("RONCIN_INTEGRATION_DATABASE_SOURCE") == "" {
 		t.Skip("未配置专用 RONCIN_INTEGRATION_DATABASE_SOURCE")
@@ -133,7 +133,7 @@ func TestFeeHasProtectedFinanceFactPostgres(t *testing.T) {
 	t.Run("对冲状态", func(t *testing.T) {
 		feeID, bill := newBilledFee("net-confirmed")
 		f.createNetting("net-confirmed", "CONFIRMED", bill, "100", true)
-		expect("已确认对冲", feeID, true)
+		expect("对冲", feeID, true)
 
 	})
 	t.Run("账单级判定与已取消账单", func(t *testing.T) {

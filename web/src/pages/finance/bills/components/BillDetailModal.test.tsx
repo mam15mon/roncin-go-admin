@@ -2,10 +2,7 @@ import { renderWithApp } from '@root/tests/renderWithApp';
 import { act, fireEvent, screen } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  FinanceBillBusinessStatus,
-  FinanceBillStatus,
-} from '@/enums.generated';
+import { FinanceBillBusinessStatus } from '@/enums.generated';
 import { partnerServiceListPartnerAccounts } from '@/services/roncin/partnerService';
 import BillDetailModal from './BillDetailModal';
 
@@ -14,11 +11,10 @@ vi.mock('@/services/roncin/partnerService', () => ({
 }));
 
 describe('BillDetailModal 账单详情', () => {
-  it('有效账单状态与列表共用业务投影，取消保留终态，未投影不回退正常', async () => {
+  it('账单状态与列表共用业务投影，未投影不回退正常', async () => {
     const detail: API.FinanceBill = {
       id: 'bill-status',
       billNo: 'BILL-STATUS',
-      status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
       businessStatus:
         FinanceBillBusinessStatus.FINANCE_BILL_BUSINESS_STATUS_PARTIALLY_INVOICED,
       lines: [],

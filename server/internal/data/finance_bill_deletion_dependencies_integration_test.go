@@ -58,7 +58,7 @@ func requireBlockedBillDeletion(t *testing.T, data *Data, bill *ent.FinanceBill,
 		t.Fatalf("缺少影响范围或权限: %+v", problem.Metadata)
 	}
 	latest, err := data.db.FinanceBill.Get(ctx, bill.ID)
-	if err != nil || latest.Status != bill.Status || latest.Version != bill.Version {
+	if err != nil || latest.Version != bill.Version {
 		t.Fatalf("阻断后账单发生变化: %+v %v", latest, err)
 	}
 	count, err := data.db.FinanceBillLine.Query().Where(lineent.BillIDEQ(bill.ID), lineent.ActiveEQ(true)).Count(ctx)

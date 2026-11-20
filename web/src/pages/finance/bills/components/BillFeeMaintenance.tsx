@@ -17,7 +17,6 @@ import {
   ReasonButton,
   ResponsiveTable as Table,
 } from '@/components/ui';
-import { FinanceBillStatus } from '@/enums.generated';
 import { billFeeLockFactLabels } from '@/features/finance/bill-status';
 import { useAsyncGuard } from '@/hooks/useAsyncGuard';
 import {
@@ -43,7 +42,7 @@ export interface BillFeeMaintenanceProps {
 /**
  * 账单详情「费用维护」：在账单行表格上提供移除与添加费用。
  * 候选来自服务端（同公司、同方向、同币种、同结算单位的未建账费用，关键字与分页由服务端处理）；
- * 存在发票、核销、对冲（含草稿对冲）时置灰并说明原因，最终以服务端锁内复核为准。
+ * 存在发票、核销、对冲时置灰并说明原因，最终以服务端锁内复核为准。
  * 提交携带当前详情版本作为 expectedVersion，外部变动只提醒、不自动覆盖。
  */
 export default function BillFeeMaintenance({
@@ -61,15 +60,13 @@ export default function BillFeeMaintenance({
   const [selected, setSelected] = useState<string[]>([]);
   // 本人写入在途期间冻结变动提示，避免把本人写后的版本误报为外部变动。
   const [ownWritePending, setOwnWritePending] = useState(false);
-  const editable =
-    bill.status === FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED;
   const lockLabels = billFeeLockFactLabels(bill);
   const locked = lockLabels.length > 0;
   const activeLines = (bill.lines ?? []).filter((line) => line.active === true);
   const { changed } = useBillChangeNotice({
     billId: bill.id,
     version: bill.version,
-    enabled: editable,
+    enabled: true,
     ownWritePending,
   });
 
@@ -170,42 +167,38 @@ export default function BillFeeMaintenance({
       ? '账单至少保留一条费用；如需释放全部费用，请删除账单'
       : undefined;
 
-  const columns: TableColumnsType<API.FinanceBillLine> = editable
-    ? [
-        ...lineColumns,
-        {
-          title: '操作',
-          key: 'actions',
-          align: 'right',
-          fixed: 'right',
-          width: 80,
-          render: (_, line) =>
-            line.active === true && line.orderFeeId ? (
-              <Tooltip title={removeBlockedReason}>
-                <span>
-                  <AsyncPopconfirm
-                    title="确认从账单移除该费用？"
-                    description="只解除账单关联，费用本身不变，可重新建账。"
-                    disabled={Boolean(removeBlockedReason)}
-                    onConfirm={() => submit([], [line.orderFeeId as string])}
-                  >
-                    <Button
-                      type="link"
-                      size="small"
-                      danger
-                      disabled={
-                        Boolean(removeBlockedReason) || mutation.isPending
-                      }
-                    >
-                      移除
-                    </Button>
-                  </AsyncPopconfirm>
-                </span>
-              </Tooltip>
-            ) : null,
-        },
-      ]
-    : lineColumns;
+  const columns: TableColumnsType<API.FinanceBillLine> = [
+    ...lineColumns,
+    {
+      title: '操作',
+      key: 'actions',
+      align: 'right',
+      fixed: 'right',
+      width: 80,
+      render: (_, line) =>
+        line.active === true && line.orderFeeId ? (
+          <Tooltip title={removeBlockedReason}>
+            <span>
+              <AsyncPopconfirm
+                title="确认从账单移除该费用？"
+                description="只解除账单关联，费用本身不变，可重新建账。"
+                disabled={Boolean(removeBlockedReason)}
+                onConfirm={() => submit([], [line.orderFeeId as string])}
+              >
+                <Button
+                  type="link"
+                  size="small"
+                  danger
+                  disabled={Boolean(removeBlockedReason) || mutation.isPending}
+                >
+                  移除
+                </Button>
+              </AsyncPopconfirm>
+            </span>
+          </Tooltip>
+        ) : null,
+    },
+  ];
 
   const candidateColumns: TableColumnsType<API.FeeLedgerItem> = [
     { title: '订单编号', dataIndex: 'orderNo', width: 130 },
@@ -227,7 +220,7 @@ export default function BillFeeMaintenance({
 
   return (
     <>
-      {editable && changed && (
+      {changed && (
         <Alert
           type="warning"
           showIcon
@@ -242,21 +235,17 @@ export default function BillFeeMaintenance({
         />
       )}
       <Flex justify="space-between" align="center" style={{ marginBottom: 8 }}>
-        {editable ? (
-          <Space size={4}>
-            <ReasonButton
-              type="primary"
-              disabledReason={feeChangeBlockedReason}
-              disabled={mutation.isPending}
-              onClick={() => setPickerOpen(true)}
-            >
-              添加费用
-            </ReasonButton>
-            <HintTip content="增减费用不会改变到期日和账单汇率" />
-          </Space>
-        ) : (
-          <span />
-        )}
+        <Space size={4}>
+          <ReasonButton
+            type="primary"
+            disabledReason={feeChangeBlockedReason}
+            disabled={mutation.isPending}
+            onClick={() => setPickerOpen(true)}
+          >
+            添加费用
+          </ReasonButton>
+          <HintTip content="增减费用不会改变到期日和账单汇率" />
+        </Space>
         {toolbarExtra}
       </Flex>
       <Table<API.FinanceBillLine>

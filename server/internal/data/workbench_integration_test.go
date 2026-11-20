@@ -28,7 +28,7 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-// 工作台集成夹具：单一 SE 订单（应收 1000 / 应付 400 已确认费用）+ 一张已确认
+// 工作台集成夹具：单一 SE 订单（应收 1000 / 应付 400 费用）+ 一张
 // 应收账单（1000）+ 一张部分核销（400）的 ACTIVE 核销单，供门禁、预计机会、
 // 应收未结与财务摘要矩阵复用。
 type workbenchIntegrationFixture struct {
@@ -155,12 +155,11 @@ func newWorkbenchIntegrationFixture(t *testing.T) *workbenchIntegrationFixture {
 		t.Fatalf("创建测试应付费用: %v", err)
 	}
 
-	billCreate := data.db.FinanceBill.Create().
+	billCreate := data.db.FinanceBill.Create().SetCreatedBy(actor.ID).
 		SetOrganizationID(org.ID).
 		SetBillNo("WB-BILL-" + suffix).
 		SetIdempotencyKey("wb-bill-" + suffix).
 		SetDirection(financebillent.DirectionRECEIVABLE).
-		SetStatus(financebillent.StatusCONFIRMED).
 		SetSettlementPartyID(customer.ID).
 		SetSettlementPartyName(customer.LegalName).
 		SetCurrency("CNY").
@@ -174,8 +173,6 @@ func newWorkbenchIntegrationFixture(t *testing.T) *workbenchIntegrationFixture {
 		SetBaseCurrencyAmount("1000.00000000").
 		SetFeeCount(1).
 		SetBillDate(workbenchIntegrationDate).
-		SetConfirmedAt(time.Now().UTC()).
-		SetConfirmedBy(actor.ID).
 		SetVersion(1)
 	bill, saveErr := withTestFinanceBillSettlementAccountSnapshot(billCreate, uuid.New(), "CNY").Save(ctx)
 	if saveErr != nil {

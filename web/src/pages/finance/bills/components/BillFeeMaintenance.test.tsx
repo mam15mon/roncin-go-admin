@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FinanceBillFeeLockFact, FinanceBillStatus } from '@/enums.generated';
+import { FinanceBillFeeLockFact } from '@/enums.generated';
 import {
   settlementServiceGetBill,
   settlementServiceListBillFeeCandidates,
@@ -44,7 +44,6 @@ function wireBill(overrides: Partial<API.FinanceBill> = {}): API.FinanceBill {
   return {
     id: 'bill-1',
     billNo: 'BILL-1',
-    status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
     direction: 'RECEIVABLE',
     currency: 'USD',
     settlementPartyName: '客户甲',
@@ -146,14 +145,6 @@ describe('账单费用维护', () => {
     );
     expect(removeButtons()).toHaveLength(1);
     expect(removeButtons()[0]).toBeDisabled();
-  });
-
-  it('非已确认账单不提供费用维护', () => {
-    mount(wireBill({ status: FinanceBillStatus.FINANCE_BILL_STATUS_DRAFT }));
-    expect(removeButtons()).toHaveLength(0);
-    expect(
-      screen.queryByRole('button', { name: '添加费用' }),
-    ).not.toBeInTheDocument();
   });
 
   it('移除提交当前版本，成功后回传新账单', async () => {

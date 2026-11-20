@@ -52,7 +52,7 @@ func (f *reportFixture) cashflow(direction cash.Direction, date, amount string) 
 	return builder.SaveX(context.Background())
 }
 func (f *reportFixture) bill(due *string, total string) *ent.FinanceBill {
-	return withTestFinanceBillSettlementAccountSnapshot(f.d.db.FinanceBill.Create(), uuid.New(), "CNY").SetOrganizationID(f.org).SetBillNo("BILL-" + uuid.NewString()[:12]).SetIdempotencyKey(uuid.NewString()).SetDirection(billent.DirectionRECEIVABLE).SetStatus(billent.StatusCONFIRMED).SetConfirmedAt(time.Now()).SetConfirmedBy(f.actor).SetSettlementPartyID(f.party).SetSettlementPartyName("报表结算单位").SetCurrency("CNY").SetBaseCurrency("CNY").SetExchangeRate("1").SetExchangeRateSource(billent.ExchangeRateSourceSYSTEM).SetExchangeRateDate("2026-02-01").SetTotalAmount(total).SetNetAmount(total).SetTaxAmount("0").SetBaseCurrencyAmount(total).SetFeeCount(1).SetBillDate("2026-02-01").SetNillableDueDate(due).SetVersion(1).SaveX(context.Background())
+	return withTestFinanceBillSettlementAccountSnapshot(f.d.db.FinanceBill.Create().SetCreatedBy(f.actor), uuid.New(), "CNY").SetOrganizationID(f.org).SetBillNo("BILL-" + uuid.NewString()[:12]).SetIdempotencyKey(uuid.NewString()).SetDirection(billent.DirectionRECEIVABLE).SetSettlementPartyID(f.party).SetSettlementPartyName("报表结算单位").SetCurrency("CNY").SetBaseCurrency("CNY").SetExchangeRate("1").SetExchangeRateSource(billent.ExchangeRateSourceSYSTEM).SetExchangeRateDate("2026-02-01").SetTotalAmount(total).SetNetAmount(total).SetTaxAmount("0").SetBaseCurrencyAmount(total).SetFeeCount(1).SetBillDate("2026-02-01").SetNillableDueDate(due).SetVersion(1).SaveX(context.Background())
 }
 
 func TestFinanceReportProfitPostgres(t *testing.T) {

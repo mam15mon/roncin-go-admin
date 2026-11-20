@@ -332,7 +332,7 @@ func TestFinanceBillCreateSharedTransactionPostgres(t *testing.T) {
 		fixture.requireRolledBackState(feeID)
 	})
 
-	t.Run("草稿换账户由事务重读并生成新快照", func(t *testing.T) {
+	t.Run("账单换账户由事务重读并生成新快照", func(t *testing.T) {
 		fixture := newFinanceBillPostgresFixture(t, data)
 		feeID := fixture.createUnbilledFee("account-update")
 		usecase := fixture.newUsecase(NewFinanceBillRepo(data))
@@ -340,7 +340,7 @@ func TestFinanceBillCreateSharedTransactionPostgres(t *testing.T) {
 			FeeIDs: []uuid.UUID{feeID}, BillDate: financeBillIntegrationDate, IdempotencyKey: "bill-account-update-" + fixture.suffix, SettlementAccountID: fixture.accountID,
 		})
 		if err != nil {
-			t.Fatalf("创建草稿账单失败: %v", err)
+			t.Fatalf("创建账单失败: %v", err)
 		}
 		replacement, err := data.db.PartnerAccount.Create().SetPartnerID(fixture.partnerID).SetName("更新后真实账户").SetAccountHolder("更新后真实户名").SetBankName("更新后真实银行").SetAccountNo("UPDATED-ACCOUNT").SetCurrency("CNY").SetUsage(partneraccountent.UsageRECEIVABLE).SetEnabled(true).Save(context.Background())
 		if err != nil {

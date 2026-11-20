@@ -27,7 +27,6 @@ func (s *SettlementService) ListBills(ctx context.Context, request *v1.ListBills
 	filter := biz.FinanceBillFilter{
 		Page: page, PageSize: pageSize, Keyword: financeOptionalString(request.Keyword),
 		Direction:     biz.OrderFeeDirection(strings.ToUpper(financeOptionalString(request.Direction))),
-		Status:        financeBillStatusFromAPI(request.Status),
 		Currency:      strings.ToUpper(financeOptionalString(request.Currency)),
 		BillDateFrom:  financeOptionalString(request.BillDateFrom),
 		BillDateTo:    financeOptionalString(request.BillDateTo),
@@ -140,9 +139,6 @@ func (s *SettlementService) ListBillSettlementAccountUpdateCandidates(ctx contex
 	bill, err := s.billUsecase.Get(ctx, organizationIDs, billID)
 	if err != nil {
 		return nil, err
-	}
-	if bill.Status != biz.FinanceBillConfirmed {
-		return nil, biz.ErrFinanceBillInvalidTransition
 	}
 	// 普通账单的费用币种是不可变边界；改账户只能查询账单自身币种的候选。
 	items, err := s.accountUsecase.List(ctx, bill.OrganizationID, bill.SettlementPartyID, biz.PartnerAccountFilter{Enabled: boolPointer(true), Currency: bill.Currency})
@@ -536,14 +532,13 @@ func financeBillToAPI(item *biz.FinanceBill) *v1.FinanceBill {
 		})
 	}
 	return &v1.FinanceBill{
-		Id: item.ID.String(), BillNo: item.BillNo, Direction: string(item.Direction), Status: financeBillStatusToAPI(item.Status),
+		Id: item.ID.String(), BillNo: item.BillNo, Direction: string(item.Direction),
 		OrganizationId: item.OrganizationID.String(), OrganizationName: item.OrganizationName,
 		SettlementPartyId: item.SettlementPartyID.String(), SettlementPartyName: item.SettlementPartyName,
 		SettlementAccountId: item.SettlementAccountID.String(), SettlementAccountName: item.SettlementAccountName, SettlementAccountHolder: item.SettlementAccountHolder, SettlementBankName: item.SettlementBankName, SettlementBankAccount: item.SettlementBankAccount, SettlementAccountCurrency: item.SettlementAccountCurrency, SettlementSwiftCode: item.SettlementSwiftCode,
 		Currency: item.Currency, BaseCurrency: item.BaseCurrency, TotalAmount: item.TotalAmount.StringFixed(8), NetAmount: item.NetAmount.StringFixed(8),
 		TaxAmount: item.TaxAmount.StringFixed(8), BaseCurrencyAmount: item.BaseCurrencyAmount.StringFixed(8), FeeCount: int32(item.FeeCount),
 		BillDate: item.BillDate, DueDate: item.DueDate, Note: item.Note, Version: item.Version,
-		ConfirmedAt: financeTime(item.ConfirmedAt), ConfirmedBy: uuidStringPtr(item.ConfirmedBy),
 		Lines:     lines,
 		CreatedAt: item.CreatedAt.UTC().Format(time.RFC3339), UpdatedAt: item.UpdatedAt.UTC().Format(time.RFC3339),
 		VerifiedAmount: item.VerifiedAmount.StringFixed(8), UnverifiedAmount: item.UnverifiedAmount.StringFixed(8), NettedAmount: item.NettedAmount.StringFixed(8),

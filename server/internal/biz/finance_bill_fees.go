@@ -177,9 +177,6 @@ func (uc *FinanceBillUsecase) ListFeeCandidates(ctx context.Context, organizatio
 	if err != nil {
 		return nil, err
 	}
-	if bill.Status != FinanceBillConfirmed {
-		return nil, ErrFinanceBillInvalidTransition
-	}
 	result, err := uc.repo.ListBillFeeCandidates(ctx, bill, filter)
 	if err != nil {
 		return nil, err

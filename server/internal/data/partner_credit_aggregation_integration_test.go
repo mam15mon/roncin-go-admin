@@ -21,6 +21,7 @@ type creditPartnerFixture struct {
 	data           *Data
 	repo           *financeBillRepo
 	organizationID uuid.UUID
+	actorID        uuid.UUID
 	baseCurrency   string
 	suffix         string
 }
@@ -38,7 +39,8 @@ func newCreditPartnerFixture(t *testing.T, data *Data) *creditPartnerFixture {
 	if err != nil {
 		t.Fatalf("创建测试组织: %v", err)
 	}
-	return &creditPartnerFixture{t: t, data: data, repo: NewFinanceBillRepo(data).(*financeBillRepo), organizationID: organization.ID, baseCurrency: "CNY", suffix: suffix}
+	actor := data.db.User.Create().SetDisplayName("信用聚合操作者-" + suffix).SaveX(ctx)
+	return &creditPartnerFixture{actorID: actor.ID, t: t, data: data, repo: NewFinanceBillRepo(data).(*financeBillRepo), organizationID: organization.ID, baseCurrency: "CNY", suffix: suffix}
 }
 
 // newCreditPartner 创建带客户角色的往来户，返回 (partnerID, roleID)。
@@ -72,16 +74,15 @@ func (f *creditPartnerFixture) newSettlementRule(roleID uuid.UUID, creditLimitMi
 	}
 }
 
-// newConfirmedBill 创建指定方向与状态的账单（金额为折本币总额）。
-func (f *creditPartnerFixture) newConfirmedBill(key string, partyID uuid.UUID, partyName string, direction financebillent.Direction, status financebillent.Status, amount string) *ent.FinanceBill {
+// newConfirmedBill 创建指定方向的账单（金额为折本币总额）。
+func (f *creditPartnerFixture) newConfirmedBill(key string, partyID uuid.UUID, partyName string, direction financebillent.Direction, amount string) *ent.FinanceBill {
 	f.t.Helper()
 	ctx := context.Background()
-	bill := f.data.db.FinanceBill.Create().
+	bill := f.data.db.FinanceBill.Create().SetCreatedBy(f.actorID).
 		SetOrganizationID(f.organizationID).
 		SetBillNo("BILL-" + key + "-" + f.suffix).
 		SetIdempotencyKey("bill-credit-" + key + "-" + f.suffix).
 		SetDirection(direction).
-		SetStatus(status).
 		SetSettlementPartyID(partyID).
 		SetSettlementPartyName(partyName).
 		SetCurrency("CNY").
@@ -179,23 +180,22 @@ func TestPartnerCreditAggregationPostgres(t *testing.T) {
 	termsA := 45
 	fixture.newSettlementRule(roleA, &creditA, &creditCurrency, &termsA)
 
-	// 已结清 800 + 部分核销 500（余额 400）参与聚合；草稿与应付不参与。
-	settledBill := fixture.newConfirmedBill("settled-a", partnerA, "信用客户A", financebillent.DirectionRECEIVABLE, financebillent.StatusCONFIRMED, "800.00000000")
+	// 已结清 800 + 部分核销 500（余额 400）参与聚合；应付不参与。
+	settledBill := fixture.newConfirmedBill("settled-a", partnerA, "信用客户A", financebillent.DirectionRECEIVABLE, "800.00000000")
 	fixture.settleBill("settled-a", settledBill, "800.00000000")
-	partialBill := fixture.newConfirmedBill("partial-a", partnerA, "信用客户A", financebillent.DirectionRECEIVABLE, financebillent.StatusCONFIRMED, "500.00000000")
+	partialBill := fixture.newConfirmedBill("partial-a", partnerA, "信用客户A", financebillent.DirectionRECEIVABLE, "500.00000000")
 	fixture.settleBill("partial-a", partialBill, "100.00000000")
-	fixture.newConfirmedBill("draft-a", partnerA, "信用客户A", financebillent.DirectionRECEIVABLE, financebillent.StatusDRAFT, "5000.00000000")
-	fixture.newConfirmedBill("payable-a", partnerA, "信用客户A", financebillent.DirectionPAYABLE, financebillent.StatusCONFIRMED, "300.00000000")
+	fixture.newConfirmedBill("payable-a", partnerA, "信用客户A", financebillent.DirectionPAYABLE, "300.00000000")
 
 	// 客户 B：额度 100、余额 150，判定超额。
 	partnerB, roleB := fixture.newCreditPartner("信用客户B")
 	creditB := int64(10000)
 	fixture.newSettlementRule(roleB, &creditB, &creditCurrency, nil)
-	fixture.newConfirmedBill("bill-b", partnerB, "信用客户B", financebillent.DirectionRECEIVABLE, financebillent.StatusCONFIRMED, "150.00000000")
+	fixture.newConfirmedBill("bill-b", partnerB, "信用客户B", financebillent.DirectionRECEIVABLE, "150.00000000")
 
 	// 客户 C：无客户角色规则，不参与超额判定。
 	partnerC, _ := fixture.newCreditPartner("信用客户C")
-	fixture.newConfirmedBill("bill-c", partnerC, "信用客户C", financebillent.DirectionRECEIVABLE, financebillent.StatusCONFIRMED, "500.00000000")
+	fixture.newConfirmedBill("bill-c", partnerC, "信用客户C", financebillent.DirectionRECEIVABLE, "500.00000000")
 
 	amountA, err := fixture.repo.GetPartnerUnsettledReceivableBaseAmount(ctx, fixture.organizationID, partnerA)
 	if err != nil {

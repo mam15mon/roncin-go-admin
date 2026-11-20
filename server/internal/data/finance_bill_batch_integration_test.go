@@ -88,7 +88,7 @@ func TestFinanceBillBatchCreatePostgres(t *testing.T) {
 			if group.Err != nil {
 				t.Fatalf("混合方向各组应成功: %v", group.Err)
 			}
-			if group.Bill.Status != biz.FinanceBillConfirmed || len(group.Bill.Lines) != 1 || group.Bill.BatchID == nil || *group.Bill.BatchID != result.Batch.ID {
+			if len(group.Bill.Lines) != 1 || group.Bill.BatchID == nil || *group.Bill.BatchID != result.Batch.ID {
 				t.Fatalf("组账单字段错误: %#v", group.Bill)
 			}
 			directions[group.Bill.Direction]++
@@ -159,7 +159,7 @@ func TestFinanceBillBatchCreatePostgres(t *testing.T) {
 		if _, err := data.db.ExchangeRateSetting.UpdateOneID(settingID).SetIsActive(true).Save(ctx); err != nil {
 			t.Fatal(err)
 		}
-		// 另一位财务接手重试：批次创建者不变，新增成功组的确认人及经济重算操作者取本次实际人员。
+		// 另一位财务接手重试：批次创建者不变，新增成功组的建账人及经济重算操作者取本次实际人员。
 		second, err := usecase.CreateBatch(ctx, fixture.organizationID, fixture.actorID, input)
 		if err != nil {
 			t.Fatalf("同键重试失败: %v", err)
@@ -174,11 +174,11 @@ func TestFinanceBillBatchCreatePostgres(t *testing.T) {
 			if key != usdGroupKey && (group.Bill.ID != cnyBill.ID || group.Bill.BillNo != cnyBill.BillNo || group.Bill.Version != cnyBill.Version) {
 				t.Fatalf("已成功组应原样返回: before=%#v after=%#v", cnyBill, group.Bill)
 			}
-			if key == usdGroupKey && (group.Bill.ConfirmedBy == nil || *group.Bill.ConfirmedBy != fixture.actorID) {
-				t.Fatalf("重试新建组应记录本次实际创建人: %#v", group.Bill.ConfirmedBy)
+			if key == usdGroupKey && (group.Bill.CreatedBy != fixture.actorID) {
+				t.Fatalf("重试新建组应记录本次实际创建人: %#v", group.Bill.CreatedBy)
 			}
-			if key != usdGroupKey && (group.Bill.ConfirmedBy == nil || *group.Bill.ConfirmedBy != fixture.actorUserID) {
-				t.Fatalf("已有成功组的确认人不随重试变化: %#v", group.Bill.ConfirmedBy)
+			if key != usdGroupKey && (group.Bill.CreatedBy != fixture.actorUserID) {
+				t.Fatalf("已有成功组的建账人不随重试变化: %#v", group.Bill.CreatedBy)
 			}
 		}
 		totals := second.Batch.BaseTotals
@@ -658,9 +658,9 @@ func TestFinanceBillBatchNettingCreatePostgres(t *testing.T) {
 		}
 		directions := map[biz.OrderFeeDirection]uuid.UUID{}
 		for _, bill := range batch.Bills {
-			// 账单免人工确认：批量创建即为已确认，确认人为批次创建人。
-			if bill.Status != biz.FinanceBillConfirmed || bill.ConfirmedBy == nil || *bill.ConfirmedBy != fixture.actorUserID || bill.ConfirmedAt == nil {
-				t.Fatalf("批量创建的账单应直接为已确认: %#v", bill)
+			// 批量创建记录当前实际建账人。
+			if bill.CreatedBy != fixture.actorUserID {
+				t.Fatalf("批量创建的账单应记录实际建账人: %#v", bill)
 			}
 			directions[bill.Direction] = bill.ID
 		}

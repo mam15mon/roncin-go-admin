@@ -108,10 +108,10 @@ type SettlementServiceClient interface {
 	// ListBillFeeCandidates 返回可加入指定账单的未建账费用：同公司、同收付方向、同币种与本币、同结算单位，
 	// 服务端关键字（费用代码、费用名称、订单号）过滤并分页。
 	ListBillFeeCandidates(ctx context.Context, in *ListBillFeeCandidatesRequest, opts ...grpc.CallOption) (*ListBillFeeCandidatesResponse, error)
-	// UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
+	// UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲时拒绝，
 	// 不允许移除最后一条费用（释放全部费用请删除账单）。
 	UpdateBillFees(ctx context.Context, in *UpdateBillFeesRequest, opts ...grpc.CallOption) (*UpdateBillFeesResponse, error)
-	// DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
+	// DeleteBill 在账单无有效下游依赖时物理删除账单并释放费用。
 	DeleteBill(ctx context.Context, in *DeleteBillRequest, opts ...grpc.CallOption) (*DeleteBillResponse, error)
 	ListInvoices(ctx context.Context, in *ListInvoicesRequest, opts ...grpc.CallOption) (*ListInvoicesResponse, error)
 	ListInvoiceCreationBills(ctx context.Context, in *ListInvoiceCreationBillsRequest, opts ...grpc.CallOption) (*ListInvoiceCreationBillsResponse, error)
@@ -793,10 +793,10 @@ type SettlementServiceServer interface {
 	// ListBillFeeCandidates 返回可加入指定账单的未建账费用：同公司、同收付方向、同币种与本币、同结算单位，
 	// 服务端关键字（费用代码、费用名称、订单号）过滤并分页。
 	ListBillFeeCandidates(context.Context, *ListBillFeeCandidatesRequest) (*ListBillFeeCandidatesResponse, error)
-	// UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
+	// UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲时拒绝，
 	// 不允许移除最后一条费用（释放全部费用请删除账单）。
 	UpdateBillFees(context.Context, *UpdateBillFeesRequest) (*UpdateBillFeesResponse, error)
-	// DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
+	// DeleteBill 在账单无有效下游依赖时物理删除账单并释放费用。
 	DeleteBill(context.Context, *DeleteBillRequest) (*DeleteBillResponse, error)
 	ListInvoices(context.Context, *ListInvoicesRequest) (*ListInvoicesResponse, error)
 	ListInvoiceCreationBills(context.Context, *ListInvoiceCreationBillsRequest) (*ListInvoiceCreationBillsResponse, error)

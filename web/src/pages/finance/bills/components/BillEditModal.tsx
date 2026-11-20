@@ -23,7 +23,7 @@ import {
   HintTip,
   QuickCreateSelectFooter,
 } from '@/components/ui';
-import { FinanceBillStatus, PartnerRoleType } from '@/enums.generated';
+import { PartnerRoleType } from '@/enums.generated';
 import {
   BillDueSettings,
   BillTermsCreditWarnings,
@@ -83,9 +83,7 @@ export default function BillEditModal({
   const initializedAccount = useRef<string | undefined>(undefined);
   const requestIdentity = open ? editing?.id : undefined;
   const fieldsProtected = isBillFieldProtected(editing);
-  const protectedFactText = billFeeLockFactLabels(editing)
-    .filter((label) => label !== '草稿对冲')
-    .join('、');
+  const protectedFactText = billFeeLockFactLabels(editing).join('、');
   const dueMode = Form.useWatch('dueMode', { form, preserve: true });
   const paymentTermsDays = Form.useWatch('paymentTermsDays', {
     form,
@@ -161,7 +159,6 @@ export default function BillEditModal({
             pageSize: 1,
             settlementPartyId,
             direction: 'RECEIVABLE',
-            status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
             onlyUnsettled: true,
           },
           { signal, skipErrorHandler: true },

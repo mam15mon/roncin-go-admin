@@ -80,7 +80,7 @@ describe('日常账单业务状态', () => {
       onOpenDetail: () => {},
       onDeleteBill: () => {},
     });
-    const column = columns.find((col) => col.dataIndex === 'status');
+    const column = columns.find((col) => col.dataIndex === 'businessStatus');
     const renderCell = column?.render as (
       value: unknown,
       row: API.FinanceBill,

@@ -192,7 +192,6 @@ type WorkbenchMyReceivable struct {
 	BillDate            *string
 	DueDate             *string
 	OverdueDays         int32
-	ConfirmedAt         time.Time
 }
 
 // WorkbenchOrderFilter 是本人近期订单的服务端分页参数。

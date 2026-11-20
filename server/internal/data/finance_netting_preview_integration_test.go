@@ -20,12 +20,11 @@ import (
 )
 
 func nettingPreviewTestBill(f *financeBillPostgresFixture, label string, direction billent.Direction, currency string, partyID uuid.UUID) *ent.FinanceBillCreate {
-	return withTestFinanceBillSettlementAccountSnapshot(f.data.db.FinanceBill.Create().
+	return withTestFinanceBillSettlementAccountSnapshot(f.data.db.FinanceBill.Create().SetCreatedBy(f.actorID).
 		SetOrganizationID(f.organizationID).
 		SetBillNo("PREVIEW-"+label+"-"+f.suffix).
 		SetIdempotencyKey("preview-"+label+"-"+f.suffix).
 		SetDirection(direction).
-		SetStatus(billent.StatusCONFIRMED).
 		SetSettlementPartyID(partyID).
 		SetSettlementPartyName("预览候选测试单位").
 		SetCurrency(currency).

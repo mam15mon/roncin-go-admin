@@ -149,10 +149,9 @@ func billInvoiceProgressPredicate(progress biz.FinanceBillInvoiceProgress) predi
 }
 
 // billCompletedPredicate 与 biz.ResolveFinanceBillProgress 的完成判定同源：
-// 已确认，且零额账单，或结算净额与开票额均等于总额。
+// 零额账单，或结算净额与开票额均等于总额。
 func billCompletedPredicate(completed bool) predicate.FinanceBill {
 	done := financebillent.And(
-		financebillent.StatusEQ(financebillent.StatusCONFIRMED),
 		billAmountPredicate(func(builder *entsql.Builder, total, billID string) {
 			builder.Ident(total)
 			builder.WriteString(" = 0 OR (")
@@ -257,7 +256,6 @@ func partnerCreditSummaries(ctx context.Context, client *ent.Client, organizatio
 		financebillent.OrganizationIDEQ(organizationID),
 		financebillent.SettlementPartyIDIn(partnerIDs...),
 		financebillent.DirectionEQ(financebillent.DirectionRECEIVABLE),
-		financebillent.StatusEQ(financebillent.StatusCONFIRMED),
 		billUnsettledPredicate(),
 	}
 	grossRows := make([]unsettledReceivablePartyRow, 0)
@@ -328,7 +326,6 @@ func partnerCreditSummaries(ctx context.Context, client *ent.Client, organizatio
 func billOverduePredicate(businessDate string) predicate.FinanceBill {
 	return financebillent.And(
 		financebillent.DirectionEQ(financebillent.DirectionRECEIVABLE),
-		financebillent.StatusEQ(financebillent.StatusCONFIRMED),
 		financebillent.DueDateNotNil(),
 		financebillent.DueDateNEQ(""),
 		financebillent.DueDateLT(businessDate),

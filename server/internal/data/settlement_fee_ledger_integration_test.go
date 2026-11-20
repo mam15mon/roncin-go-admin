@@ -111,12 +111,11 @@ func (f *feeLedgerPostgresFixture) createLedgerFee(key, total string) uuid.UUID 
 func (f *feeLedgerPostgresFixture) createConfirmedBill(key, total, billDate string) *ent.FinanceBill {
 	f.t.Helper()
 	total8 := decimal.RequireFromString(total).StringFixed(8)
-	create := f.data.db.FinanceBill.Create().
+	create := f.data.db.FinanceBill.Create().SetCreatedBy(f.actorID).
 		SetOrganizationID(f.organizationID).
 		SetBillNo("BILL-LEDGER-" + key + "-" + f.suffix).
 		SetIdempotencyKey("bill-ledger-" + key + "-" + f.suffix).
 		SetDirection(financebillent.DirectionRECEIVABLE).
-		SetStatus(financebillent.StatusCONFIRMED).
 		SetSettlementPartyID(f.partnerID).
 		SetSettlementPartyName("账单事务测试客户-" + f.suffix).
 		SetCurrency("CNY").
@@ -403,16 +402,15 @@ func TestFeeLedgerNettingSettlementConsistencyPostgres(t *testing.T) {
 		openDate := "2026-08-01"
 		settledAmount := "10"
 
-		// 201 张已确认且全额结清的账单，加上 1 张日期更早（排序在已结清之后）的未结清账单。
+		// 201 张全额结清的账单，加上 1 张日期更早（排序在已结清之后）的未结清账单。
 		settledBills := make([]*ent.FinanceBill, 0, settledCount)
 		billBulk := make([]*ent.FinanceBillCreate, 0, settledCount)
 		for i := 0; i < settledCount; i++ {
-			create := data.db.FinanceBill.Create().
+			create := data.db.FinanceBill.Create().SetCreatedBy(fixture.actorID).
 				SetOrganizationID(fixture.organizationID).
 				SetBillNo(fmt.Sprintf("BILL-CAND-SETTLED-%03d-%s", i, fixture.suffix)).
 				SetIdempotencyKey(fmt.Sprintf("bill-cand-settled-%03d-%s", i, fixture.suffix)).
 				SetDirection(financebillent.DirectionRECEIVABLE).
-				SetStatus(financebillent.StatusCONFIRMED).
 				SetSettlementPartyID(fixture.partnerID).
 				SetSettlementPartyName("账单事务测试客户-" + fixture.suffix).
 				SetCurrency("CNY").

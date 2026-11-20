@@ -158,7 +158,7 @@ func (r *verificationRepo) ListCashflowCandidates(ctx context.Context, organizat
 func (r *verificationRepo) ListBillCandidates(ctx context.Context, organizationID uuid.UUID, filter biz.VerificationCreationCandidateFilter) (*biz.FinanceBillListResult, error) {
 	return (&financeBillRepo{data: r.data}).List(ctx, []uuid.UUID{organizationID}, biz.FinanceBillFilter{
 		Page: filter.Page, PageSize: filter.PageSize, Keyword: filter.Keyword,
-		Direction: filter.Direction, Status: biz.FinanceBillConfirmed,
+		Direction:         filter.Direction,
 		SettlementPartyID: &filter.SettlementPartyID, Currency: filter.Currency, OnlyUnsettled: true,
 		VerificationReady: true,
 	})
@@ -302,7 +302,7 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 		}
 		for i, x := range v.Allocations {
 			c, b := cm[x.CashflowID], bm[x.BillID]
-			if c == nil || b == nil || b.Status != bill.StatusCONFIRMED {
+			if c == nil || b == nil {
 				return biz.ErrVerificationBalance
 			}
 			billTotal, parseErr := decimalOf(b.TotalAmount)
@@ -313,7 +313,7 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 			for _, fact := range invoiceFacts[b.ID] {
 				exempt = exempt || fact == biz.FinanceBillFeeLockInvoiceExemption
 			}
-			_, invoiceProgress, _ := biz.ResolveFinanceBillProgress(biz.FinanceBillStatus(b.Status), billTotal, decimal.Zero, invoiced[b.ID].Round(8), exempt)
+			_, invoiceProgress, _ := biz.ResolveFinanceBillProgress(billTotal, decimal.Zero, invoiced[b.ID].Round(8), exempt)
 			if !biz.CanVerifyFinanceBillInvoiceProgress(invoiceProgress) {
 				return biz.ErrVerificationInvoiceRequired
 			}

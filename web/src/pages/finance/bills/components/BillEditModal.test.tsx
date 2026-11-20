@@ -118,7 +118,7 @@ describe('BillEditModal 结算账户候选', () => {
     mocks.accounts.mockReset();
   });
 
-  it('按草稿账单 ID 加载 update 候选，切换账单后不消费旧响应', async () => {
+  it('按账单 ID 加载 update 候选，切换账单后不消费旧响应', async () => {
     let resolveA: ((value: unknown) => void) | undefined;
     mocks.accounts.mockImplementation(({ billId }) =>
       billId === 'bill-a'

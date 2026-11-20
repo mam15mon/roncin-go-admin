@@ -51,7 +51,7 @@ func (r *financeBillRepo) Create(ctx context.Context, bill *biz.FinanceBill, aud
 			}
 		}
 		// 关联资格在插入账单行前锁内复核（费用行已 ForUpdate）：存在有效账单关联
-		// （活动账单行，含草稿账单）即视为已建账。
+		// （活动账单行）即视为已建账。
 		occupied, err := tx.FinanceBillLine.Query().Where(financebilllineent.OrderFeeIDIn(feeIDs...), effectiveBillLinePredicate()).Exist(ctx)
 		if err != nil {
 			return err
@@ -62,7 +62,7 @@ func (r *financeBillRepo) Create(ctx context.Context, bill *biz.FinanceBill, aud
 		if err = hydrateFinanceBillSettlementAccount(ctx, tx, bill); err != nil {
 			return err
 		}
-		if bill.ConfirmedBy == nil || *bill.ConfirmedBy == uuid.Nil {
+		if bill.CreatedBy == uuid.Nil {
 			return biz.ErrFinanceBillInvalidArgument
 		}
 		now := time.Now().UTC()
@@ -77,8 +77,8 @@ func (r *financeBillRepo) Create(ctx context.Context, bill *biz.FinanceBill, aud
 		_, err = tx.FinanceBill.Create().
 			SetID(bill.ID).SetOrganizationID(bill.OrganizationID).SetBillNo(bill.BillNo).SetIdempotencyKey(bill.IdempotencyKey).
 			SetPurpose(financebillent.Purpose(bill.Purpose)).SetDirection(financebillent.Direction(bill.Direction)).
-			// 账单免人工确认：创建即为已确认，创建人即确认人。
-			SetStatus(financebillent.StatusCONFIRMED).SetConfirmedAt(now).SetConfirmedBy(*bill.ConfirmedBy).
+			// 记录实际建账人，创建后保持不变。
+			SetCreatedBy(bill.CreatedBy).
 			SetNillableBatchID(bill.BatchID).
 			SetSettlementPartyID(bill.SettlementPartyID).SetSettlementPartyName(bill.SettlementPartyName).
 			SetSettlementAccountID(bill.SettlementAccountID).SetSettlementAccountName(bill.SettlementAccountName).SetSettlementAccountHolder(bill.SettlementAccountHolder).SetSettlementBankName(bill.SettlementBankName).SetSettlementBankAccount(bill.SettlementBankAccount).SetSettlementAccountCurrency(bill.SettlementAccountCurrency).SetSettlementSwiftCode(bill.SettlementSwiftCode).SetNillableEstimatedInvoiceCurrency(bill.EstimatedInvoiceCurrency).SetNillableEstimatedInvoiceRate(financeDecimalString(bill.EstimatedInvoiceRate, 8)).SetNillableEstimatedInvoiceAmount(financeDecimalString(bill.EstimatedInvoiceAmount, 8)).
@@ -136,9 +136,6 @@ func (r *financeBillRepo) Update(ctx context.Context, organizationIDs []uuid.UUI
 		}
 		if item.Version != input.ExpectedVersion {
 			return biz.ErrFinanceBillVersionConflict
-		}
-		if item.Status != financebillent.StatusCONFIRMED {
-			return biz.ErrFinanceBillInvalidTransition
 		}
 		// 锁内复核受保护事实：用例按快照决定是否重算，仓储以锁内最新事实兜底。
 		financeProtected, err := billHasProtectedFinanceFact(ctx, tx.Client(), input.ID)

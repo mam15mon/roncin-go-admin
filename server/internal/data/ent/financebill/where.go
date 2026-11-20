@@ -231,14 +231,9 @@ func Version(v uint64) predicate.FinanceBill {
 	return predicate.FinanceBill(sql.FieldEQ(FieldVersion, v))
 }
 
-// ConfirmedAt applies equality check predicate on the "confirmed_at" field. It's identical to ConfirmedAtEQ.
-func ConfirmedAt(v time.Time) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldEQ(FieldConfirmedAt, v))
-}
-
-// ConfirmedBy applies equality check predicate on the "confirmed_by" field. It's identical to ConfirmedByEQ.
-func ConfirmedBy(v uuid.UUID) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldEQ(FieldConfirmedBy, v))
+// CreatedBy applies equality check predicate on the "created_by" field. It's identical to CreatedByEQ.
+func CreatedBy(v uuid.UUID) predicate.FinanceBill {
+	return predicate.FinanceBill(sql.FieldEQ(FieldCreatedBy, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -604,26 +599,6 @@ func DirectionIn(vs ...Direction) predicate.FinanceBill {
 // DirectionNotIn applies the NotIn predicate on the "direction" field.
 func DirectionNotIn(vs ...Direction) predicate.FinanceBill {
 	return predicate.FinanceBill(sql.FieldNotIn(FieldDirection, vs...))
-}
-
-// StatusEQ applies the EQ predicate on the "status" field.
-func StatusEQ(v Status) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldEQ(FieldStatus, v))
-}
-
-// StatusNEQ applies the NEQ predicate on the "status" field.
-func StatusNEQ(v Status) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldNEQ(FieldStatus, v))
-}
-
-// StatusIn applies the In predicate on the "status" field.
-func StatusIn(vs ...Status) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldIn(FieldStatus, vs...))
-}
-
-// StatusNotIn applies the NotIn predicate on the "status" field.
-func StatusNotIn(vs ...Status) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldNotIn(FieldStatus, vs...))
 }
 
 // SettlementPartyIDEQ applies the EQ predicate on the "settlement_party_id" field.
@@ -2386,84 +2361,24 @@ func VersionLTE(v uint64) predicate.FinanceBill {
 	return predicate.FinanceBill(sql.FieldLTE(FieldVersion, v))
 }
 
-// ConfirmedAtEQ applies the EQ predicate on the "confirmed_at" field.
-func ConfirmedAtEQ(v time.Time) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldEQ(FieldConfirmedAt, v))
+// CreatedByEQ applies the EQ predicate on the "created_by" field.
+func CreatedByEQ(v uuid.UUID) predicate.FinanceBill {
+	return predicate.FinanceBill(sql.FieldEQ(FieldCreatedBy, v))
 }
 
-// ConfirmedAtNEQ applies the NEQ predicate on the "confirmed_at" field.
-func ConfirmedAtNEQ(v time.Time) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldNEQ(FieldConfirmedAt, v))
+// CreatedByNEQ applies the NEQ predicate on the "created_by" field.
+func CreatedByNEQ(v uuid.UUID) predicate.FinanceBill {
+	return predicate.FinanceBill(sql.FieldNEQ(FieldCreatedBy, v))
 }
 
-// ConfirmedAtIn applies the In predicate on the "confirmed_at" field.
-func ConfirmedAtIn(vs ...time.Time) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldIn(FieldConfirmedAt, vs...))
+// CreatedByIn applies the In predicate on the "created_by" field.
+func CreatedByIn(vs ...uuid.UUID) predicate.FinanceBill {
+	return predicate.FinanceBill(sql.FieldIn(FieldCreatedBy, vs...))
 }
 
-// ConfirmedAtNotIn applies the NotIn predicate on the "confirmed_at" field.
-func ConfirmedAtNotIn(vs ...time.Time) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldNotIn(FieldConfirmedAt, vs...))
-}
-
-// ConfirmedAtGT applies the GT predicate on the "confirmed_at" field.
-func ConfirmedAtGT(v time.Time) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldGT(FieldConfirmedAt, v))
-}
-
-// ConfirmedAtGTE applies the GTE predicate on the "confirmed_at" field.
-func ConfirmedAtGTE(v time.Time) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldGTE(FieldConfirmedAt, v))
-}
-
-// ConfirmedAtLT applies the LT predicate on the "confirmed_at" field.
-func ConfirmedAtLT(v time.Time) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldLT(FieldConfirmedAt, v))
-}
-
-// ConfirmedAtLTE applies the LTE predicate on the "confirmed_at" field.
-func ConfirmedAtLTE(v time.Time) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldLTE(FieldConfirmedAt, v))
-}
-
-// ConfirmedAtIsNil applies the IsNil predicate on the "confirmed_at" field.
-func ConfirmedAtIsNil() predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldIsNull(FieldConfirmedAt))
-}
-
-// ConfirmedAtNotNil applies the NotNil predicate on the "confirmed_at" field.
-func ConfirmedAtNotNil() predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldNotNull(FieldConfirmedAt))
-}
-
-// ConfirmedByEQ applies the EQ predicate on the "confirmed_by" field.
-func ConfirmedByEQ(v uuid.UUID) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldEQ(FieldConfirmedBy, v))
-}
-
-// ConfirmedByNEQ applies the NEQ predicate on the "confirmed_by" field.
-func ConfirmedByNEQ(v uuid.UUID) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldNEQ(FieldConfirmedBy, v))
-}
-
-// ConfirmedByIn applies the In predicate on the "confirmed_by" field.
-func ConfirmedByIn(vs ...uuid.UUID) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldIn(FieldConfirmedBy, vs...))
-}
-
-// ConfirmedByNotIn applies the NotIn predicate on the "confirmed_by" field.
-func ConfirmedByNotIn(vs ...uuid.UUID) predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldNotIn(FieldConfirmedBy, vs...))
-}
-
-// ConfirmedByIsNil applies the IsNil predicate on the "confirmed_by" field.
-func ConfirmedByIsNil() predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldIsNull(FieldConfirmedBy))
-}
-
-// ConfirmedByNotNil applies the NotNil predicate on the "confirmed_by" field.
-func ConfirmedByNotNil() predicate.FinanceBill {
-	return predicate.FinanceBill(sql.FieldNotNull(FieldConfirmedBy))
+// CreatedByNotIn applies the NotIn predicate on the "created_by" field.
+func CreatedByNotIn(vs ...uuid.UUID) predicate.FinanceBill {
+	return predicate.FinanceBill(sql.FieldNotIn(FieldCreatedBy, vs...))
 }
 
 // HasOrganization applies the HasEdge predicate on the "organization" edge.
@@ -2535,21 +2450,21 @@ func HasSettlementPartyWith(preds ...predicate.Partner) predicate.FinanceBill {
 	})
 }
 
-// HasConfirmedByUser applies the HasEdge predicate on the "confirmed_by_user" edge.
-func HasConfirmedByUser() predicate.FinanceBill {
+// HasCreatedByUser applies the HasEdge predicate on the "created_by_user" edge.
+func HasCreatedByUser() predicate.FinanceBill {
 	return predicate.FinanceBill(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, ConfirmedByUserTable, ConfirmedByUserColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, CreatedByUserTable, CreatedByUserColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasConfirmedByUserWith applies the HasEdge predicate on the "confirmed_by_user" edge with a given conditions (other predicates).
-func HasConfirmedByUserWith(preds ...predicate.User) predicate.FinanceBill {
+// HasCreatedByUserWith applies the HasEdge predicate on the "created_by_user" edge with a given conditions (other predicates).
+func HasCreatedByUserWith(preds ...predicate.User) predicate.FinanceBill {
 	return predicate.FinanceBill(func(s *sql.Selector) {
-		step := newConfirmedByUserStep()
+		step := newCreatedByUserStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

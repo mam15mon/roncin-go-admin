@@ -10,8 +10,7 @@ import (
 
 func nettingBillForTest(id uuid.UUID, direction OrderFeeDirection, total, verified, netted string, version uint64) *FinanceNettingBill {
 	return &FinanceNettingBill{
-		ID: id, BillNo: "B" + id.String()[:8], BillDate: "2026-09-10", Status: FinanceBillConfirmed,
-		Direction: direction, SettlementPartyID: uuid.MustParse("11111111-1111-1111-1111-111111111111"),
+		ID: id, BillNo: "B" + id.String()[:8], BillDate: "2026-09-10", Direction: direction, SettlementPartyID: uuid.MustParse("11111111-1111-1111-1111-111111111111"),
 		SettlementPartyName: "验收同行", Currency: "CNY", BaseCurrency: "CNY",
 		ExchangeRate: decimal.NewFromInt(1), TotalAmount: decimal.RequireFromString(total),
 		VerifiedAmount: decimal.RequireFromString(verified), NettedAmount: decimal.RequireFromString(netted),
@@ -113,8 +112,6 @@ func TestPlanFinanceNettingRejections(t *testing.T) {
 	currencyMismatch.Currency = "USD"
 	baseMismatch := nettingBillForTest(uuid.Must(uuid.NewV7()), OrderFeePayable, "100", "0", "0", 1)
 	baseMismatch.BaseCurrency = "USD"
-	draftBill := nettingBillForTest(uuid.Must(uuid.NewV7()), OrderFeePayable, "100", "0", "0", 1)
-	draftBill.Status = FinanceBillDraft
 	fullyNetted := nettingBillForTest(uuid.Must(uuid.NewV7()), OrderFeePayable, "100", "0", "100", 1)
 	anotherReceivable := nettingBillForTest(uuid.Must(uuid.NewV7()), OrderFeeReceivable, "80", "0", "0", 1)
 	cases := []struct {
@@ -125,7 +122,6 @@ func TestPlanFinanceNettingRejections(t *testing.T) {
 		{"跨结算单位拒绝", []*FinanceNettingBill{receivable, partyMismatch}, ErrFinanceNettingMismatch},
 		{"跨账单币种拒绝", []*FinanceNettingBill{receivable, currencyMismatch}, ErrFinanceNettingMismatch},
 		{"跨本位币拒绝", []*FinanceNettingBill{receivable, baseMismatch}, ErrFinanceNettingMismatch},
-		{"未确认账单拒绝", []*FinanceNettingBill{receivable, draftBill}, ErrFinanceNettingTransition},
 		{"单方向拒绝", []*FinanceNettingBill{receivable, anotherReceivable}, ErrFinanceNettingDirection},
 		{"单边可用余额耗尽拒绝", []*FinanceNettingBill{receivable, fullyNetted}, ErrFinanceNettingBalance},
 	}
@@ -200,7 +196,7 @@ func TestValidateFinanceNettingActivation(t *testing.T) {
 func batchNettingBillForTest(id uuid.UUID, partyID uuid.UUID, direction OrderFeeDirection, total string) *FinanceBill {
 	return &FinanceBill{
 		ID: id, OrganizationID: uuid.MustParse("22222222-2222-2222-2222-222222222222"),
-		BillNo: "B" + id.String()[:8], Direction: direction, Status: FinanceBillDraft,
+		BillNo: "B" + id.String()[:8], Direction: direction,
 		SettlementPartyID: partyID, SettlementPartyName: "验收同行", Currency: "CNY", BaseCurrency: "CNY",
 		ExchangeRate: decimal.NewFromInt(1), TotalAmount: decimal.RequireFromString(total), Version: 1,
 	}

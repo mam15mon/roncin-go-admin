@@ -469,8 +469,6 @@ assert(
   '不同幂等键重复占用同一费用必须逐组返回冲突',
 );
 
-const confirmedBatch = { data: batch };
-assert(batch.bills.every((bill) => bill.status === 2), '创建账单应直接为已确认');
 const feesAfterBilling = await request(`/api/v1/orders/${order.id}/fees`);
 assert(
   feeIds.every(
@@ -478,7 +476,7 @@ assert(
       feesAfterBilling.data?.find((item) => item.id === id)?.hasActiveBill ===
       true,
   ),
-  '建账确认后费用应投影有效账单关联',
+  '建账后费用应立即关联到账单',
 );
 await assertFeeFinancialProgress(
   'UNVERIFIED_UNINVOICED',
@@ -602,7 +600,7 @@ profile = enabledProfiles.find((item) => item.id === primaryProfile.id);
 assert(profile && !profile.isDefault, '原默认抬头未正确切换为非默认抬头');
 
 const invoiceResponse = await request('/api/v1/finance/invoices/register', {
-  method: 'POST', body: JSON.stringify({ idempotencyKey: `acc-fin-invoice-${stamp}`, records: [invoiceRegistrationForBills(confirmedBatch.data.bills, { invoiceProfileId: profile.id, invoiceType: 'DIGITAL_NORMAL', taxInvoiceNo: `ACC-TAX-${stamp}`, invoiceDate: today, note: '财务批量转账单自动验收' })] }),
+  method: 'POST', body: JSON.stringify({ idempotencyKey: `acc-fin-invoice-${stamp}`, records: [invoiceRegistrationForBills(batch.bills, { invoiceProfileId: profile.id, invoiceType: 'DIGITAL_NORMAL', taxInvoiceNo: `ACC-TAX-${stamp}`, invoiceDate: today, note: '财务批量转账单自动验收' })] }),
 });
 const invoice = invoiceResponse.data?.[0];
 assert(invoice?.id && invoice?.recordNo, '创建开票记录失败');
@@ -631,19 +629,19 @@ await assertFeeFinancialProgress(
   '登记发票后应为已开票未核销',
 );
 
-const confirmedBill = confirmedBatch.data.bills[0];
+const bill = batch.bills[0];
 assert(
-  confirmedBill.totalAmount === '125.00000000',
-  `验收账单金额应为 125.00000000，实际 ${confirmedBill.totalAmount}`,
+  bill.totalAmount === '125.00000000',
+  `验收账单金额应为 125.00000000，实际 ${bill.totalAmount}`,
 );
 const cashflowBody = (amount, idempotencyKey) => ({
   organizationId: me.data.currentOrganization.id,
   direction: 'RECEIVABLE',
   settlementPartyId: customer.id,
-  currency: confirmedBill.currency,
+  currency: bill.currency,
   amount,
   exchangeRate: '1',
-  baseCurrency: confirmedBill.baseCurrency,
+  baseCurrency: bill.baseCurrency,
   transactionDate: today,
   ourAccount: '验收基本户',
   counterpartyAccount: '验收客户账户',
@@ -680,7 +678,7 @@ const cashflowBResponse = await request('/api/v1/finance/cashflows', {
 });
 const cashflowB = cashflowBResponse.data;
 const filteredCashflows = await request(
-  `/api/v1/finance/cashflows?page=1&pageSize=200&direction=RECEIVABLE&settlementPartyId=${customer.id}&currency=${confirmedBill.currency}`,
+  `/api/v1/finance/cashflows?page=1&pageSize=200&direction=RECEIVABLE&settlementPartyId=${customer.id}&currency=${bill.currency}`,
 );
 assert(
   [cashflowA.id, cashflowB.id].every((id) =>
@@ -693,13 +691,13 @@ assert(
     (item) =>
       item.direction === 'RECEIVABLE' &&
       item.settlementPartyId === customer.id &&
-      item.currency === confirmedBill.currency,
+      item.currency === bill.currency,
   ),
   '资金流水候选接口未按方向、结算单位和币种隔离',
 );
 
 const verificationBody = (cashflowId, amount, idempotencyKey) => ({
-  allocations: [{ cashflowId, billId: confirmedBill.id, amount }],
+  allocations: [{ cashflowId, billId: bill.id, amount }],
   verificationDate: today,
   note: '财务资金核销自动验收',
   idempotencyKey,
@@ -805,7 +803,7 @@ const balancesAfterFullVerification = await Promise.all([
     '/api/v1/finance/cashflows?page=1&pageSize=200',
   ),
   request(
-    '/api/v1/finance/bills?page=1&pageSize=200&status=FINANCE_BILL_STATUS_CONFIRMED',
+    '/api/v1/finance/bills?page=1&pageSize=200',
   ),
 ]);
 const cashflowsAfterFullVerification = balancesAfterFullVerification[0].data;
@@ -819,7 +817,7 @@ assert(
   '两笔资金完成核销后仍存在未核销余额',
 );
 assert(
-  billsAfterFullVerification.find((item) => item.id === confirmedBill.id)
+  billsAfterFullVerification.find((item) => item.id === bill.id)
     ?.unverifiedAmount === '0.00000000',
   '账单完成核销后仍存在未核销余额',
 );
@@ -862,7 +860,7 @@ await assertFeeFinancialProgress(
 const balancesAfterDelete = await Promise.all([
   request('/api/v1/finance/cashflows?page=1&pageSize=200'),
   request(
-    '/api/v1/finance/bills?page=1&pageSize=200&status=FINANCE_BILL_STATUS_CONFIRMED',
+    '/api/v1/finance/bills?page=1&pageSize=200',
   ),
 ]);
 assert(
@@ -871,7 +869,7 @@ assert(
   '删除核销后资金余额未恢复',
 );
 assert(
-  balancesAfterDelete[1].data.find((item) => item.id === confirmedBill.id)
+  balancesAfterDelete[1].data.find((item) => item.id === bill.id)
     ?.unverifiedAmount === '125.00000000',
   '全部删除核销后账单余额未恢复',
 );
@@ -886,7 +884,7 @@ console.log(
       feeFinancialProgressVerified: true,
       previewGroupCount: preview.data.length,
       batchNo: batch.batchNo,
-      billNos: confirmedBatch.data.bills.map((bill) => bill.billNo),
+      billNos: batch.bills.map((bill) => bill.billNo),
       invoiceRecordNo: invoice.recordNo,
       invoiceLineCount: invoice.lines.length,
       invoiceProfileCount: enabledProfiles.length,

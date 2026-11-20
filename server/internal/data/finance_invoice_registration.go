@@ -152,7 +152,7 @@ func (r *financeInvoiceRepo) LockRegistrationBills(ctx context.Context, scope []
 		if b.Version != expected[b.ID] {
 			return nil, biz.ErrFinanceBillVersionConflict
 		}
-		if b.Status != billent.StatusCONFIRMED || b.Purpose != billent.PurposeNORMAL {
+		if b.Purpose != billent.PurposeNORMAL {
 			return nil, biz.ErrFinanceInvoiceBillInvalid
 		}
 	}

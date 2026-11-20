@@ -20,7 +20,6 @@ import {
   useFilterSettings,
 } from '@/components/ui/filter-settings';
 import { useListQueryState } from '@/components/ui/list-query-state';
-import { FinanceBillStatus } from '@/enums.generated';
 import {
   BillCreationWorkbench,
   billDuePayload,
@@ -629,8 +628,6 @@ export default function FinanceBillsPage() {
               pageSize: params.pageSize,
               keyword: searchParams.keyword || undefined,
               direction: searchParams.direction || undefined,
-              // 日常列表只查询有效账单，分页、汇总与导出沿用同一范围。
-              status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
               settlementPartyId: searchParams.settlementPartyId || undefined,
               currency: searchParams.currency || undefined,
               billDateFrom,
@@ -692,8 +689,7 @@ export default function FinanceBillsPage() {
         onClose={() => setDetailId(undefined)}
         canEdit={
           access.canUpdateFinanceBills &&
-          access.canOperateOrganization(detail?.organizationId) &&
-          detail?.status === FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED
+          access.canOperateOrganization(detail?.organizationId)
         }
         onEdit={openEdit}
         onRegistrationUpdated={() => {

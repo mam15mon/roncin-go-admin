@@ -95,7 +95,7 @@ func TestPartnerCreditCurrencyPostgres(t *testing.T) {
 			if count, err := data.db.Partner.Query().Count(ctx); err != nil || count != beforeCount {
 				t.Fatalf("拒绝内嵌新建不得留下档案 count=%d err=%v", count, err)
 			}
-			f.newConfirmedBill("currency", partnerID, originalName, financebillent.DirectionRECEIVABLE, financebillent.StatusCONFIRMED, "2000")
+			f.newConfirmedBill("currency", partnerID, originalName, financebillent.DirectionRECEIVABLE, "2000")
 			summaries, err := f.repo.GetPartnerCreditSummaries(ctx, f.organizationID, []uuid.UUID{partnerID})
 			if err != nil || !biz.PartnerCreditExceeded(summaries[partnerID]) {
 				t.Fatalf("本币欠款2000超过本币额度1000: %+v %v", summaries, err)

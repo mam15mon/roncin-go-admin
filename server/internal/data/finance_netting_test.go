@@ -31,16 +31,16 @@ func TestFinanceNettingLoadPreviewRejectsTooManyBills(t *testing.T) {
 		WillReturnRows(sqlmock.NewRows(partnerent.Columns).
 			AddRow(partyID, now, now, organizationID, "P001", "测试伙伴", "测试伙伴", nil, "", true, false, ""))
 
-	// 按 financebillent.Columns 顺序构造一行可完整扫描的已确认账单，
+	// 按 financebillent.Columns 顺序构造一行可完整扫描的账单，
 	// 重复 biz.MaxFinanceNettingBills+1 行触发预览上限。
 	row := []driver.Value{
 		uuid.New(), now, now, "", "NORMAL", organizationID, "B0001", "idem-1", nil,
-		"RECEIVABLE", "CONFIRMED", partyID, "测试伙伴",
+		"RECEIVABLE", partyID, "测试伙伴",
 		uuid.New(), "测试账户", "测试持有人", "测试银行", "6222000000000000", "CNY", nil,
 		nil, nil, nil,
 		"CNY", "CNY", "1", "BASE_CURRENCY", "2026-09-10", nil,
 		"100", "100", "0", "100", 1, "2026-09-10",
-		nil, nil, nil, nil, 1, nil, nil,
+		nil, nil, nil, nil, 1, uuid.New(),
 	}
 	if len(row) != len(financebillent.Columns) {
 		t.Fatalf("账单 fixture 列数=%d，期望=%d", len(row), len(financebillent.Columns))

@@ -397,28 +397,23 @@ const batchResponse = await request('/api/v1/finance/bill-batches', {
 });
 const batch = requireSuccessfulBillBatch(batchResponse, preview.data.length);
 assert(batch?.bills?.length === 1, '批量建单未生成 1 张账单');
-const draftBill = batch.bills[0];
-assert(draftBill.currency === 'EUR', `账单币种应为 EUR，实际 ${draftBill.currency}`);
-assert(draftBill.totalAmount === '100.00000000', `账单金额应为 100.00000000，实际 ${draftBill.totalAmount}`);
-assert(draftBill.baseCurrency === 'USD', `账单本位币应为 USD，实际 ${draftBill.baseCurrency}`);
-assert(draftBill.exchangeRate === '1.20000000', `账单系统汇率应为 1.20000000，实际 ${draftBill.exchangeRate}`);
-assert(draftBill.exchangeRateSource === 'WEEKLY', `账单汇率来源应为 WEEKLY，实际 ${draftBill.exchangeRateSource}`);
-assert(draftBill.exchangeRateDate === today, `账单汇率日期应为 ${today}，实际 ${draftBill.exchangeRateDate}`);
+const bill = batch.bills[0];
+assert(bill.currency === 'EUR', `账单币种应为 EUR，实际 ${bill.currency}`);
+assert(bill.totalAmount === '100.00000000', `账单金额应为 100.00000000，实际 ${bill.totalAmount}`);
+assert(bill.baseCurrency === 'USD', `账单本位币应为 USD，实际 ${bill.baseCurrency}`);
+assert(bill.exchangeRate === '1.20000000', `账单系统汇率应为 1.20000000，实际 ${bill.exchangeRate}`);
+assert(bill.exchangeRateSource === 'WEEKLY', `账单汇率来源应为 WEEKLY，实际 ${bill.exchangeRateSource}`);
+assert(bill.exchangeRateDate === today, `账单汇率日期应为 ${today}，实际 ${bill.exchangeRateDate}`);
 assert(
-  draftBill.exchangeRateSettingId === createdRateSettings.BILL.id,
+  bill.exchangeRateSettingId === createdRateSettings.BILL.id,
   '账单汇率 setting ID 未匹配 BILL 配置',
 );
 assert(
-  draftBill.baseCurrencyAmount === '120.00000000',
-  `账单折算本币应为 120.00000000 USD，实际 ${draftBill.baseCurrencyAmount}`,
+  bill.baseCurrencyAmount === '120.00000000',
+  `账单折算本币应为 120.00000000 USD，实际 ${bill.baseCurrencyAmount}`,
 );
 
-// 确认账单
-const confirmedBatchResponse = { data: batch };
-const confirmedBill = confirmedBatchResponse.data?.bills?.[0];
-assert(confirmedBill?.status === 2, '账单确认失败');
-
-// 9. 创建开票资料、开票草稿并登记开具（100 EUR @ 1.22 = 122.00000000 USD）
+// 9. 创建开票资料并登记发票（100 EUR @ 1.22 = 122.00000000 USD）
 const profileResponse = await request(
   `/api/v1/partners/${customer.id}/invoice-profiles`,
   {
@@ -441,7 +436,7 @@ assert(profile?.id, '开票资料创建失败');
 
 await updateEURRate('1.22000000');
 const invoiceResponse = await request('/api/v1/finance/invoices/register', {
-  method: 'POST', body: JSON.stringify({ idempotencyKey: `acc-fc-invoice-${stamp}`, records: [invoiceRegistrationForBills([confirmedBill], { invoiceProfileId: profile.id, invoiceType: 'DIGITAL_NORMAL', taxInvoiceNo: `ACC-FC-TAX-${stamp}`, invoiceDate: today, note: '外币发票全链路自动验收' })] }),
+  method: 'POST', body: JSON.stringify({ idempotencyKey: `acc-fc-invoice-${stamp}`, records: [invoiceRegistrationForBills([bill], { invoiceProfileId: profile.id, invoiceType: 'DIGITAL_NORMAL', taxInvoiceNo: `ACC-FC-TAX-${stamp}`, invoiceDate: today, note: '外币发票全链路自动验收' })] }),
 });
 const issuedInvoiceResponse = { data: invoiceResponse.data?.[0] };
 const issuedInvoice = issuedInvoiceResponse.data;
@@ -505,7 +500,7 @@ const verificationResponse = await request('/api/v1/finance/verifications', {
     allocations: [
       {
         cashflowId: cashflow.id,
-        billId: confirmedBill.id,
+        billId: bill.id,
         amount: '40.00000000',
       },
     ],
@@ -572,7 +567,7 @@ assert(commissionLine.cnyExchangeRate === '8.00000000' && commissionLine.cnyComm
 
 const persistedSnapshots = await Promise.all([
   request(`/api/v1/orders/${order.id}/fees`),
-  request(`/api/v1/finance/bills/${confirmedBill.id}`),
+  request(`/api/v1/finance/bills/${bill.id}`),
   request(`/api/v1/finance/invoices/${issuedInvoice.id}`),
   request(`/api/v1/finance/cashflows?page=1&pageSize=200&organizationId=${me.data.currentOrganization.id}`),
 ]);
@@ -580,7 +575,7 @@ assert(persistedSnapshots[0].data.find((item) => item.id === fee.id)?.exchangeRa
 assert(persistedSnapshots[1].data.exchangeRate === '1.20000000', '自然周汇率更新不得改写账单1.2快照');
 assert(persistedSnapshots[2].data.exchangeRate === '1.22000000', '自然周汇率更新不得改写发票1.22快照');
 assert(persistedSnapshots[3].data.find((item) => item.id === cashflow.id)?.exchangeRate === '1.25000000', '收款流水1.25快照应持久化');
-assert(verification.allocations.length === 1 && verification.allocations[0].billId === confirmedBill.id && verification.allocations[0].cashflowId === cashflow.id, '外币核销必须关联本次账单与资金流水');
+assert(verification.allocations.length === 1 && verification.allocations[0].billId === bill.id && verification.allocations[0].cashflowId === cashflow.id, '外币核销必须关联本次账单与资金流水');
 assert(verification.allocations[0].billBaseAmount === '48.00000000' && verification.allocations[0].cashflowBaseAmount === '50.00000000' && verification.allocations[0].exchangeGainLoss === '2.00000000', '行级核销分摊须保留48/50/2的八位精度快照');
 const compositeWorkflow = await verifyCompositeFinanceWorkflow(request, { organizationId: me.data.currentOrganization.id, orderId: order.id, orderNo: order.orderNo, settlementPartyId: customer.id, feeSettingId: feeSetting.id, billingUnitId: billingUnit.id, currency: 'EUR', settlementAccountId: settlementAccount.id, invoiceProfileId: profile.id, activityDate: today, stamp });
 console.log('USD 本位币 EUR 业务币外币财务全链路 API 连续验收通过。');
@@ -601,10 +596,10 @@ console.log(
       feeAmountEUR: fee.totalAmount,
       feeExchangeRate: fee.exchangeRate,
       feeBaseAmountUSD: fee.baseCurrencyAmount,
-      billNo: confirmedBill.billNo,
-      billAmountEUR: confirmedBill.totalAmount,
-      billExchangeRate: confirmedBill.exchangeRate,
-      billBaseAmountUSD: confirmedBill.baseCurrencyAmount,
+      billNo: bill.billNo,
+      billAmountEUR: bill.totalAmount,
+      billExchangeRate: bill.exchangeRate,
+      billBaseAmountUSD: bill.baseCurrencyAmount,
       invoiceRecordNo: issuedInvoice.recordNo,
       invoiceTaxNo: issuedInvoice.taxInvoiceNo,
       invoiceExchangeRate: issuedInvoice.exchangeRate,

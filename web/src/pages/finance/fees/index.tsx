@@ -142,7 +142,7 @@ export default function FinanceFeeLedgerPage() {
     actionRef.current?.reload(true);
   };
 
-  // 建账资格以既有账单信息为口径：关联账单号存在（含草稿账单占用）即不可建账；
+  // 建账资格以既有账单信息为口径：关联账单号存在即不可建账；
   // 候选事实由服务端在最终建单事务内复核。
   const canCreateBill = (row: API.FeeLedgerItem) =>
     access.canOperateOrganization(row.organizationId) && row.canBill === true;

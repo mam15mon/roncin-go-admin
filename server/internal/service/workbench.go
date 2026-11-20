@@ -170,7 +170,6 @@ func (s *WorkbenchService) ListMyReceivables(ctx context.Context, r *workbenchv1
 			BillDate:            item.BillDate,
 			DueDate:             item.DueDate,
 			OverdueDays:         item.OverdueDays,
-			ConfirmedAt:         workbenchTime(item.ConfirmedAt),
 		})
 	}
 	return okList(ctx, &workbenchv1.ListMyReceivablesResponse{

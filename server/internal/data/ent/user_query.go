@@ -66,7 +66,7 @@ type UserQuery struct {
 	withOrderPersonnel                             *OrderPersonnelQuery
 	withNotificationDeliveries                     *NotificationDeliveryQuery
 	withPartnerAssignments                         *PartnerAssignmentQuery
-	withConfirmedFinanceBills                      *FinanceBillQuery
+	withCreatedFinanceBills                        *FinanceBillQuery
 	withCreatedFinanceBillBatches                  *FinanceBillBatchQuery
 	withIssuedFinanceInvoices                      *FinanceInvoiceQuery
 	withCancelledFinanceInvoices                   *FinanceInvoiceQuery
@@ -278,8 +278,8 @@ func (_q *UserQuery) QueryPartnerAssignments() *PartnerAssignmentQuery {
 	return query
 }
 
-// QueryConfirmedFinanceBills chains the current query on the "confirmed_finance_bills" edge.
-func (_q *UserQuery) QueryConfirmedFinanceBills() *FinanceBillQuery {
+// QueryCreatedFinanceBills chains the current query on the "created_finance_bills" edge.
+func (_q *UserQuery) QueryCreatedFinanceBills() *FinanceBillQuery {
 	query := (&FinanceBillClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -292,7 +292,7 @@ func (_q *UserQuery) QueryConfirmedFinanceBills() *FinanceBillQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(user.Table, user.FieldID, selector),
 			sqlgraph.To(financebill.Table, financebill.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.ConfirmedFinanceBillsTable, user.ConfirmedFinanceBillsColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.CreatedFinanceBillsTable, user.CreatedFinanceBillsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -1422,7 +1422,7 @@ func (_q *UserQuery) Clone() *UserQuery {
 		withOrderPersonnel:                             _q.withOrderPersonnel.Clone(),
 		withNotificationDeliveries:                     _q.withNotificationDeliveries.Clone(),
 		withPartnerAssignments:                         _q.withPartnerAssignments.Clone(),
-		withConfirmedFinanceBills:                      _q.withConfirmedFinanceBills.Clone(),
+		withCreatedFinanceBills:                        _q.withCreatedFinanceBills.Clone(),
 		withCreatedFinanceBillBatches:                  _q.withCreatedFinanceBillBatches.Clone(),
 		withIssuedFinanceInvoices:                      _q.withIssuedFinanceInvoices.Clone(),
 		withCancelledFinanceInvoices:                   _q.withCancelledFinanceInvoices.Clone(),
@@ -1537,14 +1537,14 @@ func (_q *UserQuery) WithPartnerAssignments(opts ...func(*PartnerAssignmentQuery
 	return _q
 }
 
-// WithConfirmedFinanceBills tells the query-builder to eager-load the nodes that are connected to
-// the "confirmed_finance_bills" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *UserQuery) WithConfirmedFinanceBills(opts ...func(*FinanceBillQuery)) *UserQuery {
+// WithCreatedFinanceBills tells the query-builder to eager-load the nodes that are connected to
+// the "created_finance_bills" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithCreatedFinanceBills(opts ...func(*FinanceBillQuery)) *UserQuery {
 	query := (&FinanceBillClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withConfirmedFinanceBills = query
+	_q.withCreatedFinanceBills = query
 	return _q
 }
 
@@ -2095,7 +2095,7 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 			_q.withOrderPersonnel != nil,
 			_q.withNotificationDeliveries != nil,
 			_q.withPartnerAssignments != nil,
-			_q.withConfirmedFinanceBills != nil,
+			_q.withCreatedFinanceBills != nil,
 			_q.withCreatedFinanceBillBatches != nil,
 			_q.withIssuedFinanceInvoices != nil,
 			_q.withCancelledFinanceInvoices != nil,
@@ -2209,12 +2209,10 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 			return nil, err
 		}
 	}
-	if query := _q.withConfirmedFinanceBills; query != nil {
-		if err := _q.loadConfirmedFinanceBills(ctx, query, nodes,
-			func(n *User) { n.Edges.ConfirmedFinanceBills = []*FinanceBill{} },
-			func(n *User, e *FinanceBill) {
-				n.Edges.ConfirmedFinanceBills = append(n.Edges.ConfirmedFinanceBills, e)
-			}); err != nil {
+	if query := _q.withCreatedFinanceBills; query != nil {
+		if err := _q.loadCreatedFinanceBills(ctx, query, nodes,
+			func(n *User) { n.Edges.CreatedFinanceBills = []*FinanceBill{} },
+			func(n *User, e *FinanceBill) { n.Edges.CreatedFinanceBills = append(n.Edges.CreatedFinanceBills, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -2776,7 +2774,7 @@ func (_q *UserQuery) loadPartnerAssignments(ctx context.Context, query *PartnerA
 	}
 	return nil
 }
-func (_q *UserQuery) loadConfirmedFinanceBills(ctx context.Context, query *FinanceBillQuery, nodes []*User, init func(*User), assign func(*User, *FinanceBill)) error {
+func (_q *UserQuery) loadCreatedFinanceBills(ctx context.Context, query *FinanceBillQuery, nodes []*User, init func(*User), assign func(*User, *FinanceBill)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[uuid.UUID]*User)
 	for i := range nodes {
@@ -2787,23 +2785,20 @@ func (_q *UserQuery) loadConfirmedFinanceBills(ctx context.Context, query *Finan
 		}
 	}
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(financebill.FieldConfirmedBy)
+		query.ctx.AppendFieldOnce(financebill.FieldCreatedBy)
 	}
 	query.Where(predicate.FinanceBill(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(user.ConfirmedFinanceBillsColumn), fks...))
+		s.Where(sql.InValues(s.C(user.CreatedFinanceBillsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.ConfirmedBy
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "confirmed_by" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
+		fk := n.CreatedBy
+		node, ok := nodeids[fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "confirmed_by" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "created_by" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}

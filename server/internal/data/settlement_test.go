@@ -286,7 +286,7 @@ func TestInvoiceCreationCandidatesUseOrganizationAndActiveInvoicePredicates(t *t
 
 	// 候选允许部分登记：逐活动费用金额须大于当前有效已登记分配，过滤先于 COUNT/LIMIT。
 	remaining := regexp.QuoteMeta("l.active=TRUE AND f.economic_effect='INCREASE' AND f.superseded_by_request_id IS NULL AND l.total_amount > COALESCE((SELECT sum(a.amount) FROM finance_invoice_fee_allocations a JOIN finance_invoice_bills ib ON ib.id=a.invoice_bill_id JOIN finance_invoices i ON i.id=ib.invoice_id WHERE a.bill_line_id=l.id AND ib.active=TRUE AND i.status='ISSUED'),0)")
-	eligibility := `organization_id.*status.*purpose.*NOT.*finance_invoice_exemptions.*revoked_at.*IS NULL.*active.*economic_effect.*superseded_by_request_id.*` + remaining
+	eligibility := `organization_id.*purpose.*NOT.*finance_invoice_exemptions.*revoked_at.*IS NULL.*active.*economic_effect.*superseded_by_request_id.*` + remaining
 	mock.ExpectBegin()
 	mock.ExpectQuery(`SELECT COUNT.*FROM "finance_bills".*` + eligibility).
 		WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(0))
@@ -312,7 +312,7 @@ func TestInvoiceProfilesForBillRequireEligibleScopedBill(t *testing.T) {
 	settlementRepo, mock := setupTestSettlementRepo(t)
 	repo := &financeInvoiceRepo{data: settlementRepo.data}
 
-	mock.ExpectQuery(`SELECT .*FROM "finance_bills".*id.*organization_id.*status.*NOT.*finance_invoice_bills`).
+	mock.ExpectQuery(`SELECT .*FROM "finance_bills".*id.*organization_id.*NOT.*finance_invoice_bills`).
 		WillReturnRows(sqlmock.NewRows(financebill.Columns))
 	_, err := repo.ListProfilesForBill(context.Background(), []uuid.UUID{uuid.New()}, uuid.New())
 	if err != biz.ErrFinanceInvoiceBillInvalid {

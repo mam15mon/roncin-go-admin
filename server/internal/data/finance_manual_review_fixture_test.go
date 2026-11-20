@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/roncin/roncin-go-admin/server/internal/biz"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	lockent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderlockrecord"
 )
@@ -15,11 +17,9 @@ import (
 // 测试中直接修改费用后必须显式重建批准，不能依靠运行期兼容或回退。
 func seedManualOrderReviewForTest(t *testing.T, d *Data, orderID, actorID uuid.UUID) {
 	t.Helper()
-	err := d.WithinTransaction(context.Background(), func(ctx context.Context) error {
-		client, err := d.client(ctx)
-		if err != nil {
-			return err
-		}
+	ctx := context.Background()
+	err := d.WithTx(ctx, func(tx *ent.Tx) error {
+		client := tx.Client()
 		o, err := client.Order.Query().Where(orderent.IDEQ(orderID)).ForUpdate().Only(ctx)
 		if err != nil {
 			return err
@@ -39,7 +39,15 @@ func seedManualOrderReviewForTest(t *testing.T, d *Data, orderID, actorID uuid.U
 				return err
 			}
 		}
-		_, err = client.OrderLockRecord.Create().SetOrganizationID(o.OrganizationID).SetOrderID(o.ID).SetOrderNo(o.OrderNo).SetBusinessType(lockent.BusinessType(o.BusinessType)).SetGeneration(o.LockGeneration + 1).SetLockedBy(actorID).SetLockedAt(now).SetOrderVersionAtLock(o.Version + 1).SetFeeSnapshot(payload).SetFeeContentVersion(o.FeeContentVersion).SetFeeContentFingerprint(fingerprint).SetReviewComment("集成夹具人工审核").SetIdempotencyKey(uuid.NewString()).SetRequestFingerprint(fingerprint).Save(ctx)
+		create := client.OrderLockRecord.Create().SetOrganizationID(o.OrganizationID).SetOrderID(o.ID).SetOrderNo(o.OrderNo).SetBusinessType(lockent.BusinessType(o.BusinessType)).SetGeneration(o.LockGeneration + 1).SetLockedBy(actorID).SetLockedAt(now).SetOrderVersionAtLock(o.Version + 1).SetFeeSnapshot(payload).SetFeeContentVersion(o.FeeContentVersion).SetFeeContentFingerprint(fingerprint).SetReviewComment("集成夹具人工审核").SetIdempotencyKey(uuid.NewString()).SetRequestFingerprint(fingerprint)
+		if biz.OrderBusinessType(o.BusinessType).IsSea() {
+			snapshot, snapshotErr := createSeaOrderLockSnapshot(ctx, tx, o.OrganizationID, o.ID, &actorID)
+			if snapshotErr != nil {
+				return snapshotErr
+			}
+			create.SetMasterBillID(snapshot.MasterBillID).SetMasterBillVersionID(snapshot.MasterBillVersionID).SetTransportExecutionID(snapshot.TransportExecutionID).SetTransportExecutionVersionID(snapshot.TransportExecutionVersionID)
+		}
+		_, err = create.Save(ctx)
 		if err != nil {
 			return err
 		}

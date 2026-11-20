@@ -81,8 +81,8 @@ type UserEdges struct {
 	NotificationDeliveries []*NotificationDelivery `json:"notification_deliveries,omitempty"`
 	// PartnerAssignments holds the value of the partner_assignments edge.
 	PartnerAssignments []*PartnerAssignment `json:"partner_assignments,omitempty"`
-	// ConfirmedFinanceBills holds the value of the confirmed_finance_bills edge.
-	ConfirmedFinanceBills []*FinanceBill `json:"confirmed_finance_bills,omitempty"`
+	// CreatedFinanceBills holds the value of the created_finance_bills edge.
+	CreatedFinanceBills []*FinanceBill `json:"created_finance_bills,omitempty"`
 	// CreatedFinanceBillBatches holds the value of the created_finance_bill_batches edge.
 	CreatedFinanceBillBatches []*FinanceBillBatch `json:"created_finance_bill_batches,omitempty"`
 	// IssuedFinanceInvoices holds the value of the issued_finance_invoices edge.
@@ -226,13 +226,13 @@ func (e UserEdges) PartnerAssignmentsOrErr() ([]*PartnerAssignment, error) {
 	return nil, &NotLoadedError{edge: "partner_assignments"}
 }
 
-// ConfirmedFinanceBillsOrErr returns the ConfirmedFinanceBills value or an error if the edge
+// CreatedFinanceBillsOrErr returns the CreatedFinanceBills value or an error if the edge
 // was not loaded in eager-loading.
-func (e UserEdges) ConfirmedFinanceBillsOrErr() ([]*FinanceBill, error) {
+func (e UserEdges) CreatedFinanceBillsOrErr() ([]*FinanceBill, error) {
 	if e.loadedTypes[6] {
-		return e.ConfirmedFinanceBills, nil
+		return e.CreatedFinanceBills, nil
 	}
-	return nil, &NotLoadedError{edge: "confirmed_finance_bills"}
+	return nil, &NotLoadedError{edge: "created_finance_bills"}
 }
 
 // CreatedFinanceBillBatchesOrErr returns the CreatedFinanceBillBatches value or an error if the edge
@@ -829,9 +829,9 @@ func (_m *User) QueryPartnerAssignments() *PartnerAssignmentQuery {
 	return NewUserClient(_m.config).QueryPartnerAssignments(_m)
 }
 
-// QueryConfirmedFinanceBills queries the "confirmed_finance_bills" edge of the User entity.
-func (_m *User) QueryConfirmedFinanceBills() *FinanceBillQuery {
-	return NewUserClient(_m.config).QueryConfirmedFinanceBills(_m)
+// QueryCreatedFinanceBills queries the "created_finance_bills" edge of the User entity.
+func (_m *User) QueryCreatedFinanceBills() *FinanceBillQuery {
+	return NewUserClient(_m.config).QueryCreatedFinanceBills(_m)
 }
 
 // QueryCreatedFinanceBillBatches queries the "created_finance_bill_batches" edge of the User entity.

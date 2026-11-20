@@ -225,7 +225,7 @@
 | FINANCE_BILL_GROUPING_MODE_UNSUPPORTED | 400 Bad Request | 当前阶段暂不支持对冲建账模式 | finance_bill.go | — |
 | FINANCE_BILL_IDEMPOTENCY_CONFLICT | 409 Conflict | 账单请求幂等键已被其他请求使用 | finance_bill.go | — |
 | FINANCE_BILL_INVALID_ARGUMENT | 400 Bad Request | 账单字段不合法 | finance_bill.go | — |
-| FINANCE_BILL_INVALID_TRANSITION | 409 Conflict | 当前账单状态不允许执行该操作 | finance_bill.go | — |
+| FINANCE_BILL_INVALID_TRANSITION | 409 Conflict | 账单没有有效费用，不能删除 | finance_bill.go | — |
 | FINANCE_BILL_LAST_FEE | 409 Conflict | 账单至少保留一条费用；如需释放全部费用，请删除账单 | finance_bill_fees.go | ERROR_REASON_FINANCE_BILL_LAST_FEE |
 | FINANCE_BILL_NOT_FOUND | 404 Not Found | 账单不存在 | finance_bill.go | — |
 | FINANCE_BILL_PREVIEW_STALE | 409 Conflict | 费用或拆单结果已变化，请重新预览 | finance_bill.go | ERROR_REASON_FINANCE_BILL_PREVIEW_STALE |
@@ -244,7 +244,7 @@
 | FINANCE_CUSTOM_SETTING_CONFLICT | 409 Conflict | 财务自定义设置已被更新，请刷新后重试 | finance_custom_setting.go | — |
 | FINANCE_CUSTOM_SETTING_INVALID_ARGUMENT | 400 Bad Request | 财务自定义设置字段不合法 | finance_custom_setting.go | — |
 | FINANCE_INVOICE_ALLOCATION_EXCEEDED | 409 Conflict | 发票分配超过费用可登记余额，请刷新后重试 | finance_invoice_registration.go | — |
-| FINANCE_INVOICE_BILL_INVALID | 409 Conflict | 所选账单必须已确认且存在可登记的有效费用余额 | finance_invoice.go | — |
+| FINANCE_INVOICE_BILL_INVALID | 409 Conflict | 所选账单必须存在可登记的有效费用余额 | finance_invoice.go | — |
 | FINANCE_INVOICE_BILL_MISMATCH | 400 Bad Request | 同一开票记录的账单必须具有相同收付方向、结算单位和币种 | finance_invoice.go | — |
 | FINANCE_INVOICE_EXEMPTION_CONFLICT | 409 Conflict | 账单已有有效发票或无需发票标记，请刷新后重试 | finance_invoice_exemption.go | — |
 | FINANCE_INVOICE_EXEMPTION_NOT_FOUND | 409 Conflict | 账单没有有效的无需发票标记，请刷新后重试 | finance_invoice_exemption.go | — |
@@ -254,12 +254,11 @@
 | FINANCE_INVOICE_NOT_FOUND | 404 Not Found | 开票记录不存在 | finance_invoice.go | — |
 | FINANCE_INVOICE_PROFILE_REQUIRED | 409 Conflict | 请选择该结算单位下启用且完整的开票抬头 | finance_invoice.go | ERROR_REASON_FINANCE_INVOICE_PROFILE_REQUIRED |
 | FINANCE_INVOICE_RED_NO_EXISTS | 409 Conflict | 红字发票号码已被其他开票记录使用 | finance_invoice.go | — |
-| FINANCE_INVOICE_SETTLEMENT_DEPENDENCY | 409 Conflict | 关联账单已有核销或对冲，请先核对影响并按权限完成必要反向处理 | finance_invoice_registration.go | — |
+| FINANCE_INVOICE_SETTLEMENT_DEPENDENCY | 409 Conflict | 关联账单已有有效核销或对冲，请先核对影响并按权限完成必要反向处理 | finance_invoice_registration.go | — |
 | FINANCE_INVOICE_TAX_NO_EXISTS | 409 Conflict | 税控发票号码已被其他开票记录使用 | finance_invoice.go | — |
 | FINANCE_INVOICE_VERSION_CONFLICT | 409 Conflict | 开票记录已被其他操作人修改，请刷新后重试 | finance_invoice.go | — |
 | FINANCE_LEDGER_INVALID_ARGUMENT | 400 Bad Request | 费用台账查询条件不合法 | settlement.go | — |
 | FINANCE_NETTING_BALANCE | 409 Conflict | 账单可用余额不足以完成本次对冲 | finance_netting.go | — |
-| FINANCE_NETTING_BILL_NOT_CONFIRMED | 409 Conflict | 来源账单必须均为已确认状态方可确认对冲单 | finance_netting.go | — |
 | FINANCE_NETTING_BILL_VERSION_CONFLICT | 409 Conflict | 来源账单已被其他操作人修改，请刷新后重试 | finance_netting.go | — |
 | FINANCE_NETTING_DIRECTION | 400 Bad Request | 对冲需至少包含一张应收账单和一张应付账单 | finance_netting.go | — |
 | FINANCE_NETTING_IDEMPOTENCY | 409 Conflict | 对冲请求幂等键已被其他请求使用 | finance_netting.go | — |

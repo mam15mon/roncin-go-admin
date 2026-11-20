@@ -228,7 +228,7 @@ func TestFinanceBillListOverdueSummary(t *testing.T) {
 
 	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_bills"`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 1, "0", "0", 0))
-	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_bills".*status.*GROUP BY`).
+	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_bills".*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "base_currency", "base_amount"}).
 			AddRow("RECEIVABLE", "CNY", "100"))
 	mock.ExpectQuery(`SELECT .*FROM "finance_verification_allocations"`).
@@ -423,23 +423,22 @@ func TestFinanceBillDueDateAndOverduePredicates(t *testing.T) {
 	billOverduePredicate("2026-09-10")(overdueSelector)
 	overdueQuery, overdueArgs := overdueSelector.Query()
 	if !strings.Contains(overdueQuery, `"finance_bills"."direction" = $1`) ||
-		!strings.Contains(overdueQuery, `"finance_bills"."status" = $2`) ||
 		!strings.Contains(overdueQuery, `"finance_bills"."due_date" IS NOT NULL`) ||
-		!strings.Contains(overdueQuery, `"finance_bills"."due_date" < $4`) {
+		!strings.Contains(overdueQuery, `"finance_bills"."due_date" < $3`) {
 		t.Fatalf("逾期谓词 SQL 不符合预期: %s", overdueQuery)
 	}
-	if len(overdueArgs) < 4 || overdueArgs[0] != financebillent.DirectionRECEIVABLE || overdueArgs[1] != financebillent.StatusCONFIRMED || overdueArgs[3] != "2026-09-10" {
+	if len(overdueArgs) < 3 || overdueArgs[0] != financebillent.DirectionRECEIVABLE || overdueArgs[2] != "2026-09-10" {
 		t.Fatalf("逾期谓词参数不符合预期: %v", overdueArgs)
 	}
 }
 
-func TestFinanceBillOnlyUnsettledDefaultsToConfirmed(t *testing.T) {
+func TestFinanceBillOnlyUnsettledUsesSettlementFacts(t *testing.T) {
 	data, mock := setupFinanceSummaryData(t)
 	repo := &financeBillRepo{data: data}
 	organizationID := uuid.New()
 
-	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_bills".*WHERE.*"organization_id" IN \(\$1\).*AND.*"status" = \$2.*fva.*fna`).
-		WithArgs(organizationID, financebillent.StatusCONFIRMED).
+	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_bills".*WHERE.*"organization_id" IN \(\$1\).*fva.*fna`).
+		WithArgs(organizationID).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 0, "0", "0", 0))
 	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_bills"`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "base_currency", "base_amount"}))
@@ -449,8 +448,8 @@ func TestFinanceBillOnlyUnsettledDefaultsToConfirmed(t *testing.T) {
 		WillReturnRows(sqlmock.NewRows(financenettingallocationent.Columns))
 	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_bills".*due_date.*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"base_currency", "base_amount"}))
-	mock.ExpectQuery(`SELECT "finance_bills"\..*FROM "finance_bills".*WHERE.*"organization_id" IN \(\$1\).*AND.*"status" = \$2.*ORDER BY.*LIMIT 20`).
-		WithArgs(organizationID, financebillent.StatusCONFIRMED).
+	mock.ExpectQuery(`SELECT "finance_bills"\..*FROM "finance_bills".*WHERE.*"organization_id" IN \(\$1\).*ORDER BY.*LIMIT 20`).
+		WithArgs(organizationID).
 		WillReturnRows(sqlmock.NewRows(financebillent.Columns))
 
 	_, err := repo.List(context.Background(), []uuid.UUID{organizationID}, biz.FinanceBillFilter{Page: 1, PageSize: 20, OnlyUnsettled: true})
@@ -458,7 +457,7 @@ func TestFinanceBillOnlyUnsettledDefaultsToConfirmed(t *testing.T) {
 		t.Fatalf("查询未结清账单列表失败: %v", err)
 	}
 	if err := mock.ExpectationsWereMet(); err != nil {
-		t.Fatalf("未结清账单列表未默认追加已确认状态过滤: %v", err)
+		t.Fatalf("未结清账单列表未按真实结算事实过滤: %v", err)
 	}
 }
 
@@ -466,12 +465,12 @@ func TestFinanceSummaryExcludesInvalidStatuses(t *testing.T) {
 	data, mock := setupFinanceSummaryData(t)
 	orgID := uuid.New()
 
-	// 1. 验证账单汇总严格过滤已确认状态（即便列表未传状态筛选）
+	// 1. 验证账单汇总使用当前账单与金额事实。
 	billRepo := &financeBillRepo{data: data}
 	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_bills"`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 2, "0", "0", 0))
-	// 汇总查询必须包含 "finance_bills"."status" = $2 (CONFIRMED)
-	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_bills".*"status".*GROUP BY`).
+	// 汇总与列表读取相同账单范围。
+	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_bills".*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "base_currency", "base_amount"}).
 			AddRow("RECEIVABLE", "CNY", "100"))
 	mock.ExpectQuery(`SELECT .*FROM "finance_verification_allocations"`).

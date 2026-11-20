@@ -1369,21 +1369,21 @@ func HasPartnerAssignmentsWith(preds ...predicate.PartnerAssignment) predicate.U
 	})
 }
 
-// HasConfirmedFinanceBills applies the HasEdge predicate on the "confirmed_finance_bills" edge.
-func HasConfirmedFinanceBills() predicate.User {
+// HasCreatedFinanceBills applies the HasEdge predicate on the "created_finance_bills" edge.
+func HasCreatedFinanceBills() predicate.User {
 	return predicate.User(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, ConfirmedFinanceBillsTable, ConfirmedFinanceBillsColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, CreatedFinanceBillsTable, CreatedFinanceBillsColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasConfirmedFinanceBillsWith applies the HasEdge predicate on the "confirmed_finance_bills" edge with a given conditions (other predicates).
-func HasConfirmedFinanceBillsWith(preds ...predicate.FinanceBill) predicate.User {
+// HasCreatedFinanceBillsWith applies the HasEdge predicate on the "created_finance_bills" edge with a given conditions (other predicates).
+func HasCreatedFinanceBillsWith(preds ...predicate.FinanceBill) predicate.User {
 	return predicate.User(func(s *sql.Selector) {
-		step := newConfirmedFinanceBillsStep()
+		step := newCreatedFinanceBillsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

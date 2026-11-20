@@ -959,7 +959,7 @@ declare namespace API {
     estimatedInvoiceAmount?: string;
     isCasual?: boolean;
     defaultPaymentTermsDays?: number;
-    /** 信用额度比对信息（折本位币口径）：额度来自客户角色激活结算规则，余额来自已确认应收账单未核销总额。 */
+    /** 信用额度按本位币比较，额度来自客户结算规则，余额来自应收账单的待结算余额。 */
     creditLimitAmount?: string;
     creditCurrency?: string;
     currentUnsettledAmount?: string;
@@ -2767,7 +2767,6 @@ declare namespace API {
     id?: string;
     billNo?: string;
     direction?: string;
-    status?: number;
     settlementPartyId?: string;
     settlementPartyName?: string;
     currency?: string;
@@ -2777,13 +2776,11 @@ declare namespace API {
     taxAmount?: string;
     baseCurrencyAmount?: string;
     feeCount?: number;
-    /** 自动业务创建日期；初建取北京时间当天，未开票增删费用后更新，首次创建时刻另见 created_at。 */
+    /** 自动业务创建日期，取首次建账时的北京时间自然日。首次创建时刻见 created_at。 */
     billDate?: string;
     dueDate?: string;
     note?: string;
     version?: string;
-    confirmedAt?: string;
-    confirmedBy?: string;
     lines?: FinanceBillLine[];
     createdAt?: string;
     updatedAt?: string;
@@ -2819,7 +2816,7 @@ declare namespace API {
     /** 以下为读取时推导的进度投影，仅账单列表与详情返回；不落库、不冻结。 */
     settlementProgress?: number;
     invoiceProgress?: number;
-    /** completed 为已确认账单结清且开票完成（或无需开票）。 */
+    /** completed 为账单结清且开票完成（或无需开票）。 */
     completed?: boolean;
     /** fees_locked 表示账单存在阻止增删费用的有效财务事实，类型见 fee_lock_facts。 */
     feesLocked?: boolean;
@@ -8445,7 +8442,6 @@ declare namespace API {
     pageSize?: number;
     keyword?: string;
     direction?: string;
-    status?: number;
     settlementPartyId?: string;
     currency?: string;
     billDateFrom?: string;
@@ -9649,7 +9645,6 @@ declare namespace API {
     billDate?: string;
     dueDate?: string;
     overdueDays?: number;
-    confirmedAt?: string;
   };
 
   type WorkbenchOpenAbnormalCase = {

@@ -92,14 +92,14 @@ service SettlementService {
     option (google.api.http) = {get: "/api/v1/finance/bills/{bill_id}/fee-candidates"};
   }
 
-  // UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
+  // UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲时拒绝，
   // 不允许移除最后一条费用（释放全部费用请删除账单）。
   rpc UpdateBillFees(UpdateBillFeesRequest) returns (UpdateBillFeesResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.bill.update" scope: DATA_SCOPE_ORGANIZATION};
     option (google.api.http) = {post: "/api/v1/finance/bills/{id}/fees:update" body: "*"};
   }
 
-  // DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
+  // DeleteBill 在账单无有效下游依赖时物理删除账单并释放费用。
   rpc DeleteBill(DeleteBillRequest) returns (DeleteBillResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.bill.update" scope: DATA_SCOPE_ORGANIZATION};
     option (google.api.http) = {delete: "/api/v1/finance/bills/{id}"};
@@ -156,15 +156,6 @@ service SettlementService {
   rpc ApproveCommissionApplication(ApproveCommissionApplicationRequest) returns (ApproveCommissionApplicationResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commission-applications/{id}/approve" body: "*"}; }
   // RejectCommissionApplication 整单驳回：原因必填；员工可删除申请或按原提交月重新计算。
   rpc RejectCommissionApplication(RejectCommissionApplicationRequest) returns (RejectCommissionApplicationResponse) { option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.commission.manage" scope: DATA_SCOPE_ORGANIZATION}; option (google.api.http) = {post: "/api/v1/finance/commission-applications/{id}/reject" body: "*"}; }
-}
-
-enum FinanceBillStatus {
-  FINANCE_BILL_STATUS_UNSPECIFIED = 0;
-  FINANCE_BILL_STATUS_DRAFT = 1;
-  FINANCE_BILL_STATUS_CONFIRMED = 2;
-  // 3 曾为已取消；账单改为物理删除后退役。
-  reserved 3;
-  reserved "FINANCE_BILL_STATUS_CANCELLED";
 }
 
 // 账单当前业务待办：读取时按开票与实际核销进度推导，不持久化。
@@ -398,7 +389,8 @@ message ListBillsRequest {
   int32 page_size = 2;
   optional string keyword = 3;
   optional string direction = 4;
-  optional FinanceBillStatus status = 5;
+  reserved 5;
+  reserved "status";
   optional string settlement_party_id = 6;
   optional string currency = 7;
   optional string bill_date_from = 8;
@@ -498,7 +490,8 @@ message FinanceBill {
   string id = 1;
   string bill_no = 2;
   string direction = 3;
-  FinanceBillStatus status = 4;
+  reserved 4;
+  reserved "status";
   string settlement_party_id = 5;
   string settlement_party_name = 6;
   string currency = 7;
@@ -508,16 +501,14 @@ message FinanceBill {
   string tax_amount = 11;
   string base_currency_amount = 12;
   int32 fee_count = 13;
-  // 自动业务创建日期；初建取北京时间当天，未开票增删费用后更新，首次创建时刻另见 created_at。
+  // 自动业务创建日期，取首次建账时的北京时间自然日。首次创建时刻见 created_at。
   string bill_date = 14;
   optional string due_date = 15;
   optional string note = 16;
   uint64 version = 17;
-  optional string confirmed_at = 18;
-  optional string confirmed_by = 19;
-  // 20–22 曾为取消时间、取消人与取消原因，账单改为物理删除后退役。
-  reserved 20, 21, 22;
-  reserved "cancelled_at", "cancelled_by", "cancellation_reason";
+  // 18–22 曾为确认与取消字段。
+  reserved 18 to 22;
+  reserved "confirmed_at", "confirmed_by", "cancelled_at", "cancelled_by", "cancellation_reason";
   repeated FinanceBillLine lines = 23;
   string created_at = 24;
   string updated_at = 25;
@@ -555,7 +546,7 @@ message FinanceBill {
   // 以下为读取时推导的进度投影，仅账单列表与详情返回；不落库、不冻结。
   FinanceBillSettlementProgress settlement_progress = 55;
   FinanceBillInvoiceProgress invoice_progress = 56;
-  // completed 为已确认账单结清且开票完成（或无需开票）。
+  // completed 为账单结清且开票完成（或无需开票）。
   bool completed = 57;
   // fees_locked 表示账单存在阻止增删费用的有效财务事实，类型见 fee_lock_facts。
   bool fees_locked = 58;
@@ -664,7 +655,7 @@ message BillBatchPreviewGroup {
   string estimated_invoice_amount = 19;
   bool is_casual = 20;
   optional int32 default_payment_terms_days = 21;
-  // 信用额度比对信息（折本位币口径）：额度来自客户角色激活结算规则，余额来自已确认应收账单未核销总额。
+  // 信用额度按本位币比较，额度来自客户结算规则，余额来自应收账单的待结算余额。
   optional string credit_limit_amount = 22;
   optional string credit_currency = 23;
   optional string current_unsettled_amount = 24;

@@ -124,14 +124,6 @@ export const ExchangeRateSyncTarget = {
 
 export type ExchangeRateSyncTarget = (typeof ExchangeRateSyncTarget)[keyof typeof ExchangeRateSyncTarget];
 
-export const FinanceBillStatus = {
-  FINANCE_BILL_STATUS_UNSPECIFIED: 0,
-  FINANCE_BILL_STATUS_DRAFT: 1,
-  FINANCE_BILL_STATUS_CONFIRMED: 2,
-} as const;
-
-export type FinanceBillStatus = (typeof FinanceBillStatus)[keyof typeof FinanceBillStatus];
-
 export const FinanceBillBusinessStatus = {
   FINANCE_BILL_BUSINESS_STATUS_UNSPECIFIED: 0,
   FINANCE_BILL_BUSINESS_STATUS_UNINVOICED: 1,

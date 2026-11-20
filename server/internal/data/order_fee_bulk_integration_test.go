@@ -327,13 +327,12 @@ func TestOrderFeeBulkMaintenancePostgres(t *testing.T) {
 		// TestFeeSupplementGeneratedFeePlainDeleteForbiddenPostgres 覆盖。
 		// 直接以 ent 构造账单关联，避免建账用例的汇率解析等环境依赖。
 		billID := uuid.Must(uuid.NewV7())
-		billCreate := data.db.FinanceBill.Create().
+		billCreate := data.db.FinanceBill.Create().SetCreatedBy(fixture.actorID).
 			SetID(billID).
 			SetOrganizationID(organizationID).
 			SetBillNo("BULK-REMOVE-" + fixture.suffix).
 			SetIdempotencyKey("bulk-remove-bill-" + fixture.suffix).
 			SetDirection(financebillent.DirectionRECEIVABLE).
-			SetStatus(financebillent.StatusCONFIRMED).
 			SetSettlementPartyID(fixture.partnerID).
 			SetSettlementPartyName("批量删除占用客户-" + fixture.suffix).
 			SetCurrency("CNY").

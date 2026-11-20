@@ -78,27 +78,7 @@ func getIntegrationDataBeforeMigration(t *testing.T, beforeVersion string) (*Dat
 		t.Fatalf("打开隔离迁移连接失败: %v", err)
 	}
 	migrationDB.SetMaxOpenConns(1)
-	migrationDir := filepath.Join("..", "..", "migrations")
-	if beforeVersion != "" {
-		files, err := filepath.Glob(filepath.Join(migrationDir, "*.sql"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		migrationDir = t.TempDir()
-		for _, file := range files {
-			if filepath.Base(file) >= beforeVersion {
-				continue
-			}
-			contents, err := os.ReadFile(file)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err := os.WriteFile(filepath.Join(migrationDir, filepath.Base(file)), contents, 0600); err != nil {
-				t.Fatal(err)
-			}
-		}
-	}
-	if err := migration.Apply(ctx, migrationDB, migrationDir); err != nil {
+	if err := migration.Apply(ctx, migrationDB, integrationMigrationDirBefore(t, beforeVersion)); err != nil {
 		_ = migrationDB.Close()
 		t.Fatalf("在隔离 Schema 执行迁移失败: %v", err)
 	}
@@ -117,6 +97,32 @@ func getIntegrationDataBeforeMigration(t *testing.T, beforeVersion string) (*Dat
 		t.Fatalf("无法连接集成测试数据库: %v", err)
 	}
 	return data, cleanup
+}
+
+func integrationMigrationDirBefore(t *testing.T, beforeVersion string) string {
+	t.Helper()
+	source := filepath.Join("..", "..", "migrations")
+	if beforeVersion == "" {
+		return source
+	}
+	files, err := filepath.Glob(filepath.Join(source, "*.sql"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	for _, file := range files {
+		if filepath.Base(file) >= beforeVersion {
+			continue
+		}
+		contents, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, filepath.Base(file)), contents, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
 }
 
 // withTestFinanceBillSettlementAccountSnapshot 为直接创建账单的集成夹具补齐本期必填快照。

@@ -369,15 +369,10 @@ const batchResponse = await request('/api/v1/finance/bill-batches', {
 });
 const batch = requireSuccessfulBillBatch(batchResponse, preview.data.length);
 assert(batch?.id && batch?.bills?.length === 1, '应付账单批次创建失败');
-const draftBill = batch.bills[0];
-assert(draftBill.direction === 'PAYABLE', '生成的账单不是应付方向');
-assert(draftBill.settlementPartyId === supplier.id, '应付账单未关联供应商');
-assert(draftBill.totalAmount === '88.00000000', '应付账单金额快照错误');
-
-const confirmedBatchResponse = { data: batch };
-const confirmedBill = confirmedBatchResponse.data?.bills?.[0];
-assert(confirmedBill?.status === 2, '应付账单确认失败');
-assert(confirmedBill.direction === 'PAYABLE', '确认账单时应付方向丢失');
+const bill = batch.bills[0];
+assert(bill.direction === 'PAYABLE', '生成的账单不是应付方向');
+assert(bill.settlementPartyId === supplier.id, '应付账单未关联供应商');
+assert(bill.totalAmount === '88.00000000', '应付账单金额快照错误');
 
 // 正向核销用例先建立真实发票事实，不使用已退役的无票核销前置。
 const invoiceProfileResponse = await request(`/api/v1/partners/${supplier.id}/invoice-profiles`, {
@@ -395,7 +390,7 @@ if (!invoiceRule.enabled) {
       resetPolicy: invoiceRule.resetPolicy, enabled: true }),
   });
 }
-const invoiceBill = (await request(`/api/v1/finance/bills/${confirmedBill.id}`)).data;
+const invoiceBill = (await request(`/api/v1/finance/bills/${bill.id}`)).data;
 await request('/api/v1/finance/invoices/register', {
   method: 'POST',
   body: JSON.stringify({ idempotencyKey: `acc-ap-invoice-${stamp}`, records: [invoiceRegistrationForBills([invoiceBill], {
@@ -409,10 +404,10 @@ const wrongCashflowResponse = await request('/api/v1/finance/cashflows', {
     organizationId: me.data.currentOrganization.id,
     direction: 'RECEIVABLE',
     settlementPartyId: supplier.id,
-    currency: confirmedBill.currency,
+    currency: bill.currency,
     amount: '88.00000000',
     exchangeRate: '1',
-    baseCurrency: confirmedBill.baseCurrency,
+    baseCurrency: bill.baseCurrency,
     transactionDate: today,
     ourAccount: '应付验收基本户',
     counterpartyAccount: '验收供应商账户',
@@ -429,7 +424,7 @@ const mismatchResult = await raw('/api/v1/finance/verifications', {
     allocations: [
       {
         cashflowId: savedWrongCashflow.id,
-        billId: confirmedBill.id,
+        billId: bill.id,
         amount: '88.00000000',
       },
     ],
@@ -453,10 +448,10 @@ const cashflowResponse = await request('/api/v1/finance/cashflows', {
     organizationId: me.data.currentOrganization.id,
     direction: 'PAYABLE',
     settlementPartyId: supplier.id,
-    currency: confirmedBill.currency,
+    currency: bill.currency,
     amount: '88.00000000',
     exchangeRate: '1',
-    baseCurrency: confirmedBill.baseCurrency,
+    baseCurrency: bill.baseCurrency,
     transactionDate: today,
     ourAccount: '应付验收基本户',
     counterpartyAccount: '验收供应商账户',
@@ -469,7 +464,7 @@ const cashflowResponse = await request('/api/v1/finance/cashflows', {
 const savedCashflow = cashflowResponse.data;
 assert(savedCashflow?.direction === 'PAYABLE', '付款流水未保存为应付方向');
 const payableCashflows = await request(
-  `/api/v1/finance/cashflows?page=1&pageSize=200&direction=PAYABLE&settlementPartyId=${supplier.id}&currency=${confirmedBill.currency}`,
+  `/api/v1/finance/cashflows?page=1&pageSize=200&direction=PAYABLE&settlementPartyId=${supplier.id}&currency=${bill.currency}`,
 );
 assert(
   payableCashflows.data?.some((item) => item.id === savedCashflow.id),
@@ -482,7 +477,7 @@ const verificationResponse = await request('/api/v1/finance/verifications', {
     allocations: [
       {
         cashflowId: savedCashflow.id,
-        billId: confirmedBill.id,
+        billId: bill.id,
         amount: '88.00000000',
       },
     ],
@@ -502,7 +497,7 @@ const [feesAfterVerification, billsAfterVerification, cashflowsAfterVerification
       `/api/v1/finance/fees?page=1&pageSize=200&keyword=${encodeURIComponent(order.orderNo)}&direction=PAYABLE`,
     ),
     request(
-      `/api/v1/finance/bills?page=1&pageSize=200&status=FINANCE_BILL_STATUS_CONFIRMED&direction=PAYABLE&settlementPartyId=${supplier.id}`,
+      `/api/v1/finance/bills?page=1&pageSize=200&direction=PAYABLE&settlementPartyId=${supplier.id}`,
     ),
     request(
       `/api/v1/finance/cashflows?page=1&pageSize=200&direction=PAYABLE&settlementPartyId=${supplier.id}`,
@@ -514,7 +509,7 @@ assert(
   '应付票齐且全额核销后费用财务进度不是 COMPLETED',
 );
 assert(
-  billsAfterVerification.data?.find((item) => item.id === confirmedBill.id)
+  billsAfterVerification.data?.find((item) => item.id === bill.id)
     ?.unverifiedAmount === '0.00000000',
   '应付全额核销后账单未核销余额不为零',
 );
@@ -534,8 +529,8 @@ console.log(
       orderNo: order.orderNo,
       feeId: confirmedFee.id,
       feeDirection: 'PAYABLE',
-      billNo: confirmedBill.billNo,
-      billDirection: confirmedBill.direction,
+      billNo: bill.billNo,
+      billDirection: bill.direction,
       cashflowNo: savedCashflow.flowNo,
       cashflowDirection: savedCashflow.direction,
       verificationNo: verification.verificationNo,

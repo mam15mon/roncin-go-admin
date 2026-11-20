@@ -202,42 +202,37 @@ func TestCalculateOverdueDays(t *testing.T) {
 	futureDueDate := "2026-09-15"
 	businessDate := "2026-09-10"
 
-	// 1. 正常应收已确认且未结清、已逾期9天
-	days := CalculateOverdueDays(OrderFeeReceivable, FinanceBillConfirmed, decimal.NewFromInt(100), &dueDate, businessDate)
+	// 1. 正常应收未结清、已逾期9天
+	days := CalculateOverdueDays(OrderFeeReceivable, decimal.NewFromInt(100), &dueDate, businessDate)
 	if days != 9 {
 		t.Fatalf("预期逾期9天，实际=%d", days)
 	}
 
 	// 2. 应付账单不计算逾期天数
-	if days := CalculateOverdueDays(OrderFeePayable, FinanceBillConfirmed, decimal.NewFromInt(100), &dueDate, businessDate); days != 0 {
+	if days := CalculateOverdueDays(OrderFeePayable, decimal.NewFromInt(100), &dueDate, businessDate); days != 0 {
 		t.Fatalf("应付账单不应计算逾期天数，实际=%d", days)
 	}
 
-	// 3. 草稿账单不计算逾期天数
-	if days := CalculateOverdueDays(OrderFeeReceivable, FinanceBillDraft, decimal.NewFromInt(100), &dueDate, businessDate); days != 0 {
-		t.Fatalf("草稿账单不应计算逾期天数，实际=%d", days)
-	}
-
 	// 4. 已结清账单（未核销为0）不计算逾期天数
-	if days := CalculateOverdueDays(OrderFeeReceivable, FinanceBillConfirmed, decimal.Zero, &dueDate, businessDate); days != 0 {
+	if days := CalculateOverdueDays(OrderFeeReceivable, decimal.Zero, &dueDate, businessDate); days != 0 {
 		t.Fatalf("已结清账单不应计算逾期天数，实际=%d", days)
 	}
 	// 4b. 负数更正账单或带符号余额为负（未钳零）不计算逾期天数
-	if days := CalculateOverdueDays(OrderFeeReceivable, FinanceBillConfirmed, decimal.NewFromInt(-50), &dueDate, businessDate); days != 0 {
+	if days := CalculateOverdueDays(OrderFeeReceivable, decimal.NewFromInt(-50), &dueDate, businessDate); days != 0 {
 		t.Fatalf("负数余额账单不应计算逾期天数，实际=%d", days)
 	}
 
 	// 5. 到期日为空不计算逾期天数
-	if days := CalculateOverdueDays(OrderFeeReceivable, FinanceBillConfirmed, decimal.NewFromInt(100), nil, businessDate); days != 0 {
+	if days := CalculateOverdueDays(OrderFeeReceivable, decimal.NewFromInt(100), nil, businessDate); days != 0 {
 		t.Fatalf("空到期日不应计算逾期天数，实际=%d", days)
 	}
 
 	// 6. 到期日在业务日期当天或未来不计算逾期天数
-	if days := CalculateOverdueDays(OrderFeeReceivable, FinanceBillConfirmed, decimal.NewFromInt(100), &futureDueDate, businessDate); days != 0 {
+	if days := CalculateOverdueDays(OrderFeeReceivable, decimal.NewFromInt(100), &futureDueDate, businessDate); days != 0 {
 		t.Fatalf("未到期账单不应计算逾期天数，实际=%d", days)
 	}
 	sameDate := businessDate
-	if days := CalculateOverdueDays(OrderFeeReceivable, FinanceBillConfirmed, decimal.NewFromInt(100), &sameDate, businessDate); days != 0 {
+	if days := CalculateOverdueDays(OrderFeeReceivable, decimal.NewFromInt(100), &sameDate, businessDate); days != 0 {
 		t.Fatalf("当天到期账单不应计算逾期天数，实际=%d", days)
 	}
 }

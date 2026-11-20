@@ -582,7 +582,7 @@ func (r *orderFeeRepo) Remove(ctx context.Context, organizationID, orderID, id, 
 			return biz.ErrFeeCorrectionProtected
 		}
 		// 占用复核以事务内事实为准：存在活动账单行即占用。
-		// 草稿账单同样视为已建立；从账单移除费用留下的历史行 active=false，不再阻断。
+		// 账单创建即占用费用；从账单移除费用留下的历史行 active=false，不再阻断。
 		// 与建账事务在费用行锁上串行：建账先提交则此处命中新活动行而拒绝；
 		// 删除先提交则建账的费用存在性校验失败，二者互斥不产生悬挂引用。
 		occupied, occupiedErr := tx.FinanceBillLine.Query().

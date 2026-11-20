@@ -107,12 +107,6 @@ export default function BillCreationResultTable({
 
   const nettingColumns: TableColumnsType<API.FinanceNetting> = [
     { title: '对冲单号', dataIndex: 'nettingNo', width: 180 },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      width: 90,
-      render: () => <Tag color="green">已生效</Tag>,
-    },
     { title: '结算单位', dataIndex: 'settlementPartyName' },
     { title: '币种', dataIndex: 'currency', width: 80 },
     {
@@ -155,7 +149,7 @@ export default function BillCreationResultTable({
       : `批次 ${batch.batchNo || ''}：成功 ${succeededCount} 组，失败 ${failedCount} 组`;
   const subTitle =
     failedCount === 0
-      ? `已生成 ${succeededCount} 张账单${nettings.length ? `和 ${nettings.length} 张对冲结算单` : ''}，账单无需确认；核销前须登记发票或标记免票。`
+      ? `已生成 ${succeededCount} 张账单${nettings.length ? `和 ${nettings.length} 张对冲结算单` : ''}；核销前须登记发票或标记免票。`
       : '各组独立提交，失败组不影响已成功的账单；失败组的费用仍为未建账，可重试或返回调整后重新生成。';
 
   return (

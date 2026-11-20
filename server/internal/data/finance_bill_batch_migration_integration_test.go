@@ -8,13 +8,14 @@ import (
 
 	"github.com/google/uuid"
 
-	financebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	"github.com/roncin/roncin-go-admin/server/internal/platform/migration"
 )
 
+const financeBillBatchHeadMigration = "20261114110000"
+
 // 批次头结构变更须从正式前态升级，不能只用空 Schema 验证删列语法。
 func TestFinanceBillBatchHeadMigrationPostgres(t *testing.T) {
-	data, cleanup := getIntegrationDataBeforeMigration(t, "20261114110000")
+	data, cleanup := getIntegrationDataBeforeMigration(t, financeBillBatchHeadMigration)
 	t.Cleanup(cleanup)
 	ctx := context.Background()
 	org, partner, creator, _, _ := seedAutoConfirmMigrationBase(t, data, "BATCH-HEAD")
@@ -26,7 +27,7 @@ func TestFinanceBillBatchHeadMigrationPostgres(t *testing.T) {
 		batchID, org, strings.Repeat("a", 64), creator); err != nil {
 		t.Fatal(err)
 	}
-	bill := createAutoConfirmMigrationBill(t, data, org, partner, "HEAD-UPGRADE", financebillent.StatusCONFIRMED, &batchID)
+	bill := createAutoConfirmMigrationBill(t, data, org, partner, "HEAD-UPGRADE", "CONFIRMED", &batchID, &creator)
 	for attempt := 0; attempt < 2; attempt++ {
 		if err := migration.Apply(ctx, data.sqlDB, filepath.Join("..", "..", "migrations")); err != nil {
 			t.Fatalf("第 %d 次正式升级失败: %v", attempt+1, err)

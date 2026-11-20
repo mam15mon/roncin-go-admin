@@ -25,7 +25,6 @@ func (FinanceBill) Fields() []ent.Field {
 		field.String("idempotency_key").NotEmpty().MaxLen(128).Immutable(),
 		field.UUID("batch_id", uuid.Nil).Optional().Nillable().Immutable(),
 		field.Enum("direction").Values("RECEIVABLE", "PAYABLE").Immutable(),
-		field.Enum("status").Values("DRAFT", "CONFIRMED").Default("DRAFT"),
 		field.UUID("settlement_party_id", uuid.Nil).Immutable(),
 		field.String("settlement_party_name").NotEmpty().MaxLen(200).Immutable(),
 		field.UUID("settlement_account_id", uuid.Nil),
@@ -56,8 +55,7 @@ func (FinanceBill) Fields() []ent.Field {
 		field.String("due_date").Optional().Nillable().MinLen(10).MaxLen(10),
 		field.String("note").Optional().Nillable().MaxLen(500),
 		field.Uint64("version").Default(1),
-		field.Time("confirmed_at").Optional().Nillable(),
-		field.UUID("confirmed_by", uuid.Nil).Optional().Nillable(),
+		field.UUID("created_by", uuid.Nil).Immutable(),
 	}
 }
 
@@ -66,7 +64,7 @@ func (FinanceBill) Edges() []ent.Edge {
 		edge.From("organization", Organization.Type).Ref("finance_bills").Field("organization_id").Unique().Required().Immutable(),
 		edge.From("batch", FinanceBillBatch.Type).Ref("bills").Field("batch_id").Unique().Immutable(),
 		edge.From("settlement_party", Partner.Type).Ref("finance_bills").Field("settlement_party_id").Unique().Required().Immutable(),
-		edge.From("confirmed_by_user", User.Type).Ref("confirmed_finance_bills").Field("confirmed_by").Unique(),
+		edge.From("created_by_user", User.Type).Ref("created_finance_bills").Field("created_by").Unique().Required().Immutable(),
 		edge.To("lines", FinanceBillLine.Type),
 		edge.To("invoice_links", FinanceInvoiceBill.Type),
 		edge.To("invoice_exemptions", FinanceInvoiceExemption.Type),
@@ -80,7 +78,7 @@ func (FinanceBill) Indexes() []ent.Index {
 		searchKeywordsIndex("finance_bills_search_keywords_trgm"),
 		index.Fields("organization_id", "bill_no").Unique(),
 		index.Fields("organization_id", "idempotency_key").Unique(),
-		index.Fields("organization_id", "status", "bill_date"),
+		index.Fields("organization_id", "bill_date"),
 		index.Fields("settlement_party_id", "direction", "currency"),
 		index.Fields("settlement_account_id"),
 		index.Fields("batch_id"),

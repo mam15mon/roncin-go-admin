@@ -25,23 +25,22 @@ func billVerifiedAmountPredicate(nonzero bool) predicate.FinanceBill {
 // billBusinessStatusPredicate 与 biz.ResolveFinanceBillBusinessStatus 的优先级同源。
 // 多选在调用处以 OR 组合，再加入列表统一 predicates，确保分页和完整聚合同范围。
 func billBusinessStatusPredicate(status biz.FinanceBillBusinessStatus) predicate.FinanceBill {
-	confirmed := financebillent.StatusEQ(financebillent.StatusCONFIRMED)
 	invoiceReady := financebillent.Or(
 		billInvoiceProgressPredicate(biz.FinanceBillInvoiceFull),
 		billInvoiceProgressPredicate(biz.FinanceBillInvoiceNotRequired),
 	)
 	switch status {
 	case biz.FinanceBillBusinessUninvoiced:
-		return financebillent.And(confirmed, billInvoiceProgressPredicate(biz.FinanceBillInvoiceNone))
+		return billInvoiceProgressPredicate(biz.FinanceBillInvoiceNone)
 	case biz.FinanceBillBusinessPartiallyInvoiced:
-		return financebillent.And(confirmed, billInvoiceProgressPredicate(biz.FinanceBillInvoicePartial))
+		return billInvoiceProgressPredicate(biz.FinanceBillInvoicePartial)
 	case biz.FinanceBillBusinessUnverified:
-		return financebillent.And(confirmed, invoiceReady, financebillent.Or(
+		return financebillent.And(invoiceReady, financebillent.Or(
 			billSettlementProgressPredicate(biz.FinanceBillSettlementUnsettled),
 			financebillent.And(billSettlementProgressPredicate(biz.FinanceBillSettlementPartial), billVerifiedAmountPredicate(false)),
 		))
 	case biz.FinanceBillBusinessPartiallyVerified:
-		return financebillent.And(confirmed, invoiceReady,
+		return financebillent.And(invoiceReady,
 			billSettlementProgressPredicate(biz.FinanceBillSettlementPartial), billVerifiedAmountPredicate(true))
 	case biz.FinanceBillBusinessCompleted:
 		return billCompletedPredicate(true)

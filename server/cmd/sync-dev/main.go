@@ -1408,7 +1408,7 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 			SetBillNo(bill1No).
 			SetIdempotencyKey("DEV-BILL-" + bill1No).
 			SetDirection(financebillent.DirectionRECEIVABLE).
-			SetStatus(financebillent.StatusCONFIRMED).
+			SetCreatedBy(sc.adminUser.ID).
 			SetSettlementPartyID(party1.ID).
 			SetSettlementPartyName(party1.LegalName).
 			SetSettlementAccountID(accID).
@@ -1562,7 +1562,7 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 		batch = createdBatch
 	}
 
-	// 账单 2：待付款的确认应收美金账单 (SE26090006)
+	// 账单 2：待付款的应收美金账单 (SE26090006)
 	bill2No := "AR26090002"
 	party2 := sc.partners["CUST-JS-002"]
 	b2, _ := tx.FinanceBill.Query().Where(financebillent.OrganizationIDEQ(co.ID), financebillent.BillNoEQ(bill2No)).First(ctx)
@@ -1583,7 +1583,7 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 			SetIdempotencyKey("DEV-BILL-" + bill2No).
 			SetBatchID(batch.ID).
 			SetDirection(financebillent.DirectionRECEIVABLE).
-			SetStatus(financebillent.StatusCONFIRMED).
+			SetCreatedBy(sc.adminUser.ID).
 			SetSettlementPartyID(party2.ID).
 			SetSettlementPartyName(party2.LegalName).
 			SetSettlementAccountID(accID).
@@ -1683,7 +1683,7 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 		}
 	}
 
-	// 账单 3：未核销账单（账单免人工确认，创建即为已确认）
+	// 账单 3：未核销账单
 	bill3No := "AR26090003"
 	b3, _ := tx.FinanceBill.Query().Where(financebillent.OrganizationIDEQ(co.ID), financebillent.BillNoEQ(bill3No)).First(ctx)
 	if b3 == nil {
@@ -1702,7 +1702,7 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 			SetBillNo(bill3No).
 			SetIdempotencyKey("DEV-BILL-" + bill3No).
 			SetDirection(financebillent.DirectionRECEIVABLE).
-			SetStatus(financebillent.StatusCONFIRMED).
+			SetCreatedBy(sc.adminUser.ID).
 			SetSettlementPartyID(party1.ID).
 			SetSettlementPartyName(party1.LegalName).
 			SetSettlementAccountID(acc3ID).
@@ -1748,7 +1748,7 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 			SetBillNo(apBillNo).
 			SetIdempotencyKey("DEV-BILL-" + apBillNo).
 			SetDirection(financebillent.DirectionPAYABLE).
-			SetStatus(financebillent.StatusCONFIRMED).
+			SetCreatedBy(sc.adminUser.ID).
 			SetSettlementPartyID(suppCosco.ID).
 			SetSettlementPartyName(suppCosco.LegalName).
 			SetSettlementAccountID(acc4ID).
@@ -1793,7 +1793,7 @@ func seedFinanceBillsAndCashflows(ctx context.Context, sc *seedContext) error {
 			SetBillNo(apBill2No).
 			SetIdempotencyKey("DEV-BILL-" + apBill2No).
 			SetDirection(financebillent.DirectionPAYABLE).
-			SetStatus(financebillent.StatusCONFIRMED).
+			SetCreatedBy(sc.adminUser.ID).
 			SetSettlementPartyID(party1.ID).
 			SetSettlementPartyName(party1.LegalName).
 			SetSettlementAccountID(acc5ID).

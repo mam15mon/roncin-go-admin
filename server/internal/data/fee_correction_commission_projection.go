@@ -32,7 +32,7 @@ func loadCommissionEconomicProjection(ctx context.Context, client *ent.Client, o
 			current = append(current, f)
 		}
 	}
-	bills, err := client.FinanceBill.Query().Where(bill.HasLinesWith(billline.OrderIDEQ(orderID), billline.ActiveEQ(true)), bill.StatusIn(bill.StatusDRAFT, bill.StatusCONFIRMED)).WithLines().Order(bill.ByID()).All(ctx)
+	bills, err := client.FinanceBill.Query().Where(bill.HasLinesWith(billline.OrderIDEQ(orderID), billline.ActiveEQ(true))).WithLines().Order(bill.ByID()).All(ctx)
 	if err != nil {
 		return nil, err
 	}

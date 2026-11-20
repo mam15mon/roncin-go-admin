@@ -19,7 +19,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 )
 
 // FinanceBillUpdate is the builder for updating FinanceBill entities.
@@ -51,20 +50,6 @@ func (_u *FinanceBillUpdate) SetSearchKeywords(v string) *FinanceBillUpdate {
 func (_u *FinanceBillUpdate) SetNillableSearchKeywords(v *string) *FinanceBillUpdate {
 	if v != nil {
 		_u.SetSearchKeywords(*v)
-	}
-	return _u
-}
-
-// SetStatus sets the "status" field.
-func (_u *FinanceBillUpdate) SetStatus(v financebill.Status) *FinanceBillUpdate {
-	_u.mutation.SetStatus(v)
-	return _u
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *FinanceBillUpdate) SetNillableStatus(v *financebill.Status) *FinanceBillUpdate {
-	if v != nil {
-		_u.SetStatus(*v)
 	}
 	return _u
 }
@@ -508,65 +493,6 @@ func (_u *FinanceBillUpdate) AddVersion(v int64) *FinanceBillUpdate {
 	return _u
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (_u *FinanceBillUpdate) SetConfirmedAt(v time.Time) *FinanceBillUpdate {
-	_u.mutation.SetConfirmedAt(v)
-	return _u
-}
-
-// SetNillableConfirmedAt sets the "confirmed_at" field if the given value is not nil.
-func (_u *FinanceBillUpdate) SetNillableConfirmedAt(v *time.Time) *FinanceBillUpdate {
-	if v != nil {
-		_u.SetConfirmedAt(*v)
-	}
-	return _u
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (_u *FinanceBillUpdate) ClearConfirmedAt() *FinanceBillUpdate {
-	_u.mutation.ClearConfirmedAt()
-	return _u
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (_u *FinanceBillUpdate) SetConfirmedBy(v uuid.UUID) *FinanceBillUpdate {
-	_u.mutation.SetConfirmedBy(v)
-	return _u
-}
-
-// SetNillableConfirmedBy sets the "confirmed_by" field if the given value is not nil.
-func (_u *FinanceBillUpdate) SetNillableConfirmedBy(v *uuid.UUID) *FinanceBillUpdate {
-	if v != nil {
-		_u.SetConfirmedBy(*v)
-	}
-	return _u
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (_u *FinanceBillUpdate) ClearConfirmedBy() *FinanceBillUpdate {
-	_u.mutation.ClearConfirmedBy()
-	return _u
-}
-
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID.
-func (_u *FinanceBillUpdate) SetConfirmedByUserID(id uuid.UUID) *FinanceBillUpdate {
-	_u.mutation.SetConfirmedByUserID(id)
-	return _u
-}
-
-// SetNillableConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceBillUpdate) SetNillableConfirmedByUserID(id *uuid.UUID) *FinanceBillUpdate {
-	if id != nil {
-		_u = _u.SetConfirmedByUserID(*id)
-	}
-	return _u
-}
-
-// SetConfirmedByUser sets the "confirmed_by_user" edge to the User entity.
-func (_u *FinanceBillUpdate) SetConfirmedByUser(v *User) *FinanceBillUpdate {
-	return _u.SetConfirmedByUserID(v.ID)
-}
-
 // AddLineIDs adds the "lines" edge to the FinanceBillLine entity by IDs.
 func (_u *FinanceBillUpdate) AddLineIDs(ids ...uuid.UUID) *FinanceBillUpdate {
 	_u.mutation.AddLineIDs(ids...)
@@ -645,12 +571,6 @@ func (_u *FinanceBillUpdate) AddNettingAllocations(v ...*FinanceNettingAllocatio
 // Mutation returns the FinanceBillMutation object of the builder.
 func (_u *FinanceBillUpdate) Mutation() *FinanceBillMutation {
 	return _u.mutation
-}
-
-// ClearConfirmedByUser clears the "confirmed_by_user" edge to the User entity.
-func (_u *FinanceBillUpdate) ClearConfirmedByUser() *FinanceBillUpdate {
-	_u.mutation.ClearConfirmedByUser()
-	return _u
 }
 
 // ClearLines clears all "lines" edges to the FinanceBillLine entity.
@@ -802,11 +722,6 @@ func (_u *FinanceBillUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FinanceBillUpdate) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := financebill.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.status": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.SettlementAccountName(); ok {
 		if err := financebill.SettlementAccountNameValidator(v); err != nil {
 			return &ValidationError{Name: "settlement_account_name", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.settlement_account_name": %w`, err)}
@@ -893,6 +808,9 @@ func (_u *FinanceBillUpdate) check() error {
 	if _u.mutation.SettlementPartyCleared() && len(_u.mutation.SettlementPartyIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "FinanceBill.settlement_party"`)
 	}
+	if _u.mutation.CreatedByUserCleared() && len(_u.mutation.CreatedByUserIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "FinanceBill.created_by_user"`)
+	}
 	return nil
 }
 
@@ -913,9 +831,6 @@ func (_u *FinanceBillUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.SearchKeywords(); ok {
 		_spec.SetField(financebill.FieldSearchKeywords, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(financebill.FieldStatus, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.SettlementAccountID(); ok {
 		_spec.SetField(financebill.FieldSettlementAccountID, field.TypeUUID, value)
@@ -1030,41 +945,6 @@ func (_u *FinanceBillUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
 		_spec.AddField(financebill.FieldVersion, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.ConfirmedAt(); ok {
-		_spec.SetField(financebill.FieldConfirmedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ConfirmedAtCleared() {
-		_spec.ClearField(financebill.FieldConfirmedAt, field.TypeTime)
-	}
-	if _u.mutation.ConfirmedByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financebill.ConfirmedByUserTable,
-			Columns: []string{financebill.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ConfirmedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financebill.ConfirmedByUserTable,
-			Columns: []string{financebill.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.LinesCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1327,20 +1207,6 @@ func (_u *FinanceBillUpdateOne) SetSearchKeywords(v string) *FinanceBillUpdateOn
 func (_u *FinanceBillUpdateOne) SetNillableSearchKeywords(v *string) *FinanceBillUpdateOne {
 	if v != nil {
 		_u.SetSearchKeywords(*v)
-	}
-	return _u
-}
-
-// SetStatus sets the "status" field.
-func (_u *FinanceBillUpdateOne) SetStatus(v financebill.Status) *FinanceBillUpdateOne {
-	_u.mutation.SetStatus(v)
-	return _u
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *FinanceBillUpdateOne) SetNillableStatus(v *financebill.Status) *FinanceBillUpdateOne {
-	if v != nil {
-		_u.SetStatus(*v)
 	}
 	return _u
 }
@@ -1784,65 +1650,6 @@ func (_u *FinanceBillUpdateOne) AddVersion(v int64) *FinanceBillUpdateOne {
 	return _u
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (_u *FinanceBillUpdateOne) SetConfirmedAt(v time.Time) *FinanceBillUpdateOne {
-	_u.mutation.SetConfirmedAt(v)
-	return _u
-}
-
-// SetNillableConfirmedAt sets the "confirmed_at" field if the given value is not nil.
-func (_u *FinanceBillUpdateOne) SetNillableConfirmedAt(v *time.Time) *FinanceBillUpdateOne {
-	if v != nil {
-		_u.SetConfirmedAt(*v)
-	}
-	return _u
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (_u *FinanceBillUpdateOne) ClearConfirmedAt() *FinanceBillUpdateOne {
-	_u.mutation.ClearConfirmedAt()
-	return _u
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (_u *FinanceBillUpdateOne) SetConfirmedBy(v uuid.UUID) *FinanceBillUpdateOne {
-	_u.mutation.SetConfirmedBy(v)
-	return _u
-}
-
-// SetNillableConfirmedBy sets the "confirmed_by" field if the given value is not nil.
-func (_u *FinanceBillUpdateOne) SetNillableConfirmedBy(v *uuid.UUID) *FinanceBillUpdateOne {
-	if v != nil {
-		_u.SetConfirmedBy(*v)
-	}
-	return _u
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (_u *FinanceBillUpdateOne) ClearConfirmedBy() *FinanceBillUpdateOne {
-	_u.mutation.ClearConfirmedBy()
-	return _u
-}
-
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID.
-func (_u *FinanceBillUpdateOne) SetConfirmedByUserID(id uuid.UUID) *FinanceBillUpdateOne {
-	_u.mutation.SetConfirmedByUserID(id)
-	return _u
-}
-
-// SetNillableConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_u *FinanceBillUpdateOne) SetNillableConfirmedByUserID(id *uuid.UUID) *FinanceBillUpdateOne {
-	if id != nil {
-		_u = _u.SetConfirmedByUserID(*id)
-	}
-	return _u
-}
-
-// SetConfirmedByUser sets the "confirmed_by_user" edge to the User entity.
-func (_u *FinanceBillUpdateOne) SetConfirmedByUser(v *User) *FinanceBillUpdateOne {
-	return _u.SetConfirmedByUserID(v.ID)
-}
-
 // AddLineIDs adds the "lines" edge to the FinanceBillLine entity by IDs.
 func (_u *FinanceBillUpdateOne) AddLineIDs(ids ...uuid.UUID) *FinanceBillUpdateOne {
 	_u.mutation.AddLineIDs(ids...)
@@ -1921,12 +1728,6 @@ func (_u *FinanceBillUpdateOne) AddNettingAllocations(v ...*FinanceNettingAlloca
 // Mutation returns the FinanceBillMutation object of the builder.
 func (_u *FinanceBillUpdateOne) Mutation() *FinanceBillMutation {
 	return _u.mutation
-}
-
-// ClearConfirmedByUser clears the "confirmed_by_user" edge to the User entity.
-func (_u *FinanceBillUpdateOne) ClearConfirmedByUser() *FinanceBillUpdateOne {
-	_u.mutation.ClearConfirmedByUser()
-	return _u
 }
 
 // ClearLines clears all "lines" edges to the FinanceBillLine entity.
@@ -2091,11 +1892,6 @@ func (_u *FinanceBillUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FinanceBillUpdateOne) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := financebill.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.status": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.SettlementAccountName(); ok {
 		if err := financebill.SettlementAccountNameValidator(v); err != nil {
 			return &ValidationError{Name: "settlement_account_name", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.settlement_account_name": %w`, err)}
@@ -2182,6 +1978,9 @@ func (_u *FinanceBillUpdateOne) check() error {
 	if _u.mutation.SettlementPartyCleared() && len(_u.mutation.SettlementPartyIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "FinanceBill.settlement_party"`)
 	}
+	if _u.mutation.CreatedByUserCleared() && len(_u.mutation.CreatedByUserIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "FinanceBill.created_by_user"`)
+	}
 	return nil
 }
 
@@ -2219,9 +2018,6 @@ func (_u *FinanceBillUpdateOne) sqlSave(ctx context.Context) (_node *FinanceBill
 	}
 	if value, ok := _u.mutation.SearchKeywords(); ok {
 		_spec.SetField(financebill.FieldSearchKeywords, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(financebill.FieldStatus, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.SettlementAccountID(); ok {
 		_spec.SetField(financebill.FieldSettlementAccountID, field.TypeUUID, value)
@@ -2336,41 +2132,6 @@ func (_u *FinanceBillUpdateOne) sqlSave(ctx context.Context) (_node *FinanceBill
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
 		_spec.AddField(financebill.FieldVersion, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.ConfirmedAt(); ok {
-		_spec.SetField(financebill.FieldConfirmedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ConfirmedAtCleared() {
-		_spec.ClearField(financebill.FieldConfirmedAt, field.TypeTime)
-	}
-	if _u.mutation.ConfirmedByUserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financebill.ConfirmedByUserTable,
-			Columns: []string{financebill.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ConfirmedByUserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financebill.ConfirmedByUserTable,
-			Columns: []string{financebill.ConfirmedByUserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.LinesCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -10,7 +10,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
-	bill "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	billline "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	master "github.com/roncin/roncin-go-admin/server/internal/data/ent/masterdataitem"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
@@ -102,9 +101,7 @@ func TestWorkbenchTodoFeeAccountingPostgres(t *testing.T) {
 	employee := f.newEmployee("accounting")
 	f.addPersonnel(employee, personnel.RoleOPERATOR)
 	scope := f.scope(employee, nil)
-	assertWorkbenchTodoCounts(t, f, scope, 1, 0)
-	// 有效草稿与已确认账单均占用费用；只有非活动行（或账单删除）才释放。
-	f.data.db.FinanceBill.UpdateOneID(f.receivableBillID).SetStatus(bill.StatusDRAFT).ClearConfirmedAt().ClearConfirmedBy().ExecX(ctx)
+	// 账单创建后即占用费用；只有非活动行（或账单删除）才释放。
 	assertWorkbenchTodoCounts(t, f, scope, 1, 0)
 	f.data.db.FinanceBillLine.Update().Where(billline.BillIDEQ(f.receivableBillID)).SetActive(false).ExecX(ctx)
 	assertWorkbenchTodoCounts(t, f, scope, 2, 0)
@@ -196,7 +193,7 @@ func TestWorkbenchTodoAbnormalAndBlockedPostgres(t *testing.T) {
 			}
 			for _, row := range fees.Items {
 				if row.FeeID == source.ID {
-					if !row.HasPendingChange || len(row.BlockedReasons) != 1 || !strings.Contains(row.BlockedReasons[0], "待补审") {
+					if !row.HasPendingChange || len(row.BlockedReasons) != 1 || !strings.Contains(row.BlockedReasons[0], "原费用存在待审更正，暂不能建账") {
 						t.Fatalf("源费补审原因丢失: %+v", row)
 					}
 				} else if row.HasPendingChange || len(row.BlockedReasons) > 0 {

@@ -3039,14 +3039,6 @@
             }
           },
           {
-            "name": "status",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "enum"
-            }
-          },
-          {
             "name": "settlementPartyId",
             "in": "query",
             "schema": {
@@ -3371,7 +3363,7 @@
         "tags": [
           "SettlementService"
         ],
-        "description": "DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。",
+        "description": "DeleteBill 在账单无有效下游依赖时物理删除账单并释放费用。",
         "operationId": "SettlementService_DeleteBill",
         "parameters": [
           {
@@ -3409,7 +3401,7 @@
         "tags": [
           "SettlementService"
         ],
-        "description": "UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，\n 不允许移除最后一条费用（释放全部费用请删除账单）。",
+        "description": "UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲时拒绝，\n 不允许移除最后一条费用（释放全部费用请删除账单）。",
         "operationId": "SettlementService_UpdateBillFees",
         "parameters": [
           {
@@ -17723,7 +17715,7 @@
           },
           "creditLimitAmount": {
             "type": "string",
-            "description": "信用额度比对信息（折本位币口径）：额度来自客户角色激活结算规则，余额来自已确认应收账单未核销总额。"
+            "description": "信用额度按本位币比较，额度来自客户结算规则，余额来自应收账单的待结算余额。"
           },
           "creditCurrency": {
             "type": "string"
@@ -19773,10 +19765,6 @@
           "direction": {
             "type": "string"
           },
-          "status": {
-            "type": "integer",
-            "format": "enum"
-          },
           "settlementPartyId": {
             "type": "string"
           },
@@ -19807,7 +19795,7 @@
           },
           "billDate": {
             "type": "string",
-            "description": "自动业务创建日期；初建取北京时间当天，未开票增删费用后更新，首次创建时刻另见 created_at。"
+            "description": "自动业务创建日期，取首次建账时的北京时间自然日。首次创建时刻见 created_at。"
           },
           "dueDate": {
             "type": "string"
@@ -19816,12 +19804,6 @@
             "type": "string"
           },
           "version": {
-            "type": "string"
-          },
-          "confirmedAt": {
-            "type": "string"
-          },
-          "confirmedBy": {
             "type": "string"
           },
           "lines": {
@@ -19934,7 +19916,7 @@
           },
           "completed": {
             "type": "boolean",
-            "description": "completed 为已确认账单结清且开票完成（或无需开票）。"
+            "description": "completed 为账单结清且开票完成（或无需开票）。"
           },
           "feesLocked": {
             "type": "boolean",
@@ -38268,12 +38250,9 @@
           "overdueDays": {
             "type": "integer",
             "format": "int32"
-          },
-          "confirmedAt": {
-            "type": "string"
           }
         },
-        "description": "WorkbenchMyReceivable 是单张已确认应收账单的未结投影：金额全部为账单原币，\n 不同币种不合计；未结余额口径与账单台账一致（总额 - 有效核销 - 有效对冲）。"
+        "description": "WorkbenchMyReceivable 是单张未结应收账单的投影，金额均为账单原币。\n 不同币种不合计；未结余额口径与账单台账一致（总额 - 有效核销 - 有效对冲）。"
       },
       "workbench.v1.WorkbenchOpenAbnormalCase": {
         "type": "object",

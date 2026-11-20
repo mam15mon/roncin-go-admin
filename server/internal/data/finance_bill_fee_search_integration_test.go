@@ -35,14 +35,14 @@ func newBillFeeSearchFixture(t *testing.T, data *Data) *billFeeSearchFixture {
 	t.Helper()
 	ctx := context.Background()
 	suffix := uuid.NewString()[:8]
-	organizationID, partyID, _, _, _ := seedAutoConfirmMigrationBase(t, data, "SEARCH-"+suffix)
+	organizationID, partyID, actorID, _, _ := seedAutoConfirmMigrationBase(t, data, "SEARCH-"+suffix)
 	order, err := data.db.Order.Create().SetOrganizationID(organizationID).SetCustomerID(partyID).
 		SetOrderNo("SE-SEARCH-" + suffix).SetIdempotencyKey(uuid.NewString()).SetBusinessType(orderent.BusinessTypeSE).
 		SetTradeDirection(orderent.TradeDirectionExport).SetPaymentTerm(orderent.PaymentTermPREPAID).Save(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
-	bill := createAutoConfirmMigrationBill(t, data, organizationID, partyID, "SEARCH-"+suffix, financebillent.StatusCONFIRMED, nil)
+	bill := withTestFinanceBillSettlementAccountSnapshot(data.db.FinanceBill.Create().SetCreatedBy(actorID).SetOrganizationID(organizationID).SetBillNo("SEARCH-"+suffix).SetIdempotencyKey(uuid.NewString()).SetDirection(financebillent.DirectionRECEIVABLE).SetSettlementPartyID(partyID).SetSettlementPartyName("检索测试客商").SetCurrency("CNY").SetBaseCurrency("CNY").SetExchangeRate("1").SetExchangeRateSource(financebillent.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).SetTotalAmount("100").SetNetAmount("100").SetTaxAmount("0").SetBaseCurrencyAmount("100").SetFeeCount(1).SetBillDate(financeBillIntegrationDate), uuid.New(), "CNY").SaveX(ctx)
 	repo := NewFinanceBillRepo(data)
 	f := &billFeeSearchFixture{t: t, data: data, ctx: ctx, organizationID: organizationID, partyID: partyID, order: order, billID: bill.ID, usecase: biz.NewFinanceBillUsecase(repo, nil, nil, nil)}
 	attached := f.fee("BASE", "基础账单费用", "", nil)

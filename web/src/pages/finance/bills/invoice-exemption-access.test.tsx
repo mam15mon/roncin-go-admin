@@ -2,7 +2,7 @@ import { renderWithApp } from '@root/tests/renderWithApp';
 import { act, waitFor } from '@testing-library/react';
 import type { MutableRefObject } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthOrganizationKind, FinanceBillStatus } from '@/enums.generated';
+import { AuthOrganizationKind } from '@/enums.generated';
 import type { BillInvoiceExemptionActions } from './components/BillInvoiceExemptionSection';
 import FinanceBillsPage from './index';
 
@@ -69,7 +69,6 @@ describe('账单页免票操作独立授权', () => {
         id: 'bill-a',
         organizationId,
         version: '3',
-        status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
       };
       state.getBill.mockResolvedValue({ success: true, data: detail });
       renderWithApp(<FinanceBillsPage />, {

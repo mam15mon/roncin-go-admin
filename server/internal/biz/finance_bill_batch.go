@@ -395,8 +395,7 @@ func (uc *FinanceBillUsecase) buildFixedCurrencyFinanceBill(ctx context.Context,
 	}
 	billID := uuid.Must(uuid.NewV7())
 	bill := &FinanceBill{
-		ID: billID, OrganizationID: organizationID, CorrectionRequestID: group.CorrectionRequestID, Purpose: group.Purpose, Direction: group.Direction, Status: FinanceBillConfirmed,
-		SettlementPartyID: group.SettlementPartyID, SettlementPartyName: group.SettlementPartyName,
+		ID: billID, OrganizationID: organizationID, CorrectionRequestID: group.CorrectionRequestID, Purpose: group.Purpose, Direction: group.Direction, SettlementPartyID: group.SettlementPartyID, SettlementPartyName: group.SettlementPartyName,
 		SettlementAccountID: group.SettlementAccountID, Currency: group.Currency, BaseCurrency: group.BaseCurrency,
 		ExchangeRate: resolved.Rate.RoundBank(4), ExchangeRateSource: resolved.Source, ExchangeRateDate: billDate,
 		ExchangeRateSettingID: resolved.SettingID,
@@ -797,8 +796,8 @@ func (uc *FinanceBillUsecase) prepareFinanceBillBatchBills(txCtx context.Context
 		bill.ID = uuid.Must(uuid.NewV7())
 		bill.BatchID = &batchID
 		bill.IdempotencyKey = financeBillBatchBillKey(input.IdempotencyKey, group.GroupKey)
-		// 账单免人工确认：创建人即确认人。
-		bill.Status, bill.ConfirmedBy = FinanceBillConfirmed, &actorID
+		// 新建账单记录本次实际建账人。
+		bill.CreatedBy = actorID
 		title := group.StatementTitle
 		bill.StatementTitle = &title
 		// 服务端兜底注入（design 决策 A）：请求未显式提供账期且未提供到期日时，

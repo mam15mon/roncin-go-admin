@@ -68,8 +68,8 @@ const (
 	EdgeNotificationDeliveries = "notification_deliveries"
 	// EdgePartnerAssignments holds the string denoting the partner_assignments edge name in mutations.
 	EdgePartnerAssignments = "partner_assignments"
-	// EdgeConfirmedFinanceBills holds the string denoting the confirmed_finance_bills edge name in mutations.
-	EdgeConfirmedFinanceBills = "confirmed_finance_bills"
+	// EdgeCreatedFinanceBills holds the string denoting the created_finance_bills edge name in mutations.
+	EdgeCreatedFinanceBills = "created_finance_bills"
 	// EdgeCreatedFinanceBillBatches holds the string denoting the created_finance_bill_batches edge name in mutations.
 	EdgeCreatedFinanceBillBatches = "created_finance_bill_batches"
 	// EdgeIssuedFinanceInvoices holds the string denoting the issued_finance_invoices edge name in mutations.
@@ -198,13 +198,13 @@ const (
 	PartnerAssignmentsInverseTable = "partner_assignments"
 	// PartnerAssignmentsColumn is the table column denoting the partner_assignments relation/edge.
 	PartnerAssignmentsColumn = "user_id"
-	// ConfirmedFinanceBillsTable is the table that holds the confirmed_finance_bills relation/edge.
-	ConfirmedFinanceBillsTable = "finance_bills"
-	// ConfirmedFinanceBillsInverseTable is the table name for the FinanceBill entity.
+	// CreatedFinanceBillsTable is the table that holds the created_finance_bills relation/edge.
+	CreatedFinanceBillsTable = "finance_bills"
+	// CreatedFinanceBillsInverseTable is the table name for the FinanceBill entity.
 	// It exists in this package in order to avoid circular dependency with the "financebill" package.
-	ConfirmedFinanceBillsInverseTable = "finance_bills"
-	// ConfirmedFinanceBillsColumn is the table column denoting the confirmed_finance_bills relation/edge.
-	ConfirmedFinanceBillsColumn = "confirmed_by"
+	CreatedFinanceBillsInverseTable = "finance_bills"
+	// CreatedFinanceBillsColumn is the table column denoting the created_finance_bills relation/edge.
+	CreatedFinanceBillsColumn = "created_by"
 	// CreatedFinanceBillBatchesTable is the table that holds the created_finance_bill_batches relation/edge.
 	CreatedFinanceBillBatchesTable = "finance_bill_batches"
 	// CreatedFinanceBillBatchesInverseTable is the table name for the FinanceBillBatch entity.
@@ -768,17 +768,17 @@ func ByPartnerAssignments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOptio
 	}
 }
 
-// ByConfirmedFinanceBillsCount orders the results by confirmed_finance_bills count.
-func ByConfirmedFinanceBillsCount(opts ...sql.OrderTermOption) OrderOption {
+// ByCreatedFinanceBillsCount orders the results by created_finance_bills count.
+func ByCreatedFinanceBillsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newConfirmedFinanceBillsStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newCreatedFinanceBillsStep(), opts...)
 	}
 }
 
-// ByConfirmedFinanceBills orders the results by confirmed_finance_bills terms.
-func ByConfirmedFinanceBills(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByCreatedFinanceBills orders the results by created_finance_bills terms.
+func ByCreatedFinanceBills(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newConfirmedFinanceBillsStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newCreatedFinanceBillsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -1404,11 +1404,11 @@ func newPartnerAssignmentsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, PartnerAssignmentsTable, PartnerAssignmentsColumn),
 	)
 }
-func newConfirmedFinanceBillsStep() *sqlgraph.Step {
+func newCreatedFinanceBillsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ConfirmedFinanceBillsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, ConfirmedFinanceBillsTable, ConfirmedFinanceBillsColumn),
+		sqlgraph.To(CreatedFinanceBillsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, CreatedFinanceBillsTable, CreatedFinanceBillsColumn),
 	)
 }
 func newCreatedFinanceBillBatchesStep() *sqlgraph.Step {

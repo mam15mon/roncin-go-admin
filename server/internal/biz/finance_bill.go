@@ -23,14 +23,14 @@ var (
 	ErrFinanceBillFeeInvalid               = errors.Conflict(reasonFromProto(financev1.ErrorReason_ERROR_REASON_FINANCE_BILL_FEE_INVALID), "所选费用必须为未建账状态且尚未进入其他账单")
 	ErrFinanceBillFeeMismatch              = errors.BadRequest("FINANCE_BILL_FEE_MISMATCH", "同一账单的费用必须具有相同收付方向、结算单位、币种和本币")
 	ErrFinanceBillVersionConflict          = errors.Conflict("FINANCE_BILL_VERSION_CONFLICT", "账单已被其他操作人修改，请刷新后重试")
-	ErrFinanceBillInvalidTransition        = errors.Conflict("FINANCE_BILL_INVALID_TRANSITION", "当前账单状态不允许执行该操作")
+	ErrFinanceBillInvalidTransition        = errors.Conflict("FINANCE_BILL_INVALID_TRANSITION", "账单没有有效费用，不能删除")
 	ErrFinanceBillIdempotencyConflict      = errors.Conflict("FINANCE_BILL_IDEMPOTENCY_CONFLICT", "账单请求幂等键已被其他请求使用")
 	ErrFinanceBillPreviewStale             = errors.Conflict(reasonFromProto(financev1.ErrorReason_ERROR_REASON_FINANCE_BILL_PREVIEW_STALE), "费用或拆单结果已变化，请重新预览")
 	ErrFinanceBillBatchMismatch            = errors.BadRequest("FINANCE_BILL_BATCH_MISMATCH", "批量账单分组资料与服务端预览不一致")
 	ErrFinanceBillBatchConflict            = errors.Conflict("FINANCE_BILL_BATCH_CONFLICT", "批量建单幂等键已被其他请求使用")
 	ErrFinanceBillSettlementAccountInvalid = errors.BadRequest(reasonFromProto(financev1.ErrorReason_ERROR_REASON_FINANCE_BILL_SETTLEMENT_ACCOUNT_INVALID), "结算账户与账单结算单位、方向、币种或启用状态不匹配")
 	ErrFinanceBillGroupingModeUnsupported  = errors.BadRequest("FINANCE_BILL_GROUPING_MODE_UNSUPPORTED", "当前阶段暂不支持对冲建账模式")
-	// ErrFinanceBillProtectedFields 表示账单已有有效发票、核销或已确认对冲，只能修改不影响金额与结算的字段。
+	// ErrFinanceBillProtectedFields 表示账单已有有效发票、核销或对冲，只能修改不影响金额与结算的字段。
 	ErrFinanceBillProtectedFields = errors.Conflict("FINANCE_BILL_PROTECTED_FIELDS", "账单已登记发票、核销或对冲，只能修改备注、对账标题和到期日；如需调整账户、账期或预计开票，请先撤销相关财务记录")
 )
 
@@ -64,9 +64,6 @@ func (uc *FinanceBillUsecase) List(ctx context.Context, organizationIDs []uuid.U
 		return nil, ErrFinanceBillInvalidArgument
 	}
 	if filter.Direction != "" && filter.Direction != OrderFeeReceivable && filter.Direction != OrderFeePayable {
-		return nil, ErrFinanceBillInvalidArgument
-	}
-	if filter.Status != "" && filter.Status != FinanceBillDraft && filter.Status != FinanceBillConfirmed {
 		return nil, ErrFinanceBillInvalidArgument
 	}
 	if filter.Currency != "" && !financeBillCurrencyPattern.MatchString(filter.Currency) {
@@ -216,7 +213,7 @@ func (uc *FinanceBillUsecase) Create(ctx context.Context, organizationID, actorI
 		if transactionErr != nil {
 			return transactionErr
 		}
-		bill.ConfirmedBy, bill.CreateRequestHash = &actorID, requestHash
+		bill.CreatedBy, bill.CreateRequestHash = actorID, requestHash
 		if transactionErr = uc.repo.HydrateBillSettlementAccounts(txCtx, []*FinanceBill{bill}); transactionErr != nil {
 			return transactionErr
 		}
@@ -315,10 +312,7 @@ func (uc *FinanceBillUsecase) Update(ctx context.Context, organizationIDs []uuid
 	if err != nil {
 		return nil, err
 	}
-	if existing.Status != FinanceBillConfirmed || existing.Version != input.ExpectedVersion || uc.transactor == nil {
-		if existing.Status != FinanceBillConfirmed {
-			return nil, ErrFinanceBillInvalidTransition
-		}
+	if existing.Version != input.ExpectedVersion || uc.transactor == nil {
 		if existing.Version != input.ExpectedVersion {
 			return nil, ErrFinanceBillVersionConflict
 		}
@@ -330,9 +324,6 @@ func (uc *FinanceBillUsecase) Update(ctx context.Context, organizationIDs []uuid
 		current, transactionErr := uc.repo.Get(txCtx, organizationIDs, input.ID)
 		if transactionErr != nil {
 			return transactionErr
-		}
-		if current.Status != FinanceBillConfirmed {
-			return ErrFinanceBillInvalidTransition
 		}
 		if current.Version != input.ExpectedVersion {
 			return ErrFinanceBillVersionConflict
@@ -511,7 +502,7 @@ func buildFinanceBill(organizationID uuid.UUID, fees []*FinanceBillableFee, inpu
 	billID := uuid.Must(uuid.NewV7())
 	bill := &FinanceBill{
 		ID: billID, OrganizationID: organizationID, IdempotencyKey: input.IdempotencyKey,
-		CorrectionRequestID: correctionID, Purpose: FinanceBillPurposeForFee(first.Fee), Direction: SettlementDirection(first.Fee), Status: FinanceBillConfirmed, SettlementPartyID: first.Fee.SettlementPartyID,
+		CorrectionRequestID: correctionID, Purpose: FinanceBillPurposeForFee(first.Fee), Direction: SettlementDirection(first.Fee), SettlementPartyID: first.Fee.SettlementPartyID,
 		SettlementPartyName: first.Fee.SettlementPartyName, SettlementAccountID: input.SettlementAccountID, Currency: first.Fee.Currency, BaseCurrency: first.Fee.BaseCurrency,
 		BillDate: input.BillDate, StatementTitle: input.StatementTitle, PaymentTermsDays: input.PaymentTermsDays, DueDate: input.DueDate, Note: input.Note, Version: 1,
 		Lines: make([]*FinanceBillLine, 0, len(fees)),
@@ -601,11 +592,11 @@ func validFinanceDateRange(from, to string) bool {
 	return (from == "" || validFinanceDate(from)) && (to == "" || validFinanceDate(to)) && (from == "" || to == "" || from <= to)
 }
 
-// CalculateOverdueDays 计算应收账单的逾期天数。只有已确认、存在正数未核销余额且到期日小于当前业务日期的应收账单才计算逾期天数。
+// CalculateOverdueDays 计算应收账单的逾期天数。只有存在正数未核销余额且到期日小于当前业务日期的应收账单才计算逾期天数。
 // unverifiedAmount 为带符号余额（总额 − 有效核销 − 有效对冲，不钳零）：零额账单、负数更正账单及
 // 余额为零或负的账单一律返回 0；SQL 侧与之同源的是 billOverduePredicate（正数余额谓词）。
-func CalculateOverdueDays(direction OrderFeeDirection, status FinanceBillStatus, unverifiedAmount decimal.Decimal, dueDate *string, businessDate string) int32 {
-	if direction != OrderFeeReceivable || status != FinanceBillConfirmed || !unverifiedAmount.IsPositive() || dueDate == nil || strings.TrimSpace(*dueDate) == "" {
+func CalculateOverdueDays(direction OrderFeeDirection, unverifiedAmount decimal.Decimal, dueDate *string, businessDate string) int32 {
+	if direction != OrderFeeReceivable || !unverifiedAmount.IsPositive() || dueDate == nil || strings.TrimSpace(*dueDate) == "" {
 		return 0
 	}
 	trimmedDueDate := strings.TrimSpace(*dueDate)

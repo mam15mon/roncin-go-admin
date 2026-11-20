@@ -9,7 +9,7 @@ import {
 import { ConfigProvider } from 'antd';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FinanceBillFeeLockFact, FinanceBillStatus } from '@/enums.generated';
+import { FinanceBillFeeLockFact } from '@/enums.generated';
 import { formatDate } from '@/utils/format';
 import BillInvoiceExemptionSection from './BillInvoiceExemptionSection';
 
@@ -29,7 +29,6 @@ const bill: API.FinanceBill = {
   billNo: 'BILL-A',
   organizationId: 'company-a',
   version: '3',
-  status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
 };
 const activeExemption: API.FinanceInvoiceExemption = {
   id: 'exemption-a',
@@ -160,22 +159,16 @@ describe('账单无需发票决定', () => {
     expect(mocks.mark).not.toHaveBeenCalled();
   });
 
-  it('已有有效发票或账单非已确认时不允许标记', async () => {
+  it('有效发票阻止标记，解除发票后恢复操作', async () => {
     const view = mount({
       ...bill,
       feeLockFacts: [FinanceBillFeeLockFact.FINANCE_BILL_FEE_LOCK_FACT_INVOICE],
     });
     expect(screen.getByRole('button', { name: '标记无需发票' })).toBeDisabled();
     view.rerender(
-      <BillInvoiceExemptionSection
-        bill={{
-          ...bill,
-          status: FinanceBillStatus.FINANCE_BILL_STATUS_DRAFT,
-        }}
-        actions={view.actions}
-      />,
+      <BillInvoiceExemptionSection bill={bill} actions={view.actions} />,
     );
-    expect(screen.getByRole('button', { name: '标记无需发票' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '标记无需发票' })).toBeEnabled();
     await act(async () => {});
   });
 

@@ -46,14 +46,14 @@ func newNettingPostgresFixture(t *testing.T, data *Data) *nettingPostgresFixture
 		t.Fatalf("创建测试对冲编号规则: %v", err)
 	}
 
-	receivableCreate := data.db.FinanceBill.Create().SetOrganizationID(fixture.organizationID).SetBillNo("BILL-NTR-" + fixture.suffix).SetIdempotencyKey("bill-netting-receivable-" + fixture.suffix).SetDirection(financebillent.DirectionRECEIVABLE).SetStatus(financebillent.StatusCONFIRMED).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("账单事务测试客户-" + fixture.suffix).SetCurrency("CNY").SetBaseCurrency("CNY").SetExchangeRate("1.00000000").SetExchangeRateSource(financebillent.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).SetTotalAmount("100.00000000").SetNetAmount("100.00000000").SetTaxAmount("0.00000000").SetBaseCurrencyAmount("100.00000000").SetFeeCount(1).SetBillDate(financeBillIntegrationDate).SetVersion(1)
+	receivableCreate := data.db.FinanceBill.Create().SetCreatedBy(fixture.actorID).SetOrganizationID(fixture.organizationID).SetBillNo("BILL-NTR-" + fixture.suffix).SetIdempotencyKey("bill-netting-receivable-" + fixture.suffix).SetDirection(financebillent.DirectionRECEIVABLE).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("账单事务测试客户-" + fixture.suffix).SetCurrency("CNY").SetBaseCurrency("CNY").SetExchangeRate("1.00000000").SetExchangeRateSource(financebillent.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).SetTotalAmount("100.00000000").SetNetAmount("100.00000000").SetTaxAmount("0.00000000").SetBaseCurrencyAmount("100.00000000").SetFeeCount(1).SetBillDate(financeBillIntegrationDate).SetVersion(1)
 	receivable, err := withTestFinanceBillSettlementAccountSnapshot(receivableCreate, fixture.accountID, "CNY").Save(ctx)
 	if err != nil {
 		t.Fatalf("创建测试应收账单: %v", err)
 	}
 	fixture.receivableBillID = receivable.ID
 
-	payableCreate := data.db.FinanceBill.Create().SetOrganizationID(fixture.organizationID).SetBillNo("BILL-NTP-" + fixture.suffix).SetIdempotencyKey("bill-netting-payable-" + fixture.suffix).SetDirection(financebillent.DirectionPAYABLE).SetStatus(financebillent.StatusCONFIRMED).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("账单事务测试客户-" + fixture.suffix).SetCurrency("CNY").SetBaseCurrency("CNY").SetExchangeRate("1.00000000").SetExchangeRateSource(financebillent.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).SetTotalAmount("60.00000000").SetNetAmount("60.00000000").SetTaxAmount("0.00000000").SetBaseCurrencyAmount("60.00000000").SetFeeCount(1).SetBillDate(financeBillIntegrationDate).SetVersion(1)
+	payableCreate := data.db.FinanceBill.Create().SetCreatedBy(fixture.actorID).SetOrganizationID(fixture.organizationID).SetBillNo("BILL-NTP-" + fixture.suffix).SetIdempotencyKey("bill-netting-payable-" + fixture.suffix).SetDirection(financebillent.DirectionPAYABLE).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("账单事务测试客户-" + fixture.suffix).SetCurrency("CNY").SetBaseCurrency("CNY").SetExchangeRate("1.00000000").SetExchangeRateSource(financebillent.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).SetTotalAmount("60.00000000").SetNetAmount("60.00000000").SetTaxAmount("0.00000000").SetBaseCurrencyAmount("60.00000000").SetFeeCount(1).SetBillDate(financeBillIntegrationDate).SetVersion(1)
 	payable, err := withTestFinanceBillSettlementAccountSnapshot(payableCreate, fixture.accountID, "CNY").Save(ctx)
 	if err != nil {
 		t.Fatalf("创建测试应付账单: %v", err)
@@ -214,12 +214,11 @@ func TestFinanceNettingPersistsBothBaseAmountsAndGainLoss(t *testing.T) {
 
 		// 双方同为 USD、不同汇率：应收 6.5、应付 7.0；对冲额为可用余额较小值 60。
 		usdBill := func(key string, direction financebillent.Direction, total, rate string) uuid.UUID {
-			create := data.db.FinanceBill.Create().
+			create := data.db.FinanceBill.Create().SetCreatedBy(fixture.actorID).
 				SetOrganizationID(fixture.organizationID).
 				SetBillNo("BILL-NTB-" + key + "-" + fixture.suffix).
 				SetIdempotencyKey("bill-netting-base-" + key + "-" + fixture.suffix).
 				SetDirection(direction).
-				SetStatus(financebillent.StatusCONFIRMED).
 				SetSettlementPartyID(fixture.partnerID).
 				SetSettlementPartyName("账单事务测试客户-" + fixture.suffix).
 				SetCurrency("USD").

@@ -224,7 +224,9 @@ export function requireSuccessfulBillBatch(response, expectedGroups) {
   if (!response?.data?.id || response.success === false || !Array.isArray(response.results) || response.results.length !== expectedGroups || response.results.some((group) => group.success !== true || !group.bill?.id || group.error)) {
     throw new Error(`批量建账存在失败组：${JSON.stringify(response?.results?.map((group) => ({ success: group.success, reason: group.error?.reason, message: group.error?.message })))}`);
   }
-  if (response.data.bills?.some((bill) => bill.status !== 2)) throw new Error('创建账单必须直接为CONFIRMED');
+  if (!Array.isArray(response.data.bills) || response.data.bills.length !== expectedGroups || response.data.bills.some((bill) => !bill.id || !bill.billNo)) {
+    throw new Error('建账结果必须返回每组的有效账单与单号');
+  }
   return response.data;
 }
 

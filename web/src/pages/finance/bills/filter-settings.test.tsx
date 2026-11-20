@@ -78,7 +78,7 @@ describe('账单列与筛选默认项', () => {
         'completed',
       ]),
     );
-    expect(state.hiddenColumns).not.toContain('status');
+    expect(state.hiddenColumns).not.toContain('businessStatus');
   });
 
   it('采用个人开启的进阶字段，并尊重隐藏的常用字段', async () => {

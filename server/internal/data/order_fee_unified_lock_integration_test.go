@@ -37,7 +37,7 @@ func addOrdinaryTestFee(t *testing.T, f *feeSupplementPostgresFixture, o *ent.Or
 func createOccupiedTestFeeBill(t *testing.T, f *feeSupplementPostgresFixture, o *ent.Order, fee *biz.OrderFee) *ent.FinanceBill {
 	t.Helper()
 	key := uuid.NewString()
-	b, err := withTestFinanceBillSettlementAccountSnapshot(f.data.db.FinanceBill.Create().SetOrganizationID(f.organizationID).SetBillNo("B-"+key).SetIdempotencyKey(key).SetDirection(billent.Direction(fee.Direction)).SetStatus(billent.StatusDRAFT).SetSettlementPartyID(fee.SettlementPartyID).SetSettlementPartyName(fee.SettlementPartyName).SetCurrency(fee.Currency).SetBaseCurrency(fee.BaseCurrency).SetExchangeRate(fee.ExchangeRate.String()).SetExchangeRateSource(billent.ExchangeRateSourceSYSTEM).SetExchangeRateDate("2026-09-01").SetTotalAmount(fee.TotalAmount.String()).SetNetAmount(fee.NetAmount.String()).SetTaxAmount(fee.TaxAmount.String()).SetBaseCurrencyAmount(fee.BaseCurrencyAmount.String()).SetFeeCount(1).SetBillDate("2026-09-01"), uuid.New(), fee.Currency).Save(f.ctx)
+	b, err := withTestFinanceBillSettlementAccountSnapshot(f.data.db.FinanceBill.Create().SetCreatedBy(f.approverID).SetOrganizationID(f.organizationID).SetBillNo("B-"+key).SetIdempotencyKey(key).SetDirection(billent.Direction(fee.Direction)).SetSettlementPartyID(fee.SettlementPartyID).SetSettlementPartyName(fee.SettlementPartyName).SetCurrency(fee.Currency).SetBaseCurrency(fee.BaseCurrency).SetExchangeRate(fee.ExchangeRate.String()).SetExchangeRateSource(billent.ExchangeRateSourceSYSTEM).SetExchangeRateDate("2026-09-01").SetTotalAmount(fee.TotalAmount.String()).SetNetAmount(fee.NetAmount.String()).SetTaxAmount(fee.TaxAmount.String()).SetBaseCurrencyAmount(fee.BaseCurrencyAmount.String()).SetFeeCount(1).SetBillDate("2026-09-01"), uuid.New(), fee.Currency).Save(f.ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -62,7 +62,7 @@ func TestUnifiedFeeBillingAndCorrectionAdmissionPostgres(t *testing.T) {
 	update := *first
 	update.Note = new(string)
 	if _, err = normalFeeUsecaseForRollback(f).Update(f.ctx, f.organizationID, f.approverID, o.ID, first.ID, &update, false, false); err != biz.ErrOrderFeeBillOccupied {
-		t.Fatalf("草稿建账也应冻结原费: %v", err)
+		t.Fatalf("建账应冻结原费: %v", err)
 	}
 	seedManualOrderReviewForTest(t, f.data, o.ID, f.approverID)
 	if _, err = uc.Submit(f.ctx, f.approverPrincipal(), f.organizationID, o.ID, correctionTestInput(f, "REPLACE", "occupied", first, 150), false); err != biz.ErrOrderFeeBillOccupied {

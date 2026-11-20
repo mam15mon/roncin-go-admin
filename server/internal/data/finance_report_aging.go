@@ -12,7 +12,6 @@ import (
 func agingReportSource(org uuid.UUID, f biz.FinanceReportFilter, today string) (string, []any) {
 	q := reportSQL{}
 	q.where("b.organization_id = ", org)
-	q.conditions = append(q.conditions, "b.status='CONFIRMED'")
 	if f.Direction != "" {
 		q.where("b.direction = ", string(f.Direction))
 	}

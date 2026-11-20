@@ -1574,7 +1574,6 @@ var (
 		{Name: "bill_no", Type: field.TypeString, Size: 64},
 		{Name: "idempotency_key", Type: field.TypeString, Size: 128},
 		{Name: "direction", Type: field.TypeEnum, Enums: []string{"RECEIVABLE", "PAYABLE"}},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"DRAFT", "CONFIRMED"}, Default: "DRAFT"},
 		{Name: "settlement_party_name", Type: field.TypeString, Size: 200},
 		{Name: "settlement_account_id", Type: field.TypeUUID},
 		{Name: "settlement_account_name", Type: field.TypeString, Size: 200},
@@ -1603,11 +1602,10 @@ var (
 		{Name: "due_date", Type: field.TypeString, Nullable: true, Size: 10},
 		{Name: "note", Type: field.TypeString, Nullable: true, Size: 500},
 		{Name: "version", Type: field.TypeUint64, Default: 1},
-		{Name: "confirmed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "batch_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "organization_id", Type: field.TypeUUID},
 		{Name: "settlement_party_id", Type: field.TypeUUID},
-		{Name: "confirmed_by", Type: field.TypeUUID, Nullable: true},
+		{Name: "created_by", Type: field.TypeUUID},
 	}
 	// FinanceBillsTable holds the schema information for the "finance_bills" table.
 	FinanceBillsTable = &schema.Table{
@@ -1617,27 +1615,27 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "finance_bills_finance_bill_batches_bills",
-				Columns:    []*schema.Column{FinanceBillsColumns[38]},
+				Columns:    []*schema.Column{FinanceBillsColumns[36]},
 				RefColumns: []*schema.Column{FinanceBillBatchesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "finance_bills_organizations_finance_bills",
-				Columns:    []*schema.Column{FinanceBillsColumns[39]},
+				Columns:    []*schema.Column{FinanceBillsColumns[37]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_bills_partners_finance_bills",
-				Columns:    []*schema.Column{FinanceBillsColumns[40]},
+				Columns:    []*schema.Column{FinanceBillsColumns[38]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
-				Symbol:     "finance_bills_users_confirmed_finance_bills",
-				Columns:    []*schema.Column{FinanceBillsColumns[41]},
+				Symbol:     "finance_bills_users_created_finance_bills",
+				Columns:    []*schema.Column{FinanceBillsColumns[39]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
+				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
@@ -1658,32 +1656,32 @@ var (
 			{
 				Name:    "financebill_organization_id_bill_no",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceBillsColumns[39], FinanceBillsColumns[5]},
+				Columns: []*schema.Column{FinanceBillsColumns[37], FinanceBillsColumns[5]},
 			},
 			{
 				Name:    "financebill_organization_id_idempotency_key",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceBillsColumns[39], FinanceBillsColumns[6]},
+				Columns: []*schema.Column{FinanceBillsColumns[37], FinanceBillsColumns[6]},
 			},
 			{
-				Name:    "financebill_organization_id_status_bill_date",
+				Name:    "financebill_organization_id_bill_date",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillsColumns[39], FinanceBillsColumns[8], FinanceBillsColumns[31]},
+				Columns: []*schema.Column{FinanceBillsColumns[37], FinanceBillsColumns[30]},
 			},
 			{
 				Name:    "financebill_settlement_party_id_direction_currency",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillsColumns[40], FinanceBillsColumns[7], FinanceBillsColumns[20]},
+				Columns: []*schema.Column{FinanceBillsColumns[38], FinanceBillsColumns[7], FinanceBillsColumns[19]},
 			},
 			{
 				Name:    "financebill_settlement_account_id",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillsColumns[10]},
+				Columns: []*schema.Column{FinanceBillsColumns[9]},
 			},
 			{
 				Name:    "financebill_batch_id",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillsColumns[38]},
+				Columns: []*schema.Column{FinanceBillsColumns[36]},
 			},
 		},
 	}

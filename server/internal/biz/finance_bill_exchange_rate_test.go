@@ -147,7 +147,7 @@ func TestFinanceBillUpdateKeepsExchangeRateAndTargetOrganizationAudit(t *testing
 	taxRate := decimal.Zero
 	billRepo := &financeBillTargetOrganizationRepoStub{bill: &FinanceBill{
 		ID: billID, OrganizationID: targetOrganizationID, Direction: OrderFeeReceivable,
-		Status: FinanceBillConfirmed, SettlementPartyID: partyID, SettlementPartyName: "测试客户",
+		SettlementPartyID: partyID, SettlementPartyName: "测试客户",
 		Currency: "USD", BaseCurrency: "CNY", ExchangeRate: decimal.RequireFromString("7.2"), ExchangeRateSource: "WEEKLY", ExchangeRateDate: "2026-09-09", BillDate: "2026-09-09", TotalAmount: decimal.NewFromInt(100), NetAmount: decimal.NewFromInt(100), Version: 2,
 		Lines: []*FinanceBillLine{{ID: uuid.New(), OrderFeeID: feeID, OrderID: orderID, OrderNo: "SE001", FeeCode: "FEE", FeeName: "运费", Quantity: decimal.NewFromInt(1), UnitPrice: decimal.NewFromInt(100), TaxRate: &taxRate, Currency: "USD", TotalAmount: decimal.NewFromInt(100), NetAmount: decimal.NewFromInt(100), TaxAmount: decimal.Zero, BaseCurrency: "CNY", Active: true}},
 	}}
@@ -212,15 +212,14 @@ func TestFinanceBillUpdateKeepsExchangeRateAndTargetOrganizationAudit(t *testing
 
 }
 
-// 受保护账单（已有发票、核销或已确认对冲）只能改备注、对账标题与到期日，且不重取汇率。
+// 受保护账单（已有发票、核销或对冲）只能改备注、对账标题与到期日，且不重取汇率。
 func TestFinanceBillUpdateProtectedOnlyAllowsNonFinancialFields(t *testing.T) {
 	organizationID, actorID, billID, accountID := uuid.New(), uuid.New(), uuid.New(), uuid.New()
 	terms := 30
 	currency, rate, amount := "USD", decimal.NewFromInt(1), decimal.NewFromInt(100)
 	newRepo := func() *financeBillTargetOrganizationRepoStub {
 		return &financeBillTargetOrganizationRepoStub{protected: true, bill: &FinanceBill{
-			ID: billID, OrganizationID: organizationID, Direction: OrderFeeReceivable, Status: FinanceBillConfirmed,
-			Currency: "USD", BaseCurrency: "CNY", TotalAmount: amount, NetAmount: amount, BaseCurrencyAmount: decimal.NewFromInt(710),
+			ID: billID, OrganizationID: organizationID, Direction: OrderFeeReceivable, Currency: "USD", BaseCurrency: "CNY", TotalAmount: amount, NetAmount: amount, BaseCurrencyAmount: decimal.NewFromInt(710),
 			ExchangeRate: decimal.RequireFromString("7.1"), ExchangeRateSource: "WEEKLY", ExchangeRateDate: "2026-09-01",
 			BillDate: "2026-09-01", PaymentTermsDays: &terms, SettlementAccountID: accountID,
 			EstimatedInvoiceCurrency: &currency, EstimatedInvoiceRate: &rate, EstimatedInvoiceAmount: &amount, Version: 3,

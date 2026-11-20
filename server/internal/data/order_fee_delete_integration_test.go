@@ -118,7 +118,7 @@ func TestOrderFeeDeleteByBillOccupancyPostgres(t *testing.T) {
 		}
 	})
 
-	t.Run("草稿占用行冻结且同票未建账费用可删除", func(t *testing.T) {
+	t.Run("账单占用行冻结且同票未建账费用可删除", func(t *testing.T) {
 		fixture = newFinanceBillPostgresFixture(t, data)
 		actor = fixture.actorID
 		orgIDs = []uuid.UUID{fixture.organizationID}
@@ -130,7 +130,7 @@ func TestOrderFeeDeleteByBillOccupancyPostgres(t *testing.T) {
 			IdempotencyKey: "bill-occupy-" + fixture.suffix, SettlementAccountID: fixture.accountID,
 		})
 		if err != nil {
-			t.Fatalf("建立草稿账单失败: %v", err)
+			t.Fatalf("建立账单失败: %v", err)
 		}
 
 		if err := deleteFee(t, occupiedID, loadFeeVersion(t, occupiedID)); !errors.Is(err, biz.ErrOrderFeeBillOccupied) {

@@ -476,19 +476,19 @@ func (_u *UserUpdate) AddPartnerAssignments(v ...*PartnerAssignment) *UserUpdate
 	return _u.AddPartnerAssignmentIDs(ids...)
 }
 
-// AddConfirmedFinanceBillIDs adds the "confirmed_finance_bills" edge to the FinanceBill entity by IDs.
-func (_u *UserUpdate) AddConfirmedFinanceBillIDs(ids ...uuid.UUID) *UserUpdate {
-	_u.mutation.AddConfirmedFinanceBillIDs(ids...)
+// AddCreatedFinanceBillIDs adds the "created_finance_bills" edge to the FinanceBill entity by IDs.
+func (_u *UserUpdate) AddCreatedFinanceBillIDs(ids ...uuid.UUID) *UserUpdate {
+	_u.mutation.AddCreatedFinanceBillIDs(ids...)
 	return _u
 }
 
-// AddConfirmedFinanceBills adds the "confirmed_finance_bills" edges to the FinanceBill entity.
-func (_u *UserUpdate) AddConfirmedFinanceBills(v ...*FinanceBill) *UserUpdate {
+// AddCreatedFinanceBills adds the "created_finance_bills" edges to the FinanceBill entity.
+func (_u *UserUpdate) AddCreatedFinanceBills(v ...*FinanceBill) *UserUpdate {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddConfirmedFinanceBillIDs(ids...)
+	return _u.AddCreatedFinanceBillIDs(ids...)
 }
 
 // AddCreatedFinanceBillBatchIDs adds the "created_finance_bill_batches" edge to the FinanceBillBatch entity by IDs.
@@ -1242,25 +1242,25 @@ func (_u *UserUpdate) RemovePartnerAssignments(v ...*PartnerAssignment) *UserUpd
 	return _u.RemovePartnerAssignmentIDs(ids...)
 }
 
-// ClearConfirmedFinanceBills clears all "confirmed_finance_bills" edges to the FinanceBill entity.
-func (_u *UserUpdate) ClearConfirmedFinanceBills() *UserUpdate {
-	_u.mutation.ClearConfirmedFinanceBills()
+// ClearCreatedFinanceBills clears all "created_finance_bills" edges to the FinanceBill entity.
+func (_u *UserUpdate) ClearCreatedFinanceBills() *UserUpdate {
+	_u.mutation.ClearCreatedFinanceBills()
 	return _u
 }
 
-// RemoveConfirmedFinanceBillIDs removes the "confirmed_finance_bills" edge to FinanceBill entities by IDs.
-func (_u *UserUpdate) RemoveConfirmedFinanceBillIDs(ids ...uuid.UUID) *UserUpdate {
-	_u.mutation.RemoveConfirmedFinanceBillIDs(ids...)
+// RemoveCreatedFinanceBillIDs removes the "created_finance_bills" edge to FinanceBill entities by IDs.
+func (_u *UserUpdate) RemoveCreatedFinanceBillIDs(ids ...uuid.UUID) *UserUpdate {
+	_u.mutation.RemoveCreatedFinanceBillIDs(ids...)
 	return _u
 }
 
-// RemoveConfirmedFinanceBills removes "confirmed_finance_bills" edges to FinanceBill entities.
-func (_u *UserUpdate) RemoveConfirmedFinanceBills(v ...*FinanceBill) *UserUpdate {
+// RemoveCreatedFinanceBills removes "created_finance_bills" edges to FinanceBill entities.
+func (_u *UserUpdate) RemoveCreatedFinanceBills(v ...*FinanceBill) *UserUpdate {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveConfirmedFinanceBillIDs(ids...)
+	return _u.RemoveCreatedFinanceBillIDs(ids...)
 }
 
 // ClearCreatedFinanceBillBatches clears all "created_finance_bill_batches" edges to the FinanceBillBatch entity.
@@ -2601,12 +2601,12 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.ConfirmedFinanceBillsCleared() {
+	if _u.mutation.CreatedFinanceBillsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   user.ConfirmedFinanceBillsTable,
-			Columns: []string{user.ConfirmedFinanceBillsColumn},
+			Table:   user.CreatedFinanceBillsTable,
+			Columns: []string{user.CreatedFinanceBillsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),
@@ -2614,12 +2614,12 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedConfirmedFinanceBillsIDs(); len(nodes) > 0 && !_u.mutation.ConfirmedFinanceBillsCleared() {
+	if nodes := _u.mutation.RemovedCreatedFinanceBillsIDs(); len(nodes) > 0 && !_u.mutation.CreatedFinanceBillsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   user.ConfirmedFinanceBillsTable,
-			Columns: []string{user.ConfirmedFinanceBillsColumn},
+			Table:   user.CreatedFinanceBillsTable,
+			Columns: []string{user.CreatedFinanceBillsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),
@@ -2630,12 +2630,12 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.ConfirmedFinanceBillsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.CreatedFinanceBillsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   user.ConfirmedFinanceBillsTable,
-			Columns: []string{user.ConfirmedFinanceBillsColumn},
+			Table:   user.CreatedFinanceBillsTable,
+			Columns: []string{user.CreatedFinanceBillsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),
@@ -4950,19 +4950,19 @@ func (_u *UserUpdateOne) AddPartnerAssignments(v ...*PartnerAssignment) *UserUpd
 	return _u.AddPartnerAssignmentIDs(ids...)
 }
 
-// AddConfirmedFinanceBillIDs adds the "confirmed_finance_bills" edge to the FinanceBill entity by IDs.
-func (_u *UserUpdateOne) AddConfirmedFinanceBillIDs(ids ...uuid.UUID) *UserUpdateOne {
-	_u.mutation.AddConfirmedFinanceBillIDs(ids...)
+// AddCreatedFinanceBillIDs adds the "created_finance_bills" edge to the FinanceBill entity by IDs.
+func (_u *UserUpdateOne) AddCreatedFinanceBillIDs(ids ...uuid.UUID) *UserUpdateOne {
+	_u.mutation.AddCreatedFinanceBillIDs(ids...)
 	return _u
 }
 
-// AddConfirmedFinanceBills adds the "confirmed_finance_bills" edges to the FinanceBill entity.
-func (_u *UserUpdateOne) AddConfirmedFinanceBills(v ...*FinanceBill) *UserUpdateOne {
+// AddCreatedFinanceBills adds the "created_finance_bills" edges to the FinanceBill entity.
+func (_u *UserUpdateOne) AddCreatedFinanceBills(v ...*FinanceBill) *UserUpdateOne {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddConfirmedFinanceBillIDs(ids...)
+	return _u.AddCreatedFinanceBillIDs(ids...)
 }
 
 // AddCreatedFinanceBillBatchIDs adds the "created_finance_bill_batches" edge to the FinanceBillBatch entity by IDs.
@@ -5716,25 +5716,25 @@ func (_u *UserUpdateOne) RemovePartnerAssignments(v ...*PartnerAssignment) *User
 	return _u.RemovePartnerAssignmentIDs(ids...)
 }
 
-// ClearConfirmedFinanceBills clears all "confirmed_finance_bills" edges to the FinanceBill entity.
-func (_u *UserUpdateOne) ClearConfirmedFinanceBills() *UserUpdateOne {
-	_u.mutation.ClearConfirmedFinanceBills()
+// ClearCreatedFinanceBills clears all "created_finance_bills" edges to the FinanceBill entity.
+func (_u *UserUpdateOne) ClearCreatedFinanceBills() *UserUpdateOne {
+	_u.mutation.ClearCreatedFinanceBills()
 	return _u
 }
 
-// RemoveConfirmedFinanceBillIDs removes the "confirmed_finance_bills" edge to FinanceBill entities by IDs.
-func (_u *UserUpdateOne) RemoveConfirmedFinanceBillIDs(ids ...uuid.UUID) *UserUpdateOne {
-	_u.mutation.RemoveConfirmedFinanceBillIDs(ids...)
+// RemoveCreatedFinanceBillIDs removes the "created_finance_bills" edge to FinanceBill entities by IDs.
+func (_u *UserUpdateOne) RemoveCreatedFinanceBillIDs(ids ...uuid.UUID) *UserUpdateOne {
+	_u.mutation.RemoveCreatedFinanceBillIDs(ids...)
 	return _u
 }
 
-// RemoveConfirmedFinanceBills removes "confirmed_finance_bills" edges to FinanceBill entities.
-func (_u *UserUpdateOne) RemoveConfirmedFinanceBills(v ...*FinanceBill) *UserUpdateOne {
+// RemoveCreatedFinanceBills removes "created_finance_bills" edges to FinanceBill entities.
+func (_u *UserUpdateOne) RemoveCreatedFinanceBills(v ...*FinanceBill) *UserUpdateOne {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveConfirmedFinanceBillIDs(ids...)
+	return _u.RemoveCreatedFinanceBillIDs(ids...)
 }
 
 // ClearCreatedFinanceBillBatches clears all "created_finance_bill_batches" edges to the FinanceBillBatch entity.
@@ -7105,12 +7105,12 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.ConfirmedFinanceBillsCleared() {
+	if _u.mutation.CreatedFinanceBillsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   user.ConfirmedFinanceBillsTable,
-			Columns: []string{user.ConfirmedFinanceBillsColumn},
+			Table:   user.CreatedFinanceBillsTable,
+			Columns: []string{user.CreatedFinanceBillsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),
@@ -7118,12 +7118,12 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedConfirmedFinanceBillsIDs(); len(nodes) > 0 && !_u.mutation.ConfirmedFinanceBillsCleared() {
+	if nodes := _u.mutation.RemovedCreatedFinanceBillsIDs(); len(nodes) > 0 && !_u.mutation.CreatedFinanceBillsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   user.ConfirmedFinanceBillsTable,
-			Columns: []string{user.ConfirmedFinanceBillsColumn},
+			Table:   user.CreatedFinanceBillsTable,
+			Columns: []string{user.CreatedFinanceBillsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),
@@ -7134,12 +7134,12 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.ConfirmedFinanceBillsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.CreatedFinanceBillsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   user.ConfirmedFinanceBillsTable,
-			Columns: []string{user.ConfirmedFinanceBillsColumn},
+			Table:   user.CreatedFinanceBillsTable,
+			Columns: []string{user.CreatedFinanceBillsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(financebill.FieldID, field.TypeUUID),

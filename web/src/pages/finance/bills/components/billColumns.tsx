@@ -63,7 +63,7 @@ export function getFinanceBillColumns({
     },
     {
       title: '状态',
-      dataIndex: 'status',
+      dataIndex: 'businessStatus',
       width: 100,
       search: false,
       render: (_, row) => {

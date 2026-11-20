@@ -19,7 +19,7 @@ import (
 const MaxInvoiceRegistrationRecords = 100
 const MaxInvoiceRegistrationFees = 5000
 
-var ErrFinanceInvoiceSettlementDependency = errors.Conflict("FINANCE_INVOICE_SETTLEMENT_DEPENDENCY", "关联账单已有有效核销或已确认对冲，请先核对影响并按权限完成必要反向处理")
+var ErrFinanceInvoiceSettlementDependency = errors.Conflict("FINANCE_INVOICE_SETTLEMENT_DEPENDENCY", "关联账单已有有效核销或对冲，请先核对影响并按权限完成必要反向处理")
 var ErrFinanceInvoiceAllocationExceeded = errors.Conflict("FINANCE_INVOICE_ALLOCATION_EXCEEDED", "发票分配超过费用可登记余额，请刷新后重试")
 
 type FinanceInvoiceFeeInput struct {
@@ -411,7 +411,7 @@ func (uc *FinanceInvoiceUsecase) buildRegistrationInvoices(ctx context.Context, 
 		inv := &FinanceInvoice{ID: id, OrganizationID: org, InvoiceProfileID: &r.InvoiceProfileID, Direction: first.Direction, Status: FinanceInvoiceIssued, InvoiceType: r.InvoiceType, SettlementPartyID: first.SettlementPartyID, SettlementPartyName: first.SettlementPartyName, Currency: first.Currency, BaseCurrency: first.BaseCurrency, InvoiceTitle: profile.InvoiceTitle, TaxpayerIdentificationNo: profile.TaxpayerIdentificationNo, RegisteredAddress: profile.RegisteredAddress, RegisteredPhone: profile.RegisteredPhone, BankName: profile.BankName, BankAccount: profile.BankAccount, TaxInvoiceNo: &r.TaxInvoiceNo, InvoiceDate: &r.InvoiceDate, Note: r.Note, Version: 1, TotalAmount: r.TotalAmount}
 		for _, a := range r.Allocations {
 			b := byID[a.BillID]
-			if b == nil || b.OrganizationID != org || b.Status != FinanceBillConfirmed || b.Purpose != FinanceBillNormal {
+			if b == nil || b.OrganizationID != org || b.Purpose != FinanceBillNormal {
 				return nil, invoiceRegistrationError(ErrFinanceInvoiceBillInvalid, recordIndex)
 			}
 			if b.Direction != inv.Direction || b.SettlementPartyID != inv.SettlementPartyID || b.Currency != inv.Currency || b.BaseCurrency != inv.BaseCurrency {

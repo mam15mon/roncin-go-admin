@@ -127,20 +127,6 @@ func (_c *FinanceBillCreate) SetDirection(v financebill.Direction) *FinanceBillC
 	return _c
 }
 
-// SetStatus sets the "status" field.
-func (_c *FinanceBillCreate) SetStatus(v financebill.Status) *FinanceBillCreate {
-	_c.mutation.SetStatus(v)
-	return _c
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_c *FinanceBillCreate) SetNillableStatus(v *financebill.Status) *FinanceBillCreate {
-	if v != nil {
-		_c.SetStatus(*v)
-	}
-	return _c
-}
-
 // SetSettlementPartyID sets the "settlement_party_id" field.
 func (_c *FinanceBillCreate) SetSettlementPartyID(v uuid.UUID) *FinanceBillCreate {
 	_c.mutation.SetSettlementPartyID(v)
@@ -395,31 +381,9 @@ func (_c *FinanceBillCreate) SetNillableVersion(v *uint64) *FinanceBillCreate {
 	return _c
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (_c *FinanceBillCreate) SetConfirmedAt(v time.Time) *FinanceBillCreate {
-	_c.mutation.SetConfirmedAt(v)
-	return _c
-}
-
-// SetNillableConfirmedAt sets the "confirmed_at" field if the given value is not nil.
-func (_c *FinanceBillCreate) SetNillableConfirmedAt(v *time.Time) *FinanceBillCreate {
-	if v != nil {
-		_c.SetConfirmedAt(*v)
-	}
-	return _c
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (_c *FinanceBillCreate) SetConfirmedBy(v uuid.UUID) *FinanceBillCreate {
-	_c.mutation.SetConfirmedBy(v)
-	return _c
-}
-
-// SetNillableConfirmedBy sets the "confirmed_by" field if the given value is not nil.
-func (_c *FinanceBillCreate) SetNillableConfirmedBy(v *uuid.UUID) *FinanceBillCreate {
-	if v != nil {
-		_c.SetConfirmedBy(*v)
-	}
+// SetCreatedBy sets the "created_by" field.
+func (_c *FinanceBillCreate) SetCreatedBy(v uuid.UUID) *FinanceBillCreate {
+	_c.mutation.SetCreatedBy(v)
 	return _c
 }
 
@@ -452,23 +416,15 @@ func (_c *FinanceBillCreate) SetSettlementParty(v *Partner) *FinanceBillCreate {
 	return _c.SetSettlementPartyID(v.ID)
 }
 
-// SetConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID.
-func (_c *FinanceBillCreate) SetConfirmedByUserID(id uuid.UUID) *FinanceBillCreate {
-	_c.mutation.SetConfirmedByUserID(id)
+// SetCreatedByUserID sets the "created_by_user" edge to the User entity by ID.
+func (_c *FinanceBillCreate) SetCreatedByUserID(id uuid.UUID) *FinanceBillCreate {
+	_c.mutation.SetCreatedByUserID(id)
 	return _c
 }
 
-// SetNillableConfirmedByUserID sets the "confirmed_by_user" edge to the User entity by ID if the given value is not nil.
-func (_c *FinanceBillCreate) SetNillableConfirmedByUserID(id *uuid.UUID) *FinanceBillCreate {
-	if id != nil {
-		_c = _c.SetConfirmedByUserID(*id)
-	}
-	return _c
-}
-
-// SetConfirmedByUser sets the "confirmed_by_user" edge to the User entity.
-func (_c *FinanceBillCreate) SetConfirmedByUser(v *User) *FinanceBillCreate {
-	return _c.SetConfirmedByUserID(v.ID)
+// SetCreatedByUser sets the "created_by_user" edge to the User entity.
+func (_c *FinanceBillCreate) SetCreatedByUser(v *User) *FinanceBillCreate {
+	return _c.SetCreatedByUserID(v.ID)
 }
 
 // AddLineIDs adds the "lines" edge to the FinanceBillLine entity by IDs.
@@ -605,10 +561,6 @@ func (_c *FinanceBillCreate) defaults() error {
 		v := financebill.DefaultPurpose
 		_c.mutation.SetPurpose(v)
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		v := financebill.DefaultStatus
-		_c.mutation.SetStatus(v)
-	}
 	if _, ok := _c.mutation.Version(); !ok {
 		v := financebill.DefaultVersion
 		_c.mutation.SetVersion(v)
@@ -667,14 +619,6 @@ func (_c *FinanceBillCreate) check() error {
 	if v, ok := _c.mutation.Direction(); ok {
 		if err := financebill.DirectionValidator(v); err != nil {
 			return &ValidationError{Name: "direction", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.direction": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.Status(); !ok {
-		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "FinanceBill.status"`)}
-	}
-	if v, ok := _c.mutation.Status(); ok {
-		if err := financebill.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.status": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.SettlementPartyID(); !ok {
@@ -827,11 +771,17 @@ func (_c *FinanceBillCreate) check() error {
 	if _, ok := _c.mutation.Version(); !ok {
 		return &ValidationError{Name: "version", err: errors.New(`ent: missing required field "FinanceBill.version"`)}
 	}
+	if _, ok := _c.mutation.CreatedBy(); !ok {
+		return &ValidationError{Name: "created_by", err: errors.New(`ent: missing required field "FinanceBill.created_by"`)}
+	}
 	if len(_c.mutation.OrganizationIDs()) == 0 {
 		return &ValidationError{Name: "organization", err: errors.New(`ent: missing required edge "FinanceBill.organization"`)}
 	}
 	if len(_c.mutation.SettlementPartyIDs()) == 0 {
 		return &ValidationError{Name: "settlement_party", err: errors.New(`ent: missing required edge "FinanceBill.settlement_party"`)}
+	}
+	if len(_c.mutation.CreatedByUserIDs()) == 0 {
+		return &ValidationError{Name: "created_by_user", err: errors.New(`ent: missing required edge "FinanceBill.created_by_user"`)}
 	}
 	return nil
 }
@@ -896,10 +846,6 @@ func (_c *FinanceBillCreate) createSpec() (*FinanceBill, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Direction(); ok {
 		_spec.SetField(financebill.FieldDirection, field.TypeEnum, value)
 		_node.Direction = value
-	}
-	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(financebill.FieldStatus, field.TypeEnum, value)
-		_node.Status = value
 	}
 	if value, ok := _c.mutation.SettlementPartyName(); ok {
 		_spec.SetField(financebill.FieldSettlementPartyName, field.TypeString, value)
@@ -1013,10 +959,6 @@ func (_c *FinanceBillCreate) createSpec() (*FinanceBill, *sqlgraph.CreateSpec) {
 		_spec.SetField(financebill.FieldVersion, field.TypeUint64, value)
 		_node.Version = value
 	}
-	if value, ok := _c.mutation.ConfirmedAt(); ok {
-		_spec.SetField(financebill.FieldConfirmedAt, field.TypeTime, value)
-		_node.ConfirmedAt = &value
-	}
 	if nodes := _c.mutation.OrganizationIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -1068,12 +1010,12 @@ func (_c *FinanceBillCreate) createSpec() (*FinanceBill, *sqlgraph.CreateSpec) {
 		_node.SettlementPartyID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.ConfirmedByUserIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.CreatedByUserIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   financebill.ConfirmedByUserTable,
-			Columns: []string{financebill.ConfirmedByUserColumn},
+			Table:   financebill.CreatedByUserTable,
+			Columns: []string{financebill.CreatedByUserColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
@@ -1082,7 +1024,7 @@ func (_c *FinanceBillCreate) createSpec() (*FinanceBill, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.ConfirmedBy = &nodes[0]
+		_node.CreatedBy = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.LinesIDs(); len(nodes) > 0 {
@@ -1238,18 +1180,6 @@ func (u *FinanceBillUpsert) SetSearchKeywords(v string) *FinanceBillUpsert {
 // UpdateSearchKeywords sets the "search_keywords" field to the value that was provided on create.
 func (u *FinanceBillUpsert) UpdateSearchKeywords() *FinanceBillUpsert {
 	u.SetExcluded(financebill.FieldSearchKeywords)
-	return u
-}
-
-// SetStatus sets the "status" field.
-func (u *FinanceBillUpsert) SetStatus(v financebill.Status) *FinanceBillUpsert {
-	u.Set(financebill.FieldStatus, v)
-	return u
-}
-
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *FinanceBillUpsert) UpdateStatus() *FinanceBillUpsert {
-	u.SetExcluded(financebill.FieldStatus)
 	return u
 }
 
@@ -1637,42 +1567,6 @@ func (u *FinanceBillUpsert) AddVersion(v uint64) *FinanceBillUpsert {
 	return u
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (u *FinanceBillUpsert) SetConfirmedAt(v time.Time) *FinanceBillUpsert {
-	u.Set(financebill.FieldConfirmedAt, v)
-	return u
-}
-
-// UpdateConfirmedAt sets the "confirmed_at" field to the value that was provided on create.
-func (u *FinanceBillUpsert) UpdateConfirmedAt() *FinanceBillUpsert {
-	u.SetExcluded(financebill.FieldConfirmedAt)
-	return u
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (u *FinanceBillUpsert) ClearConfirmedAt() *FinanceBillUpsert {
-	u.SetNull(financebill.FieldConfirmedAt)
-	return u
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (u *FinanceBillUpsert) SetConfirmedBy(v uuid.UUID) *FinanceBillUpsert {
-	u.Set(financebill.FieldConfirmedBy, v)
-	return u
-}
-
-// UpdateConfirmedBy sets the "confirmed_by" field to the value that was provided on create.
-func (u *FinanceBillUpsert) UpdateConfirmedBy() *FinanceBillUpsert {
-	u.SetExcluded(financebill.FieldConfirmedBy)
-	return u
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (u *FinanceBillUpsert) ClearConfirmedBy() *FinanceBillUpsert {
-	u.SetNull(financebill.FieldConfirmedBy)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -1719,6 +1613,9 @@ func (u *FinanceBillUpsertOne) UpdateNewValues() *FinanceBillUpsertOne {
 		}
 		if _, exists := u.create.mutation.BaseCurrency(); exists {
 			s.SetIgnore(financebill.FieldBaseCurrency)
+		}
+		if _, exists := u.create.mutation.CreatedBy(); exists {
+			s.SetIgnore(financebill.FieldCreatedBy)
 		}
 	}))
 	return u
@@ -1776,20 +1673,6 @@ func (u *FinanceBillUpsertOne) SetSearchKeywords(v string) *FinanceBillUpsertOne
 func (u *FinanceBillUpsertOne) UpdateSearchKeywords() *FinanceBillUpsertOne {
 	return u.Update(func(s *FinanceBillUpsert) {
 		s.UpdateSearchKeywords()
-	})
-}
-
-// SetStatus sets the "status" field.
-func (u *FinanceBillUpsertOne) SetStatus(v financebill.Status) *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.SetStatus(v)
-	})
-}
-
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *FinanceBillUpsertOne) UpdateStatus() *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.UpdateStatus()
 	})
 }
 
@@ -2241,48 +2124,6 @@ func (u *FinanceBillUpsertOne) UpdateVersion() *FinanceBillUpsertOne {
 	})
 }
 
-// SetConfirmedAt sets the "confirmed_at" field.
-func (u *FinanceBillUpsertOne) SetConfirmedAt(v time.Time) *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.SetConfirmedAt(v)
-	})
-}
-
-// UpdateConfirmedAt sets the "confirmed_at" field to the value that was provided on create.
-func (u *FinanceBillUpsertOne) UpdateConfirmedAt() *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.UpdateConfirmedAt()
-	})
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (u *FinanceBillUpsertOne) ClearConfirmedAt() *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.ClearConfirmedAt()
-	})
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (u *FinanceBillUpsertOne) SetConfirmedBy(v uuid.UUID) *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.SetConfirmedBy(v)
-	})
-}
-
-// UpdateConfirmedBy sets the "confirmed_by" field to the value that was provided on create.
-func (u *FinanceBillUpsertOne) UpdateConfirmedBy() *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.UpdateConfirmedBy()
-	})
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (u *FinanceBillUpsertOne) ClearConfirmedBy() *FinanceBillUpsertOne {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.ClearConfirmedBy()
-	})
-}
-
 // Exec executes the query.
 func (u *FinanceBillUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
@@ -2496,6 +2337,9 @@ func (u *FinanceBillUpsertBulk) UpdateNewValues() *FinanceBillUpsertBulk {
 			if _, exists := b.mutation.BaseCurrency(); exists {
 				s.SetIgnore(financebill.FieldBaseCurrency)
 			}
+			if _, exists := b.mutation.CreatedBy(); exists {
+				s.SetIgnore(financebill.FieldCreatedBy)
+			}
 		}
 	}))
 	return u
@@ -2553,20 +2397,6 @@ func (u *FinanceBillUpsertBulk) SetSearchKeywords(v string) *FinanceBillUpsertBu
 func (u *FinanceBillUpsertBulk) UpdateSearchKeywords() *FinanceBillUpsertBulk {
 	return u.Update(func(s *FinanceBillUpsert) {
 		s.UpdateSearchKeywords()
-	})
-}
-
-// SetStatus sets the "status" field.
-func (u *FinanceBillUpsertBulk) SetStatus(v financebill.Status) *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.SetStatus(v)
-	})
-}
-
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *FinanceBillUpsertBulk) UpdateStatus() *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.UpdateStatus()
 	})
 }
 
@@ -3015,48 +2845,6 @@ func (u *FinanceBillUpsertBulk) AddVersion(v uint64) *FinanceBillUpsertBulk {
 func (u *FinanceBillUpsertBulk) UpdateVersion() *FinanceBillUpsertBulk {
 	return u.Update(func(s *FinanceBillUpsert) {
 		s.UpdateVersion()
-	})
-}
-
-// SetConfirmedAt sets the "confirmed_at" field.
-func (u *FinanceBillUpsertBulk) SetConfirmedAt(v time.Time) *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.SetConfirmedAt(v)
-	})
-}
-
-// UpdateConfirmedAt sets the "confirmed_at" field to the value that was provided on create.
-func (u *FinanceBillUpsertBulk) UpdateConfirmedAt() *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.UpdateConfirmedAt()
-	})
-}
-
-// ClearConfirmedAt clears the value of the "confirmed_at" field.
-func (u *FinanceBillUpsertBulk) ClearConfirmedAt() *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.ClearConfirmedAt()
-	})
-}
-
-// SetConfirmedBy sets the "confirmed_by" field.
-func (u *FinanceBillUpsertBulk) SetConfirmedBy(v uuid.UUID) *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.SetConfirmedBy(v)
-	})
-}
-
-// UpdateConfirmedBy sets the "confirmed_by" field to the value that was provided on create.
-func (u *FinanceBillUpsertBulk) UpdateConfirmedBy() *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.UpdateConfirmedBy()
-	})
-}
-
-// ClearConfirmedBy clears the value of the "confirmed_by" field.
-func (u *FinanceBillUpsertBulk) ClearConfirmedBy() *FinanceBillUpsertBulk {
-	return u.Update(func(s *FinanceBillUpsert) {
-		s.ClearConfirmedBy()
 	})
 }
 

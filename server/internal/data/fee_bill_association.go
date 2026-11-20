@@ -6,7 +6,7 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
 )
 
-// effectiveBillLinePredicate 是「有效账单关联」的统一谓词：活动账单行（含草稿账单；
+// effectiveBillLinePredicate 是「有效账单关联」的统一谓词：活动账单行（
 // 账单删除即物理消失）。费用是否已建账由该关联事实决定，不是一套独立状态机；
 // 占用复核、候选查询、统计与台账投影必须复用同一口径。
 func effectiveBillLinePredicate() predicate.FinanceBillLine {

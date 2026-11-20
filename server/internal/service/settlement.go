@@ -138,24 +138,6 @@ func financeOptionalString(value *string) string {
 	return strings.TrimSpace(*value)
 }
 
-func financeBillStatusFromAPI(value *v1.FinanceBillStatus) biz.FinanceBillStatus {
-	if value == nil {
-		return ""
-	}
-	return biz.FinanceBillStatus(strings.TrimPrefix(value.String(), "FINANCE_BILL_STATUS_"))
-}
-
-func financeBillStatusToAPI(value biz.FinanceBillStatus) v1.FinanceBillStatus {
-	switch value {
-	case biz.FinanceBillDraft:
-		return v1.FinanceBillStatus_FINANCE_BILL_STATUS_DRAFT
-	case biz.FinanceBillConfirmed:
-		return v1.FinanceBillStatus_FINANCE_BILL_STATUS_CONFIRMED
-	default:
-		return v1.FinanceBillStatus_FINANCE_BILL_STATUS_UNSPECIFIED
-	}
-}
-
 func financeInvoiceStatusFromAPI(value *v1.FinanceInvoiceStatus) biz.FinanceInvoiceStatus {
 	if value == nil {
 		return ""

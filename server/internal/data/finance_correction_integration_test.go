@@ -39,7 +39,7 @@ func correctionFinanceBill(t *testing.T, f *financeInvoicePostgresFixture, key s
 	if purpose == bill.PurposeCORRECTION_REVERSAL {
 		direction = bill.DirectionPAYABLE
 	}
-	builder := f.data.db.FinanceBill.Create().SetOrganizationID(f.organizationID).SetBillNo(key).SetIdempotencyKey(key).SetDirection(direction).SetPurpose(purpose).SetStatus(bill.StatusCONFIRMED).SetSettlementPartyID(f.partnerID).SetSettlementPartyName("测试客户").SetCurrency("CNY").SetBaseCurrency("CNY").SetExchangeRate("1").SetExchangeRateSource(bill.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeInvoiceIntegrationDate).SetTotalAmount(total.String()).SetNetAmount(total.String()).SetTaxAmount("0").SetBaseCurrencyAmount(total.String()).SetFeeCount(len(rows)).SetBillDate(financeInvoiceIntegrationDate)
+	builder := f.data.db.FinanceBill.Create().SetCreatedBy(f.actorID).SetOrganizationID(f.organizationID).SetBillNo(key).SetIdempotencyKey(key).SetDirection(direction).SetPurpose(purpose).SetSettlementPartyID(f.partnerID).SetSettlementPartyName("测试客户").SetCurrency("CNY").SetBaseCurrency("CNY").SetExchangeRate("1").SetExchangeRateSource(bill.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeInvoiceIntegrationDate).SetTotalAmount(total.String()).SetNetAmount(total.String()).SetTaxAmount("0").SetBaseCurrencyAmount(total.String()).SetFeeCount(len(rows)).SetBillDate(financeInvoiceIntegrationDate)
 	result, err := withTestFinanceBillSettlementAccountSnapshot(builder, uuid.New(), "CNY").Save(ctx)
 	if err != nil {
 		t.Fatal(err)

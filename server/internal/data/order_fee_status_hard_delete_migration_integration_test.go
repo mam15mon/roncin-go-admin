@@ -29,11 +29,21 @@ func readMigrationContent(t *testing.T, name string) string {
 
 // restoreOrderFeeStatusColumns 在费用状态已退役的当前 Schema 上恢复迁移前状态：
 // 重加 status/cancelled_* 列、状态 CHECK、一致性 CHECK、状态索引与 cancelled_by
-// 外键，并按旧行为把指定费用写成 CANCELLED 行，使重放真实迁移文件时覆盖其
+// 外键，补充迁移只读依赖的旧提成调整表最小列形，再按旧行为把费用写成 CANCELLED，
+// 使重放真实迁移文件时覆盖其
 // 完整 DDL/DML。语句不带参数走简单协议可多语句执行。
 func restoreOrderFeeStatusColumns(t *testing.T, data *Data, ctx context.Context, cancelledIDs []uuid.UUID) {
 	t.Helper()
 	restore := `
+        ALTER TABLE "finance_bills" ADD COLUMN "status" character varying NOT NULL DEFAULT 'CONFIRMED';
+        -- 当前快照夹具覆盖新账单字段，重放历史脚本时显式恢复它当时只读的调整表。
+        -- 这两个用例不包含补录调整，旧表保持为空，不编造财务历史。
+        CREATE TABLE "finance_commission_adjustments" (
+          "source_fee_supplement_request_id" uuid,
+          "status" character varying NOT NULL,
+          "confirmed_at" timestamptz,
+          "paid_at" timestamptz
+        );
 		ALTER TABLE "order_fees" ADD COLUMN "status" character varying NOT NULL DEFAULT 'UNBILLED';
 		ALTER TABLE "order_fees" ADD COLUMN "cancelled_at" timestamptz NULL;
 		ALTER TABLE "order_fees" ADD COLUMN "cancelled_by" uuid NULL;
@@ -74,16 +84,15 @@ func restoreOrderFeeStatusColumns(t *testing.T, data *Data, ctx context.Context,
 
 // createReplayBill 直接以 ent 构造迁移前状态的账单，不经建账用例以避免汇率
 // 解析等与迁移重放无关的依赖。
-func createReplayBill(t *testing.T, data *Data, ctx context.Context, fixture *financeBillPostgresFixture, feeID uuid.UUID, billStatus financebillent.Status, lineActive bool) uuid.UUID {
+func createReplayBill(t *testing.T, data *Data, ctx context.Context, fixture *financeBillPostgresFixture, feeID uuid.UUID, lineActive bool) uuid.UUID {
 	t.Helper()
 	billID := uuid.Must(uuid.NewV7())
-	billCreate := data.db.FinanceBill.Create().
+	billCreate := data.db.FinanceBill.Create().SetCreatedBy(fixture.actorID).
 		SetID(billID).
 		SetOrganizationID(fixture.organizationID).
-		SetBillNo("HD-BILL-" + billStatus.String() + "-" + fixture.suffix + "-" + billID.String()[:8]).
-		SetIdempotencyKey("hd-bill-" + billStatus.String() + "-" + fixture.suffix + "-" + billID.String()[:8]).
+		SetBillNo("HD-BILL-" + fixture.suffix + "-" + billID.String()[:8]).
+		SetIdempotencyKey("hd-bill-" + fixture.suffix + "-" + billID.String()[:8]).
 		SetDirection(financebillent.DirectionRECEIVABLE).
-		SetStatus(billStatus).
 		SetSettlementPartyID(fixture.partnerID).
 		SetSettlementPartyName("迁移重放测试客户-" + fixture.suffix).
 		SetCurrency("CNY").
@@ -162,7 +171,7 @@ func TestOrderFeeStatusHardDeleteMigrationReplay(t *testing.T) {
 	cancelledFeeID := fixture.createUnbilledFee("hd-cancelled")
 
 	// 有效账单 + 非活动历史行（费用已从账单移除）：费用删除后历史行保留快照且来源置空。
-	historicalBillID := createReplayBill(t, data, ctx, fixture, cancelledFeeID, financebillent.StatusCONFIRMED, false)
+	historicalBillID := createReplayBill(t, data, ctx, fixture, cancelledFeeID, false)
 
 	restoreOrderFeeStatusColumns(t, data, ctx, []uuid.UUID{cancelledFeeID})
 	if _, err := data.sqlDB.ExecContext(ctx, readMigrationContent(t,
@@ -231,7 +240,7 @@ func TestOrderFeeStatusHardDeleteMigrationRejectsOccupiedCancelFee(t *testing.T)
 	freeID := fixture.createUnbilledFee("hd-occupied-free")
 
 	// 占用场景：有效账单关联（活动账单行且所属账单未取消）仍在，重放必须整体失败。
-	createReplayBill(t, data, ctx, fixture, occupiedID, financebillent.StatusDRAFT, true)
+	createReplayBill(t, data, ctx, fixture, occupiedID, true)
 
 	restoreOrderFeeStatusColumns(t, data, ctx, []uuid.UUID{occupiedID})
 	replayErr := func() error {

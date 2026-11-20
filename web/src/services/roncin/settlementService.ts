@@ -134,7 +134,7 @@ export async function settlementServiceUpdateBill(
   });
 }
 
-/** DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。 DELETE /api/v1/finance/bills/${param0} */
+/** DeleteBill 在账单无有效下游依赖时物理删除账单并释放费用。 DELETE /api/v1/finance/bills/${param0} */
 export async function settlementServiceDeleteBill(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
   params: API.SettlementServiceDeleteBillParams,
@@ -170,7 +170,7 @@ export async function settlementServiceListBillFeeCandidates(
   );
 }
 
-/** UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
+/** UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲时拒绝，
  不允许移除最后一条费用（释放全部费用请删除账单）。 POST /api/v1/finance/bills/${param0}/fees:update */
 export async function settlementServiceUpdateBillFees(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)

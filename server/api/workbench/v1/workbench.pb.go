@@ -803,7 +803,7 @@ func (x *ListMyReceivablesResponse) GetData() []*WorkbenchMyReceivable {
 	return nil
 }
 
-// WorkbenchMyReceivable 是单张已确认应收账单的未结投影：金额全部为账单原币，
+// WorkbenchMyReceivable 是单张未结应收账单的投影，金额均为账单原币。
 // 不同币种不合计；未结余额口径与账单台账一致（总额 - 有效核销 - 有效对冲）。
 type WorkbenchMyReceivable struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
@@ -816,7 +816,6 @@ type WorkbenchMyReceivable struct {
 	BillDate            *string                `protobuf:"bytes,7,opt,name=bill_date,json=billDate,proto3,oneof" json:"bill_date,omitempty"`
 	DueDate             *string                `protobuf:"bytes,8,opt,name=due_date,json=dueDate,proto3,oneof" json:"due_date,omitempty"`
 	OverdueDays         int32                  `protobuf:"varint,9,opt,name=overdue_days,json=overdueDays,proto3" json:"overdue_days,omitempty"`
-	ConfirmedAt         string                 `protobuf:"bytes,10,opt,name=confirmed_at,json=confirmedAt,proto3" json:"confirmed_at,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -912,13 +911,6 @@ func (x *WorkbenchMyReceivable) GetOverdueDays() int32 {
 		return x.OverdueDays
 	}
 	return 0
-}
-
-func (x *WorkbenchMyReceivable) GetConfirmedAt() string {
-	if x != nil {
-		return x.ConfirmedAt
-	}
-	return ""
 }
 
 type ListMyRecentOrdersRequest struct {
@@ -2956,7 +2948,7 @@ const file_workbench_v1_workbench_proto_rawDesc = "" +
 	"\x05total\x18\x05 \x01(\x03R\x05total\x12\x12\n" +
 	"\x04page\x18\x06 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\a \x01(\x05R\bpageSize\x127\n" +
-	"\x04data\x18\b \x03(\v2#.workbench.v1.WorkbenchMyReceivableR\x04data\"\x8c\x03\n" +
+	"\x04data\x18\b \x03(\v2#.workbench.v1.WorkbenchMyReceivableR\x04data\"\xfd\x02\n" +
 	"\x15WorkbenchMyReceivable\x12\x17\n" +
 	"\abill_id\x18\x01 \x01(\tR\x06billId\x12\x17\n" +
 	"\abill_no\x18\x02 \x01(\tR\x06billNo\x122\n" +
@@ -2966,12 +2958,11 @@ const file_workbench_v1_workbench_proto_rawDesc = "" +
 	"\x11unverified_amount\x18\x06 \x01(\tR\x10unverifiedAmount\x12 \n" +
 	"\tbill_date\x18\a \x01(\tH\x00R\bbillDate\x88\x01\x01\x12\x1e\n" +
 	"\bdue_date\x18\b \x01(\tH\x01R\adueDate\x88\x01\x01\x12!\n" +
-	"\foverdue_days\x18\t \x01(\x05R\voverdueDays\x12!\n" +
-	"\fconfirmed_at\x18\n" +
-	" \x01(\tR\vconfirmedAtB\f\n" +
+	"\foverdue_days\x18\t \x01(\x05R\voverdueDaysB\f\n" +
 	"\n" +
 	"_bill_dateB\v\n" +
-	"\t_due_date\"L\n" +
+	"\t_due_dateJ\x04\b\n" +
+	"\x10\vR\fconfirmed_at\"L\n" +
 	"\x19ListMyRecentOrdersRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\"\xfe\x01\n" +

@@ -56,7 +56,7 @@ func TestMapEntConstraintPostgres(t *testing.T) {
 
 	t.Run("账单幂等使用完整名称", func(t *testing.T) {
 		createBill := func(no string) *ent.FinanceBillCreate {
-			return withTestFinanceBillSettlementAccountSnapshot(client.FinanceBill.Create().
+			return withTestFinanceBillSettlementAccountSnapshot(client.FinanceBill.Create().SetCreatedBy(actor.ID).
 				SetOrganizationID(org.ID).SetBillNo(no).SetIdempotencyKey("cstr-bill-"+suffix).
 				SetDirection(financebillent.DirectionRECEIVABLE).SetSettlementPartyID(party.ID).SetSettlementPartyName(party.LegalName).
 				SetCurrency("CNY").SetBaseCurrency("CNY").SetExchangeRate("1").SetExchangeRateSource(financebillent.ExchangeRateSourceSYSTEM).

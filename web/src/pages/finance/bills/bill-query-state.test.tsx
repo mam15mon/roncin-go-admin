@@ -10,7 +10,6 @@ import {
   ListQueryStateProvider,
   useListQueryState,
 } from '@/components/ui/list-query-state';
-import { FinanceBillStatus } from '@/enums.generated';
 import { settlementServiceListBills } from '@/services/roncin/settlementService';
 import FinanceBillsPage from './index';
 
@@ -114,7 +113,6 @@ function Seed() {
       search: {
         keyword: '账单条件',
         businessStatuses: [1, 2],
-        status: FinanceBillStatus.FINANCE_BILL_STATUS_DRAFT,
         settlementPartyId: 'party',
         billDateRange: [dayjs('2026-10-01'), dayjs('2026-10-12')],
         dueDateRange: [dayjs('2026-11-01'), dayjs('2026-11-12')],
@@ -134,7 +132,7 @@ beforeEach(() => {
   state.company = true;
 });
 describe('账单查询恢复消费', () => {
-  it('恢复日期、候选和分页时仍只查询有效账单，提交与重置不改变有效范围和当前公司', async () => {
+  it('恢复日期、候选和分页，提交与重置保留五态筛选和当前公司', async () => {
     window.localStorage.setItem(
       'roncin:filter-settings:v1:finance:bills:user:workspace-org',
       JSON.stringify({
@@ -190,7 +188,6 @@ describe('账单查询恢复消费', () => {
         pageSize: 20,
         keyword: '账单条件',
         businessStatuses: [1, 2],
-        status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
         organizationId: 'workspace-org',
         billDateFrom: '2026-10-01',
         dueDateTo: '2026-11-12',
@@ -207,7 +204,6 @@ describe('账单查询恢复消费', () => {
       expect.objectContaining({
         keyword: '新的条件',
         businessStatuses: [3, 4],
-        status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
         page: 1,
         organizationId: 'workspace-org',
       }),
@@ -217,6 +213,9 @@ describe('账单查询恢复消费', () => {
     expect(
       vi.mocked(settlementServiceListBills).mock.lastCall?.[0],
     ).not.toHaveProperty('tagIds');
+    expect(
+      vi.mocked(settlementServiceListBills).mock.lastCall?.[0],
+    ).not.toHaveProperty('status');
     act(() => state.search?.onReset());
     await act(async () => {
       await state.ledger?.request({ current: 1, pageSize: 20 });
@@ -225,7 +224,6 @@ describe('账单查询恢复消费', () => {
       expect.objectContaining({
         keyword: undefined,
         businessStatuses: undefined,
-        status: FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED,
         organizationId: 'workspace-org',
       }),
       { skipErrorHandler: true },

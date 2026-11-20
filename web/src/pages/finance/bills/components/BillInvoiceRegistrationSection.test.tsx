@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FinanceBillInvoiceProgress } from '@/enums.generated';
 import BillInvoiceRegistrationSection from './BillInvoiceRegistrationSection';
 
 const state = vi.hoisted(() => ({
@@ -9,16 +10,28 @@ const state = vi.hoisted(() => ({
     | undefined
     | ((params: { current: number; pageSize: number }) => Promise<unknown>),
   list: vi.fn(),
+  canCreate: false,
 }));
 vi.mock('@/app/access', () => ({
   useAccess: () => ({
     canReadFinanceInvoices: true,
-    canCreateFinanceInvoices: false,
+    canCreateFinanceInvoices: state.canCreate,
     canOperateOrganization: (id: string) => id === 'company',
   }),
 }));
 vi.mock('@/components/ui', () => ({
-  SectionCard: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  SectionCard: ({
+    children,
+    extra,
+  }: {
+    children: ReactNode;
+    extra?: ReactNode;
+  }) => (
+    <div>
+      {extra}
+      {children}
+    </div>
+  ),
   ResponsiveProTable: (props: {
     columns: {
       title?: string;
@@ -51,6 +64,7 @@ vi.mock('@/services/roncin/settlementService', () => ({
   settlementServiceListInvoices: state.list,
 }));
 beforeEach(() => {
+  state.canCreate = false;
   state.list.mockReset();
   state.list.mockResolvedValue({ success: true, data: [], total: '0' });
   state.invoice = {
@@ -107,5 +121,36 @@ describe('账单侧发票登记投影', () => {
     expect(screen.getByText('已释放')).toBeInTheDocument();
     expect(screen.getByText('已释放，历史保留')).toBeInTheDocument();
     expect(screen.queryByText(/110.00/)).not.toBeInTheDocument();
+  });
+  it('账单无需旧状态字段，有权限且未票齐时可继续登记', () => {
+    state.canCreate = true;
+    render(
+      <BillInvoiceRegistrationSection
+        active
+        bill={{ id: 'bill', version: '3', organizationId: 'company' }}
+      />,
+    );
+    expect(screen.getByRole('button', { name: '继续登记发票' })).toBeEnabled();
+  });
+
+  it.each([
+    FinanceBillInvoiceProgress.FINANCE_BILL_INVOICE_PROGRESS_FULL,
+    FinanceBillInvoiceProgress.FINANCE_BILL_INVOICE_PROGRESS_NOT_REQUIRED,
+  ])('开票进度 %s 不提供继续登记', (invoiceProgress) => {
+    state.canCreate = true;
+    render(
+      <BillInvoiceRegistrationSection
+        active
+        bill={{
+          id: 'bill',
+          version: '3',
+          organizationId: 'company',
+          invoiceProgress,
+        }}
+      />,
+    );
+    expect(
+      screen.queryByRole('button', { name: '继续登记发票' }),
+    ).not.toBeInTheDocument();
   });
 });

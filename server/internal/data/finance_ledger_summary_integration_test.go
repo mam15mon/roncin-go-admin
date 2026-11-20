@@ -52,7 +52,7 @@ func TestFinanceLedgerMatchedSummaryPostgres(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			b := data.db.FinanceBill.Create().SetOrganizationID(fixture.organizationID).SetBillNo(key).SetIdempotencyKey(key).SetDirection(bill.DirectionRECEIVABLE).SetStatus(bill.StatusDRAFT).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("筛选汇总").SetCurrency(row.currency).SetBaseCurrency(row.base).SetExchangeRate("7").SetExchangeRateSource(bill.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).SetTotalAmount(row.amount).SetNetAmount(row.amount).SetTaxAmount("0").SetBaseCurrencyAmount(row.baseAmount).SetFeeCount(1).SetBillDate(financeBillIntegrationDate).SetVersion(1)
+			b := data.db.FinanceBill.Create().SetCreatedBy(fixture.actorID).SetOrganizationID(fixture.organizationID).SetBillNo(key).SetIdempotencyKey(key).SetDirection(bill.DirectionRECEIVABLE).SetSettlementPartyID(fixture.partnerID).SetSettlementPartyName("筛选汇总").SetCurrency(row.currency).SetBaseCurrency(row.base).SetExchangeRate("7").SetExchangeRateSource(bill.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).SetTotalAmount(row.amount).SetNetAmount(row.amount).SetTaxAmount("0").SetBaseCurrencyAmount(row.baseAmount).SetFeeCount(1).SetBillDate(financeBillIntegrationDate).SetVersion(1)
 			if _, err := withTestFinanceBillSettlementAccountSnapshot(b, fixture.accountID, "CNY").Save(ctx); err != nil {
 				t.Fatal(err)
 			}
@@ -88,7 +88,7 @@ func TestFinanceLedgerMatchedSummaryPostgres(t *testing.T) {
 			return r.MatchedSummary, r.Total, nil
 		}},
 		{"账单", func(page int) (biz.FinanceLedgerMatchedSummary, int64, error) {
-			r, e := NewFinanceBillRepo(data).List(ctx, []uuid.UUID{f.organizationID}, biz.FinanceBillFilter{Page: page, PageSize: 1, Status: biz.FinanceBillDraft})
+			r, e := NewFinanceBillRepo(data).List(ctx, []uuid.UUID{f.organizationID}, biz.FinanceBillFilter{Page: page, PageSize: 1})
 			if e != nil {
 				return biz.FinanceLedgerMatchedSummary{}, 0, e
 			}

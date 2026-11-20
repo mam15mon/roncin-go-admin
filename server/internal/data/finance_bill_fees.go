@@ -151,9 +151,6 @@ func (r *financeBillRepo) UpdateFees(ctx context.Context, organizationIDs []uuid
 		if item.Version != input.ExpectedVersion {
 			return biz.ErrFinanceBillVersionConflict
 		}
-		if item.Status != financebillent.StatusCONFIRMED {
-			return biz.ErrFinanceBillInvalidTransition
-		}
 		facts, err := billFeeLockFacts(ctx, client, item.ID)
 		if err != nil {
 			return err

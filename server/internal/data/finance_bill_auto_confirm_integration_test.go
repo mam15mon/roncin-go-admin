@@ -17,14 +17,13 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/platform/migration"
 )
 
-// TestFinanceBillAutoConfirmPostgres 验证账单免人工确认：单张建账直接为已确认且创建人即确认人；
-// 已有发票、核销或已确认对冲的账单只能改备注、对账标题与到期日，草稿对冲不构成保护。
-func TestFinanceBillAutoConfirmPostgres(t *testing.T) {
+// TestFinanceBillCreationPostgres 验证账单创建人和对冲后的账单字段保护。
+func TestFinanceBillCreationPostgres(t *testing.T) {
 	data, cleanup := getIntegrationData(t)
 	t.Cleanup(cleanup)
 	ctx := context.Background()
 
-	t.Run("单张建账直接为已确认", func(t *testing.T) {
+	t.Run("单张建账记录实际创建人", func(t *testing.T) {
 		fixture := newFinanceBillPostgresFixture(t, data)
 		feeID := fixture.createUnbilledFee("auto-confirm")
 		created, err := fixture.newUsecase(NewFinanceBillRepo(data)).Create(ctx, fixture.organizationID, fixture.actorID, biz.CreateFinanceBillInput{
@@ -33,8 +32,8 @@ func TestFinanceBillAutoConfirmPostgres(t *testing.T) {
 		if err != nil {
 			t.Fatalf("建账失败: %v", err)
 		}
-		if created.Status != biz.FinanceBillConfirmed || created.ConfirmedBy == nil || *created.ConfirmedBy != fixture.actorID || created.ConfirmedAt == nil || created.Version != 1 {
-			t.Fatalf("新账单应直接为已确认且创建人即确认人: %#v", created)
+		if created.CreatedBy != fixture.actorID || created.Version != 1 {
+			t.Fatalf("新账单应记录实际建账人和初始版本: %#v", created)
 		}
 	})
 
@@ -50,7 +49,7 @@ func TestFinanceBillAutoConfirmPostgres(t *testing.T) {
 			ID: bill.ID, ExpectedVersion: bill.Version, SettlementAccountID: f.usdAccountID,
 		})
 		if !errors.Is(err, biz.ErrFinanceBillProtectedFields) {
-			t.Fatalf("已确认对冲后改结算账户应拒绝，实际 %v", err)
+			t.Fatalf("对冲后改结算账户应拒绝，实际 %v", err)
 		}
 		unchanged, err := data.db.FinanceBill.Get(ctx, bill.ID)
 		if err != nil || unchanged.Version != bill.Version || unchanged.BillDate != bill.BillDate {
@@ -72,7 +71,7 @@ func TestFinanceBillAutoConfirmPostgres(t *testing.T) {
 			t.Fatalf("受保护更新不得改金额或汇率: %#v", updated)
 		}
 
-		// 撤销对冲后保护解除，普通编辑仍沿用已存日期与汇率。
+		// 删除对冲后恢复编辑，沿用原日期与汇率。
 		data.db.FinanceNettingAllocation.DeleteOneID(allocation.ID).ExecX(ctx)
 		data.db.FinanceNetting.DeleteOneID(netting.ID).ExecX(ctx)
 		released, err := usecase.Update(ctx, []uuid.UUID{f.organizationID}, f.actorID, biz.UpdateFinanceBillInput{
@@ -105,8 +104,8 @@ func TestFinanceBillAutoConfirmMigrationPostgres(t *testing.T) {
 		batchID, org, uuid.NewString(), strings.Repeat("a", 64), batchCreator); err != nil {
 		t.Fatal(err)
 	}
-	batchBill := createAutoConfirmMigrationBill(t, data, org, partner, "BATCH", financebillent.StatusDRAFT, &batchID)
-	auditBill := createAutoConfirmMigrationBill(t, data, org, partner, "AUDIT", financebillent.StatusDRAFT, nil)
+	batchBill := createAutoConfirmMigrationBill(t, data, org, partner, "BATCH", "DRAFT", &batchID, nil)
+	auditBill := createAutoConfirmMigrationBill(t, data, org, partner, "AUDIT", "DRAFT", nil, nil)
 	for _, item := range []struct {
 		actor  uuid.UUID
 		result auditlogent.Result
@@ -117,9 +116,9 @@ func TestFinanceBillAutoConfirmMigrationPostgres(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	confirmedBill := createAutoConfirmMigrationBill(t, data, org, partner, "CONFIRMED", financebillent.StatusCONFIRMED, nil)
+	confirmedBill := createAutoConfirmMigrationBill(t, data, org, partner, "CONFIRMED", "CONFIRMED", nil, nil)
 
-	migrationDir := filepath.Join("..", "..", "migrations")
+	migrationDir := integrationMigrationDirBefore(t, financeBillBatchHeadMigration)
 	for attempt := 0; attempt < 2; attempt++ {
 		if err := migration.Apply(ctx, data.sqlDB, migrationDir); err != nil {
 			t.Fatalf("第 %d 次执行迁移失败: %v", attempt+1, err)
@@ -129,20 +128,28 @@ func TestFinanceBillAutoConfirmMigrationPostgres(t *testing.T) {
 			bill  uuid.UUID
 			actor uuid.UUID
 		}{{"批次账单", batchBill.ID, batchCreator}, {"单张账单", auditBill.ID, auditCreator}} {
-			stored, err := client.FinanceBill.Get(ctx, expected.bill)
-			if err != nil {
+			var status string
+			var confirmedBy *uuid.UUID
+			var confirmedAt *time.Time
+			var createdAt time.Time
+			var version uint64
+			if err := data.sqlDB.QueryRowContext(ctx, `SELECT status, confirmed_by, confirmed_at, created_at, version FROM finance_bills WHERE id=$1`, expected.bill).
+				Scan(&status, &confirmedBy, &confirmedAt, &createdAt, &version); err != nil {
 				t.Fatal(err)
 			}
-			if stored.Status != financebillent.StatusCONFIRMED || stored.ConfirmedBy == nil || *stored.ConfirmedBy != expected.actor || stored.ConfirmedAt == nil || !stored.ConfirmedAt.Equal(stored.CreatedAt) || stored.Version != 2 {
-				t.Fatalf("%s 回填错误（第 %d 次）: %#v", expected.name, attempt+1, stored)
+			if status != "CONFIRMED" || confirmedBy == nil || *confirmedBy != expected.actor || confirmedAt == nil || !confirmedAt.Equal(createdAt) || version != 2 {
+				t.Fatalf("%s 回填错误（第 %d 次）: status=%s, confirmed_by=%v, confirmed_at=%v, version=%d", expected.name, attempt+1, status, confirmedBy, confirmedAt, version)
 			}
 		}
-		stored, err := client.FinanceBill.Get(ctx, confirmedBill.ID)
-		if err != nil {
+		var version uint64
+		var confirmedBy *uuid.UUID
+		var updatedAt time.Time
+		if err := data.sqlDB.QueryRowContext(ctx, `SELECT version, confirmed_by, updated_at FROM finance_bills WHERE id=$1`, confirmedBill.ID).
+			Scan(&version, &confirmedBy, &updatedAt); err != nil {
 			t.Fatal(err)
 		}
-		if stored.Version != confirmedBill.Version || stored.ConfirmedBy != nil || !stored.UpdatedAt.Equal(confirmedBill.UpdatedAt) {
-			t.Fatalf("非草稿账单不得改写: %#v", stored)
+		if version != confirmedBill.Version || confirmedBy != nil || !updatedAt.Equal(confirmedBill.UpdatedAt) {
+			t.Fatalf("非草稿账单不得改写: version=%d, confirmed_by=%v, updated_at=%s", version, confirmedBy, updatedAt)
 		}
 	}
 }
@@ -153,7 +160,7 @@ func TestFinanceBillAutoConfirmMigrationRejectsUnknownCreatorPostgres(t *testing
 	t.Cleanup(cleanup)
 	ctx := context.Background()
 	org, partner, _, _, failedActor := seedAutoConfirmMigrationBase(t, data, "MISSING")
-	orphan := createAutoConfirmMigrationBill(t, data, org, partner, "ORPHAN", financebillent.StatusDRAFT, nil)
+	orphan := createAutoConfirmMigrationBill(t, data, org, partner, "ORPHAN", "DRAFT", nil, nil)
 	// 失败审计不能作为创建人依据。
 	if _, err := data.db.AuditLog.Create().SetOrganizationID(org).SetUserID(failedActor).SetAction("finance.bill.create").SetResult(auditlogent.ResultFailure).
 		SetResourceType("finance_bill").SetResourceID(orphan.ID.String()).Save(ctx); err != nil {
@@ -167,7 +174,7 @@ func TestFinanceBillAutoConfirmMigrationRejectsUnknownCreatorPostgres(t *testing
 	var confirmedBy *uuid.UUID
 	var version uint64
 	getErr := data.sqlDB.QueryRowContext(ctx, `SELECT status,confirmed_by,version FROM finance_bills WHERE id=$1`, orphan.ID).Scan(&status, &confirmedBy, &version)
-	if getErr != nil || status != string(financebillent.StatusDRAFT) || confirmedBy != nil || version != orphan.Version {
+	if getErr != nil || status != "DRAFT" || confirmedBy != nil || version != orphan.Version {
 		t.Fatalf("迁移失败后草稿账单必须保持原样: status=%s confirmedBy=%v version=%d err=%v", status, confirmedBy, version, getErr)
 	}
 }
@@ -194,12 +201,12 @@ func seedAutoConfirmMigrationBase(t *testing.T, data *Data, code string) (org, p
 	return organization.ID, counterparty.ID, users[0], users[1], users[2]
 }
 
-func createAutoConfirmMigrationBill(t *testing.T, data *Data, org, partner uuid.UUID, key string, status financebillent.Status, batchID *uuid.UUID) *entFinanceBillSnapshot {
+func createAutoConfirmMigrationBill(t *testing.T, data *Data, org, partner uuid.UUID, key, status string, batchID, confirmedBy *uuid.UUID) *entFinanceBillSnapshot {
 	t.Helper()
 	ctx := context.Background()
 	create := withTestFinanceBillSettlementAccountSnapshot(data.db.FinanceBill.Create(), uuid.New(), "CNY").
 		SetOrganizationID(org).SetBillNo("AUTO-" + key).SetIdempotencyKey(uuid.NewString()).SetDirection(financebillent.DirectionRECEIVABLE).
-		SetStatus(status).SetSettlementPartyID(partner).SetSettlementPartyName("免确认客户").SetCurrency("CNY").SetBaseCurrency("CNY").
+		SetSettlementPartyID(partner).SetSettlementPartyName("免确认客户").SetCurrency("CNY").SetBaseCurrency("CNY").
 		SetExchangeRate("1").SetExchangeRateSource(financebillent.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).
 		SetTotalAmount("100").SetNetAmount("100").SetTaxAmount("0").SetBaseCurrencyAmount("100").SetFeeCount(1).SetBillDate(financeBillIntegrationDate).
 		SetNillableBatchID(batchID).SetVersion(1).SetCreatedAt(time.Now().Add(-24 * time.Hour).Truncate(time.Microsecond))
@@ -207,9 +214,12 @@ func createAutoConfirmMigrationBill(t *testing.T, data *Data, org, partner uuid.
 	if err != nil {
 		t.Fatalf("创建迁移前态账单 %s: %v", key, err)
 	}
-	// 重读数据库值作为快照，避免内存时间精度与数据库微秒精度不一致。
-	stored := bill
-	return &entFinanceBillSnapshot{ID: stored.ID, Version: stored.Version, UpdatedAt: stored.UpdatedAt}
+	// 旧状态和确认人由历史 Schema 的夹具直接写入。
+	if _, err := data.sqlDB.ExecContext(ctx, `UPDATE finance_bills SET status=$2, confirmed_by=$3,
+		confirmed_at=CASE WHEN $3::uuid IS NOT NULL THEN created_at END WHERE id=$1`, bill.ID, status, confirmedBy); err != nil {
+		t.Fatalf("设置迁移前态账单状态 %s: %v", key, err)
+	}
+	return &entFinanceBillSnapshot{ID: bill.ID, Version: bill.Version, UpdatedAt: bill.UpdatedAt}
 }
 
 type entFinanceBillSnapshot struct {

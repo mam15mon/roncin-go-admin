@@ -2448,7 +2448,7 @@ func init() {
 		}
 	}()
 	// financebillDescSettlementPartyName is the schema descriptor for settlement_party_name field.
-	financebillDescSettlementPartyName := financebillFields[9].Descriptor()
+	financebillDescSettlementPartyName := financebillFields[8].Descriptor()
 	// financebill.SettlementPartyNameValidator is a validator for the "settlement_party_name" field. It is called by the builders before save.
 	financebill.SettlementPartyNameValidator = func() func(string) error {
 		validators := financebillDescSettlementPartyName.Validators
@@ -2466,7 +2466,7 @@ func init() {
 		}
 	}()
 	// financebillDescSettlementAccountName is the schema descriptor for settlement_account_name field.
-	financebillDescSettlementAccountName := financebillFields[11].Descriptor()
+	financebillDescSettlementAccountName := financebillFields[10].Descriptor()
 	// financebill.SettlementAccountNameValidator is a validator for the "settlement_account_name" field. It is called by the builders before save.
 	financebill.SettlementAccountNameValidator = func() func(string) error {
 		validators := financebillDescSettlementAccountName.Validators
@@ -2484,7 +2484,7 @@ func init() {
 		}
 	}()
 	// financebillDescSettlementAccountHolder is the schema descriptor for settlement_account_holder field.
-	financebillDescSettlementAccountHolder := financebillFields[12].Descriptor()
+	financebillDescSettlementAccountHolder := financebillFields[11].Descriptor()
 	// financebill.SettlementAccountHolderValidator is a validator for the "settlement_account_holder" field. It is called by the builders before save.
 	financebill.SettlementAccountHolderValidator = func() func(string) error {
 		validators := financebillDescSettlementAccountHolder.Validators
@@ -2502,7 +2502,7 @@ func init() {
 		}
 	}()
 	// financebillDescSettlementBankName is the schema descriptor for settlement_bank_name field.
-	financebillDescSettlementBankName := financebillFields[13].Descriptor()
+	financebillDescSettlementBankName := financebillFields[12].Descriptor()
 	// financebill.SettlementBankNameValidator is a validator for the "settlement_bank_name" field. It is called by the builders before save.
 	financebill.SettlementBankNameValidator = func() func(string) error {
 		validators := financebillDescSettlementBankName.Validators
@@ -2520,7 +2520,7 @@ func init() {
 		}
 	}()
 	// financebillDescSettlementBankAccount is the schema descriptor for settlement_bank_account field.
-	financebillDescSettlementBankAccount := financebillFields[14].Descriptor()
+	financebillDescSettlementBankAccount := financebillFields[13].Descriptor()
 	// financebill.SettlementBankAccountValidator is a validator for the "settlement_bank_account" field. It is called by the builders before save.
 	financebill.SettlementBankAccountValidator = func() func(string) error {
 		validators := financebillDescSettlementBankAccount.Validators
@@ -2538,7 +2538,7 @@ func init() {
 		}
 	}()
 	// financebillDescSettlementAccountCurrency is the schema descriptor for settlement_account_currency field.
-	financebillDescSettlementAccountCurrency := financebillFields[15].Descriptor()
+	financebillDescSettlementAccountCurrency := financebillFields[14].Descriptor()
 	// financebill.SettlementAccountCurrencyValidator is a validator for the "settlement_account_currency" field. It is called by the builders before save.
 	financebill.SettlementAccountCurrencyValidator = func() func(string) error {
 		validators := financebillDescSettlementAccountCurrency.Validators
@@ -2557,11 +2557,11 @@ func init() {
 		}
 	}()
 	// financebillDescSettlementSwiftCode is the schema descriptor for settlement_swift_code field.
-	financebillDescSettlementSwiftCode := financebillFields[16].Descriptor()
+	financebillDescSettlementSwiftCode := financebillFields[15].Descriptor()
 	// financebill.SettlementSwiftCodeValidator is a validator for the "settlement_swift_code" field. It is called by the builders before save.
 	financebill.SettlementSwiftCodeValidator = financebillDescSettlementSwiftCode.Validators[0].(func(string) error)
 	// financebillDescEstimatedInvoiceCurrency is the schema descriptor for estimated_invoice_currency field.
-	financebillDescEstimatedInvoiceCurrency := financebillFields[17].Descriptor()
+	financebillDescEstimatedInvoiceCurrency := financebillFields[16].Descriptor()
 	// financebill.EstimatedInvoiceCurrencyValidator is a validator for the "estimated_invoice_currency" field. It is called by the builders before save.
 	financebill.EstimatedInvoiceCurrencyValidator = func() func(string) error {
 		validators := financebillDescEstimatedInvoiceCurrency.Validators
@@ -2579,7 +2579,7 @@ func init() {
 		}
 	}()
 	// financebillDescCurrency is the schema descriptor for currency field.
-	financebillDescCurrency := financebillFields[20].Descriptor()
+	financebillDescCurrency := financebillFields[19].Descriptor()
 	// financebill.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	financebill.CurrencyValidator = func() func(string) error {
 		validators := financebillDescCurrency.Validators
@@ -2598,7 +2598,7 @@ func init() {
 		}
 	}()
 	// financebillDescBaseCurrency is the schema descriptor for base_currency field.
-	financebillDescBaseCurrency := financebillFields[21].Descriptor()
+	financebillDescBaseCurrency := financebillFields[20].Descriptor()
 	// financebill.BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
 	financebill.BaseCurrencyValidator = func() func(string) error {
 		validators := financebillDescBaseCurrency.Validators
@@ -2617,7 +2617,7 @@ func init() {
 		}
 	}()
 	// financebillDescExchangeRateDate is the schema descriptor for exchange_rate_date field.
-	financebillDescExchangeRateDate := financebillFields[24].Descriptor()
+	financebillDescExchangeRateDate := financebillFields[23].Descriptor()
 	// financebill.ExchangeRateDateValidator is a validator for the "exchange_rate_date" field. It is called by the builders before save.
 	financebill.ExchangeRateDateValidator = func() func(string) error {
 		validators := financebillDescExchangeRateDate.Validators
@@ -2636,11 +2636,11 @@ func init() {
 		}
 	}()
 	// financebillDescFeeCount is the schema descriptor for fee_count field.
-	financebillDescFeeCount := financebillFields[30].Descriptor()
+	financebillDescFeeCount := financebillFields[29].Descriptor()
 	// financebill.FeeCountValidator is a validator for the "fee_count" field. It is called by the builders before save.
 	financebill.FeeCountValidator = financebillDescFeeCount.Validators[0].(func(int) error)
 	// financebillDescBillDate is the schema descriptor for bill_date field.
-	financebillDescBillDate := financebillFields[31].Descriptor()
+	financebillDescBillDate := financebillFields[30].Descriptor()
 	// financebill.BillDateValidator is a validator for the "bill_date" field. It is called by the builders before save.
 	financebill.BillDateValidator = func() func(string) error {
 		validators := financebillDescBillDate.Validators
@@ -2659,11 +2659,11 @@ func init() {
 		}
 	}()
 	// financebillDescStatementTitle is the schema descriptor for statement_title field.
-	financebillDescStatementTitle := financebillFields[32].Descriptor()
+	financebillDescStatementTitle := financebillFields[31].Descriptor()
 	// financebill.StatementTitleValidator is a validator for the "statement_title" field. It is called by the builders before save.
 	financebill.StatementTitleValidator = financebillDescStatementTitle.Validators[0].(func(string) error)
 	// financebillDescPaymentTermsDays is the schema descriptor for payment_terms_days field.
-	financebillDescPaymentTermsDays := financebillFields[33].Descriptor()
+	financebillDescPaymentTermsDays := financebillFields[32].Descriptor()
 	// financebill.PaymentTermsDaysValidator is a validator for the "payment_terms_days" field. It is called by the builders before save.
 	financebill.PaymentTermsDaysValidator = func() func(int) error {
 		validators := financebillDescPaymentTermsDays.Validators
@@ -2681,7 +2681,7 @@ func init() {
 		}
 	}()
 	// financebillDescDueDate is the schema descriptor for due_date field.
-	financebillDescDueDate := financebillFields[34].Descriptor()
+	financebillDescDueDate := financebillFields[33].Descriptor()
 	// financebill.DueDateValidator is a validator for the "due_date" field. It is called by the builders before save.
 	financebill.DueDateValidator = func() func(string) error {
 		validators := financebillDescDueDate.Validators
@@ -2699,11 +2699,11 @@ func init() {
 		}
 	}()
 	// financebillDescNote is the schema descriptor for note field.
-	financebillDescNote := financebillFields[35].Descriptor()
+	financebillDescNote := financebillFields[34].Descriptor()
 	// financebill.NoteValidator is a validator for the "note" field. It is called by the builders before save.
 	financebill.NoteValidator = financebillDescNote.Validators[0].(func(string) error)
 	// financebillDescVersion is the schema descriptor for version field.
-	financebillDescVersion := financebillFields[36].Descriptor()
+	financebillDescVersion := financebillFields[35].Descriptor()
 	// financebill.DefaultVersion holds the default value on creation for the version field.
 	financebill.DefaultVersion = financebillDescVersion.Default.(uint64)
 	// financebillDescID is the schema descriptor for id field.

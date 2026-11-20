@@ -37,7 +37,7 @@ type FinanceBillQuery struct {
 	withOrganization            *OrganizationQuery
 	withBatch                   *FinanceBillBatchQuery
 	withSettlementParty         *PartnerQuery
-	withConfirmedByUser         *UserQuery
+	withCreatedByUser           *UserQuery
 	withLines                   *FinanceBillLineQuery
 	withInvoiceLinks            *FinanceInvoiceBillQuery
 	withInvoiceExemptions       *FinanceInvoiceExemptionQuery
@@ -146,8 +146,8 @@ func (_q *FinanceBillQuery) QuerySettlementParty() *PartnerQuery {
 	return query
 }
 
-// QueryConfirmedByUser chains the current query on the "confirmed_by_user" edge.
-func (_q *FinanceBillQuery) QueryConfirmedByUser() *UserQuery {
+// QueryCreatedByUser chains the current query on the "created_by_user" edge.
+func (_q *FinanceBillQuery) QueryCreatedByUser() *UserQuery {
 	query := (&UserClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -160,7 +160,7 @@ func (_q *FinanceBillQuery) QueryConfirmedByUser() *UserQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(financebill.Table, financebill.FieldID, selector),
 			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financebill.ConfirmedByUserTable, financebill.ConfirmedByUserColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, financebill.CreatedByUserTable, financebill.CreatedByUserColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -473,7 +473,7 @@ func (_q *FinanceBillQuery) Clone() *FinanceBillQuery {
 		withOrganization:            _q.withOrganization.Clone(),
 		withBatch:                   _q.withBatch.Clone(),
 		withSettlementParty:         _q.withSettlementParty.Clone(),
-		withConfirmedByUser:         _q.withConfirmedByUser.Clone(),
+		withCreatedByUser:           _q.withCreatedByUser.Clone(),
 		withLines:                   _q.withLines.Clone(),
 		withInvoiceLinks:            _q.withInvoiceLinks.Clone(),
 		withInvoiceExemptions:       _q.withInvoiceExemptions.Clone(),
@@ -518,14 +518,14 @@ func (_q *FinanceBillQuery) WithSettlementParty(opts ...func(*PartnerQuery)) *Fi
 	return _q
 }
 
-// WithConfirmedByUser tells the query-builder to eager-load the nodes that are connected to
-// the "confirmed_by_user" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FinanceBillQuery) WithConfirmedByUser(opts ...func(*UserQuery)) *FinanceBillQuery {
+// WithCreatedByUser tells the query-builder to eager-load the nodes that are connected to
+// the "created_by_user" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FinanceBillQuery) WithCreatedByUser(opts ...func(*UserQuery)) *FinanceBillQuery {
 	query := (&UserClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withConfirmedByUser = query
+	_q.withCreatedByUser = query
 	return _q
 }
 
@@ -666,7 +666,7 @@ func (_q *FinanceBillQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 			_q.withOrganization != nil,
 			_q.withBatch != nil,
 			_q.withSettlementParty != nil,
-			_q.withConfirmedByUser != nil,
+			_q.withCreatedByUser != nil,
 			_q.withLines != nil,
 			_q.withInvoiceLinks != nil,
 			_q.withInvoiceExemptions != nil,
@@ -713,9 +713,9 @@ func (_q *FinanceBillQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 			return nil, err
 		}
 	}
-	if query := _q.withConfirmedByUser; query != nil {
-		if err := _q.loadConfirmedByUser(ctx, query, nodes, nil,
-			func(n *FinanceBill, e *User) { n.Edges.ConfirmedByUser = e }); err != nil {
+	if query := _q.withCreatedByUser; query != nil {
+		if err := _q.loadCreatedByUser(ctx, query, nodes, nil,
+			func(n *FinanceBill, e *User) { n.Edges.CreatedByUser = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -853,14 +853,11 @@ func (_q *FinanceBillQuery) loadSettlementParty(ctx context.Context, query *Part
 	}
 	return nil
 }
-func (_q *FinanceBillQuery) loadConfirmedByUser(ctx context.Context, query *UserQuery, nodes []*FinanceBill, init func(*FinanceBill), assign func(*FinanceBill, *User)) error {
+func (_q *FinanceBillQuery) loadCreatedByUser(ctx context.Context, query *UserQuery, nodes []*FinanceBill, init func(*FinanceBill), assign func(*FinanceBill, *User)) error {
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*FinanceBill)
 	for i := range nodes {
-		if nodes[i].ConfirmedBy == nil {
-			continue
-		}
-		fk := *nodes[i].ConfirmedBy
+		fk := nodes[i].CreatedBy
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -877,7 +874,7 @@ func (_q *FinanceBillQuery) loadConfirmedByUser(ctx context.Context, query *User
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "confirmed_by" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "created_by" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -1073,8 +1070,8 @@ func (_q *FinanceBillQuery) querySpec() *sqlgraph.QuerySpec {
 		if _q.withSettlementParty != nil {
 			_spec.Node.AddColumnOnce(financebill.FieldSettlementPartyID)
 		}
-		if _q.withConfirmedByUser != nil {
-			_spec.Node.AddColumnOnce(financebill.FieldConfirmedBy)
+		if _q.withCreatedByUser != nil {
+			_spec.Node.AddColumnOnce(financebill.FieldCreatedBy)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

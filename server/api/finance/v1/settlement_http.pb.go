@@ -96,7 +96,7 @@ type SettlementServiceHTTPServer interface {
 	CreateCommissionRule(context.Context, *CreateCommissionRuleRequest) (*CreateCommissionRuleResponse, error)
 	CreateNetting(context.Context, *CreateNettingRequest) (*CreateNettingResponse, error)
 	CreateVerification(context.Context, *CreateVerificationRequest) (*CreateVerificationResponse, error)
-	// DeleteBill DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
+	// DeleteBill DeleteBill 在账单无有效下游依赖时物理删除账单并释放费用。
 	DeleteBill(context.Context, *DeleteBillRequest) (*DeleteBillResponse, error)
 	DeleteCashflow(context.Context, *DeleteCashflowRequest) (*DeleteCashflowResponse, error)
 	DeleteCommissionManualAdjustment(context.Context, *DeleteCommissionManualAdjustmentRequest) (*DeleteCommissionManualAdjustmentResponse, error)
@@ -151,7 +151,7 @@ type SettlementServiceHTTPServer interface {
 	// SetBillInvoiceExemption 免票与撤销保留独立决定及原因，不产生虚构发票或核销事实。
 	SetBillInvoiceExemption(context.Context, *SetBillInvoiceExemptionRequest) (*SetBillInvoiceExemptionResponse, error)
 	UpdateBill(context.Context, *UpdateBillRequest) (*UpdateBillResponse, error)
-	// UpdateBillFees UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
+	// UpdateBillFees UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲时拒绝，
 	// 不允许移除最后一条费用（释放全部费用请删除账单）。
 	UpdateBillFees(context.Context, *UpdateBillFeesRequest) (*UpdateBillFeesResponse, error)
 	UpdateCommissionRule(context.Context, *UpdateCommissionRuleRequest) (*UpdateCommissionRuleResponse, error)
@@ -1434,7 +1434,7 @@ type SettlementServiceHTTPClient interface {
 	CreateCommissionRule(ctx context.Context, req *CreateCommissionRuleRequest, opts ...http.CallOption) (rsp *CreateCommissionRuleResponse, err error)
 	CreateNetting(ctx context.Context, req *CreateNettingRequest, opts ...http.CallOption) (rsp *CreateNettingResponse, err error)
 	CreateVerification(ctx context.Context, req *CreateVerificationRequest, opts ...http.CallOption) (rsp *CreateVerificationResponse, err error)
-	// DeleteBill DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
+	// DeleteBill DeleteBill 在账单无有效下游依赖时物理删除账单并释放费用。
 	DeleteBill(ctx context.Context, req *DeleteBillRequest, opts ...http.CallOption) (rsp *DeleteBillResponse, err error)
 	DeleteCashflow(ctx context.Context, req *DeleteCashflowRequest, opts ...http.CallOption) (rsp *DeleteCashflowResponse, err error)
 	DeleteCommissionManualAdjustment(ctx context.Context, req *DeleteCommissionManualAdjustmentRequest, opts ...http.CallOption) (rsp *DeleteCommissionManualAdjustmentResponse, err error)
@@ -1489,7 +1489,7 @@ type SettlementServiceHTTPClient interface {
 	// SetBillInvoiceExemption 免票与撤销保留独立决定及原因，不产生虚构发票或核销事实。
 	SetBillInvoiceExemption(ctx context.Context, req *SetBillInvoiceExemptionRequest, opts ...http.CallOption) (rsp *SetBillInvoiceExemptionResponse, err error)
 	UpdateBill(ctx context.Context, req *UpdateBillRequest, opts ...http.CallOption) (rsp *UpdateBillResponse, err error)
-	// UpdateBillFees UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
+	// UpdateBillFees UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲时拒绝，
 	// 不允许移除最后一条费用（释放全部费用请删除账单）。
 	UpdateBillFees(ctx context.Context, req *UpdateBillFeesRequest, opts ...http.CallOption) (rsp *UpdateBillFeesResponse, err error)
 	UpdateCommissionRule(ctx context.Context, req *UpdateCommissionRuleRequest, opts ...http.CallOption) (rsp *UpdateCommissionRuleResponse, err error)
@@ -1699,7 +1699,7 @@ func (c *SettlementServiceHTTPClientImpl) CreateVerification(ctx context.Context
 	return &out, nil
 }
 
-// DeleteBill DeleteBill 物理删除账单：释放全部费用，并清除指向该账单的已失效发票、核销、对冲关联。
+// DeleteBill DeleteBill 在账单无有效下游依赖时物理删除账单并释放费用。
 func (c *SettlementServiceHTTPClientImpl) DeleteBill(ctx context.Context, in *DeleteBillRequest, opts ...http.CallOption) (*DeleteBillResponse, error) {
 	var out DeleteBillResponse
 	pattern := "/api/v1/finance/bills/{id}"
@@ -2440,7 +2440,7 @@ func (c *SettlementServiceHTTPClientImpl) UpdateBill(ctx context.Context, in *Up
 	return &out, nil
 }
 
-// UpdateBillFees UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲（含草稿对冲）时拒绝，
+// UpdateBillFees UpdateBillFees 在同一请求中为账单增加与移除费用；存在有效发票、核销或对冲时拒绝，
 // 不允许移除最后一条费用（释放全部费用请删除账单）。
 func (c *SettlementServiceHTTPClientImpl) UpdateBillFees(ctx context.Context, in *UpdateBillFeesRequest, opts ...http.CallOption) (*UpdateBillFeesResponse, error) {
 	var out UpdateBillFeesResponse

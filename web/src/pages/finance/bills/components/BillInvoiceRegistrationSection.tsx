@@ -4,10 +4,7 @@ import Decimal from 'decimal.js';
 import { useRef, useState } from 'react';
 import { useAccess } from '@/app/access';
 import { ResponsiveProTable, SectionCard } from '@/components/ui';
-import {
-  FinanceBillInvoiceProgress,
-  FinanceBillStatus,
-} from '@/enums.generated';
+import { FinanceBillInvoiceProgress } from '@/enums.generated';
 import {
   InvoiceAllocationDetails,
   InvoiceRegistrationModal,
@@ -33,7 +30,6 @@ export default function BillInvoiceRegistrationSection({
   const canRegister =
     canOperate &&
     access.canCreateFinanceInvoices &&
-    bill.status === FinanceBillStatus.FINANCE_BILL_STATUS_CONFIRMED &&
     bill.invoiceProgress !==
       FinanceBillInvoiceProgress.FINANCE_BILL_INVOICE_PROGRESS_NOT_REQUIRED &&
     bill.invoiceProgress !==

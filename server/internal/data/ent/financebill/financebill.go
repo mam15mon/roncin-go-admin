@@ -35,8 +35,6 @@ const (
 	FieldBatchID = "batch_id"
 	// FieldDirection holds the string denoting the direction field in the database.
 	FieldDirection = "direction"
-	// FieldStatus holds the string denoting the status field in the database.
-	FieldStatus = "status"
 	// FieldSettlementPartyID holds the string denoting the settlement_party_id field in the database.
 	FieldSettlementPartyID = "settlement_party_id"
 	// FieldSettlementPartyName holds the string denoting the settlement_party_name field in the database.
@@ -95,18 +93,16 @@ const (
 	FieldNote = "note"
 	// FieldVersion holds the string denoting the version field in the database.
 	FieldVersion = "version"
-	// FieldConfirmedAt holds the string denoting the confirmed_at field in the database.
-	FieldConfirmedAt = "confirmed_at"
-	// FieldConfirmedBy holds the string denoting the confirmed_by field in the database.
-	FieldConfirmedBy = "confirmed_by"
+	// FieldCreatedBy holds the string denoting the created_by field in the database.
+	FieldCreatedBy = "created_by"
 	// EdgeOrganization holds the string denoting the organization edge name in mutations.
 	EdgeOrganization = "organization"
 	// EdgeBatch holds the string denoting the batch edge name in mutations.
 	EdgeBatch = "batch"
 	// EdgeSettlementParty holds the string denoting the settlement_party edge name in mutations.
 	EdgeSettlementParty = "settlement_party"
-	// EdgeConfirmedByUser holds the string denoting the confirmed_by_user edge name in mutations.
-	EdgeConfirmedByUser = "confirmed_by_user"
+	// EdgeCreatedByUser holds the string denoting the created_by_user edge name in mutations.
+	EdgeCreatedByUser = "created_by_user"
 	// EdgeLines holds the string denoting the lines edge name in mutations.
 	EdgeLines = "lines"
 	// EdgeInvoiceLinks holds the string denoting the invoice_links edge name in mutations.
@@ -140,13 +136,13 @@ const (
 	SettlementPartyInverseTable = "partners"
 	// SettlementPartyColumn is the table column denoting the settlement_party relation/edge.
 	SettlementPartyColumn = "settlement_party_id"
-	// ConfirmedByUserTable is the table that holds the confirmed_by_user relation/edge.
-	ConfirmedByUserTable = "finance_bills"
-	// ConfirmedByUserInverseTable is the table name for the User entity.
+	// CreatedByUserTable is the table that holds the created_by_user relation/edge.
+	CreatedByUserTable = "finance_bills"
+	// CreatedByUserInverseTable is the table name for the User entity.
 	// It exists in this package in order to avoid circular dependency with the "user" package.
-	ConfirmedByUserInverseTable = "users"
-	// ConfirmedByUserColumn is the table column denoting the confirmed_by_user relation/edge.
-	ConfirmedByUserColumn = "confirmed_by"
+	CreatedByUserInverseTable = "users"
+	// CreatedByUserColumn is the table column denoting the created_by_user relation/edge.
+	CreatedByUserColumn = "created_by"
 	// LinesTable is the table that holds the lines relation/edge.
 	LinesTable = "finance_bill_lines"
 	// LinesInverseTable is the table name for the FinanceBillLine entity.
@@ -196,7 +192,6 @@ var Columns = []string{
 	FieldIdempotencyKey,
 	FieldBatchID,
 	FieldDirection,
-	FieldStatus,
 	FieldSettlementPartyID,
 	FieldSettlementPartyName,
 	FieldSettlementAccountID,
@@ -226,8 +221,7 @@ var Columns = []string{
 	FieldDueDate,
 	FieldNote,
 	FieldVersion,
-	FieldConfirmedAt,
-	FieldConfirmedBy,
+	FieldCreatedBy,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -348,32 +342,6 @@ func DirectionValidator(d Direction) error {
 	}
 }
 
-// Status defines the type for the "status" enum field.
-type Status string
-
-// StatusDRAFT is the default value of the Status enum.
-const DefaultStatus = StatusDRAFT
-
-// Status values.
-const (
-	StatusDRAFT     Status = "DRAFT"
-	StatusCONFIRMED Status = "CONFIRMED"
-)
-
-func (s Status) String() string {
-	return string(s)
-}
-
-// StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
-func StatusValidator(s Status) error {
-	switch s {
-	case StatusDRAFT, StatusCONFIRMED:
-		return nil
-	default:
-		return fmt.Errorf("financebill: invalid enum value for status field: %q", s)
-	}
-}
-
 // ExchangeRateSource defines the type for the "exchange_rate_source" enum field.
 type ExchangeRateSource string
 
@@ -452,11 +420,6 @@ func ByBatchID(opts ...sql.OrderTermOption) OrderOption {
 // ByDirection orders the results by the direction field.
 func ByDirection(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDirection, opts...).ToFunc()
-}
-
-// ByStatus orders the results by the status field.
-func ByStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStatus, opts...).ToFunc()
 }
 
 // BySettlementPartyID orders the results by the settlement_party_id field.
@@ -604,14 +567,9 @@ func ByVersion(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVersion, opts...).ToFunc()
 }
 
-// ByConfirmedAt orders the results by the confirmed_at field.
-func ByConfirmedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldConfirmedAt, opts...).ToFunc()
-}
-
-// ByConfirmedBy orders the results by the confirmed_by field.
-func ByConfirmedBy(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldConfirmedBy, opts...).ToFunc()
+// ByCreatedBy orders the results by the created_by field.
+func ByCreatedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCreatedBy, opts...).ToFunc()
 }
 
 // ByOrganizationField orders the results by organization field.
@@ -635,10 +593,10 @@ func BySettlementPartyField(field string, opts ...sql.OrderTermOption) OrderOpti
 	}
 }
 
-// ByConfirmedByUserField orders the results by confirmed_by_user field.
-func ByConfirmedByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
+// ByCreatedByUserField orders the results by created_by_user field.
+func ByCreatedByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newConfirmedByUserStep(), sql.OrderByField(field, opts...))
+		sqlgraph.OrderByNeighborTerms(s, newCreatedByUserStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -732,11 +690,11 @@ func newSettlementPartyStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, SettlementPartyTable, SettlementPartyColumn),
 	)
 }
-func newConfirmedByUserStep() *sqlgraph.Step {
+func newCreatedByUserStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ConfirmedByUserInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, ConfirmedByUserTable, ConfirmedByUserColumn),
+		sqlgraph.To(CreatedByUserInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, CreatedByUserTable, CreatedByUserColumn),
 	)
 }
 func newLinesStep() *sqlgraph.Step {
