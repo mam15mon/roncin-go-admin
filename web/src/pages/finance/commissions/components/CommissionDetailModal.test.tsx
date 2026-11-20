@@ -3,13 +3,13 @@ import { App } from 'antd';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { FinanceCommissionStatus } from '@/enums.generated';
-import CommissionDetailDrawer from './CommissionDetailDrawer';
+import CommissionDetailModal from './CommissionDetailModal';
 
 describe('提成详情双口径', () => {
   it('已取消提成保留本位币和 CNY 快照并明确不计入应发', async () => {
     render(
       <App>
-        <CommissionDetailDrawer
+        <CommissionDetailModal
           open
           onClose={vi.fn()}
           loading={false}
@@ -59,7 +59,7 @@ describe('提成详情双口径', () => {
     };
     const { rerender } = render(
       <App>
-        <CommissionDetailDrawer
+        <CommissionDetailModal
           open
           onClose={vi.fn()}
           loading={false}
@@ -76,7 +76,7 @@ describe('提成详情双口径', () => {
 
     rerender(
       <App>
-        <CommissionDetailDrawer
+        <CommissionDetailModal
           open
           onClose={vi.fn()}
           loading={false}
@@ -92,7 +92,7 @@ describe('提成详情双口径', () => {
 
     rerender(
       <App>
-        <CommissionDetailDrawer
+        <CommissionDetailModal
           open
           onClose={vi.fn()}
           loading={false}
@@ -112,7 +112,7 @@ describe('提成详情双口径', () => {
   it('对冲撤销冲减按系统反转来源展示且不暴露取消操作', () => {
     render(
       <App>
-        <CommissionDetailDrawer
+        <CommissionDetailModal
           open
           onClose={vi.fn()}
           loading={false}

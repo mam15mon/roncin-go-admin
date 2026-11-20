@@ -72,9 +72,9 @@ import {
 import CommissionAdjustmentModal from './components/CommissionAdjustmentModal';
 import CommissionApplicationsPanel from './components/CommissionApplicationsPanel';
 import CommissionCreateModal from './components/CommissionCreateModal';
-import CommissionDetailDrawer from './components/CommissionDetailDrawer';
+import CommissionDetailModal from './components/CommissionDetailModal';
 import CommissionPaymentModal from './components/CommissionPaymentModal';
-import CommissionRulesDrawer from './components/CommissionRulesDrawer';
+import CommissionRulesModal from './components/CommissionRulesModal';
 import PendingDecreasePanel from './components/PendingDecreasePanel';
 import {
   calculationBasisMeta,
@@ -134,7 +134,7 @@ export default function FinanceCommissionsPage() {
     fields: commissionFilterFields,
   });
   const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [rulesDrawerOpen, setRulesDrawerOpen] = useState(false);
+  const [rulesModalOpen, setRulesModalOpen] = useState(false);
   const queryClient = useQueryClient();
   const [detailId, setDetailId] = useState<string>();
   const detailQuery = useQuery({
@@ -861,7 +861,7 @@ export default function FinanceCommissionsPage() {
               key="rules"
               icon={<SettingOutlined />}
               disabled={!hasCompanyScope}
-              onClick={() => setRulesDrawerOpen(true)}
+              onClick={() => setRulesModalOpen(true)}
             >
               {access.canConfigureFinanceCommissions ? '考核规则' : '查看规则'}
             </Button>,
@@ -929,7 +929,7 @@ export default function FinanceCommissionsPage() {
           }}
         />
       )}
-      <CommissionDetailDrawer
+      <CommissionDetailModal
         open={detailOpen}
         onClose={() => {
           setDetailId(undefined);
@@ -952,9 +952,9 @@ export default function FinanceCommissionsPage() {
         onSuccess={refreshDetail}
       />
 
-      <CommissionRulesDrawer
-        open={rulesDrawerOpen}
-        onClose={() => setRulesDrawerOpen(false)}
+      <CommissionRulesModal
+        open={rulesModalOpen}
+        onClose={() => setRulesModalOpen(false)}
         canManage={access.canConfigureFinanceCommissions}
       />
     </>

@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { DescriptionsDetailDrawer, DItem } from './DescriptionsDetailDrawer';
+import { DescriptionsDetailModal, DItem } from './DescriptionsDetailModal';
 
 describe('DItem', () => {
   it('空值显示短横线并保留零值', () => {
     render(
-      <DescriptionsDetailDrawer
+      <DescriptionsDetailModal
         open
         detail={{ id: 'detail-1' }}
         title="详情"

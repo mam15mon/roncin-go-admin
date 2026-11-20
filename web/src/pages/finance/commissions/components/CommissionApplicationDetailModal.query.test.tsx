@@ -2,7 +2,7 @@ import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import { beforeEach, expect, it, vi } from 'vitest';
-import CommissionApplicationDetailDrawer from './CommissionApplicationDetailDrawer';
+import CommissionApplicationDetailModal from './CommissionApplicationDetailModal';
 
 const getApplication = vi.hoisted(() => vi.fn());
 vi.mock('@/services/roncin/settlementService', () => ({
@@ -12,10 +12,10 @@ vi.mock('@/app/access', () => ({
   useAccess: () => ({ canOperateOrganization: () => true }),
 }));
 
-function drawer(applicationId: string) {
+function detailModal(applicationId: string) {
   return (
     <ConfigProvider theme={{ token: { motion: false } }}>
-      <CommissionApplicationDetailDrawer
+      <CommissionApplicationDetailModal
         open
         applicationId={applicationId}
         canManage={false}
@@ -51,7 +51,7 @@ it.each([
       },
     },
   });
-  renderWithClient(drawer('application-a'));
+  renderWithClient(detailModal('application-a'));
   expect(await screen.findByText('申请批次明细加载失败')).toBeInTheDocument();
   expect(screen.queryByText('笔数')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /重\s*试/ }));
@@ -76,9 +76,9 @@ it('换申请时取消旧查询，迟到结果不污染新申请', async () => {
       data: { application: { id, employeeName: '员工乙' } },
     });
   });
-  const view = renderWithClient(drawer('application-a'));
+  const view = renderWithClient(detailModal('application-a'));
   await waitFor(() => expect(oldSignal).toBeDefined());
-  view.rerender(drawer('application-b'));
+  view.rerender(detailModal('application-b'));
   expect(oldSignal?.aborted).toBe(true);
   expect(await screen.findByText('员工乙')).toBeInTheDocument();
   await act(async () => {

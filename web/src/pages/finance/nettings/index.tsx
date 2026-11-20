@@ -9,7 +9,6 @@ import { useQuery } from '@tanstack/react-query';
 import {
   App,
   Descriptions,
-  Drawer,
   type TableColumnsType,
   Tag,
   Typography,
@@ -19,6 +18,7 @@ import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
 import {
+  BusinessModal,
   type FinanceLedgerMetricCard,
   FinanceLedgerTemplate,
   RowAction,
@@ -579,10 +579,10 @@ export default function FinanceNettingsPage() {
         }}
       />
 
-      <Drawer
+      <BusinessModal
         title={`对冲结算单详情 ${detail?.nettingNo || ''}`}
+        size="XL"
         open={Boolean(detail)}
-        size={920}
         onClose={() => setDetail(undefined)}
       >
         {detail && (
@@ -685,7 +685,7 @@ export default function FinanceNettingsPage() {
             </Typography.Text>
           </>
         )}
-      </Drawer>
+      </BusinessModal>
     </>
   );
 }

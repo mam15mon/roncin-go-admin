@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import type { TableColumnsType } from 'antd';
-import { Alert, Button, Descriptions, Drawer, Space, Spin } from 'antd';
+import { Alert, Button, Descriptions, Space, Spin } from 'antd';
 import React from 'react';
 import { useAccess } from '@/app/access';
-import { DRAWER_SIZE, ResponsiveTable as Table } from '@/components/ui';
+import { BusinessModal, ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { FinanceCommissionApplicationStatus } from '@/enums.generated';
 import { settlementServiceGetCommissionApplication } from '@/services/roncin/settlementService';
@@ -28,7 +28,7 @@ type Props = {
  * 方案快照与金额）。只读下钻；整单批准/驳回动作由父级面板编排，
  * 页面不提供任何部分批准、剔除明细或拆分入口。
  */
-export default function CommissionApplicationDetailDrawer({
+export default function CommissionApplicationDetailModal({
   open,
   applicationId,
   canManage,
@@ -137,18 +137,14 @@ export default function CommissionApplicationDetailDrawer({
   });
 
   return (
-    <Drawer
+    <BusinessModal
       open={open}
       onClose={onClose}
       title="申请批次明细"
-      size={DRAWER_SIZE.LG}
-      destroyOnHidden
+      size="XL"
       footer={
         canDecide ? (
-          <Space
-            size={8}
-            style={{ display: 'flex', justifyContent: 'flex-end' }}
-          >
+          <>
             <Button
               type="primary"
               onClick={() => application && onApprove(application)}
@@ -158,7 +154,7 @@ export default function CommissionApplicationDetailDrawer({
             <Button danger onClick={() => application && onReject(application)}>
               整单驳回
             </Button>
-          </Space>
+          </>
         ) : null
       }
     >
@@ -246,6 +242,6 @@ export default function CommissionApplicationDetailDrawer({
           </Space>
         )}
       </Spin>
-    </Drawer>
+    </BusinessModal>
   );
 }

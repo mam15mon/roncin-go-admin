@@ -5,12 +5,12 @@ import type {
   ProFormInstance,
 } from '@ant-design/pro-components';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Drawer, Select, Tag } from 'antd';
+import { App, Button, Select, Tag } from 'antd';
 import dayjs from 'dayjs';
 import React, { useMemo, useRef, useState } from 'react';
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
-import { DRAWER_SIZE, ResponsiveProTable as ProTable } from '@/components/ui';
+import { BusinessModal, ResponsiveProTable as ProTable } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { defaultSelectFilterOption } from '@/components/ui/searchable-select/utils';
 import { financeErrorReasons } from '@/errorReasons.generated';
@@ -43,17 +43,17 @@ import CommissionRuleFormModal from './CommissionRuleFormModal';
 import CommissionRuleRosterModal from './CommissionRuleRosterModal';
 import { type EmployeeOption, toEmployeeOptions } from './commissionRuleShared';
 
-type CommissionRulesDrawerProps = {
+type CommissionRulesModalProps = {
   open: boolean;
   onClose: () => void;
   canManage: boolean;
 };
 
-export default function CommissionRulesDrawer({
+export default function CommissionRulesModal({
   open,
   onClose,
   canManage,
-}: CommissionRulesDrawerProps) {
+}: CommissionRulesModalProps) {
   const { message, modal } = App.useApp();
   const access = useAccess();
   const { initialState } = useInitialState();
@@ -486,12 +486,7 @@ export default function CommissionRulesDrawer({
 
   return (
     <>
-      <Drawer
-        title="提成方案"
-        size={DRAWER_SIZE.LG}
-        open={open}
-        onClose={onClose}
-      >
+      <BusinessModal title="提成方案" size="XL" open={open} onClose={onClose}>
         <div style={{ marginBottom: 12, display: 'flex', gap: 8 }}>
           <Select
             allowClear
@@ -557,7 +552,7 @@ export default function CommissionRulesDrawer({
             return toTableRequest(response);
           }}
         />
-      </Drawer>
+      </BusinessModal>
 
       <CommissionRuleFormModal
         open={ruleFormOpen}

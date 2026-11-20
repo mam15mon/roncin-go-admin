@@ -41,6 +41,7 @@ vi.mock('@/app/access', () => ({
   }),
 }));
 vi.mock('@/components/ui', () => ({
+  BusinessModal: () => null,
   SearchFilterTemplate: () => null,
   ResponsiveTable: () => null,
   FinanceLedgerTemplate: (props: LedgerProps) => {

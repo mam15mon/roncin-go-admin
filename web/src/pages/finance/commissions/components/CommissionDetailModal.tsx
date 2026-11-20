@@ -3,14 +3,13 @@ import {
   Alert,
   Button,
   Descriptions,
-  Drawer,
   Space,
   type TableColumnsType,
   Tag,
   Typography,
 } from 'antd';
 import React from 'react';
-import { DRAWER_SIZE, ResponsiveTable as Table } from '@/components/ui';
+import { BusinessModal, ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { FinanceCommissionStatus } from '@/enums.generated';
 import { formatDate, trimDecimal } from '@/utils/format';
@@ -26,7 +25,7 @@ import {
 } from '../types';
 import { previewColumns, renderExpandedFees } from './CommissionLineTable';
 
-type CommissionDetailDrawerProps = {
+type CommissionDetailModalProps = {
   open: boolean;
   onClose: () => void;
   detail?: API.FinanceCommission;
@@ -40,7 +39,7 @@ type CommissionDetailDrawerProps = {
   onCancelAdjustment: (adjustment: API.FinanceCommissionAdjustment) => void;
 };
 
-export default function CommissionDetailDrawer({
+export default function CommissionDetailModal({
   open,
   onClose,
   detail,
@@ -49,7 +48,7 @@ export default function CommissionDetailDrawer({
   onOpenAdjustment,
   onTransitionAdjustment,
   onCancelAdjustment,
-}: CommissionDetailDrawerProps) {
+}: CommissionDetailModalProps) {
   const adjustmentColumns = [
     {
       title: '调整编号',
@@ -207,12 +206,12 @@ export default function CommissionDetailDrawer({
   });
 
   return (
-    <Drawer
-      title={`提成明细${detail?.commissionNo ? ` · ${detail.commissionNo}` : ''}`}
-      size={DRAWER_SIZE.LG}
+    <BusinessModal
+      title={`提成详情${detail?.commissionNo ? ` · ${detail.commissionNo}` : ''}`}
+      size="XL"
       open={open}
       loading={loading}
-      extra={
+      footer={
         detail &&
         (detail.status ===
           FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_CONFIRMED ||
@@ -444,6 +443,6 @@ export default function CommissionDetailDrawer({
           />
         </Space>
       ) : null}
-    </Drawer>
+    </BusinessModal>
   );
 }

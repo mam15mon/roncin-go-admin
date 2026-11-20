@@ -1,11 +1,12 @@
 import { EyeOutlined, PlusOutlined, RollbackOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import { App, Descriptions, Drawer, type TableColumnsType, Tag } from 'antd';
+import { App, Descriptions, type TableColumnsType, Tag } from 'antd';
 import { useRef, useState } from 'react';
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
 import {
+  BusinessModal,
   type FinanceLedgerMetricCard,
   FinanceLedgerTemplate,
   RowAction,
@@ -504,10 +505,10 @@ export default function FinanceVerificationsPage() {
         onCreated={reload}
       />
 
-      <Drawer
+      <BusinessModal
         title={`核销记录详情 ${detail?.verificationNo || ''}`}
+        size="XL"
         open={Boolean(detail)}
-        size={920}
         onClose={() => setDetail(undefined)}
       >
         {detail && (
@@ -597,7 +598,7 @@ export default function FinanceVerificationsPage() {
             </SectionCard>
           </>
         )}
-      </Drawer>
+      </BusinessModal>
     </>
   );
 }

@@ -1,10 +1,4 @@
-import {
-  Descriptions,
-  Flex,
-  Space,
-  type TableColumnsType,
-  Tag,
-} from 'antd';
+import { Descriptions, Flex, Space, type TableColumnsType, Tag } from 'antd';
 import React from 'react';
 import {
   DescriptionsDetailModal,
@@ -110,7 +104,7 @@ export default function InvoiceDetailModal({
       }
       open={Boolean(detail)}
       detail={detail}
-      width={900}
+      size="LG"
       column={2}
       onClose={onClose}
       descriptions={(detail) => (

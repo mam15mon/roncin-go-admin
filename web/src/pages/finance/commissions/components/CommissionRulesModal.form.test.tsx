@@ -13,7 +13,7 @@ import type { RefObject } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import * as services from '@/services/roncin/settlementService';
 import CommissionRuleFormModal from './CommissionRuleFormModal';
-import CommissionRulesDrawer from './CommissionRulesDrawer';
+import CommissionRulesModal from './CommissionRulesModal';
 
 const workspace = vi.hoisted(() => ({
   organizationId: 'org-a' as string | undefined,
@@ -90,7 +90,7 @@ beforeEach(() => {
 async function openForm() {
   renderWithApp(
     <ConfigProvider theme={{ token: { motion: false } }}>
-      <CommissionRulesDrawer open onClose={vi.fn()} canManage />
+      <CommissionRulesModal open onClose={vi.fn()} canManage />
     </ConfigProvider>,
   );
   fireEvent.click(await screen.findByText('新建方案'));

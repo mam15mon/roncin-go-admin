@@ -31,7 +31,7 @@ import {
   APPLICATION_STATUS_FILTER_OPTIONS,
   applicationStatusTag,
 } from './applicationStatus';
-import CommissionApplicationDetailDrawer from './CommissionApplicationDetailDrawer';
+import CommissionApplicationDetailModal from './CommissionApplicationDetailModal';
 
 const { MonthPicker } = DatePicker;
 
@@ -369,7 +369,7 @@ export default function CommissionApplicationsPanel() {
           return toTableRequest(response);
         }}
       />
-      <CommissionApplicationDetailDrawer
+      <CommissionApplicationDetailModal
         open={detailId !== undefined}
         applicationId={detailId}
         canManage={canManage}

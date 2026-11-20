@@ -14,6 +14,8 @@ export const MODAL_SIZE = {
   LG: 960,
   /** 1200px: 跨表协同大型工作台 */
   XL: 1200,
+  /** 90vw: PDF 等文档预览 */
+  FULL: '90vw',
 } as const;
 
 export const DRAWER_SIZE = {

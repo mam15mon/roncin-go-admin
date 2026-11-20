@@ -1,12 +1,4 @@
-import {
-  Button,
-  Descriptions,
-  type DescriptionsProps,
-  Drawer,
-  type DrawerProps,
-  Modal,
-  Space,
-} from 'antd';
+import { Descriptions, type DescriptionsProps } from 'antd';
 import {
   Children,
   type ComponentProps,
@@ -15,6 +7,8 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { BusinessModal } from '../business-modal';
+import type { ModalSizeKey } from '../dialog-sizes';
 
 type DItemProps = ComponentProps<typeof Descriptions.Item>;
 
@@ -46,59 +40,6 @@ function resolveDescriptionItems(children: ReactNode): ReactNode {
   });
 }
 
-export type DescriptionsDetailDrawerProps<T> = {
-  open: boolean;
-  detail?: T | null;
-  loading?: boolean;
-  title: ReactNode | ((detail?: T | null) => ReactNode);
-  size?: DrawerProps['size'];
-  column?: DescriptionsProps['column'];
-  extra?: ReactNode | ((detail: T) => ReactNode);
-  descriptions: (detail: T) => ReactNode;
-  children?: (detail: T) => ReactNode;
-  onClose: () => void;
-};
-
-/** 只读详情抽屉的统一外壳，业务字段和明细表格由调用方提供。 */
-export function DescriptionsDetailDrawer<T>({
-  open,
-  detail,
-  loading = false,
-  title,
-  size,
-  column = 2,
-  extra,
-  descriptions,
-  children,
-  onClose,
-}: DescriptionsDetailDrawerProps<T>) {
-  return (
-    <Drawer
-      title={typeof title === 'function' ? title(detail) : title}
-      open={open}
-      size={size}
-      loading={loading}
-      extra={
-        typeof extra === 'function'
-          ? detail
-            ? extra(detail)
-            : undefined
-          : extra
-      }
-      onClose={onClose}
-    >
-      {detail ? (
-        <>
-          <Descriptions bordered size="small" column={column}>
-            {resolveDescriptionItems(descriptions(detail))}
-          </Descriptions>
-          {children?.(detail)}
-        </>
-      ) : null}
-    </Drawer>
-  );
-}
-
 /** 详情字段空值统一显示短横线，保留 0 与 false。 */
 export function DItem({ children, ...props }: DItemProps) {
   return (
@@ -106,11 +47,17 @@ export function DItem({ children, ...props }: DItemProps) {
   );
 }
 
-export type DescriptionsDetailModalProps<T> = Omit<
-  DescriptionsDetailDrawerProps<T>,
-  'size' | 'extra'
-> & {
-  width?: number;
+export type DescriptionsDetailModalProps<T> = {
+  open: boolean;
+  detail?: T | null;
+  loading?: boolean;
+  title: ReactNode | ((detail?: T | null) => ReactNode);
+  /** 统一宽度档位，默认 XL（字段多、明细宽的单据详情）。 */
+  size?: ModalSizeKey;
+  column?: DescriptionsProps['column'];
+  descriptions: (detail: T) => ReactNode;
+  children?: (detail: T) => ReactNode;
+  onClose: () => void;
   /** 弹窗底部操作区；默认只有「关闭」。 */
   footer?: ReactNode | ((detail: T) => ReactNode);
   /** 字段表上方的标题行，可放与字段直接相关的操作（如编辑）。 */
@@ -123,7 +70,7 @@ export function DescriptionsDetailModal<T>({
   detail,
   loading = false,
   title,
-  width = 1200,
+  size = 'XL',
   column = 2,
   footer,
   header,
@@ -131,24 +78,16 @@ export function DescriptionsDetailModal<T>({
   children,
   onClose,
 }: DescriptionsDetailModalProps<T>) {
-  const extraFooter =
-    typeof footer === 'function' ? (detail ? footer(detail) : null) : footer;
   return (
-    <Modal
+    <BusinessModal
       title={typeof title === 'function' ? title(detail) : title}
       open={open}
-      width={width}
+      size={size}
       loading={loading}
-      destroyOnHidden
-      mask={{ closable: false }}
-      styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}
       footer={
-        <Space>
-          <Button onClick={onClose}>关闭</Button>
-          {extraFooter}
-        </Space>
+        typeof footer === 'function' ? (detail ? footer(detail) : null) : footer
       }
-      onCancel={onClose}
+      onClose={onClose}
     >
       {detail ? (
         <>
@@ -159,6 +98,6 @@ export function DescriptionsDetailModal<T>({
           {children?.(detail)}
         </>
       ) : null}
-    </Modal>
+    </BusinessModal>
   );
 }

@@ -144,7 +144,7 @@ vi.mock('./components/CommissionAdjustmentModal', () => ({
 }));
 vi.mock('./components/CommissionCreateModal', () => ({ default: () => null }));
 // 仅替换明细排版；动作和确认框均由真实页面、makeVersionActions 与 App 构造。
-vi.mock('./components/CommissionDetailDrawer', () => ({
+vi.mock('./components/CommissionDetailModal', () => ({
   default: (props: DetailProps) => {
     const adjustment = props.detail?.adjustments?.[0];
     if (!adjustment) return null;
@@ -166,7 +166,7 @@ vi.mock('./components/CommissionDetailDrawer', () => ({
     );
   },
 }));
-vi.mock('./components/CommissionRulesDrawer', () => ({ default: () => null }));
+vi.mock('./components/CommissionRulesModal', () => ({ default: () => null }));
 
 const panelState = vi.hoisted(() => ({
   renderCount: 0,
