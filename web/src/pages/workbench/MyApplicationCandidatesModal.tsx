@@ -1,9 +1,9 @@
 import { paginationSizeChanger } from '@root/config/pagination';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { TableColumnsType } from 'antd';
-import { Drawer, Select, Space } from 'antd';
+import { Select, Space } from 'antd';
 import React, { useState } from 'react';
-import { ResponsiveTable as Table } from '@/components/ui';
+import { BusinessModal, ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { workbenchServiceListMyApplicationCandidates } from '@/services/roncin/workbenchService';
 import { formatDate } from '@/utils/format';
@@ -43,7 +43,7 @@ type Props = {
 const monthOf = (record: Candidate) =>
   record.commissionDate?.slice(0, 7) || '-';
 
-export default function MyApplicationCandidatesDrawer({
+export default function MyApplicationCandidatesModal({
   open,
   baseCurrency,
   monthOptions,
@@ -142,12 +142,11 @@ export default function MyApplicationCandidatesDrawer({
   );
 
   return (
-    <Drawer
+    <BusinessModal
       open={open}
       onClose={onClose}
       title="可申请提成明细"
-      size={920}
-      destroyOnHidden
+      size="XL"
     >
       <Space orientation="vertical" size={12} style={{ width: '100%' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -203,6 +202,6 @@ export default function MyApplicationCandidatesDrawer({
           }}
         />
       </Space>
-    </Drawer>
+    </BusinessModal>
   );
 }

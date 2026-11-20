@@ -13,8 +13,8 @@ import { workbenchServiceSubmitMyCommissionApplication } from '@/services/roncin
 import { isWriteResponse } from '@/utils/api';
 import { applicationAmount, sumBaseAmounts } from './applicationDisplay';
 import { amountFont, workbenchAmount } from './display';
-import MyApplicationCandidatesDrawer from './MyApplicationCandidatesDrawer';
-import MyApplicationHistoryDrawer from './MyApplicationHistoryDrawer';
+import MyApplicationCandidatesModal from './MyApplicationCandidatesModal';
+import MyApplicationHistoryModal from './MyApplicationHistoryModal';
 
 const { Text, Paragraph } = Typography;
 
@@ -326,7 +326,7 @@ export default function MyApplicationCard({
       </div>
 
       {candidatesOpen ? (
-        <MyApplicationCandidatesDrawer
+        <MyApplicationCandidatesModal
           open
           baseCurrency={currencyText}
           monthOptions={groups
@@ -339,7 +339,7 @@ export default function MyApplicationCard({
         />
       ) : null}
       {historyOpen ? (
-        <MyApplicationHistoryDrawer
+        <MyApplicationHistoryModal
           open
           baseCurrency={currencyText}
           onClose={() => setHistoryOpen(false)}

@@ -1,8 +1,12 @@
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { paginationSizeChanger } from '@root/config/pagination';
-import { Alert, Button, Drawer, Space, Tabs, Tag, Typography } from 'antd';
+import { Alert, Button, Space, Tabs, Tag, Typography } from 'antd';
 import React, { useRef, useState } from 'react';
-import { ResponsiveProTable, useColumnSettings } from '@/components/ui';
+import {
+  BusinessModal,
+  ResponsiveProTable,
+  useColumnSettings,
+} from '@/components/ui';
 import {
   businessTypeMeta,
   normalizeBusinessType,
@@ -274,7 +278,7 @@ async function requestAbnormalCases(params: PageParams) {
 }
 
 /** 切换分类重建表格，重开抽屉重新请求；数据与分页完全交由 ProTable 管理。 */
-export default function MyTodosDrawer({
+export default function MyTodosModal({
   initialKind,
   onClose,
   onRefresh,
@@ -293,13 +297,7 @@ export default function MyTodosDrawer({
   if (!access.fees && !access.abnormal) return null;
 
   return (
-    <Drawer
-      open
-      title="我的作业待办明细"
-      size="90%"
-      onClose={onClose}
-      destroyOnHidden
-    >
+    <BusinessModal open title="我的作业待办明细" size="XL" onClose={onClose}>
       <Space orientation="vertical" size={12} style={{ width: '100%' }}>
         <Alert
           type="info"
@@ -338,6 +336,6 @@ export default function MyTodosDrawer({
           />
         )}
       </Space>
-    </Drawer>
+    </BusinessModal>
   );
 }

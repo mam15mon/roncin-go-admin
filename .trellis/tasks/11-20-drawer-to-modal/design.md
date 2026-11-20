@@ -25,8 +25,8 @@
   `SectionCard`（标题带笔数），表格贴边（`roncin-section-card--flush`）。
 - 原抽屉内 `Tabs` 的界面（客商档案、提成方案等）：Tabs 直接放在弹窗内容区。
 - 抽屉内又打开弹窗/抽屉的二级界面：二级统一为弹窗，最多一层叠加；不出现三层。
-- 宽度映射：原 ≤680 → MD；860–1000 → LG；1080 及以上、90%、min(1280px,100vw) → XL；
-  PDF 预览 90vw → FULL。
+- 宽度映射：以表格或多列明细为主的弹窗一律 XL（实测 960 会截断明细表）；纯字段/简短内容
+  原 ≤680 → MD，其余 → LG；PDF 预览 90vw → FULL。
 - 打开/关闭状态、`useModalOwnerSignal` 归属、数据请求的 `enabled` 条件不变；原 `onClose`
   对应 `onCancel`。
 

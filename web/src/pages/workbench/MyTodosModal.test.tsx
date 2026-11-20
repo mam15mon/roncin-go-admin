@@ -10,7 +10,7 @@ import { ConfigProvider } from 'antd';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatDate } from '@/utils/format';
-import MyTodosDrawer from './MyTodosDrawer';
+import MyTodosModal from './MyTodosModal';
 
 const mocks = vi.hoisted(() => ({
   fees: vi.fn(),
@@ -49,13 +49,13 @@ const fee: API.WorkbenchUnbilledFee = {
   createdAt: '2026-10-26T07:18:00Z',
 };
 
-function renderDrawer(
+function renderTodosModal(
   initialKind: 'fees' | 'abnormal' = 'fees',
   currentUser = user,
 ) {
   return renderWithApp(
     <ConfigProvider theme={{ token: { motion: false } }}>
-      <MyTodosDrawer
+      <MyTodosModal
         initialKind={initialKind}
         onClose={vi.fn()}
         onRefresh={mocks.refresh}
@@ -99,7 +99,7 @@ describe('作业待办分页与办理入口', () => {
         },
       ],
     });
-    renderDrawer();
+    renderTodosModal();
     expect(await screen.findAllByText('15,362.50')).toHaveLength(2);
     expect(screen.getAllByText('SE-001')).toHaveLength(2);
     expect(screen.getByText('-80.00')).toBeInTheDocument();
@@ -155,7 +155,7 @@ describe('作业待办分页与办理入口', () => {
         },
       ],
     });
-    renderDrawer();
+    renderTodosModal();
     await screen.findByText('SE-001');
     fireEvent.click(screen.getByTitle('2'));
     await waitFor(() =>
@@ -191,7 +191,7 @@ describe('作业待办分页与办理入口', () => {
         mocks.fees.mockResolvedValueOnce(
           mode === 'undefined' ? undefined : { success: false },
         );
-      renderDrawer();
+      renderTodosModal();
       expect(await screen.findByText('待办明细加载失败')).toBeInTheDocument();
       expect(screen.queryByText('当前没有此类待办')).not.toBeInTheDocument();
       expect(screen.queryByText('共 0 笔')).not.toBeInTheDocument();
@@ -202,7 +202,7 @@ describe('作业待办分页与办理入口', () => {
   );
 
   it('只有审核入口和异常读取权限时隐藏费用分类且不请求费用，刷新重取异常', async () => {
-    renderDrawer('abnormal', {
+    renderTodosModal('abnormal', {
       ...user,
       permissionCapabilities: [
         'business.order.se.read',

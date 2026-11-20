@@ -1,9 +1,9 @@
 import { paginationSizeChanger } from '@root/config/pagination';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { TableColumnsType } from 'antd';
-import { Alert, Drawer, Space, Tag } from 'antd';
+import { Alert, Space, Tag } from 'antd';
 import React, { useState } from 'react';
-import { ResponsiveTable as Table } from '@/components/ui';
+import { BusinessModal, ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { workbenchServiceListMyReceivables } from '@/services/roncin/workbenchService';
 import { formatDate } from '@/utils/format';
@@ -30,7 +30,7 @@ const RECEIVABLES_QUERY_BASE = ['workbench', 'my-receivables'] as const;
  * 在途回款抽屉：本人提成归属相关的已确认应收未结项，服务端分页。
  * 余额保留原币，不同币种不合并；潜在提成为预计值，非应发承诺。
  */
-export default function MyReceivablesDrawer({ open, onClose }: Props) {
+export default function MyReceivablesModal({ open, onClose }: Props) {
   const [query, setQuery] = useState<ReceivablesQuery>({
     page: 1,
     pageSize: DEFAULT_PAGE_SIZE,
@@ -125,13 +125,7 @@ export default function MyReceivablesDrawer({ open, onClose }: Props) {
   });
 
   return (
-    <Drawer
-      open={open}
-      onClose={onClose}
-      title="在途回款"
-      size={1080}
-      destroyOnHidden
-    >
+    <BusinessModal open={open} onClose={onClose} title="在途回款" size="XL">
       <Space orientation="vertical" size={12} style={{ width: '100%' }}>
         <Alert
           type="info"
@@ -164,6 +158,6 @@ export default function MyReceivablesDrawer({ open, onClose }: Props) {
           }}
         />
       </Space>
-    </Drawer>
+    </BusinessModal>
   );
 }

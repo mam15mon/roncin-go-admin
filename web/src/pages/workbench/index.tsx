@@ -7,9 +7,9 @@ import { useAccess } from '@/app/access';
 import CommissionOverviewCard from './CommissionOverviewCard';
 import FinanceSummaryCard from './FinanceSummaryCard';
 import MyApplicationCard from './MyApplicationCard';
-import MyCommissionDrawer from './MyCommissionDrawer';
-import MyReceivablesDrawer from './MyReceivablesDrawer';
-import MyTodosDrawer from './MyTodosDrawer';
+import MyCommissionModal from './MyCommissionModal';
+import MyReceivablesModal from './MyReceivablesModal';
+import MyTodosModal from './MyTodosModal';
 import { useWorkbenchOverview } from './useWorkbenchOverview';
 import {
   useWorkbenchTodoAccess,
@@ -40,8 +40,8 @@ function CompanyWorkbench() {
     user?.currentOrganization?.id,
   );
 
-  const [commissionDrawerOpen, setCommissionDrawerOpen] = useState(false);
-  const [receivablesDrawerOpen, setReceivablesDrawerOpen] = useState(false);
+  const [commissionModalOpen, setCommissionModalOpen] = useState(false);
+  const [receivablesModalOpen, setReceivablesModalOpen] = useState(false);
   const [todoKind, setTodoKind] = useState<WorkbenchTodoKind>();
   const todoAccess = useWorkbenchTodoAccess();
 
@@ -108,8 +108,8 @@ function CompanyWorkbench() {
               <>
                 <CommissionOverviewCard
                   data={data}
-                  onOpenCommissions={() => setCommissionDrawerOpen(true)}
-                  onOpenReceivables={() => setReceivablesDrawerOpen(true)}
+                  onOpenCommissions={() => setCommissionModalOpen(true)}
+                  onOpenReceivables={() => setReceivablesModalOpen(true)}
                 />
                 <MyApplicationCard
                   summary={data.applicationSummary}
@@ -145,21 +145,21 @@ function CompanyWorkbench() {
         </div>
       </Space>
 
-      {commissionDrawerOpen ? (
-        <MyCommissionDrawer
+      {commissionModalOpen ? (
+        <MyCommissionModal
           open
           baseCurrency={data?.baseCurrency}
-          onClose={() => setCommissionDrawerOpen(false)}
+          onClose={() => setCommissionModalOpen(false)}
         />
       ) : null}
-      {receivablesDrawerOpen ? (
-        <MyReceivablesDrawer
+      {receivablesModalOpen ? (
+        <MyReceivablesModal
           open
-          onClose={() => setReceivablesDrawerOpen(false)}
+          onClose={() => setReceivablesModalOpen(false)}
         />
       ) : null}
       {todoKind ? (
-        <MyTodosDrawer
+        <MyTodosModal
           initialKind={todoKind}
           onClose={() => setTodoKind(undefined)}
           onRefresh={() => void reload()}

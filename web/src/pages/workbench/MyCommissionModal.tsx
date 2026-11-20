@@ -1,10 +1,10 @@
 import { paginationSizeChanger } from '@root/config/pagination';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { TableColumnsType } from 'antd';
-import { Button, Drawer, Select, Space, Tag, Tooltip } from 'antd';
+import { Button, Select, Space, Tag, Tooltip } from 'antd';
 import React, { useState } from 'react';
 import { Link } from 'react-router';
-import { ResponsiveTable as Table } from '@/components/ui';
+import { BusinessModal, ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { WorkbenchCommissionStatus } from '@/enums.generated';
 import { workbenchServiceListMyCommissions } from '@/services/roncin/workbenchService';
@@ -66,7 +66,7 @@ const COMMISSIONS_QUERY_BASE = ['workbench', 'my-commissions'] as const;
  * 本人提成单下钻抽屉：服务端分页 + 状态过滤，展示三桶明细与冲减调整。
  * 只读 + 既有页面入口，不发明新的审批或发放操作。
  */
-export default function MyCommissionDrawer({
+export default function MyCommissionModal({
   open,
   baseCurrency,
   onClose,
@@ -182,13 +182,7 @@ export default function MyCommissionDrawer({
   );
 
   return (
-    <Drawer
-      open={open}
-      onClose={onClose}
-      title="我的提成明细"
-      size={960}
-      destroyOnHidden
-    >
+    <BusinessModal open={open} onClose={onClose} title="我的提成明细" size="XL">
       <Space orientation="vertical" size={12} style={{ width: '100%' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <Space size={8}>
@@ -238,7 +232,7 @@ export default function MyCommissionDrawer({
           }}
         />
       </Space>
-    </Drawer>
+    </BusinessModal>
   );
 }
 

@@ -9,7 +9,6 @@ import {
   App,
   Button,
   Descriptions,
-  Drawer,
   Select,
   Space,
   Tag,
@@ -17,7 +16,7 @@ import {
 } from 'antd';
 import React, { useState } from 'react';
 import { useAccess } from '@/app/access';
-import { ResponsiveTable as Table } from '@/components/ui';
+import { BusinessModal, ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { WorkbenchCommissionApplicationStatus } from '@/enums.generated';
 import {
@@ -84,7 +83,7 @@ type Props = {
  * 「重新提交」显式重提入口（按申请 ID + 当前版本定位原申请，
  * 服务端按最新上游数据刷新金额后重新进入财务审批）。
  */
-export default function MyApplicationHistoryDrawer({
+export default function MyApplicationHistoryModal({
   open,
   baseCurrency,
   onClose,
@@ -330,12 +329,11 @@ export default function MyApplicationHistoryDrawer({
   );
 
   return (
-    <Drawer
+    <BusinessModal
       open={open}
       onClose={onClose}
       title="我的月度申请历史"
-      size={960}
-      destroyOnHidden
+      size="XL"
     >
       {detail ? (
         <Space orientation="vertical" size={12} style={{ width: '100%' }}>
@@ -467,6 +465,6 @@ export default function MyApplicationHistoryDrawer({
           />
         </Space>
       )}
-    </Drawer>
+    </BusinessModal>
   );
 }
