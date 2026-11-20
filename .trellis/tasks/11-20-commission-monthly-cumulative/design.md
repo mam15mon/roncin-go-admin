@@ -100,7 +100,9 @@ func AccrueOrderCommission(receivable, payable decimal.Decimal, slices []Commiss
 
 1. `NO KEY UPDATE` 锁员工 User（串行化同一员工的提交、删除、预估无需锁）；
 2. 重新提交时：锁旧申请头，校验属于本人、状态 `REJECTED`、版本，删除其明细与申请头；
-3. 解析该员工在各岗位上归属的订单集合（`OrderCommissionAttribution`），只取在截止日前存在回款切片的订单；
+3. 解析该员工在各岗位上归属的订单集合（`OrderCommissionAttribution`），取两者并集：截止日前存在回款切片的订单，
+   以及该员工该岗位「已申请」金额不为零的订单。后者保证回款全部删除后（如已申请 100、最后一笔核销被删）
+   订单仍进入计算，本次金额为 −100 并在下期抵扣；
 4. 对每个订单 `loadCommissionEconomicProjection`，取 `EffectiveAt ≤ 截止日` 的切片，按日期解析方案，`AccrueOrderCommission`；
 5. 聚合已申请金额，算本次金额；纳入未引用的手工奖惩；
 6. 校验合计，写申请头与明细（CNY 快照）；唯一索引兜底同月重复；
@@ -148,7 +150,7 @@ func AccrueOrderCommission(receivable, payable decimal.Decimal, slices []Commiss
 
 ## 风险
 
-- **预估性能**：员工订单多时按订单逐个加载经济投影代价高。先按「截止日前有回款切片的订单」过滤；
+- **预估性能**：员工订单多时按订单逐个加载经济投影代价高。先按「有回款切片 ∪ 已申请非零」的订单集合过滤；
   实施时用开发库量级测一次，必要时批量加载投影输入。
 - **历史方案变化**：切片按日期取方案，方案追溯修改会改变以后申请的累计应得；已批准金额不变，差额进入下次申请。符合累计模型。
 - **舍入**：同方案切片先求和后计算；跨方案分组舍入差在 0.01 内，不另行处理。

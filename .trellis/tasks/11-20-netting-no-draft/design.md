@@ -10,9 +10,12 @@
 //       按 (生效时间, 来源 ID) 排序，取每张账单最晚的结算。
 ```
 
-- 顺序键：（生效时间，来源 UUIDv7）。核销取核销单创建时间，对冲取对冲单创建时间，与结算投影事件时间同源。
-  现投影中对冲事件用 `ConfirmedAt`、并读取 `ReversedAt`（`data/finance_settlement_projection.go:69, 90`）；
-  去掉这些字段后改为 `CreatedAt`、不再有反转事件（即生效对冲的创建时间等于原确认时间）。
+- **顺序键与结算投影完全同一套**：删除判定与 `ProjectFinanceBillLineSettlements` 共用一个比较函数
+  `biz.CompareFinanceSettlementEvents`（从 `biz/finance_settlement_projection.go:83` 的排序中抽出）：
+  （生效时间，来源类型，来源 ID，分摊 ID）。不另写「创建时间 + UUID」的排序，避免把投影里排在中间的单据当成最后一笔。
+- **生效时间**：对冲 `confirmed_at` 改名 `effective_at` 并保留存量值（存量对冲仍按原确认时间排序）；新对冲写创建事务时间。
+  核销沿用 `created_at`。投影与删除判定都读这两个字段。
+- 去掉反冲后投影不再有反转事件；`ReversedAt` 相关分支随状态一起删除。
 - 只能删除每张相关账单上最晚的那笔结算，因此删除不会改变更早结算在账单行上的归属，无需重放比较。
 - 写入时在锁内重新判定；列表投影同口径批量计算（一次查询本页对冲涉及账单的最晚结算）。
 
@@ -21,7 +24,7 @@
 - 删除 `rpc ConfirmNetting`、`rpc CancelNetting`、`rpc ReverseNetting` 及消息。
 - 保留 `rpc PreviewNetting`、`rpc CreateNetting`；响应返回已生效对冲。
 - 新增 `rpc DeleteNetting`：`DELETE /api/v1/finance/nettings/{id}?expectedVersion=`；权限 `system.finance.netting.delete`。
-- 删除 `FinanceNettingStatus` 枚举与 `FinanceNetting.status(3)`；删除 `confirmed_at(15)`、`cancelled_at(16)`、
+- 删除 `FinanceNettingStatus` 枚举与 `FinanceNetting.status(3)`；`confirmed_at(15)` 改名 `effective_at`（同编号）；删除 `cancelled_at(16)`、
   `cancellation_reason(17)`、`reversed_at(18)`、`reversal_reason(19)` 并 reserved；新增 `can_delete`、`delete_blocked_reason`。
   `FinanceNettingAllocation.active` 删除并 reserved。列表状态筛选删除。
 - 批量建账预览（NETTING 模式）每组返回 `netting_amount`、`available_after_netting`（按 `groupKey`）。
@@ -82,13 +85,14 @@
 
 ## Ent Schema 与迁移
 
-- `schema/finance_netting.go`：删除 `status`、`confirmed_*`、`cancelled_*`、`reversed_*` 字段与用户边；
+- `schema/finance_netting.go`：`confirmed_at` 改名 `effective_at`（非空）；删除 `status`、`confirmed_by`、`cancelled_*`、`reversed_*` 字段与用户边；
   `schema/finance_netting_allocation.go` 删除 `active`；`user.go` 去反向边。
 - 迁移 `<链尾时间>_finance_netting_no_draft.sql`（单事务）：
   1. 锁相关表后复核待删集合：空库无待删可继续；非空时只允许 `NT26090001`（同一 UUID、单号、组织、种子键、
      两条分摊的账单/方向/金额）与已授权的那张 `REVERSED` 对冲；任何额外记录或目标漂移 `RAISE EXCEPTION`；
   2. 按 ID 删除上述对冲的分摊与对冲，核对行数；
-  3. 断言剩余分摊全部 `active = true`，然后删除 `active` 列、状态及确认/取消/反冲相关列、CHECK、外键；
+  3. 断言剩余分摊全部 `active = true`、剩余对冲 `confirmed_at` 非空，然后 `confirmed_at` 改名 `effective_at` 并设非空，
+     删除 `active` 列、状态及其余确认/取消/反冲相关列、CHECK、外键；
   4. 把持有 `system.finance.netting.reverse` 的角色授予迁到 `system.finance.netting.delete`。
   以 `20261119100000_finance_bill_hard_delete.sql` 为范本，先用隔离库验证，再对开发库执行。
 

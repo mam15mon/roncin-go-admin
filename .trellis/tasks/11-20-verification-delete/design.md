@@ -2,8 +2,9 @@
 
 ## 共用规则
 
-「同账单结算后进先出」判定见 `11-20-netting-no-draft/design.md` 首节；顺序键（创建时间，来源 UUIDv7）。
-核销事件在结算投影中已按 `parent.CreatedAt` 计时（`data/finance_settlement_projection.go:69`），删除后不再读取 `ReversedAt`。
+「同账单结算后进先出」判定见 `11-20-netting-no-draft/design.md` 首节：与结算投影共用 `biz.CompareFinanceSettlementEvents`
+（生效时间，来源类型，来源 ID，分摊 ID）。核销生效时间为 `created_at`（`data/finance_settlement_projection.go:69`），
+去掉反核销后投影不再读取 `ReversedAt`。
 
 ## 契约（`server/api/finance/v1/settlement.proto`）
 
