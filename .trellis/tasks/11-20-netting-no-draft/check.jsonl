@@ -1,0 +1,8 @@
+{"file": ".trellis/tasks/11-20-finance-draft-removal/prd.md", "reason": "父任务决定 D1-D3、D9 与跨子任务验收"}
+{"file": ".trellis/tasks/11-20-finance-draft-removal/research/current-flow-and-hgj.md", "reason": "现状对冲流程、开发库存量与海管家对照"}
+{"file": ".trellis/tasks/archive/2026-11/11-19-bill-hard-delete/design.md", "reason": "物理删除、能力投影与迁移范本"}
+{"file": ".trellis/spec/server/backend/database-guidelines.md", "reason": "事务封装、锁序、迁移要求"}
+{"file": ".trellis/spec/server/backend/finance-bill-currency.md", "reason": "账单删除阻断与对冲依赖口径"}
+{"file": ".trellis/spec/server/backend/finance-commission-lock.md", "reason": "对冲触发的提成经济重算"}
+{"file": ".trellis/spec/web/frontend/finance-ledger-snapshots.md", "reason": "对冲管理台账操作列与筛选"}
+{"file": ".trellis/spec/domain/glossary.md", "reason": "对冲术语"}

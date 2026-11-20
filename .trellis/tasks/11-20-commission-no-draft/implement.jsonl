@@ -1,0 +1,8 @@
+{"file": ".trellis/tasks/11-20-finance-draft-removal/prd.md", "reason": "父任务决定 D5-D9 与跨子任务验收"}
+{"file": ".trellis/tasks/11-20-finance-draft-removal/research/current-flow-and-hgj.md", "reason": "现状提成流程、外键与海管家对照"}
+{"file": ".trellis/spec/adr/0014-monthly-commission-application.md", "reason": "月度申请提交、审批、重提语义"}
+{"file": ".trellis/spec/server/backend/finance-commission-lock.md", "reason": "提成经济重算与已发事实保护"}
+{"file": ".trellis/spec/server/backend/commission-scheme-assignment.md", "reason": "方案员工分配与锁序"}
+{"file": ".trellis/spec/server/backend/workbench-todos.md", "reason": "工作台提成卡分桶"}
+{"file": ".trellis/spec/server/backend/database-guidelines.md", "reason": "事务封装、锁序、迁移要求"}
+{"file": ".trellis/spec/domain/glossary.md", "reason": "提成、提成调整、月度申请术语"}

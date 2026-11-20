@@ -1,0 +1,30 @@
+{
+  "id": "finance-draft-removal",
+  "name": "finance-draft-removal",
+  "title": "财务去草稿：提交即生效",
+  "description": "对冲、收付款流水、提成去掉草稿再确认的两步；未被下游占用时撤销改为物理删除",
+  "status": "planning",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "mam15mon",
+  "assignee": "mam15mon",
+  "createdAt": "2026-11-20",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "11-20-netting-no-draft",
+    "11-20-cashflow-no-draft",
+    "11-20-commission-no-draft"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}

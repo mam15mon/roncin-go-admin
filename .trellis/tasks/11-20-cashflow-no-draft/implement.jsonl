@@ -1,0 +1,8 @@
+{"file": ".trellis/tasks/11-20-finance-draft-removal/prd.md", "reason": "父任务决定 D4、D9 与跨子任务验收"}
+{"file": ".trellis/tasks/11-20-finance-draft-removal/research/current-flow-and-hgj.md", "reason": "现状流水流程与海管家对照"}
+{"file": ".trellis/tasks/archive/2026-11/11-19-bill-hard-delete/design.md", "reason": "物理删除与失效关联清理范本"}
+{"file": ".trellis/spec/server/backend/database-guidelines.md", "reason": "事务封装、锁序、迁移要求"}
+{"file": ".trellis/spec/server/backend/finance-reports.md", "reason": "资金报表实际收付口径"}
+{"file": ".trellis/spec/web/frontend/cashflow-create-idempotency.md", "reason": "流水登记幂等与重试"}
+{"file": ".trellis/spec/web/frontend/finance-ledger-snapshots.md", "reason": "流水台账统计卡与操作列"}
+{"file": ".trellis/spec/domain/glossary.md", "reason": "资金流水与核销术语"}
