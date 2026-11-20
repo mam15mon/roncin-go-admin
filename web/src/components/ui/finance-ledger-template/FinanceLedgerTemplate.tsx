@@ -10,16 +10,7 @@ import {
   type ProColumns,
 } from '@ant-design/pro-components';
 import { paginationSizeChanger } from '@root/config/pagination';
-import {
-  App,
-  Button,
-  Card,
-  Col,
-  Dropdown,
-  Row,
-  Statistic,
-  Tooltip,
-} from 'antd';
+import { App, Button, Card, Dropdown, Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getRequestErrorMessage } from '@/requestErrorConfig';
@@ -27,6 +18,7 @@ import { toTableRequest, unwrapPage } from '@/utils/api';
 import { downloadCsv, serializeCsv } from '@/utils/csv';
 import { useColumnSettings } from '../column-settings';
 import { ResponsiveProTable } from '../responsive-table';
+import { StatCardGrid } from '../stat-card-grid';
 import { FinanceSummaryBoard } from './FinanceSummaryBoard';
 import { aggregateLedgerAmounts } from './summary';
 import type {
@@ -200,37 +192,7 @@ export function FinanceLedgerTemplate<
 
         {/* 1. 顶部宏观统计指标卡 */}
         {metricCards && metricCards.length > 0 && (
-          <Row
-            gutter={12}
-            style={{ marginBottom: 'var(--roncin-page-section-gap)' }}
-          >
-            {metricCards.map((card) => (
-              <Col
-                key={card.key}
-                span={Math.floor(24 / Math.min(metricCards.length, 6))}
-              >
-                <Card
-                  size="small"
-                  style={{
-                    borderRadius: 8,
-                    border: '1px solid #f0f0f0',
-                  }}
-                >
-                  <Statistic
-                    title={card.title}
-                    value={accepted ? card.value : '-'}
-                    precision={card.precision}
-                    suffix={card.suffix}
-                    styles={
-                      card.valueColor
-                        ? { content: { color: card.valueColor } }
-                        : undefined
-                    }
-                  />
-                </Card>
-              </Col>
-            ))}
-          </Row>
+          <StatCardGrid items={metricCards} pending={!accepted} />
         )}
 
         {/* 2. 自定义嵌入式搜索筛选栏（位于指标统计卡与表格台账之间） */}

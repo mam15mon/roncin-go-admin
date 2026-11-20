@@ -27,6 +27,7 @@ export * from './responsive-table';
 export * from './row-action';
 export * from './search-filter-template';
 export * from './searchable-select';
+export * from './stat-card-grid';
 export * from './sub-entity-card-grid';
 export * from './sub-entity-modal';
 export * from './tooltip-input';

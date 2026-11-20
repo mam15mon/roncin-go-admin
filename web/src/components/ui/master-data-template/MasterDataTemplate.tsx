@@ -28,7 +28,6 @@ import {
   Input,
   Select,
   Space,
-  Statistic,
   Tag,
   Tooltip,
   Typography,
@@ -42,6 +41,7 @@ import { AsyncPopconfirm } from '../async-popconfirm';
 import { useColumnSettings } from '../column-settings';
 import { HintTip } from '../hint-tip';
 import { ResponsiveProTable } from '../responsive-table';
+import { StatCardGrid } from '../stat-card-grid';
 import type {
   BaseMasterDataItem,
   MasterDataStatItem,
@@ -492,50 +492,17 @@ export function MasterDataTemplate<
 
   return (
     <div style={{ minHeight: '100%' }}>
-      {/* 1. Stats Grid: 现代 CSS Grid 消除 Row gutter 负外边距外凸，确保与 Tab 卡片和表格卡片 100% 垂直平齐 */}
+      {/* 1. 统计卡：全站统一 StatCardGrid，按卡片数平分铺满一行 */}
       {showStats && allStats.length > 0 && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(auto-fit, minmax(160px, 1fr))`,
-            gap: 10,
-            marginBottom: 'var(--roncin-page-section-gap)',
-            width: '100%',
-          }}
-        >
-          {allStats.map((stat, idx) => (
-            <Card
-              key={stat.label || idx}
-              size="small"
-              variant="borderless"
-              style={{
-                borderRadius: 8,
-                backgroundColor: '#ffffff',
-                border: '1px solid #f0f0f0',
-                boxShadow: '0 1px 2px rgba(0, 0, 0, 0.02)',
-                height: '100%',
-              }}
-              styles={{ body: { padding: '8px 12px' } }}
-            >
-              <Statistic
-                title={
-                  <span style={{ fontSize: 12, color: '#8c8c8c' }}>
-                    {stat.label}
-                  </span>
-                }
-                value={stat.value}
-                styles={{
-                  content: {
-                    fontSize: 18,
-                    fontWeight: 600,
-                    color: stat.color || '#262626',
-                  },
-                }}
-                prefix={stat.prefix}
-              />
-            </Card>
-          ))}
-        </div>
+        <StatCardGrid
+          items={allStats.map((stat, idx) => ({
+            key: stat.label || String(idx),
+            title: stat.label,
+            value: stat.value,
+            prefix: stat.prefix,
+            valueColor: stat.color,
+          }))}
+        />
       )}
 
       {/* 2. Unified ProTable Card: Integrated Filters, Actions, and High-Density Table */}
