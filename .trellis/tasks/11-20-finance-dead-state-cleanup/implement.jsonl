@@ -1,0 +1,9 @@
+{"file": ".trellis/spec/server/backend/database-guidelines.md", "reason": "Ent Schema、正式 SQL 迁移与断言要求"}
+{"file": ".trellis/spec/server/backend/finance-invoice-registration.md", "reason": "发票登记、作废、红冲与有效发票口径"}
+{"file": ".trellis/spec/server/backend/order-fee-review.md", "reason": "已建账费用锁定与修改策略现状"}
+{"file": ".trellis/spec/server/backend/finance-bill-currency.md", "reason": "账单字段与状态口径"}
+{"file": ".trellis/spec/server/backend/workbench-todos.md", "reason": "工作台账单待办查询"}
+{"file": ".trellis/spec/web/frontend/type-safety.md", "reason": "枚举缺失时显式失败、不静默兜底"}
+{"file": ".trellis/spec/web/frontend/finance-ledger-snapshots.md", "reason": "财务列表筛选与统计"}
+{"file": ".trellis/spec/domain/glossary.md", "reason": "账单/发票状态术语"}
+{"file": ".trellis/spec/domain/error-catalog.md", "reason": "删除的错误码需同步"}

@@ -1,0 +1,5 @@
+{"file": ".trellis/spec/server/backend/quality-guidelines.md", "reason": "服务端质量要求"}
+{"file": ".trellis/spec/server/backend/database-guidelines.md", "reason": "迁移与 Ent 一致性"}
+{"file": ".trellis/spec/web/frontend/type-safety.md", "reason": "前端枚举与 wire 形态"}
+{"file": ".trellis/spec/web/frontend/capability-navigation.md", "reason": "删除能力后导航同步"}
+{"file": ".trellis/spec/domain/error-catalog.md", "reason": "错误码目录同步"}
