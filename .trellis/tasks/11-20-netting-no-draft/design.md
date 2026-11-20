@@ -96,8 +96,9 @@
   cancellation_reason` 与 `cancelled_by_user` 边；`user.go` 去反向边。
 - D11 墓碑表若本子任务最先实施，在此新增 `schema/finance_deleted_idempotency_key.go`。
 - 新迁移 `server/migrations/<链尾时间>_finance_netting_no_draft.sql`（单事务）：
-  1. 断言待删对冲：`status IN ('DRAFT','CANCELLED')` 的对冲分摊全为 `active=false`，且无提成、调整引用，
-     否则 `RAISE EXCEPTION`；然后删除分摊与对冲；
+  1. 断言待删对冲（`status IN ('DRAFT','CANCELLED')`）无提成、调整引用，否则 `RAISE EXCEPTION`；然后删除其
+     全部分摊与对冲。不断言分摊未生效：开发库唯一目标 NT26090001 由 `sync-dev` 错误注入了 2 条已生效分摊
+     （见 prd 第 11 条），删除即恢复账单余额，属预期；
   2. 删除取消相关 CHECK、外键、列；状态 CHECK 收紧；去列默认值。
   以 `20261119100000_finance_bill_hard_delete.sql` 为范本，执行前在开发库核对约束名与目标记录（当前 1 张 DRAFT）。
 
