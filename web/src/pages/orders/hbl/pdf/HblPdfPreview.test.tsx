@@ -52,7 +52,7 @@ beforeEach(() => {
 
 describe('HBL PDF 预览生命周期', () => {
   it('预览、下载和打印使用同一 PDF 地址，关闭会卸载生成实例', async () => {
-    const view = renderWithApp(tree(initial));
+    const view = renderWithApp(tree(initial), { motion: false });
     const frame = await screen.findByTitle('HBL HBL-TEST-001 PDF 预览');
     expect(frame).toHaveAttribute('src', 'about:blank#hbl-pdf');
     const download = screen.getByRole('link', { name: /下载 PDF/ });
@@ -72,7 +72,7 @@ describe('HBL PDF 预览生命周期', () => {
   });
 
   it('新版本生成中不展示或输出上一次的文件，生成失败也不回退旧文件', async () => {
-    const view = renderWithApp(tree(initial));
+    const view = renderWithApp(tree(initial), { motion: false });
     await screen.findByTitle('HBL HBL-TEST-001 PDF 预览');
     state.pdf = { url: 'blob:old-draft', loading: true, error: null };
     view.rerender(tree({ ...initial, variant: 'surrendered' }));
@@ -90,7 +90,9 @@ describe('HBL PDF 预览生命周期', () => {
       error: new Error('生成失败'),
     };
     view.rerender(tree({ ...initial, variant: 'surrendered' }));
-    expect(await screen.findByText('PDF 生成失败，请重试。')).toBeVisible();
+    await waitFor(() =>
+      expect(screen.getByText('PDF 生成失败，请重试。')).toBeVisible(),
+    );
     expect(
       screen.queryByRole('link', { name: /打开打印/ }),
     ).not.toBeInTheDocument();
@@ -106,12 +108,13 @@ describe('HBL PDF 预览生命周期', () => {
           content: { shipperText: '联系人😀' },
         },
       }),
+      { motion: false },
     );
-    expect(
-      await screen.findByText(
-        '发货人含暂不支持打印的字符「😀」，请调整后重试。',
-      ),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.getByText('发货人含暂不支持打印的字符「😀」，请调整后重试。'),
+      ).toBeVisible(),
+    );
     expect(state.generated).not.toHaveBeenCalled();
     expect(
       screen.queryByRole('link', { name: /下载 PDF/ }),
@@ -119,17 +122,19 @@ describe('HBL PDF 预览生命周期', () => {
   });
 
   it('公司名被清空后卸载旧结果，提示补齐并阻止空抬头文件', async () => {
-    const view = renderWithApp(tree(initial));
+    const view = renderWithApp(tree(initial), { motion: false });
     await screen.findByTitle('HBL HBL-TEST-001 PDF 预览');
     state.generated.mockClear();
     view.rerender(
       tree({ ...initial, model: { ...initial.model, issuerNameEn: '' } }),
     );
-    expect(
-      await screen.findByText(
-        '签发公司尚未维护英文名称，请在公司档案中补齐后输出。',
-      ),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          '签发公司尚未维护英文名称，请在公司档案中补齐后输出。',
+        ),
+      ).toBeVisible(),
+    );
     expect(state.generated).not.toHaveBeenCalled();
     expect(state.cleanup).toHaveBeenCalledOnce();
     expect(

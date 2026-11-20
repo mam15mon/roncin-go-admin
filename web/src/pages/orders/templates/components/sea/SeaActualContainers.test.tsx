@@ -13,16 +13,16 @@ import { orderContainerServiceListContainers } from '@/services/roncin/orderCont
 import type { OrderDetailFeaturesContext } from '../../../order-kinds/types';
 import { SeaActualContainers } from './SeaActualContainers';
 
-const drawer = vi.hoisted(() => ({
+const dialog = vi.hoisted(() => ({
   props: {} as Record<string, unknown>,
   open: vi.fn(),
 }));
-vi.mock('../../../components/drawers/ContainerDrawer', async () => {
+vi.mock('../../../components/dialogs/ContainerModal', async () => {
   const React = await import('react');
   return {
     default: React.forwardRef((props: Record<string, unknown>, ref) => {
-      drawer.props = props;
-      React.useImperativeHandle(ref, () => ({ open: drawer.open }));
+      dialog.props = props;
+      React.useImperativeHandle(ref, () => ({ open: dialog.open }));
       return (
         <button
           type="button"
@@ -97,8 +97,8 @@ describe('详情实际箱入口', () => {
       target: { value: '未保存录入' },
     });
     fireEvent.click(screen.getByRole('button', { name: '普通实际箱' }));
-    expect(drawer.open).toHaveBeenCalledWith(context.order);
-    expect(drawer.props.hideSharedEntry).toBe(true);
+    expect(dialog.open).toHaveBeenCalledWith(context.order);
+    expect(dialog.props.hideSharedEntry).toBe(true);
     list.mockResolvedValueOnce({ data: [{ id: 'box-1' }, { id: 'box-2' }] });
     await act(async () => fireEvent.click(screen.getByText('模拟箱保存完成')));
     await screen.findByText('独占箱 2 箱 · 0 件 · 0 KG · 0 CBM');
@@ -116,17 +116,17 @@ describe('详情实际箱入口', () => {
   it('审核锁仅允许查看，关闭所有写入能力', async () => {
     setup({ locked: true });
     await screen.findByText(/独占箱 0 箱/);
-    expect(drawer.props.canCreate).toBe(false);
-    expect(drawer.props.canUpdate).toBe(false);
-    expect(drawer.props.canRemove).toBe(false);
+    expect(dialog.props.canCreate).toBe(false);
+    expect(dialog.props.canUpdate).toBe(false);
+    expect(dialog.props.canRemove).toBe(false);
     expect(screen.getByRole('button', { name: '普通实际箱' })).toBeEnabled();
   });
   it('拼箱订单不提供普通独占箱写入，仍可进入共享箱', async () => {
     setup({ shipmentType: 2 });
     await screen.findByText(/独占箱 0 箱/);
-    expect(drawer.props.canCreate).toBe(false);
-    expect(drawer.props.canUpdate).toBe(false);
-    expect(drawer.props.canRemove).toBe(false);
+    expect(dialog.props.canCreate).toBe(false);
+    expect(dialog.props.canUpdate).toBe(false);
+    expect(dialog.props.canRemove).toBe(false);
     expect(screen.getByRole('button', { name: '跨订单共享箱' })).toBeEnabled();
   });
   it('明确成功但省略空 repeated data 时展示真实零箱', async () => {

@@ -6,7 +6,7 @@ import type {
 } from '@ant-design/pro-components';
 import { ProFormText } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, App, Button, Drawer, Space, Typography } from 'antd';
+import { Alert, App, Button, Space, Typography } from 'antd';
 import {
   forwardRef,
   useEffect,
@@ -16,6 +16,7 @@ import {
 } from 'react';
 import {
   AsyncPopconfirm,
+  BusinessModal,
   CollapsibleNotesField,
   GuardedModalForm,
   ProFormSearchableSelect,
@@ -143,7 +144,7 @@ const ReleasePodPanel = forwardRef<ReleasePodPanelRef, ReleasePodPanelProps>(
     const actionRef = useRef<ActionType | undefined>(undefined);
     const formRef = useRef<ProFormInstance | undefined>(undefined);
     const { message } = App.useApp();
-    const [drawerOpen, setDrawerOpen] = useState(false);
+    const [panelOpen, setPanelOpen] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [order, setOrder] = useState<API.Order>();
     const [editingRecord, setEditingRecord] = useState<API.OrderReleasePod>();
@@ -156,7 +157,7 @@ const ReleasePodPanel = forwardRef<ReleasePodPanelRef, ReleasePodPanelProps>(
           businessType: order?.businessType,
         },
       ],
-      enabled: drawerOpen && Boolean(order?.id),
+      enabled: panelOpen && Boolean(order?.id),
       meta: { silent: true },
       queryFn: async ({ signal }) => {
         const orderId = order?.id ?? '';
@@ -198,7 +199,7 @@ const ReleasePodPanel = forwardRef<ReleasePodPanelRef, ReleasePodPanelProps>(
     useImperativeHandle(ref, () => ({
       open: (record) => {
         setOrder(record);
-        setDrawerOpen(true);
+        setPanelOpen(true);
       },
     }));
 
@@ -385,19 +386,18 @@ const ReleasePodPanel = forwardRef<ReleasePodPanelRef, ReleasePodPanelProps>(
 
     return (
       <>
-        <Drawer
+        <BusinessModal
           title={
             order
               ? `订单放货凭证 (POD) - ${order.orderNo || order.id}`
               : '订单放货凭证 (POD)'
           }
-          open={drawerOpen}
+          open={panelOpen}
           onClose={() => {
-            setDrawerOpen(false);
+            setPanelOpen(false);
             setOrder(undefined);
           }}
-          size={920}
-          destroyOnHidden
+          size="XL"
         >
           {documentsError && (
             <Alert
@@ -444,7 +444,7 @@ const ReleasePodPanel = forwardRef<ReleasePodPanelRef, ReleasePodPanelProps>(
               ]}
             />
           )}
-        </Drawer>
+        </BusinessModal>
 
         <GuardedModalForm<ReleasePodFormValues>
           guardIdentity={editingRecord?.id}

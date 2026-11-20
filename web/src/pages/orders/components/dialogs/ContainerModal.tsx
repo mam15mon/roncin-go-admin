@@ -8,9 +8,9 @@ import {
   ProFormSearchableSelect,
 } from '@/components/ui';
 import {
-  type SubEntityDrawerRef,
-  SubEntityDrawerTemplate,
-} from '@/components/ui/sub-entity-drawer';
+  type SubEntityModalRef,
+  SubEntityModalTemplate,
+} from '@/components/ui/sub-entity-modal';
 import { OrderBusinessType } from '@/enums.generated';
 import {
   orderContainerServiceAddContainer,
@@ -19,13 +19,13 @@ import {
   orderContainerServiceUpdateContainer,
 } from '@/services/roncin/orderContainerService';
 import { isWriteResponse } from '@/utils/api';
-import SeaSharedContainerDrawer from './SeaSharedContainerDrawer';
+import SeaSharedContainerModal from './SeaSharedContainerModal';
 
 const { Text } = Typography;
 
-export type ContainerDrawerRef = SubEntityDrawerRef<API.Order>;
+export type ContainerModalRef = SubEntityModalRef<API.Order>;
 
-type ContainerDrawerProps = {
+type ContainerModalProps = {
   /** 独占箱写入成功后刷新实际箱摘要，不刷新整票草稿。 */
   onChanged?: () => void;
   hideSharedEntry?: boolean;
@@ -46,8 +46,8 @@ type ContainerFormValues = {
   note?: string;
 };
 
-const ContainerDrawer = forwardRef<ContainerDrawerRef, ContainerDrawerProps>(
-  function ContainerDrawer(
+const ContainerModal = forwardRef<ContainerModalRef, ContainerModalProps>(
+  function ContainerModal(
     {
       canCreate,
       canUpdate,
@@ -128,14 +128,14 @@ const ContainerDrawer = forwardRef<ContainerDrawerRef, ContainerDrawerProps>(
 
     return (
       <>
-        <SubEntityDrawerTemplate<
+        <SubEntityModalTemplate<
           API.OrderContainer,
           API.Order,
           ContainerFormValues
         >
           ref={ref}
           entityName="集装箱"
-          drawerTitle={(order) =>
+          title={(order) =>
             order
               ? `订单集装箱列表 - ${order.orderNo || order.id}`
               : '订单集装箱列表'
@@ -302,7 +302,7 @@ const ContainerDrawer = forwardRef<ContainerDrawerRef, ContainerDrawerProps>(
             ];
           }}
         />
-        <SeaSharedContainerDrawer
+        <SeaSharedContainerModal
           open={sharedDrawerOpen}
           onClose={() => setSharedDrawerOpen(false)}
           transportExecutionId={sharedTEId}
@@ -318,4 +318,4 @@ const ContainerDrawer = forwardRef<ContainerDrawerRef, ContainerDrawerProps>(
   },
 );
 
-export default ContainerDrawer;
+export default ContainerModal;

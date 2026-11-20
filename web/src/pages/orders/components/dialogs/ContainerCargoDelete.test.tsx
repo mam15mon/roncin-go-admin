@@ -3,8 +3,8 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { App } from 'antd';
 import React, { createRef } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import CargoItemDrawer, { type CargoItemDrawerRef } from './CargoItemDrawer';
-import ContainerDrawer, { type ContainerDrawerRef } from './ContainerDrawer';
+import CargoItemModal, { type CargoItemModalRef } from './CargoItemModal';
+import ContainerModal, { type ContainerModalRef } from './ContainerModal';
 
 const containerService = vi.hoisted(() => ({
   list: vi.fn(),
@@ -66,10 +66,10 @@ describe('箱货删除版本', () => {
     containerService.list.mockResolvedValue({
       data: [{ id: 'container-1', containerNo: 'TGHU1234567', version: '7' }],
     });
-    const ref = createRef<ContainerDrawerRef>();
+    const ref = createRef<ContainerModalRef>();
     render(
       <App>
-        <ContainerDrawer
+        <ContainerModal
           ref={ref}
           canCreate={false}
           canUpdate={false}
@@ -100,10 +100,10 @@ describe('箱货删除版本', () => {
     cargoService.list.mockResolvedValue({
       data: [{ id: 'cargo-1', cargoName: '精密机械', version: '9' }],
     });
-    const ref = createRef<CargoItemDrawerRef>();
+    const ref = createRef<CargoItemModalRef>();
     render(
       <App>
-        <CargoItemDrawer
+        <CargoItemModal
           ref={ref}
           canCreate={false}
           canUpdate={false}
@@ -132,10 +132,10 @@ describe('箱货删除版本', () => {
     containerService.list.mockResolvedValue({
       data: [{ id: 'container-1', containerNo: 'TGHU0000000' }],
     });
-    const ref = createRef<ContainerDrawerRef>();
+    const ref = createRef<ContainerModalRef>();
     render(
       <App>
-        <ContainerDrawer
+        <ContainerModal
           ref={ref}
           canCreate={false}
           canUpdate={false}
@@ -162,10 +162,10 @@ describe('箱货删除版本', () => {
     cargoService.list.mockResolvedValue({
       data: [{ id: 'cargo-1', cargoName: '待补录货物', version: '0' }],
     });
-    const ref = createRef<CargoItemDrawerRef>();
+    const ref = createRef<CargoItemModalRef>();
     render(
       <App>
-        <CargoItemDrawer
+        <CargoItemModal
           ref={ref}
           canCreate={false}
           canUpdate={false}

@@ -237,11 +237,11 @@ export async function submitActualCargo() {
 export async function addActualCargo() {
   await submitActualCargo();
   await screen.findByText('拆票数据需要刷新');
-  const drawer = screen
+  const dialog = screen
     .getByText('订单货物明细 - SE2026110600123')
     .closest('[role="dialog"]') as HTMLElement;
-  fireEvent.click(within(drawer).getByRole('button', { name: '关闭' }));
-  await waitFor(() => expect(drawer).not.toBeVisible());
+  fireEvent.click(within(dialog).getByRole('button', { name: '关闭' }));
+  await waitFor(() => expect(dialog).not.toBeVisible());
 }
 
 export function getCargoAllocationRows() {

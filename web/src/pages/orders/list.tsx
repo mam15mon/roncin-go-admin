@@ -19,19 +19,19 @@ import AbnormalCasePanel, {
   type AbnormalCasePanelRef,
 } from './abnormal-case-panel';
 import { AIR_VISIBLE_CARGO_COLUMNS, airListColumns } from './air-list-columns';
-import AttachmentDrawer, {
-  type AttachmentDrawerRef,
-} from './components/drawers/AttachmentDrawer';
-import CargoItemDrawer, {
-  type CargoItemDrawerRef,
-} from './components/drawers/CargoItemDrawer';
-import ContainerDrawer, {
-  type ContainerDrawerRef,
-} from './components/drawers/ContainerDrawer';
-import ShippingDocumentDrawer, {
-  type ShippingDocumentDrawerRef,
-} from './components/drawers/ShippingDocumentDrawer';
-import { OrderFeeReviewDrawer } from './components/fees/fee-review/OrderFeeReview';
+import AttachmentModal, {
+  type AttachmentModalRef,
+} from './components/dialogs/AttachmentModal';
+import CargoItemModal, {
+  type CargoItemModalRef,
+} from './components/dialogs/CargoItemModal';
+import ContainerModal, {
+  type ContainerModalRef,
+} from './components/dialogs/ContainerModal';
+import ShippingDocumentModal, {
+  type ShippingDocumentModalRef,
+} from './components/dialogs/ShippingDocumentModal';
+import { OrderFeeReviewModal } from './components/fees/fee-review/OrderFeeReview';
 import {
   getDocumentsActionLabel,
   openOrderDocuments,
@@ -56,10 +56,10 @@ export default function OrderListPage() {
   const definition = getOrderKindDefinition(location.pathname);
 
   const actionRef = useRef<ActionType | undefined>(undefined);
-  const attachmentDrawerRef = useRef<AttachmentDrawerRef | null>(null);
-  const containerDrawerRef = useRef<ContainerDrawerRef | null>(null);
-  const cargoItemDrawerRef = useRef<CargoItemDrawerRef | null>(null);
-  const shippingDocumentDrawerRef = useRef<ShippingDocumentDrawerRef | null>(
+  const attachmentModalRef = useRef<AttachmentModalRef | null>(null);
+  const containerModalRef = useRef<ContainerModalRef | null>(null);
+  const cargoItemModalRef = useRef<CargoItemModalRef | null>(null);
+  const shippingDocumentModalRef = useRef<ShippingDocumentModalRef | null>(
     null,
   );
   const releasePodPanelRef = useRef<ReleasePodPanelRef | null>(null);
@@ -321,21 +321,21 @@ export default function OrderListPage() {
             (path) => history.push(path),
             (record) => {
               setActiveOrder(record);
-              shippingDocumentDrawerRef.current?.open(record);
+              shippingDocumentModalRef.current?.open(record);
             },
           )
         }
         onOpenContainers={(item) => {
           setActiveOrder(item.rawRecord);
-          item.rawRecord && containerDrawerRef.current?.open(item.rawRecord);
+          item.rawRecord && containerModalRef.current?.open(item.rawRecord);
         }}
         onOpenCargo={(item) => {
           setActiveOrder(item.rawRecord);
-          item.rawRecord && cargoItemDrawerRef.current?.open(item.rawRecord);
+          item.rawRecord && cargoItemModalRef.current?.open(item.rawRecord);
         }}
         onOpenAttachments={(item) => {
           setActiveOrder(item.rawRecord);
-          item.rawRecord && attachmentDrawerRef.current?.open(item.rawRecord);
+          item.rawRecord && attachmentModalRef.current?.open(item.rawRecord);
         }}
         onOpenAbnormal={
           access.canOrder(definition.businessType, 'abnormal_case.read')
@@ -347,21 +347,21 @@ export default function OrderListPage() {
             : undefined
         }
       />
-      <OrderFeeReviewDrawer
+      <OrderFeeReviewModal
         key={reviewOrderId}
         orderId={reviewOrderId}
         onClose={() => setReviewOrderId(undefined)}
         onChanged={() => actionRef.current?.reload()}
       />
-      <AttachmentDrawer
-        ref={attachmentDrawerRef}
+      <AttachmentModal
+        ref={attachmentModalRef}
         canRegister={
           canOperateActiveOrder &&
           access.canOrder(definition.businessType, 'attachment.register')
         }
       />
-      <ContainerDrawer
-        ref={containerDrawerRef}
+      <ContainerModal
+        ref={containerModalRef}
         canCreate={
           canOperateActiveOrder &&
           access.canOrder(definition.businessType, 'container.create')
@@ -377,8 +377,8 @@ export default function OrderListPage() {
         containerSpecOptions={containerSpecOptions}
         containerSpecMap={containerSpecMap}
       />
-      <CargoItemDrawer
-        ref={cargoItemDrawerRef}
+      <CargoItemModal
+        ref={cargoItemModalRef}
         canCreate={
           canOperateActiveOrder &&
           access.canOrder(definition.businessType, 'cargo_item.create')
@@ -392,8 +392,8 @@ export default function OrderListPage() {
           access.canOrder(definition.businessType, 'cargo_item.delete')
         }
       />
-      <ShippingDocumentDrawer
-        ref={shippingDocumentDrawerRef}
+      <ShippingDocumentModal
+        ref={shippingDocumentModalRef}
         canManage={
           canOperateActiveOrder &&
           access.canOrder(definition.businessType, 'update')

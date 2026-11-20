@@ -101,7 +101,7 @@ vi.mock('@/services/roncin/orderService', () => ({
 }));
 
 vi.mock('./components/fees/fee-review/OrderFeeReview', () => ({
-  OrderFeeReviewDrawer: ({ orderId }: { orderId?: string }) =>
+  OrderFeeReviewModal: ({ orderId }: { orderId?: string }) =>
     orderId ? <div>锁定订单：{orderId}</div> : null,
 }));
 

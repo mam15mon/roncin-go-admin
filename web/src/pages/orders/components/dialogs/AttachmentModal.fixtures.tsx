@@ -3,7 +3,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import { createRef } from 'react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import AttachmentDrawer, { type AttachmentDrawerRef } from './AttachmentDrawer';
+import AttachmentModal, { type AttachmentModalRef } from './AttachmentModal';
 
 export { api };
 
@@ -72,14 +72,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-export async function openDrawer(
+export async function openAttachmentModal(
   canRegister = true,
   expectedFileName = '提单.pdf',
 ) {
-  const ref = createRef<AttachmentDrawerRef>();
+  const ref = createRef<AttachmentModalRef>();
   const view = renderWithApp(
     <ConfigProvider theme={{ token: { motion: false } }}>
-      <AttachmentDrawer ref={ref} canRegister={canRegister} />
+      <AttachmentModal ref={ref} canRegister={canRegister} />
     </ConfigProvider>,
   );
   await act(async () => ref.current?.open({ id: 'order-1', orderNo: 'SE001' }));

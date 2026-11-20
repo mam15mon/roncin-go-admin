@@ -11,7 +11,7 @@ import { App } from 'antd';
 import React from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import * as service from '@/services/roncin/seaSharedContainerService';
-import SeaSharedContainerDrawer from './SeaSharedContainerDrawer';
+import SeaSharedContainerModal from './SeaSharedContainerModal';
 
 const list = vi.spyOn(
   service,
@@ -59,7 +59,7 @@ function setup() {
   const ui = (open: boolean, orderId = 'order-1') => (
     <QueryClientProvider client={client}>
       <App>
-        <SeaSharedContainerDrawer
+        <SeaSharedContainerModal
           open={open}
           orderId={orderId}
           transportExecutionId="te-1"

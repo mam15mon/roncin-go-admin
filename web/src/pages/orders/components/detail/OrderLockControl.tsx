@@ -32,7 +32,7 @@ import { formatDate } from '@/utils/format';
 import { generateUUID } from '@/utils/uuid';
 import { getOrderBusinessTypeLabel } from '../../use-order-lock-state';
 import OrderLockFeeDetails from './OrderLockFeeDetails';
-import UnlockRequestHistoryDrawer from './UnlockRequestHistoryDrawer';
+import UnlockRequestHistoryModal from './UnlockRequestHistoryModal';
 
 type UnlockRoute = 'ROLE_DIRECT' | 'ADMIN_EMERGENCY' | 'DINGTALK_APPROVAL';
 
@@ -512,7 +512,7 @@ export default function OrderLockControl({
         </Form>
       </Modal>
 
-      <UnlockRequestHistoryDrawer
+      <UnlockRequestHistoryModal
         open={unlockHistoryVisible}
         orderId={orderId}
         onClose={() => setUnlockHistoryVisible(false)}

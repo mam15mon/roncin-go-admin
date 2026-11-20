@@ -1,6 +1,7 @@
 import { ReloadOutlined } from '@ant-design/icons';
-import { Alert, Button, Drawer } from 'antd';
+import { Alert, Button } from 'antd';
 import { useState } from 'react';
+import { BusinessModal } from '@/components/ui';
 import { PdfBlobView } from '../../documents/pdf/PdfBlobView';
 import { hblPdfFileName, validateHblPdfCharacters } from './content';
 import { registerHblPdfFont } from './font';
@@ -61,13 +62,13 @@ export default function HblPdfPreview({
       ? '外部提单登记资料（归档）'
       : HBL_PDF_VARIANTS.find((item) => item.value === variant)?.label;
   return (
-    <Drawer
+    <BusinessModal
       title={`HBL 预览 · ${label} · ${model.houseNo}`}
       open={open}
       onClose={onClose}
-      size="90vw"
-      destroyOnHidden
-      extra={
+      size="FULL"
+      fullHeight
+      footer={
         <Button
           icon={<ReloadOutlined />}
           onClick={() => setAttempt((value) => value + 1)}
@@ -87,6 +88,6 @@ export default function HblPdfPreview({
           />
         )
       )}
-    </Drawer>
+    </BusinessModal>
   );
 }

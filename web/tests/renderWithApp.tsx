@@ -19,6 +19,11 @@ export interface RenderWithAppOptions extends Omit<RenderOptions, 'wrapper'> {
   user?: API.CurrentUser;
   routerProps?: MemoryRouterProps;
   dataRouter?: boolean;
+  /**
+   * 关闭 antd 动效：测试环境不派发动画结束事件，需要断言弹窗关闭后卸载内容、
+   * 回收资源或内容可见性的用例传 false。默认保留动效，避免改变既有弹窗时序用例。
+   */
+  motion?: boolean;
 }
 
 /**
@@ -34,7 +39,13 @@ export function renderWithApp(
   queryClient: QueryClient;
   router?: ReturnType<typeof createMemoryRouter>;
 } {
-  const { user, routerProps, dataRouter = false, ...renderOptions } = options;
+  const {
+    user,
+    routerProps,
+    dataRouter = false,
+    motion = true,
+    ...renderOptions
+  } = options;
   const router = dataRouter
     ? createMemoryRouter([{ path: '*', element: <DataRouterChildren /> }], {
         initialEntries: routerProps?.initialEntries,
@@ -61,7 +72,14 @@ export function renderWithApp(
       <HelmetProvider>
         <ConfigProvider
           locale={zhCN}
-          theme={themeConfig}
+          theme={
+            motion
+              ? themeConfig
+              : {
+                  ...themeConfig,
+                  token: { ...themeConfig.token, motion: false },
+                }
+          }
           pagination={{ showSizeChanger: paginationSizeChanger }}
         >
           <AntdApp>

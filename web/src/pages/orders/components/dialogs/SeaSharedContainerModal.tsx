@@ -1,6 +1,6 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, App, Button, Drawer, Form, Space, Spin } from 'antd';
+import { Alert, App, Button, Form, Space, Spin } from 'antd';
 import React, {
   useCallback,
   useEffect,
@@ -10,7 +10,7 @@ import React, {
   useState,
 } from 'react';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
-import { DRAWER_SIZE } from '@/components/ui';
+import { BusinessModal } from '@/components/ui';
 import { getRequestErrorStatus } from '@/requestErrorConfig';
 import {
   seaSharedContainerServiceConfirmSeaSharedContainer,
@@ -39,7 +39,7 @@ import {
   STATUS_CONFIRMED,
 } from './seaSharedContainerModels';
 
-export type SeaSharedContainerDrawerProps = {
+export type SeaSharedContainerModalProps = {
   open: boolean;
   onClose: () => void;
   transportExecutionId?: string;
@@ -51,18 +51,18 @@ export type SeaSharedContainerDrawerProps = {
   containerSpecOptions?: { label: string; value: string | number }[];
 };
 
-export default function SeaSharedContainerDrawer(
-  props: SeaSharedContainerDrawerProps,
+export default function SeaSharedContainerModal(
+  props: SeaSharedContainerModalProps,
 ) {
   return (
-    <SeaSharedContainerDrawerContent
+    <SeaSharedContainerModalContent
       key={`${props.orderId}:${props.transportExecutionId}:${props.open}`}
       {...props}
     />
   );
 }
 
-function SeaSharedContainerDrawerContent({
+function SeaSharedContainerModalContent({
   open,
   onClose,
   transportExecutionId,
@@ -72,7 +72,7 @@ function SeaSharedContainerDrawerContent({
   canUpdate = false,
   canDelete = false,
   containerSpecOptions = [],
-}: SeaSharedContainerDrawerProps) {
+}: SeaSharedContainerModalProps) {
   const { message } = App.useApp();
 
   // 业务上下文键：订单 + 运输执行；外层按上下文和开关状态重新挂载。
@@ -508,13 +508,12 @@ function SeaSharedContainerDrawerContent({
   const isConfirmed = selectedContainer?.status === STATUS_CONFIRMED;
 
   return (
-    <Drawer
+    <BusinessModal
       title="跨订单共享箱 / 客户拼货工作台"
-      size={DRAWER_SIZE.LG}
+      size="XL"
       open={open}
       onClose={onClose}
-      destroyOnHidden
-      extra={
+      footer={
         <Space>
           {canCreate && containersQuery.isSuccess && (
             <Button
@@ -628,7 +627,7 @@ function SeaSharedContainerDrawerContent({
         onCancel={() => setCreateModalOpen(false)}
         onFinish={handleCreateSubmit}
       />
-    </Drawer>
+    </BusinessModal>
   );
 }
 

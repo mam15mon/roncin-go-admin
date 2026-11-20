@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Drawer, Space, Spin } from 'antd';
+import { Alert, Button, Space, Spin } from 'antd';
+import { BusinessModal } from '@/components/ui';
 import {
   FeeReviewSummary,
   useOrderFeeReview,
@@ -86,7 +87,7 @@ function OrderFeeReviewDetails({ orderId }: { orderId: string }) {
   return <OrderLockFeeDetails fees={review.data?.fees || []} />;
 }
 
-export function OrderFeeReviewDrawer({
+export function OrderFeeReviewModal({
   orderId,
   onClose,
   onChanged,
@@ -96,11 +97,10 @@ export function OrderFeeReviewDrawer({
   onChanged: () => void;
 }) {
   return (
-    <Drawer
+    <BusinessModal
       open={Boolean(orderId)}
       title="订单锁定"
-      size="min(1280px, 100vw)"
-      destroyOnHidden
+      size="XL"
       onClose={onClose}
     >
       {orderId && (
@@ -109,6 +109,6 @@ export function OrderFeeReviewDrawer({
           <OrderFeeReviewDetails orderId={orderId} />
         </div>
       )}
-    </Drawer>
+    </BusinessModal>
   );
 }

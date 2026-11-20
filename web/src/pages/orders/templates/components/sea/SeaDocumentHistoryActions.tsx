@@ -9,7 +9,6 @@ import {
   App,
   Button,
   Descriptions,
-  Drawer,
   Form,
   Input,
   Modal,
@@ -22,7 +21,7 @@ import dayjs from 'dayjs';
 import React, { useEffect, useRef, useState } from 'react';
 import { useAccess } from '@/app/access';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
-import { ResponsiveTable as Table } from '@/components/ui';
+import { BusinessModal, ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import {
   OrderBusinessType,
@@ -219,7 +218,7 @@ export default function SeaDocumentHistoryActions({
   const access = useAccess();
   const { message } = App.useApp();
   const [form] = Form.useForm();
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [previewRevision, setPreviewRevision] = useState(0);
   const [mode, setMode] = useState<ActionMode | null>(null);
   const { markDirty } = useUnsavedChangesGuard({
@@ -321,16 +320,16 @@ export default function SeaDocumentHistoryActions({
   const versionsKey = [
     'orders',
     'sea-document-versions',
-    { orderId, documentId, documentType, open: drawerOpen },
+    { orderId, documentId, documentType, open: historyOpen },
   ] as const;
   const eventsKey = [
     'orders',
     'sea-document-events',
-    { orderId, documentId, open: drawerOpen },
+    { orderId, documentId, open: historyOpen },
   ] as const;
   const versionQuery = useInfiniteQuery({
     queryKey: versionsKey,
-    enabled: drawerOpen && Boolean(orderId && documentId),
+    enabled: historyOpen && Boolean(orderId && documentId),
     initialPageParam: 1,
     meta: { silent: true },
     queryFn: async ({ pageParam, signal }) => {
@@ -360,7 +359,7 @@ export default function SeaDocumentHistoryActions({
   });
   const eventQuery = useInfiniteQuery({
     queryKey: eventsKey,
-    enabled: drawerOpen && Boolean(orderId && documentId),
+    enabled: historyOpen && Boolean(orderId && documentId),
     initialPageParam: 1,
     meta: { silent: true },
     queryFn: async ({ pageParam, signal }) => {
@@ -391,7 +390,7 @@ export default function SeaDocumentHistoryActions({
   const loadMoreVersions = () => void versionQuery.fetchNextPage();
   const loadMoreEvents = () => void eventQuery.fetchNextPage();
   const openHistory = async () => {
-    setDrawerOpen(true);
+    setHistoryOpen(true);
     await Promise.all([
       queryClient.resetQueries({
         queryKey: [
@@ -607,11 +606,11 @@ export default function SeaDocumentHistoryActions({
         ) : null}
       </Space>
 
-      <Drawer
-        size="large"
+      <BusinessModal
+        size="XL"
         title={`${documentNo} · 不可变版本与事件`}
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
+        open={historyOpen}
+        onClose={() => setHistoryOpen(false)}
       >
         {versionQuery.isError || eventQuery.isError ? (
           <Alert type="error" title="读取单证历史失败" />
@@ -716,7 +715,7 @@ export default function SeaDocumentHistoryActions({
             {`加载更多（共 ${eventsTotal} 条）`}
           </Button>
         ) : null}
-      </Drawer>
+      </BusinessModal>
 
       <Modal
         width={820}

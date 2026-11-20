@@ -4,8 +4,9 @@ import {
   FileTextOutlined,
   PaperClipOutlined,
 } from '@ant-design/icons';
-import { Drawer, Space, Tabs, Tag } from 'antd';
+import { Space, Tabs, Tag } from 'antd';
 import React from 'react';
+import { BusinessModal } from '@/components/ui';
 import { PartnerRoleType } from '@/enums.generated';
 import AccountsPanel from './components/secondary/AccountsPanel';
 import AttachmentsPanel from './components/secondary/AttachmentsPanel';
@@ -39,7 +40,7 @@ export default function PartnerSecondary({
   onClose,
 }: PartnerSecondaryProps) {
   return (
-    <Drawer
+    <BusinessModal
       title={
         <Space size={8}>
           <BankOutlined style={{ color: '#1677ff' }} />
@@ -53,8 +54,7 @@ export default function PartnerSecondary({
       }
       open={open}
       onClose={onClose}
-      size={960}
-      destroyOnHidden
+      size="XL"
     >
       <Tabs
         items={[
@@ -137,6 +137,6 @@ export default function PartnerSecondary({
           },
         ]}
       />
-    </Drawer>
+    </BusinessModal>
   );
 }

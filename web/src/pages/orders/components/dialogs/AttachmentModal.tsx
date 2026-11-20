@@ -5,7 +5,6 @@ import {
   Alert,
   App,
   Button,
-  Drawer,
   Form,
   Modal,
   Progress,
@@ -23,12 +22,13 @@ import {
 import { useInitialState } from '@/app/AppProvider';
 import {
   AsyncPopconfirm,
+  BusinessModal,
   GuardedModalForm,
   ProFormSearchableSelect,
   ResponsiveProTable,
   useColumnSettings,
 } from '@/components/ui';
-import type { SubEntityDrawerRef } from '@/components/ui/sub-entity-drawer';
+import type { SubEntityModalRef } from '@/components/ui/sub-entity-modal';
 import {
   orderAttachmentServiceGetAttachmentAccess,
   orderAttachmentServiceListAttachments,
@@ -45,13 +45,13 @@ import {
   MAX_ATTACHMENT_SIZE,
 } from './attachmentFiles';
 
-export type AttachmentDrawerRef = SubEntityDrawerRef<API.Order>;
-type AttachmentDrawerProps = { canRegister: boolean };
+export type AttachmentModalRef = SubEntityModalRef<API.Order>;
+type AttachmentModalProps = { canRegister: boolean };
 type UploadValues = { docType: string; files: UploadFile[] };
 type Preview = { url: string; name: string; type: 'image' | 'pdf' };
 
-const AttachmentDrawer = forwardRef<AttachmentDrawerRef, AttachmentDrawerProps>(
-  function AttachmentDrawer({ canRegister }, ref) {
+const AttachmentModal = forwardRef<AttachmentModalRef, AttachmentModalProps>(
+  function AttachmentModal({ canRegister }, ref) {
     const { initialState } = useInitialState();
     const workspace = `${initialState?.currentUser?.id}:${initialState?.currentUser?.currentOrganization?.id}`;
     const [selection, setSelection] = useState<{
@@ -74,7 +74,7 @@ const AttachmentDrawer = forwardRef<AttachmentDrawerRef, AttachmentDrawerProps>(
       [workspace],
     );
     return selection?.workspace === workspace ? (
-      <AttachmentDrawerContent
+      <AttachmentModalContent
         key={`${workspace}:${selection.generation}`}
         order={selection.order}
         canRegister={canRegister}
@@ -85,12 +85,12 @@ const AttachmentDrawer = forwardRef<AttachmentDrawerRef, AttachmentDrawerProps>(
   },
 );
 
-function AttachmentDrawerContent({
+function AttachmentModalContent({
   order,
   canRegister,
   actionRef,
   onClose,
-}: AttachmentDrawerProps & {
+}: AttachmentModalProps & {
   order: API.Order;
   actionRef: React.RefObject<ActionType | undefined>;
   onClose: () => void;
@@ -347,12 +347,11 @@ function AttachmentDrawerContent({
 
   return (
     <>
-      <Drawer
+      <BusinessModal
         title={`订单附件 - ${order.orderNo || order.id}`}
         open
         onClose={onClose}
-        size={1000}
-        destroyOnHidden
+        size="XL"
       >
         <ResponsiveProTable<API.OrderAttachment>
           actionRef={actionRef}
@@ -388,7 +387,7 @@ function AttachmentDrawerContent({
             ),
           ]}
         />
-      </Drawer>
+      </BusinessModal>
       <GuardedModalForm<UploadValues>
         guardIdentity={order.id}
         title="上传订单附件"
@@ -494,4 +493,4 @@ function AttachmentDrawerContent({
   );
 }
 
-export default AttachmentDrawer;
+export default AttachmentModal;

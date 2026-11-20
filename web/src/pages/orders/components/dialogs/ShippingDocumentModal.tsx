@@ -5,12 +5,12 @@ import type {
   ProFormInstance,
 } from '@ant-design/pro-components';
 import { ProFormText } from '@ant-design/pro-components';
-import { Alert, App, Button, Drawer, Space, Tag } from 'antd';
+import { Alert, App, Button, Space, Tag } from 'antd';
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import {
   AsyncPopconfirm,
+  BusinessModal,
   CollapsibleNotesField,
-  DRAWER_SIZE,
   GuardedModalForm,
   MODAL_SIZE,
   ProFormSearchableSelect,
@@ -36,11 +36,11 @@ import {
   SEA_HOUSE_RELEASE_TYPE_OPTIONS,
 } from '../../order-plan-fields';
 
-export type ShippingDocumentDrawerRef = {
+export type ShippingDocumentModalRef = {
   open: (order: API.Order) => void;
 };
 
-type ShippingDocumentDrawerProps = {
+type ShippingDocumentModalProps = {
   canManage: boolean;
   transportMode: OrderTransportMode;
 };
@@ -51,15 +51,15 @@ type ShippingDocumentFormValues = {
   note?: string;
 };
 
-const ShippingDocumentDrawer = forwardRef<
-  ShippingDocumentDrawerRef,
-  ShippingDocumentDrawerProps
->(function ShippingDocumentDrawer({ canManage, transportMode }, ref) {
+const ShippingDocumentModal = forwardRef<
+  ShippingDocumentModalRef,
+  ShippingDocumentModalProps
+>(function ShippingDocumentModal({ canManage, transportMode }, ref) {
   const { message } = App.useApp();
   const actionRef = useRef<ActionType | undefined>(undefined);
   const formRef = useRef<ProFormInstance | undefined>(undefined);
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [order, setOrder] = useState<API.Order>();
   const [editingShippingDocument, setEditingShippingDocument] =
@@ -68,7 +68,7 @@ const ShippingDocumentDrawer = forwardRef<
   useImperativeHandle(ref, () => ({
     open: (record) => {
       setOrder(record);
-      setDrawerOpen(true);
+      setListOpen(true);
     },
   }));
 
@@ -282,11 +282,11 @@ const ShippingDocumentDrawer = forwardRef<
 
   return (
     <>
-      <Drawer
+      <BusinessModal
         title="分单管理 (HBL)"
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        size={DRAWER_SIZE.MD}
+        open={listOpen}
+        onClose={() => setListOpen(false)}
+        size="XL"
       >
         {isUnimplementedTransportMode(transportMode) && (
           <Alert
@@ -342,7 +342,7 @@ const ShippingDocumentDrawer = forwardRef<
             ]}
           />
         )}
-      </Drawer>
+      </BusinessModal>
 
       <GuardedModalForm<ShippingDocumentFormValues>
         guardIdentity={editingShippingDocument?.id}
@@ -435,4 +435,4 @@ const ShippingDocumentDrawer = forwardRef<
   );
 });
 
-export default ShippingDocumentDrawer;
+export default ShippingDocumentModal;

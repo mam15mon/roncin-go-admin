@@ -3,22 +3,22 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  type SubEntityDrawerRef,
-  SubEntityDrawerTemplate,
-} from './SubEntityDrawerTemplate';
+  type SubEntityModalRef,
+  SubEntityModalTemplate,
+} from './SubEntityModalTemplate';
 
-describe('SubEntityDrawerTemplate 响应式接入', () => {
-  it('在抽屉内保留父实体请求与 actionRef 刷新', async () => {
-    const ref = createRef<SubEntityDrawerRef<{ id: string }>>();
+describe('SubEntityModalTemplate 响应式接入', () => {
+  it('在弹窗内保留父实体请求与 actionRef 刷新', async () => {
+    const ref = createRef<SubEntityModalRef<{ id: string }>>();
     const fetchList = vi.fn().mockResolvedValue({
       data: [{ id: 'container-1', name: '集装箱一' }],
       success: true,
     });
     renderWithApp(
-      <SubEntityDrawerTemplate<{ id: string; name: string }, { id: string }>
+      <SubEntityModalTemplate<{ id: string; name: string }, { id: string }>
         ref={ref}
         entityName="集装箱"
-        drawerWidth={400}
+        size="MD"
         columns={[{ title: '名称', dataIndex: 'name', width: 320 }]}
         fetchList={fetchList}
         renderFormItems={() => null}
@@ -26,6 +26,7 @@ describe('SubEntityDrawerTemplate 响应式接入', () => {
         canUpdate={false}
         canRemove={false}
       />,
+      { motion: false },
     );
 
     await act(async () => ref.current?.open({ id: 'order-1' }));

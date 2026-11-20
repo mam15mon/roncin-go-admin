@@ -98,6 +98,7 @@ function renderPanel(
       canDelete={false}
       {...props}
     />,
+    { motion: false },
   );
   act(() => ref.current?.open({ id: 'order-1', orderNo: 'SE001' }));
   return ref;

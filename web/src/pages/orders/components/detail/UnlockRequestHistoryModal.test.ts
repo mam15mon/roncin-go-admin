@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getUnlockRequestStatusMeta,
   shouldPollUnlockRequests,
-} from './UnlockRequestHistoryDrawer';
+} from './UnlockRequestHistoryModal';
 
 describe('getUnlockRequestStatusMeta', () => {
   it('准确展示服务端全部解锁请求状态', () => {

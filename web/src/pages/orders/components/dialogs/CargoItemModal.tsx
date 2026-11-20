@@ -5,9 +5,9 @@ import { App } from 'antd';
 import React, { forwardRef } from 'react';
 import { CollapsibleNotesField } from '@/components/ui';
 import {
-  type SubEntityDrawerRef,
-  SubEntityDrawerTemplate,
-} from '@/components/ui/sub-entity-drawer';
+  type SubEntityModalRef,
+  SubEntityModalTemplate,
+} from '@/components/ui/sub-entity-modal';
 import { OrderBusinessType } from '@/enums.generated';
 import {
   orderCargoItemServiceAddCargoItem,
@@ -19,9 +19,9 @@ import { isWriteResponse } from '@/utils/api';
 import { formatDate } from '@/utils/format';
 import AirCargoDimensionsAssist from './AirCargoDimensionsAssist';
 
-export type CargoItemDrawerRef = SubEntityDrawerRef<API.Order>;
+export type CargoItemModalRef = SubEntityModalRef<API.Order>;
 
-type CargoItemDrawerProps = {
+type CargoItemModalProps = {
   canCreate: boolean;
   canUpdate: boolean;
   canRemove: boolean;
@@ -86,11 +86,8 @@ const columns: ProColumns<API.OrderCargoItem>[] = [
   },
 ];
 
-const CargoItemDrawer = forwardRef<CargoItemDrawerRef, CargoItemDrawerProps>(
-  function CargoItemDrawer(
-    { canCreate, canUpdate, canRemove, onChanged },
-    ref,
-  ) {
+const CargoItemModal = forwardRef<CargoItemModalRef, CargoItemModalProps>(
+  function CargoItemModal({ canCreate, canUpdate, canRemove, onChanged }, ref) {
     const { message } = App.useApp();
     const queryClient = useQueryClient();
     const refreshWeightsAfterWrite = async <T,>(
@@ -110,14 +107,14 @@ const CargoItemDrawer = forwardRef<CargoItemDrawerRef, CargoItemDrawerProps>(
       return response;
     };
     return (
-      <SubEntityDrawerTemplate<
+      <SubEntityModalTemplate<
         API.OrderCargoItem,
         API.Order,
         CargoItemFormValues
       >
         ref={ref}
         entityName="货物明细"
-        drawerTitle={(order) =>
+        title={(order) =>
           order ? `订单货物明细 - ${order.orderNo || order.id}` : '订单货物明细'
         }
         canCreate={canCreate}
@@ -266,4 +263,4 @@ const CargoItemDrawer = forwardRef<CargoItemDrawerRef, CargoItemDrawerProps>(
   },
 );
 
-export default CargoItemDrawer;
+export default CargoItemModal;

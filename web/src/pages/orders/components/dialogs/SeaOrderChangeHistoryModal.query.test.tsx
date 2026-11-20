@@ -2,9 +2,9 @@ import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  SeaOrderChangeHistoryDrawer,
+  SeaOrderChangeHistoryModal,
   SeaOrderChangeHistorySection,
-} from './SeaOrderChangeHistoryDrawer';
+} from './SeaOrderChangeHistoryModal';
 
 const service = vi.hoisted(() => ({ list: vi.fn(), detail: vi.fn() }));
 vi.mock('@/services/roncin/seaOrderChangeService', () => ({
@@ -16,8 +16,8 @@ const row = {
   eventType: 'REASSIGNMENT',
   noteOrReason: '当前记录',
 };
-const drawer = (open: boolean) => (
-  <SeaOrderChangeHistoryDrawer
+const dialog = (open: boolean) => (
+  <SeaOrderChangeHistoryModal
     orderId="order-1"
     open={open}
     onClose={() => {}}
@@ -38,12 +38,12 @@ describe('海运变更历史查询活动身份', () => {
       data: [row],
       total: 1,
     });
-    const view = renderWithClient(drawer(true));
+    const view = renderWithClient(dialog(true));
     await waitFor(() => expect(service.list).toHaveBeenCalledOnce());
     const signal = service.list.mock.calls[0][1].signal as AbortSignal;
-    view.rerender(drawer(false));
+    view.rerender(dialog(false));
     expect(signal.aborted).toBe(true);
-    view.rerender(drawer(true));
+    view.rerender(dialog(true));
     expect(await screen.findAllByText('当前记录')).toHaveLength(2);
     expect(service.list).toHaveBeenCalledTimes(2);
     await act(async () =>
@@ -67,13 +67,13 @@ describe('海运变更历史查询活动身份', () => {
       success: true,
       data: { eventType: 'REASSIGNMENT', noteOrReason: '当前详情' },
     });
-    const view = renderWithClient(drawer(true));
+    const view = renderWithClient(dialog(true));
     fireEvent.click(await screen.findByRole('button', { name: '详情' }));
     await waitFor(() => expect(service.detail).toHaveBeenCalledOnce());
     const signal = service.detail.mock.calls[0][1].signal as AbortSignal;
-    view.rerender(drawer(false));
+    view.rerender(dialog(false));
     expect(signal.aborted).toBe(true);
-    view.rerender(drawer(true));
+    view.rerender(dialog(true));
     expect(await screen.findByText('当前详情')).toBeInTheDocument();
     await act(async () =>
       old.resolve({ success: true, data: { noteOrReason: '过期详情' } }),

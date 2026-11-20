@@ -7,7 +7,7 @@ import OrderDetailHeader from './OrderDetailHeader';
 vi.mock('@/app/access', () => ({
   useAccess: () => ({ canOperateOrganization: () => true }),
 }));
-vi.mock('./UnlockRequestHistoryDrawer', () => ({
+vi.mock('./UnlockRequestHistoryModal', () => ({
   default: ({ open }: { open: boolean }) =>
     open ? (
       <div role="dialog" aria-label="解锁记录">

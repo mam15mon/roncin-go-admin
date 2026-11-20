@@ -4,7 +4,7 @@ import { App } from 'antd';
 import React from 'react';
 import { expect, it, vi } from 'vitest';
 import * as service from '@/services/roncin/seaSharedContainerService';
-import SeaSharedContainerDrawer from './SeaSharedContainerDrawer';
+import SeaSharedContainerModal from './SeaSharedContainerModal';
 import type { CargoAllocationItem } from './seaSharedContainerModels';
 
 // 在候选区首次可交互的提交阶段立即触发填入，稳定覆盖被动初始化覆盖用户操作的窗口。
@@ -92,7 +92,7 @@ it('首次候选行填入发生在被动效果阶段也不会被草稿初始化�
     .mockResolvedValue({ success: true, data: container });
   renderWithClient(
     <App>
-      <SeaSharedContainerDrawer
+      <SeaSharedContainerModal
         open
         orderId="order-1"
         transportExecutionId="te-1"
@@ -164,7 +164,7 @@ it('同一事件批次填入后立即保存使用最新草稿快照', async () =
     .mockResolvedValue({ success: true, data: container });
   renderWithClient(
     <App>
-      <SeaSharedContainerDrawer
+      <SeaSharedContainerModal
         open
         orderId="order-1"
         transportExecutionId="te-1"

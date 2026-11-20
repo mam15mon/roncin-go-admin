@@ -15,7 +15,7 @@ vi.mock('@/services/roncin/orderLockService', () => ({
   orderLockServiceLockOrder: vi.fn(),
   orderLockServiceRequestOrderUnlock: vi.fn(),
 }));
-vi.mock('./UnlockRequestHistoryDrawer', () => ({ default: () => null }));
+vi.mock('./UnlockRequestHistoryModal', () => ({ default: () => null }));
 
 const state: API.OrderLockStateData = {
   orderId: 'air-order',

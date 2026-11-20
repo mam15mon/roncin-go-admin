@@ -63,9 +63,9 @@ import {
 import { buildOrderRecordsSection } from './components/detail/OrderAuditTimelineSection';
 import OrderDetailHeader from './components/detail/OrderDetailHeader';
 import { buildOrderStatusSection } from './components/detail/OrderStatusSection';
-import AttachmentDrawer, {
-  type AttachmentDrawerRef,
-} from './components/drawers/AttachmentDrawer';
+import AttachmentModal, {
+  type AttachmentModalRef,
+} from './components/dialogs/AttachmentModal';
 import OrderPageHeader from './components/OrderPageHeader';
 import ImportHandlingPanel from './import-handling/ImportHandlingPanel';
 import {
@@ -302,7 +302,7 @@ export default function OrderDetailPage() {
 
   const releasePodPanelRef = useRef<ReleasePodPanelRef | null>(null);
   const abnormalCasePanelRef = useRef<AbnormalCasePanelRef | null>(null);
-  const attachmentDrawerRef = useRef<AttachmentDrawerRef | null>(null);
+  const attachmentModalRef = useRef<AttachmentModalRef | null>(null);
   const getModalOwnerSignal = useModalOwnerSignal();
   const statusTransitionConfirmOpenRef = useRef(false);
   const refreshConfirmOpenRef = useRef(false);
@@ -1472,7 +1472,7 @@ export default function OrderDetailPage() {
                     abnormalCasePanelRef.current?.open(order);
                   }}
                   onOpenAttachments={() => {
-                    attachmentDrawerRef.current?.open(order);
+                    attachmentModalRef.current?.open(order);
                   }}
                   lockState={lockState}
                   lockStateLoading={lockStateLoading || synchronizingLockChange}
@@ -1597,9 +1597,9 @@ export default function OrderDetailPage() {
 
             {/* 挂载通用功能弹窗 */}
             {access.canOrder(definition.businessType, 'attachment.read') && (
-              <AttachmentDrawer
+              <AttachmentModal
                 key={`${orderFormIdentity}:${draftScope}:attachments`}
-                ref={attachmentDrawerRef}
+                ref={attachmentModalRef}
                 canRegister={
                   canOperateOrderWorkspace &&
                   !businessWritesDisabled &&

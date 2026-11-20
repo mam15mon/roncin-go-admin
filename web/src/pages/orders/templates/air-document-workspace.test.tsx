@@ -96,16 +96,14 @@ describe('航空订单就近单证', () => {
     setup();
     fireEvent.click(screen.getByRole('tab', { name: /^主运单 \(MAWB\)/ }));
     act(() => revealSeaFormErrors([{ name: ['airMaster', 'flightNo'] }]));
-    expect(screen.getByRole('tab', { name: /^主运单 \(MAWB\)/ })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    expect(
+      screen.getByRole('tab', { name: /^主运单 \(MAWB\)/ }),
+    ).toHaveAttribute('aria-selected', 'true');
     act(() => revealSeaFormErrors([{ name: ['airHouseContent', 'currency'] }]));
     await waitFor(() =>
-      expect(screen.getByRole('tab', { name: /^分运单 \(HAWB\)/ })).toHaveAttribute(
-        'aria-selected',
-        'true',
-      ),
+      expect(
+        screen.getByRole('tab', { name: /^分运单 \(HAWB\)/ }),
+      ).toHaveAttribute('aria-selected', 'true'),
     );
     expect(
       await screen.findByRole('textbox', { name: '运单币种' }),

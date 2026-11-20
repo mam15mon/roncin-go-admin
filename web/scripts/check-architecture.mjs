@@ -79,7 +79,18 @@ export const RULE = {
   UNRESOLVED: '本地路径无法解析',
   ESCAPED: '本地路径越界',
   PARSE: '文件解析失败',
+  NO_DRAWER: '业务界面使用抽屉',
 };
+
+/**
+ * 业务界面统一使用弹窗（BusinessModal / ModalForm），禁止引入抽屉组件；
+ * 无豁免清单。key 为包名，value 为禁止的命名导入。
+ */
+export const FORBIDDEN_NAMED_IMPORTS = {
+  antd: ['Drawer'],
+  '@ant-design/pro-components': ['DrawerForm'],
+};
+const FORBIDDEN_DEEP_IMPORT = /^antd\/(es|lib)\/drawer(\/|$)/;
 
 /** 统一为 POSIX 分隔符的相对路径。 */
 export function toPosix(value) {
@@ -263,7 +274,15 @@ export function extractImports(code, file) {
   const imports = [];
   const record = (node) => {
     if (node.source?.type === 'StringLiteral') {
-      imports.push({ specifier: node.source.value, line: node.loc.start.line });
+      // 命名导入/重导出的原始名称，供禁用组件规则判定（别名导入按原名计）。
+      const names = (node.specifiers ?? [])
+        .map((item) => item.imported?.name ?? item.local?.name)
+        .filter((name) => typeof name === 'string');
+      imports.push({
+        specifier: node.source.value,
+        line: node.loc.start.line,
+        names,
+      });
     }
   };
   const visit = (node) => {
@@ -490,7 +509,21 @@ export function analyze({ webRoot, srcRoot, files }) {
       pushFinding(file, 0, RULE.PARSE, '', `AST 解析失败：${parseError}`);
       continue;
     }
-    for (const { specifier, line } of imports) {
+    for (const { specifier, line, names = [] } of imports) {
+      const forbidden = (FORBIDDEN_NAMED_IMPORTS[specifier] ?? []).filter(
+        (name) => names.includes(name),
+      );
+      if (forbidden.length || FORBIDDEN_DEEP_IMPORT.test(specifier)) {
+        pushFinding(
+          file,
+          line,
+          RULE.NO_DRAWER,
+          specifier,
+          `业务界面统一使用弹窗（BusinessModal / ModalForm），不得引入 ${
+            forbidden.join('、') || specifier
+          }`,
+        );
+      }
       const resolved = resolveSpecifier(specifier, file);
       if (resolved.status === 'external' || resolved.status === 'out-of-scope')
         continue;

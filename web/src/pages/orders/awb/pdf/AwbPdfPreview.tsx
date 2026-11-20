@@ -1,6 +1,7 @@
 import { ReloadOutlined } from '@ant-design/icons';
-import { Alert, Button, Drawer } from 'antd';
+import { Alert, Button } from 'antd';
 import { useState } from 'react';
+import { BusinessModal } from '@/components/ui';
 import { registerOrderPdfFont } from '../../documents/pdf/font';
 import { PdfBlobView } from '../../documents/pdf/PdfBlobView';
 import { AwbPdfDocument } from './AwbPdfDocument';
@@ -43,13 +44,13 @@ export default function AwbPdfPreview({
   const [attempt, setAttempt] = useState(0);
   const error = validateAwbPdf(model);
   return (
-    <Drawer
+    <BusinessModal
       title={`${model.target} 预览 · ${model.outputKind === 'EXTERNAL_ARCHIVE' ? '登记资料归档' : '航空分运单'} · ${awbNumberSummary(model)}`}
       open={open}
       onClose={onClose}
-      size="90vw"
-      destroyOnHidden
-      extra={
+      size="FULL"
+      fullHeight
+      footer={
         <Button
           icon={<ReloadOutlined />}
           onClick={() => setAttempt((value) => value + 1)}
@@ -68,6 +69,6 @@ export default function AwbPdfPreview({
           />
         )
       )}
-    </Drawer>
+    </BusinessModal>
   );
 }

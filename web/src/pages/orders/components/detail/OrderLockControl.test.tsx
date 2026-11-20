@@ -24,7 +24,7 @@ vi.mock('@/services/roncin/orderLockService', () => ({
   orderLockServiceListOrderUnlockRequests: vi.fn(),
 }));
 
-vi.mock('./UnlockRequestHistoryDrawer', () => ({
+vi.mock('./UnlockRequestHistoryModal', () => ({
   default: () => null,
 }));
 

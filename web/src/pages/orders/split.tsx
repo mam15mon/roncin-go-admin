@@ -47,9 +47,9 @@ import {
 } from '@/services/roncin/seaOrderChangeService';
 import { isWriteResponse } from '@/utils/api';
 import { computeCanonicalSha256 } from '@/utils/hash';
-import CargoItemDrawer, {
-  type CargoItemDrawerRef,
-} from './components/drawers/CargoItemDrawer';
+import CargoItemModal, {
+  type CargoItemModalRef,
+} from './components/dialogs/CargoItemModal';
 import OrderPageHeader from './components/OrderPageHeader';
 import SplitAllocationSection from './components/split/SplitAllocationSection';
 import SplitAttachmentsAndNotesSection from './components/split/SplitAttachmentsAndNotesSection';
@@ -156,7 +156,7 @@ function SeaOrderSplitEditor() {
       activeOrderIdRef.current = '';
     };
   }, [orderId]);
-  const cargoItemDrawerRef = useRef<CargoItemDrawerRef>(null);
+  const cargoItemModalRef = useRef<CargoItemModalRef>(null);
   const access = useAccess();
   const canSplit = access.canOrder(OrderBusinessType.BUSINESS_TYPE_SE, 'split');
   const canReassign = access.canOrder(
@@ -1238,7 +1238,7 @@ function SeaOrderSplitEditor() {
                           !ensureSplitEditable()
                         )
                           return;
-                        cargoItemDrawerRef.current?.open({
+                        cargoItemModalRef.current?.open({
                           id: orderId,
                           orderNo: splitContext.orderNo,
                           businessType: OrderBusinessType.BUSINESS_TYPE_SE,
@@ -1362,9 +1362,9 @@ function SeaOrderSplitEditor() {
           </AsyncPopconfirm>
         </StickyFooterBar>
       </Spin>
-      <CargoItemDrawer
+      <CargoItemModal
         key={orderId}
-        ref={cargoItemDrawerRef}
+        ref={cargoItemModalRef}
         canCreate={!lockWritePolicy.disabled && canCreateCargo}
         canUpdate={
           !lockWritePolicy.disabled &&

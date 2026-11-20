@@ -33,7 +33,9 @@ beforeEach(() => {
 
 describe('航空 PDF Blob 生命周期', () => {
   it('预览下载打印共用同URL，关闭卸载回收', async () => {
-    const view = renderWithApp(<AwbPdfPreview {...initial} />);
+    const view = renderWithApp(<AwbPdfPreview {...initial} />, {
+      motion: false,
+    });
     expect(
       await screen.findByTitle('HAWB SAMPLE-HAWB-001 PDF 预览'),
     ).toHaveAttribute('src', 'about:blank#awb');
@@ -49,7 +51,9 @@ describe('航空 PDF Blob 生命周期', () => {
     ).not.toBeInTheDocument();
   });
   it('已保存正文、版本、真实主体和上层指纹变化分别销毁旧实例，失败不输出旧URL且可重试', async () => {
-    const view = renderWithApp(<AwbPdfPreview {...initial} />);
+    const view = renderWithApp(<AwbPdfPreview {...initial} />, {
+      motion: false,
+    });
     await screen.findByTitle('HAWB SAMPLE-HAWB-001 PDF 预览');
     for (const [index, model] of [
       { ...awbPdfSample, version: '8' },
@@ -67,7 +71,9 @@ describe('航空 PDF Blob 生命周期', () => {
     view.rerender(
       <AwbPdfPreview {...initial} fingerprint="template-updated" />,
     );
-    expect(await screen.findByText('PDF 生成失败，请重试。')).toBeVisible();
+    await waitFor(() =>
+      expect(screen.getByText('PDF 生成失败，请重试。')).toBeVisible(),
+    );
     expect(
       screen.queryByRole('link', { name: /打开打印/ }),
     ).not.toBeInTheDocument();
@@ -80,7 +86,9 @@ describe('航空 PDF Blob 生命周期', () => {
   });
   it('在生成中或主体消失时不保留旧下载，不支持字符明示且保留输入模型', async () => {
     state.pdf = { url: 'about:blank#old', loading: true, error: null };
-    const view = renderWithApp(<AwbPdfPreview {...initial} />);
+    const view = renderWithApp(<AwbPdfPreview {...initial} />, {
+      motion: false,
+    });
     expect(screen.getByRole('button', { name: /下载 PDF/ })).toBeDisabled();
     expect(
       screen.queryByTitle('HAWB SAMPLE-HAWB-001 PDF 预览'),
@@ -91,9 +99,11 @@ describe('航空 PDF Blob 生命周期', () => {
         model={{ ...awbPdfSample, issuerDisplayName: '' }}
       />,
     );
-    expect(
-      await screen.findByText('缺少真实签发主体资料，请补齐后输出。'),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.getByText('缺少真实签发主体资料，请补齐后输出。'),
+      ).toBeVisible(),
+    );
     await waitFor(() => expect(state.cleanup).toHaveBeenCalledOnce());
     view.rerender(
       <AwbPdfPreview
@@ -101,9 +111,9 @@ describe('航空 PDF Blob 生命周期', () => {
         model={{ ...awbPdfSample, content: { remarks: '😀' } }}
       />,
     );
-    expect(
-      await screen.findByText(/单证备注含暂不支持打印的字符/),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(screen.getByText(/单证备注含暂不支持打印的字符/)).toBeVisible(),
+    );
     expect(
       screen.queryByRole('link', { name: /下载 PDF/ }),
     ).not.toBeInTheDocument();

@@ -1,22 +1,22 @@
 import { renderWithApp } from '@root/tests/renderWithApp';
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SubEntityDrawerTemplateProps } from '@/components/ui/sub-entity-drawer/SubEntityDrawerTemplate';
+import type { SubEntityModalTemplateProps } from '@/components/ui/sub-entity-modal/SubEntityModalTemplate';
 import {
   orderContainerServiceAddContainer,
   orderContainerServiceRemoveContainer,
   orderContainerServiceUpdateContainer,
 } from '@/services/roncin/orderContainerService';
-import ContainerDrawer from './ContainerDrawer';
+import ContainerModal from './ContainerModal';
 
 const captured = vi.hoisted(() => ({ props: undefined as unknown }));
-vi.mock('@/components/ui/sub-entity-drawer', () => ({
-  SubEntityDrawerTemplate: (props: unknown) => {
+vi.mock('@/components/ui/sub-entity-modal', () => ({
+  SubEntityModalTemplate: (props: unknown) => {
     captured.props = props;
     return null;
   },
 }));
-vi.mock('./SeaSharedContainerDrawer', () => ({ default: () => null }));
+vi.mock('./SeaSharedContainerModal', () => ({ default: () => null }));
 vi.mock('@/services/roncin/orderContainerService', () => ({
   orderContainerServiceAddContainer: vi.fn(),
   orderContainerServiceUpdateContainer: vi.fn(),
@@ -46,7 +46,7 @@ describe('普通实际箱变更通知', () => {
     async (operation) => {
       const onChanged = vi.fn();
       renderWithApp(
-        <ContainerDrawer
+        <ContainerModal
           canCreate
           canUpdate
           canRemove
@@ -56,7 +56,7 @@ describe('普通实际箱变更通知', () => {
           hideSharedEntry
         />,
       );
-      const props = captured.props as SubEntityDrawerTemplateProps<
+      const props = captured.props as SubEntityModalTemplateProps<
         API.OrderContainer,
         API.Order,
         Values

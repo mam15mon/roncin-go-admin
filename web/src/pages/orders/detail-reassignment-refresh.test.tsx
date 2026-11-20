@@ -258,7 +258,7 @@ vi.mock('@/components/layout/tabCloseGuard', async (importOriginal) => ({
   isTabDirty: () => detailTestState.dirty,
 }));
 
-vi.mock('./components/drawers/SeaOrderReassignmentModal', () => ({
+vi.mock('./components/dialogs/SeaOrderReassignmentModal', () => ({
   default: ({
     open,
     onSuccess,

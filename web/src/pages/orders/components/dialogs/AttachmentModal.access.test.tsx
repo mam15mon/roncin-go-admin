@@ -4,18 +4,18 @@ import {
   api,
   attachment,
   fetchMock,
-  openDrawer,
+  openAttachmentModal,
   revokeURL,
   selectFile,
   submit,
-} from './AttachmentDrawer.fixtures';
+} from './AttachmentModal.fixtures';
 
 describe('订单附件访问与生命周期', () => {
   it('预览按受控 MIME 读取且关闭时释放 Blob URL，无管理权限也可查看', async () => {
     api.list.mockResolvedValueOnce({
       data: [{ ...attachment, mimeType: 'image/png' }],
     });
-    await openDrawer(false);
+    await openAttachmentModal(false);
     expect(
       screen.queryByRole('button', { name: /上传附件/ }),
     ).not.toBeInTheDocument();
@@ -40,7 +40,7 @@ describe('订单附件访问与生命周期', () => {
   });
 
   it('换单后忽略迟到的准备上传结果，不上传或登记到新订单', async () => {
-    const { container, ref } = await openDrawer();
+    const { container, ref } = await openAttachmentModal();
     let finish: (value: unknown) => void = () => {};
     api.prepare.mockImplementationOnce(
       () =>
@@ -71,7 +71,7 @@ describe('订单附件访问与生命周期', () => {
     api.list.mockResolvedValue({
       data: [{ ...attachment, mimeType: 'image/svg+xml', fileName: '图.svg' }],
     });
-    await openDrawer(false, '图.svg');
+    await openAttachmentModal(false, '图.svg');
     expect(
       screen.queryByRole('button', { name: /^预\s*览$/ }),
     ).not.toBeInTheDocument();

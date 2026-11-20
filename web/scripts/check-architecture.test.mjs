@@ -438,3 +438,26 @@ test('测试文件与生成物不参与产品边界检查，也不建立任何�
   expectClean(result.findings);
   assert.equal(result.scannedFiles, 1);
 });
+
+test('业务界面禁用抽屉：antd Drawer、ProComponents DrawerForm 与深路径导入均违规，弹窗放行', async () => {
+  const result = await scanFixture({
+    'src/pages/orders/detail.tsx': [
+      "import { Button, Drawer } from 'antd';",
+      "import { DrawerForm as Panel } from '@ant-design/pro-components';",
+      "import RawDrawer from 'antd/es/drawer';",
+      "export { Drawer as ReDrawer } from 'antd';",
+      "import { Modal } from 'antd';",
+      "import { ModalForm } from '@ant-design/pro-components';",
+      'export const x = [Button, Drawer, Panel, RawDrawer, Modal, ModalForm];',
+    ].join('\n'),
+  });
+  assert.equal(result.findings.length, 4);
+  for (const line of [1, 2, 3, 4]) {
+    expectFinding(
+      result.findings,
+      'src/pages/orders/detail.tsx',
+      line,
+      RULE.NO_DRAWER,
+    );
+  }
+});

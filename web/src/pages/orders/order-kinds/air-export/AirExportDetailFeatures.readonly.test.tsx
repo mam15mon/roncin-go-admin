@@ -10,7 +10,7 @@ import AirExportDetailFeatures from './AirExportDetailFeatures';
 vi.mock('@/router/history', () => ({ history: { push: vi.fn() } }));
 vi.mock('./AirCargoWorkspace', () => ({ default: () => null }));
 vi.mock('./AirTransportMaintenance', () => ({ default: () => null }));
-vi.mock('../../components/drawers/CargoItemDrawer', () => ({
+vi.mock('../../components/dialogs/CargoItemModal', () => ({
   default: () => null,
 }));
 

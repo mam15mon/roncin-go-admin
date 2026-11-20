@@ -9,7 +9,7 @@ import SeaExportDetailFeatures from './SeaExportDetailFeatures';
 vi.mock('@/services/roncin/seaOrderChangeService', () => ({
   seaOrderChangeServiceGetSeaOrderChangeActions: vi.fn(),
 }));
-vi.mock('../../components/drawers/SeaOrderReassignmentModal', () => ({
+vi.mock('../../components/dialogs/SeaOrderReassignmentModal', () => ({
   default: ({ open, disabled }: { open: boolean; disabled: boolean }) => (
     <output
       data-testid="资格门控"
@@ -18,14 +18,14 @@ vi.mock('../../components/drawers/SeaOrderReassignmentModal', () => ({
     />
   ),
 }));
-vi.mock('../../components/drawers/SeaTransportExecutionUpdateModal', () => ({
+vi.mock('../../components/dialogs/SeaTransportExecutionUpdateModal', () => ({
   default: () => null,
 }));
-vi.mock('../../components/drawers/SeaOrderChangeHistoryDrawer', () => ({
+vi.mock('../../components/dialogs/SeaOrderChangeHistoryModal', () => ({
   default: () => null,
   SeaOrderChangeHistorySection: () => null,
 }));
-vi.mock('../../components/drawers/SeaSharedContainerDrawer', () => ({
+vi.mock('../../components/dialogs/SeaSharedContainerModal', () => ({
   default: () => null,
 }));
 

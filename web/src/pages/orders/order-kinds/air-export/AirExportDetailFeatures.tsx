@@ -1,13 +1,13 @@
-import { Button, Drawer, Form, Space } from 'antd';
+import { Button, Form, Space } from 'antd';
 import { useRef, useState } from 'react';
-import { ResponsiveProTable } from '@/components/ui';
+import { BusinessModal, ResponsiveProTable } from '@/components/ui';
 import { history } from '@/router/history';
 import { airExportServiceListAirHouseWaybillVersions } from '@/services/roncin/airExportService';
 import { ensureListResponse } from '@/utils/api';
 import { formatDate } from '@/utils/format';
-import CargoItemDrawer, {
-  type CargoItemDrawerRef,
-} from '../../components/drawers/CargoItemDrawer';
+import CargoItemModal, {
+  type CargoItemModalRef,
+} from '../../components/dialogs/CargoItemModal';
 import { AirWaybillFields } from '../../templates/components/air/AirWaybillFields';
 import type { OrderDetailFeaturesProps } from '../types';
 import AirCargoWorkspace from './AirCargoWorkspace';
@@ -17,7 +17,7 @@ export default function AirExportDetailFeatures({
   context,
   children,
 }: OrderDetailFeaturesProps) {
-  const cargoRef = useRef<CargoItemDrawerRef>(null);
+  const cargoRef = useRef<CargoItemModalRef>(null);
   const [houseHistoryOpen, setHouseHistoryOpen] = useState(false);
   const masterId = context.order.airExport?.master?.id;
   const canRead = context.canOrder('read');
@@ -115,12 +115,11 @@ export default function AirExportDetailFeatures({
         overlays: (
           <>
             {hasHouse && canRead && (
-              <Drawer
+              <BusinessModal
                 title="本票分单历史"
                 open={houseHistoryOpen}
                 onClose={() => setHouseHistoryOpen(false)}
-                size={1000}
-                destroyOnHidden
+                size="XL"
               >
                 {houseHistoryOpen && (
                   <ResponsiveProTable<API.AirHouseWaybillVersion>
@@ -187,9 +186,9 @@ export default function AirExportDetailFeatures({
                     ]}
                   />
                 )}
-              </Drawer>
+              </BusinessModal>
             )}
-            <CargoItemDrawer
+            <CargoItemModal
               ref={cargoRef}
               canCreate={
                 context.canOrder('cargo_item.create') &&

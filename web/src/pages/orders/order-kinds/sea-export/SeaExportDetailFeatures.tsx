@@ -19,12 +19,12 @@ import { history } from '@/router/history';
 import { seaOrderChangeServiceGetSeaOrderChangeActions } from '@/services/roncin/seaOrderChangeService';
 import type { OrderRecordTab } from '../../components/detail/OrderAuditTimelineSection';
 import SameBatchOrdersSection from '../../components/detail/SameBatchOrdersSection';
-import SeaOrderChangeHistoryDrawer, {
+import SeaOrderChangeHistoryModal, {
   SeaOrderChangeHistorySection,
-} from '../../components/drawers/SeaOrderChangeHistoryDrawer';
-import SeaOrderReassignmentModal from '../../components/drawers/SeaOrderReassignmentModal';
-import SeaSharedContainerDrawer from '../../components/drawers/SeaSharedContainerDrawer';
-import SeaTransportExecutionUpdateModal from '../../components/drawers/SeaTransportExecutionUpdateModal';
+} from '../../components/dialogs/SeaOrderChangeHistoryModal';
+import SeaOrderReassignmentModal from '../../components/dialogs/SeaOrderReassignmentModal';
+import SeaSharedContainerModal from '../../components/dialogs/SeaSharedContainerModal';
+import SeaTransportExecutionUpdateModal from '../../components/dialogs/SeaTransportExecutionUpdateModal';
 import { SeaActualContainers } from '../../templates/components/sea/SeaActualContainers';
 import { seaVoyageMissingFields } from '../../templates/components/sea/sea-shared-voyage';
 import type {
@@ -107,8 +107,8 @@ export default function SeaExportDetailFeatures({
   const [reassignModalOpen, setReassignModalOpen] = useState(false);
   const reassignSynchronizingRef = useRef(false);
   const [voyageUpdateModalOpen, setVoyageUpdateModalOpen] = useState(false);
-  const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
-  const [sharedContainerDrawerOpen, setSharedContainerDrawerOpen] =
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [sharedContainerModalOpen, setSharedContainerModalOpen] =
     useState(false);
   const [sharedContainerTEId, setSharedContainerTEId] = useState<
     string | undefined
@@ -168,7 +168,7 @@ export default function SeaExportDetailFeatures({
           }
           setSharedContainerTEId(teId);
           setSharedContainerOrderId(orderId);
-          setSharedContainerDrawerOpen(true);
+          setSharedContainerModalOpen(true);
         },
       },
       ...(isExport
@@ -177,7 +177,7 @@ export default function SeaExportDetailFeatures({
               key: 'change-history',
               icon: <HistoryOutlined />,
               label: '拆票与改配历史',
-              onClick: () => setHistoryDrawerOpen(true),
+              onClick: () => setHistoryModalOpen(true),
             },
           ]
         : []),
@@ -281,7 +281,7 @@ export default function SeaExportDetailFeatures({
         content: (
           <SeaOrderChangeHistorySection
             orderId={orderId}
-            onOpenAll={() => setHistoryDrawerOpen(true)}
+            onOpenAll={() => setHistoryModalOpen(true)}
             onTotalChange={setChangeHistoryTotal}
           />
         ),
@@ -366,7 +366,7 @@ export default function SeaExportDetailFeatures({
           if (!canOrder('container.read') || !teId) return;
           setSharedContainerTEId(teId);
           setSharedContainerOrderId(orderId);
-          setSharedContainerDrawerOpen(true);
+          setSharedContainerModalOpen(true);
         }}
       />
     ),
@@ -413,19 +413,19 @@ export default function SeaExportDetailFeatures({
           }}
           searchLocations={searchLocations}
         />
-        <SeaOrderChangeHistoryDrawer
+        <SeaOrderChangeHistoryModal
           orderId={orderId}
-          open={historyDrawerOpen}
-          onClose={() => setHistoryDrawerOpen(false)}
+          open={historyModalOpen}
+          onClose={() => setHistoryModalOpen(false)}
         />
-        <SeaSharedContainerDrawer
+        <SeaSharedContainerModal
           key={`shared-container:${orderId}:${sharedContainerTEId ?? ''}`}
           open={
-            sharedContainerDrawerOpen &&
+            sharedContainerModalOpen &&
             sharedContainerOrderId === orderId &&
             !!sharedContainerTEId
           }
-          onClose={() => setSharedContainerDrawerOpen(false)}
+          onClose={() => setSharedContainerModalOpen(false)}
           transportExecutionId={sharedContainerTEId}
           orderId={orderId}
           orderNo={order.orderNo}

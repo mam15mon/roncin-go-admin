@@ -16,7 +16,8 @@
    验证：`vitest run src/pages/orders src/components/ui`、tsc、浏览器（海运出口与空运出口详情）。提交。
 4. **客商档案 + 检查 + 规范**：`partner-secondary` 改弹窗；`check-architecture` 规则与用例；
    删 `DRAWER_SIZE`；更新组件规范与能力导航。验证：`check:architecture`、tsc。提交。
-5. **收尾**：`pnpm run check:web`，浏览器抽查各批，归档任务。
+5. **提示收纳**：见 prd 追加需求，按区域分批改，定向测试 + 浏览器抽查。
+6. **收尾**：浏览器抽查各批，归档任务（按用户要求不跑全量门禁）。
 
 ## 验证命令
 

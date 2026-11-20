@@ -4,9 +4,9 @@ import { useRef } from 'react';
 import { ShipmentType } from '@/enums.generated';
 import { orderContainerServiceListContainers } from '@/services/roncin/orderContainerService';
 import { trimDecimal } from '@/utils/format';
-import ContainerDrawer, {
-  type ContainerDrawerRef,
-} from '../../../components/drawers/ContainerDrawer';
+import ContainerModal, {
+  type ContainerModalRef,
+} from '../../../components/dialogs/ContainerModal';
 import type { OrderDetailFeaturesContext } from '../../../order-kinds/types';
 
 /** 实际箱仅维护独占箱摘要；共享箱不混入本票总量，不触发整票表单回填。 */
@@ -26,7 +26,7 @@ export function SeaActualContainers({
     containerSpecOptions,
   } = context;
   const client = useQueryClient();
-  const drawerRef = useRef<ContainerDrawerRef | null>(null);
+  const containerModalRef = useRef<ContainerModalRef | null>(null);
   const canRead = canOrder('container.read');
   const queryKey = [
     'orders',
@@ -112,9 +112,9 @@ export function SeaActualContainers({
       ) : null}
       <Space wrap>
         <Button
-          // 只打开查看入口；箱写入能力由 Drawer 权限独立约束。
+          // 只打开查看入口；箱写入能力由集装箱弹窗权限独立约束。
           disabled={false}
-          onClick={() => drawerRef.current?.open(order)}
+          onClick={() => containerModalRef.current?.open(order)}
         >
           普通实际箱
         </Button>
@@ -136,8 +136,8 @@ export function SeaActualContainers({
           {businessWriteBlockedReason}
         </Typography.Text>
       ) : null}
-      <ContainerDrawer
-        ref={drawerRef}
+      <ContainerModal
+        ref={containerModalRef}
         canCreate={writable && canOrder('container.create')}
         canUpdate={writable && canOrder('container.update')}
         canRemove={writable && canOrder('container.delete')}

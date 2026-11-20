@@ -100,7 +100,7 @@ it('退关只读入口可查看v1、v2和改单事件，写操作仍禁用', asy
     ],
     total: '1',
   });
-  renderWithApp(<Harness />);
+  renderWithApp(<Harness />, { motion: false });
   fireEvent.click(await screen.findByRole('tab', { name: /主单 \(MBL\)/ }));
   const main = await screen.findByRole('tabpanel', { name: /主单/ });
   const mainHistory = within(main).getByRole('button', { name: /版本与事件/ });
@@ -108,12 +108,12 @@ it('退关只读入口可查看v1、v2和改单事件，写操作仍禁用', asy
   expect(within(main).getByRole('button', { name: /单\s*改/ })).toBeDisabled();
   expect(within(main).getByRole('button', { name: /作废/ })).toBeDisabled();
   fireEvent.click(mainHistory);
-  const drawer = await screen.findByRole('dialog', {
+  const dialog = await screen.findByRole('dialog', {
     name: /MBL001.*不可变版本与事件/,
   });
-  expect(await within(drawer).findByText('v2')).toBeVisible();
-  expect(await within(drawer).findByText('v1')).toBeVisible();
-  expect(await within(drawer).findByText('退关前更正发货人')).toBeVisible();
+  expect(await within(dialog).findByText('v2')).toBeVisible();
+  expect(await within(dialog).findByText('v1')).toBeVisible();
+  expect(await within(dialog).findByText('退关前更正发货人')).toBeVisible();
   await waitFor(() =>
     expect(historyMocks.versions).toHaveBeenCalledWith(
       {
@@ -127,6 +127,6 @@ it('退关只读入口可查看v1、v2和改单事件，写操作仍禁用', asy
       }),
     ),
   );
-  fireEvent.click(within(drawer).getAllByRole('button', { name: '展开行' })[1]);
-  expect(await within(drawer).findByText(/原发货人/)).toBeVisible();
+  fireEvent.click(within(dialog).getAllByRole('button', { name: '展开行' })[1]);
+  expect(await within(dialog).findByText(/原发货人/)).toBeVisible();
 });

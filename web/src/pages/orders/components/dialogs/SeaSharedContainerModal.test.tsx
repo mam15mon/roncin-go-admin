@@ -12,7 +12,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAnyDirtyTabKey } from '@/components/layout/tabCloseGuard';
 import * as service from '@/services/roncin/seaSharedContainerService';
-import SeaSharedContainerDrawer from './SeaSharedContainerDrawer';
+import SeaSharedContainerModal from './SeaSharedContainerModal';
 
 function render(ui: React.ReactElement) {
   const client = createTestQueryClient();
@@ -31,7 +31,7 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-describe('SeaSharedContainerDrawer', () => {
+describe('SeaSharedContainerModal', () => {
   const balancedContainer: API.SeaSharedContainer = {
     id: 'cntr-shared-1',
     organizationId: 'org-1',
@@ -160,7 +160,7 @@ describe('SeaSharedContainerDrawer', () => {
   const renderDrawer = (props: Record<string, unknown> = {}) =>
     render(
       <App>
-        <SeaSharedContainerDrawer
+        <SeaSharedContainerModal
           open={true}
           onClose={() => {}}
           transportExecutionId="te-123"
@@ -218,7 +218,7 @@ describe('SeaSharedContainerDrawer', () => {
   it('未关联实际运输执行时展示阻断提示', () => {
     render(
       <App>
-        <SeaSharedContainerDrawer
+        <SeaSharedContainerModal
           open={true}
           onClose={() => {}}
           transportExecutionId={undefined}
@@ -455,7 +455,7 @@ describe('SeaSharedContainerDrawer', () => {
     // 切换到上下文 B
     rerender(
       <App>
-        <SeaSharedContainerDrawer
+        <SeaSharedContainerModal
           open={true}
           onClose={() => {}}
           transportExecutionId="te-b"

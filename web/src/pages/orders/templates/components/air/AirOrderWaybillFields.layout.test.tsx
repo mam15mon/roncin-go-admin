@@ -17,7 +17,9 @@ describe('航空订单正文常用布局', () => {
       '5',
     );
     expect(screen.queryByRole('textbox', { name: '第二通知人' })).toBeNull();
-    fireEvent.click(screen.getByText('第二通知人 (Second Notify Party) · 已填写'));
+    fireEvent.click(
+      screen.getByText('第二通知人 (Second Notify Party) · 已填写'),
+    );
     fireEvent.change(screen.getByRole('textbox', { name: '第二通知人' }), {
       target: { value: '' },
     });

@@ -1,7 +1,7 @@
 import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import UnlockRequestHistoryDrawer from './UnlockRequestHistoryDrawer';
+import UnlockRequestHistoryModal from './UnlockRequestHistoryModal';
 
 const list = vi.hoisted(() => vi.fn());
 vi.mock('@/services/roncin/orderLockService', () => ({
@@ -26,7 +26,7 @@ describe('解锁历史查询', () => {
       data: { items: [{ id: 'request-1', status: 'PENDING_APPROVAL' }] },
     });
     const view = renderWithClient(
-      <UnlockRequestHistoryDrawer open orderId="order-1" onClose={() => {}} />,
+      <UnlockRequestHistoryModal open orderId="order-1" onClose={() => {}} />,
     );
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5);
@@ -51,7 +51,7 @@ describe('解锁历史查询', () => {
     });
     expect(list).toHaveBeenCalledTimes(3);
     view.rerender(
-      <UnlockRequestHistoryDrawer
+      <UnlockRequestHistoryModal
         open={false}
         orderId="order-1"
         onClose={() => {}}
@@ -73,12 +73,12 @@ describe('解锁历史查询', () => {
       .mockReturnValueOnce(old.promise)
       .mockResolvedValue({ success: true, data: { items: [] } });
     const view = renderWithClient(
-      <UnlockRequestHistoryDrawer open orderId="order-1" onClose={() => {}} />,
+      <UnlockRequestHistoryModal open orderId="order-1" onClose={() => {}} />,
     );
     await waitFor(() => expect(list).toHaveBeenCalledOnce());
     const signal = list.mock.calls[0][1].signal as AbortSignal;
     view.rerender(
-      <UnlockRequestHistoryDrawer
+      <UnlockRequestHistoryModal
         open={false}
         orderId="order-1"
         onClose={() => {}}
@@ -86,7 +86,7 @@ describe('解锁历史查询', () => {
     );
     expect(signal.aborted).toBe(true);
     view.rerender(
-      <UnlockRequestHistoryDrawer open orderId="order-1" onClose={() => {}} />,
+      <UnlockRequestHistoryModal open orderId="order-1" onClose={() => {}} />,
     );
     expect(await screen.findByText('暂无解锁申请')).toBeInTheDocument();
     expect(list).toHaveBeenCalledTimes(2);
@@ -111,7 +111,7 @@ describe('解锁历史查询', () => {
   it('undefined 响应保留失败展示，不当成无申请', async () => {
     list.mockResolvedValue(undefined);
     renderWithClient(
-      <UnlockRequestHistoryDrawer open orderId="order-1" onClose={() => {}} />,
+      <UnlockRequestHistoryModal open orderId="order-1" onClose={() => {}} />,
     );
     expect(await screen.findByRole('alert')).toHaveTextContent(
       '加载解锁审批记录失败',

@@ -4,7 +4,7 @@ import type {
   ProColumns,
   ProFormInstance,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Drawer, Space, Typography } from 'antd';
+import { Alert, App, Button, Space, Typography } from 'antd';
 import {
   forwardRef,
   useEffect,
@@ -14,6 +14,7 @@ import {
 } from 'react';
 import {
   AsyncPopconfirm,
+  BusinessModal,
   GuardedModalForm,
   ProFormSearchableSelect,
   ResponsiveProTable as ProTable,
@@ -68,7 +69,7 @@ const AbnormalCasePanel = forwardRef<
   const actionRef = useRef<ActionType | undefined>(undefined);
   const formRef = useRef<ProFormInstance | undefined>(undefined);
   const { message } = App.useApp();
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [order, setOrder] = useState<API.Order>();
 
@@ -78,7 +79,7 @@ const AbnormalCasePanel = forwardRef<
 
   useEffect(() => {
     if (!canRead) {
-      setDrawerOpen(false);
+      setPanelOpen(false);
       setModalOpen(false);
       setOrder(undefined);
     }
@@ -94,7 +95,7 @@ const AbnormalCasePanel = forwardRef<
     open: (record) => {
       if (!canRead) return;
       setOrder(record);
-      setDrawerOpen(true);
+      setPanelOpen(true);
     },
   }));
 
@@ -248,18 +249,17 @@ const AbnormalCasePanel = forwardRef<
 
   return (
     <>
-      <Drawer
+      <BusinessModal
         title={
           order ? `订单异常协同 - ${order.orderNo || order.id}` : '订单异常协同'
         }
-        open={drawerOpen}
+        open={panelOpen}
         onClose={() => {
-          setDrawerOpen(false);
+          setPanelOpen(false);
           setModalOpen(false);
           setOrder(undefined);
         }}
-        size={920}
-        destroyOnHidden
+        size="XL"
       >
         {businessWriteBlockedReason && (
           <Alert
@@ -309,7 +309,7 @@ const AbnormalCasePanel = forwardRef<
             ]}
           />
         )}
-      </Drawer>
+      </BusinessModal>
 
       <GuardedModalForm<AbnormalCaseFormValues>
         title="标记订单异常"

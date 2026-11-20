@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import {
   Alert,
   Descriptions,
-  Drawer,
   Empty,
   Listy,
   Space,
@@ -12,6 +11,7 @@ import {
 } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef } from 'react';
+import { BusinessModal } from '@/components/ui';
 import { usePageForeground } from '@/hooks/usePageForeground';
 import { orderLockServiceListOrderUnlockRequests } from '@/services/roncin/orderLockService';
 
@@ -92,7 +92,7 @@ type Props = {
   onClose: () => void;
 };
 
-export default function UnlockRequestHistoryDrawer({
+export default function UnlockRequestHistoryModal({
   open,
   orderId,
   onClose,
@@ -131,13 +131,7 @@ export default function UnlockRequestHistoryDrawer({
   const error = query.error?.message;
 
   return (
-    <Drawer
-      title="解锁记录"
-      size={600}
-      open={open}
-      onClose={onClose}
-      destroyOnHidden
-    >
+    <BusinessModal title="解锁记录" size="MD" open={open} onClose={onClose}>
       {error && (
         <Alert
           style={{ marginBottom: 16 }}
@@ -232,6 +226,6 @@ export default function UnlockRequestHistoryDrawer({
           />
         )}
       </Spin>
-    </Drawer>
+    </BusinessModal>
   );
 }

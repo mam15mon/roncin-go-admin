@@ -5,7 +5,6 @@ import {
   Button,
   Col,
   Descriptions,
-  Drawer,
   Empty,
   Listy,
   Modal,
@@ -16,7 +15,7 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import React, { useEffect, useState } from 'react';
-import { DRAWER_SIZE, ResponsiveTable as Table } from '@/components/ui';
+import { BusinessModal, ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { history } from '@/router/history';
 import {
@@ -182,14 +181,14 @@ export const SeaOrderChangeHistorySection: React.FC<
   );
 };
 
-interface SeaOrderChangeHistoryDrawerProps {
+interface SeaOrderChangeHistoryModalProps {
   orderId: string;
   open: boolean;
   onClose: () => void;
 }
 
-export const SeaOrderChangeHistoryDrawer: React.FC<
-  SeaOrderChangeHistoryDrawerProps
+export const SeaOrderChangeHistoryModal: React.FC<
+  SeaOrderChangeHistoryModalProps
 > = ({ orderId, open, onClose }) => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -323,12 +322,11 @@ export const SeaOrderChangeHistoryDrawer: React.FC<
 
   return (
     <>
-      <Drawer
+      <BusinessModal
         title="拆票与改配历史事件"
         open={open}
         onClose={onClose}
-        size={DRAWER_SIZE.MD}
-        destroyOnHidden
+        size="XL"
       >
         <div
           style={{
@@ -356,7 +354,7 @@ export const SeaOrderChangeHistoryDrawer: React.FC<
             },
           }}
         />
-      </Drawer>
+      </BusinessModal>
 
       <Modal
         title="变更事件前后快照详情"
@@ -483,4 +481,4 @@ export const SeaOrderChangeHistoryDrawer: React.FC<
   );
 };
 
-export default SeaOrderChangeHistoryDrawer;
+export default SeaOrderChangeHistoryModal;

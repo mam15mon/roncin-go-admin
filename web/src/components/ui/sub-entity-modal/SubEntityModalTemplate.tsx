@@ -4,7 +4,7 @@ import type {
   ProColumns,
   ProFormInstance,
 } from '@ant-design/pro-components';
-import { App, Button, Drawer, Space } from 'antd';
+import { App, Button, Space } from 'antd';
 import React, {
   forwardRef,
   type ReactNode,
@@ -15,10 +15,12 @@ import React, {
 import { GuardedModalForm } from '@/components/ui/GuardedModalForm';
 import { isWriteResponse, toTableRequest } from '@/utils/api';
 import { AsyncPopconfirm } from '../async-popconfirm';
+import { BusinessModal } from '../business-modal';
 import { useColumnSettings } from '../column-settings';
+import type { ModalSizeKey } from '../dialog-sizes';
 import { ResponsiveProTable } from '../responsive-table';
 
-export type SubEntityDrawerRef<
+export type SubEntityModalRef<
   TParent extends { id?: string | number } = { id?: string | number },
 > = {
   open: (parent: TParent) => void;
@@ -26,14 +28,15 @@ export type SubEntityDrawerRef<
   reload: () => void;
 };
 
-export interface SubEntityDrawerTemplateProps<
+export interface SubEntityModalTemplateProps<
   TItem extends { id?: string | number },
   TParent extends { id?: string | number } = { id?: string | number },
   TFormValues = Record<string, unknown>,
 > {
   entityName: string;
-  drawerTitle?: string | ((parent?: TParent) => ReactNode);
-  drawerWidth?: number | string;
+  title?: string | ((parent?: TParent) => ReactNode);
+  /** 列表弹窗宽度档位，默认 XL。 */
+  size?: ModalSizeKey;
   canCreate?: boolean;
   canUpdate?: boolean;
   canRemove?: boolean;
@@ -69,15 +72,15 @@ export interface SubEntityDrawerTemplateProps<
   columnSettingsKey?: string;
 }
 
-export function SubEntityDrawerTemplateInner<
+export function SubEntityModalTemplateInner<
   TItem extends { id?: string | number },
   TParent extends { id?: string | number } = { id?: string | number },
   TFormValues = Record<string, unknown>,
 >(
   {
     entityName,
-    drawerTitle,
-    drawerWidth = 920,
+    title,
+    size = 'XL',
     canCreate = true,
     canUpdate = true,
     canRemove = true,
@@ -94,14 +97,14 @@ export function SubEntityDrawerTemplateInner<
     onOpen,
     extraToolbar,
     columnSettingsKey,
-  }: SubEntityDrawerTemplateProps<TItem, TParent, TFormValues>,
-  ref: React.ForwardedRef<SubEntityDrawerRef<TParent>>,
+  }: SubEntityModalTemplateProps<TItem, TParent, TFormValues>,
+  ref: React.ForwardedRef<SubEntityModalRef<TParent>>,
 ) {
   const { message } = App.useApp();
   const actionRef = useRef<ActionType | undefined>(undefined);
   const formRef = useRef<ProFormInstance | undefined>(undefined);
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [parentRecord, setParentRecord] = useState<TParent>();
   const [editingItem, setEditingItem] = useState<TItem>();
@@ -109,11 +112,11 @@ export function SubEntityDrawerTemplateInner<
   useImperativeHandle(ref, () => ({
     open: (parent: TParent) => {
       setParentRecord(parent);
-      setDrawerOpen(true);
+      setListOpen(true);
       onOpen?.(parent);
     },
     close: () => {
-      setDrawerOpen(false);
+      setListOpen(false);
       setParentRecord(undefined);
     },
     reload: () => {
@@ -201,24 +204,23 @@ export function SubEntityDrawerTemplateInner<
   });
 
   const computedTitle = React.useMemo(() => {
-    if (typeof drawerTitle === 'function') {
-      return drawerTitle(parentRecord);
+    if (typeof title === 'function') {
+      return title(parentRecord);
     }
-    if (drawerTitle) return drawerTitle;
+    if (title) return title;
     return `${entityName}管理`;
-  }, [drawerTitle, entityName, parentRecord]);
+  }, [title, entityName, parentRecord]);
 
   return (
     <>
-      <Drawer
+      <BusinessModal
         title={computedTitle}
-        open={drawerOpen}
+        open={listOpen}
+        size={size}
         onClose={() => {
-          setDrawerOpen(false);
+          setListOpen(false);
           setParentRecord(undefined);
         }}
-        size={typeof drawerWidth === 'number' ? drawerWidth : 920}
-        destroyOnHidden
       >
         {parentRecord && (
           <ResponsiveProTable<TItem>
@@ -253,7 +255,7 @@ export function SubEntityDrawerTemplateInner<
             ]}
           ></ResponsiveProTable>
         )}
-      </Drawer>
+      </BusinessModal>
 
       <GuardedModalForm<TFormValues>
         guardIdentity={editingItem}
@@ -300,16 +302,16 @@ export function SubEntityDrawerTemplateInner<
   );
 }
 
-export const SubEntityDrawerTemplate = forwardRef(
-  SubEntityDrawerTemplateInner,
+export const SubEntityModalTemplate = forwardRef(
+  SubEntityModalTemplateInner,
 ) as <
   TItem extends { id?: string | number },
   TParent extends { id?: string | number } = { id?: string | number },
   TFormValues = Record<string, unknown>,
 >(
-  props: SubEntityDrawerTemplateProps<TItem, TParent, TFormValues> & {
-    ref?: React.ForwardedRef<SubEntityDrawerRef<TParent>>;
+  props: SubEntityModalTemplateProps<TItem, TParent, TFormValues> & {
+    ref?: React.ForwardedRef<SubEntityModalRef<TParent>>;
   },
 ) => React.ReactElement;
 
-export default SubEntityDrawerTemplate;
+export default SubEntityModalTemplate;

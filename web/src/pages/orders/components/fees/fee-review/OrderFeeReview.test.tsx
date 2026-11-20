@@ -11,7 +11,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { OrderFeeDirection } from '@/enums.generated';
 import { orderFeeServiceGetOrderFeeReview } from '@/services/roncin/orderFeeService';
 import { orderLockServiceGetOrderLockState } from '@/services/roncin/orderLockService';
-import { OrderFeeReviewDrawer, OrderFeeReviewSection } from './OrderFeeReview';
+import { OrderFeeReviewModal, OrderFeeReviewSection } from './OrderFeeReview';
 
 vi.mock('@/services/roncin/orderFeeService', () => ({
   orderFeeServiceGetOrderFeeReview: vi.fn(),
@@ -34,7 +34,7 @@ function reviewResponse(orderId: string, fees: API.OrderFee[] = []) {
 function drawer(orderId?: string) {
   return (
     <ConfigProvider theme={{ token: { motion: false } }}>
-      <OrderFeeReviewDrawer
+      <OrderFeeReviewModal
         orderId={orderId}
         onClose={vi.fn()}
         onChanged={vi.fn()}

@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest';
 import {
   api,
   fetchMock,
-  openDrawer,
+  openAttachmentModal,
   selectFile,
   submit,
-} from './AttachmentDrawer.fixtures';
+} from './AttachmentModal.fixtures';
 
 describe('订单附件上传', () => {
   it('类型默认其他，直接选文件即可上传，成功后刷新', async () => {
-    const { container } = await openDrawer();
+    const { container } = await openAttachmentModal();
     const file = await selectFile(container);
     expect(
       screen.queryByLabelText('对象存储键 (Object Key)'),
@@ -40,7 +40,7 @@ describe('订单附件上传', () => {
   });
 
   it('从下拉选择类型，上传失败保留选择与文件，重试可成功', async () => {
-    const { container } = await openDrawer();
+    const { container } = await openAttachmentModal();
     fetchMock.mockRejectedValueOnce(new Error('不可显示的签名 URL'));
     await selectFile(container);
     fireEvent.mouseDown(screen.getByLabelText('文档类型'));
@@ -68,7 +68,7 @@ describe('订单附件上传', () => {
   });
 
   it('文件上传成功但登记失败时重用授权，不重复上传', async () => {
-    const { container } = await openDrawer();
+    const { container } = await openAttachmentModal();
     api.register.mockResolvedValueOnce(undefined);
     await selectFile(container);
     await submit();

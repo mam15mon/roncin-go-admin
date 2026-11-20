@@ -51,7 +51,8 @@ export function PdfBlobView({
           title={title}
           style={{
             width: '100%',
-            height: 'calc(100vh - 190px)',
+            // 预览弹窗居中且不限内容区高度：扣除弹窗上下留白、标题、工具条与底栏。
+            height: 'calc(100vh - 300px)',
             border: '1px solid #f0f0f0',
           }}
         />

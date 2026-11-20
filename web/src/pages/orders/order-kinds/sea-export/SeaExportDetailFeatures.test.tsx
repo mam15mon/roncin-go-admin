@@ -29,7 +29,7 @@ vi.mock('@/services/roncin/orderService', () => ({
   orderServiceListSameBatchOrders: mockListSameBatchOrders,
 }));
 
-vi.mock('../../components/drawers/SeaOrderReassignmentModal', () => ({
+vi.mock('../../components/dialogs/SeaOrderReassignmentModal', () => ({
   default: ({
     open,
     onSuccess,
@@ -51,15 +51,15 @@ vi.mock('../../components/drawers/SeaOrderReassignmentModal', () => ({
   ),
 }));
 
-vi.mock('../../components/drawers/SeaTransportExecutionUpdateModal', () => ({
+vi.mock('../../components/dialogs/SeaTransportExecutionUpdateModal', () => ({
   default: ({ open }: { open: boolean }) => (
     <div data-testid="voyage-modal">{String(open)}</div>
   ),
 }));
 
-vi.mock('../../components/drawers/SeaOrderChangeHistoryDrawer', () => ({
+vi.mock('../../components/dialogs/SeaOrderChangeHistoryModal', () => ({
   default: ({ open }: { open: boolean }) => (
-    <div data-testid="history-drawer">{String(open)}</div>
+    <div data-testid="history-modal">{String(open)}</div>
   ),
   SeaOrderChangeHistorySection: ({
     onTotalChange,
@@ -79,7 +79,7 @@ vi.mock('../../components/drawers/SeaOrderChangeHistoryDrawer', () => ({
   ),
 }));
 
-vi.mock('../../components/drawers/SeaSharedContainerDrawer', () => ({
+vi.mock('../../components/dialogs/SeaSharedContainerModal', () => ({
   default: ({
     open,
     transportExecutionId,
@@ -89,7 +89,7 @@ vi.mock('../../components/drawers/SeaSharedContainerDrawer', () => ({
     transportExecutionId?: string;
     orderId: string;
   }) => (
-    <div data-testid="shared-container-drawer">
+    <div data-testid="shared-container-modal">
       {String(open)}|{orderId}|{transportExecutionId ?? ''}
     </div>
   ),
@@ -409,7 +409,7 @@ describe('SeaExportDetailFeatures', () => {
 
     await screen.findByRole('menuitem', { name: /拆票/ });
     fireEvent.click(screen.getByRole('button', { name: '触发共享箱工作台' }));
-    expect(screen.getByTestId('shared-container-drawer')).toHaveTextContent(
+    expect(screen.getByTestId('shared-container-modal')).toHaveTextContent(
       'false|ord-1|',
     );
   });
@@ -419,7 +419,7 @@ describe('SeaExportDetailFeatures', () => {
 
     await screen.findByRole('menuitem', { name: /拆票/ });
     fireEvent.click(screen.getByRole('button', { name: '触发共享箱工作台' }));
-    expect(screen.getByTestId('shared-container-drawer')).toHaveTextContent(
+    expect(screen.getByTestId('shared-container-modal')).toHaveTextContent(
       'true|ord-1|TE-1',
     );
 
@@ -437,7 +437,7 @@ describe('SeaExportDetailFeatures', () => {
     );
 
     await waitFor(() =>
-      expect(screen.getByTestId('shared-container-drawer')).toHaveTextContent(
+      expect(screen.getByTestId('shared-container-modal')).toHaveTextContent(
         'false|ord-2|',
       ),
     );
