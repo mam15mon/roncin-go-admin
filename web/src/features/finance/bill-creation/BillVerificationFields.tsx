@@ -5,7 +5,6 @@ import {
 } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Alert,
   Button,
   Card,
   Checkbox,
@@ -21,7 +20,11 @@ import {
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 import { useAccess } from '@/app/access';
-import { CollapsibleNotesField, SectionCard } from '@/components/ui';
+import {
+  CollapsibleNotesField,
+  ReasonButton,
+  SectionCard,
+} from '@/components/ui';
 import { paymentMethodOptions } from '@/features/finance/cashflow-entry';
 import { settlementServiceListVerificationCashflowCandidates } from '@/services/roncin/settlementService';
 import { formatAmount } from '@/utils/format';
@@ -132,14 +135,6 @@ export default function BillVerificationFields({
           </Button>
         </Tooltip>
       </div>
-      {!hasInvoice && (
-        <Alert
-          type="info"
-          showIcon
-          title="请先在本组登记发票，再添加同次核销。已有核销输入会保留，补齐发票后可继续提交。"
-          style={{ marginBottom: 12 }}
-        />
-      )}
       <Form.List
         name={['groups', groupKey, 'verifications']}
         rules={[
@@ -381,8 +376,12 @@ export default function BillVerificationFields({
               </Card>
             ))}
             <Form.ErrorList errors={errors} />
-            <Button
-              disabled={!hasInvoice}
+            <ReasonButton
+              disabledReason={
+                hasInvoice
+                  ? undefined
+                  : '请先在本组登记发票，再添加同次核销。已有核销输入会保留，补齐发票后可继续提交。'
+              }
               icon={<PlusOutlined />}
               onClick={() =>
                 add({
@@ -397,7 +396,7 @@ export default function BillVerificationFields({
               }
             >
               添加同次核销
-            </Button>
+            </ReasonButton>
           </>
         )}
       </Form.List>

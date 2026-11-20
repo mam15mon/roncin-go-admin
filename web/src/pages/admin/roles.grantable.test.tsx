@@ -77,6 +77,8 @@ vi.mock('@ant-design/pro-components', () => ({
 }));
 
 vi.mock('@/components/ui', async () => ({
+  HintTip: (await import('@/components/ui/hint-tip')).HintTip,
+  ReasonButton: (await import('@/components/ui/hint-tip')).ReasonButton,
   GuardedModalForm: (await import('@/components/ui/GuardedModalForm'))
     .GuardedModalForm,
   ResponsiveProTable: (await import('@ant-design/pro-components')).ProTable,

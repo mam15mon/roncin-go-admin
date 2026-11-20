@@ -6,11 +6,11 @@ import {
   ProFormText,
   ProFormTextArea,
 } from '@ant-design/pro-components';
-import { Alert } from 'antd';
 import dayjs from 'dayjs';
 import React from 'react';
 import {
   GuardedModalForm,
+  HintTip,
   MODAL_SIZE,
   ProFormSearchableSelect,
 } from '@/components/ui';
@@ -49,7 +49,18 @@ export default function CommissionRuleFormModal({
       formRef={formRef}
       dateFormatter={false}
       key={editingRule?.id || 'new-rule'}
-      title={editingRule ? '编辑提成方案' : '新建提成方案'}
+      title={
+        <>
+          {editingRule ? '编辑提成方案' : '新建提成方案'}
+          {editingRule?.legacyReadonly ? (
+            <HintTip
+              tone="warning"
+              title="迁移前历史旧规则为只读"
+              content="该规则没有任何员工分配且已停用，不能编辑或重新启用；请复制为新方案并重新分配员工。"
+            />
+          ) : null}
+        </>
+      }
       open={open}
       width={MODAL_SIZE.MD}
       modalProps={{
@@ -70,15 +81,6 @@ export default function CommissionRuleFormModal({
       }}
       onFinish={onFinish}
     >
-      {editingRule?.legacyReadonly && (
-        <Alert
-          type="warning"
-          showIcon
-          style={{ marginBottom: 16 }}
-          title="迁移前历史旧规则为只读"
-          description="该规则没有任何员工分配且已停用，不能编辑或重新启用；请复制为新方案并重新分配员工。"
-        />
-      )}
       <ProFormText
         name="name"
         label="方案名称"

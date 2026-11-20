@@ -87,7 +87,10 @@ describe('登记弹窗', () => {
         />
       </NoMotion>,
     );
-    expect(screen.getByText('当前公司或权限不允许登记')).toBeInTheDocument();
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '暂不能保存' }));
+    expect(
+      await screen.findByText('当前公司或权限不允许登记'),
+    ).toBeInTheDocument();
     submitRegistration();
     expect(mocks.candidates).not.toHaveBeenCalled();
     expect(mocks.profiles).not.toHaveBeenCalled();

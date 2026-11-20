@@ -1,12 +1,13 @@
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { ProFormDigit, ProFormTextArea } from '@ant-design/pro-components';
-import { Alert, App } from 'antd';
+import { App } from 'antd';
 import React, { useRef, useState } from 'react';
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import {
   CollapsibleNotesField,
   GuardedModalForm,
+  HintTip,
   MODAL_SIZE,
   ProFormSearchableSelect,
 } from '@/components/ui';
@@ -44,7 +45,15 @@ export default function CommissionAdjustmentModal({
     <GuardedModalForm<AdjustmentValues>
       guardIdentity={detail?.id}
       formRef={formRef}
-      title={`新增提成调整${detail?.commissionNo ? ` · ${detail.commissionNo}` : ''}`}
+      title={
+        <>
+          {`新增提成调整${detail?.commissionNo ? ` · ${detail.commissionNo}` : ''}`}
+          <HintTip
+            title="原始提成不会被修改"
+            content="请选择产生差异的具体订单。增提或冲减会形成独立编号，并保留确认、发放/扣回和取消轨迹。冲减金额不能使有效提成小于零。"
+          />
+        </>
+      }
       open={open}
       width={MODAL_SIZE.MD}
       disabled={!canManage}
@@ -80,13 +89,6 @@ export default function CommissionAdjustmentModal({
         }
       }}
     >
-      <Alert
-        type="warning"
-        showIcon
-        title="原始提成不会被修改"
-        description="请选择产生差异的具体订单。增提或冲减会形成独立编号，并保留确认、发放/扣回和取消轨迹。冲减金额不能使有效提成小于零。"
-        style={{ marginBottom: 16 }}
-      />
       <ProFormSearchableSelect
         name="orderId"
         label="归属订单"

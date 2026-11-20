@@ -1,6 +1,5 @@
 import { PlusOutlined } from '@ant-design/icons';
 import {
-  Alert,
   Button,
   Descriptions,
   Space,
@@ -9,7 +8,11 @@ import {
   Typography,
 } from 'antd';
 import React from 'react';
-import { BusinessModal, ResponsiveTable as Table } from '@/components/ui';
+import {
+  BusinessModal,
+  HintTip,
+  ResponsiveTable as Table,
+} from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { FinanceCommissionStatus } from '@/enums.generated';
 import { formatDate, trimDecimal } from '@/utils/format';
@@ -402,12 +405,10 @@ export default function CommissionDetailModal({
               },
             ]}
           />
-          <Alert
-            type="info"
-            showIcon
-            title="逐订单计算快照"
-            description="下列数据是生成提成时固化的计算证据。费用是否可修改由订单锁定及逐费建账状态决定；可展开查看每笔订单的费用明细构成。"
-          />
+          <Typography.Title level={5} style={{ margin: 0 }}>
+            逐订单计算快照
+            <HintTip content="下列数据是生成提成时固化的计算证据。费用是否可修改由订单锁定及逐费建账状态决定；可展开查看每笔订单的费用明细构成。" />
+          </Typography.Title>
           <Table<API.FinanceCommissionLine>
             size="small"
             bordered
@@ -424,13 +425,9 @@ export default function CommissionDetailModal({
           <Space style={{ width: '100%', justifyContent: 'space-between' }}>
             <Typography.Title level={5} style={{ margin: 0 }}>
               提成调整记录
+              <HintTip content="草稿不计入有效提成，确认后计入；已发放或已扣回调整不可取消。" />
             </Typography.Title>
-            <Space size={12}>
-              <Typography.Text type="secondary">
-                草稿不计入有效提成，确认后计入；已发放或已扣回调整不可取消。
-              </Typography.Text>
-              {adjustmentColumnSettings.entry}
-            </Space>
+            {adjustmentColumnSettings.entry}
           </Space>
           <Table<API.FinanceCommissionAdjustment>
             size="small"

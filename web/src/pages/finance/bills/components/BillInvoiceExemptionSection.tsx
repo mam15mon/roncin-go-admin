@@ -2,6 +2,7 @@ import { Alert, App, Button, Form, Input, Space, Tag, Tooltip } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   GuardedModalForm,
+  HintTip,
   SectionCard,
   ResponsiveTable as Table,
 } from '@/components/ui';
@@ -206,7 +207,18 @@ function ExemptionActions({
         </Button>
       </Tooltip>
       <GuardedModalForm<{ reason: string }>
-        title={title}
+        title={
+          <>
+            {title}
+            <HintTip
+              content={
+                operation?.mode === 'revoke'
+                  ? '撤销保留原记录；存在其他有效发票、核销或对冲时，费用仍受保护。'
+                  : '无需发票作为独立财务决定保存，标记后禁止增删费用，结清后才能完成账单。'
+              }
+            />
+          </>
+        }
         open={Boolean(operation)}
         form={form}
         guardIdentity={operation}
@@ -271,16 +283,6 @@ function ExemptionActions({
           }
         }}
       >
-        <Alert
-          type="info"
-          showIcon
-          title={
-            operation?.mode === 'revoke'
-              ? '撤销保留原记录；存在其他有效发票、核销或对冲时，费用仍受保护。'
-              : '无需发票作为独立财务决定保存，标记后禁止增删费用，结清后才能完成账单。'
-          }
-          style={{ marginBottom: 12 }}
-        />
         {changed && (
           <Alert
             type="warning"

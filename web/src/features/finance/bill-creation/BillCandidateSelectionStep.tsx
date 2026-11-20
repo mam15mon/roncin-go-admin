@@ -1,8 +1,8 @@
 import type { ProColumns } from '@ant-design/pro-components';
 import { paginationSizeChanger } from '@root/config/pagination';
-import { Alert, Card } from 'antd';
+import { Card, Typography } from 'antd';
 import React from 'react';
-import { ResponsiveProTable as ProTable } from '@/components/ui';
+import { HintTip, ResponsiveProTable as ProTable } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { settlementServiceListBillCreationCandidates } from '@/services/roncin/settlementService';
 import { toTableRequest } from '@/utils/api';
@@ -35,12 +35,10 @@ export default function BillCandidateSelectionStep({
 
   return fixedSelection ? (
     <Card>
-      <Alert
-        type="info"
-        showIcon
-        title={`已从${sourceLabel || '业务页面'}带入 ${selectedIds.length} 笔未建账费用`}
-        description="仅已批准且没有待审核补录的费用可以转账单，生成前会再核对一次。"
-      />
+      <Typography.Text>
+        {`已从${sourceLabel || '业务页面'}带入 ${selectedIds.length} 笔未建账费用`}
+        <HintTip content="仅已批准且没有待审核补录的费用可以转账单，生成前会再核对一次。" />
+      </Typography.Text>
     </Card>
   ) : (
     <ProTable<API.FeeLedgerItem>

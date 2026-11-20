@@ -98,6 +98,8 @@ vi.mock('@ant-design/pro-components', () => ({
 }));
 
 vi.mock('@/components/ui', async () => ({
+  HintTip: (await import('@/components/ui/hint-tip')).HintTip,
+  ReasonButton: (await import('@/components/ui/hint-tip')).ReasonButton,
   CollapsibleNotesField: (
     await import('@/components/ui/collapsible-notes-field')
   ).CollapsibleNotesField,

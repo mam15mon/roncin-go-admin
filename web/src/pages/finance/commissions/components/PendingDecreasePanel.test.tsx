@@ -44,6 +44,8 @@ const searchFilterProps = vi.hoisted(() => ({
 }));
 
 vi.mock('@/components/ui', async () => ({
+  HintTip: (await import('@/components/ui/hint-tip')).HintTip,
+  ReasonButton: (await import('@/components/ui/hint-tip')).ReasonButton,
   ResponsiveProTable: (await import('@ant-design/pro-components')).ProTable,
   SearchFilterTemplate: (props: Record<string, any>) => {
     searchFilterProps.current = props;

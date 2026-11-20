@@ -43,8 +43,9 @@ describe('系统初始费用目录', () => {
       total: 21,
     });
     renderWithApp(<FeeTemplatesPanel />);
-    expect(screen.getByText(/后续修改不影响已有公司配置/)).toBeInTheDocument();
     await waitFor(() => expect(mocks.props.canCreate).toBe(true));
+    // 目录用途说明以表格工具栏 ⓘ 悬停显示。
+    expect(mocks.props.hint).toMatch(/后续修改不影响已有公司配置/);
     const query = mocks.props.query as (
       params: Record<string, unknown>,
     ) => Promise<{ data: unknown[]; total: number }>;

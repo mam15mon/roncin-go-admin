@@ -108,7 +108,7 @@ describe('账单费用维护', () => {
     expect(screen.queryByText(/不能增删费用/)).not.toBeInTheDocument();
   });
 
-  it('存在锁定事实时置灰添加与移除并提示事实类型', () => {
+  it('存在锁定事实时置灰添加与移除，原因只在悬停说明中出现', async () => {
     mount(
       wireBill({
         feesLocked: true,
@@ -118,10 +118,16 @@ describe('账单费用维护', () => {
         ],
       }),
     );
+    // 不再以提示条铺在界面上；悬停置灰的「添加费用」才显示原因与回退指引。
+    expect(screen.queryByText(/不能增删费用/)).not.toBeInTheDocument();
+    const add = screen.getByRole('button', { name: '添加费用' });
+    expect(add).toBeDisabled();
+    fireEvent.mouseEnter(add.parentElement as HTMLElement);
     expect(
-      screen.getByText('账单已有发票、草稿对冲，不能增删费用'),
+      await screen.findByText(
+        '账单已有发票、草稿对冲，不能增删费用。如需调整费用，请先撤销对应的发票、核销或对冲记录。',
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '添加费用' })).toBeDisabled();
     for (const button of removeButtons()) expect(button).toBeDisabled();
   });
 

@@ -44,6 +44,8 @@ vi.mock('@/app/access', () => ({
 vi.mock('@/components/ui', async () => {
   const React = await import('react');
   return {
+    HintTip: (await import('@/components/ui/hint-tip')).HintTip,
+    ReasonButton: (await import('@/components/ui/hint-tip')).ReasonButton,
     BusinessModal: (await import('@/components/ui/business-modal'))
       .BusinessModal,
     ResponsiveTable: (await import('antd')).Table,

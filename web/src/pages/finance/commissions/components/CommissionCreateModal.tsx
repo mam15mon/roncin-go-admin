@@ -8,7 +8,6 @@ import {
 } from '@tanstack/react-query';
 import type { TableColumnsType } from 'antd';
 import {
-  Alert,
   App,
   Button,
   Descriptions,
@@ -25,6 +24,7 @@ import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGua
 import {
   CollapsibleNotesField,
   GuardedModalForm,
+  HintTip,
   MODAL_SIZE,
   ProFormSearchableSelect,
   ResponsiveTable as Table,
@@ -601,61 +601,70 @@ export default function CommissionCreateModal({
           const sourceId = values.verificationId || values.nettingId;
           return (
             <Space vertical size={12} style={{ width: '100%' }}>
-              <Button
-                type="primary"
-                ghost
-                loading={previewLoading}
-                disabled={!canCreate || !sourceId || !values.candidateKey}
-                onClick={async () => {
-                  const { employeeId, personnelRole } = parseCandidateKey(
-                    values.candidateKey,
-                  );
-                  if (
-                    !canCreate ||
-                    !organizationId ||
-                    !sourceId ||
-                    !employeeId ||
-                    !personnelRole
-                  )
-                    return;
-                  if (!matchesSelectedSource(values)) {
-                    message.warning('请选择当前公司工作区的有效提成来源');
-                    return;
-                  }
-                  previewMutation.mutate(
-                    {
-                      request: {
-                        ...(values.verificationId
-                          ? { verificationId: values.verificationId }
-                          : { nettingId: values.nettingId }),
-                        employeeId,
-                        personnelRole,
-                        organizationId,
+              <Space size={4}>
+                <Button
+                  type="primary"
+                  ghost
+                  loading={previewLoading}
+                  disabled={!canCreate || !sourceId || !values.candidateKey}
+                  onClick={async () => {
+                    const { employeeId, personnelRole } = parseCandidateKey(
+                      values.candidateKey,
+                    );
+                    if (
+                      !canCreate ||
+                      !organizationId ||
+                      !sourceId ||
+                      !employeeId ||
+                      !personnelRole
+                    )
+                      return;
+                    if (!matchesSelectedSource(values)) {
+                      message.warning('请选择当前公司工作区的有效提成来源');
+                      return;
+                    }
+                    previewMutation.mutate(
+                      {
+                        request: {
+                          ...(values.verificationId
+                            ? { verificationId: values.verificationId }
+                            : { nettingId: values.nettingId }),
+                          employeeId,
+                          personnelRole,
+                          organizationId,
+                        },
+                        signature: calculationSignature(values),
                       },
-                      signature: calculationSignature(values),
-                    },
-                    {
-                      onError: (error) => {
-                        message.error(
-                          getErrorMessage(error, '提成预览计算失败'),
-                        );
+                      {
+                        onError: (error) => {
+                          message.error(
+                            getErrorMessage(error, '提成预览计算失败'),
+                          );
+                        },
                       },
-                    },
-                  );
-                }}
-              >
-                计算并核对预览
-              </Button>
-              {!preview ? (
-                <Alert
-                  type="info"
-                  showIcon
+                    );
+                  }}
+                >
+                  计算并核对预览
+                </Button>
+                <HintTip
                   title="生成前必须计算预览"
-                  description="系统会按本次来源单（核销或对冲）涉及的订单，分别展示不含税已实现收入、分摊成本、毛利和提成金额，并支持下钻展开费用明细。"
+                  content="系统会按本次来源单（核销或对冲）涉及的订单，分别展示不含税已实现收入、分摊成本、毛利和提成金额，并支持下钻展开费用明细。"
                 />
-              ) : (
+              </Space>
+              {preview ? (
                 <>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'flex-end',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <HintTip
+                      title="预览汇率仅供生成前核对"
+                      content="创建草稿时会在事务内重新解析方案与 CNY 汇率；最终折算依据和金额以创建结果及刷新后的列表为准。"
+                    />
                     {previewColumnSettings.entry}
                   </div>
                   <Descriptions
@@ -745,12 +754,6 @@ export default function CommissionCreateModal({
                       },
                     ]}
                   />
-                  <Alert
-                    type="warning"
-                    showIcon
-                    title="预览汇率仅供生成前核对"
-                    description="创建草稿时会在事务内重新解析方案与 CNY 汇率；最终折算依据和金额以创建结果及刷新后的列表为准。"
-                  />
                   <Table<API.FinanceCommissionLine>
                     size="small"
                     bordered
@@ -765,7 +768,7 @@ export default function CommissionCreateModal({
                     }}
                   />
                 </>
-              )}
+              ) : null}
             </Space>
           );
         }}

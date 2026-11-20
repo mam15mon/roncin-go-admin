@@ -1,6 +1,6 @@
 import type { ProColumns } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Tag } from 'antd';
+import { Tag } from 'antd';
 import React from 'react';
 import { useAccess } from '@/app/access';
 import { SettingTableTemplate } from '@/components/ui';
@@ -57,14 +57,9 @@ export default function FeeTemplatesPanel() {
   ];
   return (
     <>
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 12 }}
-        title="新公司创建时使用此目录初始化费用科目与开票项目；后续修改不影响已有公司配置。"
-      />
       <SettingTableTemplate<TemplateRow, API.FeeSettingTemplateInput>
         entityName="初始费用目录"
+        hint="新公司创建时使用此目录初始化费用科目与开票项目；后续修改不影响已有公司配置。"
         columns={columns}
         pagination={{ pageSize: 20 }}
         modalWidth={840}

@@ -54,7 +54,9 @@ function mount(
 }
 async function open(mode = '标记无需发票') {
   fireEvent.click(screen.getByRole('button', { name: mode }));
-  const dialog = await screen.findByRole('dialog', { name: mode });
+  const dialog = await screen.findByRole('dialog', {
+    name: new RegExp(`^${mode}`),
+  });
   await waitFor(() => expect(dialog).toBeVisible());
   return within(dialog);
 }

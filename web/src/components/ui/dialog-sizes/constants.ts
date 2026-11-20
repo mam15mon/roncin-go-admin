@@ -18,5 +18,4 @@ export const MODAL_SIZE = {
   FULL: '90vw',
 } as const;
 
-
 export type ModalSizeKey = keyof typeof MODAL_SIZE;

@@ -4,11 +4,11 @@ import {
   ProFormText,
   ProFormTextArea,
 } from '@ant-design/pro-components';
-import { Alert } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import React from 'react';
 import {
   GuardedModalForm,
+  HintTip,
   MODAL_SIZE,
   ProFormSearchableSelect,
 } from '@/components/ui';
@@ -48,7 +48,15 @@ export default function CommissionRuleCopyModal({
     <GuardedModalForm<CopyValues>
       guardIdentity={copySourceRule?.id}
       key={copySourceRule?.id || 'copy-rule'}
-      title="复制为新方案"
+      title={
+        <>
+          复制为新方案
+          <HintTip
+            title="原方案将在新方案生效日前一日自然结束"
+            content="新方案必须以当天或未来日期生效；原方案的历史计算依据保持不变，来源日期在原方案期间内的提成继续按原方案计算。"
+          />
+        </>
+      }
       open={Boolean(copySourceRule)}
       width={MODAL_SIZE.MD}
       modalProps={{
@@ -77,13 +85,6 @@ export default function CommissionRuleCopyModal({
       }}
       onFinish={onFinish}
     >
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 16 }}
-        title="原方案将在新方案生效日前一日自然结束"
-        description="新方案必须以当天或未来日期生效；原方案的历史计算依据保持不变，来源日期在原方案期间内的提成继续按原方案计算。"
-      />
       <ProFormText
         name="name"
         label="新方案名称"

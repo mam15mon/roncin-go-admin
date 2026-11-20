@@ -17,6 +17,8 @@ vi.mock('@/app/AppProvider', () => ({
   useInitialState: () => ({ initialState: { currentUser: { id: 'user-1' } } }),
 }));
 vi.mock('@/components/ui', async () => ({
+  HintTip: (await import('@/components/ui/hint-tip')).HintTip,
+  ReasonButton: (await import('@/components/ui/hint-tip')).ReasonButton,
   ResponsiveProTable: (await import('@ant-design/pro-components')).ProTable,
   SearchFilterTemplate: () => null,
 }));

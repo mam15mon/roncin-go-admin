@@ -141,8 +141,10 @@ describe('发票修订与影响', () => {
     await waitFor(() =>
       expect(screen.getByText(/本次修订影响全部 2 张账单/)).toBeInTheDocument(),
     );
+    // 不能修订的原因与依赖单据收在标题 ⓘ 悬停说明里。
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '暂不能保存' }));
     expect(
-      screen.getByText(/核销001 · 账单 BI-002 · 10.00 CNY/),
+      await screen.findByText(/核销001 · 账单 BI-002 · 10.00 CNY/),
     ).toBeInTheDocument();
     const button = screen.getByText('保存登记').closest('button');
     expect(button).toBeDisabled();

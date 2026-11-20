@@ -20,6 +20,7 @@ import { useAccess } from '@/app/access';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
 import {
   CollapsibleNotesField,
+  HintTip,
   QuickCreateSelectFooter,
 } from '@/components/ui';
 import { FinanceBillStatus, PartnerRoleType } from '@/enums.generated';
@@ -281,7 +282,18 @@ export default function BillEditModal({
 
   return (
     <Modal
-      title={`编辑账单 ${editing?.billNo || ''}`}
+      title={
+        <>
+          {`编辑账单 ${editing?.billNo || ''}`}
+          {fieldsProtected ? (
+            <HintTip
+              tone="warning"
+              label="部分字段不可修改"
+              content={`账单已有${protectedFactText}，只能修改对账抬头和备注；如需调整账期、结算账户或预计开票，请先撤销相关财务记录。`}
+            />
+          ) : null}
+        </>
+      }
       open={open}
       width={720}
       destroyOnHidden
@@ -321,14 +333,6 @@ export default function BillEditModal({
             }
           />
         )}
-        {fieldsProtected ? (
-          <Alert
-            type="warning"
-            showIcon
-            style={{ marginBottom: 12 }}
-            title={`账单已有${protectedFactText}，只能修改对账抬头和备注；如需调整账期、结算账户或预计开票，请先撤销相关财务记录。`}
-          />
-        ) : null}
         <BillTermsCreditWarnings
           direction={editing?.direction}
           isCasual={counterparty?.isCasual}

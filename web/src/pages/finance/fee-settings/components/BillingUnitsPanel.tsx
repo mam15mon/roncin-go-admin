@@ -6,7 +6,7 @@ import {
   ProFormText,
 } from '@ant-design/pro-components';
 import { useQueryClient } from '@tanstack/react-query';
-import { Alert, Form, Tag } from 'antd';
+import { Form, Tag } from 'antd';
 import React, { useState } from 'react';
 import { useAccess } from '@/app/access';
 import { SettingTableTemplate } from '@/components/ui';
@@ -100,15 +100,12 @@ export function BillingUnitsPanel() {
 
   return (
     <>
-      {!isSystemWorkspace && (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 12 }}
-          title="计费单位为系统公共基础资料，由系统管理员统一维护与共享，本组织只读"
-        />
-      )}
       <SettingTableTemplate<API.BillingUnit, BillingUnitFormValues>
+        hint={
+          isSystemWorkspace
+            ? undefined
+            : '计费单位为系统公共基础资料，由系统管理员统一维护与共享，本组织只读'
+        }
         entityName="计费单位"
         columns={columns}
         modalWidth={560}

@@ -40,7 +40,10 @@ describe('提成预览 CNY 快照', () => {
     expect(screen.getByText('7.14285714')).toBeInTheDocument();
     expect(screen.getByText('2026-08-31')).toBeInTheDocument();
     expect(screen.getByText('倒数派生')).toBeInTheDocument();
-    expect(screen.getByText('预览汇率仅供生成前核对')).toBeInTheDocument();
+    // 重新解析提示收在 ⓘ 图标的悬停说明里。
+    expect(
+      screen.getByRole('img', { name: '预览汇率仅供生成前核对' }),
+    ).toBeInTheDocument();
   });
 
   it('核销来源创建请求体携带员工与身份而不携带 nettingId 与规则', async () => {

@@ -5,6 +5,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { GuardedModalForm } from '@/components/ui/GuardedModalForm';
 import { toTableRequest } from '@/utils/api';
 import { useColumnSettings } from '../column-settings';
+import { HintTip } from '../hint-tip';
 import { ResponsiveProTable } from '../responsive-table';
 import type { SettingTableTemplateProps } from './types';
 
@@ -39,6 +40,7 @@ export function SettingTableTemplate<
   extraToolBarButtons = [],
   cardStyle,
   actionRef: externalActionRef,
+  hint,
   columnSettingsKey,
 }: SettingTableTemplateProps<TRecord, TFormValues>) {
   const { message } = App.useApp();
@@ -182,6 +184,15 @@ export function SettingTableTemplate<
           return toTableRequest(res);
         }}
         toolBarRender={() => [
+          ...(hint
+            ? [
+                <HintTip
+                  key="hint"
+                  label={`${entityName}说明`}
+                  content={hint}
+                />,
+              ]
+            : []),
           columnSettings.entry,
           ...extraToolBarButtons,
           ...(canCreate && createItem

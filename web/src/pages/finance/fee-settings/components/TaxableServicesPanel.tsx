@@ -1,6 +1,6 @@
 import type { ProColumns } from '@ant-design/pro-components';
 import { ProFormSwitch, ProFormText } from '@ant-design/pro-components';
-import { Alert, Tag } from 'antd';
+import { Tag } from 'antd';
 import React from 'react';
 import { useAccess } from '@/app/access';
 import { SettingTableTemplate } from '@/components/ui';
@@ -63,14 +63,9 @@ export function TaxableServicesPanel() {
 
   return (
     <>
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 12 }}
-        title="货物或应税劳务名称随本组织税务主体自维护，仅本组织可见与使用"
-      />
       <SettingTableTemplate<API.TaxableService, TaxableServiceFormValues>
         entityName="货物或应税劳务"
+        hint="货物或应税劳务名称随本组织税务主体自维护，仅本组织可见与使用"
         columns={columns}
         modalWidth={580}
         labelWidth={150}

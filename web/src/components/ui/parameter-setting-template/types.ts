@@ -111,6 +111,8 @@ export interface SettingTableTemplateProps<
   scroll?: { x?: number | string; y?: number | string };
   /** 顶部工具栏额外按钮 */
   extraToolBarButtons?: ReactNode[];
+  /** 表格口径或维护范围说明，以工具栏 ⓘ 悬停显示，不在表格上方铺提示条。 */
+  hint?: ReactNode;
 
   /** 统一列设置表格标识（业务视图级）；缺省由实体名派生。 */
   columnSettingsKey?: string;

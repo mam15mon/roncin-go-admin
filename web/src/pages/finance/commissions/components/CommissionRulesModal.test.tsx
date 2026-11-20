@@ -47,7 +47,13 @@ const modalState = vi.hoisted(() => ({
 
 vi.mock('@ant-design/pro-components', () => ({
   ModalForm: (props: Record<string, any>) => {
-    const title = props.title ?? '';
+    // 标题可能带 ⓘ 说明图标，取其中的文字部分作为表单键。
+    const title: string =
+      typeof props.title === 'string'
+        ? props.title
+        : (([] as unknown[])
+            .concat(props.title?.props?.children ?? [])
+            .find((child): child is string => typeof child === 'string') ?? '');
     if (props.formRef) {
       props.formRef.current = {
         getFieldValue: (field: string) =>
@@ -91,12 +97,13 @@ vi.mock('@ant-design/pro-components', () => ({
 }));
 
 vi.mock('@/components/ui', async () => ({
+  HintTip: (await import('@/components/ui/hint-tip')).HintTip,
+  ReasonButton: (await import('@/components/ui/hint-tip')).ReasonButton,
   GuardedModalForm: (await import('@/components/ui/GuardedModalForm'))
     .GuardedModalForm,
   ResponsiveProTable: (await import('@ant-design/pro-components')).ProTable,
   ResponsiveTable: (await import('antd')).Table,
-  BusinessModal: (await import('@/components/ui/business-modal'))
-    .BusinessModal,
+  BusinessModal: (await import('@/components/ui/business-modal')).BusinessModal,
   MODAL_SIZE: { SM: 520, MD: 680, LG: 960, XL: 1200, FULL: '90vw' },
   ProFormSearchableSelect: () => null,
 }));

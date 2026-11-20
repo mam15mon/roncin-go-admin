@@ -8,6 +8,7 @@ import { useInitialState } from '@/app/AppProvider';
 import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
 import {
   GuardedModalForm,
+  HintTip,
   ResponsiveProTable,
   ResponsiveTable,
 } from '@/components/ui';
@@ -324,12 +325,6 @@ export function FeeCorrectionSection({
   });
   return (
     <>
-      <Alert
-        type="info"
-        showIcon
-        title="批准后保留原费用与审批记录，财务按更正结果处理账单、票据和收付款。业务完结状态不受影响。"
-        style={{ marginBottom: 12 }}
-      />
       <ResponsiveProTable<Correction>
         key={`${organizationId}:${userId}:${orderId}`}
         rowKey="id"
@@ -338,7 +333,15 @@ export function FeeCorrectionSection({
         columns={settings.columns}
         options={{ setting: false, density: false }}
         toolBarRender={() =>
-          [renderCreate?.(refresh), settings.entry].filter(Boolean)
+          [
+            <HintTip
+              key="hint"
+              label="费用更正说明"
+              content="批准后保留原费用与审批记录，财务按更正结果处理账单、票据和收付款。业务完结状态不受影响。"
+            />,
+            renderCreate?.(refresh),
+            settings.entry,
+          ].filter(Boolean)
         }
         pagination={{
           defaultPageSize: 10,

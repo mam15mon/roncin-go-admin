@@ -1,8 +1,8 @@
 import { CheckCircleOutlined } from '@ant-design/icons';
 import type { TableColumnsType } from 'antd';
-import { Alert, Button, Descriptions, Empty, Result, Space, Tag } from 'antd';
+import { Button, Descriptions, Empty, Result, Space, Tag } from 'antd';
 import React from 'react';
-import { ResponsiveTable as Table } from '@/components/ui';
+import { HintTip, ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { history } from '@/router/history';
 import { formatAmount } from '@/utils/format';
@@ -238,14 +238,16 @@ export default function BillCreationResultTable({
       />
       {nettings.length ? (
         <>
-          <Alert
-            type="info"
-            showIcon
-            style={{ marginTop: 16, marginBottom: 8 }}
-            title="对冲结算单初始为草稿；请在对冲管理中确认对冲单，抵销才会占用账单余额。"
-          />
-          <div style={{ fontWeight: 600, marginBottom: 8, fontSize: 13 }}>
+          <div
+            style={{
+              fontWeight: 600,
+              marginTop: 16,
+              marginBottom: 8,
+              fontSize: 13,
+            }}
+          >
             对冲结算单
+            <HintTip content="对冲结算单初始为草稿；请在对冲管理中确认对冲单，抵销才会占用账单余额。" />
           </div>
           <div
             style={{

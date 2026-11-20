@@ -6,12 +6,17 @@ import {
   Flex,
   Input,
   Modal,
+  Space,
   type TableColumnsType,
   Tooltip,
-  Typography,
 } from 'antd';
 import React, { useState } from 'react';
-import { AsyncPopconfirm, ResponsiveTable as Table } from '@/components/ui';
+import {
+  AsyncPopconfirm,
+  HintTip,
+  ReasonButton,
+  ResponsiveTable as Table,
+} from '@/components/ui';
 import { FinanceBillStatus } from '@/enums.generated';
 import { billFeeLockFactLabels } from '@/features/finance/bill-status';
 import { useAsyncGuard } from '@/hooks/useAsyncGuard';
@@ -155,8 +160,12 @@ export default function BillFeeMaintenance({
     });
   };
 
+  // 增删费用受阻原因：放在置灰按钮的悬停说明里，不在界面上铺提示条。
+  const feeChangeBlockedReason = locked
+    ? `账单已有${lockLabels.join('、')}，不能增删费用。如需调整费用，请先撤销对应的发票、核销或对冲记录。`
+    : undefined;
   const removeBlockedReason = locked
-    ? `账单已有${lockLabels.join('、')}，不能移除费用`
+    ? feeChangeBlockedReason
     : activeLines.length <= 1
       ? '账单至少保留一条费用；如需释放全部费用，请删除账单'
       : undefined;
@@ -232,39 +241,24 @@ export default function BillFeeMaintenance({
           }
         />
       )}
-      {editable && locked && (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 8 }}
-          title={`账单已有${lockLabels.join('、')}，不能增删费用`}
-          description="如需调整费用，请先撤销对应的发票、核销或对冲记录。"
-        />
-      )}
       <Flex justify="space-between" align="center" style={{ marginBottom: 8 }}>
         {editable ? (
-          <Tooltip
-            title={locked ? `账单已有${lockLabels.join('、')}` : undefined}
-          >
-            <Button
+          <Space size={4}>
+            <ReasonButton
               type="primary"
-              disabled={locked || mutation.isPending}
+              disabledReason={feeChangeBlockedReason}
+              disabled={mutation.isPending}
               onClick={() => setPickerOpen(true)}
             >
               添加费用
-            </Button>
-          </Tooltip>
+            </ReasonButton>
+            <HintTip content="增减费用不会改变到期日和账单汇率" />
+          </Space>
         ) : (
           <span />
         )}
         {toolbarExtra}
       </Flex>
-      <Typography.Text
-        type="secondary"
-        style={{ display: 'block', marginBottom: 8 }}
-      >
-        增减费用不会改变到期日和账单汇率
-      </Typography.Text>
       <Table<API.FinanceBillLine>
         rowKey="id"
         size="small"
@@ -274,7 +268,14 @@ export default function BillFeeMaintenance({
         columns={columns}
       />
       <Modal
-        title={`添加费用到账单 ${bill.billNo || ''}`}
+        title={
+          <>
+            {`添加费用到账单 ${bill.billNo || ''}`}
+            <HintTip
+              content={`只列出与本账单同公司、同${bill.direction === 'PAYABLE' ? '应付' : '应收'}方向、同币种（${bill.currency ?? '-'}）、同结算单位（${bill.settlementPartyName ?? '-'}）的未建账费用`}
+            />
+          </>
+        }
         open={pickerOpen}
         width={900}
         destroyOnHidden
@@ -288,12 +289,6 @@ export default function BillFeeMaintenance({
           if (await submit(selected, [])) closePicker();
         }}
       >
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 8 }}
-          title={`只列出与本账单同公司、同${bill.direction === 'PAYABLE' ? '应付' : '应收'}方向、同币种（${bill.currency ?? '-'}）、同结算单位（${bill.settlementPartyName ?? '-'}）的未建账费用`}
-        />
         <Input.Search
           allowClear
           placeholder="输入费用代码/费用名称/订单号搜索"

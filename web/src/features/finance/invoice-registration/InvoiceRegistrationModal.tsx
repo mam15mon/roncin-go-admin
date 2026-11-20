@@ -5,7 +5,7 @@ import dayjs from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
-import { GuardedModalForm, ResponsiveProTable } from '@/components/ui';
+import { GuardedModalForm, HintTip, ResponsiveProTable } from '@/components/ui';
 import { useAsyncGuard } from '@/hooks/useAsyncGuard';
 import { usePageForeground } from '@/hooks/usePageForeground';
 import {
@@ -260,9 +260,36 @@ function RegistrationSession({
     !changed &&
     !detected &&
     (!reviseInvoice || baseline?.canRevise === true);
+  // 不能保存的原因收在标题 ⓘ 里，不在表单上铺提示条。
+  const submitBlockedReason = !authorized ? (
+    '当前公司或权限不允许登记'
+  ) : reviseInvoice && baseline && baseline.canRevise !== true ? (
+    <Space orientation="vertical" size={2}>
+      <span>
+        已有有效核销或已确认对冲，须先核对并按原权限完成必要反向处理，再重新打开修订：
+      </span>
+      {(baseline.dependencies ?? []).map((item) => (
+        <span key={`${item.kind}:${item.id}:${item.billId}`}>
+          {item.kind === 'VERIFICATION' ? '核销' : '对冲'} {item.documentNo} ·
+          账单 {item.billNo} · {formatAmount(item.amount)} {item.currency}
+        </span>
+      ))}
+    </Space>
+  ) : undefined;
   return (
     <GuardedModalForm<Values>
-      title={reviseInvoice ? '修订已有发票登记' : '登记已有发票'}
+      title={
+        <>
+          {reviseInvoice ? '修订已有发票登记' : '登记已有发票'}
+          {submitBlockedReason ? (
+            <HintTip
+              tone="warning"
+              label="暂不能保存"
+              content={submitBlockedReason}
+            />
+          ) : null}
+        </>
+      }
       open
       onOpenChange={onOpenChange}
       onValuesChange={() => {
@@ -409,7 +436,6 @@ function RegistrationSession({
           style={{ marginBottom: 12 }}
         />
       )}
-      {!authorized && <Alert type="warning" title="当前公司或权限不允许登记" />}
       {reviseInvoice && !baseline && (
         <Typography.Paragraph>正在加载完整分配与结算影响…</Typography.Paragraph>
       )}
@@ -419,26 +445,6 @@ function RegistrationSession({
             本次修订影响全部 {bills.length} 张账单：
             {bills.map((bill) => bill.billNo).join('、')}
           </Typography.Paragraph>
-          {baseline.canRevise !== true && (
-            <Alert
-              type="warning"
-              showIcon
-              title="已有有效核销或已确认对冲，须先核对并按原权限完成必要反向处理，再重新打开修订。"
-              description={
-                <Space orientation="vertical">
-                  {(baseline.dependencies ?? []).map((item) => (
-                    <Typography.Text
-                      key={`${item.kind}:${item.id}:${item.billId}`}
-                    >
-                      {item.kind === 'VERIFICATION' ? '核销' : '对冲'}{' '}
-                      {item.documentNo} · 账单 {item.billNo} ·{' '}
-                      {formatAmount(item.amount)} {item.currency}
-                    </Typography.Text>
-                  ))}
-                </Space>
-              }
-            />
-          )}
           {baseline.invoice && (
             <InvoiceRevisionDiff
               original={baseline.invoice}

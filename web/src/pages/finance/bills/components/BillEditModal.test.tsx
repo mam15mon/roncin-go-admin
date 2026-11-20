@@ -333,6 +333,13 @@ describe('BillEditModal 受保护字段', () => {
         }}
       />,
     );
+    // 受保护原因收在标题旁的 ⓘ 悬停说明里，不在表单上铺提示条。
+    expect(
+      screen.queryByText(/只能修改对账抬头和备注/),
+    ).not.toBeInTheDocument();
+    fireEvent.mouseEnter(
+      await screen.findByRole('img', { name: '部分字段不可修改' }),
+    );
     expect(
       await screen.findByText(/账单已有核销，只能修改对账抬头和备注/),
     ).toBeInTheDocument();
@@ -365,7 +372,7 @@ describe('BillEditModal 受保护字段', () => {
     );
     await waitFor(() => expect(mocks.accounts).toHaveBeenCalled());
     expect(
-      screen.queryByText(/只能修改对账抬头和备注/),
+      screen.queryByRole('img', { name: '部分字段不可修改' }),
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '调整到期日' }));
     expect(screen.getByLabelText('账期（天）')).not.toBeDisabled();

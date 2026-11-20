@@ -34,6 +34,7 @@ import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
 import {
+  HintTip,
   MODAL_SIZE,
   ResponsiveProTable,
   ResponsiveTable as Table,
@@ -874,16 +875,12 @@ export default function VerificationWorkbench({
           >
             补录差额收付款（与核销一起保存）
           </Checkbox>
+          <HintTip content="最终保存时一起登记并确认流水、完成核销；取消不会产生流水。" />
           {shortfallEnabled && (
             <Space
               orientation="vertical"
               style={{ width: '100%', marginTop: 12 }}
             >
-              <Alert
-                type="info"
-                showIcon
-                title="最终保存时一起登记并确认流水、完成核销；取消不会产生流水。"
-              />
               <Row gutter={[12, 12]}>
                 <Col span={8}>
                   <Typography.Text>差额金额</Typography.Text>
