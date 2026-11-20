@@ -3,74 +3,89 @@
 ## 契约（`server/api/finance/v1/settlement.proto`）
 
 - 删除 `rpc ConfirmCashflow`、`rpc CancelCashflow` 及消息。
-- 新增 `rpc DeleteCashflow`：`DELETE /api/v1/finance/cashflows/{id}?expectedVersion=`；权限复用
-  `system.finance.cashflow.update`（组织范围）。审阅可选择改用新权限码 `cashflow.delete`，当前推荐不新增。
-- `FinanceCashflowStatus`：删除 `DRAFT = 1`、`CANCELLED = 3` 并 reserved。只剩一个取值后该字段已无信息量，
-  **推荐直接删除 `FinanceCashflow.status` 字段与整个枚举**（`status = 4` reserved），列表请求的状态筛选
-  一并删除。审阅若希望为将来保留，可只保留 `CONFIRMED`。
+- 新增 `rpc DeleteCashflow`：`DELETE /api/v1/finance/cashflows/{id}?expectedVersion=`；权限
+  `system.finance.cashflow.update`（组织范围）。
+- `FinanceCashflowStatus`：只剩一个取值后无信息量，**推荐删除 `FinanceCashflow.status` 字段与整个枚举**
+  （`status = 4` reserved），列表请求的状态筛选一并删除。审阅可选择只保留 `CONFIRMED`。
 - `FinanceCashflow`：删除 `confirmed_at(19)`、`cancelled_at(20)`、`cancellation_reason(21)` 并 reserved
-  （生效时间即 `created_at`；服务端无业务读取 `confirmed_at`）；`cancel_blocked_reason(31)` 改名
+  （生效时间即 `created_at`，服务端无业务读取 `confirmed_at`）；`cancel_blocked_reason(31)` 改名
   `delete_blocked_reason`（同编号），新增 `bool can_delete`。
-- `CreateCashflowResponse` 返回已生效流水，结构不变。
+- `FinanceVerificationAllocation.cashflow_id` 改为 `optional`：失效分摊在流水删除后为空，展示用 `cashflow_no`。
+- 新错误 `FINANCE_RESOURCE_DELETED`（父任务 D11 共用）。
 
 ## 领域层（`internal/biz/finance_cashflow.go`）
 
-- 删除 `FinanceCashflowStatus` 类型与常量（随契约推荐），`Status` 字段、`ConfirmedAt/By`、
-  `CancelledAt/By`、`CancellationReason` 删除；`CancelBlockedReason` → `DeleteBlockedReason`，新增 `CanDelete`。
-- `Create` 写入即生效；删除 `Confirm`、`Cancel`；新增 `Delete(ctx, org, actor, id, expectedVersion)`。
-- 仓储接口同步：`Confirm/Cancel` → `Delete`。
-- `finance_verification_shortfall.go:97-100`：删除对草稿状态的判断与 `Confirm` 调用。
-- 列表筛选去掉 `Status`。
+- 删除状态类型与常量（随契约推荐）、`Status`、`ConfirmedAt/By`、`CancelledAt/By`、`CancellationReason`；
+  `CancelBlockedReason` → `DeleteBlockedReason`，新增 `CanDelete`。
+- `Create` 写入即生效；幂等预查与唯一冲突回查前先查墓碑，命中返回 `ErrFinanceResourceDeleted`。
+- 删除 `Confirm`、`Cancel`；新增 `Delete(ctx, org, actor, id, expectedVersion)`。
+- `VerificationAllocation.CashflowID` 改为 `*uuid.UUID`（仅失效分摊可能为空）；使用处逐一核对。
+- `finance_verification_shortfall.go:97-100`：去掉草稿判断与 `Confirm` 调用。
+- 批量建账附带核销：`FinanceBillBatchOperationPermissions.ConfirmCashflows` 删除，
+  `finance_bill_batch_operations.go:154` 只要求 `CreateCashflows`（及改汇率时的 `OverrideCashflowRate`）。
 
 ## 数据层
+
+### 失效分摊快照与外键
+
+- `schema/finance_verification_allocation.go`：`cashflow_id` 改 `Optional().Nillable()`，边改为非 Required，
+  外键 `ON DELETE SET NULL`（`entsql.OnDelete(entsql.SetNull)`）。字段保持 `Immutable`（由数据库置空，不经 Ent 更新）。
+- 新增 CHECK：`active = false OR cashflow_id IS NOT NULL`。即使并发产生有效分摊，删除流水时 SET NULL 违反
+  CHECK，整个删除事务回滚，不会把有效分摊变成无主。
+- 唯一索引 `verification_allocation_pair_unique(verification_id, cashflow_id, bill_id)` 在 PostgreSQL 中允许多个
+  NULL，失效快照不冲突；实施时确认业务不依赖该索引对失效行去重。
+- 读取侧：核销详情、核销列表关键字（`CashflowNoContainsFold` 已用快照）、结算重放事件加载、提成来源指纹
+  （`finance_commission_calculation.go:313` 拼接 `CashflowID`）对空值安全处理：指纹中空值输出固定占位。
+  指纹只在提成确认/申请批准时比对，已反核销来源的提成已被系统作废/追回，不再比对；用集成测试确认。
 
 ### 删除（`data/finance_cashflow.go`）
 
 单个 `WithTx`：
 
 1. `ForUpdate` 锁流水，比对版本（409）；
-2. 查询 `finance_verification_allocations` 中 `cashflow_id = id AND active = true`，存在则返回
+2. `ForShare` 查询 `cashflow_id = id AND active = true` 的核销分摊，存在返回
    `FINANCE_CASHFLOW_DELETE_BLOCKED`（元数据带核销单号）；
-3. 删除 `cashflow_id = id AND active = false` 的核销分摊，再删除流水；核对删除行数；
-4. 写 `finance.cashflow.delete` 审计（流水号、组织、操作人）。
+3. 删除流水（数据库把失效分摊的 `cashflow_id` 置空）；
+4. 写墓碑（`resource_type=CASHFLOW`、幂等键、流水号）与 `finance.cashflow.delete` 审计。
 
-**审阅重点**：已反核销核销单的分摊被删后，该核销单详情的分摊列表会缺少这笔流水。账单硬删除已采用
-同一取舍（`11-19-bill-hard-delete`）。另需确认：提成来源指纹（`finance_commission_calculation.go:313`
-把分摊 `cashflow_id` 计入指纹）只在已反核销来源上受影响，而已反核销来源的提成已被取消/追回，不再重算；
-实施时用集成测试覆盖「反核销后删流水，相关提成详情仍可读」。
+### 服务端权限
+
+- `service/settlement.go` CreateCashflow：`cashflow.create`（不变）。
+- `service/settlement_verification.go:170-180` 补差额：只校验 `cashflow.create`。
+- `service/settlement_bill_operations.go:111`：删除 `ConfirmCashflows`。
 
 ### 其他清理
 
-- `cash.StatusDRAFT`、`StatusCONFIRMED`、`StatusCANCELLED` 引用全部去掉：
-  `finance_cashflow.go`（Create、transition、列表筛选、`cashflowToBiz`）、
-  `finance_verification.go:145`（候选不再按状态过滤）、`:297`（分配校验去掉流水状态条件）、
-  `finance_report_cashflow.go:15`（原生 SQL `status='CONFIRMED'` 删除）。
-- 统计卡「已确认收款折本币」等汇总改为全部流水（`finance_ledger_summary.go` 若有状态条件同步）。
+- 去掉 `cash.Status*` 全部引用：`finance_cashflow.go`（Create、transition、列表筛选、`cashflowToBiz`）、
+  `finance_verification.go:145`（候选）、`:297`（分配校验）、`finance_report_cashflow.go:15`（原生 SQL 条件）；
+  统计汇总中的状态条件同步。
 - `server/cmd/sync-dev/main.go:1481, 1626`：去掉 `SetStatus`。
-- 测试夹具中构造 `StatusDRAFT/CANCELLED` 流水的用例改写或删除（如 `finance_report_integration_test.go:124-129`）。
+- 测试夹具中构造 DRAFT/CANCELLED 流水的用例改写或删除（如 `finance_report_integration_test.go:124-129`）。
 
 ## Ent Schema 与迁移
 
-- `schema/finance_cashflow.go`：删除 `status` 字段（随契约推荐）、`confirmed_at/by`、
-  `cancelled_at/by`、`cancellation_reason` 及 `confirmed_by_user`、`cancelled_by_user` 边；`user.go` 去反向边。
+- `schema/finance_cashflow.go`：删除 `status`（随契约推荐）、`confirmed_at/by`、`cancelled_at/by`、
+  `cancellation_reason` 及 `confirmed_by_user`、`cancelled_by_user` 边；`user.go` 去反向边。
+- 若本子任务先于对冲实施，在此新增墓碑表 `finance_deleted_idempotency_keys`（父任务 D11）。
 - 新迁移 `<链尾时间>_finance_cashflow_no_draft.sql`（单事务）：
-  1. 断言或删除 `status IN ('DRAFT','CANCELLED')` 的流水（先删其已失效核销分摊；若存在有效分摊则
-     `RAISE EXCEPTION`）；
-  2. 删除状态 CHECK、确认/取消相关 CHECK、外键、列及涉及 `status` 的索引。
+  1. 断言不存在 `status IN ('DRAFT','CANCELLED')` 流水；若存在，须用户授权后改为删除（其有效分摊存在则 `RAISE EXCEPTION`）；
+  2. 删除状态、确认/取消相关 CHECK、外键、列及涉及 `status` 的索引；
+  3. 分摊 `cashflow_id` 去 `NOT NULL`，外键改 `ON DELETE SET NULL`，新增有效分摊非空 CHECK。
   先在开发库核对实际约束与索引名。
 
 ## 前端
 
 - `web/src/pages/finance/cashflows/index.tsx`：
-  - 新增弹窗按钮「保存」，提交成功提示「流水已保存并生效」；表单显示折本币金额与汇率（若已有则仅调整文案）。
-  - 操作列：去掉「确认」「取消」，改为「删除」（`AsyncPopconfirm`，不填原因），按 `canDelete` 置灰，
-    悬停 `deleteBlockedReason`。
+  - 新增弹窗按钮「保存」，成功提示「流水已保存并生效」；表单展示折本币金额与汇率。
+  - 操作列「删除」（`AsyncPopconfirm`，不填原因），按 `canDelete` 置灰、悬停 `deleteBlockedReason`。
   - 状态列与状态筛选删除；统计卡标题去掉「已确认」。
+  - 收到 `FINANCE_RESOURCE_DELETED` 时清除该意图的幂等键映射并提示。
 - `ledgerExport.ts`：去掉状态列与映射。
-- 核销页补差额弹窗文案中若提到「确认流水」同步修改。
-- 前端规范 `cashflow-create-idempotency.md` 中若描述「创建草稿」同步。
+- 核销详情：分摊流水号读快照，`cashflowId` 为空时不提供跳转。
+- 补差额、建账附带核销的权限门控改为只看 `cashflow.create`。
 
 ## 规范同步
 
-`glossary.md`（资金流水条、财务报表条「只读确认流水」）、`finance-reports.md`、
-`finance-ledger-snapshots.md`、`error-catalog.md`、`cashflow-create-idempotency.md`。
+`glossary.md`（资金流水、核销、财务报表条）、`finance-reports.md`、`finance-ledger-snapshots.md`、
+`error-catalog.md`、`cashflow-create-idempotency.md`（新增「删除后原键返回已删除」）、`database-guidelines.md`
+（失效快照 SET NULL 模式）。

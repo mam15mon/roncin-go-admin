@@ -26,7 +26,14 @@
 - 草稿可「取消」→ `CANCELLED`（保留记录）；已确认只能「反冲」→ `REVERSED`（保留记录，
   并按已发提成做追回）。
 - 独立 `PreviewNetting` / `CreateNetting` RPC 前端无任何调用（`web/src` 只调
-  Confirm/Cancel/Reverse）。
+  Confirm/Cancel/Reverse），但费用更正清偿链路依赖它对冲**已有**账单：「原账单 + 冲回账单」→
+  「冲回账单 + 替代账单」，之后才能普通核销（`data/finance_correction_integration_test.go:123` 起）。
+  批量建账只接受未建账费用，接不住这条链路，故保留（第一轮审阅结论）。
+- `reconcileBillEconomics` 对尚无已计提的订单直接跳过（`finance_bill_economics.go:69-75`），
+  而 `reconcileCommissionEconomicSource` 对全部受影响订单做结算重放（`fee_correction_commission_source.go:111-119`）；
+  改用前者时须补上完整重放校验。
+- 结算投影按真实时间重放分摊与反转（`biz/finance_settlement_projection.go:49`），删除已失效分摊或
+  中间对冲会改变后续分摊在账单行上的归属，删除须保全这段历史。
 - 账单汇率在建账时已固定（glossary「账单」条），`Confirm` 里「草稿不冻结账单汇率」的注释已过时，
   重算结果与建账时一致。
 - 权限：`system.finance.netting.confirm` 只服务确认动作。

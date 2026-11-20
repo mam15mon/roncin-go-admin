@@ -4,116 +4,119 @@
 
 | 实体 | 现状 | 改后 |
 | --- | --- | --- |
-| 提成 `FinanceCommission` | DRAFT → CONFIRMED → PAID；CANCELLED（用户取消或来源反冲） | PENDING_APPROVAL（仅申请路径）→ CONFIRMED → PAID；CANCELLED 仅系统来源反冲；用户撤销 = 物理删除 |
-| 调整 `FinanceCommissionAdjustment` | DRAFT（仅手工）→ CONFIRMED → PAID；CANCELLED（用户或系统重建） | CONFIRMED → PAID；CANCELLED 仅系统重建/反冲；用户撤销手工调整 = 物理删除 |
+| 提成 `FinanceCommission` | DRAFT → CONFIRMED → PAID；CANCELLED（用户取消或来源反冲） | 手工：CONFIRMED → PAID；申请：PENDING_APPROVAL → CONFIRMED → PAID；CANCELLED 仅系统来源反冲；用户撤销 = 条件物理删除 |
+| 调整 `FinanceCommissionAdjustment` | DRAFT（仅手工）→ CONFIRMED → PAID；CANCELLED（用户或系统） | CONFIRMED → PAID；CANCELLED 仅系统重建/反冲；用户撤销手工调整 = 条件物理删除 |
 
 ## 契约（`server/api/finance/v1/settlement.proto`）
 
-- `FinanceCommissionStatus`：`DRAFT = 1` 改名 `PENDING_APPROVAL = 1`（同编号，语义变为「待审批」）。
-  调整共用该枚举，调整不会取到 `PENDING_APPROVAL`；审阅可选择给调整拆独立枚举。
+- `FinanceCommissionStatus`：`DRAFT = 1` 改名 `PENDING_APPROVAL = 1`（同编号）。调整共用该枚举但不会取到
+  `PENDING_APPROVAL`；审阅可选择给调整拆独立枚举。
 - 删除 `rpc ConfirmCommission`、`rpc ConfirmCommissionAdjustment`、`rpc CancelCommissionAdjustment` 及消息。
 - `rpc CancelCommission` → `rpc DeleteCommission`：`DELETE /api/v1/finance/commissions/{id}?expectedVersion=`。
 - 新增 `rpc DeleteCommissionAdjustment`：`DELETE /api/v1/finance/commission-adjustments/{id}?expectedVersion=`。
 - 权限保持 `system.finance.commission.manage`。
-- `FinanceCommission` 新增 `bool can_delete`、`string delete_blocked_reason`；`cancelled_at / cancellation_reason
-  / cancelled_by` 保留（仅系统作废填写）。`confirmed_at / confirmed_by` 保留，表示生效时间/生效人
-  （手工 = 生成时，申请 = 批准时）。
-- `FinanceCommissionAdjustment` 新增 `can_delete`、`delete_blocked_reason`（与现 `can_execute` 并列）。
-- `CreateCommissionResponse`、`CreateCommissionAdjustmentResponse` 返回已生效单据。
+- `FinanceCommission` 新增 `can_delete`、`delete_blocked_reason`；`cancelled_*` 保留（仅系统作废）；
+  `confirmed_at / confirmed_by` 表示生效时间/生效人（手工 = 生成时，申请 = 批准时）。
+- `FinanceCommissionAdjustment` 新增 `can_delete`、`delete_blocked_reason`（与 `can_execute` 并列）。
+- 工作台 proto：提成卡「草稿」桶改为「待审批申请」件数与金额（字段改名，见数据层）。
 
 ## 领域层
 
-- `CommissionDraft` → `CommissionPendingApproval`；状态校验、列表筛选、`PlanCommissionReversal`、
-  `CalculateCommissionPayment` 中对 DRAFT 的分支按新语义改写：
-  - `PlanCommissionReversal`：调整不再有 DRAFT，删除相应分支；`PENDING_APPROVAL` 提成被来源反冲时
-    与原 DRAFT 一样作废。
-- `CommissionUsecase.Create`：状态写 `CONFIRMED` + `ConfirmedAt/By`；仓储 `Create` 承担原确认复核。
+- `CommissionDraft` → `CommissionPendingApproval`；`PlanCommissionReversal` 去掉调整 DRAFT 分支，
+  `PENDING_APPROVAL` 提成被来源反冲时与原 DRAFT 一样作废；`CalculateCommissionPayment` 只认 CONFIRMED 调整（不变）。
+- `CommissionUsecase.Create`（手工）：状态 `CONFIRMED`，幂等预查前查墓碑。
 - 删除 `Confirm`、`ConfirmAdjustment`、`Cancel`、`CancelAdjustment`；新增 `Delete`、`DeleteAdjustment`。
-- `CreateAdjustment`：写 `CONFIRMED`；要求父单 `CONFIRMED` 或 `PAID`（沿用原确认条件）。
-- 能力判定函数 `CommissionDeleteBlock(commission, facts)` 与 `AdjustmentDeleteBlock(...)` 供投影与写入共用。
+- `CreateAdjustment`：写 `CONFIRMED`；要求父单 `CONFIRMED` 或 `PAID`；幂等预查前查墓碑。
+- 能力判定 `CommissionDeleteBlock(...)`、`AdjustmentDeleteBlock(...)`，投影与写入共用。
 
 ## 数据层
 
-### 手工生成（`data/finance_commission_write.go` `Create`）
+### 写入内核拆分
 
-把 `Transition` 的 CONFIRMED 分支并入生成事务，锁序沿用现确认路径：
+现手工生成与申请提交共用 `commissionRepo.Create` 内核（`finance_commission_application_submit.go:538` 起构造
+`biz.CommissionDraft` 后调用）。改为：
+
+- 内核 `createCommissionFact(ctx, tx, org, c, snapshot, status, audit)`：只做编号、计算明细、活跃去重与写入，
+  `status` 由调用方显式给出，Schema 不再有默认值。
+- 手工路径 `commissionRepo.Create`：在内核前后补齐原确认复核（见下）后写 `CONFIRMED`。
+- 申请路径 `ensureCandidateCommission`：写 `PENDING_APPROVAL`，调用方在同一提交事务内紧接着写申请明细绑定；
+  由于明细对 `commission_id` 全局唯一，不存在「未被占用的待审批提成」，删除原「复用本人未占用 DRAFT」分支
+  （`candidate.existingID` 只在原单重提时来自本申请旧明细）。
+
+### 手工生成复核（并入 `Create` 事务，锁序沿用现确认路径）
 
 1. 锁员工 User；
 2. 解析来源订单集合，`lockOrdersSortedForFinance`；
 3. `ensureCommissionOrdersReady`；
-4. `calculateCommission(..., lock=true)` 生成明细与来源指纹（生成即为当前事实，无需与旧指纹比对）；
-5. 拦截存在未建账费用（`ErrCommissionUnconfirmedFees`，文案改为「来源订单存在未建账费用，不能计提」）；
-6. 重复计提防护：同来源 + 员工 + 身份已存在非 CANCELLED 提成则拒绝（现 `StatusNEQ(CANCELLED)` 查询保留）；
-7. 写提成 `CONFIRMED`、明细、审计 `finance.commission.create`。
+4. `calculateCommission(..., lock=true)` 生成明细与来源指纹；
+5. 拦截存在未建账费用（`ErrCommissionUnconfirmedFees`，文案「来源订单存在未建账费用，不能计提」）；
+6. 活跃去重：同来源 + 员工 + 身份已存在非 CANCELLED 提成则拒绝；
+7. 写 `CONFIRMED`、明细、审计。
 
-审阅重点：现 `Create` 是否已按「员工 → 订单 → 来源/账单」锁序；若不是，以确认路径的锁序为准统一。
+审阅重点：现 `Create` 是否已是「员工 → 订单 → 来源/账单」锁序；若不是，以确认路径为准统一。
 
-### 申请路径
+### 申请审批
 
-- `finance_commission_application_submit.go`：受控创建/复用的状态由 DRAFT 改为 `PENDING_APPROVAL`；
-  「复用本人未占用的 DRAFT 提成」逻辑：手工路径不再产生预审批提成，复用对象只剩被驳回申请遗留的
-  `PENDING_APPROVAL` 提成，口径改为「复用本人未被待审批/已批准申请占用的 PENDING_APPROVAL 提成」。
-- `confirmCommissionsForApplicationApproval`：状态前置条件 DRAFT → PENDING_APPROVAL，其余不变。
-- 候选（`finance_commission_application_candidates.go`）同步改名。
+- `confirmCommissionsForApplicationApproval`：前置状态 DRAFT → PENDING_APPROVAL，其余不变。
+- 候选（`finance_commission_application_candidates.go`）、提交（`..._submit.go`）中的 DRAFT 引用同步改名。
 
 ### 删除提成
 
-单个 `WithTx`，锁序与原 Cancel 一致（订单 → 提成父单 → 调整）：
+单个 `WithTx`，锁序订单 → 提成父单 → 调整：
 
 1. 按明细订单 `lockOrdersSortedForFinance`；
 2. `ForUpdate` 锁提成，比对版本（409）；状态必须 `CONFIRMED`；
-3. 阻断：存在 `status <> CANCELLED` 的调整；存在任何 `finance_commission_application_lines.commission_id = id`；
-4. 删除该提成全部 `CANCELLED` 调整 → 提成明细 → 提成，核对行数；
-5. 审计 `finance.commission.delete`。
+3. 阻断：存在**任何**调整（不论状态）；存在任何申请明细引用；
+4. 删除提成明细 → 提成，核对行数；写墓碑（`COMMISSION`）与 `finance.commission.delete` 审计。
 
-`PENDING_APPROVAL` 提成恒被申请明细引用，不可删除（财务驳回申请即可，驳回后员工可重提或放弃）。
+`PENDING_APPROVAL` 提成恒被申请明细引用，不可删除；系统作废的 CANCELLED 提成不提供删除。
 
-审阅待定：被**已驳回且不会重提**的申请明细引用的 `PENDING_APPROVAL` 提成会一直保留。是否允许财务删除
-「仅被已驳回申请引用」的提成（连带删除那些已驳回申请明细并重算申请头汇总）？当前推荐**不做**，
-保持最薄闭环。
+### 创建与删除手工调整
 
-### 删除手工调整
+- 创建冲减：写入前 `ensureCommissionAdjustmentBalances(parent, current, amount)`（`finance_commission_adjustment.go:359`，
+  订单行 + 父提成两层）。
+- 删除：
+  1. 锁父提成与调整（锁序父单 → 调整），比对调整版本；
+  2. 条件：`source_type = MANUAL`、`status = CONFIRMED`、`execution_method IS NULL`、`parent_payment_id IS NULL`；
+  3. 若为增提：以「删除后」口径做双层校验——把被删增提视作反向等额冲减调用同一校验
+     （或抽出 `ensureCommissionEffectiveNonNegative(parent, orderID, excludeIDs)`），任一层为负返回
+     `ErrCommissionAdjustmentExceeds`；
+  4. 物理删除；写墓碑（`COMMISSION_ADJUSTMENT`）与审计 `finance.commission_adjustment.delete`。
 
-1. 锁父提成与调整，比对调整版本；
-2. 条件：`source_type = MANUAL`、`status = CONFIRMED`、`parent_payment_id IS NULL`；
-3. 物理删除；审计 `finance.commission_adjustment.delete`。
-系统调整（经济重建、反冲追回）不提供删除，保持现状。
+### 工作台
+
+- `workbench.go:152-221`：提成 DRAFT 桶改为按申请头 `status = PENDING_REVIEW` 统计（件数、合计金额取申请头汇总），
+  调整 DRAFT 桶删除；`WorkbenchCommissionSummary.DraftCount/DraftAmount` 改名 `PendingApplicationCount/Amount`。
+- `workbench.go:152` 「是否有提成历史」的状态集合改为 `PENDING_APPROVAL, CONFIRMED, PAID`。
 
 ### 其他清理
 
-- `workbench.go:152-221`：DRAFT 桶改为 PENDING_APPROVAL（「待审批」），调整 DRAFT 桶删除；
-  `biz.WorkbenchCommissionSummary` 字段 `DraftCount/DraftAmount` 改名 `PendingApprovalCount/Amount`，
-  契约同步（`workbench` proto）。
-- `fee_correction_commission*.go`、`finance_commission_adjustment.go`、`finance_commission_payment.go`、
-  `finance_commission_ledger.go`、`finance_commission_selectors.go`、`finance_commission_mapping.go`
-  中 DRAFT 引用逐一按新语义改写（实施时 `grep -rn 'StatusDRAFT\|CommissionDraft' server/internal`）。
-- `server/cmd/sync-dev/main.go`：提成与申请注入数据按新状态（待审批申请的提成写 `PENDING_APPROVAL`）。
+`fee_correction_commission*.go`、`finance_commission_adjustment.go`、`finance_commission_payment.go`、
+`finance_commission_ledger.go`、`finance_commission_selectors.go`、`finance_commission_mapping.go` 中 DRAFT 引用
+按新语义改写（`grep -rn 'StatusDRAFT\|CommissionDraft' server/internal`）；`server/cmd/sync-dev/main.go` 注入数据按新状态。
 
 ## Ent Schema 与迁移
 
-- `schema/finance_commission.go`：枚举 `DRAFT` → `PENDING_APPROVAL`，默认值去掉（创建方必须显式给状态）。
-- `schema/finance_commission_adjustment.go`：枚举去掉 `DRAFT`，默认值去掉。
+- `schema/finance_commission.go`：枚举 `DRAFT` → `PENDING_APPROVAL`，去默认值。
+- `schema/finance_commission_adjustment.go`：枚举去 `DRAFT`，去默认值。
 - 新迁移 `<链尾时间>_finance_commission_no_draft.sql`（单事务）：
-  1. 提成：被申请明细引用的 `DRAFT` → `PENDING_APPROVAL`；未被引用的 `DRAFT`（手工草稿）——推荐**物理删除**
-     （连同明细与其已取消调整），备选按生成即生效补为 `CONFIRMED`（迁移里无法安全复核指纹，不推荐）；
-  2. 调整：`DRAFT` 推荐物理删除；
-  3. 用户手工取消的 `CANCELLED` 提成/调整：库内无法区分「用户取消」与「系统作废」（取消原因文本不同，
-     但不可靠），推荐**保留**存量 CANCELLED 记录，不做清理；
+  1. 被申请明细引用的 `DRAFT` 提成 → `PENDING_APPROVAL`；
+  2. 未被引用的 `DRAFT` 提成（手工草稿）与 `DRAFT` 调整：断言数量后删除（须用户授权；开发库当前为 0）；
+  3. 存量 `CANCELLED` 提成/调整保留（库内无法可靠区分用户取消与系统作废）；
   4. 收紧 CHECK、去默认值。
-  开发库当前提成 2 条均为 CONFIRMED、无调整；执行任何删除前先取得用户授权。
 
 ## 前端
 
-- `CommissionCreateModal.tsx`：提交按钮「生成提成」；成功文案「提成已生成并生效」；删除「草稿确认时会重新校验」
-  类说明，改为「生成时按当前来源、费用和人员归属计算，生成后立即计入有效提成」。
-- `commissions/index.tsx`：去掉「确认」操作与 DRAFT 统计卡（改「待审批」）；「取消」改「删除」，按 `canDelete`
-  置灰 + 悬停原因；调整的「确认调整」删除，「取消调整」改「删除调整」。
-- `types.ts`：状态映射 DRAFT → 待审批；「反核销草稿」「冲减草稿」「增提草稿」等调整标签删除。
-- `CommissionAdjustmentModal.tsx`：成功文案「提成调整已生效」。
-- `CommissionDetailModal.tsx`、`PendingDecreasePanel.tsx`、`my-supplement-source.tsx`：状态兜底值与提示语同步。
-- 工作台提成卡：「草稿」→「待审批」。
+- `CommissionCreateModal.tsx`：按钮「生成提成」；成功文案「提成已生成并生效」；说明改为「生成时按当前来源、费用和
+  人员归属计算，生成后立即计入有效提成」。
+- `commissions/index.tsx`：去掉「确认」；统计卡「待确认提成」改「待审批」；「取消」改「删除」，按 `canDelete` 置灰
+  + 悬停原因；调整的「确认调整」删除，「取消调整」改「删除调整」。
+- `types.ts`：DRAFT 映射改「待审批」；「反核销草稿」「冲减草稿」「增提草稿」等调整标签删除。
+- `CommissionAdjustmentModal.tsx`：成功文案「提成调整已生效」；冲减超额错误直接展示服务端原因。
+- `CommissionDetailModal.tsx`、`PendingDecreasePanel.tsx`、`my-supplement-source.tsx`：状态兜底与提示语同步。
+- 工作台提成卡：「草稿」→「待审批申请」。
 
 ## 规范同步
 
-`glossary.md`（提成、提成调整条）、ADR 0014（补充说明预审批状态改名）、`finance-commission-lock.md`、
+`glossary.md`（提成、提成调整、月度申请条）、ADR 0014（补充预审批状态改名与工作台口径）、`finance-commission-lock.md`、
 `commission-scheme-assignment.md`、`workbench-todos.md`、`error-catalog.md`。

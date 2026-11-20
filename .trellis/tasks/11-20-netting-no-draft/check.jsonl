@@ -6,3 +6,4 @@
 {"file": ".trellis/spec/server/backend/finance-commission-lock.md", "reason": "对冲触发的提成经济重算"}
 {"file": ".trellis/spec/web/frontend/finance-ledger-snapshots.md", "reason": "对冲管理台账操作列与筛选"}
 {"file": ".trellis/spec/domain/glossary.md", "reason": "对冲术语"}
+{"file": ".trellis/spec/server/backend/order-fee-correction.md", "reason": "更正清偿对冲已有账单链路"}
