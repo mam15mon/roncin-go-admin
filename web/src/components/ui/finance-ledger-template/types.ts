@@ -80,7 +80,26 @@ export interface FinanceBatchActionItem<T = FinanceLedgerSummaryItem> {
   disabled?: boolean;
 }
 
-export interface FinanceLedgerTemplateProps<
+/**
+ * 导出二选一：默认按固定业务字段导出选中行/当前页；需权限与审计的服务端全量导出
+ * 由调用方传入 exportButton 替换默认按钮（传 null 表示不提供导出）。
+ */
+export type FinanceLedgerExportProps<T> =
+  | {
+      /** 固定业务导出字段，不随界面列偏好丢失币种或金额语义。 */
+      exportColumns: readonly CsvColumn<T>[];
+      exportButton?: undefined;
+    }
+  | { exportColumns?: undefined; exportButton: ReactNode };
+
+export type FinanceLedgerTemplateProps<
+  T extends FinanceLedgerSummaryItem = FinanceLedgerSummaryItem,
+  TFilter extends Record<string, unknown> = Record<string, unknown>,
+  TSummary = unknown,
+> = FinanceLedgerTemplateBaseProps<T, TFilter, TSummary> &
+  FinanceLedgerExportProps<T>;
+
+export interface FinanceLedgerTemplateBaseProps<
   T extends FinanceLedgerSummaryItem = FinanceLedgerSummaryItem,
   TFilter extends Record<string, unknown> = Record<string, unknown>,
   TSummary = unknown,
@@ -126,8 +145,6 @@ export interface FinanceLedgerTemplateProps<
 
   // 导出/导入
   exportFileName?: string;
-  /** 固定业务导出字段，不随界面列偏好丢失币种或金额语义。 */
-  exportColumns: readonly CsvColumn<T>[];
   onImport?: () => void;
 
   // 自定义额外工具栏插槽

@@ -3479,7 +3479,7 @@ declare namespace API {
   };
 
   type FinanceLedgerMatchedAmount = {
-    /** 沿用所属实体的领域方向代码；对冲无方向，留空。 */
+    /** 沿用所属实体的领域方向代码；对冲无方向，留空；提成无方向，填提成状态。 */
     direction?: string;
     currency?: string;
     amount?: string;
@@ -4484,6 +4484,7 @@ declare namespace API {
     data?: FinanceCommission[];
     total?: string;
     traceId?: string;
+    matchedSummary?: FinanceLedgerMatchedSummary;
   };
 
   type ListCommissionVerificationCandidatesResponse = {

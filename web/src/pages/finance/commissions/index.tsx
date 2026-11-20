@@ -19,16 +19,18 @@ import {
   Tag,
   Typography,
 } from 'antd';
-import React, { useRef, useState } from 'react';
+import Decimal from 'decimal.js';
+import { useRef, useState } from 'react';
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
 import {
-  ResponsiveProTable as ProTable,
+  type FinanceLedgerMatchedSummary,
+  type FinanceLedgerMetricCard,
+  FinanceLedgerTemplate,
   RowAction,
   SearchFilterTemplate,
 } from '@/components/ui';
-import { useColumnSettings } from '@/components/ui/column-settings';
 import {
   FilterSettingsEntry,
   type FilterSettingsField,
@@ -36,6 +38,11 @@ import {
 } from '@/components/ui/filter-settings';
 import { FinanceCommissionStatus } from '@/enums.generated';
 import { financeErrorReasons } from '@/errorReasons.generated';
+import {
+  commissionLedgerSummaryConfig,
+  mapMatchedSummary,
+  useLedgerSelectionScope,
+} from '@/features/finance/ledger-summary';
 import {
   settlementServiceCancelCommission,
   settlementServiceCancelCommissionAdjustment,
@@ -46,9 +53,14 @@ import {
   settlementServiceListCommissions,
   settlementServiceMarkCommissionAdjustmentPaid,
 } from '@/services/roncin/settlementService';
-import { isWriteResponse, toTableRequest } from '@/utils/api';
+import {
+  ensureListResponse,
+  isWriteResponse,
+  toTableRequest,
+  unwrapPage,
+} from '@/utils/api';
 import { getErrorMessage } from '@/utils/errorMessage';
-import { trimDecimal } from '@/utils/format';
+import { formatAmount, trimDecimal } from '@/utils/format';
 import { makeVersionActions } from '@/utils/versionActions';
 import {
   buildCommissionExportFileName,
@@ -87,6 +99,14 @@ const commissionFilterFields: FilterSettingsField[] = [
 
 type CommissionView = 'ledger' | 'pending-decrease' | 'applications';
 
+/** 指标卡按状态取筛选结果的 CNY 有效提成；不同本币的提成在 CNY 侧可直接相加。 */
+function cnyAmountOf(summary: FinanceLedgerMatchedSummary, status: string) {
+  return summary.amounts
+    .filter((item) => item.direction === status && item.baseAmount)
+    .reduce((sum, item) => sum.plus(item.baseAmount ?? 0), new Decimal(0))
+    .toFixed();
+}
+
 export default function FinanceCommissionsPage() {
   const access = useAccess();
   const { initialState } = useInitialState();
@@ -101,6 +121,14 @@ export default function FinanceCommissionsPage() {
   const [view, setView] = useState<CommissionView>('ledger');
 
   const searchFiltersRef = useRef<CommissionQueryFilters>({});
+  const { selectionScope, commitFilters } = useLedgerSelectionScope(
+    (filters: CommissionQueryFilters) => {
+      searchFiltersRef.current = filters;
+    },
+    () => searchFiltersRef.current,
+  );
+  const [matchedSummary, setMatchedSummary] =
+    useState<FinanceLedgerMatchedSummary>();
   const filterSettings = useFilterSettings({
     pageKey: 'finance:commissions',
     fields: commissionFilterFields,
@@ -453,12 +481,6 @@ export default function FinanceCommissionsPage() {
       fixed: 'left',
     },
     {
-      title: '关键词',
-      dataIndex: 'keyword',
-      hideInTable: true,
-      fieldProps: { placeholder: '提成号、员工或规则' },
-    },
-    {
       title: '提成编号',
       dataIndex: 'commissionNo',
       width: 170,
@@ -690,182 +712,211 @@ export default function FinanceCommissionsPage() {
     },
   ];
 
-  const columnSettings = useColumnSettings<ProColumns<API.FinanceCommission>>({
-    tableKey: 'finance:commission-list',
-    columns,
-  });
+  const metricCards: FinanceLedgerMetricCard[] = [
+    {
+      key: 'count',
+      title: '筛选提成笔数',
+      value: matchedSummary?.count ?? 0,
+      suffix: '笔',
+    },
+    ...[
+      { status: 'DRAFT', title: '待确认提成' },
+      { status: 'CONFIRMED', title: '待发放提成', valueColor: '#1677ff' },
+      { status: 'PAID', title: '已发放提成', valueColor: '#389e0d' },
+    ].map(({ status, title, valueColor }) => ({
+      key: status,
+      title,
+      value: matchedSummary
+        ? `${formatAmount(cnyAmountOf(matchedSummary, status))} CNY`
+        : '-',
+      valueColor,
+    })),
+  ];
+
+  const viewSwitch = (
+    <Segmented
+      key="commission-view"
+      value={view}
+      onChange={(value) => setView(value as CommissionView)}
+      options={[
+        { label: '提成台账', value: 'ledger' },
+        { label: '月度申请', value: 'applications' },
+        { label: '待执行调整', value: 'pending-decrease' },
+      ]}
+    />
+  );
+  const pageTitle = '提成管理';
+  const pageSubTitle = '业务人员业绩提成核算、规则配置与发放台账';
 
   return (
-    <PageContainer
-      breadcrumbRender={false}
-      title="提成管理"
-      subTitle="业务人员业绩提成核算、规则配置与发放台账"
-      extra={[
-        <Segmented
-          key="commission-view"
-          value={view}
-          onChange={(value) => setView(value as CommissionView)}
-          options={[
-            { label: '提成台账', value: 'ledger' },
-            { label: '月度申请', value: 'applications' },
-            { label: '待执行调整', value: 'pending-decrease' },
-          ]}
-        />,
-      ]}
-      style={{ backgroundColor: '#f5f7fa' }}
-    >
-      {view === 'pending-decrease' ? (
-        <PendingDecreasePanel
-          onOpenCommissionDetail={(commissionId) =>
-            void openDetailById(commissionId)
+    <>
+      {view === 'ledger' ? (
+        <FinanceLedgerTemplate<API.FinanceCommission, Record<string, unknown>>
+          pageTitle={pageTitle}
+          pageSubTitle={pageSubTitle}
+          headerExtra={viewSwitch}
+          headerTitle="提成结算列表"
+          actionRef={actionRef}
+          columns={columns}
+          columnSettingsKey="finance:commission-list"
+          metricCards={metricCards}
+          search={false}
+          customSearch={
+            <SearchFilterTemplate<CommissionSearchValues>
+              layout="grid"
+              collapsible={false}
+              colSpan={6}
+              visibleNames={filterSettings.visibleNames}
+              items={[
+                {
+                  name: 'keyword',
+                  label: '综合搜索',
+                  placeholder: '提成单号、员工名称或业务单号',
+                  span: 6,
+                },
+                {
+                  name: 'status',
+                  label: '提成状态',
+                  type: 'select',
+                  placeholder: '全部状态',
+                  span: 4,
+                  options: [
+                    {
+                      label: '草稿',
+                      value:
+                        FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_DRAFT,
+                    },
+                    {
+                      label: '已确认',
+                      value:
+                        FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_CONFIRMED,
+                    },
+                    {
+                      label: '已发放',
+                      value:
+                        FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_PAID,
+                    },
+                    {
+                      label: '已取消',
+                      value:
+                        FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_CANCELLED,
+                    },
+                  ],
+                },
+                {
+                  name: 'commissionMonth',
+                  label: '归属月份',
+                  type: 'custom',
+                  // 字段合计 16 栅格，给查询/重置与筛选设置留足 8 栅格，与其他台账同行展示。
+                  span: 6,
+                  render: () => (
+                    <RangePicker
+                      picker="month"
+                      allowEmpty={[true, true]}
+                      placeholder={['开始月份', '结束月份']}
+                      style={{ width: '100%' }}
+                    />
+                  ),
+                },
+              ]}
+              onSearch={(values) => {
+                commitFilters(normalizeCommissionFilters(values));
+                actionRef.current?.reload(true);
+              }}
+              onReset={() => {
+                commitFilters({});
+                actionRef.current?.reload(true);
+              }}
+              extraRight={
+                <FilterSettingsEntry
+                  fields={commissionFilterFields}
+                  visibleNames={filterSettings.visibleNames}
+                  onChange={filterSettings.setVisible}
+                  onReset={filterSettings.reset}
+                />
+              }
+            />
           }
-        />
-      ) : view === 'applications' ? (
-        <CommissionApplicationsPanel />
-      ) : (
-        <>
-          <SearchFilterTemplate<CommissionSearchValues>
-            layout="grid"
-            collapsible={false}
-            colSpan={6}
-            visibleNames={filterSettings.visibleNames}
-            items={[
-              {
-                name: 'keyword',
-                label: '综合搜索',
-                placeholder: '提成单号、员工名称或业务单号',
-                span: 6,
-              },
-              {
-                name: 'status',
-                label: '提成状态',
-                type: 'select',
-                placeholder: '全部状态',
-                span: 4,
-                options: [
-                  {
-                    label: '草稿',
-                    value:
-                      FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_DRAFT,
-                  },
-                  {
-                    label: '已确认',
-                    value:
-                      FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_CONFIRMED,
-                  },
-                  {
-                    label: '已发放',
-                    value:
-                      FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_PAID,
-                  },
-                  {
-                    label: '已取消',
-                    value:
-                      FinanceCommissionStatus.FINANCE_COMMISSION_STATUS_CANCELLED,
-                  },
-                ],
-              },
-              {
-                name: 'commissionMonth',
-                label: '归属月份',
-                type: 'custom',
-                span: 8,
-                render: () => (
-                  <RangePicker
-                    picker="month"
-                    allowEmpty={[true, true]}
-                    placeholder={['开始月份', '结束月份']}
-                    style={{ width: '100%' }}
-                  />
-                ),
-              },
-            ]}
-            onSearch={(values) => {
-              searchFiltersRef.current = normalizeCommissionFilters(values);
-              actionRef.current?.reload();
-            }}
-            onReset={() => {
-              searchFiltersRef.current = {};
-              actionRef.current?.reload();
-            }}
-            extraRight={
-              <FilterSettingsEntry
-                fields={commissionFilterFields}
-                visibleNames={filterSettings.visibleNames}
-                onChange={filterSettings.setVisible}
-                onReset={filterSettings.reset}
-              />
-            }
-          />
-          <ProTable<API.FinanceCommission>
-            headerTitle="提成结算列表"
-            actionRef={actionRef}
-            rowKey="id"
-            columns={columnSettings.columns}
-            cardProps={{
-              style: {
-                borderRadius: 8,
-                border: '1px solid #f0f0f0',
-              },
-            }}
-            size="small"
-            search={false}
-            // 主操作与其他财务页一致放在表格卡右上，筛选卡只保留筛选相关入口。
-            toolBarRender={() => [
-              hasCompanyScope && access.canManageFinanceCommissions ? (
-                <Button
-                  key="create"
-                  type="primary"
-                  icon={<PlusOutlined />}
-                  onClick={() => setCreateModalOpen(true)}
-                >
-                  生成提成
-                </Button>
-              ) : null,
-              hasCompanyScope && access.canExportFinanceCommissions ? (
-                <Button
-                  key="export"
-                  icon={<DownloadOutlined />}
-                  loading={exporting}
-                  onClick={exportCommissions}
-                >
-                  导出提成
-                </Button>
-              ) : null,
+          primaryActionText="生成提成"
+          primaryActionIcon={<PlusOutlined />}
+          onPrimaryAction={
+            hasCompanyScope && access.canManageFinanceCommissions
+              ? () => setCreateModalOpen(true)
+              : undefined
+          }
+          // 提成导出需权限并写审计，由服务端按完整筛选条件导出，不提供当前页导出。
+          exportButton={
+            hasCompanyScope && access.canExportFinanceCommissions ? (
               <Button
-                key="rules"
-                icon={<SettingOutlined />}
-                disabled={!hasCompanyScope}
-                onClick={() => setRulesDrawerOpen(true)}
+                icon={<DownloadOutlined />}
+                loading={exporting}
+                onClick={exportCommissions}
               >
-                {access.canConfigureFinanceCommissions
-                  ? '考核规则'
-                  : '查看规则'}
-              </Button>,
-              columnSettings.entry,
-            ]}
-            options={{ reload: true, density: true, setting: false }}
-            request={async (params) => {
-              if (!hasCompanyScope || !access.canReadFinanceCommissions)
-                return { data: [], success: false, total: 0 };
-              const response = await settlementServiceListCommissions({
+                导出提成
+              </Button>
+            ) : null
+          }
+          extraToolBarActions={[
+            <Button
+              key="rules"
+              icon={<SettingOutlined />}
+              disabled={!hasCompanyScope}
+              onClick={() => setRulesDrawerOpen(true)}
+            >
+              {access.canConfigureFinanceCommissions ? '考核规则' : '查看规则'}
+            </Button>,
+          ]}
+          summaryConfig={commissionLedgerSummaryConfig}
+          selectionScope={selectionScope}
+          onAcceptedSnapshot={(snapshot) =>
+            setMatchedSummary(snapshot.matchedSummary)
+          }
+          request={async (params) => {
+            if (!hasCompanyScope || !access.canReadFinanceCommissions)
+              return { data: [], success: false, total: 0 };
+            const response = await settlementServiceListCommissions(
+              {
                 page: params.current ?? 1,
                 pageSize: params.pageSize ?? 20,
                 ...searchFiltersRef.current,
                 organizationId,
-              });
-              return toTableRequest(response);
-            }}
-          />
-
-          <CommissionCreateModal
-            open={createModalOpen}
-            onOpenChange={setCreateModalOpen}
-            onSuccess={reload}
-          />
-        </>
+              },
+              { skipErrorHandler: true },
+            );
+            ensureListResponse(response, '提成列表加载失败，请稍后重试');
+            return {
+              ...toTableRequest(response),
+              total: unwrapPage(response).total,
+              matchedSummary: mapMatchedSummary(response.matchedSummary),
+            };
+          }}
+        />
+      ) : (
+        <PageContainer
+          header={{
+            title: pageTitle,
+            subTitle: pageSubTitle,
+            extra: viewSwitch,
+          }}
+          style={{ backgroundColor: '#f5f7fa' }}
+        >
+          {view === 'pending-decrease' ? (
+            <PendingDecreasePanel
+              onOpenCommissionDetail={(commissionId) =>
+                void openDetailById(commissionId)
+              }
+            />
+          ) : (
+            <CommissionApplicationsPanel />
+          )}
+        </PageContainer>
       )}
 
+      <CommissionCreateModal
+        open={createModalOpen}
+        onOpenChange={setCreateModalOpen}
+        onSuccess={reload}
+      />
       {paymentRecord && (
         <CommissionPaymentModal
           key={`${paymentRecord.id}:${paymentRecord.version}`}
@@ -906,6 +957,6 @@ export default function FinanceCommissionsPage() {
         onClose={() => setRulesDrawerOpen(false)}
         canManage={access.canConfigureFinanceCommissions}
       />
-    </PageContainer>
+    </>
   );
 }

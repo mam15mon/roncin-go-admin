@@ -67,6 +67,7 @@ export function FinanceLedgerTemplate<
   batchActions = [],
   exportFileName = `财务明细导出_${dayjs().format('YYYY-MM-DD')}.csv`,
   exportColumns,
+  exportButton,
   onImport,
   extraToolBarActions = [],
   request,
@@ -145,6 +146,7 @@ export function FinanceLedgerTemplate<
 
   // 默认导出 CSV 处理
   const handleDefaultExport = () => {
+    if (!exportColumns) return;
     const list = selectedRows.length > 0 ? selectedRows : currentData;
     if (list.length === 0) {
       message.warning('当前无数据可导出');
@@ -349,16 +351,22 @@ export function FinanceLedgerTemplate<
                   </Button>
                 </Dropdown>
               ),
-              <Button
-                key="export"
-                title="按固定业务字段导出选中行；未选择时仅导出当前页"
-                icon={<DownloadOutlined />}
-                onClick={handleDefaultExport}
-              >
-                {selectedRows.length > 0
-                  ? `导出选中 (${selectedRows.length})`
-                  : '导出当前页'}
-              </Button>,
+              exportColumns ? (
+                <Button
+                  key="export"
+                  title="按固定业务字段导出选中行；未选择时仅导出当前页"
+                  icon={<DownloadOutlined />}
+                  onClick={handleDefaultExport}
+                >
+                  {selectedRows.length > 0
+                    ? `导出选中 (${selectedRows.length})`
+                    : '导出当前页'}
+                </Button>
+              ) : (
+                exportButton && (
+                  <React.Fragment key="export">{exportButton}</React.Fragment>
+                )
+              ),
               onImport && (
                 <Tooltip
                   key="import-tip"

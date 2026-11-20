@@ -214,6 +214,9 @@ const commissionExportBatchSize = MaxListPageSize
 type CommissionListResult struct {
 	Items []*FinanceCommission
 	Total int64
+	// MatchedSummary 覆盖分页前的完整筛选结果，按提成状态与本币分组；
+	// 金额为有效提成（含已确认/已发放调整），本币侧为 CNY 有效提成。
+	MatchedSummary FinanceLedgerMatchedSummary
 }
 type CommissionEmployeeOption struct {
 	ID          uuid.UUID

@@ -13,6 +13,14 @@ type PageTableProps = {
   request: (params: { current: number; pageSize: number }) => Promise<unknown>;
   toolBarRender?: () => React.ReactNode[];
 };
+type LedgerTemplateProps = PageTableProps & {
+  headerExtra?: React.ReactNode;
+  customSearch?: React.ReactNode;
+  primaryActionText?: string;
+  onPrimaryAction?: () => void;
+  exportButton?: React.ReactNode;
+  extraToolBarActions?: React.ReactNode[];
+};
 type PageSearchProps = {
   items?: { name: string }[];
   extraRight?: React.ReactNode;
@@ -72,13 +80,13 @@ vi.mock('@/app/access', () => ({
 vi.mock('@ant-design/pro-components', () => ({
   PageContainer: ({
     children,
-    extra,
+    header,
   }: {
     children?: React.ReactNode;
-    extra?: React.ReactNode;
+    header?: { extra?: React.ReactNode };
   }) => (
     <>
-      <div data-testid="page-extra">{extra}</div>
+      <div data-testid="page-extra">{header?.extra}</div>
       {children}
     </>
   ),
@@ -96,7 +104,23 @@ vi.mock('@/components/ui', async () => ({
   GuardedModalForm: (await import('@/components/ui/GuardedModalForm'))
     .GuardedModalForm,
   RowAction: (await import('@/components/ui/row-action')).RowAction,
-  ResponsiveProTable: (await import('@ant-design/pro-components')).ProTable,
+  // 台账模板替身：只渲染页头切换、筛选与工具栏，表格属性交给用例直接驱动。
+  FinanceLedgerTemplate: (props: LedgerTemplateProps) => {
+    componentProps.proTable = props;
+    return (
+      <>
+        <div data-testid="page-extra">{props.headerExtra}</div>
+        {props.customSearch}
+        {props.onPrimaryAction && (
+          <button type="button" onClick={() => props.onPrimaryAction?.()}>
+            {props.primaryActionText}
+          </button>
+        )}
+        {props.exportButton}
+        {props.extraToolBarActions}
+      </>
+    );
+  },
   SearchFilterTemplate: (props: PageSearchProps) => {
     componentProps.searchFilter = props;
     return <>{props.extraRight}</>;

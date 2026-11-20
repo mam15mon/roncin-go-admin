@@ -42,17 +42,18 @@ func (r *commissionRepo) ListScoped(ctx context.Context, organizationIDs []uuid.
 		return nil, err
 	}
 	q := client.FinanceCommission.Query().Where(commissionListPredicatesScoped(organizationIDs, f)...)
-	total, err := q.Clone().Count(ctx)
+	matchedSummary, err := loadCommissionMatchedSummary(ctx, q.Clone())
 	if err != nil {
 		return nil, err
 	}
+	total := matchedSummary.Count
 	xs, err := q.WithOrganization().WithAdjustments(func(q *ent.FinanceCommissionAdjustmentQuery) {
 		q.WithOrganization().Order(adjustment.ByCreatedAt())
 	}).Order(commission.ByCommissionDate(entsql.OrderDesc()), commission.ByCreatedAt(entsql.OrderDesc()), commission.ByID(entsql.OrderDesc())).Offset((f.Page - 1) * f.PageSize).Limit(f.PageSize).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	result := &biz.CommissionListResult{Items: make([]*biz.FinanceCommission, 0, len(xs)), Total: int64(total)}
+	result := &biz.CommissionListResult{Items: make([]*biz.FinanceCommission, 0, len(xs)), Total: total, MatchedSummary: matchedSummary}
 	for _, x := range xs {
 		item, err := commissionWithLinesToBiz(x)
 		if err != nil {
@@ -61,6 +62,44 @@ func (r *commissionRepo) ListScoped(ctx context.Context, organizationIDs []uuid.
 		result.Items = append(result.Items, item)
 	}
 	return result, nil
+}
+
+// commissionCNYCurrency 是提成 CNY 折算快照的固定币种。
+const commissionCNYCurrency = "CNY"
+
+type commissionMatchedRow struct {
+	Status       string `json:"status"`
+	BaseCurrency string `json:"base_currency"`
+	RecordCount  int64  `json:"record_count"`
+	Amount       string `json:"amount"`
+	CNYAmount    string `json:"cny_amount"`
+}
+
+// loadCommissionMatchedSummary 在分页前按状态与本币聚合有效提成。有效金额口径与
+// commissionWithLinesToBiz 一致：原始提成 + 已确认/已发放调整（冲减取负），CNY 调整
+// 按主单汇率快照逐单折算并保留 8 位小数后再求和。
+func loadCommissionMatchedSummary(ctx context.Context, q *ent.FinanceCommissionQuery) (biz.FinanceLedgerMatchedSummary, error) {
+	adjustmentSum := func(s *entsql.Selector) string {
+		return "COALESCE((SELECT SUM(CASE WHEN a." + adjustment.FieldDirection + " = '" + string(adjustment.DirectionDECREASE) + "' THEN -a." + adjustment.FieldAmount + " ELSE a." + adjustment.FieldAmount + " END) FROM " + adjustment.Table + " a WHERE a." + adjustment.FieldCommissionID + " = " + s.C(commission.FieldID) + " AND a." + adjustment.FieldStatus + " IN ('" + string(adjustment.StatusCONFIRMED) + "', '" + string(adjustment.StatusPAID) + "')), 0)"
+	}
+	rows := make([]commissionMatchedRow, 0)
+	if err := q.GroupBy(commission.FieldStatus, commission.FieldBaseCurrency).Aggregate(
+		ent.As(ent.Count(), "record_count"),
+		func(s *entsql.Selector) string {
+			return entsql.As("SUM("+s.C(commission.FieldCommissionAmount)+" + "+adjustmentSum(s)+")", "amount")
+		},
+		func(s *entsql.Selector) string {
+			return entsql.As("SUM("+s.C(commission.FieldCnyCommissionAmount)+" + ROUND("+adjustmentSum(s)+" * "+s.C(commission.FieldCnyExchangeRate)+", 8))", "cny_amount")
+		},
+	).Scan(ctx, &rows); err != nil {
+		return biz.FinanceLedgerMatchedSummary{}, err
+	}
+	matched := make([]financeLedgerMatchedRow, 0, len(rows))
+	for _, row := range rows {
+		cnyCurrency, cnyAmount := commissionCNYCurrency, row.CNYAmount
+		matched = append(matched, financeLedgerMatchedRow{Direction: row.Status, Currency: row.BaseCurrency, BaseCurrency: &cnyCurrency, Amount: row.Amount, BaseAmount: &cnyAmount, RecordCount: row.RecordCount})
+	}
+	return financeLedgerMatchedSummaryFromRows(matched)
 }
 
 // Count 按列表同一谓词统计提成总数，供导出上限门禁使用。

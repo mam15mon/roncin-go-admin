@@ -66,7 +66,11 @@ describe('提成台账动作', () => {
 
   it('列表和导出使用同一份规范化筛选', async () => {
     accessState.canExportFinanceCommissions = true;
-    serviceMocks.listCommissions.mockResolvedValue({ data: [], total: 0 });
+    serviceMocks.listCommissions.mockResolvedValue({
+      data: [],
+      total: 0,
+      matchedSummary: { count: 0, amounts: [] },
+    });
     serviceMocks.exportCommissions.mockResolvedValue({ data: [] });
     renderWithClient(
       <App>
@@ -91,11 +95,10 @@ describe('提成台账动作', () => {
       commissionDateTo: '2026-08-31',
       organizationId: 'org-a',
     };
-    expect(serviceMocks.listCommissions).toHaveBeenCalledWith({
-      page: 2,
-      pageSize: 20,
-      ...expectedFilters,
-    });
+    expect(serviceMocks.listCommissions).toHaveBeenCalledWith(
+      { page: 2, pageSize: 20, ...expectedFilters },
+      { skipErrorHandler: true },
+    );
     await waitFor(() =>
       expect(serviceMocks.exportCommissions).toHaveBeenCalledWith(
         expectedFilters,

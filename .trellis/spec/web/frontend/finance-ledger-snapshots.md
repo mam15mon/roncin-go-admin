@@ -1,15 +1,16 @@
 # 财务列表采纳快照与汇总范围
 
 ## 1. 适用范围
-费用、账单、发票、收付、核销、对冲六类列表，以及复用底栏的整单费用页。修复当前页误称全部、业务指标乱序覆盖和领域字段错用；新增同类列表遵循本契约，不另造分页/请求/选择平台。
+费用、账单、发票、收付、核销、对冲、提成七类列表，以及复用底栏的整单费用页。修复当前页误称全部、业务指标乱序覆盖和领域字段错用；新增同类列表遵循本契约，不另造分页/请求/选择平台。
 
 ## 2. 正式契约与公共边界
-- 六列表 List*Response 新增 `matchedSummary: FinanceLedgerMatchedSummary`，`count` 等于列表 `total`，`amounts` 是分页前全部匹配记录的方向/原币/本币金额桶。
-- 桶字段：`direction`（RECEIVABLE/PAYABLE，对冲无方向）、`currency`、decimal 字符串 `amount`、optional `baseCurrency/baseAmount`、`unconvertedCount`。
+- 七列表 List*Response 新增 `matchedSummary: FinanceLedgerMatchedSummary`，`count` 等于列表 `total`，`amounts` 是分页前全部匹配记录的方向/原币/本币金额桶。
+- 桶字段：`direction`（RECEIVABLE/PAYABLE，对冲无方向留空，提成无方向填提成状态 DRAFT/CONFIRMED/PAID/CANCELLED）、`currency`、decimal 字符串 `amount`、optional `baseCurrency/baseAmount`、`unconvertedCount`。
 - 业务 `summary` 仍负责有效费用/已确认/已开票等顶部指标；`matchedSummary` 与完整列表筛选一致，不再额外过滤业务状态。
 - 公共签名：`FinanceLedgerTemplate<T, TFilter, TSummary>` 接收
   `onAcceptedSnapshot(snapshot)`、`summaryConfig`、`selectionScope`；
   `FinanceSummaryBoard({ summary, selected, config, scopeLabel? })` 只展示已明确的范围。
+- 导出二选一：默认 `exportColumns` 导出选中行/当前页；需要权限与审计的服务端全量导出（提成）传 `exportButton` 替换默认按钮，传 `null` 表示无导出入口，不能再叠加未审计的当前页导出。
 - 公共模板 `components/ui/finance-ledger-template` 只接收稳定展示模型；领域行与汇总投影由 `features/finance/ledger-summary` 的各业务适配器承担，禁止通用组件依赖页面/服务端枚举并猜测同名字段。
 
 ## 3. 数据与选择约定
@@ -28,6 +29,11 @@
    核销时，纯对冲仍显示“未付款”；发生核销后，对冲后的剩余余额付清才显示
    “已付款”，否则为“部分付款”。对冲金额单列，不能称为核销或付款。共享文案、
    筛选、行配色和 CSV 一次同步，后台规则见[账单币种与付款进度](../../server/backend/finance-bill-currency.md)。
+
+## 提成台账汇总
+
+- `ListCommissionsResponse.matchedSummary` 按提成状态与提成本币分组：`amount` 为有效提成（原始提成 + 已确认/已发放调整，冲减取负；草稿和已取消调整不计），`baseCurrency` 固定 CNY、`baseAmount` 为 CNY 有效提成（调整按主单汇率快照逐单折算、保留 8 位后求和），与逐行 `effectiveCommissionAmount / cnyEffectiveCommissionAmount` 同口径。
+- 顶部指标为筛选提成笔数及待确认（草稿）、待发放（已确认）、已发放的 CNY 有效提成，直接取采纳快照中的 `matchedSummary`，不另建业务 `summary`；底栏按 待确认/待发放/已发放/已取消 分组。
 
 ## 账单日常列表范围
 

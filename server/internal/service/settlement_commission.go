@@ -35,7 +35,7 @@ func (s *SettlementService) ListCommissions(ctx context.Context, r *v1.ListCommi
 	for _, item := range result.Items {
 		data = append(data, commissionToAPI(item))
 	}
-	return okList(ctx, &v1.ListCommissionsResponse{Data: data, Total: result.Total}), nil
+	return okList(ctx, &v1.ListCommissionsResponse{Data: data, Total: result.Total, MatchedSummary: financeLedgerMatchedSummaryToAPI(result.MatchedSummary)}), nil
 }
 
 // ExportCommissions 同步导出提成：service 只转换筛选与扁平 DTO，不生成 CSV；

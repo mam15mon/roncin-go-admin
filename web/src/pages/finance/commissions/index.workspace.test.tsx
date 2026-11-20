@@ -40,7 +40,11 @@ it.each(['missing-user', 'missing-company', 'non-company'])(
 );
 
 it('旧筛选公司不能覆盖认证公司，重置和工作区切换保持唯一目标', async () => {
-  serviceMocks.listCommissions.mockResolvedValue({ data: [], total: 0 });
+  serviceMocks.listCommissions.mockResolvedValue({
+    data: [],
+    total: 0,
+    matchedSummary: { count: 0, amounts: [] },
+  });
   const { rerender, queryClient } = renderWithClient(
     <App>
       <FinanceCommissionsPage />
@@ -55,6 +59,7 @@ it('旧筛选公司不能覆盖认证公司，重置和工作区切换保持唯�
   });
   expect(serviceMocks.listCommissions).toHaveBeenLastCalledWith(
     expect.objectContaining({ keyword: '业务条件', organizationId: 'org-a' }),
+    { skipErrorHandler: true },
   );
   await act(async () => {
     componentProps.searchFilter?.onReset();
@@ -62,6 +67,7 @@ it('旧筛选公司不能覆盖认证公司，重置和工作区切换保持唯�
   });
   expect(serviceMocks.listCommissions).toHaveBeenLastCalledWith(
     expect.objectContaining({ organizationId: 'org-a' }),
+    { skipErrorHandler: true },
   );
   workspace.organizationId = 'org-b';
   rerender(
@@ -76,5 +82,6 @@ it('旧筛选公司不能覆盖认证公司，重置和工作区切换保持唯�
   });
   expect(serviceMocks.listCommissions).toHaveBeenLastCalledWith(
     expect.objectContaining({ organizationId: 'org-b' }),
+    { skipErrorHandler: true },
   );
 });

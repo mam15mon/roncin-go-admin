@@ -385,7 +385,7 @@ message FeeLedgerItem {
 
 // 财务列表完整筛选结果的明细金额，不叠加顶部有效业务指标的状态条件。
 message FinanceLedgerMatchedAmount {
-  // 沿用所属实体的领域方向代码；对冲无方向，留空。
+  // 沿用所属实体的领域方向代码；对冲无方向，留空；提成无方向，填提成状态。
   string direction = 1;
   string currency = 2;
   string amount = 3;
@@ -1288,7 +1288,9 @@ message ExportCommissionsRequest { optional string keyword=1; optional FinanceCo
 // CNY 调整与有效金额为与列表一致的动态汇总。
 message CommissionExportItem { string commission_no=1; FinanceCommissionStatus status=2; optional string verification_no=3; string commission_date=4; string employee_name=5; string personnel_role=6; string rule_name=7; string calculation_basis=8; string rate_percent=9; string base_currency=10; string created_at=11; string commission_amount=12; string cny_commission_amount=13; string adjustment_amount=14; string cny_adjustment_amount=15; string effective_commission_amount=16; string cny_effective_commission_amount=17; string organization_id=18; string organization_name=19; optional string netting_no=20; }
 message ExportCommissionsResponse { bool success=1; int32 code=2; string message=3; repeated CommissionExportItem data=4; string trace_id=5; }
-message ListCommissionsResponse { bool success=1; int32 code=2; string message=3; repeated FinanceCommission data=4; int64 total=5; string trace_id=6; }
+// matched_summary 按提成状态分组：direction 填提成状态（DRAFT/CONFIRMED/PAID/CANCELLED），
+// currency 为提成本币、amount 为有效提成（含已确认/已发放调整），base 为 CNY 有效提成。
+message ListCommissionsResponse { bool success=1; int32 code=2; string message=3; repeated FinanceCommission data=4; int64 total=5; string trace_id=6; FinanceLedgerMatchedSummary matched_summary=7; }
 message PreviewCommissionResponse { bool success=1; int32 code=2; string message=3; CommissionCalculation data=4; string trace_id=5; }
 message CreateCommissionResponse { bool success=1; int32 code=2; string message=3; FinanceCommission data=4; string trace_id=5; }
 message GetCommissionResponse { bool success=1; int32 code=2; string message=3; FinanceCommission data=4; string trace_id=5; }
