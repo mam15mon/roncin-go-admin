@@ -152,9 +152,6 @@ func (r *financeInvoiceRepo) LockRegistrationBills(ctx context.Context, scope []
 		if b.Version != expected[b.ID] {
 			return nil, biz.ErrFinanceBillVersionConflict
 		}
-		if b.Purpose != billent.PurposeNORMAL {
-			return nil, biz.ErrFinanceInvoiceBillInvalid
-		}
 	}
 	if exempt, err := client.FinanceInvoiceExemption.Query().Where(exemptionent.BillIDIn(ids...), exemptionent.RevokedAtIsNil()).Exist(ctx); err != nil {
 		return nil, err
@@ -165,9 +162,6 @@ func (r *financeInvoiceRepo) LockRegistrationBills(ctx context.Context, scope []
 		if err := assertInvoiceBillsHaveNoSettlement(ctx, client, ids); err != nil {
 			return nil, err
 		}
-	}
-	if err := checkCorrectionInvoiceAncestors(ctx, client, items); err != nil {
-		return nil, err
 	}
 	out := make([]*biz.FinanceBill, 0, len(items))
 	for _, raw := range items {

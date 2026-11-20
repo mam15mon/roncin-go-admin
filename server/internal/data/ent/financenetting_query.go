@@ -17,7 +17,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillbatch"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeecorrectionrequest"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
@@ -26,16 +25,15 @@ import (
 // FinanceNettingQuery is the builder for querying FinanceNetting entities.
 type FinanceNettingQuery struct {
 	config
-	ctx                   *QueryContext
-	order                 []financenetting.OrderOption
-	inters                []Interceptor
-	predicates            []predicate.FinanceNetting
-	withCorrectionRequest *OrderFeeCorrectionRequestQuery
-	withOrganization      *OrganizationQuery
-	withSettlementParty   *PartnerQuery
-	withBatch             *FinanceBillBatchQuery
-	withAllocations       *FinanceNettingAllocationQuery
-	modifiers             []func(*sql.Selector)
+	ctx                 *QueryContext
+	order               []financenetting.OrderOption
+	inters              []Interceptor
+	predicates          []predicate.FinanceNetting
+	withOrganization    *OrganizationQuery
+	withSettlementParty *PartnerQuery
+	withBatch           *FinanceBillBatchQuery
+	withAllocations     *FinanceNettingAllocationQuery
+	modifiers           []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -70,28 +68,6 @@ func (_q *FinanceNettingQuery) Unique(unique bool) *FinanceNettingQuery {
 func (_q *FinanceNettingQuery) Order(o ...financenetting.OrderOption) *FinanceNettingQuery {
 	_q.order = append(_q.order, o...)
 	return _q
-}
-
-// QueryCorrectionRequest chains the current query on the "correction_request" edge.
-func (_q *FinanceNettingQuery) QueryCorrectionRequest() *OrderFeeCorrectionRequestQuery {
-	query := (&OrderFeeCorrectionRequestClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financenetting.Table, financenetting.FieldID, selector),
-			sqlgraph.To(orderfeecorrectionrequest.Table, orderfeecorrectionrequest.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financenetting.CorrectionRequestTable, financenetting.CorrectionRequestColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
 }
 
 // QueryOrganization chains the current query on the "organization" edge.
@@ -369,31 +345,19 @@ func (_q *FinanceNettingQuery) Clone() *FinanceNettingQuery {
 		return nil
 	}
 	return &FinanceNettingQuery{
-		config:                _q.config,
-		ctx:                   _q.ctx.Clone(),
-		order:                 append([]financenetting.OrderOption{}, _q.order...),
-		inters:                append([]Interceptor{}, _q.inters...),
-		predicates:            append([]predicate.FinanceNetting{}, _q.predicates...),
-		withCorrectionRequest: _q.withCorrectionRequest.Clone(),
-		withOrganization:      _q.withOrganization.Clone(),
-		withSettlementParty:   _q.withSettlementParty.Clone(),
-		withBatch:             _q.withBatch.Clone(),
-		withAllocations:       _q.withAllocations.Clone(),
+		config:              _q.config,
+		ctx:                 _q.ctx.Clone(),
+		order:               append([]financenetting.OrderOption{}, _q.order...),
+		inters:              append([]Interceptor{}, _q.inters...),
+		predicates:          append([]predicate.FinanceNetting{}, _q.predicates...),
+		withOrganization:    _q.withOrganization.Clone(),
+		withSettlementParty: _q.withSettlementParty.Clone(),
+		withBatch:           _q.withBatch.Clone(),
+		withAllocations:     _q.withAllocations.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
-}
-
-// WithCorrectionRequest tells the query-builder to eager-load the nodes that are connected to
-// the "correction_request" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FinanceNettingQuery) WithCorrectionRequest(opts ...func(*OrderFeeCorrectionRequestQuery)) *FinanceNettingQuery {
-	query := (&OrderFeeCorrectionRequestClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withCorrectionRequest = query
-	return _q
 }
 
 // WithOrganization tells the query-builder to eager-load the nodes that are connected to
@@ -518,8 +482,7 @@ func (_q *FinanceNettingQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	var (
 		nodes       = []*FinanceNetting{}
 		_spec       = _q.querySpec()
-		loadedTypes = [5]bool{
-			_q.withCorrectionRequest != nil,
+		loadedTypes = [4]bool{
 			_q.withOrganization != nil,
 			_q.withSettlementParty != nil,
 			_q.withBatch != nil,
@@ -546,12 +509,6 @@ func (_q *FinanceNettingQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	}
 	if len(nodes) == 0 {
 		return nodes, nil
-	}
-	if query := _q.withCorrectionRequest; query != nil {
-		if err := _q.loadCorrectionRequest(ctx, query, nodes, nil,
-			func(n *FinanceNetting, e *OrderFeeCorrectionRequest) { n.Edges.CorrectionRequest = e }); err != nil {
-			return nil, err
-		}
 	}
 	if query := _q.withOrganization; query != nil {
 		if err := _q.loadOrganization(ctx, query, nodes, nil,
@@ -583,38 +540,6 @@ func (_q *FinanceNettingQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	return nodes, nil
 }
 
-func (_q *FinanceNettingQuery) loadCorrectionRequest(ctx context.Context, query *OrderFeeCorrectionRequestQuery, nodes []*FinanceNetting, init func(*FinanceNetting), assign func(*FinanceNetting, *OrderFeeCorrectionRequest)) error {
-	ids := make([]uuid.UUID, 0, len(nodes))
-	nodeids := make(map[uuid.UUID][]*FinanceNetting)
-	for i := range nodes {
-		if nodes[i].CorrectionRequestID == nil {
-			continue
-		}
-		fk := *nodes[i].CorrectionRequestID
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(orderfeecorrectionrequest.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "correction_request_id" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
 func (_q *FinanceNettingQuery) loadOrganization(ctx context.Context, query *OrganizationQuery, nodes []*FinanceNetting, init func(*FinanceNetting), assign func(*FinanceNetting, *Organization)) error {
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*FinanceNetting)
@@ -763,9 +688,6 @@ func (_q *FinanceNettingQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != financenetting.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
-		}
-		if _q.withCorrectionRequest != nil {
-			_spec.Node.AddColumnOnce(financenetting.FieldCorrectionRequestID)
 		}
 		if _q.withOrganization != nil {
 			_spec.Node.AddColumnOnce(financenetting.FieldOrganizationID)

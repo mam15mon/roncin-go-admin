@@ -95,19 +95,13 @@ func ValidateBillFeeForAttach(bill *FinanceBill, item *FinanceBillableFee) error
 }
 
 // validateBillFeeScope 是建账与增删费用共用的账单口径校验：费用未被有效账单占用，且收付方向、结算单位、
-// 币种、本币、账单用途与更正来源均与账单一致。建账的「需要建账、当前有效、同公司」由仓储锁内复核。
+// 币种、本币均与账单一致。建账的「需要建账、当前有效、同公司」由仓储锁内复核。
 func validateBillFeeScope(bill *FinanceBill, item *FinanceBillableFee) error {
 	if bill == nil || item == nil || item.Fee == nil || item.Fee.HasActiveBill {
 		return ErrFinanceBillFeeInvalid
 	}
 	fee := item.Fee
-	if fee.SourceFeeID != nil && (bill.CorrectionRequestID == nil || fee.CorrectionRequestID == nil || *bill.CorrectionRequestID != *fee.CorrectionRequestID) {
-		return ErrFinanceBillFeeMismatch
-	}
-	if fee.SourceFeeID == nil && bill.CorrectionRequestID != nil {
-		return ErrFinanceBillFeeMismatch
-	}
-	if FinanceBillPurposeForFee(fee) != bill.Purpose || SettlementDirection(fee) != bill.Direction || fee.SettlementPartyID != bill.SettlementPartyID || fee.Currency != bill.Currency || fee.BaseCurrency != bill.BaseCurrency {
+	if SettlementDirection(fee) != bill.Direction || fee.SettlementPartyID != bill.SettlementPartyID || fee.Currency != bill.Currency || fee.BaseCurrency != bill.BaseCurrency {
 		return ErrFinanceBillFeeMismatch
 	}
 	return nil

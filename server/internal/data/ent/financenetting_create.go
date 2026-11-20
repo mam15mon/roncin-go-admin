@@ -16,7 +16,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillbatch"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeecorrectionrequest"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
 )
@@ -67,20 +66,6 @@ func (_c *FinanceNettingCreate) SetSearchKeywords(v string) *FinanceNettingCreat
 func (_c *FinanceNettingCreate) SetNillableSearchKeywords(v *string) *FinanceNettingCreate {
 	if v != nil {
 		_c.SetSearchKeywords(*v)
-	}
-	return _c
-}
-
-// SetCorrectionRequestID sets the "correction_request_id" field.
-func (_c *FinanceNettingCreate) SetCorrectionRequestID(v uuid.UUID) *FinanceNettingCreate {
-	_c.mutation.SetCorrectionRequestID(v)
-	return _c
-}
-
-// SetNillableCorrectionRequestID sets the "correction_request_id" field if the given value is not nil.
-func (_c *FinanceNettingCreate) SetNillableCorrectionRequestID(v *uuid.UUID) *FinanceNettingCreate {
-	if v != nil {
-		_c.SetCorrectionRequestID(*v)
 	}
 	return _c
 }
@@ -217,11 +202,6 @@ func (_c *FinanceNettingCreate) SetNillableID(v *uuid.UUID) *FinanceNettingCreat
 		_c.SetID(*v)
 	}
 	return _c
-}
-
-// SetCorrectionRequest sets the "correction_request" edge to the OrderFeeCorrectionRequest entity.
-func (_c *FinanceNettingCreate) SetCorrectionRequest(v *OrderFeeCorrectionRequest) *FinanceNettingCreate {
-	return _c.SetCorrectionRequestID(v.ID)
 }
 
 // SetOrganization sets the "organization" edge to the Organization entity.
@@ -517,23 +497,6 @@ func (_c *FinanceNettingCreate) createSpec() (*FinanceNetting, *sqlgraph.CreateS
 		_spec.SetField(financenetting.FieldEffectiveAt, field.TypeTime, value)
 		_node.EffectiveAt = value
 	}
-	if nodes := _c.mutation.CorrectionRequestIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   financenetting.CorrectionRequestTable,
-			Columns: []string{financenetting.CorrectionRequestColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(orderfeecorrectionrequest.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.CorrectionRequestID = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
 	if nodes := _c.mutation.OrganizationIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -768,9 +731,6 @@ func (u *FinanceNettingUpsertOne) UpdateNewValues() *FinanceNettingUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(financenetting.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.CorrectionRequestID(); exists {
-			s.SetIgnore(financenetting.FieldCorrectionRequestID)
 		}
 		if _, exists := u.create.mutation.OrganizationID(); exists {
 			s.SetIgnore(financenetting.FieldOrganizationID)
@@ -1133,9 +1093,6 @@ func (u *FinanceNettingUpsertBulk) UpdateNewValues() *FinanceNettingUpsertBulk {
 			}
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(financenetting.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.CorrectionRequestID(); exists {
-				s.SetIgnore(financenetting.FieldCorrectionRequestID)
 			}
 			if _, exists := b.mutation.OrganizationID(); exists {
 				s.SetIgnore(financenetting.FieldOrganizationID)

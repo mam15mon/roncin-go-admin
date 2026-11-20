@@ -8,22 +8,9 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-type FinanceBillPurpose string
-
-const (
-	FinanceBillNormal             FinanceBillPurpose = "NORMAL"
-	FinanceBillCorrectionReversal FinanceBillPurpose = "CORRECTION_REVERSAL"
-)
-
-func FinanceBillPurposeForFee(fee *OrderFee) FinanceBillPurpose {
-	return FinanceBillNormal
-}
-
 type FinanceBill struct {
 	BatchGroupKey                                                 string
-	CorrectionRequestID                                           *uuid.UUID
 	InvoiceableAmount, InvoiceableNetAmount, InvoiceableTaxAmount *decimal.Decimal
-	Purpose                                                       FinanceBillPurpose
 	ID                                                            uuid.UUID
 	OrganizationID                                                uuid.UUID
 	OrganizationName                                              string
@@ -227,8 +214,6 @@ type FinanceBillGroupingPolicy struct {
 }
 
 type FinanceBillBatchPreviewGroup struct {
-	CorrectionRequestID                                   *uuid.UUID
-	Purpose                                               FinanceBillPurpose
 	GroupKey, SettlementPartyName, Currency, BaseCurrency string
 	Direction                                             OrderFeeDirection
 	SettlementPartyID                                     uuid.UUID

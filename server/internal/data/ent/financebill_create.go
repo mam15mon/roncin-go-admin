@@ -75,20 +75,6 @@ func (_c *FinanceBillCreate) SetNillableSearchKeywords(v *string) *FinanceBillCr
 	return _c
 }
 
-// SetPurpose sets the "purpose" field.
-func (_c *FinanceBillCreate) SetPurpose(v financebill.Purpose) *FinanceBillCreate {
-	_c.mutation.SetPurpose(v)
-	return _c
-}
-
-// SetNillablePurpose sets the "purpose" field if the given value is not nil.
-func (_c *FinanceBillCreate) SetNillablePurpose(v *financebill.Purpose) *FinanceBillCreate {
-	if v != nil {
-		_c.SetPurpose(*v)
-	}
-	return _c
-}
-
 // SetOrganizationID sets the "organization_id" field.
 func (_c *FinanceBillCreate) SetOrganizationID(v uuid.UUID) *FinanceBillCreate {
 	_c.mutation.SetOrganizationID(v)
@@ -557,10 +543,6 @@ func (_c *FinanceBillCreate) defaults() error {
 		v := financebill.DefaultSearchKeywords
 		_c.mutation.SetSearchKeywords(v)
 	}
-	if _, ok := _c.mutation.Purpose(); !ok {
-		v := financebill.DefaultPurpose
-		_c.mutation.SetPurpose(v)
-	}
 	if _, ok := _c.mutation.Version(); !ok {
 		v := financebill.DefaultVersion
 		_c.mutation.SetVersion(v)
@@ -585,14 +567,6 @@ func (_c *FinanceBillCreate) check() error {
 	}
 	if _, ok := _c.mutation.SearchKeywords(); !ok {
 		return &ValidationError{Name: "search_keywords", err: errors.New(`ent: missing required field "FinanceBill.search_keywords"`)}
-	}
-	if _, ok := _c.mutation.Purpose(); !ok {
-		return &ValidationError{Name: "purpose", err: errors.New(`ent: missing required field "FinanceBill.purpose"`)}
-	}
-	if v, ok := _c.mutation.Purpose(); ok {
-		if err := financebill.PurposeValidator(v); err != nil {
-			return &ValidationError{Name: "purpose", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.purpose": %w`, err)}
-		}
 	}
 	if _, ok := _c.mutation.OrganizationID(); !ok {
 		return &ValidationError{Name: "organization_id", err: errors.New(`ent: missing required field "FinanceBill.organization_id"`)}
@@ -830,10 +804,6 @@ func (_c *FinanceBillCreate) createSpec() (*FinanceBill, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SearchKeywords(); ok {
 		_spec.SetField(financebill.FieldSearchKeywords, field.TypeString, value)
 		_node.SearchKeywords = value
-	}
-	if value, ok := _c.mutation.Purpose(); ok {
-		_spec.SetField(financebill.FieldPurpose, field.TypeEnum, value)
-		_node.Purpose = value
 	}
 	if value, ok := _c.mutation.BillNo(); ok {
 		_spec.SetField(financebill.FieldBillNo, field.TypeString, value)
@@ -1587,9 +1557,6 @@ func (u *FinanceBillUpsertOne) UpdateNewValues() *FinanceBillUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(financebill.FieldCreatedAt)
 		}
-		if _, exists := u.create.mutation.Purpose(); exists {
-			s.SetIgnore(financebill.FieldPurpose)
-		}
 		if _, exists := u.create.mutation.OrganizationID(); exists {
 			s.SetIgnore(financebill.FieldOrganizationID)
 		}
@@ -2309,9 +2276,6 @@ func (u *FinanceBillUpsertBulk) UpdateNewValues() *FinanceBillUpsertBulk {
 			}
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(financebill.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.Purpose(); exists {
-				s.SetIgnore(financebill.FieldPurpose)
 			}
 			if _, exists := b.mutation.OrganizationID(); exists {
 				s.SetIgnore(financebill.FieldOrganizationID)

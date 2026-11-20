@@ -96,15 +96,13 @@ type OrderFeeCorrectionRequestEdges struct {
 	DecidedByUser *User `json:"decided_by_user,omitempty"`
 	// SourceFee holds the value of the source_fee edge.
 	SourceFee *OrderFee `json:"source_fee,omitempty"`
-	// Nettings holds the value of the nettings edge.
-	Nettings []*FinanceNetting `json:"nettings,omitempty"`
 	// GeneratedFees holds the value of the generated_fees edge.
 	GeneratedFees []*OrderFee `json:"generated_fees,omitempty"`
 	// SupersededFees holds the value of the superseded_fees edge.
 	SupersededFees []*OrderFee `json:"superseded_fees,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [9]bool
+	loadedTypes [8]bool
 }
 
 // LockRecordOrErr returns the LockRecord value or an error if the edge
@@ -173,19 +171,10 @@ func (e OrderFeeCorrectionRequestEdges) SourceFeeOrErr() (*OrderFee, error) {
 	return nil, &NotLoadedError{edge: "source_fee"}
 }
 
-// NettingsOrErr returns the Nettings value or an error if the edge
-// was not loaded in eager-loading.
-func (e OrderFeeCorrectionRequestEdges) NettingsOrErr() ([]*FinanceNetting, error) {
-	if e.loadedTypes[6] {
-		return e.Nettings, nil
-	}
-	return nil, &NotLoadedError{edge: "nettings"}
-}
-
 // GeneratedFeesOrErr returns the GeneratedFees value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrderFeeCorrectionRequestEdges) GeneratedFeesOrErr() ([]*OrderFee, error) {
-	if e.loadedTypes[7] {
+	if e.loadedTypes[6] {
 		return e.GeneratedFees, nil
 	}
 	return nil, &NotLoadedError{edge: "generated_fees"}
@@ -194,7 +183,7 @@ func (e OrderFeeCorrectionRequestEdges) GeneratedFeesOrErr() ([]*OrderFee, error
 // SupersededFeesOrErr returns the SupersededFees value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrderFeeCorrectionRequestEdges) SupersededFeesOrErr() ([]*OrderFee, error) {
-	if e.loadedTypes[8] {
+	if e.loadedTypes[7] {
 		return e.SupersededFees, nil
 	}
 	return nil, &NotLoadedError{edge: "superseded_fees"}
@@ -450,11 +439,6 @@ func (_m *OrderFeeCorrectionRequest) QueryDecidedByUser() *UserQuery {
 // QuerySourceFee queries the "source_fee" edge of the OrderFeeCorrectionRequest entity.
 func (_m *OrderFeeCorrectionRequest) QuerySourceFee() *OrderFeeQuery {
 	return NewOrderFeeCorrectionRequestClient(_m.config).QuerySourceFee(_m)
-}
-
-// QueryNettings queries the "nettings" edge of the OrderFeeCorrectionRequest entity.
-func (_m *OrderFeeCorrectionRequest) QueryNettings() *FinanceNettingQuery {
-	return NewOrderFeeCorrectionRequestClient(_m.config).QueryNettings(_m)
 }
 
 // QueryGeneratedFees queries the "generated_fees" edge of the OrderFeeCorrectionRequest entity.

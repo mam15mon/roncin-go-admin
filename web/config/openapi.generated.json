@@ -19512,9 +19512,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "purpose": {
-            "type": "string"
-          },
           "invoiceableAmount": {
             "type": "string"
           },
@@ -20610,9 +20607,6 @@
           "exchangeGainLoss": {
             "type": "string"
           },
-          "correctionRequestId": {
-            "type": "string"
-          },
           "canDelete": {
             "type": "boolean"
           },
@@ -20641,9 +20635,6 @@
             "type": "string"
           },
           "baseCurrencyAmount": {
-            "type": "string"
-          },
-          "sourceFeeId": {
             "type": "string"
           }
         }

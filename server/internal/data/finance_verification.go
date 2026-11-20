@@ -250,9 +250,6 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 		if e = validateFinanceEconomicOrderSet(ctx, tx.Client(), org, billIDs, affectedOrderIDs); e != nil {
 			return e
 		}
-		if e = validateOrdinaryFinanceSettlement(ctx, tx.Client(), billIDs); e != nil {
-			return e
-		}
 		cashs, e := tx.FinanceCashflow.Query().Where(cash.IDIn(cashIDs...), cash.OrganizationIDEQ(org)).Order(cash.ByID()).ForUpdate().All(ctx)
 		if e != nil {
 			return e
@@ -388,9 +385,6 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 		if e = writeAudit(ctx, tx.AuditLog, audit); e != nil {
 			return e
 		}
-		if err := validateFinanceCorrectionCoverages(ctx, tx.Client(), billIDs); err != nil {
-			return err
-		}
 		return nil
 	})
 	if e != nil {
@@ -465,9 +459,6 @@ func (r *verificationRepo) Delete(ctx context.Context, org, id, actor uuid.UUID,
 			return biz.ErrVerificationVersionConflict
 		}
 		if err := tx.FinanceVerification.DeleteOneID(id).Exec(ctx); err != nil {
-			return err
-		}
-		if err := validateFinanceCorrectionCoverages(ctx, tx.Client(), bills); err != nil {
 			return err
 		}
 		billNos, cashNos := []string{}, []string{}

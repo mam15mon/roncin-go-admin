@@ -240,7 +240,6 @@
 | FINANCE_CASHFLOW_RATE_OVERRIDE_FORBIDDEN | 403 Forbidden | 无权手工覆盖资金流水汇率 | finance_cashflow.go | — |
 | FINANCE_CASHFLOW_DELETE_BLOCKED | 409 Conflict | 先删除引用该流水的核销 | finance_cashflow.go | — |
 | FINANCE_CASHFLOW_VERSION_CONFLICT | 409 Conflict | 收付流水已被其他操作人修改 | finance_cashflow.go | — |
-| FINANCE_CORRECTION_SETTLEMENT_REQUIRED | 409 Conflict | 已更正费用仍有原账余额，请先完成更正内部对冲 | finance_settlement_projection.go | — |
 | FINANCE_CUSTOM_SETTING_CONFLICT | 409 Conflict | 财务自定义设置已被更新，请刷新后重试 | finance_custom_setting.go | — |
 | FINANCE_CUSTOM_SETTING_INVALID_ARGUMENT | 400 Bad Request | 财务自定义设置字段不合法 | finance_custom_setting.go | — |
 | FINANCE_INVOICE_ALLOCATION_EXCEEDED | 409 Conflict | 发票分配超过费用可登记余额，请刷新后重试 | finance_invoice_registration.go | — |

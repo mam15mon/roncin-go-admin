@@ -105,8 +105,6 @@ const (
 	EdgeCorrectionRequest = "correction_request"
 	// EdgeSupersededByRequest holds the string denoting the superseded_by_request edge name in mutations.
 	EdgeSupersededByRequest = "superseded_by_request"
-	// EdgeCorrectionNettingAllocations holds the string denoting the correction_netting_allocations edge name in mutations.
-	EdgeCorrectionNettingAllocations = "correction_netting_allocations"
 	// EdgeDerivedFees holds the string denoting the derived_fees edge name in mutations.
 	EdgeDerivedFees = "derived_fees"
 	// EdgeSourceFee holds the string denoting the source_fee edge name in mutations.
@@ -166,13 +164,6 @@ const (
 	SupersededByRequestInverseTable = "order_fee_correction_requests"
 	// SupersededByRequestColumn is the table column denoting the superseded_by_request relation/edge.
 	SupersededByRequestColumn = "superseded_by_request_id"
-	// CorrectionNettingAllocationsTable is the table that holds the correction_netting_allocations relation/edge.
-	CorrectionNettingAllocationsTable = "finance_netting_allocations"
-	// CorrectionNettingAllocationsInverseTable is the table name for the FinanceNettingAllocation entity.
-	// It exists in this package in order to avoid circular dependency with the "financenettingallocation" package.
-	CorrectionNettingAllocationsInverseTable = "finance_netting_allocations"
-	// CorrectionNettingAllocationsColumn is the table column denoting the correction_netting_allocations relation/edge.
-	CorrectionNettingAllocationsColumn = "source_fee_id"
 	// DerivedFeesTable is the table that holds the derived_fees relation/edge.
 	DerivedFeesTable = "order_fees"
 	// DerivedFeesColumn is the table column denoting the derived_fees relation/edge.
@@ -607,20 +598,6 @@ func BySupersededByRequestField(field string, opts ...sql.OrderTermOption) Order
 	}
 }
 
-// ByCorrectionNettingAllocationsCount orders the results by correction_netting_allocations count.
-func ByCorrectionNettingAllocationsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCorrectionNettingAllocationsStep(), opts...)
-	}
-}
-
-// ByCorrectionNettingAllocations orders the results by correction_netting_allocations terms.
-func ByCorrectionNettingAllocations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCorrectionNettingAllocationsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByDerivedFeesCount orders the results by derived_fees count.
 func ByDerivedFeesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -716,13 +693,6 @@ func newSupersededByRequestStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(SupersededByRequestInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, SupersededByRequestTable, SupersededByRequestColumn),
-	)
-}
-func newCorrectionNettingAllocationsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CorrectionNettingAllocationsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CorrectionNettingAllocationsTable, CorrectionNettingAllocationsColumn),
 	)
 }
 func newDerivedFeesStep() *sqlgraph.Step {

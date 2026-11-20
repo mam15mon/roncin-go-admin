@@ -3070,7 +3070,6 @@ type FinanceBill struct {
 	// netted_amount 是有效对冲分摊合计；unverified_amount 已扣除该抵销额。
 	NettedAmount         string  `protobuf:"bytes,49,opt,name=netted_amount,json=nettedAmount,proto3" json:"netted_amount,omitempty"`
 	OverdueDays          int32   `protobuf:"varint,50,opt,name=overdue_days,json=overdueDays,proto3" json:"overdue_days,omitempty"`
-	Purpose              string  `protobuf:"bytes,51,opt,name=purpose,proto3" json:"purpose,omitempty"`
 	InvoiceableAmount    *string `protobuf:"bytes,52,opt,name=invoiceable_amount,json=invoiceableAmount,proto3,oneof" json:"invoiceable_amount,omitempty"`
 	InvoiceableNetAmount *string `protobuf:"bytes,53,opt,name=invoiceable_net_amount,json=invoiceableNetAmount,proto3,oneof" json:"invoiceable_net_amount,omitempty"`
 	InvoiceableTaxAmount *string `protobuf:"bytes,54,opt,name=invoiceable_tax_amount,json=invoiceableTaxAmount,proto3,oneof" json:"invoiceable_tax_amount,omitempty"`
@@ -3423,13 +3422,6 @@ func (x *FinanceBill) GetOverdueDays() int32 {
 		return x.OverdueDays
 	}
 	return 0
-}
-
-func (x *FinanceBill) GetPurpose() string {
-	if x != nil {
-		return x.Purpose
-	}
-	return ""
 }
 
 func (x *FinanceBill) GetInvoiceableAmount() string {
@@ -10566,7 +10558,6 @@ type FinanceNettingAllocation struct {
 	Direction          string                 `protobuf:"bytes,4,opt,name=direction,proto3" json:"direction,omitempty"`
 	Amount             string                 `protobuf:"bytes,5,opt,name=amount,proto3" json:"amount,omitempty"`
 	BaseCurrencyAmount string                 `protobuf:"bytes,6,opt,name=base_currency_amount,json=baseCurrencyAmount,proto3" json:"base_currency_amount,omitempty"`
-	SourceFeeId        *string                `protobuf:"bytes,8,opt,name=source_fee_id,json=sourceFeeId,proto3,oneof" json:"source_fee_id,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -10643,13 +10634,6 @@ func (x *FinanceNettingAllocation) GetBaseCurrencyAmount() string {
 	return ""
 }
 
-func (x *FinanceNettingAllocation) GetSourceFeeId() string {
-	if x != nil && x.SourceFeeId != nil {
-		return *x.SourceFeeId
-	}
-	return ""
-}
-
 // FinanceNetting 只保存双方共同账单币种的抵销金额，不产生混合币种总额。
 type FinanceNetting struct {
 	state               protoimpl.MessageState      `protogen:"open.v1"`
@@ -10673,7 +10657,6 @@ type FinanceNetting struct {
 	BatchNo             *string                     `protobuf:"bytes,23,opt,name=batch_no,json=batchNo,proto3,oneof" json:"batch_no,omitempty"`
 	PayableBaseAmount   string                      `protobuf:"bytes,24,opt,name=payable_base_amount,json=payableBaseAmount,proto3" json:"payable_base_amount,omitempty"`
 	ExchangeGainLoss    string                      `protobuf:"bytes,25,opt,name=exchange_gain_loss,json=exchangeGainLoss,proto3" json:"exchange_gain_loss,omitempty"`
-	CorrectionRequestId *string                     `protobuf:"bytes,26,opt,name=correction_request_id,json=correctionRequestId,proto3,oneof" json:"correction_request_id,omitempty"`
 	CanDelete           bool                        `protobuf:"varint,27,opt,name=can_delete,json=canDelete,proto3" json:"can_delete,omitempty"`
 	DeleteBlockedReason string                      `protobuf:"bytes,28,opt,name=delete_blocked_reason,json=deleteBlockedReason,proto3" json:"delete_blocked_reason,omitempty"`
 	unknownFields       protoimpl.UnknownFields
@@ -10846,13 +10829,6 @@ func (x *FinanceNetting) GetPayableBaseAmount() string {
 func (x *FinanceNetting) GetExchangeGainLoss() string {
 	if x != nil {
 		return x.ExchangeGainLoss
-	}
-	return ""
-}
-
-func (x *FinanceNetting) GetCorrectionRequestId() string {
-	if x != nil && x.CorrectionRequestId != nil {
-		return *x.CorrectionRequestId
 	}
 	return ""
 }
@@ -16694,7 +16670,7 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"unit_price\x18\x12 \x01(\tR\tunitPrice\x12'\n" +
 	"\x0finvoiced_amount\x18\x13 \x01(\tR\x0einvoicedAmount\x12-\n" +
 	"\x12invoiceable_amount\x18\x14 \x01(\tR\x11invoiceableAmountB\v\n" +
-	"\t_tax_rate\"\xa1\x17\n" +
+	"\t_tax_rate\"\x96\x17\n" +
 	"\vFinanceBill\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\abill_no\x18\x02 \x01(\tR\x06billNo\x12\x1c\n" +
@@ -16743,8 +16719,7 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\x16estimated_invoice_rate\x18/ \x01(\tH\bR\x14estimatedInvoiceRate\x88\x01\x01\x12=\n" +
 	"\x18estimated_invoice_amount\x180 \x01(\tH\tR\x16estimatedInvoiceAmount\x88\x01\x01\x12#\n" +
 	"\rnetted_amount\x181 \x01(\tR\fnettedAmount\x12!\n" +
-	"\foverdue_days\x182 \x01(\x05R\voverdueDays\x12\x18\n" +
-	"\apurpose\x183 \x01(\tR\apurpose\x122\n" +
+	"\foverdue_days\x182 \x01(\x05R\voverdueDays\x122\n" +
 	"\x12invoiceable_amount\x184 \x01(\tH\n" +
 	"R\x11invoiceableAmount\x88\x01\x01\x129\n" +
 	"\x16invoiceable_net_amount\x185 \x01(\tH\vR\x14invoiceableNetAmount\x88\x01\x01\x129\n" +
@@ -16772,7 +16747,7 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\x19_estimated_invoice_amountB\x15\n" +
 	"\x13_invoiceable_amountB\x19\n" +
 	"\x17_invoiceable_net_amountB\x19\n" +
-	"\x17_invoiceable_tax_amountJ\x04\b\x04\x10\x05J\x04\b\x12\x10\x17J\x04\b$\x10%R\x06statusR\fconfirmed_atR\fconfirmed_byR\fcancelled_atR\fcancelled_byR\x13cancellation_reasonR\x04tags\"\x82\x01\n" +
+	"\x17_invoiceable_tax_amountJ\x04\b\x04\x10\x05J\x04\b\x12\x10\x17J\x04\b$\x10%J\x04\b3\x104R\x06statusR\fconfirmed_atR\fconfirmed_byR\fcancelled_atR\fcancelled_byR\x13cancellation_reasonR\x04tagsR\apurpose\"\x82\x01\n" +
 	"\x1eSetBillInvoiceExemptionRequest\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x02R\x02id\x12.\n" +
 	"\x10expected_version\x18\x02 \x01(\x04B\x03\xe0A\x02R\x0fexpectedVersion\x12\x1b\n" +
@@ -17524,16 +17499,14 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x12\x19\n" +
-	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\x8d\x02\n" +
+	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\xe7\x01\n" +
 	"\x18FinanceNettingAllocation\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\abill_id\x18\x02 \x01(\tR\x06billId\x12\x17\n" +
 	"\abill_no\x18\x03 \x01(\tR\x06billNo\x12\x1c\n" +
 	"\tdirection\x18\x04 \x01(\tR\tdirection\x12\x16\n" +
 	"\x06amount\x18\x05 \x01(\tR\x06amount\x120\n" +
-	"\x14base_currency_amount\x18\x06 \x01(\tR\x12baseCurrencyAmount\x12'\n" +
-	"\rsource_fee_id\x18\b \x01(\tH\x00R\vsourceFeeId\x88\x01\x01B\x10\n" +
-	"\x0e_source_fee_idJ\x04\b\a\x10\bR\x06active\"\xd3\a\n" +
+	"\x14base_currency_amount\x18\x06 \x01(\tR\x12baseCurrencyAmountJ\x04\b\a\x10\bJ\x04\b\b\x10\tR\x06activeR\rsource_fee_id\"\x9d\a\n" +
 	"\x0eFinanceNetting\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -17558,15 +17531,13 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\bbatch_id\x18\x16 \x01(\tH\x01R\abatchId\x88\x01\x01\x12\x1e\n" +
 	"\bbatch_no\x18\x17 \x01(\tH\x02R\abatchNo\x88\x01\x01\x12.\n" +
 	"\x13payable_base_amount\x18\x18 \x01(\tR\x11payableBaseAmount\x12,\n" +
-	"\x12exchange_gain_loss\x18\x19 \x01(\tR\x10exchangeGainLoss\x127\n" +
-	"\x15correction_request_id\x18\x1a \x01(\tH\x03R\x13correctionRequestId\x88\x01\x01\x12\x1d\n" +
+	"\x12exchange_gain_loss\x18\x19 \x01(\tR\x10exchangeGainLoss\x12\x1d\n" +
 	"\n" +
 	"can_delete\x18\x1b \x01(\bR\tcanDelete\x122\n" +
 	"\x15delete_blocked_reason\x18\x1c \x01(\tR\x13deleteBlockedReasonB\a\n" +
 	"\x05_noteB\v\n" +
 	"\t_batch_idB\v\n" +
-	"\t_batch_noB\x18\n" +
-	"\x16_correction_request_idJ\x04\b\x03\x10\x04J\x04\b\x10\x10\x14\"[\n" +
+	"\t_batch_noJ\x04\b\x03\x10\x04J\x04\b\x10\x10\x14J\x04\b\x1a\x10\x1bR\x15correction_request_id\"[\n" +
 	"\x14DeleteNettingRequest\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x02R\x02id\x12.\n" +
 	"\x10expected_version\x18\x02 \x01(\x04B\x03\xe0A\x02R\x0fexpectedVersion\"z\n" +
@@ -18715,7 +18686,6 @@ func file_finance_v1_settlement_proto_init() {
 	file_finance_v1_settlement_proto_msgTypes[97].OneofWrappers = []any{}
 	file_finance_v1_settlement_proto_msgTypes[98].OneofWrappers = []any{}
 	file_finance_v1_settlement_proto_msgTypes[101].OneofWrappers = []any{}
-	file_finance_v1_settlement_proto_msgTypes[106].OneofWrappers = []any{}
 	file_finance_v1_settlement_proto_msgTypes[107].OneofWrappers = []any{}
 	file_finance_v1_settlement_proto_msgTypes[110].OneofWrappers = []any{}
 	file_finance_v1_settlement_proto_msgTypes[114].OneofWrappers = []any{}

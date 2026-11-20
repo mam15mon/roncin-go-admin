@@ -1304,29 +1304,6 @@ func HasSourceFeeWith(preds ...predicate.OrderFee) predicate.OrderFeeCorrectionR
 	})
 }
 
-// HasNettings applies the HasEdge predicate on the "nettings" edge.
-func HasNettings() predicate.OrderFeeCorrectionRequest {
-	return predicate.OrderFeeCorrectionRequest(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, NettingsTable, NettingsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasNettingsWith applies the HasEdge predicate on the "nettings" edge with a given conditions (other predicates).
-func HasNettingsWith(preds ...predicate.FinanceNetting) predicate.OrderFeeCorrectionRequest {
-	return predicate.OrderFeeCorrectionRequest(func(s *sql.Selector) {
-		step := newNettingsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasGeneratedFees applies the HasEdge predicate on the "generated_fees" edge.
 func HasGeneratedFees() predicate.OrderFeeCorrectionRequest {
 	return predicate.OrderFeeCorrectionRequest(func(s *sql.Selector) {

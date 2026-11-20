@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeecorrectionrequest"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
@@ -192,21 +191,6 @@ func (_u *OrderFeeCorrectionRequestUpdate) SetDecidedByUser(v *User) *OrderFeeCo
 	return _u.SetDecidedByUserID(v.ID)
 }
 
-// AddNettingIDs adds the "nettings" edge to the FinanceNetting entity by IDs.
-func (_u *OrderFeeCorrectionRequestUpdate) AddNettingIDs(ids ...uuid.UUID) *OrderFeeCorrectionRequestUpdate {
-	_u.mutation.AddNettingIDs(ids...)
-	return _u
-}
-
-// AddNettings adds the "nettings" edges to the FinanceNetting entity.
-func (_u *OrderFeeCorrectionRequestUpdate) AddNettings(v ...*FinanceNetting) *OrderFeeCorrectionRequestUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddNettingIDs(ids...)
-}
-
 // AddGeneratedFeeIDs adds the "generated_fees" edge to the OrderFee entity by IDs.
 func (_u *OrderFeeCorrectionRequestUpdate) AddGeneratedFeeIDs(ids ...uuid.UUID) *OrderFeeCorrectionRequestUpdate {
 	_u.mutation.AddGeneratedFeeIDs(ids...)
@@ -246,27 +230,6 @@ func (_u *OrderFeeCorrectionRequestUpdate) Mutation() *OrderFeeCorrectionRequest
 func (_u *OrderFeeCorrectionRequestUpdate) ClearDecidedByUser() *OrderFeeCorrectionRequestUpdate {
 	_u.mutation.ClearDecidedByUser()
 	return _u
-}
-
-// ClearNettings clears all "nettings" edges to the FinanceNetting entity.
-func (_u *OrderFeeCorrectionRequestUpdate) ClearNettings() *OrderFeeCorrectionRequestUpdate {
-	_u.mutation.ClearNettings()
-	return _u
-}
-
-// RemoveNettingIDs removes the "nettings" edge to FinanceNetting entities by IDs.
-func (_u *OrderFeeCorrectionRequestUpdate) RemoveNettingIDs(ids ...uuid.UUID) *OrderFeeCorrectionRequestUpdate {
-	_u.mutation.RemoveNettingIDs(ids...)
-	return _u
-}
-
-// RemoveNettings removes "nettings" edges to FinanceNetting entities.
-func (_u *OrderFeeCorrectionRequestUpdate) RemoveNettings(v ...*FinanceNetting) *OrderFeeCorrectionRequestUpdate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveNettingIDs(ids...)
 }
 
 // ClearGeneratedFees clears all "generated_fees" edges to the OrderFee entity.
@@ -466,51 +429,6 @@ func (_u *OrderFeeCorrectionRequestUpdate) sqlSave(ctx context.Context) (_node i
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.NettingsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   orderfeecorrectionrequest.NettingsTable,
-			Columns: []string{orderfeecorrectionrequest.NettingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financenetting.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedNettingsIDs(); len(nodes) > 0 && !_u.mutation.NettingsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   orderfeecorrectionrequest.NettingsTable,
-			Columns: []string{orderfeecorrectionrequest.NettingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financenetting.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.NettingsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   orderfeecorrectionrequest.NettingsTable,
-			Columns: []string{orderfeecorrectionrequest.NettingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financenetting.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -786,21 +704,6 @@ func (_u *OrderFeeCorrectionRequestUpdateOne) SetDecidedByUser(v *User) *OrderFe
 	return _u.SetDecidedByUserID(v.ID)
 }
 
-// AddNettingIDs adds the "nettings" edge to the FinanceNetting entity by IDs.
-func (_u *OrderFeeCorrectionRequestUpdateOne) AddNettingIDs(ids ...uuid.UUID) *OrderFeeCorrectionRequestUpdateOne {
-	_u.mutation.AddNettingIDs(ids...)
-	return _u
-}
-
-// AddNettings adds the "nettings" edges to the FinanceNetting entity.
-func (_u *OrderFeeCorrectionRequestUpdateOne) AddNettings(v ...*FinanceNetting) *OrderFeeCorrectionRequestUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddNettingIDs(ids...)
-}
-
 // AddGeneratedFeeIDs adds the "generated_fees" edge to the OrderFee entity by IDs.
 func (_u *OrderFeeCorrectionRequestUpdateOne) AddGeneratedFeeIDs(ids ...uuid.UUID) *OrderFeeCorrectionRequestUpdateOne {
 	_u.mutation.AddGeneratedFeeIDs(ids...)
@@ -840,27 +743,6 @@ func (_u *OrderFeeCorrectionRequestUpdateOne) Mutation() *OrderFeeCorrectionRequ
 func (_u *OrderFeeCorrectionRequestUpdateOne) ClearDecidedByUser() *OrderFeeCorrectionRequestUpdateOne {
 	_u.mutation.ClearDecidedByUser()
 	return _u
-}
-
-// ClearNettings clears all "nettings" edges to the FinanceNetting entity.
-func (_u *OrderFeeCorrectionRequestUpdateOne) ClearNettings() *OrderFeeCorrectionRequestUpdateOne {
-	_u.mutation.ClearNettings()
-	return _u
-}
-
-// RemoveNettingIDs removes the "nettings" edge to FinanceNetting entities by IDs.
-func (_u *OrderFeeCorrectionRequestUpdateOne) RemoveNettingIDs(ids ...uuid.UUID) *OrderFeeCorrectionRequestUpdateOne {
-	_u.mutation.RemoveNettingIDs(ids...)
-	return _u
-}
-
-// RemoveNettings removes "nettings" edges to FinanceNetting entities.
-func (_u *OrderFeeCorrectionRequestUpdateOne) RemoveNettings(v ...*FinanceNetting) *OrderFeeCorrectionRequestUpdateOne {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveNettingIDs(ids...)
 }
 
 // ClearGeneratedFees clears all "generated_fees" edges to the OrderFee entity.
@@ -1090,51 +972,6 @@ func (_u *OrderFeeCorrectionRequestUpdateOne) sqlSave(ctx context.Context) (_nod
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.NettingsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   orderfeecorrectionrequest.NettingsTable,
-			Columns: []string{orderfeecorrectionrequest.NettingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financenetting.FieldID, field.TypeUUID),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedNettingsIDs(); len(nodes) > 0 && !_u.mutation.NettingsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   orderfeecorrectionrequest.NettingsTable,
-			Columns: []string{orderfeecorrectionrequest.NettingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financenetting.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.NettingsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   orderfeecorrectionrequest.NettingsTable,
-			Columns: []string{orderfeecorrectionrequest.NettingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financenetting.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

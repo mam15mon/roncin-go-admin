@@ -22,8 +22,6 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldSearchKeywords holds the string denoting the search_keywords field in the database.
 	FieldSearchKeywords = "search_keywords"
-	// FieldCorrectionRequestID holds the string denoting the correction_request_id field in the database.
-	FieldCorrectionRequestID = "correction_request_id"
 	// FieldOrganizationID holds the string denoting the organization_id field in the database.
 	FieldOrganizationID = "organization_id"
 	// FieldNettingNo holds the string denoting the netting_no field in the database.
@@ -56,8 +54,6 @@ const (
 	FieldVersion = "version"
 	// FieldEffectiveAt holds the string denoting the effective_at field in the database.
 	FieldEffectiveAt = "effective_at"
-	// EdgeCorrectionRequest holds the string denoting the correction_request edge name in mutations.
-	EdgeCorrectionRequest = "correction_request"
 	// EdgeOrganization holds the string denoting the organization edge name in mutations.
 	EdgeOrganization = "organization"
 	// EdgeSettlementParty holds the string denoting the settlement_party edge name in mutations.
@@ -68,13 +64,6 @@ const (
 	EdgeAllocations = "allocations"
 	// Table holds the table name of the financenetting in the database.
 	Table = "finance_nettings"
-	// CorrectionRequestTable is the table that holds the correction_request relation/edge.
-	CorrectionRequestTable = "finance_nettings"
-	// CorrectionRequestInverseTable is the table name for the OrderFeeCorrectionRequest entity.
-	// It exists in this package in order to avoid circular dependency with the "orderfeecorrectionrequest" package.
-	CorrectionRequestInverseTable = "order_fee_correction_requests"
-	// CorrectionRequestColumn is the table column denoting the correction_request relation/edge.
-	CorrectionRequestColumn = "correction_request_id"
 	// OrganizationTable is the table that holds the organization relation/edge.
 	OrganizationTable = "finance_nettings"
 	// OrganizationInverseTable is the table name for the Organization entity.
@@ -111,7 +100,6 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedAt,
 	FieldSearchKeywords,
-	FieldCorrectionRequestID,
 	FieldOrganizationID,
 	FieldNettingNo,
 	FieldIdempotencyKey,
@@ -198,11 +186,6 @@ func BySearchKeywords(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSearchKeywords, opts...).ToFunc()
 }
 
-// ByCorrectionRequestID orders the results by the correction_request_id field.
-func ByCorrectionRequestID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCorrectionRequestID, opts...).ToFunc()
-}
-
 // ByOrganizationID orders the results by the organization_id field.
 func ByOrganizationID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOrganizationID, opts...).ToFunc()
@@ -283,13 +266,6 @@ func ByEffectiveAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEffectiveAt, opts...).ToFunc()
 }
 
-// ByCorrectionRequestField orders the results by correction_request field.
-func ByCorrectionRequestField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCorrectionRequestStep(), sql.OrderByField(field, opts...))
-	}
-}
-
 // ByOrganizationField orders the results by organization field.
 func ByOrganizationField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -323,13 +299,6 @@ func ByAllocations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newAllocationsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
-}
-func newCorrectionRequestStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CorrectionRequestInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, CorrectionRequestTable, CorrectionRequestColumn),
-	)
 }
 func newOrganizationStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(

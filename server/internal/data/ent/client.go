@@ -9450,22 +9450,6 @@ func (c *FinanceNettingClient) GetX(ctx context.Context, id uuid.UUID) *FinanceN
 	return obj
 }
 
-// QueryCorrectionRequest queries the correction_request edge of a FinanceNetting.
-func (c *FinanceNettingClient) QueryCorrectionRequest(_m *FinanceNetting) *OrderFeeCorrectionRequestQuery {
-	query := (&OrderFeeCorrectionRequestClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financenetting.Table, financenetting.FieldID, id),
-			sqlgraph.To(orderfeecorrectionrequest.Table, orderfeecorrectionrequest.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financenetting.CorrectionRequestTable, financenetting.CorrectionRequestColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryOrganization queries the organization edge of a FinanceNetting.
 func (c *FinanceNettingClient) QueryOrganization(_m *FinanceNetting) *OrganizationQuery {
 	query := (&OrganizationClient{config: c.config}).Query()
@@ -9662,22 +9646,6 @@ func (c *FinanceNettingAllocationClient) GetX(ctx context.Context, id uuid.UUID)
 		panic(err)
 	}
 	return obj
-}
-
-// QuerySourceFee queries the source_fee edge of a FinanceNettingAllocation.
-func (c *FinanceNettingAllocationClient) QuerySourceFee(_m *FinanceNettingAllocation) *OrderFeeQuery {
-	query := (&OrderFeeClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(financenettingallocation.Table, financenettingallocation.FieldID, id),
-			sqlgraph.To(orderfee.Table, orderfee.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, financenettingallocation.SourceFeeTable, financenettingallocation.SourceFeeColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
 }
 
 // QueryNetting queries the netting edge of a FinanceNettingAllocation.
@@ -13522,22 +13490,6 @@ func (c *OrderFeeClient) QuerySupersededByRequest(_m *OrderFee) *OrderFeeCorrect
 	return query
 }
 
-// QueryCorrectionNettingAllocations queries the correction_netting_allocations edge of a OrderFee.
-func (c *OrderFeeClient) QueryCorrectionNettingAllocations(_m *OrderFee) *FinanceNettingAllocationQuery {
-	query := (&FinanceNettingAllocationClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(orderfee.Table, orderfee.FieldID, id),
-			sqlgraph.To(financenettingallocation.Table, financenettingallocation.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, orderfee.CorrectionNettingAllocationsTable, orderfee.CorrectionNettingAllocationsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryDerivedFees queries the derived_fees edge of a OrderFee.
 func (c *OrderFeeClient) QueryDerivedFees(_m *OrderFee) *OrderFeeQuery {
 	query := (&OrderFeeClient{config: c.config}).Query()
@@ -13825,22 +13777,6 @@ func (c *OrderFeeCorrectionRequestClient) QuerySourceFee(_m *OrderFeeCorrectionR
 			sqlgraph.From(orderfeecorrectionrequest.Table, orderfeecorrectionrequest.FieldID, id),
 			sqlgraph.To(orderfee.Table, orderfee.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, orderfeecorrectionrequest.SourceFeeTable, orderfeecorrectionrequest.SourceFeeColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryNettings queries the nettings edge of a OrderFeeCorrectionRequest.
-func (c *OrderFeeCorrectionRequestClient) QueryNettings(_m *OrderFeeCorrectionRequest) *FinanceNettingQuery {
-	query := (&FinanceNettingClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(orderfeecorrectionrequest.Table, orderfeecorrectionrequest.FieldID, id),
-			sqlgraph.To(financenetting.Table, financenetting.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, orderfeecorrectionrequest.NettingsTable, orderfeecorrectionrequest.NettingsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

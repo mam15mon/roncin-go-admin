@@ -80,7 +80,6 @@ func (OrderFee) Edges() []ent.Edge {
 		edge.From("supplement_request", OrderFeeSupplementRequest.Type).Ref("fees").Field("supplement_request_id").Unique().Immutable(),
 		edge.From("correction_request", OrderFeeCorrectionRequest.Type).Ref("generated_fees").Field("correction_request_id").Unique().Immutable(),
 		edge.From("superseded_by_request", OrderFeeCorrectionRequest.Type).Ref("superseded_fees").Field("superseded_by_request_id").Unique(),
-		edge.To("correction_netting_allocations", FinanceNettingAllocation.Type).Annotations(entsql.OnDelete(entsql.NoAction)),
 		edge.To("derived_fees", OrderFee.Type).Annotations(entsql.OnDelete(entsql.NoAction)),
 		edge.From("source_fee", OrderFee.Type).Ref("derived_fees").Field("source_fee_id").Unique().Immutable(),
 		edge.To("targeted_correction_requests", OrderFeeCorrectionRequest.Type).Annotations(entsql.OnDelete(entsql.NoAction)),

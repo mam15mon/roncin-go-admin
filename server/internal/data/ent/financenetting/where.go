@@ -71,11 +71,6 @@ func SearchKeywords(v string) predicate.FinanceNetting {
 	return predicate.FinanceNetting(sql.FieldEQ(FieldSearchKeywords, v))
 }
 
-// CorrectionRequestID applies equality check predicate on the "correction_request_id" field. It's identical to CorrectionRequestIDEQ.
-func CorrectionRequestID(v uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldCorrectionRequestID, v))
-}
-
 // OrganizationID applies equality check predicate on the "organization_id" field. It's identical to OrganizationIDEQ.
 func OrganizationID(v uuid.UUID) predicate.FinanceNetting {
 	return predicate.FinanceNetting(sql.FieldEQ(FieldOrganizationID, v))
@@ -299,36 +294,6 @@ func SearchKeywordsEqualFold(v string) predicate.FinanceNetting {
 // SearchKeywordsContainsFold applies the ContainsFold predicate on the "search_keywords" field.
 func SearchKeywordsContainsFold(v string) predicate.FinanceNetting {
 	return predicate.FinanceNetting(sql.FieldContainsFold(FieldSearchKeywords, v))
-}
-
-// CorrectionRequestIDEQ applies the EQ predicate on the "correction_request_id" field.
-func CorrectionRequestIDEQ(v uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldEQ(FieldCorrectionRequestID, v))
-}
-
-// CorrectionRequestIDNEQ applies the NEQ predicate on the "correction_request_id" field.
-func CorrectionRequestIDNEQ(v uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNEQ(FieldCorrectionRequestID, v))
-}
-
-// CorrectionRequestIDIn applies the In predicate on the "correction_request_id" field.
-func CorrectionRequestIDIn(vs ...uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIn(FieldCorrectionRequestID, vs...))
-}
-
-// CorrectionRequestIDNotIn applies the NotIn predicate on the "correction_request_id" field.
-func CorrectionRequestIDNotIn(vs ...uuid.UUID) predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotIn(FieldCorrectionRequestID, vs...))
-}
-
-// CorrectionRequestIDIsNil applies the IsNil predicate on the "correction_request_id" field.
-func CorrectionRequestIDIsNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldIsNull(FieldCorrectionRequestID))
-}
-
-// CorrectionRequestIDNotNil applies the NotNil predicate on the "correction_request_id" field.
-func CorrectionRequestIDNotNil() predicate.FinanceNetting {
-	return predicate.FinanceNetting(sql.FieldNotNull(FieldCorrectionRequestID))
 }
 
 // OrganizationIDEQ applies the EQ predicate on the "organization_id" field.
@@ -1204,29 +1169,6 @@ func EffectiveAtLT(v time.Time) predicate.FinanceNetting {
 // EffectiveAtLTE applies the LTE predicate on the "effective_at" field.
 func EffectiveAtLTE(v time.Time) predicate.FinanceNetting {
 	return predicate.FinanceNetting(sql.FieldLTE(FieldEffectiveAt, v))
-}
-
-// HasCorrectionRequest applies the HasEdge predicate on the "correction_request" edge.
-func HasCorrectionRequest() predicate.FinanceNetting {
-	return predicate.FinanceNetting(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, CorrectionRequestTable, CorrectionRequestColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasCorrectionRequestWith applies the HasEdge predicate on the "correction_request" edge with a given conditions (other predicates).
-func HasCorrectionRequestWith(preds ...predicate.OrderFeeCorrectionRequest) predicate.FinanceNetting {
-	return predicate.FinanceNetting(func(s *sql.Selector) {
-		step := newCorrectionRequestStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
 }
 
 // HasOrganization applies the HasEdge predicate on the "organization" edge.

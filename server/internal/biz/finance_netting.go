@@ -27,7 +27,6 @@ var (
 
 // FinanceNettingAllocation 是在原始账单上形成的抵销分摊。
 type FinanceNettingAllocation struct {
-	SourceFeeID        *uuid.UUID
 	ID                 uuid.UUID
 	NettingID          uuid.UUID
 	BillID             uuid.UUID
@@ -41,15 +40,14 @@ type FinanceNettingAllocation struct {
 // BaseCurrencyAmount 语义固化为应收侧抵销本位币；PayableBaseAmount 为应付侧抵销本位币，
 // ExchangeGainLoss 为应付侧减应收侧的对冲汇差（同币种同汇率时为 0，可为负）。
 type FinanceNetting struct {
-	CorrectionRequestID *uuid.UUID
-	ID                  uuid.UUID
-	OrganizationID      uuid.UUID
-	OrganizationName    string
-	BatchID             *uuid.UUID
-	BatchNo             string
-	NettingNo           string
-	IdempotencyKey      string
-	RequestHash         string
+	ID               uuid.UUID
+	OrganizationID   uuid.UUID
+	OrganizationName string
+	BatchID          *uuid.UUID
+	BatchNo          string
+	NettingNo        string
+	IdempotencyKey   string
+	RequestHash      string
 
 	SettlementPartyID   uuid.UUID
 	SettlementPartyName string
@@ -71,9 +69,6 @@ type FinanceNetting struct {
 
 // FinanceNettingBill 是锁内读取的账单余额事实；可用余额 = 总额 - 有效核销 - 有效对冲。
 type FinanceNettingBill struct {
-	EligibleAmount      *decimal.Decimal
-	SourceFeeID         *uuid.UUID
-	CorrectionRequestID *uuid.UUID
 	ID                  uuid.UUID
 	BillNo              string
 	BillDate            string
@@ -90,9 +85,6 @@ type FinanceNettingBill struct {
 }
 
 func (b *FinanceNettingBill) AvailableAmount() decimal.Decimal {
-	if b.EligibleAmount != nil {
-		return *b.EligibleAmount
-	}
 	available := b.TotalAmount.Sub(b.VerifiedAmount).Sub(b.NettedAmount)
 	if available.IsNegative() {
 		return decimal.Zero
@@ -173,14 +165,8 @@ func ValidateFinanceNettingActivation(netting *FinanceNetting, bills []*FinanceN
 		if bill == nil || bill.SettlementPartyID != netting.SettlementPartyID || bill.Currency != netting.Currency {
 			return ErrFinanceNettingTransition
 		}
-		if (netting.CorrectionRequestID == nil) != (bill.CorrectionRequestID == nil) || (netting.CorrectionRequestID != nil && *netting.CorrectionRequestID != *bill.CorrectionRequestID) {
-			return ErrFinanceNettingTransition
-		}
 		if allocation.Direction != bill.Direction {
 			return ErrFinanceNettingInvalid
-		}
-		if (allocation.SourceFeeID == nil) != (bill.SourceFeeID == nil) || (allocation.SourceFeeID != nil && *allocation.SourceFeeID != *bill.SourceFeeID) {
-			return ErrFinanceNettingTransition
 		}
 		if bill.AvailableAmount().LessThan(allocation.Amount) {
 			return ErrFinanceNettingBalance
@@ -215,7 +201,6 @@ func planBatchFinanceNettings(organizationID, batchID uuid.UUID, batchKey string
 		settlementPartyID   uuid.UUID
 		settlementPartyName string
 		currency, base      string
-		correctionRequestID *uuid.UUID
 		receivable, payable []*FinanceBill
 	}
 	pairs := make(map[string]*pairBills)
@@ -226,12 +211,9 @@ func planBatchFinanceNettings(organizationID, batchID uuid.UUID, batchKey string
 			return nil, ErrFinanceNettingInvalid
 		}
 		key := bill.SettlementPartyID.String() + "|" + bill.Currency
-		if bill.CorrectionRequestID != nil {
-			key += "|" + bill.CorrectionRequestID.String()
-		}
 		pair := pairs[key]
 		if pair == nil {
-			pair = &pairBills{settlementPartyID: bill.SettlementPartyID, settlementPartyName: bill.SettlementPartyName, currency: bill.Currency, base: bill.BaseCurrency, correctionRequestID: bill.CorrectionRequestID}
+			pair = &pairBills{settlementPartyID: bill.SettlementPartyID, settlementPartyName: bill.SettlementPartyName, currency: bill.Currency, base: bill.BaseCurrency}
 			pairs[key] = pair
 			keys = append(keys, key)
 		}
@@ -252,7 +234,7 @@ func planBatchFinanceNettings(organizationID, batchID uuid.UUID, batchKey string
 			return nil, ErrFinanceNettingSingleDirection
 		}
 		netting := &FinanceNetting{
-			CorrectionRequestID: pair.correctionRequestID, ID: uuid.Must(uuid.NewV7()), OrganizationID: organizationID, BatchID: &batchID,
+			ID: uuid.Must(uuid.NewV7()), OrganizationID: organizationID, BatchID: &batchID,
 			IdempotencyKey:    financeBillBatchNettingKey(batchKey, pair.settlementPartyID, pair.currency),
 			SettlementPartyID: pair.settlementPartyID, SettlementPartyName: pair.settlementPartyName,
 			Currency: pair.currency, BaseCurrency: pair.base, Version: 1,
@@ -293,17 +275,8 @@ func planBatchFinanceNettings(organizationID, batchID uuid.UUID, batchKey string
 					continue
 				}
 				baseAmount := allocated.Mul(bill.ExchangeRate).RoundBank(8)
-				var sourceFeeID *uuid.UUID
-				if bill.CorrectionRequestID != nil {
-					if len(bill.Lines) != 1 {
-						return nil, ErrFinanceNettingMismatch
-					}
-					id := bill.Lines[0].OrderFeeID
-					sourceFeeID = &id
-				}
 				netting.Allocations = append(netting.Allocations, &FinanceNettingAllocation{
-					SourceFeeID: sourceFeeID,
-					ID:          uuid.Must(uuid.NewV7()), NettingID: netting.ID, BillID: bill.ID, BillNo: bill.BillNo,
+					ID: uuid.Must(uuid.NewV7()), NettingID: netting.ID, BillID: bill.ID, BillNo: bill.BillNo,
 					Direction: direction, Amount: allocated, BaseCurrencyAmount: baseAmount,
 				})
 				if direction == OrderFeeReceivable {

@@ -12,22 +12,18 @@ import (
 )
 
 var ErrFinanceSettlementProjection = errors.Conflict("FINANCE_SETTLEMENT_PROJECTION_INVALID", "结算分摊与账单行余额不一致，请先处理关联结算")
-var ErrFinanceCorrectionSettlementRequired = errors.Conflict("FINANCE_CORRECTION_SETTLEMENT_REQUIRED", "已更正费用仍有原账余额，请先完成更正内部对冲")
 
 type FinanceSettlementLine struct {
 	BillID, ID, FeeID uuid.UUID
 	Direction         OrderFeeDirection
 	TotalAmount       decimal.Decimal
-	SupersededAt      *time.Time
 }
 
 type FinanceSettlementEvent struct {
 	SourceType                     string
 	SourceID, AllocationID, BillID uuid.UUID
-	SourceFeeID                    *uuid.UUID
 	Amount                         decimal.Decimal
 	EffectiveAt                    time.Time
-	CorrectionRequestID            *uuid.UUID
 }
 
 // CompareFinanceSettlementEvents 定义账单行分摊与删除检查共用的结算顺序。
@@ -45,12 +41,10 @@ func CompareFinanceSettlementEvents(a, b FinanceSettlementEvent) int {
 }
 
 type FinanceSettlementContribution struct {
-	CorrectionRequestID    *uuid.UUID
 	SourceType             string
 	SourceID, AllocationID uuid.UUID
 	EffectiveAt            time.Time
 	Amount                 decimal.Decimal
-	IsCorrectionSettlement bool
 }
 
 type FinanceBillLineSettlement struct {
@@ -89,12 +83,6 @@ func ProjectFinanceBillLineSettlements(lines []FinanceSettlementLine, events []F
 		total := decimal.Zero
 		for _, idx := range byBill[e.BillID] {
 			r := result[idx]
-			if e.SourceFeeID != nil && r.FeeID != *e.SourceFeeID {
-				continue
-			}
-			if e.SourceFeeID == nil && lines[idx].SupersededAt != nil && !e.EffectiveAt.Before(*lines[idx].SupersededAt) && r.RemainingAmount.IsPositive() {
-				return nil, ErrFinanceCorrectionSettlementRequired
-			}
 			if r.RemainingAmount.IsPositive() {
 				indices = append(indices, idx)
 				total = total.Add(r.RemainingAmount)
@@ -121,7 +109,7 @@ func ProjectFinanceBillLineSettlements(lines []FinanceSettlementLine, events []F
 			r := result[idx]
 			r.SettledAmount = r.SettledAmount.Add(amount)
 			r.RemainingAmount = r.RemainingAmount.Sub(amount)
-			r.Contributions = append(r.Contributions, FinanceSettlementContribution{SourceType: e.SourceType, SourceID: e.SourceID, AllocationID: e.AllocationID, EffectiveAt: e.EffectiveAt, Amount: amount, CorrectionRequestID: e.CorrectionRequestID, IsCorrectionSettlement: e.CorrectionRequestID != nil})
+			r.Contributions = append(r.Contributions, FinanceSettlementContribution{SourceType: e.SourceType, SourceID: e.SourceID, AllocationID: e.AllocationID, EffectiveAt: e.EffectiveAt, Amount: amount})
 			remaining = remaining.Sub(amount)
 		}
 

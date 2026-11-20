@@ -1570,7 +1570,6 @@ var (
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "search_keywords", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "purpose", Type: field.TypeEnum, Enums: []string{"NORMAL", "CORRECTION_REVERSAL"}, Default: "NORMAL"},
 		{Name: "bill_no", Type: field.TypeString, Size: 64},
 		{Name: "idempotency_key", Type: field.TypeString, Size: 128},
 		{Name: "direction", Type: field.TypeEnum, Enums: []string{"RECEIVABLE", "PAYABLE"}},
@@ -1615,25 +1614,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "finance_bills_finance_bill_batches_bills",
-				Columns:    []*schema.Column{FinanceBillsColumns[36]},
+				Columns:    []*schema.Column{FinanceBillsColumns[35]},
 				RefColumns: []*schema.Column{FinanceBillBatchesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "finance_bills_organizations_finance_bills",
-				Columns:    []*schema.Column{FinanceBillsColumns[37]},
+				Columns:    []*schema.Column{FinanceBillsColumns[36]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_bills_partners_finance_bills",
-				Columns:    []*schema.Column{FinanceBillsColumns[38]},
+				Columns:    []*schema.Column{FinanceBillsColumns[37]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_bills_users_created_finance_bills",
-				Columns:    []*schema.Column{FinanceBillsColumns[39]},
+				Columns:    []*schema.Column{FinanceBillsColumns[38]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1656,32 +1655,32 @@ var (
 			{
 				Name:    "financebill_organization_id_bill_no",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceBillsColumns[37], FinanceBillsColumns[5]},
+				Columns: []*schema.Column{FinanceBillsColumns[36], FinanceBillsColumns[4]},
 			},
 			{
 				Name:    "financebill_organization_id_idempotency_key",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceBillsColumns[37], FinanceBillsColumns[6]},
+				Columns: []*schema.Column{FinanceBillsColumns[36], FinanceBillsColumns[5]},
 			},
 			{
 				Name:    "financebill_organization_id_bill_date",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillsColumns[37], FinanceBillsColumns[30]},
+				Columns: []*schema.Column{FinanceBillsColumns[36], FinanceBillsColumns[29]},
 			},
 			{
 				Name:    "financebill_settlement_party_id_direction_currency",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillsColumns[38], FinanceBillsColumns[7], FinanceBillsColumns[19]},
+				Columns: []*schema.Column{FinanceBillsColumns[37], FinanceBillsColumns[6], FinanceBillsColumns[18]},
 			},
 			{
 				Name:    "financebill_settlement_account_id",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillsColumns[9]},
+				Columns: []*schema.Column{FinanceBillsColumns[8]},
 			},
 			{
 				Name:    "financebill_batch_id",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillsColumns[36]},
+				Columns: []*schema.Column{FinanceBillsColumns[35]},
 			},
 		},
 	}
@@ -2749,7 +2748,6 @@ var (
 		{Name: "version", Type: field.TypeUint64, Default: 1},
 		{Name: "effective_at", Type: field.TypeTime},
 		{Name: "batch_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "correction_request_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "organization_id", Type: field.TypeUUID},
 		{Name: "settlement_party_id", Type: field.TypeUUID},
 	}
@@ -2766,20 +2764,14 @@ var (
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "finance_nettings_order_fee_correction_requests_nettings",
-				Columns:    []*schema.Column{FinanceNettingsColumns[18]},
-				RefColumns: []*schema.Column{OrderFeeCorrectionRequestsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
 				Symbol:     "finance_nettings_organizations_finance_nettings",
-				Columns:    []*schema.Column{FinanceNettingsColumns[19]},
+				Columns:    []*schema.Column{FinanceNettingsColumns[18]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_nettings_partners_finance_nettings",
-				Columns:    []*schema.Column{FinanceNettingsColumns[20]},
+				Columns:    []*schema.Column{FinanceNettingsColumns[19]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2802,22 +2794,22 @@ var (
 			{
 				Name:    "financenetting_organization_id_netting_no",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceNettingsColumns[19], FinanceNettingsColumns[4]},
+				Columns: []*schema.Column{FinanceNettingsColumns[18], FinanceNettingsColumns[4]},
 			},
 			{
 				Name:    "financenetting_organization_id_idempotency_key",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceNettingsColumns[19], FinanceNettingsColumns[5]},
+				Columns: []*schema.Column{FinanceNettingsColumns[18], FinanceNettingsColumns[5]},
 			},
 			{
 				Name:    "financenetting_organization_id_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceNettingsColumns[19], FinanceNettingsColumns[1]},
+				Columns: []*schema.Column{FinanceNettingsColumns[18], FinanceNettingsColumns[1]},
 			},
 			{
 				Name:    "financenetting_settlement_party_id_currency",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceNettingsColumns[20], FinanceNettingsColumns[8]},
+				Columns: []*schema.Column{FinanceNettingsColumns[19], FinanceNettingsColumns[8]},
 			},
 			{
 				Name:    "financenetting_batch_id",
@@ -2837,7 +2829,6 @@ var (
 		{Name: "base_currency_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
 		{Name: "bill_id", Type: field.TypeUUID},
 		{Name: "netting_id", Type: field.TypeUUID},
-		{Name: "source_fee_id", Type: field.TypeUUID, Nullable: true},
 	}
 	// FinanceNettingAllocationsTable holds the schema information for the "finance_netting_allocations" table.
 	FinanceNettingAllocationsTable = &schema.Table{
@@ -2855,12 +2846,6 @@ var (
 				Symbol:     "finance_netting_allocations_finance_nettings_allocations",
 				Columns:    []*schema.Column{FinanceNettingAllocationsColumns[8]},
 				RefColumns: []*schema.Column{FinanceNettingsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "finance_netting_allocations_order_fees_correction_netting_allocations",
-				Columns:    []*schema.Column{FinanceNettingAllocationsColumns[9]},
-				RefColumns: []*schema.Column{OrderFeesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
@@ -7552,7 +7537,6 @@ func init() {
 	FinanceBillsTable.Annotation = &entsql.Annotation{}
 	FinanceBillsTable.Annotation.Checks = map[string]string{
 		"finance_bills_estimated_invoice_snapshot_check": "(estimated_invoice_currency IS NULL AND estimated_invoice_rate IS NULL AND estimated_invoice_amount IS NULL) OR (estimated_invoice_currency IS NOT NULL AND estimated_invoice_rate IS NOT NULL AND estimated_invoice_amount IS NOT NULL AND estimated_invoice_rate > 0 AND estimated_invoice_amount >= 0)",
-		"finance_bills_purpose_check":                    "purpose IN ('NORMAL','CORRECTION_REVERSAL')",
 	}
 	FinanceBillBatchesTable.ForeignKeys[0].RefTable = OrganizationsTable
 	FinanceBillBatchesTable.ForeignKeys[1].RefTable = UsersTable
@@ -7636,9 +7620,8 @@ func init() {
 	FinanceInvoiceLinesTable.ForeignKeys[0].RefTable = FinanceInvoicesTable
 	FinanceInvoiceRevisionsTable.ForeignKeys[0].RefTable = FinanceInvoicesTable
 	FinanceNettingsTable.ForeignKeys[0].RefTable = FinanceBillBatchesTable
-	FinanceNettingsTable.ForeignKeys[1].RefTable = OrderFeeCorrectionRequestsTable
-	FinanceNettingsTable.ForeignKeys[2].RefTable = OrganizationsTable
-	FinanceNettingsTable.ForeignKeys[3].RefTable = PartnersTable
+	FinanceNettingsTable.ForeignKeys[1].RefTable = OrganizationsTable
+	FinanceNettingsTable.ForeignKeys[2].RefTable = PartnersTable
 	FinanceNettingsTable.Annotation = &entsql.Annotation{}
 	FinanceNettingsTable.Annotation.Checks = map[string]string{
 		"financenetting_amount_positive":                  "amount > 0",
@@ -7647,7 +7630,6 @@ func init() {
 	}
 	FinanceNettingAllocationsTable.ForeignKeys[0].RefTable = FinanceBillsTable
 	FinanceNettingAllocationsTable.ForeignKeys[1].RefTable = FinanceNettingsTable
-	FinanceNettingAllocationsTable.ForeignKeys[2].RefTable = OrderFeesTable
 	FinanceNettingAllocationsTable.Annotation = &entsql.Annotation{}
 	FinanceNettingAllocationsTable.Annotation.Checks = map[string]string{
 		"financenettingallocation_amount_positive": "amount > 0",

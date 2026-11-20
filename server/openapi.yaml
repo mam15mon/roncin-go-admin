@@ -12233,8 +12233,6 @@ components:
                 overdueDays:
                     type: integer
                     format: int32
-                purpose:
-                    type: string
                 invoiceableAmount:
                     type: string
                 invoiceableNetAmount:
@@ -12972,8 +12970,6 @@ components:
                     type: string
                 exchangeGainLoss:
                     type: string
-                correctionRequestId:
-                    type: string
                 canDelete:
                     type: boolean
                 deleteBlockedReason:
@@ -12993,8 +12989,6 @@ components:
                 amount:
                     type: string
                 baseCurrencyAmount:
-                    type: string
-                sourceFeeId:
                     type: string
         finance.v1.FinanceNettingBaseCurrencyAmount:
             type: object

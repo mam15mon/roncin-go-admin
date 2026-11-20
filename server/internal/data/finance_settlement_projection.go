@@ -11,7 +11,6 @@ import (
 
 	verificationallocation "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 )
 
 // loadFinanceBillLineSettlements 与提成共用现存结算事实的完整行分摊。
@@ -19,7 +18,7 @@ func loadFinanceBillLineSettlements(ctx context.Context, client *ent.Client, bil
 	if len(billIDs) == 0 {
 		return nil, nil
 	}
-	rawLines, err := client.FinanceBillLine.Query().Where(billline.BillIDIn(billIDs...), billline.ActiveEQ(true)).WithBill().WithOrderFee(func(q *ent.OrderFeeQuery) { q.WithSupersededByRequest() }).All(ctx)
+	rawLines, err := client.FinanceBillLine.Query().Where(billline.BillIDIn(billIDs...), billline.ActiveEQ(true)).WithBill().All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -33,18 +32,7 @@ func loadFinanceBillLineSettlements(ctx context.Context, client *ent.Client, bil
 		if err != nil {
 			return nil, err
 		}
-		fee, err := line.Edges.OrderFeeOrErr()
-		if err != nil {
-			return nil, err
-		}
 		item := biz.FinanceSettlementLine{BillID: line.BillID, ID: line.ID, FeeID: line.OrderFeeID, Direction: biz.OrderFeeDirection(b.Direction), TotalAmount: amount}
-		if fee.SupersededByRequestID != nil {
-			request, err := fee.Edges.SupersededByRequestOrErr()
-			if err != nil {
-				return nil, err
-			}
-			item.SupersededAt = request.DecidedAt
-		}
 		lines = append(lines, item)
 	}
 	events := make([]biz.FinanceSettlementEvent, 0)
@@ -76,34 +64,9 @@ func loadFinanceBillLineSettlements(ctx context.Context, client *ent.Client, bil
 		if err != nil {
 			return nil, err
 		}
-		events = append(events, biz.FinanceSettlementEvent{SourceType: "NETTING", SourceID: parent.ID, AllocationID: allocation.ID, BillID: allocation.BillID, SourceFeeID: allocation.SourceFeeID, Amount: amount, EffectiveAt: parent.EffectiveAt, CorrectionRequestID: parent.CorrectionRequestID})
+		events = append(events, biz.FinanceSettlementEvent{SourceType: "NETTING", SourceID: parent.ID, AllocationID: allocation.ID, BillID: allocation.BillID, Amount: amount, EffectiveAt: parent.EffectiveAt})
 	}
 	return biz.ProjectFinanceBillLineSettlements(lines, events)
-}
-
-// validateOrdinaryFinanceSettlement 被替代原行清偿完成后，普通收款只分摊剩余合法行。
-func validateOrdinaryFinanceSettlement(ctx context.Context, client *ent.Client, billIDs []uuid.UUID) error {
-	projection, err := loadFinanceBillLineSettlements(ctx, client, billIDs)
-	if err != nil {
-		return err
-	}
-	ids := make([]uuid.UUID, 0, len(projection))
-	for _, p := range projection {
-		if p.RemainingAmount.IsPositive() {
-			ids = append(ids, p.FeeID)
-		}
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	exists, err := client.OrderFee.Query().Where(orderfee.IDIn(ids...), orderfee.SupersededByRequestIDNotNil()).Exist(ctx)
-	if err != nil {
-		return err
-	}
-	if exists {
-		return biz.ErrFinanceCorrectionSettlementRequired
-	}
-	return nil
 }
 
 func lockFinanceEconomicOrders(ctx context.Context, client *ent.Client, ids []uuid.UUID) error {

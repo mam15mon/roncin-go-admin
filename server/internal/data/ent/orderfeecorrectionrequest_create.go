@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeecorrectionrequest"
@@ -353,21 +352,6 @@ func (_c *OrderFeeCorrectionRequestCreate) SetDecidedByUser(v *User) *OrderFeeCo
 // SetSourceFee sets the "source_fee" edge to the OrderFee entity.
 func (_c *OrderFeeCorrectionRequestCreate) SetSourceFee(v *OrderFee) *OrderFeeCorrectionRequestCreate {
 	return _c.SetSourceFeeID(v.ID)
-}
-
-// AddNettingIDs adds the "nettings" edge to the FinanceNetting entity by IDs.
-func (_c *OrderFeeCorrectionRequestCreate) AddNettingIDs(ids ...uuid.UUID) *OrderFeeCorrectionRequestCreate {
-	_c.mutation.AddNettingIDs(ids...)
-	return _c
-}
-
-// AddNettings adds the "nettings" edges to the FinanceNetting entity.
-func (_c *OrderFeeCorrectionRequestCreate) AddNettings(v ...*FinanceNetting) *OrderFeeCorrectionRequestCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddNettingIDs(ids...)
 }
 
 // AddGeneratedFeeIDs adds the "generated_fees" edge to the OrderFee entity by IDs.
@@ -761,22 +745,6 @@ func (_c *OrderFeeCorrectionRequestCreate) createSpec() (*OrderFeeCorrectionRequ
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.SourceFeeID = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.NettingsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   orderfeecorrectionrequest.NettingsTable,
-			Columns: []string{orderfeecorrectionrequest.NettingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financenetting.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.GeneratedFeesIDs(); len(nodes) > 0 {

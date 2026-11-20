@@ -12,7 +12,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillbatch"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenetting"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeecorrectionrequest"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
 )
@@ -28,8 +27,6 @@ type FinanceNetting struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// SearchKeywords holds the value of the "search_keywords" field.
 	SearchKeywords string `json:"search_keywords,omitempty"`
-	// CorrectionRequestID holds the value of the "correction_request_id" field.
-	CorrectionRequestID *uuid.UUID `json:"correction_request_id,omitempty"`
 	// OrganizationID holds the value of the "organization_id" field.
 	OrganizationID uuid.UUID `json:"organization_id,omitempty"`
 	// NettingNo holds the value of the "netting_no" field.
@@ -70,8 +67,6 @@ type FinanceNetting struct {
 
 // FinanceNettingEdges holds the relations/edges for other nodes in the graph.
 type FinanceNettingEdges struct {
-	// CorrectionRequest holds the value of the correction_request edge.
-	CorrectionRequest *OrderFeeCorrectionRequest `json:"correction_request,omitempty"`
 	// Organization holds the value of the organization edge.
 	Organization *Organization `json:"organization,omitempty"`
 	// SettlementParty holds the value of the settlement_party edge.
@@ -82,18 +77,7 @@ type FinanceNettingEdges struct {
 	Allocations []*FinanceNettingAllocation `json:"allocations,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [5]bool
-}
-
-// CorrectionRequestOrErr returns the CorrectionRequest value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e FinanceNettingEdges) CorrectionRequestOrErr() (*OrderFeeCorrectionRequest, error) {
-	if e.CorrectionRequest != nil {
-		return e.CorrectionRequest, nil
-	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: orderfeecorrectionrequest.Label}
-	}
-	return nil, &NotLoadedError{edge: "correction_request"}
+	loadedTypes [4]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -101,7 +85,7 @@ func (e FinanceNettingEdges) CorrectionRequestOrErr() (*OrderFeeCorrectionReques
 func (e FinanceNettingEdges) OrganizationOrErr() (*Organization, error) {
 	if e.Organization != nil {
 		return e.Organization, nil
-	} else if e.loadedTypes[1] {
+	} else if e.loadedTypes[0] {
 		return nil, &NotFoundError{label: organization.Label}
 	}
 	return nil, &NotLoadedError{edge: "organization"}
@@ -112,7 +96,7 @@ func (e FinanceNettingEdges) OrganizationOrErr() (*Organization, error) {
 func (e FinanceNettingEdges) SettlementPartyOrErr() (*Partner, error) {
 	if e.SettlementParty != nil {
 		return e.SettlementParty, nil
-	} else if e.loadedTypes[2] {
+	} else if e.loadedTypes[1] {
 		return nil, &NotFoundError{label: partner.Label}
 	}
 	return nil, &NotLoadedError{edge: "settlement_party"}
@@ -123,7 +107,7 @@ func (e FinanceNettingEdges) SettlementPartyOrErr() (*Partner, error) {
 func (e FinanceNettingEdges) BatchOrErr() (*FinanceBillBatch, error) {
 	if e.Batch != nil {
 		return e.Batch, nil
-	} else if e.loadedTypes[3] {
+	} else if e.loadedTypes[2] {
 		return nil, &NotFoundError{label: financebillbatch.Label}
 	}
 	return nil, &NotLoadedError{edge: "batch"}
@@ -132,7 +116,7 @@ func (e FinanceNettingEdges) BatchOrErr() (*FinanceBillBatch, error) {
 // AllocationsOrErr returns the Allocations value or an error if the edge
 // was not loaded in eager-loading.
 func (e FinanceNettingEdges) AllocationsOrErr() ([]*FinanceNettingAllocation, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[3] {
 		return e.Allocations, nil
 	}
 	return nil, &NotLoadedError{edge: "allocations"}
@@ -143,7 +127,7 @@ func (*FinanceNetting) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case financenetting.FieldCorrectionRequestID, financenetting.FieldBatchID:
+		case financenetting.FieldBatchID:
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case financenetting.FieldVersion:
 			values[i] = new(sql.NullInt64)
@@ -191,13 +175,6 @@ func (_m *FinanceNetting) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field search_keywords", values[i])
 			} else if value.Valid {
 				_m.SearchKeywords = value.String
-			}
-		case financenetting.FieldCorrectionRequestID:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field correction_request_id", values[i])
-			} else if value.Valid {
-				_m.CorrectionRequestID = new(uuid.UUID)
-				*_m.CorrectionRequestID = *value.S.(*uuid.UUID)
 			}
 		case financenetting.FieldOrganizationID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
@@ -310,11 +287,6 @@ func (_m *FinanceNetting) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryCorrectionRequest queries the "correction_request" edge of the FinanceNetting entity.
-func (_m *FinanceNetting) QueryCorrectionRequest() *OrderFeeCorrectionRequestQuery {
-	return NewFinanceNettingClient(_m.config).QueryCorrectionRequest(_m)
-}
-
 // QueryOrganization queries the "organization" edge of the FinanceNetting entity.
 func (_m *FinanceNetting) QueryOrganization() *OrganizationQuery {
 	return NewFinanceNettingClient(_m.config).QueryOrganization(_m)
@@ -366,11 +338,6 @@ func (_m *FinanceNetting) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("search_keywords=")
 	builder.WriteString(_m.SearchKeywords)
-	builder.WriteString(", ")
-	if v := _m.CorrectionRequestID; v != nil {
-		builder.WriteString("correction_request_id=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
 	builder.WriteString(", ")
 	builder.WriteString("organization_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.OrganizationID))

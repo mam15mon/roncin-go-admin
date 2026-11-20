@@ -80,8 +80,6 @@ const (
 	EdgeDecidedByUser = "decided_by_user"
 	// EdgeSourceFee holds the string denoting the source_fee edge name in mutations.
 	EdgeSourceFee = "source_fee"
-	// EdgeNettings holds the string denoting the nettings edge name in mutations.
-	EdgeNettings = "nettings"
 	// EdgeGeneratedFees holds the string denoting the generated_fees edge name in mutations.
 	EdgeGeneratedFees = "generated_fees"
 	// EdgeSupersededFees holds the string denoting the superseded_fees edge name in mutations.
@@ -130,13 +128,6 @@ const (
 	SourceFeeInverseTable = "order_fees"
 	// SourceFeeColumn is the table column denoting the source_fee relation/edge.
 	SourceFeeColumn = "source_fee_id"
-	// NettingsTable is the table that holds the nettings relation/edge.
-	NettingsTable = "finance_nettings"
-	// NettingsInverseTable is the table name for the FinanceNetting entity.
-	// It exists in this package in order to avoid circular dependency with the "financenetting" package.
-	NettingsInverseTable = "finance_nettings"
-	// NettingsColumn is the table column denoting the nettings relation/edge.
-	NettingsColumn = "correction_request_id"
 	// GeneratedFeesTable is the table that holds the generated_fees relation/edge.
 	GeneratedFeesTable = "order_fees"
 	// GeneratedFeesInverseTable is the table name for the OrderFee entity.
@@ -434,20 +425,6 @@ func BySourceFeeField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
-// ByNettingsCount orders the results by nettings count.
-func ByNettingsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newNettingsStep(), opts...)
-	}
-}
-
-// ByNettings orders the results by nettings terms.
-func ByNettings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newNettingsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByGeneratedFeesCount orders the results by generated_fees count.
 func ByGeneratedFeesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -515,13 +492,6 @@ func newSourceFeeStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(SourceFeeInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, SourceFeeTable, SourceFeeColumn),
-	)
-}
-func newNettingsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(NettingsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, NettingsTable, NettingsColumn),
 	)
 }
 func newGeneratedFeesStep() *sqlgraph.Step {

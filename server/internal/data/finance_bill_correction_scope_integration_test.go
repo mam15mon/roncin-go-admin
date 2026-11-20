@@ -2,17 +2,17 @@ package data
 
 import (
 	"context"
-	"errors"
 	"testing"
 
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 )
 
-func TestFinanceBillCorrectionScopeAfterReloadPostgres(t *testing.T) {
+// TestFinanceBillReplacementFeeIsOrdinaryPostgres 验证改单替代费用在财务里就是普通费用：
+// 替代费用所在账单可加入同范围普通费用，普通账单也可加入替代费用。
+func TestFinanceBillReplacementFeeIsOrdinaryPostgres(t *testing.T) {
 	data, cleanup := getIntegrationData(t)
 	t.Cleanup(cleanup)
 	f := newFinanceInvoicePostgresFixture(t, data)
@@ -24,31 +24,29 @@ func TestFinanceBillCorrectionScopeAfterReloadPostgres(t *testing.T) {
 	original := correctionFinanceFee(t, f, "scope-original", "100", nil, nil, orderfee.EconomicEffectINCREASE)
 	request := correctionFinanceApprove(t, f, original)
 	replacement := correctionFinanceFee(t, f, "scope-replacement", "120", &original.ID, &request.ID, orderfee.EconomicEffectINCREASE)
-	correctedBill := correctionFinanceBill(t, f, "scope-corrected", financebill.PurposeNORMAL, replacement)
+	replacementBill := correctionFinanceBill(t, f, "scope-corrected", replacement)
 	normalFee := correctionFinanceFee(t, f, "scope-normal", "20", nil, nil, orderfee.EconomicEffectINCREASE)
 
-	loaded, err := repo.Get(ctx, scope, correctedBill.ID)
-	if err != nil || loaded.CorrectionRequestID == nil || *loaded.CorrectionRequestID != request.ID {
-		t.Fatalf("重读须保留活动来源的更正归属: bill=%#v err=%v", loaded, err)
+	loaded, err := repo.Get(ctx, scope, replacementBill.ID)
+	if err != nil {
+		t.Fatal(err)
 	}
-	candidates, err := uc.ListFeeCandidates(ctx, scope, correctedBill.ID, biz.FinanceBillFeeCandidateFilter{Page: 1, PageSize: 200})
-	if err != nil || candidates.Total != 0 || len(candidates.Items) != 0 {
-		t.Fatalf("更正账单候选不得混入普通费用: result=%#v err=%v", candidates, err)
+	candidates, err := uc.ListFeeCandidates(ctx, scope, replacementBill.ID, biz.FinanceBillFeeCandidateFilter{Page: 1, PageSize: 200})
+	if err != nil || candidates.Total != 1 || len(candidates.Items) != 1 || candidates.Items[0].Fee.ID != normalFee.ID {
+		t.Fatalf("替代费用账单的候选应包含同范围普通费用: result=%#v err=%v", candidates, err)
 	}
-	if _, err := uc.UpdateFees(ctx, scope, f.actorID, biz.UpdateFinanceBillFeesInput{ID: correctedBill.ID, ExpectedVersion: loaded.Version, AddFeeIDs: []uuid.UUID{normalFee.ID}}); !errors.Is(err, biz.ErrFinanceBillFeeMismatch) {
-		t.Fatalf("直接提交普通费用也须拒绝: %v", err)
-	}
-	after, err := repo.Get(ctx, scope, correctedBill.ID)
-	if err != nil || after.Version != loaded.Version || after.FeeCount != 1 || !after.TotalAmount.Equal(loaded.TotalAmount) {
-		t.Fatalf("拒绝后账单必须零写入: bill=%#v err=%v", after, err)
+	updated, err := uc.UpdateFees(ctx, scope, f.actorID, biz.UpdateFinanceBillFeesInput{ID: replacementBill.ID, ExpectedVersion: loaded.Version, AddFeeIDs: []uuid.UUID{normalFee.ID}})
+	if err != nil || updated.FeeCount != 2 || updated.TotalAmount.String() != "140" {
+		t.Fatalf("替代费用与普通费用应可同单: bill=%#v err=%v", updated, err)
 	}
 
-	// 相邻普通路径仍允许添加同范围的普通费用，不把更正限制扩大为普通账单永久冻结。
-	normalBill := correctionFinanceBill(t, f, "scope-normal-bill", financebill.PurposeNORMAL, normalFee)
-	additional := correctionFinanceFee(t, f, "scope-additional", "5", nil, nil, orderfee.EconomicEffectINCREASE)
-	updated, err := uc.UpdateFees(ctx, scope, f.actorID, biz.UpdateFinanceBillFeesInput{ID: normalBill.ID, ExpectedVersion: normalBill.Version, AddFeeIDs: []uuid.UUID{additional.ID}})
-	if err != nil || updated.FeeCount != 2 || updated.CorrectionRequestID != nil || updated.TotalAmount.String() != "25" {
-		t.Fatalf("普通账单同源追加应继续成功: bill=%#v err=%v", updated, err)
+	other := correctionFinanceFee(t, f, "scope-other-original", "50", nil, nil, orderfee.EconomicEffectINCREASE)
+	otherRequest := correctionFinanceApprove(t, f, other)
+	otherReplacement := correctionFinanceFee(t, f, "scope-other-replacement", "5", &other.ID, &otherRequest.ID, orderfee.EconomicEffectINCREASE)
+	normalBill := correctionFinanceBill(t, f, "scope-normal-bill", correctionFinanceFee(t, f, "scope-normal-2", "20", nil, nil, orderfee.EconomicEffectINCREASE))
+	merged, err := uc.UpdateFees(ctx, scope, f.actorID, biz.UpdateFinanceBillFeesInput{ID: normalBill.ID, ExpectedVersion: normalBill.Version, AddFeeIDs: []uuid.UUID{otherReplacement.ID}})
+	if err != nil || merged.FeeCount != 2 || merged.TotalAmount.String() != "25" {
+		t.Fatalf("普通账单应可加入替代费用: bill=%#v err=%v", merged, err)
 	}
 }
 

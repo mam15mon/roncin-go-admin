@@ -121,8 +121,6 @@ type OrderFeeEdges struct {
 	CorrectionRequest *OrderFeeCorrectionRequest `json:"correction_request,omitempty"`
 	// SupersededByRequest holds the value of the superseded_by_request edge.
 	SupersededByRequest *OrderFeeCorrectionRequest `json:"superseded_by_request,omitempty"`
-	// CorrectionNettingAllocations holds the value of the correction_netting_allocations edge.
-	CorrectionNettingAllocations []*FinanceNettingAllocation `json:"correction_netting_allocations,omitempty"`
 	// DerivedFees holds the value of the derived_fees edge.
 	DerivedFees []*OrderFee `json:"derived_fees,omitempty"`
 	// SourceFee holds the value of the source_fee edge.
@@ -133,7 +131,7 @@ type OrderFeeEdges struct {
 	FinanceBillLines []*FinanceBillLine `json:"finance_bill_lines,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [12]bool
+	loadedTypes [11]bool
 }
 
 // OrderOrErr returns the Order value or an error if the edge
@@ -213,19 +211,10 @@ func (e OrderFeeEdges) SupersededByRequestOrErr() (*OrderFeeCorrectionRequest, e
 	return nil, &NotLoadedError{edge: "superseded_by_request"}
 }
 
-// CorrectionNettingAllocationsOrErr returns the CorrectionNettingAllocations value or an error if the edge
-// was not loaded in eager-loading.
-func (e OrderFeeEdges) CorrectionNettingAllocationsOrErr() ([]*FinanceNettingAllocation, error) {
-	if e.loadedTypes[7] {
-		return e.CorrectionNettingAllocations, nil
-	}
-	return nil, &NotLoadedError{edge: "correction_netting_allocations"}
-}
-
 // DerivedFeesOrErr returns the DerivedFees value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrderFeeEdges) DerivedFeesOrErr() ([]*OrderFee, error) {
-	if e.loadedTypes[8] {
+	if e.loadedTypes[7] {
 		return e.DerivedFees, nil
 	}
 	return nil, &NotLoadedError{edge: "derived_fees"}
@@ -236,7 +225,7 @@ func (e OrderFeeEdges) DerivedFeesOrErr() ([]*OrderFee, error) {
 func (e OrderFeeEdges) SourceFeeOrErr() (*OrderFee, error) {
 	if e.SourceFee != nil {
 		return e.SourceFee, nil
-	} else if e.loadedTypes[9] {
+	} else if e.loadedTypes[8] {
 		return nil, &NotFoundError{label: orderfee.Label}
 	}
 	return nil, &NotLoadedError{edge: "source_fee"}
@@ -245,7 +234,7 @@ func (e OrderFeeEdges) SourceFeeOrErr() (*OrderFee, error) {
 // TargetedCorrectionRequestsOrErr returns the TargetedCorrectionRequests value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrderFeeEdges) TargetedCorrectionRequestsOrErr() ([]*OrderFeeCorrectionRequest, error) {
-	if e.loadedTypes[10] {
+	if e.loadedTypes[9] {
 		return e.TargetedCorrectionRequests, nil
 	}
 	return nil, &NotLoadedError{edge: "targeted_correction_requests"}
@@ -254,7 +243,7 @@ func (e OrderFeeEdges) TargetedCorrectionRequestsOrErr() ([]*OrderFeeCorrectionR
 // FinanceBillLinesOrErr returns the FinanceBillLines value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrderFeeEdges) FinanceBillLinesOrErr() ([]*FinanceBillLine, error) {
-	if e.loadedTypes[11] {
+	if e.loadedTypes[10] {
 		return e.FinanceBillLines, nil
 	}
 	return nil, &NotLoadedError{edge: "finance_bill_lines"}
@@ -580,11 +569,6 @@ func (_m *OrderFee) QueryCorrectionRequest() *OrderFeeCorrectionRequestQuery {
 // QuerySupersededByRequest queries the "superseded_by_request" edge of the OrderFee entity.
 func (_m *OrderFee) QuerySupersededByRequest() *OrderFeeCorrectionRequestQuery {
 	return NewOrderFeeClient(_m.config).QuerySupersededByRequest(_m)
-}
-
-// QueryCorrectionNettingAllocations queries the "correction_netting_allocations" edge of the OrderFee entity.
-func (_m *OrderFee) QueryCorrectionNettingAllocations() *FinanceNettingAllocationQuery {
-	return NewOrderFeeClient(_m.config).QueryCorrectionNettingAllocations(_m)
 }
 
 // QueryDerivedFees queries the "derived_fees" edge of the OrderFee entity.

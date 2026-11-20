@@ -495,14 +495,10 @@ func buildFinanceBill(organizationID uuid.UUID, fees []*FinanceBillableFee, inpu
 	if first == nil || first.Fee == nil || first.Fee.HasActiveBill {
 		return nil, ErrFinanceBillFeeInvalid
 	}
-	var correctionID *uuid.UUID
-	if first.Fee.SourceFeeID != nil {
-		correctionID = first.Fee.CorrectionRequestID
-	}
 	billID := uuid.Must(uuid.NewV7())
 	bill := &FinanceBill{
 		ID: billID, OrganizationID: organizationID, IdempotencyKey: input.IdempotencyKey,
-		CorrectionRequestID: correctionID, Purpose: FinanceBillPurposeForFee(first.Fee), Direction: SettlementDirection(first.Fee), SettlementPartyID: first.Fee.SettlementPartyID,
+		Direction: SettlementDirection(first.Fee), SettlementPartyID: first.Fee.SettlementPartyID,
 		SettlementPartyName: first.Fee.SettlementPartyName, SettlementAccountID: input.SettlementAccountID, Currency: first.Fee.Currency, BaseCurrency: first.Fee.BaseCurrency,
 		BillDate: input.BillDate, StatementTitle: input.StatementTitle, PaymentTermsDays: input.PaymentTermsDays, DueDate: input.DueDate, Note: input.Note, Version: 1,
 		Lines: make([]*FinanceBillLine, 0, len(fees)),

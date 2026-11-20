@@ -2137,29 +2137,6 @@ func HasSupersededByRequestWith(preds ...predicate.OrderFeeCorrectionRequest) pr
 	})
 }
 
-// HasCorrectionNettingAllocations applies the HasEdge predicate on the "correction_netting_allocations" edge.
-func HasCorrectionNettingAllocations() predicate.OrderFee {
-	return predicate.OrderFee(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, CorrectionNettingAllocationsTable, CorrectionNettingAllocationsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasCorrectionNettingAllocationsWith applies the HasEdge predicate on the "correction_netting_allocations" edge with a given conditions (other predicates).
-func HasCorrectionNettingAllocationsWith(preds ...predicate.FinanceNettingAllocation) predicate.OrderFee {
-	return predicate.OrderFee(func(s *sql.Selector) {
-		step := newCorrectionNettingAllocationsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasDerivedFees applies the HasEdge predicate on the "derived_fees" edge.
 func HasDerivedFees() predicate.OrderFee {
 	return predicate.OrderFee(func(s *sql.Selector) {

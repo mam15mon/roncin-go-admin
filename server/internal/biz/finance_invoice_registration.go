@@ -411,7 +411,7 @@ func (uc *FinanceInvoiceUsecase) buildRegistrationInvoices(ctx context.Context, 
 		inv := &FinanceInvoice{ID: id, OrganizationID: org, InvoiceProfileID: &r.InvoiceProfileID, Direction: first.Direction, Status: FinanceInvoiceIssued, InvoiceType: r.InvoiceType, SettlementPartyID: first.SettlementPartyID, SettlementPartyName: first.SettlementPartyName, Currency: first.Currency, BaseCurrency: first.BaseCurrency, InvoiceTitle: profile.InvoiceTitle, TaxpayerIdentificationNo: profile.TaxpayerIdentificationNo, RegisteredAddress: profile.RegisteredAddress, RegisteredPhone: profile.RegisteredPhone, BankName: profile.BankName, BankAccount: profile.BankAccount, TaxInvoiceNo: &r.TaxInvoiceNo, InvoiceDate: &r.InvoiceDate, Note: r.Note, Version: 1, TotalAmount: r.TotalAmount}
 		for _, a := range r.Allocations {
 			b := byID[a.BillID]
-			if b == nil || b.OrganizationID != org || b.Purpose != FinanceBillNormal {
+			if b == nil || b.OrganizationID != org {
 				return nil, invoiceRegistrationError(ErrFinanceInvoiceBillInvalid, recordIndex)
 			}
 			if b.Direction != inv.Direction || b.SettlementPartyID != inv.SettlementPartyID || b.Currency != inv.Currency || b.BaseCurrency != inv.BaseCurrency {

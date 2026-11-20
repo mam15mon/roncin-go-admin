@@ -33959,7 +33959,6 @@ type FinanceBillMutation struct {
 	created_at                      *time.Time
 	updated_at                      *time.Time
 	search_keywords                 *string
-	purpose                         *financebill.Purpose
 	bill_no                         *string
 	idempotency_key                 *string
 	direction                       *financebill.Direction
@@ -34233,42 +34232,6 @@ func (m *FinanceBillMutation) OldSearchKeywords(ctx context.Context) (v string, 
 // ResetSearchKeywords resets all changes to the "search_keywords" field.
 func (m *FinanceBillMutation) ResetSearchKeywords() {
 	m.search_keywords = nil
-}
-
-// SetPurpose sets the "purpose" field.
-func (m *FinanceBillMutation) SetPurpose(f financebill.Purpose) {
-	m.purpose = &f
-}
-
-// Purpose returns the value of the "purpose" field in the mutation.
-func (m *FinanceBillMutation) Purpose() (r financebill.Purpose, exists bool) {
-	v := m.purpose
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPurpose returns the old "purpose" field's value of the FinanceBill entity.
-// If the FinanceBill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceBillMutation) OldPurpose(ctx context.Context) (v financebill.Purpose, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPurpose is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPurpose requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPurpose: %w", err)
-	}
-	return oldValue.Purpose, nil
-}
-
-// ResetPurpose resets all changes to the "purpose" field.
-func (m *FinanceBillMutation) ResetPurpose() {
-	m.purpose = nil
 }
 
 // SetOrganizationID sets the "organization_id" field.
@@ -36147,7 +36110,7 @@ func (m *FinanceBillMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceBillMutation) Fields() []string {
-	fields := make([]string, 0, 39)
+	fields := make([]string, 0, 38)
 	if m.created_at != nil {
 		fields = append(fields, financebill.FieldCreatedAt)
 	}
@@ -36156,9 +36119,6 @@ func (m *FinanceBillMutation) Fields() []string {
 	}
 	if m.search_keywords != nil {
 		fields = append(fields, financebill.FieldSearchKeywords)
-	}
-	if m.purpose != nil {
-		fields = append(fields, financebill.FieldPurpose)
 	}
 	if m.organization != nil {
 		fields = append(fields, financebill.FieldOrganizationID)
@@ -36279,8 +36239,6 @@ func (m *FinanceBillMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case financebill.FieldSearchKeywords:
 		return m.SearchKeywords()
-	case financebill.FieldPurpose:
-		return m.Purpose()
 	case financebill.FieldOrganizationID:
 		return m.OrganizationID()
 	case financebill.FieldBillNo:
@@ -36366,8 +36324,6 @@ func (m *FinanceBillMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldUpdatedAt(ctx)
 	case financebill.FieldSearchKeywords:
 		return m.OldSearchKeywords(ctx)
-	case financebill.FieldPurpose:
-		return m.OldPurpose(ctx)
 	case financebill.FieldOrganizationID:
 		return m.OldOrganizationID(ctx)
 	case financebill.FieldBillNo:
@@ -36467,13 +36423,6 @@ func (m *FinanceBillMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSearchKeywords(v)
-		return nil
-	case financebill.FieldPurpose:
-		v, ok := value.(financebill.Purpose)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPurpose(v)
 		return nil
 	case financebill.FieldOrganizationID:
 		v, ok := value.(uuid.UUID)
@@ -36879,9 +36828,6 @@ func (m *FinanceBillMutation) ResetField(name string) error {
 		return nil
 	case financebill.FieldSearchKeywords:
 		m.ResetSearchKeywords()
-		return nil
-	case financebill.FieldPurpose:
-		m.ResetPurpose()
 		return nil
 	case financebill.FieldOrganizationID:
 		m.ResetOrganizationID()
@@ -59443,41 +59389,39 @@ func (m *FinanceInvoiceRevisionMutation) ResetEdge(name string) error {
 // FinanceNettingMutation represents an operation that mutates the FinanceNetting nodes in the graph.
 type FinanceNettingMutation struct {
 	config
-	op                        Op
-	typ                       string
-	id                        *uuid.UUID
-	created_at                *time.Time
-	updated_at                *time.Time
-	search_keywords           *string
-	netting_no                *string
-	idempotency_key           *string
-	request_hash              *string
-	settlement_party_name     *string
-	currency                  *string
-	amount                    *string
-	base_currency             *string
-	base_currency_amount      *string
-	payable_base_amount       *string
-	exchange_gain_loss        *string
-	note                      *string
-	version                   *uint64
-	addversion                *int64
-	effective_at              *time.Time
-	clearedFields             map[string]struct{}
-	correction_request        *uuid.UUID
-	clearedcorrection_request bool
-	organization              *uuid.UUID
-	clearedorganization       bool
-	settlement_party          *uuid.UUID
-	clearedsettlement_party   bool
-	batch                     *uuid.UUID
-	clearedbatch              bool
-	allocations               map[uuid.UUID]struct{}
-	removedallocations        map[uuid.UUID]struct{}
-	clearedallocations        bool
-	done                      bool
-	oldValue                  func(context.Context) (*FinanceNetting, error)
-	predicates                []predicate.FinanceNetting
+	op                      Op
+	typ                     string
+	id                      *uuid.UUID
+	created_at              *time.Time
+	updated_at              *time.Time
+	search_keywords         *string
+	netting_no              *string
+	idempotency_key         *string
+	request_hash            *string
+	settlement_party_name   *string
+	currency                *string
+	amount                  *string
+	base_currency           *string
+	base_currency_amount    *string
+	payable_base_amount     *string
+	exchange_gain_loss      *string
+	note                    *string
+	version                 *uint64
+	addversion              *int64
+	effective_at            *time.Time
+	clearedFields           map[string]struct{}
+	organization            *uuid.UUID
+	clearedorganization     bool
+	settlement_party        *uuid.UUID
+	clearedsettlement_party bool
+	batch                   *uuid.UUID
+	clearedbatch            bool
+	allocations             map[uuid.UUID]struct{}
+	removedallocations      map[uuid.UUID]struct{}
+	clearedallocations      bool
+	done                    bool
+	oldValue                func(context.Context) (*FinanceNetting, error)
+	predicates              []predicate.FinanceNetting
 }
 
 var _ ent.Mutation = (*FinanceNettingMutation)(nil)
@@ -59690,55 +59634,6 @@ func (m *FinanceNettingMutation) OldSearchKeywords(ctx context.Context) (v strin
 // ResetSearchKeywords resets all changes to the "search_keywords" field.
 func (m *FinanceNettingMutation) ResetSearchKeywords() {
 	m.search_keywords = nil
-}
-
-// SetCorrectionRequestID sets the "correction_request_id" field.
-func (m *FinanceNettingMutation) SetCorrectionRequestID(u uuid.UUID) {
-	m.correction_request = &u
-}
-
-// CorrectionRequestID returns the value of the "correction_request_id" field in the mutation.
-func (m *FinanceNettingMutation) CorrectionRequestID() (r uuid.UUID, exists bool) {
-	v := m.correction_request
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCorrectionRequestID returns the old "correction_request_id" field's value of the FinanceNetting entity.
-// If the FinanceNetting object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceNettingMutation) OldCorrectionRequestID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCorrectionRequestID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCorrectionRequestID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCorrectionRequestID: %w", err)
-	}
-	return oldValue.CorrectionRequestID, nil
-}
-
-// ClearCorrectionRequestID clears the value of the "correction_request_id" field.
-func (m *FinanceNettingMutation) ClearCorrectionRequestID() {
-	m.correction_request = nil
-	m.clearedFields[financenetting.FieldCorrectionRequestID] = struct{}{}
-}
-
-// CorrectionRequestIDCleared returns if the "correction_request_id" field was cleared in this mutation.
-func (m *FinanceNettingMutation) CorrectionRequestIDCleared() bool {
-	_, ok := m.clearedFields[financenetting.FieldCorrectionRequestID]
-	return ok
-}
-
-// ResetCorrectionRequestID resets all changes to the "correction_request_id" field.
-func (m *FinanceNettingMutation) ResetCorrectionRequestID() {
-	m.correction_request = nil
-	delete(m.clearedFields, financenetting.FieldCorrectionRequestID)
 }
 
 // SetOrganizationID sets the "organization_id" field.
@@ -60363,33 +60258,6 @@ func (m *FinanceNettingMutation) ResetEffectiveAt() {
 	m.effective_at = nil
 }
 
-// ClearCorrectionRequest clears the "correction_request" edge to the OrderFeeCorrectionRequest entity.
-func (m *FinanceNettingMutation) ClearCorrectionRequest() {
-	m.clearedcorrection_request = true
-	m.clearedFields[financenetting.FieldCorrectionRequestID] = struct{}{}
-}
-
-// CorrectionRequestCleared reports if the "correction_request" edge to the OrderFeeCorrectionRequest entity was cleared.
-func (m *FinanceNettingMutation) CorrectionRequestCleared() bool {
-	return m.CorrectionRequestIDCleared() || m.clearedcorrection_request
-}
-
-// CorrectionRequestIDs returns the "correction_request" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// CorrectionRequestID instead. It exists only for internal usage by the builders.
-func (m *FinanceNettingMutation) CorrectionRequestIDs() (ids []uuid.UUID) {
-	if id := m.correction_request; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetCorrectionRequest resets all changes to the "correction_request" edge.
-func (m *FinanceNettingMutation) ResetCorrectionRequest() {
-	m.correction_request = nil
-	m.clearedcorrection_request = false
-}
-
 // ClearOrganization clears the "organization" edge to the Organization entity.
 func (m *FinanceNettingMutation) ClearOrganization() {
 	m.clearedorganization = true
@@ -60559,7 +60427,7 @@ func (m *FinanceNettingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceNettingMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 19)
 	if m.created_at != nil {
 		fields = append(fields, financenetting.FieldCreatedAt)
 	}
@@ -60568,9 +60436,6 @@ func (m *FinanceNettingMutation) Fields() []string {
 	}
 	if m.search_keywords != nil {
 		fields = append(fields, financenetting.FieldSearchKeywords)
-	}
-	if m.correction_request != nil {
-		fields = append(fields, financenetting.FieldCorrectionRequestID)
 	}
 	if m.organization != nil {
 		fields = append(fields, financenetting.FieldOrganizationID)
@@ -60634,8 +60499,6 @@ func (m *FinanceNettingMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case financenetting.FieldSearchKeywords:
 		return m.SearchKeywords()
-	case financenetting.FieldCorrectionRequestID:
-		return m.CorrectionRequestID()
 	case financenetting.FieldOrganizationID:
 		return m.OrganizationID()
 	case financenetting.FieldNettingNo:
@@ -60683,8 +60546,6 @@ func (m *FinanceNettingMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldUpdatedAt(ctx)
 	case financenetting.FieldSearchKeywords:
 		return m.OldSearchKeywords(ctx)
-	case financenetting.FieldCorrectionRequestID:
-		return m.OldCorrectionRequestID(ctx)
 	case financenetting.FieldOrganizationID:
 		return m.OldOrganizationID(ctx)
 	case financenetting.FieldNettingNo:
@@ -60746,13 +60607,6 @@ func (m *FinanceNettingMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSearchKeywords(v)
-		return nil
-	case financenetting.FieldCorrectionRequestID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCorrectionRequestID(v)
 		return nil
 	case financenetting.FieldOrganizationID:
 		v, ok := value.(uuid.UUID)
@@ -60911,9 +60765,6 @@ func (m *FinanceNettingMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *FinanceNettingMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(financenetting.FieldCorrectionRequestID) {
-		fields = append(fields, financenetting.FieldCorrectionRequestID)
-	}
 	if m.FieldCleared(financenetting.FieldBatchID) {
 		fields = append(fields, financenetting.FieldBatchID)
 	}
@@ -60934,9 +60785,6 @@ func (m *FinanceNettingMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *FinanceNettingMutation) ClearField(name string) error {
 	switch name {
-	case financenetting.FieldCorrectionRequestID:
-		m.ClearCorrectionRequestID()
-		return nil
 	case financenetting.FieldBatchID:
 		m.ClearBatchID()
 		return nil
@@ -60959,9 +60807,6 @@ func (m *FinanceNettingMutation) ResetField(name string) error {
 		return nil
 	case financenetting.FieldSearchKeywords:
 		m.ResetSearchKeywords()
-		return nil
-	case financenetting.FieldCorrectionRequestID:
-		m.ResetCorrectionRequestID()
 		return nil
 	case financenetting.FieldOrganizationID:
 		m.ResetOrganizationID()
@@ -61017,10 +60862,7 @@ func (m *FinanceNettingMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *FinanceNettingMutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
-	if m.correction_request != nil {
-		edges = append(edges, financenetting.EdgeCorrectionRequest)
-	}
+	edges := make([]string, 0, 4)
 	if m.organization != nil {
 		edges = append(edges, financenetting.EdgeOrganization)
 	}
@@ -61040,10 +60882,6 @@ func (m *FinanceNettingMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *FinanceNettingMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case financenetting.EdgeCorrectionRequest:
-		if id := m.correction_request; id != nil {
-			return []ent.Value{*id}
-		}
 	case financenetting.EdgeOrganization:
 		if id := m.organization; id != nil {
 			return []ent.Value{*id}
@@ -61068,7 +60906,7 @@ func (m *FinanceNettingMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *FinanceNettingMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 4)
 	if m.removedallocations != nil {
 		edges = append(edges, financenetting.EdgeAllocations)
 	}
@@ -61091,10 +60929,7 @@ func (m *FinanceNettingMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *FinanceNettingMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
-	if m.clearedcorrection_request {
-		edges = append(edges, financenetting.EdgeCorrectionRequest)
-	}
+	edges := make([]string, 0, 4)
 	if m.clearedorganization {
 		edges = append(edges, financenetting.EdgeOrganization)
 	}
@@ -61114,8 +60949,6 @@ func (m *FinanceNettingMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *FinanceNettingMutation) EdgeCleared(name string) bool {
 	switch name {
-	case financenetting.EdgeCorrectionRequest:
-		return m.clearedcorrection_request
 	case financenetting.EdgeOrganization:
 		return m.clearedorganization
 	case financenetting.EdgeSettlementParty:
@@ -61132,9 +60965,6 @@ func (m *FinanceNettingMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *FinanceNettingMutation) ClearEdge(name string) error {
 	switch name {
-	case financenetting.EdgeCorrectionRequest:
-		m.ClearCorrectionRequest()
-		return nil
 	case financenetting.EdgeOrganization:
 		m.ClearOrganization()
 		return nil
@@ -61152,9 +60982,6 @@ func (m *FinanceNettingMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *FinanceNettingMutation) ResetEdge(name string) error {
 	switch name {
-	case financenetting.EdgeCorrectionRequest:
-		m.ResetCorrectionRequest()
-		return nil
 	case financenetting.EdgeOrganization:
 		m.ResetOrganization()
 		return nil
@@ -61184,8 +61011,6 @@ type FinanceNettingAllocationMutation struct {
 	amount               *string
 	base_currency_amount *string
 	clearedFields        map[string]struct{}
-	source_fee           *uuid.UUID
-	clearedsource_fee    bool
 	netting              *uuid.UUID
 	clearednetting       bool
 	bill                 *uuid.UUID
@@ -61369,55 +61194,6 @@ func (m *FinanceNettingAllocationMutation) OldUpdatedAt(ctx context.Context) (v 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *FinanceNettingAllocationMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-}
-
-// SetSourceFeeID sets the "source_fee_id" field.
-func (m *FinanceNettingAllocationMutation) SetSourceFeeID(u uuid.UUID) {
-	m.source_fee = &u
-}
-
-// SourceFeeID returns the value of the "source_fee_id" field in the mutation.
-func (m *FinanceNettingAllocationMutation) SourceFeeID() (r uuid.UUID, exists bool) {
-	v := m.source_fee
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceFeeID returns the old "source_fee_id" field's value of the FinanceNettingAllocation entity.
-// If the FinanceNettingAllocation object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceNettingAllocationMutation) OldSourceFeeID(ctx context.Context) (v *uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceFeeID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceFeeID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceFeeID: %w", err)
-	}
-	return oldValue.SourceFeeID, nil
-}
-
-// ClearSourceFeeID clears the value of the "source_fee_id" field.
-func (m *FinanceNettingAllocationMutation) ClearSourceFeeID() {
-	m.source_fee = nil
-	m.clearedFields[financenettingallocation.FieldSourceFeeID] = struct{}{}
-}
-
-// SourceFeeIDCleared returns if the "source_fee_id" field was cleared in this mutation.
-func (m *FinanceNettingAllocationMutation) SourceFeeIDCleared() bool {
-	_, ok := m.clearedFields[financenettingallocation.FieldSourceFeeID]
-	return ok
-}
-
-// ResetSourceFeeID resets all changes to the "source_fee_id" field.
-func (m *FinanceNettingAllocationMutation) ResetSourceFeeID() {
-	m.source_fee = nil
-	delete(m.clearedFields, financenettingallocation.FieldSourceFeeID)
 }
 
 // SetNettingID sets the "netting_id" field.
@@ -61636,33 +61412,6 @@ func (m *FinanceNettingAllocationMutation) ResetBaseCurrencyAmount() {
 	m.base_currency_amount = nil
 }
 
-// ClearSourceFee clears the "source_fee" edge to the OrderFee entity.
-func (m *FinanceNettingAllocationMutation) ClearSourceFee() {
-	m.clearedsource_fee = true
-	m.clearedFields[financenettingallocation.FieldSourceFeeID] = struct{}{}
-}
-
-// SourceFeeCleared reports if the "source_fee" edge to the OrderFee entity was cleared.
-func (m *FinanceNettingAllocationMutation) SourceFeeCleared() bool {
-	return m.SourceFeeIDCleared() || m.clearedsource_fee
-}
-
-// SourceFeeIDs returns the "source_fee" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// SourceFeeID instead. It exists only for internal usage by the builders.
-func (m *FinanceNettingAllocationMutation) SourceFeeIDs() (ids []uuid.UUID) {
-	if id := m.source_fee; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetSourceFee resets all changes to the "source_fee" edge.
-func (m *FinanceNettingAllocationMutation) ResetSourceFee() {
-	m.source_fee = nil
-	m.clearedsource_fee = false
-}
-
 // ClearNetting clears the "netting" edge to the FinanceNetting entity.
 func (m *FinanceNettingAllocationMutation) ClearNetting() {
 	m.clearednetting = true
@@ -61751,15 +61500,12 @@ func (m *FinanceNettingAllocationMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceNettingAllocationMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, financenettingallocation.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
 		fields = append(fields, financenettingallocation.FieldUpdatedAt)
-	}
-	if m.source_fee != nil {
-		fields = append(fields, financenettingallocation.FieldSourceFeeID)
 	}
 	if m.netting != nil {
 		fields = append(fields, financenettingallocation.FieldNettingID)
@@ -61791,8 +61537,6 @@ func (m *FinanceNettingAllocationMutation) Field(name string) (ent.Value, bool) 
 		return m.CreatedAt()
 	case financenettingallocation.FieldUpdatedAt:
 		return m.UpdatedAt()
-	case financenettingallocation.FieldSourceFeeID:
-		return m.SourceFeeID()
 	case financenettingallocation.FieldNettingID:
 		return m.NettingID()
 	case financenettingallocation.FieldBillID:
@@ -61818,8 +61562,6 @@ func (m *FinanceNettingAllocationMutation) OldField(ctx context.Context, name st
 		return m.OldCreatedAt(ctx)
 	case financenettingallocation.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
-	case financenettingallocation.FieldSourceFeeID:
-		return m.OldSourceFeeID(ctx)
 	case financenettingallocation.FieldNettingID:
 		return m.OldNettingID(ctx)
 	case financenettingallocation.FieldBillID:
@@ -61854,13 +61596,6 @@ func (m *FinanceNettingAllocationMutation) SetField(name string, value ent.Value
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
-		return nil
-	case financenettingallocation.FieldSourceFeeID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceFeeID(v)
 		return nil
 	case financenettingallocation.FieldNettingID:
 		v, ok := value.(uuid.UUID)
@@ -61933,11 +61668,7 @@ func (m *FinanceNettingAllocationMutation) AddField(name string, value ent.Value
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *FinanceNettingAllocationMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(financenettingallocation.FieldSourceFeeID) {
-		fields = append(fields, financenettingallocation.FieldSourceFeeID)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -61950,11 +61681,6 @@ func (m *FinanceNettingAllocationMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *FinanceNettingAllocationMutation) ClearField(name string) error {
-	switch name {
-	case financenettingallocation.FieldSourceFeeID:
-		m.ClearSourceFeeID()
-		return nil
-	}
 	return fmt.Errorf("unknown FinanceNettingAllocation nullable field %s", name)
 }
 
@@ -61967,9 +61693,6 @@ func (m *FinanceNettingAllocationMutation) ResetField(name string) error {
 		return nil
 	case financenettingallocation.FieldUpdatedAt:
 		m.ResetUpdatedAt()
-		return nil
-	case financenettingallocation.FieldSourceFeeID:
-		m.ResetSourceFeeID()
 		return nil
 	case financenettingallocation.FieldNettingID:
 		m.ResetNettingID()
@@ -61995,10 +61718,7 @@ func (m *FinanceNettingAllocationMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *FinanceNettingAllocationMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
-	if m.source_fee != nil {
-		edges = append(edges, financenettingallocation.EdgeSourceFee)
-	}
+	edges := make([]string, 0, 2)
 	if m.netting != nil {
 		edges = append(edges, financenettingallocation.EdgeNetting)
 	}
@@ -62012,10 +61732,6 @@ func (m *FinanceNettingAllocationMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *FinanceNettingAllocationMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case financenettingallocation.EdgeSourceFee:
-		if id := m.source_fee; id != nil {
-			return []ent.Value{*id}
-		}
 	case financenettingallocation.EdgeNetting:
 		if id := m.netting; id != nil {
 			return []ent.Value{*id}
@@ -62030,7 +61746,7 @@ func (m *FinanceNettingAllocationMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *FinanceNettingAllocationMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 2)
 	return edges
 }
 
@@ -62042,10 +61758,7 @@ func (m *FinanceNettingAllocationMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *FinanceNettingAllocationMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
-	if m.clearedsource_fee {
-		edges = append(edges, financenettingallocation.EdgeSourceFee)
-	}
+	edges := make([]string, 0, 2)
 	if m.clearednetting {
 		edges = append(edges, financenettingallocation.EdgeNetting)
 	}
@@ -62059,8 +61772,6 @@ func (m *FinanceNettingAllocationMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *FinanceNettingAllocationMutation) EdgeCleared(name string) bool {
 	switch name {
-	case financenettingallocation.EdgeSourceFee:
-		return m.clearedsource_fee
 	case financenettingallocation.EdgeNetting:
 		return m.clearednetting
 	case financenettingallocation.EdgeBill:
@@ -62073,9 +61784,6 @@ func (m *FinanceNettingAllocationMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *FinanceNettingAllocationMutation) ClearEdge(name string) error {
 	switch name {
-	case financenettingallocation.EdgeSourceFee:
-		m.ClearSourceFee()
-		return nil
 	case financenettingallocation.EdgeNetting:
 		m.ClearNetting()
 		return nil
@@ -62090,9 +61798,6 @@ func (m *FinanceNettingAllocationMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *FinanceNettingAllocationMutation) ResetEdge(name string) error {
 	switch name {
-	case financenettingallocation.EdgeSourceFee:
-		m.ResetSourceFee()
-		return nil
 	case financenettingallocation.EdgeNetting:
 		m.ResetNetting()
 		return nil
@@ -86895,71 +86600,68 @@ func (m *OrderContainerRequestMutation) ResetEdge(name string) error {
 // OrderFeeMutation represents an operation that mutates the OrderFee nodes in the graph.
 type OrderFeeMutation struct {
 	config
-	op                                    Op
-	typ                                   string
-	id                                    *uuid.UUID
-	created_at                            *time.Time
-	updated_at                            *time.Time
-	idempotency_key                       *string
-	direction                             *orderfee.Direction
-	fee_code                              *string
-	fee_name                              *string
-	fee_name_en                           *string
-	search_keywords                       *string
-	billing_unit                          *string
-	tax_rate                              *string
-	taxable_service_name                  *string
-	quantity_source                       *map[string]string
-	quantity                              *string
-	unit_price                            *string
-	total_amount                          *string
-	tax_inclusive                         *bool
-	net_amount                            *string
-	tax_amount                            *string
-	currency                              *string
-	exchange_rate                         *string
-	exchange_rate_source                  *orderfee.ExchangeRateSource
-	exchange_rate_date                    *string
-	exchange_rate_setting_id              *uuid.UUID
-	base_currency                         *string
-	base_currency_amount                  *string
-	note                                  *string
-	economic_effect                       *orderfee.EconomicEffect
-	accounting_required                   *bool
-	version                               *uint64
-	addversion                            *int64
-	clearedFields                         map[string]struct{}
-	_order                                *uuid.UUID
-	cleared_order                         bool
-	fee_setting                           *uuid.UUID
-	clearedfee_setting                    bool
-	settlement_party                      *uuid.UUID
-	clearedsettlement_party               bool
-	billing_unit_ref                      *uuid.UUID
-	clearedbilling_unit_ref               bool
-	supplement_request                    *uuid.UUID
-	clearedsupplement_request             bool
-	correction_request                    *uuid.UUID
-	clearedcorrection_request             bool
-	superseded_by_request                 *uuid.UUID
-	clearedsuperseded_by_request          bool
-	correction_netting_allocations        map[uuid.UUID]struct{}
-	removedcorrection_netting_allocations map[uuid.UUID]struct{}
-	clearedcorrection_netting_allocations bool
-	derived_fees                          map[uuid.UUID]struct{}
-	removedderived_fees                   map[uuid.UUID]struct{}
-	clearedderived_fees                   bool
-	source_fee                            *uuid.UUID
-	clearedsource_fee                     bool
-	targeted_correction_requests          map[uuid.UUID]struct{}
-	removedtargeted_correction_requests   map[uuid.UUID]struct{}
-	clearedtargeted_correction_requests   bool
-	finance_bill_lines                    map[uuid.UUID]struct{}
-	removedfinance_bill_lines             map[uuid.UUID]struct{}
-	clearedfinance_bill_lines             bool
-	done                                  bool
-	oldValue                              func(context.Context) (*OrderFee, error)
-	predicates                            []predicate.OrderFee
+	op                                  Op
+	typ                                 string
+	id                                  *uuid.UUID
+	created_at                          *time.Time
+	updated_at                          *time.Time
+	idempotency_key                     *string
+	direction                           *orderfee.Direction
+	fee_code                            *string
+	fee_name                            *string
+	fee_name_en                         *string
+	search_keywords                     *string
+	billing_unit                        *string
+	tax_rate                            *string
+	taxable_service_name                *string
+	quantity_source                     *map[string]string
+	quantity                            *string
+	unit_price                          *string
+	total_amount                        *string
+	tax_inclusive                       *bool
+	net_amount                          *string
+	tax_amount                          *string
+	currency                            *string
+	exchange_rate                       *string
+	exchange_rate_source                *orderfee.ExchangeRateSource
+	exchange_rate_date                  *string
+	exchange_rate_setting_id            *uuid.UUID
+	base_currency                       *string
+	base_currency_amount                *string
+	note                                *string
+	economic_effect                     *orderfee.EconomicEffect
+	accounting_required                 *bool
+	version                             *uint64
+	addversion                          *int64
+	clearedFields                       map[string]struct{}
+	_order                              *uuid.UUID
+	cleared_order                       bool
+	fee_setting                         *uuid.UUID
+	clearedfee_setting                  bool
+	settlement_party                    *uuid.UUID
+	clearedsettlement_party             bool
+	billing_unit_ref                    *uuid.UUID
+	clearedbilling_unit_ref             bool
+	supplement_request                  *uuid.UUID
+	clearedsupplement_request           bool
+	correction_request                  *uuid.UUID
+	clearedcorrection_request           bool
+	superseded_by_request               *uuid.UUID
+	clearedsuperseded_by_request        bool
+	derived_fees                        map[uuid.UUID]struct{}
+	removedderived_fees                 map[uuid.UUID]struct{}
+	clearedderived_fees                 bool
+	source_fee                          *uuid.UUID
+	clearedsource_fee                   bool
+	targeted_correction_requests        map[uuid.UUID]struct{}
+	removedtargeted_correction_requests map[uuid.UUID]struct{}
+	clearedtargeted_correction_requests bool
+	finance_bill_lines                  map[uuid.UUID]struct{}
+	removedfinance_bill_lines           map[uuid.UUID]struct{}
+	clearedfinance_bill_lines           bool
+	done                                bool
+	oldValue                            func(context.Context) (*OrderFee, error)
+	predicates                          []predicate.OrderFee
 }
 
 var _ ent.Mutation = (*OrderFeeMutation)(nil)
@@ -88776,60 +88478,6 @@ func (m *OrderFeeMutation) ResetSupersededByRequest() {
 	m.clearedsuperseded_by_request = false
 }
 
-// AddCorrectionNettingAllocationIDs adds the "correction_netting_allocations" edge to the FinanceNettingAllocation entity by ids.
-func (m *OrderFeeMutation) AddCorrectionNettingAllocationIDs(ids ...uuid.UUID) {
-	if m.correction_netting_allocations == nil {
-		m.correction_netting_allocations = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.correction_netting_allocations[ids[i]] = struct{}{}
-	}
-}
-
-// ClearCorrectionNettingAllocations clears the "correction_netting_allocations" edge to the FinanceNettingAllocation entity.
-func (m *OrderFeeMutation) ClearCorrectionNettingAllocations() {
-	m.clearedcorrection_netting_allocations = true
-}
-
-// CorrectionNettingAllocationsCleared reports if the "correction_netting_allocations" edge to the FinanceNettingAllocation entity was cleared.
-func (m *OrderFeeMutation) CorrectionNettingAllocationsCleared() bool {
-	return m.clearedcorrection_netting_allocations
-}
-
-// RemoveCorrectionNettingAllocationIDs removes the "correction_netting_allocations" edge to the FinanceNettingAllocation entity by IDs.
-func (m *OrderFeeMutation) RemoveCorrectionNettingAllocationIDs(ids ...uuid.UUID) {
-	if m.removedcorrection_netting_allocations == nil {
-		m.removedcorrection_netting_allocations = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.correction_netting_allocations, ids[i])
-		m.removedcorrection_netting_allocations[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedCorrectionNettingAllocations returns the removed IDs of the "correction_netting_allocations" edge to the FinanceNettingAllocation entity.
-func (m *OrderFeeMutation) RemovedCorrectionNettingAllocationsIDs() (ids []uuid.UUID) {
-	for id := range m.removedcorrection_netting_allocations {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// CorrectionNettingAllocationsIDs returns the "correction_netting_allocations" edge IDs in the mutation.
-func (m *OrderFeeMutation) CorrectionNettingAllocationsIDs() (ids []uuid.UUID) {
-	for id := range m.correction_netting_allocations {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetCorrectionNettingAllocations resets all changes to the "correction_netting_allocations" edge.
-func (m *OrderFeeMutation) ResetCorrectionNettingAllocations() {
-	m.correction_netting_allocations = nil
-	m.clearedcorrection_netting_allocations = false
-	m.removedcorrection_netting_allocations = nil
-}
-
 // AddDerivedFeeIDs adds the "derived_fees" edge to the OrderFee entity by ids.
 func (m *OrderFeeMutation) AddDerivedFeeIDs(ids ...uuid.UUID) {
 	if m.derived_fees == nil {
@@ -89854,7 +89502,7 @@ func (m *OrderFeeMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *OrderFeeMutation) AddedEdges() []string {
-	edges := make([]string, 0, 12)
+	edges := make([]string, 0, 11)
 	if m._order != nil {
 		edges = append(edges, orderfee.EdgeOrder)
 	}
@@ -89875,9 +89523,6 @@ func (m *OrderFeeMutation) AddedEdges() []string {
 	}
 	if m.superseded_by_request != nil {
 		edges = append(edges, orderfee.EdgeSupersededByRequest)
-	}
-	if m.correction_netting_allocations != nil {
-		edges = append(edges, orderfee.EdgeCorrectionNettingAllocations)
 	}
 	if m.derived_fees != nil {
 		edges = append(edges, orderfee.EdgeDerivedFees)
@@ -89926,12 +89571,6 @@ func (m *OrderFeeMutation) AddedIDs(name string) []ent.Value {
 		if id := m.superseded_by_request; id != nil {
 			return []ent.Value{*id}
 		}
-	case orderfee.EdgeCorrectionNettingAllocations:
-		ids := make([]ent.Value, 0, len(m.correction_netting_allocations))
-		for id := range m.correction_netting_allocations {
-			ids = append(ids, id)
-		}
-		return ids
 	case orderfee.EdgeDerivedFees:
 		ids := make([]ent.Value, 0, len(m.derived_fees))
 		for id := range m.derived_fees {
@@ -89960,10 +89599,7 @@ func (m *OrderFeeMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *OrderFeeMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 12)
-	if m.removedcorrection_netting_allocations != nil {
-		edges = append(edges, orderfee.EdgeCorrectionNettingAllocations)
-	}
+	edges := make([]string, 0, 11)
 	if m.removedderived_fees != nil {
 		edges = append(edges, orderfee.EdgeDerivedFees)
 	}
@@ -89980,12 +89616,6 @@ func (m *OrderFeeMutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *OrderFeeMutation) RemovedIDs(name string) []ent.Value {
 	switch name {
-	case orderfee.EdgeCorrectionNettingAllocations:
-		ids := make([]ent.Value, 0, len(m.removedcorrection_netting_allocations))
-		for id := range m.removedcorrection_netting_allocations {
-			ids = append(ids, id)
-		}
-		return ids
 	case orderfee.EdgeDerivedFees:
 		ids := make([]ent.Value, 0, len(m.removedderived_fees))
 		for id := range m.removedderived_fees {
@@ -90010,7 +89640,7 @@ func (m *OrderFeeMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *OrderFeeMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 12)
+	edges := make([]string, 0, 11)
 	if m.cleared_order {
 		edges = append(edges, orderfee.EdgeOrder)
 	}
@@ -90031,9 +89661,6 @@ func (m *OrderFeeMutation) ClearedEdges() []string {
 	}
 	if m.clearedsuperseded_by_request {
 		edges = append(edges, orderfee.EdgeSupersededByRequest)
-	}
-	if m.clearedcorrection_netting_allocations {
-		edges = append(edges, orderfee.EdgeCorrectionNettingAllocations)
 	}
 	if m.clearedderived_fees {
 		edges = append(edges, orderfee.EdgeDerivedFees)
@@ -90068,8 +89695,6 @@ func (m *OrderFeeMutation) EdgeCleared(name string) bool {
 		return m.clearedcorrection_request
 	case orderfee.EdgeSupersededByRequest:
 		return m.clearedsuperseded_by_request
-	case orderfee.EdgeCorrectionNettingAllocations:
-		return m.clearedcorrection_netting_allocations
 	case orderfee.EdgeDerivedFees:
 		return m.clearedderived_fees
 	case orderfee.EdgeSourceFee:
@@ -90139,9 +89764,6 @@ func (m *OrderFeeMutation) ResetEdge(name string) error {
 	case orderfee.EdgeSupersededByRequest:
 		m.ResetSupersededByRequest()
 		return nil
-	case orderfee.EdgeCorrectionNettingAllocations:
-		m.ResetCorrectionNettingAllocations()
-		return nil
 	case orderfee.EdgeDerivedFees:
 		m.ResetDerivedFees()
 		return nil
@@ -90205,9 +89827,6 @@ type OrderFeeCorrectionRequestMutation struct {
 	cleareddecided_by_user          bool
 	source_fee                      *uuid.UUID
 	clearedsource_fee               bool
-	nettings                        map[uuid.UUID]struct{}
-	removednettings                 map[uuid.UUID]struct{}
-	clearednettings                 bool
 	generated_fees                  map[uuid.UUID]struct{}
 	removedgenerated_fees           map[uuid.UUID]struct{}
 	clearedgenerated_fees           bool
@@ -91753,60 +91372,6 @@ func (m *OrderFeeCorrectionRequestMutation) ResetSourceFee() {
 	m.clearedsource_fee = false
 }
 
-// AddNettingIDs adds the "nettings" edge to the FinanceNetting entity by ids.
-func (m *OrderFeeCorrectionRequestMutation) AddNettingIDs(ids ...uuid.UUID) {
-	if m.nettings == nil {
-		m.nettings = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.nettings[ids[i]] = struct{}{}
-	}
-}
-
-// ClearNettings clears the "nettings" edge to the FinanceNetting entity.
-func (m *OrderFeeCorrectionRequestMutation) ClearNettings() {
-	m.clearednettings = true
-}
-
-// NettingsCleared reports if the "nettings" edge to the FinanceNetting entity was cleared.
-func (m *OrderFeeCorrectionRequestMutation) NettingsCleared() bool {
-	return m.clearednettings
-}
-
-// RemoveNettingIDs removes the "nettings" edge to the FinanceNetting entity by IDs.
-func (m *OrderFeeCorrectionRequestMutation) RemoveNettingIDs(ids ...uuid.UUID) {
-	if m.removednettings == nil {
-		m.removednettings = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.nettings, ids[i])
-		m.removednettings[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedNettings returns the removed IDs of the "nettings" edge to the FinanceNetting entity.
-func (m *OrderFeeCorrectionRequestMutation) RemovedNettingsIDs() (ids []uuid.UUID) {
-	for id := range m.removednettings {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// NettingsIDs returns the "nettings" edge IDs in the mutation.
-func (m *OrderFeeCorrectionRequestMutation) NettingsIDs() (ids []uuid.UUID) {
-	for id := range m.nettings {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetNettings resets all changes to the "nettings" edge.
-func (m *OrderFeeCorrectionRequestMutation) ResetNettings() {
-	m.nettings = nil
-	m.clearednettings = false
-	m.removednettings = nil
-}
-
 // AddGeneratedFeeIDs adds the "generated_fees" edge to the OrderFee entity by ids.
 func (m *OrderFeeCorrectionRequestMutation) AddGeneratedFeeIDs(ids ...uuid.UUID) {
 	if m.generated_fees == nil {
@@ -92611,7 +92176,7 @@ func (m *OrderFeeCorrectionRequestMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *OrderFeeCorrectionRequestMutation) AddedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 8)
 	if m.lock_record != nil {
 		edges = append(edges, orderfeecorrectionrequest.EdgeLockRecord)
 	}
@@ -92629,9 +92194,6 @@ func (m *OrderFeeCorrectionRequestMutation) AddedEdges() []string {
 	}
 	if m.source_fee != nil {
 		edges = append(edges, orderfeecorrectionrequest.EdgeSourceFee)
-	}
-	if m.nettings != nil {
-		edges = append(edges, orderfeecorrectionrequest.EdgeNettings)
 	}
 	if m.generated_fees != nil {
 		edges = append(edges, orderfeecorrectionrequest.EdgeGeneratedFees)
@@ -92670,12 +92232,6 @@ func (m *OrderFeeCorrectionRequestMutation) AddedIDs(name string) []ent.Value {
 		if id := m.source_fee; id != nil {
 			return []ent.Value{*id}
 		}
-	case orderfeecorrectionrequest.EdgeNettings:
-		ids := make([]ent.Value, 0, len(m.nettings))
-		for id := range m.nettings {
-			ids = append(ids, id)
-		}
-		return ids
 	case orderfeecorrectionrequest.EdgeGeneratedFees:
 		ids := make([]ent.Value, 0, len(m.generated_fees))
 		for id := range m.generated_fees {
@@ -92694,10 +92250,7 @@ func (m *OrderFeeCorrectionRequestMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *OrderFeeCorrectionRequestMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 9)
-	if m.removednettings != nil {
-		edges = append(edges, orderfeecorrectionrequest.EdgeNettings)
-	}
+	edges := make([]string, 0, 8)
 	if m.removedgenerated_fees != nil {
 		edges = append(edges, orderfeecorrectionrequest.EdgeGeneratedFees)
 	}
@@ -92711,12 +92264,6 @@ func (m *OrderFeeCorrectionRequestMutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *OrderFeeCorrectionRequestMutation) RemovedIDs(name string) []ent.Value {
 	switch name {
-	case orderfeecorrectionrequest.EdgeNettings:
-		ids := make([]ent.Value, 0, len(m.removednettings))
-		for id := range m.removednettings {
-			ids = append(ids, id)
-		}
-		return ids
 	case orderfeecorrectionrequest.EdgeGeneratedFees:
 		ids := make([]ent.Value, 0, len(m.removedgenerated_fees))
 		for id := range m.removedgenerated_fees {
@@ -92735,7 +92282,7 @@ func (m *OrderFeeCorrectionRequestMutation) RemovedIDs(name string) []ent.Value 
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *OrderFeeCorrectionRequestMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 8)
 	if m.clearedlock_record {
 		edges = append(edges, orderfeecorrectionrequest.EdgeLockRecord)
 	}
@@ -92753,9 +92300,6 @@ func (m *OrderFeeCorrectionRequestMutation) ClearedEdges() []string {
 	}
 	if m.clearedsource_fee {
 		edges = append(edges, orderfeecorrectionrequest.EdgeSourceFee)
-	}
-	if m.clearednettings {
-		edges = append(edges, orderfeecorrectionrequest.EdgeNettings)
 	}
 	if m.clearedgenerated_fees {
 		edges = append(edges, orderfeecorrectionrequest.EdgeGeneratedFees)
@@ -92782,8 +92326,6 @@ func (m *OrderFeeCorrectionRequestMutation) EdgeCleared(name string) bool {
 		return m.cleareddecided_by_user
 	case orderfeecorrectionrequest.EdgeSourceFee:
 		return m.clearedsource_fee
-	case orderfeecorrectionrequest.EdgeNettings:
-		return m.clearednettings
 	case orderfeecorrectionrequest.EdgeGeneratedFees:
 		return m.clearedgenerated_fees
 	case orderfeecorrectionrequest.EdgeSupersededFees:
@@ -92839,9 +92381,6 @@ func (m *OrderFeeCorrectionRequestMutation) ResetEdge(name string) error {
 		return nil
 	case orderfeecorrectionrequest.EdgeSourceFee:
 		m.ResetSourceFee()
-		return nil
-	case orderfeecorrectionrequest.EdgeNettings:
-		m.ResetNettings()
 		return nil
 	case orderfeecorrectionrequest.EdgeGeneratedFees:
 		m.ResetGeneratedFees()

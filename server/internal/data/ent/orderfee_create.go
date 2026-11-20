@@ -16,7 +16,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/billingunit"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/feesetting"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeecorrectionrequest"
@@ -459,21 +458,6 @@ func (_c *OrderFeeCreate) SetCorrectionRequest(v *OrderFeeCorrectionRequest) *Or
 // SetSupersededByRequest sets the "superseded_by_request" edge to the OrderFeeCorrectionRequest entity.
 func (_c *OrderFeeCreate) SetSupersededByRequest(v *OrderFeeCorrectionRequest) *OrderFeeCreate {
 	return _c.SetSupersededByRequestID(v.ID)
-}
-
-// AddCorrectionNettingAllocationIDs adds the "correction_netting_allocations" edge to the FinanceNettingAllocation entity by IDs.
-func (_c *OrderFeeCreate) AddCorrectionNettingAllocationIDs(ids ...uuid.UUID) *OrderFeeCreate {
-	_c.mutation.AddCorrectionNettingAllocationIDs(ids...)
-	return _c
-}
-
-// AddCorrectionNettingAllocations adds the "correction_netting_allocations" edges to the FinanceNettingAllocation entity.
-func (_c *OrderFeeCreate) AddCorrectionNettingAllocations(v ...*FinanceNettingAllocation) *OrderFeeCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddCorrectionNettingAllocationIDs(ids...)
 }
 
 // AddDerivedFeeIDs adds the "derived_fees" edge to the OrderFee entity by IDs.
@@ -1024,22 +1008,6 @@ func (_c *OrderFeeCreate) createSpec() (*OrderFee, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.SupersededByRequestID = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.CorrectionNettingAllocationsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   orderfee.CorrectionNettingAllocationsTable,
-			Columns: []string{orderfee.CorrectionNettingAllocationsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(financenettingallocation.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.DerivedFeesIDs(); len(nodes) > 0 {

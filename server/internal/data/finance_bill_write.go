@@ -46,7 +46,7 @@ func (r *financeBillRepo) Create(ctx context.Context, bill *biz.FinanceBill, aud
 		}
 		for _, fee := range fees {
 			line := expected[fee.ID]
-			if line == nil || line.OrderID != fee.OrderID || line.Currency != bill.Currency || line.BaseCurrency != bill.BaseCurrency || !line.ExchangeRate.Equal(bill.ExchangeRate) || fee.EconomicEffect != orderfeeent.EconomicEffectINCREASE || entFeeSettlementDirection(fee) != bill.Direction || entFeeBillPurpose(fee) != bill.Purpose || !fee.AccountingRequired || fee.SupersededByRequestID != nil || fee.SettlementPartyID != bill.SettlementPartyID || fee.Currency != bill.Currency || fee.BaseCurrency != bill.BaseCurrency || fee.TotalAmount != line.TotalAmount.StringFixed(8) || fee.NetAmount != line.NetAmount.StringFixed(8) || fee.TaxAmount != line.TaxAmount.StringFixed(8) || !financeDecimalStringEqual(fee.TaxRate, line.TaxRate, 4) {
+			if line == nil || line.OrderID != fee.OrderID || line.Currency != bill.Currency || line.BaseCurrency != bill.BaseCurrency || !line.ExchangeRate.Equal(bill.ExchangeRate) || fee.EconomicEffect != orderfeeent.EconomicEffectINCREASE || entFeeSettlementDirection(fee) != bill.Direction || !fee.AccountingRequired || fee.SupersededByRequestID != nil || fee.SettlementPartyID != bill.SettlementPartyID || fee.Currency != bill.Currency || fee.BaseCurrency != bill.BaseCurrency || fee.TotalAmount != line.TotalAmount.StringFixed(8) || fee.NetAmount != line.NetAmount.StringFixed(8) || fee.TaxAmount != line.TaxAmount.StringFixed(8) || !financeDecimalStringEqual(fee.TaxRate, line.TaxRate, 4) {
 				return biz.ErrFinanceBillFeeInvalid
 			}
 		}
@@ -76,7 +76,7 @@ func (r *financeBillRepo) Create(ctx context.Context, bill *biz.FinanceBill, aud
 		}
 		_, err = tx.FinanceBill.Create().
 			SetID(bill.ID).SetOrganizationID(bill.OrganizationID).SetBillNo(bill.BillNo).SetIdempotencyKey(bill.IdempotencyKey).
-			SetPurpose(financebillent.Purpose(bill.Purpose)).SetDirection(financebillent.Direction(bill.Direction)).
+			SetDirection(financebillent.Direction(bill.Direction)).
 			// 记录实际建账人，创建后保持不变。
 			SetCreatedBy(bill.CreatedBy).
 			SetNillableBatchID(bill.BatchID).
@@ -126,13 +126,6 @@ func (r *financeBillRepo) Update(ctx context.Context, organizationIDs []uuid.UUI
 		item, err := tx.FinanceBill.Query().Where(financebillent.IDEQ(input.ID), financeBillOrganizationScopePredicate(organizationIDs)).ForUpdate().Only(ctx)
 		if err != nil {
 			return mapEntError(err, biz.ErrFinanceBillNotFound, nil)
-		}
-		protected, err := tx.OrderFee.Query().Where(orderfeeent.SupersededByRequestIDNotNil(), orderfeeent.HasFinanceBillLinesWith(financebilllineent.BillIDEQ(input.ID), financebilllineent.ActiveEQ(true))).Exist(ctx)
-		if err != nil {
-			return err
-		}
-		if protected {
-			return biz.ErrFeeCorrectionProtected
 		}
 		if item.Version != input.ExpectedVersion {
 			return biz.ErrFinanceBillVersionConflict
@@ -295,11 +288,6 @@ func (r *financeBillRepo) Delete(ctx context.Context, organizationIDs []uuid.UUI
 		if len(fees) != len(feeIDs) {
 			return biz.ErrFinanceBillFeeInvalid
 		}
-		for _, fee := range fees {
-			if fee.SupersededByRequestID != nil {
-				return biz.ErrFeeCorrectionProtected
-			}
-		}
 		// 释放占用：费用行已锁定，版本递增让打开中的费用表单感知外部变动。
 		affected, err := tx.OrderFee.Update().Where(orderfeeent.IDIn(feeIDs...)).AddVersion(1).Save(ctx)
 		if err != nil {
@@ -448,17 +436,13 @@ func entFeeSettlementDirection(fee *ent.OrderFee) biz.OrderFeeDirection {
 	}
 	return biz.OrderFeeReceivable
 }
-func entFeeBillPurpose(fee *ent.OrderFee) biz.FinanceBillPurpose {
-	return biz.FinanceBillNormal
-}
 
 // billDeletionBlocker 是单张账单的删除阻断事实：需先回退的有效依赖（含回退动作、单据与权限），
-// 以及来源费用被更正替代、没有有效明细两类不可回退的阻断。
+// 以及没有有效明细这一不可回退的阻断。
 type billDeletionBlocker struct {
 	instructions []string
 	details      []string
 	permissions  []string
-	superseded   bool
 	hasActive    bool
 }
 
@@ -475,7 +459,7 @@ func (b *billDeletionBlocker) addDependency(instruction, detail, permission stri
 
 // deletable 与写入时的锁内复核同口径。
 func (b *billDeletionBlocker) deletable() bool {
-	return b.hasActive && !b.superseded && len(b.instructions) == 0
+	return b.hasActive && len(b.instructions) == 0
 }
 
 // reason 是列表与详情展示的不可删除原因；可删除时为空。
@@ -483,8 +467,6 @@ func (b *billDeletionBlocker) reason() string {
 	switch {
 	case len(b.instructions) > 0:
 		return "请先" + strings.Join(b.instructions, "、") + "，再删除账单"
-	case b.superseded:
-		return "账单费用已被更正替代，不能删除"
 	case !b.hasActive:
 		return "账单没有有效费用，不能删除"
 	default:
@@ -533,18 +515,12 @@ func loadBillDeletionBlockers(ctx context.Context, client *ent.Client, billIDs [
 		head := link.Edges.Netting
 		blockers[link.BillID].addDependency("删除对冲 "+head.NettingNo, "netting:"+head.ID.String(), access.FinanceNettingDelete)
 	}
-	lines, err := client.FinanceBillLine.Query().Where(financebilllineent.BillIDIn(billIDs...), financebilllineent.ActiveEQ(true)).WithOrderFee(func(query *ent.OrderFeeQuery) {
-		query.Select(orderfeeent.FieldID, orderfeeent.FieldSupersededByRequestID)
-	}).All(ctx)
+	lines, err := client.FinanceBillLine.Query().Where(financebilllineent.BillIDIn(billIDs...), financebilllineent.ActiveEQ(true)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
 	for _, line := range lines {
-		blocker := blockers[line.BillID]
-		blocker.hasActive = true
-		if line.Edges.OrderFee == nil || line.Edges.OrderFee.SupersededByRequestID != nil {
-			blocker.superseded = true
-		}
+		blockers[line.BillID].hasActive = true
 	}
 	return blockers, nil
 }

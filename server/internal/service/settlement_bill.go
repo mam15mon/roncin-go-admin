@@ -512,7 +512,7 @@ func financeBillToAPI(item *biz.FinanceBill) *v1.FinanceBill {
 		BatchId: uuidStringPtr(item.BatchID), BatchNo: financeOptionalValue(item.BatchNo), StatementTitle: item.StatementTitle, PaymentTermsDays: financeIntPointerToInt32(item.PaymentTermsDays),
 		ExchangeRate: item.ExchangeRate.StringFixed(8), ExchangeRateSource: item.ExchangeRateSource, ExchangeRateDate: item.ExchangeRateDate, ExchangeRateSettingId: uuidStringPtr(item.ExchangeRateSettingID),
 		EstimatedInvoiceCurrency: item.EstimatedInvoiceCurrency, EstimatedInvoiceRate: financeDecimalPointer(item.EstimatedInvoiceRate, 8), EstimatedInvoiceAmount: financeDecimalPointer(item.EstimatedInvoiceAmount, 8),
-		Purpose: string(item.Purpose), InvoiceableAmount: financeDecimalPointer(item.InvoiceableAmount, 8), InvoiceableNetAmount: financeDecimalPointer(item.InvoiceableNetAmount, 8), InvoiceableTaxAmount: financeDecimalPointer(item.InvoiceableTaxAmount, 8), OverdueDays: item.OverdueDays,
+		InvoiceableAmount: financeDecimalPointer(item.InvoiceableAmount, 8), InvoiceableNetAmount: financeDecimalPointer(item.InvoiceableNetAmount, 8), InvoiceableTaxAmount: financeDecimalPointer(item.InvoiceableTaxAmount, 8), OverdueDays: item.OverdueDays,
 		SettlementProgress: financeBillSettlementProgressToAPI(item.SettlementProgress), InvoiceProgress: financeBillInvoiceProgressToAPI(item.InvoiceProgress),
 		Completed: item.Completed, FeesLocked: item.FeesLocked(), FeeLockFacts: financeBillFeeLockFactsToAPI(item.FeeLockFacts),
 		InvoiceExemptions:   financeInvoiceExemptionsToAPI(item.InvoiceExemptions),

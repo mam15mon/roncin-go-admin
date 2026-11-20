@@ -519,7 +519,8 @@ message FinanceBill {
   // netted_amount 是有效对冲分摊合计；unverified_amount 已扣除该抵销额。
   string netted_amount = 49;
   int32 overdue_days = 50;
-  string purpose = 51;
+  reserved 51;
+  reserved "purpose";
   optional string invoiceable_amount = 52;
   optional string invoiceable_net_amount = 53;
   optional string invoiceable_tax_amount = 54;
@@ -956,9 +957,9 @@ message FinanceVerificationSummary { repeated FinanceBaseCurrencyAmount amounts_
 message CreateVerificationResponse { bool success=1; int32 code=2; string message=3; FinanceVerification data=4; string trace_id=5; }
 message DeleteVerificationResponse { bool success=1; int32 code=2; string message=3; string trace_id=5; }
 
-message FinanceNettingAllocation { string id=1; string bill_id=2; string bill_no=3; string direction=4; string amount=5; string base_currency_amount=6; reserved 7; reserved "active"; optional string source_fee_id=8; }
+message FinanceNettingAllocation { string id=1; string bill_id=2; string bill_no=3; string direction=4; string amount=5; string base_currency_amount=6; reserved 7; reserved "active"; reserved 8; reserved "source_fee_id"; }
 // FinanceNetting 只保存双方共同账单币种的抵销金额，不产生混合币种总额。
-message FinanceNetting { string id=1; string netting_no=2; reserved 3, 16 to 19; string settlement_party_id=4; string settlement_party_name=5; string currency=6; string amount=7; string base_currency=8; string base_currency_amount=9; optional string note=10; uint64 version=11; repeated FinanceNettingAllocation allocations=12; string created_at=13; string updated_at=14; string effective_at=15; string organization_id=20; string organization_name=21; optional string batch_id=22; optional string batch_no=23; string payable_base_amount=24; string exchange_gain_loss=25; optional string correction_request_id=26; bool can_delete=27; string delete_blocked_reason=28; }
+message FinanceNetting { string id=1; string netting_no=2; reserved 3, 16 to 19; string settlement_party_id=4; string settlement_party_name=5; string currency=6; string amount=7; string base_currency=8; string base_currency_amount=9; optional string note=10; uint64 version=11; repeated FinanceNettingAllocation allocations=12; string created_at=13; string updated_at=14; string effective_at=15; string organization_id=20; string organization_name=21; optional string batch_id=22; optional string batch_no=23; string payable_base_amount=24; string exchange_gain_loss=25; reserved 26; reserved "correction_request_id"; bool can_delete=27; string delete_blocked_reason=28; }
 message DeleteNettingRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; uint64 expected_version=2 [(google.api.field_behavior)=REQUIRED]; }
 message DeleteNettingResponse { bool success=1; int32 code=2; string message=3; string trace_id=4; }
 message ListNettingsRequest { int32 page=1; int32 page_size=2; optional string keyword=3; reserved 4; optional string settlement_party_id=5; optional string currency=6; optional string organization_id=7; }

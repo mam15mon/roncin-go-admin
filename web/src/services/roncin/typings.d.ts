@@ -2754,7 +2754,6 @@ declare namespace API {
     /** netted_amount 是有效对冲分摊合计；unverified_amount 已扣除该抵销额。 */
     nettedAmount?: string;
     overdueDays?: number;
-    purpose?: string;
     invoiceableAmount?: string;
     invoiceableNetAmount?: string;
     invoiceableTaxAmount?: string;
@@ -3138,7 +3137,6 @@ declare namespace API {
     batchNo?: string;
     payableBaseAmount?: string;
     exchangeGainLoss?: string;
-    correctionRequestId?: string;
     canDelete?: boolean;
     deleteBlockedReason?: string;
   };
@@ -3150,7 +3148,6 @@ declare namespace API {
     direction?: string;
     amount?: string;
     baseCurrencyAmount?: string;
-    sourceFeeId?: string;
   };
 
   type FinanceNettingBaseCurrencyAmount = {

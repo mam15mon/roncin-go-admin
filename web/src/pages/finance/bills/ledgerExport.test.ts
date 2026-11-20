@@ -20,7 +20,6 @@ describe('bills 台账导出字段', () => {
       exchangeRate: '6.71830000',
       baseCurrencyAmount: '-103210.88000000',
       direction: 'RECEIVABLE',
-      purpose: 'CORRECTION_REVERSAL',
       businessStatus: 4,
       billNo: 'B001',
       batchNo: 'BAT001',
@@ -45,7 +44,6 @@ describe('bills 台账导出字段', () => {
       创建时间: '2026-10-17 22:44:52',
       备注: '备注,含"引号"\n第二行',
       方向: '应收',
-      账单用途: '更正冲回',
       状态: '部分核销',
       账单编号: 'B001',
       建单批次: 'BAT001',
@@ -67,7 +65,7 @@ describe('bills 台账导出字段', () => {
       逾期天数: '0',
     });
     expect(new Set(billExportColumns.map((column) => column.header)).size).toBe(
-      26,
+      25,
     );
     const csv = serializeCsv(
       [row, { ...row, currency: 'EUR', baseCurrency: 'HKD' }],

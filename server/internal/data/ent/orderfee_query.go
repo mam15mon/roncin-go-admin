@@ -17,7 +17,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/billingunit"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/feesetting"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeecorrectionrequest"
@@ -29,23 +28,22 @@ import (
 // OrderFeeQuery is the builder for querying OrderFee entities.
 type OrderFeeQuery struct {
 	config
-	ctx                              *QueryContext
-	order                            []orderfee.OrderOption
-	inters                           []Interceptor
-	predicates                       []predicate.OrderFee
-	withOrder                        *OrderQuery
-	withFeeSetting                   *FeeSettingQuery
-	withSettlementParty              *PartnerQuery
-	withBillingUnitRef               *BillingUnitQuery
-	withSupplementRequest            *OrderFeeSupplementRequestQuery
-	withCorrectionRequest            *OrderFeeCorrectionRequestQuery
-	withSupersededByRequest          *OrderFeeCorrectionRequestQuery
-	withCorrectionNettingAllocations *FinanceNettingAllocationQuery
-	withDerivedFees                  *OrderFeeQuery
-	withSourceFee                    *OrderFeeQuery
-	withTargetedCorrectionRequests   *OrderFeeCorrectionRequestQuery
-	withFinanceBillLines             *FinanceBillLineQuery
-	modifiers                        []func(*sql.Selector)
+	ctx                            *QueryContext
+	order                          []orderfee.OrderOption
+	inters                         []Interceptor
+	predicates                     []predicate.OrderFee
+	withOrder                      *OrderQuery
+	withFeeSetting                 *FeeSettingQuery
+	withSettlementParty            *PartnerQuery
+	withBillingUnitRef             *BillingUnitQuery
+	withSupplementRequest          *OrderFeeSupplementRequestQuery
+	withCorrectionRequest          *OrderFeeCorrectionRequestQuery
+	withSupersededByRequest        *OrderFeeCorrectionRequestQuery
+	withDerivedFees                *OrderFeeQuery
+	withSourceFee                  *OrderFeeQuery
+	withTargetedCorrectionRequests *OrderFeeCorrectionRequestQuery
+	withFinanceBillLines           *FinanceBillLineQuery
+	modifiers                      []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -229,28 +227,6 @@ func (_q *OrderFeeQuery) QuerySupersededByRequest() *OrderFeeCorrectionRequestQu
 			sqlgraph.From(orderfee.Table, orderfee.FieldID, selector),
 			sqlgraph.To(orderfeecorrectionrequest.Table, orderfeecorrectionrequest.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, orderfee.SupersededByRequestTable, orderfee.SupersededByRequestColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryCorrectionNettingAllocations chains the current query on the "correction_netting_allocations" edge.
-func (_q *OrderFeeQuery) QueryCorrectionNettingAllocations() *FinanceNettingAllocationQuery {
-	query := (&FinanceNettingAllocationClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(orderfee.Table, orderfee.FieldID, selector),
-			sqlgraph.To(financenettingallocation.Table, financenettingallocation.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, orderfee.CorrectionNettingAllocationsTable, orderfee.CorrectionNettingAllocationsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -533,23 +509,22 @@ func (_q *OrderFeeQuery) Clone() *OrderFeeQuery {
 		return nil
 	}
 	return &OrderFeeQuery{
-		config:                           _q.config,
-		ctx:                              _q.ctx.Clone(),
-		order:                            append([]orderfee.OrderOption{}, _q.order...),
-		inters:                           append([]Interceptor{}, _q.inters...),
-		predicates:                       append([]predicate.OrderFee{}, _q.predicates...),
-		withOrder:                        _q.withOrder.Clone(),
-		withFeeSetting:                   _q.withFeeSetting.Clone(),
-		withSettlementParty:              _q.withSettlementParty.Clone(),
-		withBillingUnitRef:               _q.withBillingUnitRef.Clone(),
-		withSupplementRequest:            _q.withSupplementRequest.Clone(),
-		withCorrectionRequest:            _q.withCorrectionRequest.Clone(),
-		withSupersededByRequest:          _q.withSupersededByRequest.Clone(),
-		withCorrectionNettingAllocations: _q.withCorrectionNettingAllocations.Clone(),
-		withDerivedFees:                  _q.withDerivedFees.Clone(),
-		withSourceFee:                    _q.withSourceFee.Clone(),
-		withTargetedCorrectionRequests:   _q.withTargetedCorrectionRequests.Clone(),
-		withFinanceBillLines:             _q.withFinanceBillLines.Clone(),
+		config:                         _q.config,
+		ctx:                            _q.ctx.Clone(),
+		order:                          append([]orderfee.OrderOption{}, _q.order...),
+		inters:                         append([]Interceptor{}, _q.inters...),
+		predicates:                     append([]predicate.OrderFee{}, _q.predicates...),
+		withOrder:                      _q.withOrder.Clone(),
+		withFeeSetting:                 _q.withFeeSetting.Clone(),
+		withSettlementParty:            _q.withSettlementParty.Clone(),
+		withBillingUnitRef:             _q.withBillingUnitRef.Clone(),
+		withSupplementRequest:          _q.withSupplementRequest.Clone(),
+		withCorrectionRequest:          _q.withCorrectionRequest.Clone(),
+		withSupersededByRequest:        _q.withSupersededByRequest.Clone(),
+		withDerivedFees:                _q.withDerivedFees.Clone(),
+		withSourceFee:                  _q.withSourceFee.Clone(),
+		withTargetedCorrectionRequests: _q.withTargetedCorrectionRequests.Clone(),
+		withFinanceBillLines:           _q.withFinanceBillLines.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -630,17 +605,6 @@ func (_q *OrderFeeQuery) WithSupersededByRequest(opts ...func(*OrderFeeCorrectio
 		opt(query)
 	}
 	_q.withSupersededByRequest = query
-	return _q
-}
-
-// WithCorrectionNettingAllocations tells the query-builder to eager-load the nodes that are connected to
-// the "correction_netting_allocations" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *OrderFeeQuery) WithCorrectionNettingAllocations(opts ...func(*FinanceNettingAllocationQuery)) *OrderFeeQuery {
-	query := (&FinanceNettingAllocationClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withCorrectionNettingAllocations = query
 	return _q
 }
 
@@ -766,7 +730,7 @@ func (_q *OrderFeeQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Ord
 	var (
 		nodes       = []*OrderFee{}
 		_spec       = _q.querySpec()
-		loadedTypes = [12]bool{
+		loadedTypes = [11]bool{
 			_q.withOrder != nil,
 			_q.withFeeSetting != nil,
 			_q.withSettlementParty != nil,
@@ -774,7 +738,6 @@ func (_q *OrderFeeQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Ord
 			_q.withSupplementRequest != nil,
 			_q.withCorrectionRequest != nil,
 			_q.withSupersededByRequest != nil,
-			_q.withCorrectionNettingAllocations != nil,
 			_q.withDerivedFees != nil,
 			_q.withSourceFee != nil,
 			_q.withTargetedCorrectionRequests != nil,
@@ -841,15 +804,6 @@ func (_q *OrderFeeQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Ord
 	if query := _q.withSupersededByRequest; query != nil {
 		if err := _q.loadSupersededByRequest(ctx, query, nodes, nil,
 			func(n *OrderFee, e *OrderFeeCorrectionRequest) { n.Edges.SupersededByRequest = e }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withCorrectionNettingAllocations; query != nil {
-		if err := _q.loadCorrectionNettingAllocations(ctx, query, nodes,
-			func(n *OrderFee) { n.Edges.CorrectionNettingAllocations = []*FinanceNettingAllocation{} },
-			func(n *OrderFee, e *FinanceNettingAllocation) {
-				n.Edges.CorrectionNettingAllocations = append(n.Edges.CorrectionNettingAllocations, e)
-			}); err != nil {
 			return nil, err
 		}
 	}
@@ -1100,39 +1054,6 @@ func (_q *OrderFeeQuery) loadSupersededByRequest(ctx context.Context, query *Ord
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
-	}
-	return nil
-}
-func (_q *OrderFeeQuery) loadCorrectionNettingAllocations(ctx context.Context, query *FinanceNettingAllocationQuery, nodes []*OrderFee, init func(*OrderFee), assign func(*OrderFee, *FinanceNettingAllocation)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[uuid.UUID]*OrderFee)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(financenettingallocation.FieldSourceFeeID)
-	}
-	query.Where(predicate.FinanceNettingAllocation(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(orderfee.CorrectionNettingAllocationsColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.SourceFeeID
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "source_fee_id" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "source_fee_id" returned %v for node %v`, *fk, n.ID)
-		}
-		assign(node, n)
 	}
 	return nil
 }

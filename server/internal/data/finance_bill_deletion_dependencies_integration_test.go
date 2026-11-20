@@ -22,7 +22,6 @@ import (
 	verificationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
 	verificationallocent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	numberent "github.com/roncin/roncin-go-admin/server/internal/data/ent/numberrule"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 )
 
 func requireBillDeletionProjection(t *testing.T, data *Data, bill *ent.FinanceBill, want bool) {
@@ -119,19 +118,6 @@ func TestFinanceBillDeletionDependenciesPostgres(t *testing.T) {
 	data, cleanup := getIntegrationData(t)
 	defer cleanup()
 	ctx := context.Background()
-
-	t.Run("已被更正替代的来源费用阻止删除", func(t *testing.T) {
-		f := newFinanceInvoicePostgresFixture(t, data)
-		original := correctionFinanceFee(t, f, "original", "100", nil, nil, orderfee.EconomicEffectINCREASE)
-		bill := correctionFinanceBill(t, f, "protected-rollback", billent.PurposeNORMAL, original)
-		requireBillDeletionProjection(t, data, bill, true)
-		correctionFinanceApprove(t, f, original)
-		requireBillDeletionProjection(t, data, bill, false)
-		detail, err := NewFinanceBillRepo(data).Get(context.Background(), []uuid.UUID{bill.OrganizationID}, bill.ID)
-		if err != nil || detail.DeleteBlockedReason != "账单费用已被更正替代，不能删除" {
-			t.Fatalf("更正替代的不可删除原因 = %q %v", detail.DeleteBlockedReason, err)
-		}
-	})
 
 	// 草稿开票已退役：改为当前直登记的部分作废、足额红冲两个相邻回退路径。
 	for _, tc := range []struct {

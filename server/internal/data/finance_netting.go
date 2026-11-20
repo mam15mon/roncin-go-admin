@@ -237,9 +237,6 @@ func (r *financeNettingRepo) LockNettingBills(ctx context.Context, organizationI
 			Version: bill.Version,
 		})
 	}
-	if err := applyFinanceCorrectionNettingEligibility(ctx, client, bills, result); err != nil {
-		return nil, err
-	}
 	return result, nil
 }
 
@@ -307,9 +304,6 @@ func (r *financeNettingRepo) Delete(ctx context.Context, orgs []uuid.UUID, actor
 		if err := client.FinanceNetting.DeleteOneID(id).Exec(txCtx); err != nil {
 			return err
 		}
-		if err := validateFinanceCorrectionCoverages(txCtx, client, bills); err != nil {
-			return err
-		}
 		numbers := make([]string, 0, len(item.Allocations))
 		for _, row := range item.Allocations {
 			numbers = append(numbers, row.BillNo)
@@ -341,7 +335,7 @@ func financeNettingToBiz(item *ent.FinanceNetting) (*biz.FinanceNetting, error) 
 		return nil, err
 	}
 	result := &biz.FinanceNetting{
-		CorrectionRequestID: item.CorrectionRequestID, ID: item.ID, OrganizationID: item.OrganizationID, BatchID: item.BatchID, NettingNo: item.NettingNo,
+		ID: item.ID, OrganizationID: item.OrganizationID, BatchID: item.BatchID, NettingNo: item.NettingNo,
 		IdempotencyKey: item.IdempotencyKey, RequestHash: item.RequestHash,
 		SettlementPartyID: item.SettlementPartyID, SettlementPartyName: item.SettlementPartyName,
 		Currency: item.Currency, Amount: amount, BaseCurrency: item.BaseCurrency, BaseCurrencyAmount: baseAmount,
@@ -367,7 +361,7 @@ func financeNettingToBiz(item *ent.FinanceNetting) (*biz.FinanceNetting, error) 
 			return nil, parseErr
 		}
 		result.Allocations = append(result.Allocations, &biz.FinanceNettingAllocation{
-			SourceFeeID: allocation.SourceFeeID, ID: allocation.ID, NettingID: allocation.NettingID, BillID: allocation.BillID, BillNo: allocation.BillNo,
+			ID: allocation.ID, NettingID: allocation.NettingID, BillID: allocation.BillID, BillNo: allocation.BillNo,
 			Direction: biz.OrderFeeDirection(allocation.Direction), Amount: allocationAmount, BaseCurrencyAmount: allocationBaseAmount,
 		})
 	}

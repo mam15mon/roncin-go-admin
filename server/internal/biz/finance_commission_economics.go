@@ -122,9 +122,6 @@ func ProjectCommissionEconomics(orderID uuid.UUID, allFees, currentFees []*Order
 			return nil, ErrCommissionSnapshotUnavailable
 		}
 		for _, c := range line.Contributions {
-			if c.IsCorrectionSettlement {
-				continue
-			}
 			events = append(events, cash{key: bucket{r, f.SettlementPartyID, f.Currency}, q: CommissionSourceQuota{SourceType: c.SourceType, SourceID: c.SourceID, AllocationID: c.AllocationID, BillLineID: line.BillLineID, EconomicRootID: r, SettlementPartyID: f.SettlementPartyID, Currency: f.Currency, BaseCurrency: f.BaseCurrency, EffectiveAt: c.EffectiveAt}, amount: c.Amount, refund: refund})
 		}
 	}

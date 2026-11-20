@@ -150,11 +150,6 @@ export default function BillDetailModal({
           <Descriptions.Item label="状态">
             {statusTag(billBusinessStatusMeta, detail.businessStatus ?? 0)}
           </Descriptions.Item>
-          <Descriptions.Item label="账单用途">
-            {detail.purpose === 'CORRECTION_REVERSAL'
-              ? '费用更正冲回'
-              : '正常费用'}
-          </Descriptions.Item>
           <Descriptions.Item label="方向">
             {detail.direction === 'RECEIVABLE' ? '应收' : '应付'}
           </Descriptions.Item>

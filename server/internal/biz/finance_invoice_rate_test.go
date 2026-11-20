@@ -46,7 +46,7 @@ func TestInvoiceRegistrationResolvesRateByBillDirection(t *testing.T) {
 					rates.resolveErr = ErrExchangeRateMissing
 				}
 				uc := NewFinanceInvoiceUsecase(repo, NewOrderConfigUsecase(orderConfigNumberStub{}), NewExchangeRateUsecase(rates, nil), nil)
-				bill := &FinanceBill{ID: uuid.New(), OrganizationID: org, Purpose: FinanceBillNormal, Direction: direction, SettlementPartyID: party, Currency: "USD", BaseCurrency: "CNY", Lines: []*FinanceBillLine{{ID: lineID, OrderFeeID: feeID, Active: true, TotalAmount: decimal.NewFromInt(100)}}}
+				bill := &FinanceBill{ID: uuid.New(), OrganizationID: org, Direction: direction, SettlementPartyID: party, Currency: "USD", BaseCurrency: "CNY", Lines: []*FinanceBillLine{{ID: lineID, OrderFeeID: feeID, Active: true, TotalAmount: decimal.NewFromInt(100)}}}
 				input := FinanceInvoiceRegistrationInput{InvoiceProfileID: profileID, InvoiceType: FinanceInvoiceDigitalNormal, TaxInvoiceNo: "INV-001", InvoiceDate: "2026-11-04", TotalAmount: decimal.NewFromInt(100), Allocations: []FinanceInvoiceAllocationInput{{BillID: bill.ID, ExpectedVersion: 1, Amount: decimal.NewFromInt(100), Fees: []FinanceInvoiceFeeInput{{OrderFeeID: feeID, Amount: decimal.NewFromInt(100), TaxAmount: decimal.NewFromInt(9)}}}}}
 				invoices, err := uc.buildRegistrationInvoices(context.Background(), org, []FinanceInvoiceRegistrationInput{input}, []*FinanceBill{bill}, nil)
 				if missing {
@@ -71,7 +71,7 @@ func TestInvoiceRevisionUsesEachOriginalProfileSnapshot(t *testing.T) {
 	org, party, profileID := uuid.New(), uuid.New(), uuid.New()
 	rate := decimal.Zero
 	makeBill := func() *FinanceBill {
-		return &FinanceBill{ID: uuid.New(), OrganizationID: org, Purpose: FinanceBillNormal, Direction: OrderFeeReceivable, SettlementPartyID: party, Currency: "CNY", BaseCurrency: "CNY", Lines: []*FinanceBillLine{{ID: uuid.New(), OrderFeeID: uuid.New(), Active: true, TotalAmount: decimal.NewFromInt(100)}}}
+		return &FinanceBill{ID: uuid.New(), OrganizationID: org, Direction: OrderFeeReceivable, SettlementPartyID: party, Currency: "CNY", BaseCurrency: "CNY", Lines: []*FinanceBillLine{{ID: uuid.New(), OrderFeeID: uuid.New(), Active: true, TotalAmount: decimal.NewFromInt(100)}}}
 	}
 	first, second, third := makeBill(), makeBill(), makeBill()
 	second.Lines[0].TaxRate = &rate

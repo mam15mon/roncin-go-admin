@@ -17,11 +17,6 @@ export const billExportColumns: CsvColumn<API.FinanceBill>[] = [
           : '',
   },
   {
-    header: '账单用途',
-    value: (row) =>
-      row.purpose === 'CORRECTION_REVERSAL' ? '更正冲回' : '正常费用',
-  },
-  {
     header: '状态',
     value: (row) => getBillProgressStatus(row)?.text ?? '',
   },

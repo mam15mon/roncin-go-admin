@@ -38,11 +38,6 @@ func (r *financeBillRepo) ListBillFeeCandidates(ctx context.Context, bill *biz.F
 		orderfeeent.Not(orderfeeent.HasFinanceBillLinesWith(effectiveBillLinePredicate())),
 		orderfeeent.Not(orderfeeent.HasTargetedCorrectionRequestsWith(correctionent.StatusEQ(correctionent.StatusPENDING))),
 	}
-	if bill.CorrectionRequestID == nil {
-		predicates = append(predicates, orderfeeent.SourceFeeIDIsNil())
-	} else {
-		predicates = append(predicates, orderfeeent.SourceFeeIDNotNil(), orderfeeent.CorrectionRequestIDEQ(*bill.CorrectionRequestID))
-	}
 	if filter.Keyword != "" {
 		predicates = append(predicates, financeBillFeeKeywordPredicate(bill.OrganizationID, filter.Keyword))
 	}
@@ -217,12 +212,6 @@ func (r *financeBillRepo) UpdateFees(ctx context.Context, organizationIDs []uuid
 		// 移除目标必须是本账单当前有效行。
 		if len(removedLineIDs) != len(input.RemoveFeeIDs) {
 			return biz.ErrFinanceBillFeeInvalid
-		}
-		// 账单含已被更正替代的来源费用时属于受保护历史，与取消、更新口径一致。
-		if superseded, queryErr := client.OrderFee.Query().Where(orderfeeent.IDIn(lineFeeIDs...), orderfeeent.SupersededByRequestIDNotNil()).Exist(ctx); queryErr != nil {
-			return queryErr
-		} else if superseded {
-			return biz.ErrFeeCorrectionProtected
 		}
 		if len(input.AddFeeIDs) > 0 {
 			added, addErr := loadBillFeeAdditions(ctx, client, organizationID, input.AddFeeIDs)

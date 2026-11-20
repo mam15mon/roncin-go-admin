@@ -40,9 +40,6 @@ func loadCommissionEconomicProjection(ctx context.Context, client *ent.Client, o
 	bases := make(map[uuid.UUID]decimal.Decimal)
 	for _, b := range bills {
 		ids = append(ids, b.ID)
-		if b.Purpose != bill.PurposeNORMAL {
-			continue
-		}
 		for _, l := range b.Edges.Lines {
 			if !l.Active || l.OrderID != orderID {
 				continue

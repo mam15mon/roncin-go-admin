@@ -3,7 +3,6 @@ package data
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"testing"
 	"time"
 
@@ -27,18 +26,15 @@ func correctionFinanceFee(t *testing.T, f *financeInvoicePostgresFixture, key, a
 	}
 	return result
 }
-func correctionFinanceBill(t *testing.T, f *financeInvoicePostgresFixture, key string, purpose bill.Purpose, rows ...*ent.OrderFee) *ent.FinanceBill {
+// correctionFinanceBill 直接写入一张应收账单及其明细，供结算、开票类集成测试造数。
+func correctionFinanceBill(t *testing.T, f *financeInvoicePostgresFixture, key string, rows ...*ent.OrderFee) *ent.FinanceBill {
 	t.Helper()
 	ctx := context.Background()
 	total := decimal.Zero
 	for _, r := range rows {
 		total = total.Add(decimal.RequireFromString(r.TotalAmount))
 	}
-	direction := bill.DirectionRECEIVABLE
-	if purpose == bill.PurposeCORRECTION_REVERSAL {
-		direction = bill.DirectionPAYABLE
-	}
-	builder := f.data.db.FinanceBill.Create().SetCreatedBy(f.actorID).SetOrganizationID(f.organizationID).SetBillNo(key).SetIdempotencyKey(key).SetDirection(direction).SetPurpose(purpose).SetSettlementPartyID(f.partnerID).SetSettlementPartyName("测试客户").SetCurrency("CNY").SetBaseCurrency("CNY").SetExchangeRate("1").SetExchangeRateSource(bill.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeInvoiceIntegrationDate).SetTotalAmount(total.String()).SetNetAmount(total.String()).SetTaxAmount("0").SetBaseCurrencyAmount(total.String()).SetFeeCount(len(rows)).SetBillDate(financeInvoiceIntegrationDate)
+	builder := f.data.db.FinanceBill.Create().SetCreatedBy(f.actorID).SetOrganizationID(f.organizationID).SetBillNo(key).SetIdempotencyKey(key).SetDirection(bill.DirectionRECEIVABLE).SetSettlementPartyID(f.partnerID).SetSettlementPartyName("测试客户").SetCurrency("CNY").SetBaseCurrency("CNY").SetExchangeRate("1").SetExchangeRateSource(bill.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeInvoiceIntegrationDate).SetTotalAmount(total.String()).SetNetAmount(total.String()).SetTaxAmount("0").SetBaseCurrencyAmount(total.String()).SetFeeCount(len(rows)).SetBillDate(financeInvoiceIntegrationDate)
 	result, err := withTestFinanceBillSettlementAccountSnapshot(builder, uuid.New(), "CNY").Save(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -116,7 +112,7 @@ func correctionFinanceInvoice(t *testing.T, f *financeInvoicePostgresFixture, ke
 	}
 	record := biz.FinanceInvoiceRegistrationInput{InvoiceProfileID: profile.ID, InvoiceType: biz.FinanceInvoiceDigitalNormal, TaxInvoiceNo: key, InvoiceDate: financeInvoiceIntegrationDate}
 	for _, b := range bills {
-		if b.Purpose != biz.FinanceBillNormal || len(b.Lines) == 0 {
+		if len(b.Lines) == 0 {
 			return nil, biz.ErrFinanceInvoiceBillInvalid
 		}
 		allocation := biz.FinanceInvoiceAllocationInput{BillID: b.ID, ExpectedVersion: b.Version, Amount: *b.InvoiceableAmount}
@@ -132,68 +128,4 @@ func correctionFinanceInvoice(t *testing.T, f *financeInvoicePostgresFixture, ke
 		return nil, err
 	}
 	return invoices[0], nil
-}
-
-func TestFinanceCorrectionInvoiceEconomicContentPostgres(t *testing.T) {
-	data, cleanup := getIntegrationData(t)
-	defer cleanup()
-	ctx := context.Background()
-	t.Run("合并发票整红后只重开有效经济行", func(t *testing.T) {
-		f := newFinanceInvoicePostgresFixture(t, data)
-		a := correctionFinanceFee(t, f, "A", "1000", nil, nil, fee.EconomicEffectINCREASE)
-		b := correctionFinanceFee(t, f, "B", "200", nil, nil, fee.EconomicEffectINCREASE)
-		old := correctionFinanceBill(t, f, "old-invoice", bill.PurposeNORMAL, a, b)
-		inv, err := correctionFinanceInvoice(t, f, "原发票", old.ID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		repo := NewFinanceInvoiceRepo(data)
-
-		r := correctionFinanceApprove(t, f, a)
-		rev := correctionFinanceFee(t, f, "冲回A", "1000", &a.ID, &r.ID, fee.EconomicEffectDECREASE)
-		newFee := correctionFinanceFee(t, f, "新A", "100", &a.ID, &r.ID, fee.EconomicEffectINCREASE)
-		reverseBill := correctionFinanceBill(t, f, "reverse-invoice", bill.PurposeCORRECTION_REVERSAL, rev)
-		newBill := correctionFinanceBill(t, f, "new-invoice", bill.PurposeNORMAL, newFee)
-		if _, err := correctionFinanceInvoice(t, f, "重复替代票", newBill.ID); !errors.Is(err, biz.ErrFinanceInvoiceBillInvalid) {
-			t.Fatalf("原票未红冲应阻止替代重复票: %v", err)
-		}
-		if _, err := correctionFinanceInvoice(t, f, "冲回普通票", reverseBill.ID); !errors.Is(err, biz.ErrFinanceInvoiceBillInvalid) {
-			t.Fatalf("反向账单不可普通开票: %v", err)
-		}
-		if _, err = repo.RedFlush(ctx, f.organizationID, inv.ID, f.actorID, inv.Version, "红票", financeInvoiceIntegrationDate, "更正重开", &biz.AuditEvent{Action: "test.red", Result: "success"}); err != nil {
-			t.Fatal(err)
-		}
-		reopened, err := correctionFinanceInvoice(t, f, "旧账重开", old.ID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		newInvoice, err := correctionFinanceInvoice(t, f, "新账开票", newBill.ID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if !reopened.TotalAmount.Equal(decimal.NewFromInt(200)) || !newInvoice.TotalAmount.Equal(decimal.NewFromInt(100)) {
-			t.Fatalf("重开应200+100: %s %s", reopened.TotalAmount, newInvoice.TotalAmount)
-		}
-		current, err := data.db.FinanceBill.Get(ctx, old.ID)
-		if err != nil || current.TotalAmount != "1200.00000000" {
-			t.Fatal("原账历史额丢失", err)
-		}
-	})
-	t.Run("更正后来源不可重复登记", func(t *testing.T) {
-		f := newFinanceInvoicePostgresFixture(t, data)
-		a := correctionFinanceFee(t, f, "A", "1000", nil, nil, fee.EconomicEffectINCREASE)
-		old := correctionFinanceBill(t, f, "registered-original", bill.PurposeNORMAL, a)
-		inv, err := correctionFinanceInvoice(t, f, "原登记", old.ID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		correctionFinanceApprove(t, f, a)
-		if _, err := correctionFinanceInvoice(t, f, "更正后重复登记", old.ID); err != biz.ErrFinanceInvoiceInvalidArgument && !errors.Is(err, biz.ErrFinanceInvoiceBillInvalid) {
-			t.Fatalf("失效经济来源不得再次登记: %v", err)
-		}
-		current, err := NewFinanceInvoiceRepo(data).Get(ctx, f.organizationID, inv.ID)
-		if err != nil || !current.TotalAmount.Equal(decimal.NewFromInt(1000)) || current.Status != biz.FinanceInvoiceIssued {
-			t.Fatalf("原票历史必须保留: %+v %v", current, err)
-		}
-	})
 }

@@ -77,10 +77,7 @@ func buildConfiguredFinanceBillGroups(organizationID uuid.UUID, fees []*FinanceB
 		// 分组固定维度为「公司＋收付方向＋币种＋结算对象」（公司即请求公司）：同一请求可同时含应收、应付，
 		// 方向不同必然落在不同组，每组只有单一方向；税率、订单是组内可选细分，默认关闭。
 		// 普通账单始终以费用币种拆分；币种是叶子身份的一部分，不能由请求覆盖。
-		parts := []string{string(SettlementDirection(fee)), string(FinanceBillPurposeForFee(fee)), fee.SettlementPartyID.String(), fee.Currency, fee.BaseCurrency}
-		if fee.SourceFeeID != nil && fee.CorrectionRequestID != nil {
-			parts = append(parts, fee.CorrectionRequestID.String())
-		}
+		parts := []string{string(SettlementDirection(fee)), fee.SettlementPartyID.String(), fee.Currency, fee.BaseCurrency}
 		if policy.SplitByTaxRate {
 			parts = append(parts, fee.TaxRate.StringFixed(4))
 		}
@@ -90,10 +87,7 @@ func buildConfiguredFinanceBillGroups(organizationID uuid.UUID, fees []*FinanceB
 		raw := strings.Join(parts, "\x00")
 		group := groupsByRawKey[raw]
 		if group == nil {
-			group = &FinanceBillBatchPreviewGroup{GroupKey: financeSHA256(raw), Purpose: FinanceBillPurposeForFee(fee), Direction: SettlementDirection(fee), SettlementPartyID: fee.SettlementPartyID, SettlementPartyName: fee.SettlementPartyName, Currency: fee.Currency, BaseCurrency: fee.BaseCurrency, Fees: make([]*FinanceBillableFee, 0)}
-			if fee.SourceFeeID != nil {
-				group.CorrectionRequestID = fee.CorrectionRequestID
-			}
+			group = &FinanceBillBatchPreviewGroup{GroupKey: financeSHA256(raw), Direction: SettlementDirection(fee), SettlementPartyID: fee.SettlementPartyID, SettlementPartyName: fee.SettlementPartyName, Currency: fee.Currency, BaseCurrency: fee.BaseCurrency, Fees: make([]*FinanceBillableFee, 0)}
 			if policy.SplitByTaxRate {
 				value := *fee.TaxRate
 				group.TaxRate = &value
@@ -395,7 +389,7 @@ func (uc *FinanceBillUsecase) buildFixedCurrencyFinanceBill(ctx context.Context,
 	}
 	billID := uuid.Must(uuid.NewV7())
 	bill := &FinanceBill{
-		ID: billID, OrganizationID: organizationID, CorrectionRequestID: group.CorrectionRequestID, Purpose: group.Purpose, Direction: group.Direction, SettlementPartyID: group.SettlementPartyID, SettlementPartyName: group.SettlementPartyName,
+		ID: billID, OrganizationID: organizationID, Direction: group.Direction, SettlementPartyID: group.SettlementPartyID, SettlementPartyName: group.SettlementPartyName,
 		SettlementAccountID: group.SettlementAccountID, Currency: group.Currency, BaseCurrency: group.BaseCurrency,
 		ExchangeRate: resolved.Rate.RoundBank(4), ExchangeRateSource: resolved.Source, ExchangeRateDate: billDate,
 		ExchangeRateSettingID: resolved.SettingID,

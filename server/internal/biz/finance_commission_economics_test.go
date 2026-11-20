@@ -50,7 +50,7 @@ func TestCommissionEconomicFIFOAndRefundReplay(t *testing.T) {
 	reversal.SourceFeeID = &root
 	reversal.EconomicEffect = OrderFeeEconomicDecrease
 	first, second, refund := uuid.New(), uuid.New(), uuid.New()
-	lines := []*FinanceBillLineSettlement{{BillLineID: uuid.New(), FeeID: root, Direction: OrderFeeReceivable, Contributions: []FinanceSettlementContribution{{SourceType: "VERIFICATION", SourceID: first, AllocationID: uuid.New(), Amount: economicTestAmount("500"), EffectiveAt: at}, {SourceType: "VERIFICATION", SourceID: second, AllocationID: uuid.New(), Amount: economicTestAmount("500"), EffectiveAt: at.Add(time.Hour)}, {SourceType: "NETTING", SourceID: uuid.New(), AllocationID: uuid.New(), Amount: economicTestAmount("500"), EffectiveAt: at.Add(2 * time.Hour), IsCorrectionSettlement: true}}}, {BillLineID: uuid.New(), FeeID: reversal.ID, Direction: OrderFeePayable}}
+	lines := []*FinanceBillLineSettlement{{BillLineID: uuid.New(), FeeID: root, Direction: OrderFeeReceivable, Contributions: []FinanceSettlementContribution{{SourceType: "VERIFICATION", SourceID: first, AllocationID: uuid.New(), Amount: economicTestAmount("500"), EffectiveAt: at}, {SourceType: "VERIFICATION", SourceID: second, AllocationID: uuid.New(), Amount: economicTestAmount("500"), EffectiveAt: at.Add(time.Hour)}}}, {BillLineID: uuid.New(), FeeID: reversal.ID, Direction: OrderFeePayable}}
 	project := func() (*CommissionEconomicOrderProjection, error) {
 		return ProjectCommissionEconomics(order, []*OrderFee{old, &reversal}, []*OrderFee{&replacement}, nil, lines)
 	}

@@ -209,7 +209,6 @@ func (r *financeInvoiceRepo) listCreationBillsSnapshot(ctx context.Context, orga
 	}
 	predicates := []predicate.FinanceBill{
 		financebillent.OrganizationIDEQ(organizationID),
-		financebillent.PurposeEQ(financebillent.PurposeNORMAL),
 		financebillent.Not(financebillent.HasInvoiceExemptionsWith(financeinvoiceexemption.RevokedAtIsNil())),
 		financebillent.HasLinesWith(financebilllineent.ActiveEQ(true), financebilllineent.HasOrderFeeWith(orderfeeent.EconomicEffectEQ(orderfeeent.EconomicEffectINCREASE), orderfeeent.SupersededByRequestIDIsNil())),
 		financeInvoiceBillHasRemainingPredicate(),
@@ -269,7 +268,6 @@ func (r *financeInvoiceRepo) ListProfilesForBill(ctx context.Context, organizati
 	bill, err := client.FinanceBill.Query().Where(
 		financebillent.IDEQ(billID),
 		financebillent.OrganizationIDIn(organizationIDs...),
-		financebillent.PurposeEQ(financebillent.PurposeNORMAL),
 		financebillent.Not(financebillent.HasInvoiceExemptionsWith(financeinvoiceexemption.RevokedAtIsNil())),
 		financebillent.HasLinesWith(financebilllineent.ActiveEQ(true), financebilllineent.HasOrderFeeWith(orderfeeent.EconomicEffectEQ(orderfeeent.EconomicEffectINCREASE), orderfeeent.SupersededByRequestIDIsNil())),
 		financeInvoiceBillHasRemainingPredicate(),

@@ -28,7 +28,7 @@ func (s *billFeeCandidateRepoStub) ListBillFeeCandidates(_ context.Context, _ *F
 }
 
 func billFeeTestBill() *FinanceBill {
-	return &FinanceBill{ID: uuid.New(), OrganizationID: uuid.New(), Purpose: FinanceBillNormal, Direction: OrderFeeReceivable, SettlementPartyID: uuid.New(), Currency: "USD", BaseCurrency: "CNY", ExchangeRate: decimal.RequireFromString("7.1234")}
+	return &FinanceBill{ID: uuid.New(), OrganizationID: uuid.New(), Direction: OrderFeeReceivable, SettlementPartyID: uuid.New(), Currency: "USD", BaseCurrency: "CNY", ExchangeRate: decimal.RequireFromString("7.1234")}
 }
 
 func billFeeTestCandidate(bill *FinanceBill) *FinanceBillableFee {
@@ -100,7 +100,7 @@ func TestValidateBillFeeForAttachMatrix(t *testing.T) {
 		{"不同结算单位", func(item *FinanceBillableFee) { item.Fee.SettlementPartyID = uuid.New() }, ErrFinanceBillFeeMismatch},
 		{"不同币种", func(item *FinanceBillableFee) { item.Fee.Currency = "EUR" }, ErrFinanceBillFeeMismatch},
 		{"不同本币", func(item *FinanceBillableFee) { item.Fee.BaseCurrency = "HKD" }, ErrFinanceBillFeeMismatch},
-		{"更正来源费用加入普通账单", func(item *FinanceBillableFee) { id := uuid.New(); item.Fee.SourceFeeID = &id }, ErrFinanceBillFeeMismatch},
+		{"改单替代费用可加入普通账单", func(item *FinanceBillableFee) { id, request := uuid.New(), uuid.New(); item.Fee.SourceFeeID, item.Fee.CorrectionRequestID = &id, &request }, nil},
 	}
 	for _, item := range cases {
 		t.Run(item.name, func(t *testing.T) {
