@@ -4,7 +4,7 @@
 
 | 实体 | 现状 | 改后 |
 | --- | --- | --- |
-| 提成 `FinanceCommission` | DRAFT → CONFIRMED → PAID；CANCELLED（用户取消或来源反冲） | 手工：CONFIRMED → PAID；申请：PENDING_APPROVAL → CONFIRMED → PAID；CANCELLED 仅系统来源反冲；用户撤销 = 条件物理删除 |
+| 提成 `FinanceCommission` | DRAFT → CONFIRMED → PAID；CANCELLED（用户取消或来源反冲） | 手工：CONFIRMED → PAID；申请：PENDING_APPROVAL → CONFIRMED → PAID；CANCELLED 保留系统反冲及重提剔除；用户撤销 = 条件物理删除 |
 | 调整 `FinanceCommissionAdjustment` | DRAFT（仅手工）→ CONFIRMED → PAID；CANCELLED（用户或系统） | CONFIRMED → PAID；CANCELLED 仅系统重建/反冲；用户撤销手工调整 = 条件物理删除 |
 
 ## 契约（`server/api/finance/v1/settlement.proto`）
@@ -24,7 +24,7 @@
 
 - `CommissionDraft` → `CommissionPendingApproval`；`PlanCommissionReversal` 去掉调整 DRAFT 分支，
   `PENDING_APPROVAL` 提成被来源反冲时与原 DRAFT 一样作废；`CalculateCommissionPayment` 只认 CONFIRMED 调整（不变）。
-- `CommissionUsecase.Create`（手工）：状态 `CONFIRMED`，幂等预查前查墓碑。
+- `CommissionUsecase.Create`（手工）：状态 `CONFIRMED`，幂等预查前查墓碑。手工提成与手工调整在新行插入成功后，都必须在同一写事务提交前复查墓碑，命中则回滚。
 - 删除 `Confirm`、`ConfirmAdjustment`、`Cancel`、`CancelAdjustment`；新增 `Delete`、`DeleteAdjustment`。
 - `CreateAdjustment`：写 `CONFIRMED`；要求父单 `CONFIRMED` 或 `PAID`；幂等预查前查墓碑。
 - 能力判定 `CommissionDeleteBlock(...)`、`AdjustmentDeleteBlock(...)`，投影与写入共用。
@@ -59,6 +59,11 @@
 
 - `confirmCommissionsForApplicationApproval`：前置状态 DRAFT → PENDING_APPROVAL，其余不变。
 - 候选（`finance_commission_application_candidates.go`）、提交（`..._submit.go`）中的 DRAFT 引用同步改名。
+- 驳回重提若仅部分明细仍有效，在同一事务内对被剔除且仍为 `PENDING_APPROVAL` 的提成加锁并置
+  `CANCELLED`，递增版本、记录系统原因和审计，再解除该明细绑定；已终结的提成保持原状。
+  现有规则至少一笔保留才提交，全失效仍整体回滚并保持原申请和明细。
+- 用内部可空字段 `cancellation_kind` 标记 `APPLICATION_LINE_REMOVED`。月申候选的「仅存在取消记录」阻断
+  计算忽略这种系统记录，其余取消记录继续按原规则。资格恢复后按当前规则和归属重新计提，不复用作废单。
 
 ### 删除提成
 
@@ -76,11 +81,10 @@
 - 创建冲减：写入前 `ensureCommissionAdjustmentBalances(parent, current, amount)`（`finance_commission_adjustment.go:359`，
   订单行 + 父提成两层）。
 - 删除：
-  1. 锁父提成与调整（锁序父单 → 调整），比对调整版本；
+  1. 按原调整迁移路径先排序锁定父单涉及的订单，再锁父提成与调整，比对调整版本；
   2. 条件：`source_type = MANUAL`、`status = CONFIRMED`、`execution_method IS NULL`、`parent_payment_id IS NULL`；
-  3. 若为增提：以「删除后」口径做双层校验——把被删增提视作反向等额冲减调用同一校验
-     （或抽出 `ensureCommissionEffectiveNonNegative(parent, orderID, excludeIDs)`），任一层为负返回
-     `ErrCommissionAdjustmentExceeds`；
+  3. 若为增提：调用 `ensureCommissionAdjustmentBalances(..., current, decimal.Zero)`。该函数已经排除
+     当前调整 ID，所以不再扣除其金额。任一层为负返回 `ErrCommissionAdjustmentExceeds`；
   4. 物理删除；写墓碑（`COMMISSION_ADJUSTMENT`）与审计 `finance.commission_adjustment.delete`。
 
 ### 工作台
@@ -97,7 +101,7 @@
 
 ## Ent Schema 与迁移
 
-- `schema/finance_commission.go`：枚举 `DRAFT` → `PENDING_APPROVAL`，去默认值。
+- `schema/finance_commission.go`：枚举 `DRAFT` → `PENDING_APPROVAL`，去默认值；新增内部可空 `cancellation_kind`，既有记录为空。
 - `schema/finance_commission_adjustment.go`：枚举去 `DRAFT`，去默认值。
 - 新迁移 `<链尾时间>_finance_commission_no_draft.sql`（单事务）：
   1. 被申请明细引用的 `DRAFT` 提成 → `PENDING_APPROVAL`；
@@ -113,6 +117,8 @@
   + 悬停原因；调整的「确认调整」删除，「取消调整」改「删除调整」。
 - `types.ts`：DRAFT 映射改「待审批」；「反核销草稿」「冲减草稿」「增提草稿」等调整标签删除。
 - `CommissionAdjustmentModal.tsx`：成功文案「提成调整已生效」；冲减超额错误直接展示服务端原因。
+- 手工提成与手工调整表单按规范化意图保留幂等键。当前会话采纳成功或收到明确的 `FINANCE_RESOURCE_DELETED`
+  后结束该意图，下次提交分配新键；超时和未知结果仍保留原键。调整弹窗始终挂载，需移除挂载时仅生成一次的做法。
 - `CommissionDetailModal.tsx`、`PendingDecreasePanel.tsx`、`my-supplement-source.tsx`：状态兜底与提示语同步。
 - 工作台提成卡：「草稿」→「待审批申请」。
 

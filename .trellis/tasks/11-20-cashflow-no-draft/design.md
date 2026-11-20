@@ -17,7 +17,7 @@
 
 - 删除状态类型与常量（随契约推荐）、`Status`、`ConfirmedAt/By`、`CancelledAt/By`、`CancellationReason`；
   `CancelBlockedReason` → `DeleteBlockedReason`，新增 `CanDelete`。
-- `Create` 写入即生效；幂等预查与唯一冲突回查前先查墓碑，命中返回 `ErrFinanceResourceDeleted`。
+- `Create` 写入即生效；幂等预查与唯一冲突回查前先查墓碑，命中返回 `ErrFinanceResourceDeleted`。新插入成功后，在同一写事务提交前复查墓碑，命中则整体回滚。
 - 删除 `Confirm`、`Cancel`；新增 `Delete(ctx, org, actor, id, expectedVersion)`。
 - `VerificationAllocation.CashflowID` 改为 `*uuid.UUID`（仅失效分摊可能为空）；使用处逐一核对。
 - `finance_verification_shortfall.go:97-100`：去掉草稿判断与 `Confirm` 调用。
@@ -30,13 +30,17 @@
 
 - `schema/finance_verification_allocation.go`：`cashflow_id` 改 `Optional().Nillable()`，边改为非 Required，
   外键 `ON DELETE SET NULL`（`entsql.OnDelete(entsql.SetNull)`）。字段保持 `Immutable`（由数据库置空，不经 Ent 更新）。
+- 新增内部不可变 UUID `original_cashflow_id`，建分摊时与 `cashflow_id` 同时写原流水 ID，迁移从尚未置空的
+  外键回填后设为非空。用于核销创建意图比较和来源指纹；详情仍只返回可跳转的可空 `cashflow_id` 与原流水号快照。
 - 新增 CHECK：`active = false OR cashflow_id IS NOT NULL`。即使并发产生有效分摊，删除流水时 SET NULL 违反
   CHECK，整个删除事务回滚，不会把有效分摊变成无主。
 - 唯一索引 `verification_allocation_pair_unique(verification_id, cashflow_id, bill_id)` 在 PostgreSQL 中允许多个
   NULL，失效快照不冲突；实施时确认业务不依赖该索引对失效行去重。
 - 读取侧：核销详情、核销列表关键字（`CashflowNoContainsFold` 已用快照）、结算重放事件加载、提成来源指纹
-  （`finance_commission_calculation.go:313` 拼接 `CashflowID`）对空值安全处理：指纹中空值输出固定占位。
-  指纹只在提成确认/申请批准时比对，已反核销来源的提成已被系统作废/追回，不再比对；用集成测试确认。
+  均保留历史快照或按空值安全读取。核销 `sameVerificationIntent` 和提成来源指纹使用原流水 ID，
+  使普通核销反转且流水删除后，同键同载荷仍能重放历史核销，同键不同载荷仍冲突。
+- 补差额核销原组合键若命中已删除的派生流水，按 D11 返回 `FINANCE_RESOURCE_DELETED`；保留原核销单，禁止重建
+  差额流水。合法的新核销操作使用新键，通过既有余额与权限校验。
 
 ### 删除（`data/finance_cashflow.go`）
 
@@ -66,11 +70,12 @@
 
 - `schema/finance_cashflow.go`：删除 `status`（随契约推荐）、`confirmed_at/by`、`cancelled_at/by`、
   `cancellation_reason` 及 `confirmed_by_user`、`cancelled_by_user` 边；`user.go` 去反向边。
-- 若本子任务先于对冲实施，在此新增墓碑表 `finance_deleted_idempotency_keys`（父任务 D11）。
+- 复用对冲子任务已交付的墓碑表（父任务 D11）。
 - 新迁移 `<链尾时间>_finance_cashflow_no_draft.sql`（单事务）：
   1. 断言不存在 `status IN ('DRAFT','CANCELLED')` 流水；若存在，须用户授权后改为删除（其有效分摊存在则 `RAISE EXCEPTION`）；
   2. 删除状态、确认/取消相关 CHECK、外键、列及涉及 `status` 的索引；
-  3. 分摊 `cashflow_id` 去 `NOT NULL`，外键改 `ON DELETE SET NULL`，新增有效分摊非空 CHECK。
+  3. 新增并回填 `original_cashflow_id`；随后分摊 `cashflow_id` 去 `NOT NULL`，外键改 `ON DELETE SET NULL`，
+     新增有效分摊非空 CHECK。
   先在开发库核对实际约束与索引名。
 
 ## 前端
