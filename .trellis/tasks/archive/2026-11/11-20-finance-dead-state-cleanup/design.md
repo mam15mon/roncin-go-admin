@@ -35,7 +35,7 @@
 - 「有效发票」判断由 `StatusIn(DRAFT, ISSUED)` 改为 `StatusEQ(ISSUED)`：
   `data/finance_invoice_exemption.go:47`、`data/fee_protected_fact.go:68,104`、
   `data/finance_bill_credit.go:24,40`（原生 SQL 与注释）。
-- `data/finance_bill_write.go:519-523`：阻断提示固定为「红冲已开具发票」。
+- 删除账单时，活动的已开具发票仍是下游依赖。阻断提示为「处理关联发票」并带发票登记号。
 - `service/settlement.go:168`：删除 DRAFT 映射。
 - Ent schema `finance_invoice.go`：枚举去掉 `DRAFT`，默认值改为 `ISSUED`。
 - 前端：`invoiceConstants.ts` 删除草稿标签与 `invoiceDraftCancel*` 文案；
@@ -48,7 +48,7 @@
 - proto：删除 `GetBilledFeeEditPolicy`、`UpdateBilledFeeEditPolicy` 两个 RPC 及其
   请求/响应消息、`BilledFeeEditPolicy`、`enum BilledFeeEditableField`。
 - `biz/finance_custom_setting.go`：删除策略类型、字段常量、`Allows`、用例方法、
-  仓储接口方法、`ErrBilledFeeEditDisabled`、`ErrBilledFeeBillLocked`；
+  仓储接口方法、`ErrBilledFeeEditDisabled`、`ErrBilledFeeBillLocked`、`ErrBilledFeeCurrencyConflict`。
   保留 `ErrBilledFeeFieldForbidden`（`data/order_fee.go:740` 仍用于
   「已建账费用不可修改结算单位」）。
 - `biz/order_fee.go`：删除 `ValidateBilledFeeUpdate`、`BilledFeeBillContext`、
@@ -63,7 +63,9 @@
   `PolicyWithUpdater` 只剩信用额度策略；同步改测试。
 - `enums.generated.ts` 由生成器更新。
 
-## 4. 迁移 `server/migrations/<ts>_finance_dead_state_cleanup.sql`
+## 4. 正式 SQL 迁移
+
+三组各自提交对应迁移。发票和账单在各自的迁移事务中先锁表再校验旧数据；开发演示数据直接按新契约写入已知操作人。
 
 ```sql
 DO $$ BEGIN
@@ -82,8 +84,7 @@ END $$;
 -- finance_custom_settings：删除 7 个 billed_fee_* 列
 ```
 
-具体约束名、索引名、外键名以 Ent 生成的期望 Schema 与现有迁移为准，实施时用
-`migrate:dev` 的 Diff 校对，不手猜。
+具体约束名、索引名、外键名以 Ent 生成的期望 Schema 与现有迁移为准。用隔离 PostgreSQL 验证空库完整迁移、已有有效数据升级和异常数据原子回滚。
 
 ## 5. 风险与取舍
 

@@ -18,25 +18,24 @@
 
 ## 目标
 
-把上述三处一次性删除，业务行为不变：账单建好即生效、发票登记即已开具、
-已建账费用仍只能先删账单释放后再改。
+账单建好即生效，发票登记即已开具。直接编辑费用前须按现有规则解除账单关联。
 
 ## 需求
 
-- R1 账单：删除 `status` 字段、`FinanceBillStatus` 枚举、列表状态筛选与所有
-  「是否已确认」判断；`confirmed_at` 删除（与 `created_at` 重复），
+- R1 账单：删除 `status` 字段、`FinanceBillStatus` 枚举、列表的旧 `status` 参数与所有
+  「是否已确认」判断。保留「账单状态」五态筛选（`business_statuses`）。删除 `confirmed_at`，
   `confirmed_by` 改名为 `created_by`（保留建账人，内部使用，不新增界面展示）。
 - R2 发票：从 `FinanceInvoiceStatus` 删除 `DRAFT`；有效发票判断统一为
   `ISSUED`；前端删除「草稿」标签、「取消草稿」文案与弹窗分支，作废只针对已开具发票。
 - R3 已建账费用修改开关：删除 Get/Update 接口、策略类型与枚举、校验函数、
-  未调用的 `BilledBillContext` 与两个只服务于它的错误码、7 个数据库列和
+  未调用的 `BilledBillContext`、未使用的策略错误码、7 个数据库列和
   费用设置页对应面板；信用额度管控策略保持不变，`finance_custom_settings`
   表与 `system.finance.bill.configure` 权限保留，权限说明改为只描述信用额度策略。
 - R4 前端残留「草稿」文案：删除账单页「草稿对冲」过滤、「含草稿对冲」「含草稿
   账单占用」等注释与说明，及建账工作台里指代已不存在单据状态的「草稿」措辞
   （表单未提交内容仍叫草稿的不动）。
-- R5 迁移：正式 SQL 迁移先断言开发库不存在 `DRAFT` 账单和 `DRAFT` 发票，
-  不满足则失败退出，不做任何自动修复；再删列、改名、改枚举约束。
+- R5 迁移：三组分开提交正式 SQL，遇到旧草稿或缺少创建人的账单时失败退出。用户授权丢弃本地开发数据，
+  查得已有 5 张演示账单缺少确认人，因此先在新库执行完整迁移和演示数据初始化，通过验收后切换本地开发库。
 - R6 规范与术语：同步更新 `.trellis/spec` 中提到账单草稿、发票草稿、已建账费用
   修改策略的条目。
 
@@ -49,14 +48,14 @@
 
 ## 验收标准
 
-- [ ] 服务端源码、`.proto`、前端源码中不再出现 `FinanceBillStatus`、
-      `FINANCE_BILL_STATUS_*`、`FINANCE_INVOICE_STATUS_DRAFT`、`FinanceInvoiceDraft`、
+- [x] 服务端源码、`.proto`、前端源码中不再出现 `FinanceBillStatus`、
+      `FINANCE_BILL_STATUS_*`、`FINANCE_INVOICE_STATUS_DRAFT`（Proto 保留号和名称除外）、`FinanceInvoiceDraft`、
       `BilledFeeEditPolicy`、`BilledFeeEditableField`、`ValidateBilledFeeUpdate`、
       `BilledBillContext`（生成物经生成器同步）。
-- [ ] 账单列表、详情、建账、改账、删除账单、开票登记、无需发票标记、账龄表、
+- [x] 账单列表、详情、建账、改账、删除账单、开票登记、无需发票标记、账龄表、
       工作台待办、信用额度占用在去掉状态判断后结果与改动前一致（定向测试覆盖）。
-- [ ] 发票列表不再有「草稿」筛选或标签；作废、红冲、改登记照常可用。
-- [ ] 费用设置页只剩信用额度管控等其余设置，无「已建账费用修改」面板；
+- [x] 发票列表提供已开具、已作废、已红冲筛选，支持作废、红冲、改登记。
+- [x] 费用设置自定义规则页展示信用额度管控策略，已建账费用修改面板已移除；
       信用额度策略读写正常。
-- [ ] 迁移在开发库执行成功；若存在 DRAFT 账单或发票则迁移报错停止。
-- [ ] `pnpm run check:fast` 通过。
+- [x] 迁移在重建后的开发库执行成功。隔离库验证 DRAFT 账单、DRAFT 发票及缺少建账人时均拒绝升级。
+- [x] `pnpm run check:fast` 通过。
