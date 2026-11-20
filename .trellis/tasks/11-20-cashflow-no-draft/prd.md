@@ -19,7 +19,7 @@
 5. 删除按流水版本做并发校验（409），不填原因；写业务审计（流水号、操作人、时间）。
 6. **防复活（D11）**：删除写幂等墓碑；用原幂等键重试（含超时后重试）返回「已删除」冲突，不重新创建。
    前端收到后清除该意图的键映射，用户再次提交按新登记处理。
-7. **权限（D10，待用户确认）**：登记即生效只需 `system.finance.cashflow.create`；删除需
+7. **权限（D10，用户已确认 2026-11-20）**：登记即生效只需 `system.finance.cashflow.create`；删除需
    `system.finance.cashflow.update`。独立登记、核销补差额、建账附带核销新建流水三处统一：
    都只要求 `cashflow.create`（补差额与建账附带现在要求 create + update，改为只要 create），
    手工改汇率仍另需 `exchange_rate.update`。
