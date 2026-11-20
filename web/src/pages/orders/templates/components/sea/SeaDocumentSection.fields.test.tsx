@@ -153,9 +153,7 @@ describe('SeaDocumentSectionComponent', () => {
       />,
     );
 
-    expect(
-      await screen.findByText(/已关联共享主单，新增分单不会修改主单内容/),
-    ).toBeVisible();
+    expect(await screen.findByText('已关联共享主单')).toBeVisible();
     expect(screen.queryByDisplayValue('独立主单草稿')).not.toBeInTheDocument();
     expect(
       capturedForm?.getFieldValue(['seaMasterBillContent', 'shipperText']),

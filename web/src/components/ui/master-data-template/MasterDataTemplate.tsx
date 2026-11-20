@@ -19,7 +19,6 @@ import {
 } from '@ant-design/pro-components';
 import { paginationSizeChanger } from '@root/config/pagination';
 import {
-  Alert,
   App,
   Badge,
   Button,
@@ -41,6 +40,7 @@ import { formatDate } from '@/utils/format';
 import { matchesSearch } from '@/utils/search';
 import { AsyncPopconfirm } from '../async-popconfirm';
 import { useColumnSettings } from '../column-settings';
+import { HintTip } from '../hint-tip';
 import { ResponsiveProTable } from '../responsive-table';
 import type {
   BaseMasterDataItem,
@@ -492,15 +492,6 @@ export function MasterDataTemplate<
 
   return (
     <div style={{ minHeight: '100%' }}>
-      {/* 0. 组织治理提示横幅：A 型非系统管理只读提示 / B 型非系统管理基线+本地说明 */}
-      {notice && (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 'var(--roncin-page-section-gap)' }}
-          title={notice}
-        />
-      )}
       {/* 1. Stats Grid: 现代 CSS Grid 消除 Row gutter 负外边距外凸，确保与 Tab 卡片和表格卡片 100% 垂直平齐 */}
       {showStats && allStats.length > 0 && (
         <div
@@ -624,6 +615,8 @@ export function MasterDataTemplate<
                   {title.replace(/管理|维护/g, '')}
                 </Text>
               </Tooltip>
+              {/* 组织治理说明（A 型只读 / B 型基线+本地）以 ⓘ 悬停显示，不铺横幅。 */}
+              {notice && <HintTip label="维护范围说明" content={notice} />}
               <Input
                 placeholder={searchPlaceholder}
                 prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}

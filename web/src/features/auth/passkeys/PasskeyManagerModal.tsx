@@ -102,7 +102,6 @@ export function PasskeyManagerModal({ open, userId, onClose }: Props) {
           <div>
             使用指纹、面容、屏锁或安全密钥登录，只有你能管理自己的通行密钥。
           </div>
-          {reason && <Alert type="info" showIcon title={reason} />}
           {list.isError && (
             <Alert
               type="error"

@@ -29,6 +29,15 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+/** 发送受阻：按钮置灰，原因只在悬停说明中出现。 */
+async function expectSendBlocked(reason: string) {
+  const button = screen.getByRole('button', { name: '发送给我测试' });
+  expect(button).toBeDisabled();
+  expect(screen.queryByText(reason)).not.toBeInTheDocument();
+  fireEvent.mouseEnter(button.parentElement as HTMLElement);
+  expect(await screen.findByText(reason)).toBeInTheDocument();
+}
+
 describe('本人钉钉测试发送', () => {
   it('只显式点击才发，连续点击仅一次；在途禁止换类型和重复发送', async () => {
     const send = deferred<API.SendNotificationTestResponse>();
@@ -72,8 +81,7 @@ describe('本人钉钉测试发送', () => {
     );
     const first = renderNotificationPage();
     await screen.findByText('[测试] ORDER_PERSONNEL_ASSIGNED');
-    expect(screen.getByText('当前账号未绑定钉钉')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '发送给我测试' })).toBeDisabled();
+    await expectSendBlocked('当前账号未绑定钉钉');
     first.unmount();
     vi.mocked(adminServiceListNotificationTestTypes).mockResolvedValueOnce(
       catalog({
@@ -84,18 +92,14 @@ describe('本人钉钉测试发送', () => {
     );
     renderNotificationPage();
     await screen.findByText('[测试] ORDER_PERSONNEL_ASSIGNED');
-    expect(screen.getByText('钉钉集成尚未启用')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '发送给我测试' })).toBeDisabled();
+    await expectSendBlocked('钉钉集成尚未启用');
     expect(adminServiceSendNotificationTest).not.toHaveBeenCalled();
   });
 
   it('缺发送权限或预览失败时禁止发消息', async () => {
     const first = renderNotificationPage(['system.notification.preview']);
     await screen.findByText('[测试] ORDER_PERSONNEL_ASSIGNED');
-    expect(
-      screen.getByText('当前账号只有预览权限，无法发送测试'),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '发送给我测试' })).toBeDisabled();
+    await expectSendBlocked('当前账号只有预览权限，无法发送测试');
     first.unmount();
     vi.mocked(adminServicePreviewNotificationTest).mockRejectedValueOnce(
       requestFailure('预览暂不可用'),

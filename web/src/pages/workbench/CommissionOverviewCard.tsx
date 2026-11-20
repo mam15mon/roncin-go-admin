@@ -4,9 +4,9 @@ import {
   HourglassOutlined,
   WalletOutlined,
 } from '@ant-design/icons';
-import { Alert, Button, Divider, Empty, Tag, Typography } from 'antd';
+import { Button, Divider, Empty, Tag, Typography } from 'antd';
 import React from 'react';
-import { SectionCard } from '@/components/ui';
+import { HintTip, SectionCard } from '@/components/ui';
 import { amountFont, heroAmountStyle, workbenchAmount } from './display';
 import FlowStat from './FlowStat';
 
@@ -84,6 +84,12 @@ export default function CommissionOverviewCard({
           <Tag color="blue" style={{ fontSize: 12 }}>
             本位币：{currency || '-'}
           </Tag>
+          {data.nextEffectiveDate ? (
+            <HintTip
+              label="提成方案生效时间"
+              content={`您的提成方案自 ${data.nextEffectiveDate} 起生效；生效后将自动开始按方案累计提成，当前空缺不代表金额为零。`}
+            />
+          ) : null}
         </>
       }
       extra={
@@ -96,15 +102,6 @@ export default function CommissionOverviewCard({
       }
       style={{ marginBottom: 0 }}
     >
-      {data.nextEffectiveDate ? (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 16 }}
-          title={`您的提成方案自 ${data.nextEffectiveDate} 起生效；生效后将自动开始按方案累计提成，当前空缺不代表金额为零。`}
-        />
-      ) : null}
-
       {!hasAnyRecord ? (
         <Empty
           image={Empty.PRESENTED_IMAGE_SIMPLE}

@@ -4,6 +4,7 @@ import { Alert, Button, Space, Tabs, Tag, Typography } from 'antd';
 import React, { useRef, useState } from 'react';
 import {
   BusinessModal,
+  HintTip,
   ResponsiveProTable,
   useColumnSettings,
 } from '@/components/ui';
@@ -297,13 +298,18 @@ export default function MyTodosModal({
   if (!access.fees && !access.abnormal) return null;
 
   return (
-    <BusinessModal open title="我的作业待办明细" size="XL" onClose={onClose}>
+    <BusinessModal
+      open
+      title={
+        <>
+          我的作业待办明细
+          <HintTip content="每行是一笔费用或一件异常，同一订单可能有多项待办。只读或阻塞项目仍可进入订单查看处理条件。" />
+        </>
+      }
+      size="XL"
+      onClose={onClose}
+    >
       <Space orientation="vertical" size={12} style={{ width: '100%' }}>
-        <Alert
-          type="info"
-          showIcon
-          title="每行是一笔费用或一件异常，同一订单可能有多项待办。只读或阻塞项目仍可进入订单查看处理条件。"
-        />
         <Tabs
           activeKey={kind}
           onChange={(value) => setSelectedKind(value as WorkbenchTodoKind)}

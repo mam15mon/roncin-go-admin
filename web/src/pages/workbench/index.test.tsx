@@ -219,8 +219,10 @@ describe('工作台提成门禁', () => {
     renderPage();
 
     expect(await screen.findByText('我的提成')).toBeInTheDocument();
+    // 未来生效提示收在卡片标题旁的 ⓘ 悬停说明里。
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '提成方案生效时间' }));
     expect(
-      screen.getByText(/您的提成方案自 2026-10-01 起生效/),
+      await screen.findByText(/您的提成方案自 2026-10-01 起生效/),
     ).toBeInTheDocument();
     expect(
       screen.getByText('当前组织暂无可计提、待发或已发的提成记录'),

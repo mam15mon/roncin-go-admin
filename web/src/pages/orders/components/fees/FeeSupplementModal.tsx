@@ -13,6 +13,7 @@ import {
   CollapsibleNotesField,
   ExchangeRatePreviewCard,
   GuardedModalForm,
+  HintTip,
   ProFormSearchableSelect,
   QuickCreateSelectFooter,
 } from '@/components/ui';
@@ -212,7 +213,12 @@ export default function FeeSupplementModal({
     <>
       <GuardedModalForm<FeeSupplementFormValues>
         guardIdentity={initialRequest?.id}
-        title="填写补录费用"
+        title={
+          <>
+            填写补录费用
+            <HintTip content="补录可新增或更正应收、应付；补审批准后费用才正式生效。已建账原费用须先回退至账单未建立。本次补录或更正按人工确认数量保存，不继承原费用的自动取数来源。" />
+          </>
+        }
         open={open}
         disabled={disabled || undefined}
         submitter={{ submitButtonProps: { disabled } }}
@@ -274,12 +280,6 @@ export default function FeeSupplementModal({
         width={680}
         modalProps={{ destroyOnHidden: true }}
       >
-        <Alert
-          type="info"
-          showIcon
-          title="补录可新增或更正应收、应付；补审批准后费用才正式生效。已建账原费用须先回退至账单未建立。"
-          style={{ marginBottom: 16 }}
-        />
         {unavailable.length > 0 && (
           <Alert
             type="warning"
@@ -334,12 +334,6 @@ export default function FeeSupplementModal({
             { label: '应收', value: 1 },
             { label: '应付', value: 2 },
           ]}
-        />
-        <Alert
-          type="info"
-          showIcon
-          title="本次补录或更正按人工确认数量保存，不继承原费用的自动取数来源"
-          style={{ marginBottom: 12 }}
         />
         <Row gutter={16}>
           <Col span={12}>

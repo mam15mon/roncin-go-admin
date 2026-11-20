@@ -4,7 +4,7 @@ import type {
   ProColumns,
   ProFormInstance,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Space, Typography } from 'antd';
+import { App, Space, Typography } from 'antd';
 import {
   forwardRef,
   useEffect,
@@ -18,6 +18,7 @@ import {
   GuardedModalForm,
   ProFormSearchableSelect,
   ResponsiveProTable as ProTable,
+  ReasonButton,
 } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import {
@@ -182,6 +183,7 @@ const AbnormalCasePanel = forwardRef<
                 OrderAbnormalCaseStatus.ORDER_ABNORMAL_CASE_STATUS_ACTIVE && (
                 <AsyncPopconfirm
                   title="确定解决该异常？"
+                  disabled={Boolean(businessWriteBlockedReason)}
                   onConfirm={async (): Promise<false | undefined> => {
                     if (!ensureCanWrite(canResolve) || !order?.id || !record.id)
                       return false;
@@ -197,19 +199,20 @@ const AbnormalCasePanel = forwardRef<
                     return undefined;
                   }}
                 >
-                  <Button
+                  <ReasonButton
                     type="link"
                     size="small"
-                    disabled={Boolean(businessWriteBlockedReason)}
+                    disabledReason={businessWriteBlockedReason}
                     style={{ padding: 0 }}
                   >
                     解决
-                  </Button>
+                  </ReasonButton>
                 </AsyncPopconfirm>
               )}
             {canDelete && (
               <AsyncPopconfirm
                 title="确定移除该异常？"
+                disabled={Boolean(businessWriteBlockedReason)}
                 onConfirm={async (): Promise<false | undefined> => {
                   if (!ensureCanWrite(canDelete) || !order?.id || !record.id)
                     return false;
@@ -225,15 +228,15 @@ const AbnormalCasePanel = forwardRef<
                   return undefined;
                 }}
               >
-                <Button
+                <ReasonButton
                   type="link"
                   danger
                   size="small"
-                  disabled={Boolean(businessWriteBlockedReason)}
+                  disabledReason={businessWriteBlockedReason}
                   style={{ padding: 0 }}
                 >
                   移除
-                </Button>
+                </ReasonButton>
               </AsyncPopconfirm>
             )}
           </Space>
@@ -261,14 +264,6 @@ const AbnormalCasePanel = forwardRef<
         }}
         size="XL"
       >
-        {businessWriteBlockedReason && (
-          <Alert
-            type="info"
-            showIcon
-            title={businessWriteBlockedReason}
-            style={{ marginBottom: 12 }}
-          />
-        )}
         {canRead && order?.id && (
           <ProTable<API.OrderAbnormalCase>
             headerTitle={
@@ -293,10 +288,10 @@ const AbnormalCasePanel = forwardRef<
             toolBarRender={() => [
               columnSettings.entry,
               canCreate && (
-                <Button
+                <ReasonButton
                   key="create"
                   type="primary"
-                  disabled={Boolean(businessWriteBlockedReason)}
+                  disabledReason={businessWriteBlockedReason}
                   icon={<PlusOutlined />}
                   onClick={() => {
                     formRef.current?.resetFields();
@@ -304,7 +299,7 @@ const AbnormalCasePanel = forwardRef<
                   }}
                 >
                   标记异常
-                </Button>
+                </ReasonButton>
               ),
             ]}
           />

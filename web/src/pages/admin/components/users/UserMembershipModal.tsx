@@ -1,8 +1,12 @@
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { ProFormDependency, ProFormSwitch } from '@ant-design/pro-components';
-import { Alert, App } from 'antd';
+import { App } from 'antd';
 import React, { useRef } from 'react';
-import { GuardedModalForm, ProFormSearchableSelect } from '@/components/ui';
+import {
+  GuardedModalForm,
+  HintTip,
+  ProFormSearchableSelect,
+} from '@/components/ui';
 import {
   adminServiceCreateUserMemberships,
   adminServiceUpdateUserMembership,
@@ -50,7 +54,19 @@ export default function UserMembershipModal({
     <GuardedModalForm<UserMembershipFormValues>
       guardIdentity={membershipEditing?.id}
       key={membershipEditing?.id ?? 'create'}
-      title={membershipEditing ? '编辑组织成员关系' : '加入其他组织'}
+      title={
+        <>
+          {membershipEditing ? '编辑组织成员关系' : '加入其他组织'}
+          <HintTip
+            title="各组织的角色和状态相互独立"
+            content={
+              membershipEditing
+                ? '角色仅在所属工作台生效；停用会立即撤销该组织中的在线会话。'
+                : '每个组织可单独选填角色；一次保存全部组织，任一项失败时保留本次输入。'
+            }
+          />
+        </>
+      }
       open={open}
       formRef={membershipFormRef}
       initialValues={
@@ -109,17 +125,6 @@ export default function UserMembershipModal({
         return true;
       }}
     >
-      <Alert
-        showIcon
-        type="info"
-        title="各组织的角色和状态相互独立"
-        description={
-          membershipEditing
-            ? '角色仅在所属工作台生效；停用会立即撤销该组织中的在线会话。'
-            : '每个组织可单独选填角色；一次保存全部组织，任一项失败时保留本次输入。'
-        }
-        style={{ marginBottom: 16 }}
-      />
       <ProFormSearchableSelect
         name={membershipEditing ? 'organizationId' : 'organizationIds'}
         label="所属组织"

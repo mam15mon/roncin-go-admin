@@ -2,12 +2,13 @@ import { ApartmentOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { ProFormText } from '@ant-design/pro-components';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, App, Button, Segmented, Space, Tag, Typography } from 'antd';
+import { App, Button, Segmented, Space, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import React, { useEffect, useState } from 'react';
 import {
   AsyncPopconfirm,
   GuardedModalForm,
+  HintTip,
   ProFormSearchableSelect,
   ResponsiveTable as Table,
 } from '@/components/ui';
@@ -214,9 +215,26 @@ export default function UserFormModal({
     <GuardedModalForm<UserFormValues>
       guardIdentity={editing?.id}
       title={
-        editing
-          ? `编辑用户：${editing.displayName || editing.username}`
-          : '新增用户'
+        <>
+          {editing
+            ? `编辑用户：${editing.displayName || editing.username}`
+            : '新增用户'}
+          {editing && (editing.dingtalkUnionid || !canUpdateUserProfile) ? (
+            <HintTip
+              label="资料维护范围"
+              title={
+                editing.dingtalkUnionid ? '钉钉基础资料由通讯录维护' : undefined
+              }
+              content={
+                !canUpdateUserProfile
+                  ? editing.dingtalkUnionid
+                    ? '仅管理本公司成员关系和角色；基础资料由钉钉维护，密码及全局状态由系统管理员维护。'
+                    : '仅管理本公司成员关系和角色；账号姓名、邮箱、密码及全局状态由系统管理员维护。'
+                  : '姓名、邮箱、头像、联系方式及来源部门在钉钉维护；组织成员关系和角色在本系统配置。'
+              }
+            />
+          ) : null}
+        </>
       }
       submitter={
         editing && !canUpdateUserProfile
@@ -273,26 +291,6 @@ export default function UserFormModal({
         return true;
       }}
     >
-      {editing?.dingtalkUnionid && (
-        <Alert
-          type="info"
-          showIcon
-          title="钉钉基础资料由通讯录维护"
-          description="姓名、邮箱、头像、联系方式及来源部门在钉钉维护；组织成员关系和角色在本系统配置。"
-          style={{ marginBottom: 16 }}
-        />
-      )}
-      {editing && !canUpdateUserProfile && (
-        <Alert
-          type="info"
-          showIcon
-          title={
-            editing.dingtalkUnionid
-              ? '仅管理本公司成员关系和角色；基础资料由钉钉维护，密码及全局状态由系统管理员维护。'
-              : '仅管理本公司成员关系和角色；账号姓名、邮箱、密码及全局状态由系统管理员维护。'
-          }
-        />
-      )}
       {(!editing || editing.username) && (
         <ProFormText
           name="username"

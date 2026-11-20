@@ -14,7 +14,12 @@ import {
 import { useState } from 'react';
 import Markdown from 'react-markdown';
 import { useAccess } from '@/app/access';
-import { PageHeaderShell, SectionCard } from '@/components/ui';
+import {
+  HintTip,
+  PageHeaderShell,
+  ReasonButton,
+  SectionCard,
+} from '@/components/ui';
 import { getRequestErrorMessage } from '@/requestErrorConfig';
 import {
   adminServiceListNotificationTestTypes,
@@ -150,14 +155,18 @@ export default function NotificationTestPage() {
         <Alert type="warning" title="暂无通知预览权限" showIcon />
       ) : (
         <>
-          <SectionCard title="测试设置">
+          <SectionCard
+            title={
+              <>
+                测试设置
+                <HintTip
+                  title="示例通知，仅用于验收"
+                  content="预览不会发送消息。点击发送后仅发给本人，不触发审批、费用、提成或账号变更；示例验证码无效。排版以钉钉实际显示为准。"
+                />
+              </>
+            }
+          >
             <Space orientation="vertical" size={16} style={{ width: '100%' }}>
-              <Alert
-                type="info"
-                showIcon
-                title="示例通知，仅用于验收"
-                description="预览不会发送消息。点击发送后仅发给本人，不触发审批、费用、提成或账号变更；示例验证码无效。排版以钉钉实际显示为准。"
-              />
               {catalogQuery.isPending && <Spin aria-label="加载通知类型" />}
               {catalogQuery.isError && (
                 <Alert
@@ -270,19 +279,6 @@ export default function NotificationTestPage() {
                       },
                     ]}
                   />
-                  {!access.canSendNotificationTests ? (
-                    <Alert
-                      type="warning"
-                      title="当前账号只有预览权限，无法发送测试"
-                      showIcon
-                    />
-                  ) : catalog.sendUnavailableReason ? (
-                    <Alert
-                      type="warning"
-                      title={catalog.sendUnavailableReason}
-                      showIcon
-                    />
-                  ) : null}
                 </>
               )}
             </Space>
@@ -480,11 +476,16 @@ export default function NotificationTestPage() {
           </SectionCard>
           <SectionCard title="发送测试">
             <Space orientation="vertical" size={12} style={{ width: '100%' }}>
-              <Button
+              <ReasonButton
                 type="primary"
                 icon={<SendOutlined aria-hidden="true" />}
                 loading={pending}
                 disabled={!canSend}
+                disabledReason={
+                  !access.canSendNotificationTests
+                    ? '当前账号只有预览权限，无法发送测试'
+                    : catalog?.sendUnavailableReason || undefined
+                }
                 onClick={() => {
                   if (
                     canSend &&
@@ -498,7 +499,7 @@ export default function NotificationTestPage() {
                 }}
               >
                 发送给我测试
-              </Button>
+              </ReasonButton>
               {sendMutation.isError && (
                 <Alert
                   type="error"

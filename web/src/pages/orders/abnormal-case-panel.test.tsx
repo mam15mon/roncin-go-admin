@@ -125,7 +125,9 @@ describe('订单异常独立权限与历史名称', () => {
 
   it('仅查看权限可以打开并读取历史类型名称，不加载登记候选', async () => {
     renderPanel();
-    expect(await screen.findByText('已停用的货损类型')).toBeVisible();
+    await waitFor(() =>
+      expect(screen.getByText('已停用的货损类型')).toBeVisible(),
+    );
     expect(screen.queryByText('disabled-type-uuid')).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: '标记异常' }),
@@ -218,13 +220,21 @@ describe('订单异常独立权限与历史名称', () => {
       canDelete: true,
       businessWriteBlockedReason: '订单已锁定，请先解锁',
     });
-    expect(await screen.findByText('已停用的货损类型')).toBeVisible();
-    expect(screen.getByText('订单已锁定，请先解锁')).toBeVisible();
+    await waitFor(() =>
+      expect(screen.getByText('已停用的货损类型')).toBeVisible(),
+    );
+    // 锁定原因不再铺提示条，悬停置灰的写入口时说明。
+    expect(screen.queryByText('订单已锁定，请先解锁')).not.toBeInTheDocument();
     for (const name of ['标记异常', '解决', '移除']) {
       expect(
         screen.getByRole('button', { name: new RegExp(name) }),
       ).toBeDisabled();
     }
+    fireEvent.mouseEnter(
+      screen.getByRole('button', { name: /标记异常/ })
+        .parentElement as HTMLElement,
+    );
+    expect(await screen.findByText('订单已锁定，请先解锁')).toBeInTheDocument();
     expect(listTypes).not.toHaveBeenCalled();
     expect(resolveCase).not.toHaveBeenCalled();
     expect(removeCase).not.toHaveBeenCalled();

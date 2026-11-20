@@ -3,10 +3,15 @@ import {
   ProFormText,
   ProFormTextArea,
 } from '@ant-design/pro-components';
-import { Alert, Button, Collapse, Form, Space, Typography } from 'antd';
+import { Button, Collapse, Form, Space, Typography } from 'antd';
 import type { NamePath } from 'antd/es/form/interface';
 import { useEffect, useState } from 'react';
-import { FormCell, FormRow, ProFormSearchableSelect } from '@/components/ui';
+import {
+  FormCell,
+  FormRow,
+  HintTip,
+  ProFormSearchableSelect,
+} from '@/components/ui';
 import { formatAmount } from '@/utils/format';
 import { onSeaFormErrorReveal } from '../../sea-form-error-reveal';
 import {
@@ -539,7 +544,15 @@ export function AirWaybillFields({
         },
         {
           key: 'rates',
-          label: '运价明细',
+          label: (
+            <>
+              运价明细
+              <HintTip
+                title="金额按各行明确录入"
+                content="费率与计费重分别保留；系统按各行金额汇总，不自动报价。填写运价行时须明确运单币种和重量费用付款。"
+              />
+            </>
+          ),
           children: (
             <>
               <ProFormCheckbox
@@ -548,13 +561,6 @@ export function AirWaybillFields({
               >
                 AS ARRANGED（运费按约定，不记为零）
               </ProFormCheckbox>
-              <Alert
-                type="info"
-                showIcon
-                title="金额按各行明确录入"
-                description="费率与计费重分别保留；系统按各行金额汇总，不自动报价。填写运价行时须明确运单币种和重量费用付款。"
-                style={{ marginBottom: 12 }}
-              />
               <RateLines {...textProps} />
             </>
           ),

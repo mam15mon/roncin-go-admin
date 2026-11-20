@@ -45,6 +45,9 @@ describe('空运费用显式重量来源', () => {
     fireEvent.click(screen.getByLabelText('本票当前确认计费重'));
     await screen.findByText('130 公斤');
     fireEvent.click(screen.getByLabelText('订单委托货量确认重量'));
+    fireEvent.mouseEnter(
+      await screen.findByRole('img', { name: '暂不能从订单带入' }),
+    );
     await screen.findByText('尚未确认委托计费重');
     expect(screen.getByRole('button', { name: '确认带入' })).toBeDisabled();
     fireEvent.click(screen.getByLabelText('实际货物明细确认重量'));

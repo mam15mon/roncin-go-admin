@@ -74,7 +74,7 @@ describe('航空结构化正文控件', () => {
 
   it('运价行绑定当前正文路径并保留小数原值，AS ARRANGED独立于行金额', async () => {
     const readForm = setup();
-    fireEvent.click(screen.getByRole('button', { name: '运价明细' }));
+    fireEvent.click(screen.getByRole('button', { name: /^运价明细/ }));
     fireEvent.click(await screen.findByRole('button', { name: '添加运价行' }));
     fireEvent.change(screen.getByRole('textbox', { name: '运价行金额' }), {
       target: { value: '123.45678901' },

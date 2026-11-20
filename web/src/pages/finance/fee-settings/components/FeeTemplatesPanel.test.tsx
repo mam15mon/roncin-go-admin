@@ -1,5 +1,5 @@
 import { renderWithApp } from '@root/tests/renderWithApp';
-import { screen, waitFor } from '@testing-library/react';
+import { waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import FeeTemplatesPanel from './FeeTemplatesPanel';
 

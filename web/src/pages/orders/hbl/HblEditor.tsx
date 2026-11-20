@@ -29,6 +29,7 @@ import {
 import { resolveTabKey } from '@/components/layout/routeUtils';
 import { useTabCloseGuard } from '@/components/layout/tabCloseGuard';
 import {
+  HintTip,
   OrderFormTemplate,
   PageHeaderShell,
   StickyFooterBar,
@@ -554,7 +555,24 @@ export default function HblEditor({
                 href: `/orders/${kind}/${orderId}`,
               },
             ]}
-            tags={<Tag color="blue">{house?.houseNo}</Tag>}
+            tags={
+              <>
+                <Tag color="blue">{house?.houseNo}</Tag>
+                {(policy.disabled || !canUpdate) && !lock.error ? (
+                  <HintTip
+                    tone="warning"
+                    label="当前仅可查看"
+                    title={policy.reason ?? '当前 HBL 仅可查看，不能直接修改。'}
+                    content={
+                      outputBlocked ??
+                      (isArchive
+                        ? '仍可预览、打印和下载已保存的归档资料。'
+                        : '仍可选择四种版本进行预览、打印和下载。')
+                    }
+                  />
+                ) : null}
+              </>
+            }
             extra={
               <Space wrap>
                 <Button
@@ -617,7 +635,7 @@ export default function HblEditor({
                 {!unavailable && outputBlocked && (
                   <Alert type="warning" showIcon title={outputBlocked} />
                 )}
-                {(policy.disabled || !canUpdate) && (
+                {(policy.disabled || !canUpdate) && lock.error && (
                   <Alert
                     type="info"
                     showIcon

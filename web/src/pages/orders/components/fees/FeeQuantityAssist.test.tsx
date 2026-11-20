@@ -150,6 +150,10 @@ describe('订单数量确认带入', () => {
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: '从订单带入' }));
+    // 不能带入的原因收在弹窗标题 ⓘ 里。
+    fireEvent.mouseEnter(
+      await screen.findByRole('img', { name: '暂不能从订单带入' }),
+    );
     await screen.findByText('本订单存在共享箱，无法确定独占箱量');
     expect(screen.getByRole('button', { name: '确认带入' })).toBeDisabled();
   });

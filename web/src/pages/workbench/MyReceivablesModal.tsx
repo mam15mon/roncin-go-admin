@@ -1,9 +1,13 @@
 import { paginationSizeChanger } from '@root/config/pagination';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { TableColumnsType } from 'antd';
-import { Alert, Space, Tag } from 'antd';
+import { Space, Tag } from 'antd';
 import React, { useState } from 'react';
-import { BusinessModal, ResponsiveTable as Table } from '@/components/ui';
+import {
+  BusinessModal,
+  HintTip,
+  ResponsiveTable as Table,
+} from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { workbenchServiceListMyReceivables } from '@/services/roncin/workbenchService';
 import { formatDate } from '@/utils/format';
@@ -125,13 +129,18 @@ export default function MyReceivablesModal({ open, onClose }: Props) {
   });
 
   return (
-    <BusinessModal open={open} onClose={onClose} title="在途回款" size="XL">
+    <BusinessModal
+      open={open}
+      onClose={onClose}
+      title={
+        <>
+          在途回款
+          <HintTip content="未核销余额按账单原币展示，不同币种不合并计算；对应潜在提成仅为预计，非应发承诺，尚未回款核销、费用或规则变化都会影响结果。" />
+        </>
+      }
+      size="XL"
+    >
       <Space orientation="vertical" size={12} style={{ width: '100%' }}>
-        <Alert
-          type="info"
-          showIcon
-          title="未核销余额按账单原币展示，不同币种不合并计算；对应潜在提成仅为预计，非应发承诺，尚未回款核销、费用或规则变化都会影响结果。"
-        />
         <div
           style={{
             display: 'flex',

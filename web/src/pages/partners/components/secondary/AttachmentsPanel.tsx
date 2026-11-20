@@ -5,10 +5,11 @@ import type {
   ProFormInstance,
 } from '@ant-design/pro-components';
 import { ProFormDigit, ProFormText } from '@ant-design/pro-components';
-import { Alert, App, Button, Space, Typography } from 'antd';
+import { App, Button, Space, Typography } from 'antd';
 import React, { useRef, useState } from 'react';
 import {
   GuardedModalForm,
+  HintTip,
   ResponsiveProTable as ProTable,
 } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
@@ -137,7 +138,12 @@ export default function AttachmentsPanel({
       />
 
       <GuardedModalForm<AttachmentFormValues>
-        title="登记往来单位证照与附件"
+        title={
+          <>
+            登记往来单位证照与附件
+            <HintTip content="此处登记企业营业执照、开户许可证、水运许可证等对象存储引用。" />
+          </>
+        }
         open={modalOpen}
         formRef={formRef}
         modalProps={{
@@ -176,12 +182,6 @@ export default function AttachmentsPanel({
           return true;
         }}
       >
-        <Alert
-          type="info"
-          showIcon
-          title="此处登记企业营业执照、开户许可证、水运许可证等对象存储引用。"
-          style={{ marginBottom: 16 }}
-        />
         <ProFormText
           name="fileName"
           label="附件名称"

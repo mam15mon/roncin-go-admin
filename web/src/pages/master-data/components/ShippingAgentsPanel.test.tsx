@@ -67,7 +67,8 @@ describe('船代公共主数据维护', () => {
     expect(screen.queryByRole('button', { name: /新增船代/ })).toBeNull();
     expect(screen.queryByText('编辑')).toBeNull();
     expect(screen.queryByText('停用')).toBeNull();
-    expect(Boolean(screen.queryByText('由系统管理员统一维护与共享'))).toBe(
+    // 维护范围说明以表头 ⓘ 悬停显示。
+    expect(Boolean(screen.queryByRole('img', { name: '维护范围说明' }))).toBe(
       notice,
     );
   });

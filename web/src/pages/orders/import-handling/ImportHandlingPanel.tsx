@@ -26,6 +26,7 @@ import {
   FormRow,
   GuardedModalForm,
   ProFormSearchableSelect,
+  ReasonButton,
   ResponsiveProTable,
   ResponsiveTable,
 } from '@/components/ui';
@@ -472,9 +473,14 @@ export default function ImportHandlingPanel({
       <div style={{ display: 'grid', gap: 8 }}>
         <Space style={{ justifyContent: 'flex-end' }}>
           <Button onClick={() => void query.refetch()}>刷新服务</Button>
-          <Button
+          <ReasonButton
             type="primary"
             disabled={!openReady}
+            disabledReason={
+              closed
+                ? '订单已完结，请先重开订单再变更进口服务。'
+                : blockedReason || undefined
+            }
             onClick={() =>
               query.data &&
               setEdit({
@@ -485,19 +491,11 @@ export default function ImportHandlingPanel({
             }
           >
             维护承接与完成情况
-          </Button>
+          </ReasonButton>
         </Space>
         <Typography.Paragraph type="secondary">
           按本票承接范围分别维护，允许并行办理；运输到达与本票服务完成分别记录。
         </Typography.Paragraph>
-        {closed && (
-          <Alert
-            type="info"
-            showIcon
-            title="订单已完结，请先重开订单再变更进口服务。"
-          />
-        )}
-        {blockedReason && <Alert type="info" title={blockedReason} />}
         {query.isError ? (
           <Alert type="error" showIcon title="进口服务加载失败，请重试" />
         ) : query.data ? (

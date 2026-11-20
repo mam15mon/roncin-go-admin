@@ -155,11 +155,13 @@ describe('本票进口服务维护', () => {
         closureStatus: OrderClosureStatus.ORDER_CLOSURE_STATUS_CLOSED,
       },
     });
+    const maintain = await screen.findByRole('button', {
+      name: '维护承接与完成情况',
+    });
+    expect(maintain).toBeDisabled();
+    fireEvent.mouseEnter(maintain.parentElement as HTMLElement);
     expect(
       await screen.findByText('订单已完结，请先重开订单再变更进口服务。'),
-    ).toBeVisible();
-    expect(
-      screen.getByRole('button', { name: '维护承接与完成情况' }),
-    ).toBeDisabled();
+    ).toBeInTheDocument();
   });
 });

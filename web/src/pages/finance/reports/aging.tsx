@@ -1,7 +1,7 @@
 import type { ProColumns } from '@ant-design/pro-components';
-import { Alert, Table } from 'antd';
+import { Table, Typography } from 'antd';
 import React from 'react';
-import { SectionCard } from '@/components/ui';
+import { HintTip, SectionCard } from '@/components/ui';
 import {
   financeReportServiceExportAgingReport,
   financeReportServiceListAgingReport,
@@ -122,12 +122,10 @@ export default function AgingReportPage() {
       }
       renderSummary={(response) => (
         <div style={{ display: 'grid', gap: 12, marginBottom: 12 }}>
-          <Alert
-            type="info"
-            showIcon
-            title={`当前业务日：${response.asOfDate ?? ''}`}
-            description="本表展示当前余额；到期当天属于未到期。未设置到期日的账单独立展示，不按其他日期推算账龄。"
-          />
+          <Typography.Text>
+            {`当前业务日：${response.asOfDate ?? ''}`}
+            <HintTip content="本表展示当前余额；到期当天属于未到期。未设置到期日的账单独立展示，不按其他日期推算账龄。" />
+          </Typography.Text>
           <AgingTotals
             title="完整筛选原币账龄合计"
             items={response.nativeTotals ?? []}

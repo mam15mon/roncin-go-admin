@@ -60,15 +60,29 @@ export function ReasonButton({
   disabled,
   ...props
 }: ReasonButtonProps) {
-  if (!disabledReason) return <Button disabled={disabled} {...props} />;
+  const blocked = Boolean(disabledReason);
+  // 外层结构固定：可用与受阻切换时按钮不重新挂载，焦点与引用保持稳定。
   return (
-    <Tooltip title={<div style={{ maxWidth: 360 }}>{disabledReason}</div>}>
+    <Tooltip
+      title={
+        blocked ? (
+          <div style={{ maxWidth: 360 }}>{disabledReason}</div>
+        ) : undefined
+      }
+    >
       {/* 禁用按钮不触发鼠标事件，外包一层承接悬停。 */}
-      <span style={{ display: 'inline-block', cursor: 'not-allowed' }}>
+      <span
+        style={{
+          display: 'inline-block',
+          cursor: blocked ? 'not-allowed' : undefined,
+        }}
+      >
         <Button
           {...props}
-          disabled
-          style={{ ...props.style, pointerEvents: 'none' }}
+          disabled={blocked || disabled}
+          style={
+            blocked ? { ...props.style, pointerEvents: 'none' } : props.style
+          }
         />
       </span>
     </Tooltip>

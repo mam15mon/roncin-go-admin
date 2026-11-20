@@ -20,8 +20,11 @@ describe('钉钉验证码设置与找回密码', () => {
   it('首次设置与找回复用同一表单，正确提交挑战与新密码，不传确认密码', async () => {
     confirmPassword.mockResolvedValue({ success: true });
     const { onSuccess } = renderModal();
+    // 流程说明收在弹窗标题 ⓘ 里。
     await waitFor(() =>
-      expect(screen.getByText('首次设置与找回使用同一流程')).toBeVisible(),
+      expect(
+        screen.getByRole('img', { name: '首次设置与找回使用同一流程' }),
+      ).toBeInTheDocument(),
     );
     await readyChallenge();
     expect(requestCode).toHaveBeenCalledWith(

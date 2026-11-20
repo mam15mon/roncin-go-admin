@@ -47,6 +47,7 @@ import SeaExternalConfirmationFields, {
 
 const { Text } = Typography;
 
+import { HintTip } from '@/components/ui';
 import {
   HouseBillIdentityFields,
   houseBillStatusPresentation,
@@ -610,11 +611,10 @@ export function SeaDocumentSectionComponent({
           </Row>
         ) : null}
         {creatingWithSharedMasterBill ? (
-          <Alert
-            type="info"
-            showIcon
-            title="已关联共享主单，新增分单不会修改主单内容。如需调整，请保存订单后进入主单资料。"
-          />
+          <Typography.Text type="secondary">
+            已关联共享主单
+            <HintTip content="新增分单不会修改主单内容。如需调整，请保存订单后进入主单资料。" />
+          </Typography.Text>
         ) : (
           <SeaBillContentFormFields
             namePathPrefix={['seaMasterBillContent']}
@@ -693,16 +693,14 @@ export function SeaDocumentSectionComponent({
             </Col>
           </Row>
         ) : null}
-        <Alert
-          type="info"
-          showIcon
-          title={
-            isDetail
-              ? '分单号、签发主体与分单正文将随整页保存一起提交。'
-              : '分单号请在上方主单号旁填写；此处维护签发主体与分单内容。'
-          }
-          style={{ marginBottom: 16 }}
-        />
+        <Typography.Text
+          type="secondary"
+          style={{ display: 'block', marginBottom: 12 }}
+        >
+          {isDetail
+            ? '分单号、签发主体与分单正文将随整页保存一起提交。'
+            : '分单号请在上方主单号旁填写；此处维护签发主体与分单内容。'}
+        </Typography.Text>
         <HouseBillIdentityFields
           fieldKey="seaHouseBill"
           showHouseNo={false}

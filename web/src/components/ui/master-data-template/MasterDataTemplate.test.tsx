@@ -127,7 +127,7 @@ describe('MasterDataTemplate (紧凑一体化 ProTable 模板与单行6卡片)',
     expect(screen.getByText('港口代码')).toBeInTheDocument();
   });
 
-  it('配置 notice 时在顶部渲染组织治理提示横幅', () => {
+  it('配置 notice 时在表头以 ⓘ 悬停显示组织治理说明，不铺横幅', async () => {
     render(
       <MasterDataTemplate<TestItem>
         title="国际货币与币种管理"
@@ -137,7 +137,13 @@ describe('MasterDataTemplate (紧凑一体化 ProTable 模板与单行6卡片)',
       />,
     );
 
-    expect(screen.getByText('由系统管理员统一维护与共享')).toBeInTheDocument();
+    expect(
+      screen.queryByText('由系统管理员统一维护与共享'),
+    ).not.toBeInTheDocument();
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '维护范围说明' }));
+    expect(
+      await screen.findByText('由系统管理员统一维护与共享'),
+    ).toBeInTheDocument();
   });
 
   it('canEditRecord 返回 false 的行不渲染编辑与停用按钮', () => {

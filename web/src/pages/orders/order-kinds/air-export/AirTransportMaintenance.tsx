@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, Space, Spin } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
-import { GuardedModalForm } from '@/components/ui';
+import { GuardedModalForm, HintTip } from '@/components/ui';
 import {
   airExportServiceGetAirMasterWaybill,
   airExportServicePreviewAirMasterWaybillUpdate,
@@ -221,7 +221,15 @@ function AirTransportEditor({
   return (
     <GuardedModalForm<TransportValues>
       key={session}
-      title="修改共同运输资料"
+      title={
+        <>
+          修改共同运输资料
+          <HintTip
+            title="本次仅保存共同运输资料"
+            content="会影响该主单的关联订单；订单内其他未保存输入不会一并提交。运单印字正文保持独立。"
+          />
+        </>
+      }
       open
       width={1000}
       formRef={form}
@@ -326,12 +334,6 @@ function AirTransportEditor({
         size={12}
         style={{ width: '100%', marginBottom: 12 }}
       >
-        <Alert
-          type="info"
-          showIcon
-          title="本次仅保存共同运输资料"
-          description="会影响该主单的关联订单；订单内其他未保存输入不会一并提交。运单印字正文保持独立。"
-        />
         {(changed || refreshFailed) && (
           <Alert
             type="warning"

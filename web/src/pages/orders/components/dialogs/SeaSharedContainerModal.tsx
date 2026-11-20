@@ -10,7 +10,7 @@ import React, {
   useState,
 } from 'react';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
-import { BusinessModal } from '@/components/ui';
+import { BusinessModal, HintTip } from '@/components/ui';
 import { getRequestErrorStatus } from '@/requestErrorConfig';
 import {
   seaSharedContainerServiceConfirmSeaSharedContainer,
@@ -509,7 +509,15 @@ function SeaSharedContainerModalContent({
 
   return (
     <BusinessModal
-      title="跨订单共享箱 / 客户拼货工作台"
+      title={
+        <>
+          跨订单共享箱 / 客户拼货工作台
+          <HintTip
+            title="共享箱业务原则"
+            content="普通单票订单常态下直接使用独占箱。若多张 HOUSE 订单同航次拼装同一物理箱，请在下方选择或新建共享箱，逐票分配件重尺。确认前系统将严格检查箱容量与各订单货物件重尺守恒。"
+          />
+        </>
+      }
       size="XL"
       open={open}
       onClose={onClose}
@@ -536,15 +544,6 @@ function SeaSharedContainerModalContent({
         />
       ) : (
         <Spin spinning={submitting}>
-          <div style={{ marginBottom: 16 }}>
-            <Alert
-              type="info"
-              showIcon
-              title="共享箱业务原则"
-              description="普通单票订单常态下直接使用独占箱。若多张 HOUSE 订单同航次拼装同一物理箱，请在下方选择或新建共享箱，逐票分配件重尺。确认前系统将严格检查箱容量与各订单货物件重尺守恒。"
-            />
-          </div>
-
           {containersQuery.isPending && (
             <div role="status">
               <Spin size="small" /> 正在加载共享箱…

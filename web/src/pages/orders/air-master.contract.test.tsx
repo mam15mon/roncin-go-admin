@@ -30,8 +30,13 @@ describe('航空主单建票资格', () => {
         }),
       );
       renderMaster();
-      expect(await createButton()).toBeDisabled();
-      expect(screen.getByText('该主单暂不允许新建操作票')).toBeVisible();
+      const button = await createButton();
+      expect(button).toBeDisabled();
+      // 不可建票原因收在置灰按钮的悬停说明里。
+      fireEvent.mouseEnter(button.parentElement as HTMLElement);
+      expect(
+        await screen.findByText('该主单暂不允许新建操作票'),
+      ).toBeInTheDocument();
       expect(masterServices.push).not.toHaveBeenCalled();
     },
   );

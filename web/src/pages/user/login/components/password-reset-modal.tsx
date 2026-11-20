@@ -2,6 +2,7 @@ import { ModalForm, ProFormText } from '@ant-design/pro-components';
 import { useMutation } from '@tanstack/react-query';
 import { Alert, Button, Form, Input } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
+import { HintTip } from '@/components/ui';
 import { getRequestErrorMessage } from '@/requestErrorConfig';
 import {
   authServiceConfirmPasswordReset,
@@ -186,7 +187,15 @@ export function PasswordResetModal({
 
   return (
     <ModalForm<ResetValues>
-      title="设置 / 忘记密码"
+      title={
+        <>
+          设置 / 忘记密码
+          <HintTip
+            title="首次设置与找回使用同一流程"
+            content="验证码发送到本人钉钉，5 分钟内有效，累计输错 5 次作废；重发后旧码失效。设置成功后，所有设备的登录会话将退出。未绑定钉钉的本地账号请联系管理员。"
+          />
+        </>
+      }
       open
       form={form}
       initialValues={{ mobile: initialMobile ?? '' }}
@@ -238,13 +247,6 @@ export function PasswordResetModal({
         }
       }}
     >
-      <Alert
-        type="info"
-        showIcon
-        title="首次设置与找回使用同一流程"
-        description="验证码发送到本人钉钉，5 分钟内有效，累计输错 5 次作废；重发后旧码失效。设置成功后，所有设备的登录会话将退出。未绑定钉钉的本地账号请联系管理员。"
-        style={{ marginBottom: 16 }}
-      />
       <ProFormText
         name="mobile"
         label="钉钉手机号"

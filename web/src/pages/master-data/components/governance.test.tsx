@@ -148,7 +148,9 @@ describe('公共主数据按工作台控制维护入口', () => {
     renderPanel(<CountriesPanel />);
 
     await waitFor(() => expect(screen.getByText('CN')).toBeInTheDocument());
-    expect(screen.getByText('由系统管理员统一维护与共享')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: '维护范围说明' }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /新增国家与地区/ })).toBeNull();
     expect(screen.queryByText('编辑')).toBeNull();
   });
@@ -190,7 +192,9 @@ describe('公共主数据按工作台控制维护入口', () => {
     };
     renderPanel(<PortsPanel />);
     await waitFor(() => expect(screen.getByText('CNSHG')).toBeInTheDocument());
-    expect(screen.getByText('由系统管理员统一维护与共享')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: '维护范围说明' }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /新增海运港口/ })).toBeNull();
     expect(screen.queryByText('编辑')).toBeNull();
     expect(screen.queryByText('归属')).toBeNull();

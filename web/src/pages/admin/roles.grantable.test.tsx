@@ -46,8 +46,10 @@ vi.mock('@ant-design/pro-components', () => ({
     onFinish,
     onOpenChange,
     submitter,
+    title,
     children,
   }: {
+    title?: React.ReactNode;
     open: boolean;
     initialValues: { enabled: boolean };
     onFinish: (values: { name: string; enabled: boolean }) => Promise<boolean>;
@@ -58,6 +60,7 @@ vi.mock('@ant-design/pro-components', () => ({
     formState.onFinish = (values) => onFinish({ ...initialValues, ...values });
     return open ? (
       <div>
+        <div>{title}</div>
         {children}
         <button
           type="button"
@@ -344,6 +347,12 @@ describe('角色可授予权限与真实权限清单', () => {
       expect(adminServiceListPermissions).toHaveBeenCalledOnce(),
     );
     fireEvent.click(screen.getByRole('button', { name: /编辑/ }));
+    // 不可保存原因收在弹窗标题 ⓘ 里。
+    fireEvent.mouseEnter(
+      await screen.findByRole('img', {
+        name: '角色包含当前不可授予的权限，暂不能保存',
+      }),
+    );
     expect(
       await screen.findByText(
         `以下权限已保留，请由具备相应权限的管理员处理：${unavailable}`,

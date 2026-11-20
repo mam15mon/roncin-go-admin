@@ -20,6 +20,7 @@ import type { Rule } from 'antd/es/form';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   GuardedModalForm,
+  HintTip,
   ResponsiveProTable,
   SectionCard,
 } from '@/components/ui';
@@ -111,7 +112,17 @@ export default function AirWeightPanel({
     embedded ? (
       <div>{content}</div>
     ) : (
-      <SectionCard title={scope === 'ORDER' ? '本票计费重量' : '主单计费重量'}>
+      <SectionCard
+        title={
+          <>
+            {scope === 'ORDER' ? '本票计费重量' : '主单计费重量'}
+            <HintTip
+              title="按明确货量来源计算参考，人工确认最终采用值"
+              content="主单与本票分别计算；主单重量不会复制到每票费用。参数或货量变化会保留原确认及历史，并提示依据已变化。"
+            />
+          </>
+        }
+      >
         {content}
       </SectionCard>
     );
@@ -137,12 +148,6 @@ export default function AirWeightPanel({
             title="请填写正除数与有效分泡比例（0 ≤ 分子 ≤ 分母，分母为正整数）"
           />
         )}
-        <Alert
-          type="info"
-          showIcon
-          title="按明确货量来源计算参考，人工确认最终采用值"
-          description="主单与本票分别计算；主单重量不会复制到每票费用。参数或货量变化会保留原确认及历史，并提示依据已变化。"
-        />
         <Radio.Group
           aria-label="重量货量来源"
           value={source}

@@ -9,10 +9,11 @@ import {
   ProFormSwitch,
   ProFormText,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Space, Tag, Typography } from 'antd';
+import { App, Button, Space, Tag, Typography } from 'antd';
 import React, { useRef, useState } from 'react';
 import {
   GuardedModalForm,
+  HintTip,
   ProFormSearchableSelect,
   ResponsiveProTable as ProTable,
 } from '@/components/ui';
@@ -127,14 +128,13 @@ export default function InvoiceProfilesPanel({
 
   return (
     <>
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 12 }}
-        title="同一往来单位可以维护多套开票抬头；默认抬头仅用于预选，创建发票时仍会明确选择并固化资料快照。"
-      />
       <ProTable<API.PartnerInvoiceProfile>
-        headerTitle="开票抬头"
+        headerTitle={
+          <>
+            开票抬头
+            <HintTip content="同一往来单位可以维护多套开票抬头；默认抬头仅用于预选，创建发票时仍会明确选择并固化资料快照。" />
+          </>
+        }
         rowKey="id"
         actionRef={actionRef}
         search={false}
@@ -169,7 +169,12 @@ export default function InvoiceProfilesPanel({
 
       <GuardedModalForm<InvoiceProfileFormValues>
         guardIdentity={editingProfile?.id}
-        title={editingProfile ? '编辑开票抬头' : '新增开票抬头'}
+        title={
+          <>
+            {editingProfile ? '编辑开票抬头' : '新增开票抬头'}
+            <HintTip content="这里维护的是税务开票主体资料，不是按币种维护的收付款结算账户" />
+          </>
+        }
         open={modalOpen}
         formRef={formRef}
         initialValues={
@@ -230,12 +235,6 @@ export default function InvoiceProfilesPanel({
           return true;
         }}
       >
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 16 }}
-          title="这里维护的是税务开票主体资料，不是按币种维护的收付款结算账户"
-        />
         <Space size={24} style={{ marginBottom: 8 }}>
           <ProFormSwitch name="isDefault" label="设为默认抬头" />
           {editingProfile && (

@@ -2,7 +2,7 @@ import type { ProFormInstance } from '@ant-design/pro-components';
 import { Alert, App, Button } from 'antd';
 import React, { useMemo, useState } from 'react';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
-import { GuardedModalForm } from '@/components/ui';
+import { GuardedModalForm, HintTip } from '@/components/ui';
 import {
   adminServiceCreateRole,
   adminServiceUpdateRole,
@@ -309,7 +309,18 @@ export default function RoleFormModal({
     <GuardedModalForm<RoleFormValues>
       guardIdentity={editing?.id}
       title={
-        editing ? `编辑角色：${editing.name} (${editing.code})` : '新增角色'
+        <>
+          {editing ? `编辑角色：${editing.name} (${editing.code})` : '新增角色'}
+          {!permissionsLoading &&
+          !permissionsError &&
+          unavailableKeys.length > 0 ? (
+            <HintTip
+              tone="warning"
+              title="角色包含当前不可授予的权限，暂不能保存"
+              content={`以下权限已保留，请由具备相应权限的管理员处理：${unavailableKeys.join('、')}`}
+            />
+          ) : null}
+        </>
       }
       open={open}
       formRef={formRef}
@@ -399,17 +410,6 @@ export default function RoleFormModal({
           }
           style={{ marginBottom: 10 }}
         />
-        {!permissionsLoading &&
-          !permissionsError &&
-          unavailableKeys.length > 0 && (
-            <Alert
-              type="warning"
-              showIcon
-              title="角色包含当前不可授予的权限，暂不能保存"
-              description={`以下权限已保留，请由具备相应权限的管理员处理：${unavailableKeys.join('、')}`}
-              style={{ marginBottom: 10 }}
-            />
-          )}
         <PermissionMatrixHeader
           selectedCount={
             selectedPermissionKeys.filter((key) => availableKeys.has(key))

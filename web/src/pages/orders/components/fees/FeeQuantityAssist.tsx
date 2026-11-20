@@ -10,6 +10,7 @@ import {
   Typography,
 } from 'antd';
 import { useState } from 'react';
+import { HintTip } from '@/components/ui';
 import { orderFeeServicePreviewFeeQuantity } from '@/services/roncin/orderFeeService';
 import { formatDate, trimDecimal } from '@/utils/format';
 
@@ -158,7 +159,20 @@ function QuantityPreview({
   const data = preview.isFetching || preview.isError ? undefined : preview.data;
   return (
     <Modal
-      title="从订单带入数量"
+      title={
+        <>
+          从订单带入数量
+          {data && !data.available ? (
+            <HintTip
+              tone="warning"
+              title="暂不能从订单带入"
+              content={
+                data.reason || '当前单位或订单数据不支持计算，请手工填写。'
+              }
+            />
+          ) : null}
+        </>
+      }
       open
       onCancel={onCancel}
       onOk={() => {
@@ -272,16 +286,6 @@ function QuantityPreview({
                 : []),
             ]}
           />
-          {!data.available && (
-            <Alert
-              type="warning"
-              showIcon
-              title="暂不能从订单带入"
-              description={
-                data.reason || '当前单位或订单数据不支持计算，请手工填写。'
-              }
-            />
-          )}
           <Typography.Paragraph
             type="secondary"
             style={{ marginTop: 12, marginBottom: 0 }}

@@ -60,9 +60,13 @@ describe('FeeSupplementModal', () => {
     accessState.canOverrideFeeExchangeRate = false;
   });
 
-  it('说明补审后生效且支持应收应付', () => {
+  it('说明补审后生效且支持应收应付', async () => {
     renderModal(vi.fn().mockResolvedValue(true));
-    expect(screen.getByText(/补审批准后费用才正式生效/)).toBeInTheDocument();
+    // 补审规则收在弹窗标题 ⓘ 里。
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '说明' }));
+    expect(
+      await screen.findByText(/补审批准后费用才正式生效/),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText('费用方向')).toBeInTheDocument();
   });
 

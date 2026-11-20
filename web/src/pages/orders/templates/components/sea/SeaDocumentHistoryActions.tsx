@@ -21,7 +21,11 @@ import dayjs from 'dayjs';
 import React, { useEffect, useRef, useState } from 'react';
 import { useAccess } from '@/app/access';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
-import { BusinessModal, ResponsiveTable as Table } from '@/components/ui';
+import {
+  BusinessModal,
+  ReasonButton,
+  ResponsiveTable as Table,
+} from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import {
   OrderBusinessType,
@@ -739,25 +743,23 @@ export default function SeaDocumentHistoryActions({
           >
             重新预览最终差异
           </Button>,
-          <Button
+          <ReasonButton
             key="execute"
             type="primary"
             danger={mode === 'void'}
             onClick={handleExecute}
             loading={executing}
-            disabled={disabled || !preview?.executable || previewing}
+            disabled={disabled || previewing}
+            disabledReason={
+              preview?.executable
+                ? undefined
+                : '执行前必须先预览：任何输入变化都会使已有预览失效；只有服务端返回可执行并展示最终逐字段差异后，才能执行。'
+            }
           >
             确认执行
-          </Button>,
+          </ReasonButton>,
         ]}
       >
-        <Alert
-          type="warning"
-          showIcon
-          title="执行前必须先预览"
-          description="任何输入变化都会使已有预览失效；只有服务端返回可执行并展示最终逐字段差异后，才能执行。"
-          style={{ marginBottom: 16 }}
-        />
         <Form
           form={form}
           layout="vertical"

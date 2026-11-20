@@ -17,6 +17,7 @@ import {
   Result,
   Space,
   Tag,
+  Typography,
 } from 'antd';
 import dayjs from 'dayjs';
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -25,8 +26,10 @@ import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import {
   GuardedModalForm,
+  HintTip,
   PageHeaderShell,
   ProFormSearchableSelect,
+  ReasonButton,
   ResponsiveProTable,
   SectionCard,
 } from '@/components/ui';
@@ -317,10 +320,10 @@ function AirMasterContent({
               MAWB 制作归档
             </Button>
             {access.canOrder(businessType, 'create') && (
-              <Button
+              <ReasonButton
                 type="primary"
                 disabled={!canAttach}
-                title={master?.attachBlockedReason}
+                disabledReason={master?.attachBlockedReason}
                 onClick={() => {
                   if (!canAttach) return;
                   if (attachMode) {
@@ -334,7 +337,7 @@ function AirMasterContent({
                 }}
               >
                 从本主单继续建票
-              </Button>
+              </ReasonButton>
             )}
             {canUpdate && (
               <>
@@ -378,9 +381,6 @@ function AirMasterContent({
             type="error"
             title="主单刷新失败，已保留当前资料与编辑输入。"
           />
-        )}
-        {master?.attachBlockedReason && (
-          <Alert type="info" title={master.attachBlockedReason} />
         )}
         <SectionCard title="共同运输与单证">
           <Descriptions
@@ -466,7 +466,17 @@ function AirMasterContent({
               />
             ))}
         </SectionCard>
-        <SectionCard title="成员货量与主单申报核对">
+        <SectionCard
+          title={
+            <>
+              成员货量与主单申报核对
+              <HintTip
+                title="申报值和成员合计独立保留，差异仅提示"
+                content="以上为订单摘要，下面的重量参考取实际货物明细；不会自动覆盖成员订单或分摊费用。"
+              />
+            </>
+          }
+        >
           {totals?.complete ? (
             <Descriptions
               size="small"
@@ -505,18 +515,14 @@ function AirMasterContent({
               ]}
             />
           ) : (
-            <Alert
-              type="warning"
-              title="无法完整核对批次"
-              description="当前权限不足以查看完整成员及汇总；不会展示隐藏成员的数据。"
-            />
+            <Typography.Text type="secondary">
+              无法完整核对批次
+              <HintTip
+                tone="warning"
+                content="当前权限不足以查看完整成员及汇总；不会展示隐藏成员的数据。"
+              />
+            </Typography.Text>
           )}
-          <Alert
-            type="info"
-            title="申报值和成员合计独立保留，差异仅提示"
-            description="以上为订单摘要，下面的重量参考取实际货物明细；不会自动覆盖成员订单或分摊费用。"
-            style={{ marginTop: 8 }}
-          />
         </SectionCard>
         <SectionCard title="真实活动成员">
           <ResponsiveProTable<API.AirMasterMember>
@@ -689,7 +695,15 @@ function AirMasterContent({
       {editOpen && editingMaster && (
         <GuardedModalForm<MasterEditValues>
           key={editSession}
-          title="修改共享主单共同资料"
+          title={
+            <>
+              修改共享主单共同资料
+              <HintTip
+                title="运输资料与运单印字正文分别保存"
+                content="正文路线与航班仅用于单证印字，不会改写运输机场和时刻；运价与其他费用合计由服务端计算，与订单经营费用独立。"
+              />
+            </>
+          }
           open
           onOpenChange={(open) => {
             if (editSession !== editSessionRef.current) return;
@@ -775,12 +789,6 @@ function AirMasterContent({
               style={{ marginBottom: 12 }}
             />
           )}
-          <Alert
-            type="info"
-            title="运输资料与运单印字正文分别保存"
-            description="正文路线与航班仅用于单证印字，不会改写运输机场和时刻；运价与其他费用合计由服务端计算，与订单经营费用独立。"
-            style={{ marginBottom: 12 }}
-          />
           <AirMasterFields
             props={{
               searchLocations: (keyword) =>
@@ -832,7 +840,15 @@ function AirMasterContent({
           reason: string;
         }>
           key={linkSession}
-          title="明确恢复关联已终止订单"
+          title={
+            <>
+              明确恢复关联已终止订单
+              <HintTip
+                title="恢复该票在本主单下的有效关联并保留历史"
+                content="仅可选择原属本主单且已终止的订单；恢复时建立新关联并保留历史，不支持跨主单改配。服务端会复核所有受影响成员及版本。"
+              />
+            </>
+          }
           formRef={linkForm}
           open
           onOpenChange={(open) => {
@@ -880,12 +896,6 @@ function AirMasterContent({
             return stillCurrent();
           }}
         >
-          <Alert
-            type="info"
-            title="恢复该票在本主单下的有效关联并保留历史"
-            description="仅可选择原属本主单且已终止的订单；恢复时建立新关联并保留历史，不支持跨主单改配。服务端会复核所有受影响成员及版本。"
-            style={{ marginBottom: 12 }}
-          />
           <ProFormSearchableSelect
             name="orderId"
             label="选择空运订单"

@@ -21,7 +21,7 @@ import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import React, { useEffect, useRef, useState } from 'react';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
-import { ResponsiveTable as Table } from '@/components/ui';
+import { HintTip, ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { useAsyncGuard } from '@/hooks/useAsyncGuard';
 import { getRequestErrorMessage } from '@/requestErrorConfig';
@@ -463,7 +463,15 @@ function ReassignmentForm({
 
   return (
     <Modal
-      title={`订单整票改配 - ${orderNo || orderId}`}
+      title={
+        <>
+          {`订单整票改配 - ${orderNo || orderId}`}
+          <HintTip
+            title="改配说明"
+            content="改配操作将把当前订单完整切换到新航程或目标母单，同步更新船名航次、起运港/卸货港等航程要素。若目标母单已存在，将自动加入共享母单组。"
+          />
+        </>
+      }
       open
       onCancel={onClose}
       width={900}
@@ -476,14 +484,6 @@ function ReassignmentForm({
       okText="确认改配"
       cancelText="取消"
     >
-      <Alert
-        type="info"
-        showIcon
-        title="改配说明"
-        description="改配操作将把当前订单完整切换到新航程或目标母单，同步更新船名航次、起运港/卸货港等航程要素。若目标母单已存在，将自动加入共享母单组。"
-        style={{ marginBottom: 16 }}
-      />
-
       {previewError && (
         <Alert
           type="error"
