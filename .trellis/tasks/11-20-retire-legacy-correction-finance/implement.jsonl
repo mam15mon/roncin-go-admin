@@ -1,0 +1,7 @@
+{"file": ".trellis/spec/server/backend/order-fee-correction.md", "reason": "现行改单规则：先回退账务、冲回不建账"}
+{"file": ".trellis/spec/server/backend/finance-commission-lock.md", "reason": "月度累计提成与来源链归属"}
+{"file": ".trellis/spec/server/backend/finance-invoice-registration.md", "reason": "开票登记与发票关联费用"}
+{"file": ".trellis/spec/server/backend/database-guidelines.md", "reason": "Ent Schema、正式迁移与断言"}
+{"file": ".trellis/spec/web/frontend/finance-ledger-snapshots.md", "reason": "账单列表列与导出"}
+{"file": ".trellis/spec/domain/glossary.md", "reason": "更正冲回等术语"}
+{"file": ".trellis/spec/domain/error-catalog.md", "reason": "删除的错误码"}
