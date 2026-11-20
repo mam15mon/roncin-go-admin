@@ -1,0 +1,9 @@
+{"file": ".trellis/tasks/11-20-finance-draft-removal/prd.md", "reason": "父任务 K2-K4 金蝶式单据链规则"}
+{"file": ".trellis/tasks/11-20-netting-no-draft/design.md", "reason": "同账单结算后进先出共用判定"}
+{"file": ".trellis/tasks/archive/2026-11/11-19-bill-hard-delete/design.md", "reason": "物理删除与能力投影范本"}
+{"file": ".trellis/spec/server/backend/database-guidelines.md", "reason": "事务封装、锁序、迁移要求"}
+{"file": ".trellis/spec/server/backend/finance-bill-currency.md", "reason": "账单删除的核销依赖口径"}
+{"file": ".trellis/spec/server/backend/finance-invoice-registration.md", "reason": "发票修订的核销依赖"}
+{"file": ".trellis/spec/server/backend/order-fee-correction.md", "reason": "更正清偿覆盖校验"}
+{"file": ".trellis/spec/web/frontend/finance-ledger-snapshots.md", "reason": "核销台账操作列与筛选"}
+{"file": ".trellis/spec/domain/glossary.md", "reason": "核销术语"}

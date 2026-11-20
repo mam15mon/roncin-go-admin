@@ -1,124 +1,106 @@
 # 设计：对冲提交即生效与删除
 
+## 共用规则：同账单结算后进先出（K2）
+
+核销与对冲共用判定（本任务与 `11-20-verification-delete` 谁先实施谁建立，另一方复用）：
+
+```go
+// biz：LaterSettlementBlockers 返回在给定账单上晚于 (at, id) 的结算单号，用于删除阻断与原因投影。
+// data：latestSettlementsOnBills(ctx, client, billIDs) 一次查询核销分摊与对冲分摊，
+//       按 (生效时间, 来源 ID) 排序，取每张账单最晚的结算。
+```
+
+- 顺序键：（生效时间，来源 UUIDv7）。核销取核销单创建时间，对冲取对冲单创建时间，与结算投影事件时间同源。
+  现投影中对冲事件用 `ConfirmedAt`、并读取 `ReversedAt`（`data/finance_settlement_projection.go:69, 90`）；
+  去掉这些字段后改为 `CreatedAt`、不再有反转事件（即生效对冲的创建时间等于原确认时间）。
+- 只能删除每张相关账单上最晚的那笔结算，因此删除不会改变更早结算在账单行上的归属，无需重放比较。
+- 写入时在锁内重新判定；列表投影同口径批量计算（一次查询本页对冲涉及账单的最晚结算）。
+
 ## 契约（`server/api/finance/v1/settlement.proto`）
 
-- 删除 `rpc ConfirmNetting`、`rpc CancelNetting` 及其消息。
-- **保留** `rpc PreviewNetting`、`rpc CreateNetting`；`CreateNettingResponse` 返回已生效对冲。
-- 新增 `rpc DeleteNetting`：`DELETE /api/v1/finance/nettings/{id}?expectedVersion=`，请求 `id`、
-  `expected_version`；响应只含通用信封。权限复用 `system.finance.netting.reverse`（组织范围）。
-- `FinanceNettingStatus`：删除 `DRAFT = 1`、`CANCELLED = 3` 并 `reserved 1, 3`；保留 `CONFIRMED = 2`
-  （界面「已生效」）、`REVERSED = 4`。
-- `FinanceNetting`：删除 `cancelled_at(16)`、`cancellation_reason(17)` 并 reserved；新增 `bool can_delete`、
-  `string delete_blocked_reason`、`bool can_reverse`、`string reverse_blocked_reason`。
-- `confirmed_at(15)` 保留，语义为「生效时间」（= 创建事务时间）：月度提成申请候选按它取对冲归属日期
-  （`data/finance_commission_application_candidates.go:96-168`）。
-- 批量建账预览（NETTING 模式）每张账单新增 `netting_amount`、`available_after_netting`（字符串 decimal），
-  供工作台展示与校验。实施时先确认预览消息名（`PreviewBillBatch*`）。
-- 权限清单删除 `FinanceNettingConfirm`，`pnpm run generate:permission-keys`；迁移后权限同步自动删除清单外权限码
-  （`data/permission_manifest_sync.go:82`）。
+- 删除 `rpc ConfirmNetting`、`rpc CancelNetting`、`rpc ReverseNetting` 及消息。
+- 保留 `rpc PreviewNetting`、`rpc CreateNetting`；响应返回已生效对冲。
+- 新增 `rpc DeleteNetting`：`DELETE /api/v1/finance/nettings/{id}?expectedVersion=`；权限 `system.finance.netting.delete`。
+- 删除 `FinanceNettingStatus` 枚举与 `FinanceNetting.status(3)`；删除 `confirmed_at(15)`、`cancelled_at(16)`、
+  `cancellation_reason(17)`、`reversed_at(18)`、`reversal_reason(19)` 并 reserved；新增 `can_delete`、`delete_blocked_reason`。
+  `FinanceNettingAllocation.active` 删除并 reserved。列表状态筛选删除。
+- 批量建账预览（NETTING 模式）每组返回 `netting_amount`、`available_after_netting`（按 `groupKey`）。
+- 权限清单：删 `FinanceNettingConfirm`；`FinanceNettingReverse` 改名 `FinanceNettingDelete`（`system.finance.netting.delete`）；
+  `pnpm run generate:permission-keys`。迁移后权限同步自动删除清单外权限码（`data/permission_manifest_sync.go:82`），
+  原 reverse 权限的角色授予需在迁移中迁到 delete。
 
 ## 领域层（`internal/biz/finance_netting.go`）
 
-- 删除 `FinanceNettingDraft`、`FinanceNettingCancelled`；列表筛选只接受 `CONFIRMED / REVERSED`。
-- `Create`（对冲已有账单）：写 `CONFIRMED`，事务内调用生效内核（见数据层）；`planBatchFinanceNettings`
-  同样输出 `CONFIRMED`。本位币按建账时已固定的账单汇率计算。
+- 删除状态类型与常量、`Confirm`、`Cancel`、`Reverse`；新增 `Delete(ctx, orgIDs, actorID, id, expectedVersion)`。
+- `Create` 与 `planBatchFinanceNettings` 直接生成生效对冲；本位币按建账时已固定的账单汇率计算。
 - `ValidateFinanceNettingConfirmation` 改名 `ValidateFinanceNettingActivation`，口径不变。
-- 删除 `Confirm`、`Cancel`；新增 `Delete(ctx, orgIDs, actorID, id, expectedVersion)`。
-- 新增 `FinanceNettingCapabilities` 判定函数，列表/详情投影与删除写入共用。
-- 新增 `FinanceNettingDeletePreservesHistory(lines, events, nettingID) error`：用
-  `ProjectFinanceBillLineSettlements` 分别重放「全部事件」与「去掉本对冲事件」，比较其余每个
-  `AllocationID` 在各账单行上的贡献金额；任一不同、或去掉后重放报错，返回
-  `ErrFinanceNettingDeleteChangesHistory`（「后续结算依赖本对冲的抵扣顺序，请改用反冲」，元数据带依赖单号）。
+- 删除阻断复用 `LaterSettlementBlockers`。
 
 ## 数据层
 
 ### 生效内核（两条创建路径共用）
 
-生效内核 `activateFinanceNettings`，在创建事务内，接收已持有订单锁的账单和待写入的对冲计划：
+`activateFinanceNettings` 在创建事务内执行：
 
-1. 复用 `LockNettingBills` 按主键排序锁定参与账单。在插入任何本次对冲有效分摊前，
-   用锁内已有核销/对冲余额执行 `ValidateFinanceNettingActivation`；批量路径先写账单与明细，再校验待持久化的分摊。
-2. 校验通过后插入对冲（`CONFIRMED`、`confirmed_at/by`）及 `active=true` 分摊。独立 CreateNetting
-   插入后同事务复查幂等墓碑，命中时回滚；批次仍按批次头幂等重放。
+1. `LockNettingBills` 按主键排序锁定参与账单；在插入本次分摊前，用锁内已有核销/对冲余额执行
+   `ValidateFinanceNettingActivation`（批量路径先写账单与明细，再校验待持久化分摊）；
+2. 插入对冲与分摊；
 3. `validateFinanceCorrectionCoverages(billIDs)`；
-4. **完整结算重放校验**：对受影响全部订单调用 `loadCommissionEconomicProjection`（不论是否已有计提），
-   沿用 `reconcileCommissionEconomicSource` 中「无已计提仍需重放退款依赖」的语义
-   （`fee_correction_commission_source.go:111-119`）；
-5. `reconcileBillEconomics(...)` 处理已有计提的订单。触发种类：批量路径沿用 `BILL_BATCH_CREATE`；
-   `CreateNetting` 用新种类 `NETTING_CREATE`。`NETTING_CREATE` 从 `applyCommissionEconomicPlans`
-   「写 `source_netting_id`」分支（`fee_correction_commission.go:310`）移到「按父单原来源归属」分支
-   （`:312-314`）：新对冲触发的调整归属父提成原来源，不引用新对冲，因而不会因自身副作用无法删除。
-6. 写 `finance.netting.create` 审计。
+4. 写 `finance.netting.create` 审计。
 
-**修复说明**：原 `Confirm` 传 `NETTING_CONFIRM` 落入默认分支、`ECONOMIC_REALLOCATION` 却没有来源 ID，
-违反 `commission_adjustment_source_reallocation_check`（`fee_correction_commission.go:298` 写入时）导致整体回滚。
-去掉 Confirm 后该字面量消失，问题随之消除；补集成测试覆盖「订单已有提成 + 对冲产生经济调整」。
+提成已在前置任务中解耦，不再调用任何提成重算；原 `NETTING_CONFIRM` 缺来源导致回滚的缺陷随之消失。
 
 ### 批量建账（`data/finance_bill_batch.go`）
 
-- 对冲写入并生效必须在附带的发票登记、核销之前完成；核销余额校验（`finance_verification.go:283` 起已计入
-  有效对冲分摊）因此自然按抵扣后余额执行。
-- 预览计算每张账单 `netting_amount` 与 `available_after_netting`，与写入共用同一规划函数。批量路径按同方向下稳定的
-  `groupKey` 排序并分配，先前的临时或持久化账单 UUID 不参与分配排序。预览以 `groupKey` 返回金额，
-  写入在锁内复核分组令牌后用同一组键映射到最终账单 ID。独立已有账单对冲仍按已有账单主键分配。
-- 事务尾部原有 `reconcileBillEconomics(... BILL_BATCH_CREATE ...)` 保留，第 4 步完整重放在其前执行。
+- 对冲写入并生效在附带发票登记、核销之前；核销余额校验（`finance_verification.go:283` 起计入对冲分摊）
+  因此按抵扣后余额执行。
+- 预览与写入共用同一规划函数：同方向按稳定 `groupKey` 排序分配，账单 UUID 不参与排序；预览按 `groupKey` 返回金额，
+  写入在锁内复核分组令牌后映射到最终账单 ID。独立 `CreateNetting` 仍按已有账单主键分配。
+- 批次回放只返回仍存在的账单与对冲（沿用账单硬删除先例），不补建已删除对冲。
 
-### 服务端权限（`service/settlement_bill.go:340` 起、`service/settlement_netting.go`）
+### 服务端权限
 
-- NETTING 模式：在已解析的目标公司上追加校验 `access.FinanceNettingCreate`，不在范围内返回 `ErrPermissionDenied`。
-- `CreateNetting`：保持 `netting.create`；`DeleteNetting`：`netting.reverse`。
+- `service/settlement_bill.go:340` 起：NETTING 模式在已解析目标公司上追加校验 `access.FinanceNettingCreate`。
+- `CreateNetting`：`netting.create`；`DeleteNetting`：`netting.delete`。
 
 ### 删除（`data/finance_netting.go`）
 
-单个 `WithinTransaction` + `WithTx`：
+单个 `WithTx`：
 
-1. 解析分摊 → 账单 → 受影响订单；按现有反冲路径展开完整经济订单闭包，排序加锁并复核集合未变化；
-2. `ForUpdate` 锁对冲，比对版本（409），状态必须 `CONFIRMED`；
-3. 复核无提成/调整引用（存在返回 `FINANCE_NETTING_DELETE_BLOCKED`，元数据带单号）；
-4. 按主键排序锁定来源账单，加载其全部账单行与结算事件（核销、对冲分摊及反转时间，复用
-   `data/finance_settlement_projection.go` 的加载函数），执行 `FinanceNettingDeletePreservesHistory`；
-5. 删除分摊 → 对冲，核对删除行数；写幂等墓碑（`resource_type=NETTING`，D11）；
-6. `validateFinanceCorrectionCoverages(billIDs)`；完整结算重放校验；`reconcileBillEconomics`，触发种类
-   `NETTING_DELETE`，放入「按父单原来源归属」分支（不得写已删除对冲的 `source_netting_id`）；
-7. 写 `finance.netting.delete` 审计（对冲号、组织、操作人）。
-
-### 能力投影
-
-- `can_delete`：满足删除三项条件；列表按页批量查询提成/调整引用与结算事件，避免 N+1。重放比较代价较高，
-  若列表性能不可接受，列表仅按「无引用 + 来源账单行上无晚于本对冲的事件」做保守投影，写入时仍做精确重放。
-- `can_reverse`：`CONFIRMED`。无引用时反冲与删除都可用，界面以删除为主操作、反冲收进更多菜单。
+1. `ForUpdate` 锁对冲，比对版本（409）；
+2. 按主键排序锁定涉及账单；查询这些账单上的最晚结算，若有晚于本对冲的，返回
+   `FINANCE_NETTING_DELETE_BLOCKED`（元数据带阻断单号）；
+3. 删除分摊 → 对冲，核对行数；
+4. `validateFinanceCorrectionCoverages(billIDs)`（删除后覆盖仍须成立，否则回滚并提示先删依赖的更正结算）；
+5. 写 `finance.netting.delete` 审计（摘要见 PRD）。
 
 ### 其他清理
 
-- `finance_bill_write.go:386-389, 485-487, 568-574`：去掉 DRAFT 对冲分支；阻断文案按对冲能力给「删除」或「反冲」。
-- 各处 `nettingent.StatusDRAFT/CANCELLED` 过滤逐一清理（`grep -rn 'nettingent.Status\|financenettingent.Status' server/internal/data`）。
-- `server/cmd/sync-dev/main.go:1839`：注入对冲改为生效（分摊 active、本位币、`confirmed_at`）。
+- `finance_bill_write.go:386-389, 485-487, 568-574`：去掉对冲状态与 `active` 分支；阻断文案「请先删除对冲 X」。
+- 各处对冲状态与分摊 `active` 过滤逐一删除（`grep -rn 'nettingent.Status\|financenettingent.Status\|financenettingallocationent.Active' server/internal/data`），
+  包括核销余额、账单投影、发票修订依赖、工作台、报表。
 
 ## Ent Schema 与迁移
 
-- `schema/finance_netting.go`：`status` 枚举改 `CONFIRMED / REVERSED`，去默认值；删除 `cancelled_at / cancelled_by /
-  cancellation_reason` 与 `cancelled_by_user` 边；`user.go` 去反向边。
-- 本子任务一次建立 D11 墓碑表，新增 `schema/finance_deleted_idempotency_key.go`。
-- 新迁移 `server/migrations/<链尾时间>_finance_netting_no_draft.sql`（单事务）：
-  1. 在迁移事务内先阻止相关表的并发写入，再复核待删集合。空库无待删记录可继续；非空时仅允许 PRD 第 11 条已授权的开发种子：
-     同一 UUID、单号、组织、DRAFT 状态、种子键和请求指纹，两条分摊的账单、方向、金额与 active 标记均符合核对结果，
-     无提成或调整引用。任何额外 DRAFT/CANCELLED 或目标漂移均 `RAISE EXCEPTION`，不提交任何删除。
-     只按已核对的 ID 删除两条分摊和一张对冲，核对行数；该开发种子由 sync-dev 直写，无独立创建请求重放。
-     重建演示对冲使用新单号、新键，先复核两张账单及明细、可用余额，避免覆盖迁移后的其他结算；
-  2. 删除取消相关 CHECK、外键、列；状态 CHECK 收紧；去列默认值。
-  以 `20261119100000_finance_bill_hard_delete.sql` 为范本，执行前在开发库核对约束名与目标记录（当前 1 张 DRAFT）。
+- `schema/finance_netting.go`：删除 `status`、`confirmed_*`、`cancelled_*`、`reversed_*` 字段与用户边；
+  `schema/finance_netting_allocation.go` 删除 `active`；`user.go` 去反向边。
+- 迁移 `<链尾时间>_finance_netting_no_draft.sql`（单事务）：
+  1. 锁相关表后复核待删集合：空库无待删可继续；非空时只允许 `NT26090001`（同一 UUID、单号、组织、种子键、
+     两条分摊的账单/方向/金额）与已授权的那张 `REVERSED` 对冲；任何额外记录或目标漂移 `RAISE EXCEPTION`；
+  2. 按 ID 删除上述对冲的分摊与对冲，核对行数；
+  3. 断言剩余分摊全部 `active = true`，然后删除 `active` 列、状态及确认/取消/反冲相关列、CHECK、外键；
+  4. 把持有 `system.finance.netting.reverse` 的角色授予迁到 `system.finance.netting.delete`。
+  以 `20261119100000_finance_bill_hard_delete.sql` 为范本，先用隔离库验证，再对开发库执行。
 
 ## 前端
 
-- `web/src/pages/finance/nettings/index.tsx`：去掉确认/取消；操作列「删除」（主）与「反冲」，按服务端能力置灰 +
-  悬停原因；删除二次确认不填原因；状态映射、筛选、统计卡（「已确认」→「已生效」）、`ledgerExport.ts` 同步。
+- `web/src/pages/finance/nettings/index.tsx`：去掉状态列、状态筛选、确认/取消/反冲；操作列「删除」，按 `canDelete` 置灰
+  + 悬停原因；二次确认不填原因；统计卡与 `ledgerExport.ts` 同步。
 - `web/src/features/finance/bill-creation/`：NETTING 模式逐张展示「账单金额 / 对冲抵扣 / 可核销余额」；
-  `billWorkbenchHelpers.ts:368` 的组合计校验改为按账单、以预览返回的 `availableAfterNetting` 为上限；
-  成功提示按实际返回的状态和笔数生成；旧批次回放若无对冲记录，只展示剩余账单。
-- 账单详情/列表中对冲依赖提示按新文案展示。
+  `billWorkbenchHelpers.ts:368` 的组合计校验改为按组、以预览返回的 `availableAfterNetting` 为上限；成功提示按实际返回生成。
+- 账单详情/列表中对冲依赖文案改为「删除对冲」。
 
 ## 规范同步
 
 `glossary.md`（对冲条）、`error-catalog.md`、`finance-ledger-snapshots.md`、`finance-bill-currency.md`、
-`finance-commission-lock.md`（触发种类与归属分支）、`order-fee-correction.md`（清偿对冲直接生效）、
-`database-guidelines.md`（若列出对冲状态）。
+`order-fee-correction.md`（清偿对冲直接生效、按后进先出撤销）、`database-guidelines.md`（结算后进先出删除规则）。

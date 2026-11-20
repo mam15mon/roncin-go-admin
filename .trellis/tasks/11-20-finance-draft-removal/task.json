@@ -21,7 +21,8 @@
   "children": [
     "11-20-netting-no-draft",
     "11-20-cashflow-no-draft",
-    "11-20-commission-no-draft"
+    "11-20-commission-monthly-cumulative",
+    "11-20-verification-delete"
   ],
   "parent": null,
   "relatedFiles": [],

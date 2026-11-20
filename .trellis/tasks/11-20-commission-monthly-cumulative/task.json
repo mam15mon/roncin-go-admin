@@ -1,8 +1,8 @@
 {
-  "id": "commission-no-draft",
-  "name": "commission-no-draft",
-  "title": "提成生成即生效与删除",
-  "description": "手工提成与手工调整生成即确认；未发放提成取消改为删除；申请路径草稿改为待审批",
+  "id": "commission-monthly-cumulative",
+  "name": "commission-monthly-cumulative",
+  "title": "提成改为月度累计结算",
+  "description": "提成不再按核销/对冲逐条实时重算：月度申请按累计应得减已批准结算，负数下期扣，提供本月预估",
   "status": "planning",
   "dev_type": null,
   "scope": null,

@@ -1,0 +1,9 @@
+{"file": ".trellis/tasks/11-20-finance-draft-removal/prd.md", "reason": "父任务 K6 与提成月度累计决定"}
+{"file": ".trellis/tasks/11-20-finance-draft-removal/research/commission-model-evaluation.md", "reason": "现状机制、复杂度来源与方案对比"}
+{"file": ".trellis/spec/adr/0014-monthly-commission-application.md", "reason": "月度申请提交月与截止日语义"}
+{"file": ".trellis/spec/server/backend/finance-commission-lock.md", "reason": "现有实时重算约束（待拆除与改写）、不含税口径"}
+{"file": ".trellis/spec/server/backend/commission-scheme-assignment.md", "reason": "方案员工分配与按日期解析"}
+{"file": ".trellis/spec/server/backend/operating-company-commission-attribution.md", "reason": "订单提成归属"}
+{"file": ".trellis/spec/server/backend/workbench-todos.md", "reason": "工作台提成卡"}
+{"file": ".trellis/spec/server/backend/database-guidelines.md", "reason": "事务封装、锁序、迁移要求"}
+{"file": ".trellis/spec/domain/glossary.md", "reason": "提成、月度申请术语"}
