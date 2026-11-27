@@ -187,4 +187,32 @@ describe('BillDetailModal 账单详情', () => {
     expect(screen.queryByText('编辑账单信息')).not.toBeInTheDocument();
     await act(async () => {});
   });
+
+  it('满足直达核销条件时展示去核销按钮并回调当前账单', async () => {
+    const onVerify = vi.fn();
+    const detail = { id: 'bill-verify', billNo: 'BILL-VERIFY', lines: [] };
+    const view = renderWithApp(
+      <BillDetailModal
+        open
+        loading={false}
+        onClose={vi.fn()}
+        detail={detail}
+        canVerify
+        onVerify={onVerify}
+      />,
+    );
+    fireEvent.click(screen.getByText('去核销'));
+    expect(onVerify).toHaveBeenCalledWith(detail);
+    view.rerender(
+      <BillDetailModal
+        open
+        loading={false}
+        onClose={vi.fn()}
+        detail={detail}
+        onVerify={onVerify}
+      />,
+    );
+    expect(screen.queryByText('去核销')).not.toBeInTheDocument();
+    await act(async () => {});
+  });
 });

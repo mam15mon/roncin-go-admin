@@ -54,7 +54,10 @@ vi.mock('@/services/roncin/settlementService', () => ({
     .fn()
     .mockResolvedValue({ data: [], total: '0', matchedSummary: {} }),
 }));
-vi.mock('./VerificationWorkbench', () => ({ default: () => null }));
+vi.mock('@/features/finance/verification-workbench', () => ({
+  VerificationWorkbench: () => null,
+  default: () => null,
+}));
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -1,7 +1,7 @@
 import { CloseCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ProFormDatePicker, ProFormText } from '@ant-design/pro-components';
-import { App, Form, Space, Tag } from 'antd';
+import { App, Button, Form, Space, Tag } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import React, { useRef, useState } from 'react';
 import { useInitialState } from '@/app/AppProvider';
@@ -37,10 +37,18 @@ import {
   useLedgerSelectionScope,
 } from '@/features/finance/ledger-summary';
 import { searchFinanceSettlementPartnerOptions } from '@/features/finance/settlement-party-options';
-import { getCurrencyOptions } from '@/features/master-data/currencies';
+import {
+  VerificationWorkbench,
+  type VerificationWorkbenchInitialContext,
+} from '@/features/finance/verification-workbench';
+import {
+  fetchCurrencyOptions,
+  getCurrencyOptions,
+} from '@/features/master-data/currencies';
 import {
   PartnerQuickCreateSelect,
   PartnerSelectOptionTags,
+  searchPartnerOptions,
 } from '@/features/partners';
 import {
   settlementServiceCreateCashflow,
@@ -63,6 +71,9 @@ import { cashflowExportColumns } from './ledgerExport';
 type CashflowLedgerFilterParams = {
   keyword?: string;
   direction?: string;
+  onlyUnverified?: string;
+  settlementPartyId?: string;
+  currency?: string;
 };
 
 type Values = {
@@ -87,6 +98,9 @@ const decimalRule = {
 const filterFields: FilterSettingsField[] = [
   { name: 'keyword', label: '综合搜索', defaultVisible: true },
   { name: 'direction', label: '收付方向', defaultVisible: true },
+  { name: 'onlyUnverified', label: '待分配状态', defaultVisible: true },
+  { name: 'settlementPartyId', label: '结算单位', defaultVisible: true },
+  { name: 'currency', label: '原币币种', defaultVisible: false },
 ];
 
 export default function FinanceCashflowsPage() {
@@ -120,6 +134,10 @@ export default function FinanceCashflowsPage() {
   const actionRef = useRef<ActionType | undefined>(undefined);
   const [form] = Form.useForm<Values>();
   const [open, setOpen] = useState(false);
+  const [verifyContext, setVerifyContext] =
+    useState<VerificationWorkbenchInitialContext>();
+  const [verifyOpen, setVerifyOpen] = useState(false);
+  const verifyAfterSaveRef = useRef(false);
   // 未知结果关闭重开仍保留意图键；只在服务端确认成功后移除对应意图。
   const createIntentKeys = useRef(new Map<string, string>());
   const createSession = useRef(0);
@@ -158,6 +176,32 @@ export default function FinanceCashflowsPage() {
       .join(' / ') || '-';
 
   const reload = () => actionRef.current?.reload();
+  const openVerificationForCashflow = (cashflow: API.FinanceCashflow) => {
+    if (
+      !organizationId ||
+      !hasCompanyScope ||
+      cashflow.organizationId !== organizationId
+    ) {
+      message.warning('所选流水不属于当前公司，不能发起核销');
+      return;
+    }
+    const direction =
+      cashflow.direction === 'RECEIVABLE' || cashflow.direction === 'PAYABLE'
+        ? cashflow.direction
+        : undefined;
+    if (!direction || !cashflow.settlementPartyId || !cashflow.currency) {
+      message.warning('流水缺少核销所需的方向、结算单位或币种');
+      return;
+    }
+    setVerifyContext({
+      direction,
+      settlementPartyId: cashflow.settlementPartyId,
+      settlementPartyName: cashflow.settlementPartyName,
+      currency: cashflow.currency,
+      initialCashflows: [cashflow],
+    });
+    setVerifyOpen(true);
+  };
   const cashflowActions = makeVersionActions<API.FinanceCashflow>(
     { modal, message },
     getModalOwnerSignal,
@@ -215,6 +259,36 @@ export default function FinanceCashflowsPage() {
         { value: 'RECEIVABLE', label: '收款' },
         { value: 'PAYABLE', label: '付款' },
       ],
+    },
+    {
+      name: 'onlyUnverified',
+      label: '待分配状态',
+      type: 'select',
+      placeholder: '全部',
+      options: [{ value: 'true', label: '仅看待分配' }],
+    },
+    {
+      name: 'settlementPartyId',
+      label: '结算单位',
+      type: 'searchable-select',
+      placeholder: '输入名称/全拼搜索结算单位',
+      requestKey: [hasCompanyScope],
+      request: ({ keyWords, signal }) =>
+        hasCompanyScope
+          ? searchPartnerOptions(
+              keyWords,
+              {},
+              { signal, skipErrorHandler: true },
+            )
+          : Promise.resolve([]),
+    },
+    {
+      name: 'currency',
+      label: '原币币种',
+      type: 'searchable-select',
+      placeholder: '全部币种',
+      request: ({ signal }) =>
+        fetchCurrencyOptions({ signal, skipErrorHandler: true }),
     },
   ];
 
@@ -367,28 +441,45 @@ export default function FinanceCashflowsPage() {
       title: '操作',
       valueType: 'option',
       fixed: 'right',
-      width: 150,
-      render: (_, r) =>
-        access.canUpdateFinanceCashflows &&
-        access.canOperateOrganization(r.organizationId) ? (
-          <AsyncPopconfirm
-            title={`删除资金流水 ${r.flowNo || ''}？`}
-            onConfirm={() => deleteCashflow(r)}
-            disabled={!r.canDelete}
-          >
+      width: 170,
+      render: (_, r) => {
+        const inOrg = access.canOperateOrganization(r.organizationId);
+        const canVerifyRow =
+          Boolean(access.canCreateFinanceVerifications) &&
+          inOrg &&
+          Number(r.unverifiedAmount || 0) > 0;
+        const canDeleteRow = Boolean(access.canUpdateFinanceCashflows) && inOrg;
+        return [
+          canVerifyRow ? (
             <RowAction
-              danger
-              icon={<CloseCircleOutlined />}
-              disabledReason={
-                r.canDelete
-                  ? undefined
-                  : r.deleteBlockedReason || '流水已被核销引用'
-              }
+              key="verify"
+              onClick={() => openVerificationForCashflow(r)}
             >
-              删除
+              去核销
             </RowAction>
-          </AsyncPopconfirm>
-        ) : null,
+          ) : null,
+          canDeleteRow ? (
+            <AsyncPopconfirm
+              key="delete"
+              title={`删除资金流水 ${r.flowNo || ''}？`}
+              onConfirm={() => deleteCashflow(r)}
+              disabled={!r.canDelete}
+            >
+              <RowAction
+                danger
+                icon={<CloseCircleOutlined />}
+                disabledReason={
+                  r.canDelete
+                    ? undefined
+                    : r.deleteBlockedReason || '流水已被核销引用'
+                }
+              >
+                删除
+              </RowAction>
+            </AsyncPopconfirm>
+          ) : null,
+        ];
+      },
     },
   ];
 
@@ -455,12 +546,17 @@ export default function FinanceCashflowsPage() {
         }}
         request={async (p) => {
           if (!hasCompanyScope) return { data: [], success: false, total: 0 };
+          const filters = queryState.snapshotRef.current.filters;
           const r = await settlementServiceListCashflows(
             {
               page: p.current,
               pageSize: p.pageSize,
-              keyword: queryState.snapshotRef.current.filters.keyword,
-              direction: queryState.snapshotRef.current.filters.direction,
+              keyword: filters.keyword,
+              direction: filters.direction,
+              onlyUnverified:
+                filters.onlyUnverified === 'true' ? true : undefined,
+              settlementPartyId: filters.settlementPartyId || undefined,
+              currency: filters.currency || undefined,
               organizationId,
             },
             { skipErrorHandler: true },
@@ -476,13 +572,32 @@ export default function FinanceCashflowsPage() {
       />
       <GuardedModalForm<Values>
         title="登记资金流水"
-        submitter={{ searchConfig: { submitText: '保存' } }}
+        submitter={{
+          searchConfig: { submitText: '保存' },
+          render: (_props, dom) => [
+            ...dom,
+            ...(access.canCreateFinanceVerifications
+              ? [
+                  <Button
+                    key="save-and-verify"
+                    onClick={() => {
+                      verifyAfterSaveRef.current = true;
+                      form.submit();
+                    }}
+                  >
+                    保存并去核销
+                  </Button>,
+                ]
+              : []),
+          ],
+        }}
         open={open}
         form={form}
         width={760}
         modalProps={{
           destroyOnHidden: true,
           onCancel: () => {
+            verifyAfterSaveRef.current = false;
             createSession.current += 1;
             setOpen(false);
           },
@@ -493,7 +608,12 @@ export default function FinanceCashflowsPage() {
           transactionDate: dayjs().startOf('day'),
           paymentMethod: 'BANK_TRANSFER',
         }}
+        onFinishFailed={() => {
+          verifyAfterSaveRef.current = false;
+        }}
         onFinish={async (v) => {
+          const shouldVerify = verifyAfterSaveRef.current;
+          verifyAfterSaveRef.current = false;
           if (
             !organizationId ||
             !hasCompanyScope ||
@@ -523,6 +643,9 @@ export default function FinanceCashflowsPage() {
             message.success('资金流水已保存并生效，可用于核销');
             setOpen(false);
             reload();
+            if (shouldVerify && access.canCreateFinanceVerifications) {
+              openVerificationForCashflow(response.data);
+            }
             return true;
           } catch (e) {
             if (owner.aborted || session !== createSession.current)
@@ -699,6 +822,16 @@ export default function FinanceCashflowsPage() {
           maxLength={500}
         />
       </GuardedModalForm>
+
+      <VerificationWorkbench
+        open={verifyOpen}
+        initialContext={verifyContext}
+        onClose={() => {
+          setVerifyOpen(false);
+          setVerifyContext(undefined);
+        }}
+        onCreated={reload}
+      />
     </>
   );
 }

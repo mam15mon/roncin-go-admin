@@ -30,11 +30,16 @@ import {
   billInvoiceProgressMeta,
   billSettlementProgressMeta,
 } from '@/features/finance/bill-status';
+import { InvoiceRegistrationModal } from '@/features/finance/invoice-registration';
 import {
   billLedgerSummaryConfig,
   mapMatchedSummary,
   useLedgerSelectionScope,
 } from '@/features/finance/ledger-summary';
+import {
+  VerificationWorkbench,
+  type VerificationWorkbenchInitialContext,
+} from '@/features/finance/verification-workbench';
 import { fetchCurrencyOptions } from '@/features/master-data/currencies';
 import { searchPartnerOptions } from '@/features/partners';
 import {
@@ -54,6 +59,11 @@ import { formatAmount, trimDecimal } from '@/utils/format';
 import { makeVersionActions } from '@/utils/versionActions';
 import BillDetailModal from './components/BillDetailModal';
 import BillEditModal from './components/BillEditModal';
+import {
+  canRegisterInvoiceForBills,
+  canVerifyBills,
+  canVerifySingleBill,
+} from './components/billActionGuards';
 import { getFinanceBillColumns } from './components/billColumns';
 import type { BillFormValues } from './components/billConstants';
 
@@ -150,6 +160,13 @@ export default function FinanceBillsPage() {
   const editSession = useRef(0);
   const queryClient = useQueryClient();
   const [detailId, setDetailId] = useState<string>();
+  const [batchInvoiceBills, setBatchInvoiceBills] = useState<
+    API.FinanceBill[]
+  >([]);
+  const [batchInvoiceOpen, setBatchInvoiceOpen] = useState(false);
+  const [verifyContext, setVerifyContext] =
+    useState<VerificationWorkbenchInitialContext>();
+  const [verifyOpen, setVerifyOpen] = useState(false);
   const detailQuery = useQuery({
     queryKey: ['finance', 'bill-detail', { id: detailId }],
     enabled: hasCompanyScope && Boolean(detailId),
@@ -523,6 +540,72 @@ export default function FinanceBillsPage() {
     },
   ];
 
+  const openBatchInvoice = async (rows: API.FinanceBill[]) => {
+    const check = canRegisterInvoiceForBills(rows, organizationId);
+    if (!check.ok) {
+      message.warning(check.reason);
+      return;
+    }
+    try {
+      const responses = await Promise.all(
+        check.bills.map((bill) =>
+          settlementServiceGetBill({ id: bill.id as string }),
+        ),
+      );
+      const fullBills = responses
+        .map((response) => response?.data)
+        .filter((bill): bill is API.FinanceBill => Boolean(bill?.id));
+      if (fullBills.length !== check.bills.length) {
+        message.error('账单明细未完整加载，请刷新后重试');
+        return;
+      }
+      const recheck = canRegisterInvoiceForBills(fullBills, organizationId);
+      if (!recheck.ok) {
+        message.warning(recheck.reason);
+        return;
+      }
+      setBatchInvoiceBills(recheck.bills);
+      setBatchInvoiceOpen(true);
+    } catch (error) {
+      message.error(getErrorMessage(error, '加载账单明细失败'));
+    }
+  };
+
+  const openVerificationWithBills = (rows: API.FinanceBill[]) => {
+    const check = canVerifyBills(rows, organizationId);
+    if (!check.ok) {
+      message.warning(check.reason);
+      return;
+    }
+    setVerifyContext(check.context);
+    setVerifyOpen(true);
+  };
+
+  const detailVerifyCheck = canVerifySingleBill(detail, organizationId);
+
+  const batchActions = [
+    ...(access.canCreateFinanceInvoices && hasCompanyScope
+      ? [
+          {
+            key: 'register-invoice',
+            label: '登记发票',
+            onClick: (_keys: React.Key[], rows: API.FinanceBill[]) =>
+              void openBatchInvoice(rows),
+          },
+        ]
+      : []),
+    ...(access.canCreateFinanceVerifications && hasCompanyScope
+      ? [
+          {
+            key: 'verify-bills',
+            label: '去核销',
+            onClick: (_keys: React.Key[], rows: API.FinanceBill[]) =>
+              openVerificationWithBills(rows),
+          },
+        ]
+      : []),
+  ];
+
   const columns = getFinanceBillColumns({
     access,
     onOpenDetail: openDetail,
@@ -594,6 +677,7 @@ export default function FinanceBillsPage() {
         }
         primaryActionIcon={<PlusOutlined />}
         onPrimaryAction={openCreate}
+        batchActions={batchActions.length > 0 ? batchActions : undefined}
         summaryConfig={billLedgerSummaryConfig}
         selectionScope={selectionScope}
         onAcceptedSnapshot={(snapshot) => {
@@ -692,7 +776,18 @@ export default function FinanceBillsPage() {
           access.canOperateOrganization(detail?.organizationId)
         }
         onEdit={openEdit}
+        canVerify={
+          access.canCreateFinanceVerifications &&
+          hasCompanyScope &&
+          detailVerifyCheck.ok
+        }
+        onVerify={(bill) => openVerificationWithBills([bill])}
         onRegistrationUpdated={() => {
+          if (detail) void openDetail(detail);
+          void actionRef.current?.reload();
+        }}
+        onSettlementChanged={() => {
+          void queryClient.invalidateQueries({ queryKey: ['finance'] });
           if (detail) void openDetail(detail);
           void actionRef.current?.reload();
         }}
@@ -724,6 +819,33 @@ export default function FinanceBillsPage() {
               }
             : undefined
         }
+      />
+
+      <InvoiceRegistrationModal
+        open={batchInvoiceOpen}
+        onOpenChange={(nextOpen) => {
+          setBatchInvoiceOpen(nextOpen);
+          if (!nextOpen) setBatchInvoiceBills([]);
+        }}
+        bills={batchInvoiceBills}
+        onSuccess={() => {
+          void queryClient.invalidateQueries({ queryKey: ['finance'] });
+          reload();
+        }}
+      />
+
+      <VerificationWorkbench
+        open={verifyOpen}
+        initialContext={verifyContext}
+        onClose={() => {
+          setVerifyOpen(false);
+          setVerifyContext(undefined);
+        }}
+        onCreated={() => {
+          void queryClient.invalidateQueries({ queryKey: ['finance'] });
+          if (detail) void openDetail(detail);
+          reload();
+        }}
       />
     </>
   );

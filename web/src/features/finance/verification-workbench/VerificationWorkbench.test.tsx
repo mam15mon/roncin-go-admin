@@ -820,4 +820,100 @@ describe('核销创建工作台组织候选', () => {
     expect(second.allocations).toEqual([...first.allocations].reverse());
     expect(second.idempotencyKey).toBe(first.idempotencyKey);
   });
+
+  it('带上下文预填打开时自动锁定作用域与预选单据，切换单位清空并拒绝外公司来源', async () => {
+    const prefilledBill: API.FinanceBill = {
+      id: 'bill-a',
+      billNo: 'BILL-A',
+      direction: 'PAYABLE',
+      settlementPartyId: 'party-organization-a',
+      settlementPartyName: '结算单位 organization-a',
+      currency: 'USD',
+      unverifiedAmount: '10',
+      organizationId: 'organization-a',
+    };
+    const prefilledCashflow: API.FinanceCashflow = {
+      id: 'cashflow-a',
+      flowNo: 'FLOW-A',
+      direction: 'PAYABLE',
+      settlementPartyId: 'party-organization-a',
+      settlementPartyName: '结算单位 organization-a',
+      currency: 'USD',
+      unverifiedAmount: '10',
+      organizationId: 'organization-a',
+    };
+    renderWithClient(
+      <App>
+        <VerificationWorkbench
+          open
+          onClose={vi.fn()}
+          onCreated={vi.fn()}
+          initialContext={{
+            direction: 'PAYABLE',
+            settlementPartyId: 'party-organization-a',
+            settlementPartyName: '结算单位 organization-a (PARTY)',
+            currency: 'USD',
+            initialBills: [prefilledBill],
+            initialCashflows: [prefilledCashflow],
+          }}
+        />
+      </App>,
+    );
+
+    await waitFor(() =>
+      expect(serviceMocks.candidateFixture).toHaveBeenCalledWith(
+        expect.objectContaining({
+          organizationId: 'organization-a',
+          direction: 'PAYABLE',
+          settlementPartyId: 'party-organization-a',
+          currency: 'USD',
+        }),
+      ),
+    );
+    expect(await screen.findByText('FLOW-A')).toBeInTheDocument();
+    const cashRow = screen.getByText('FLOW-A').closest('tr');
+    const billRow = screen.getByText('BILL-A').closest('tr');
+    if (!cashRow || !billRow) throw new Error('候选表格行不存在');
+    expect(within(cashRow).getByRole('checkbox')).toBeChecked();
+    expect(within(billRow).getByRole('checkbox')).toBeChecked();
+
+    fireEvent.click(screen.getByRole('button', { name: /按余额自动分配/ }));
+    expect(screen.getByLabelText('第 1 行核销金额')).toHaveValue('10.00000000');
+
+    // 切换方向清空已选和分配
+    fireEvent.change(screen.getByLabelText('核销方向'), {
+      target: { value: 'RECEIVABLE' },
+    });
+    await waitFor(() =>
+      expect(screen.queryByLabelText('第 1 行核销金额')).not.toBeInTheDocument(),
+    );
+
+    // 外公司来源应被拒绝，不预填也不覆盖当前公司
+    renderWithClient(
+      <App>
+        <VerificationWorkbench
+          open
+          onClose={vi.fn()}
+          onCreated={vi.fn()}
+          initialContext={{
+            direction: 'RECEIVABLE',
+            settlementPartyId: 'party-organization-b',
+            settlementPartyName: '结算单位 B',
+            currency: 'CNY',
+            initialBills: [
+              {
+                ...prefilledBill,
+                id: 'bill-b',
+                organizationId: 'organization-b',
+              },
+            ],
+          }}
+        />
+      </App>,
+    );
+    expect(
+      screen.getAllByText('请先选择结算单位，再选择同方向、同币种的资金与账单')
+        .length,
+    ).toBeGreaterThan(0);
+  });
 });

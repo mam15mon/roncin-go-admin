@@ -75,11 +75,23 @@ import {
   verificationSelectedSnapshots,
 } from './verification-candidates';
 
-type Props = {
+export type VerificationWorkbenchInitialContext = {
+  direction: 'RECEIVABLE' | 'PAYABLE';
+  settlementPartyId: string;
+  settlementPartyName?: string;
+  currency: string;
+  initialBills?: API.FinanceBill[];
+  initialCashflows?: API.FinanceCashflow[];
+};
+
+export type VerificationWorkbenchProps = {
   open: boolean;
   onClose: () => void;
   onCreated: () => void;
+  initialContext?: VerificationWorkbenchInitialContext;
 };
+
+type Props = VerificationWorkbenchProps;
 
 const SHORTFALL_ID = 'new-shortfall-cashflow';
 
@@ -106,10 +118,27 @@ const VERIFICATION_WORKBENCH_QUERY_BASE = [
   'verification-workbench',
 ] as const;
 
-export default function VerificationWorkbench({
+export default function VerificationWorkbench(props: Props) {
+  const { initialState } = useInitialState();
+  const userId = initialState?.currentUser?.id ?? '';
+  const organizationId = initialState?.currentUser?.currentOrganization?.id ?? '';
+  if (!props.open) return null;
+  const ctxKey = props.initialContext
+    ? `${props.initialContext.direction}:${props.initialContext.settlementPartyId}:${props.initialContext.currency}:${(props.initialContext.initialBills ?? []).map((item) => item.id).join(',')}:${(props.initialContext.initialCashflows ?? []).map((item) => item.id).join(',')}`
+    : '';
+  return (
+    <VerificationSession
+      key={`${userId}:${organizationId}:${ctxKey}`}
+      {...props}
+    />
+  );
+}
+
+function VerificationSession({
   open,
   onClose,
   onCreated,
+  initialContext,
 }: Props) {
   const { markDirty, resetDirty } = useUnsavedChangesGuard({ enabled: open });
   const { message } = App.useApp();
@@ -120,20 +149,44 @@ export default function VerificationWorkbench({
     Boolean(initialState?.currentUser?.id) &&
     access.canCreateFinanceVerifications &&
     access.canOperateOrganization(organizationId);
-  const [scope, setScope] = useState<Scope>({
-    direction: 'RECEIVABLE',
-    currency: 'CNY',
+  const hasForeignInitialSource = Boolean(
+    initialContext &&
+      ((initialContext.initialBills ?? []).some(
+        (item) => item.organizationId !== organizationId,
+      ) ||
+        (initialContext.initialCashflows ?? []).some(
+          (item) => item.organizationId !== organizationId,
+        )),
+  );
+  const effectiveInitialContext =
+    initialContext && !hasForeignInitialSource ? initialContext : undefined;
+  const [scope, setScope] = useState<Scope>(() => ({
+    direction: effectiveInitialContext?.direction ?? 'RECEIVABLE',
+    settlementPartyId: effectiveInitialContext?.settlementPartyId,
+    currency: effectiveInitialContext?.currency ?? 'CNY',
     verificationDate: dayjs(),
-  });
+  }));
   // 结算单位关键字搜索态：输入即收敛进 queryKey，竞态由库按 key 收敛。
   const [partnerKeyword, setPartnerKeyword] = useState('');
   // 关键字过滤后仍保留在展示列表头的当前选中结算单位（保持 label 可见）。
-  const [selectedPartyOption, setSelectedPartyOption] =
-    useState<SelectOption>();
+  const [selectedPartyOption, setSelectedPartyOption] = useState<
+    SelectOption | undefined
+  >(() =>
+    effectiveInitialContext?.settlementPartyId
+      ? {
+          value: effectiveInitialContext.settlementPartyId,
+          label:
+            effectiveInitialContext.settlementPartyName ||
+            effectiveInitialContext.settlementPartyId,
+        }
+      : undefined,
+  );
   const [selectedCashflows, setSelectedCashflows] = useState<
     API.FinanceCashflow[]
-  >([]);
-  const [selectedBills, setSelectedBills] = useState<API.FinanceBill[]>([]);
+  >(() => effectiveInitialContext?.initialCashflows ?? []);
+  const [selectedBills, setSelectedBills] = useState<API.FinanceBill[]>(
+    () => effectiveInitialContext?.initialBills ?? [],
+  );
   const selectedCashflowIds = selectedCashflows.map(
     (item) => item.id as string,
   );
@@ -297,19 +350,18 @@ export default function VerificationWorkbench({
     [candidateScope, open, canOperate],
   );
 
-  // 作用域任一维度变化（含关闭弹窗）即清空勾选与分配，旧选择不跨作用域残留。
   useEffect(() => {
+    if (hasForeignInitialSource) {
+      message.warning('所选来源不属于当前公司，不能带入核销');
+    }
+  }, [hasForeignInitialSource, message]);
+
+  const resetScopeSelections = () => {
     setSelectedCashflows([]);
     setSelectedBills([]);
     setAllocations([]);
     setShortfallEnabled(false);
-  }, [
-    open,
-    organizationId,
-    scope.direction,
-    scope.settlementPartyId,
-    scope.currency,
-  ]);
+  };
 
   // 关键字过滤后把当前选中项拼回展示列表头，保持 Select 回显 label 不退化为 ID。
   const partnerOptions = useMemo(() => {
@@ -630,6 +682,7 @@ export default function VerificationWorkbench({
               ]}
               onChange={(direction) => {
                 invalidateSubmitSession();
+                resetScopeSelections();
                 setScope((value) => ({ ...value, direction }));
               }}
             />
@@ -693,6 +746,7 @@ export default function VerificationWorkbench({
               )}
               onChange={(settlementPartyId, selected) => {
                 invalidateSubmitSession();
+                resetScopeSelections();
                 const option = Array.isArray(selected) ? selected[0] : selected;
                 setSelectedPartyOption(
                   option ??
@@ -714,6 +768,7 @@ export default function VerificationWorkbench({
               style={{ width: '100%', marginTop: 6 }}
               onChange={(currency) => {
                 invalidateSubmitSession();
+                resetScopeSelections();
                 setScope((value) => ({ ...value, currency }));
               }}
             />

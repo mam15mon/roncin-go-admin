@@ -38,6 +38,7 @@ import {
   useLedgerSelectionScope,
 } from '@/features/finance/ledger-summary';
 import { currencyOptionsQueryOptions } from '@/features/master-data/currencies';
+import { searchPartnerOptions } from '@/features/partners';
 import {
   settlementServiceDeleteNetting,
   settlementServiceListNettings,
@@ -57,10 +58,12 @@ import { nettingExportColumns } from './ledgerExport';
 type NettingLedgerFilterParams = {
   keyword?: string;
   currency?: string;
+  settlementPartyId?: string;
 };
 
 const filterFields: FilterSettingsField[] = [
   { name: 'keyword', label: '综合搜索', defaultVisible: true },
+  { name: 'settlementPartyId', label: '结算单位', defaultVisible: true },
   { name: 'currency', label: '币种', defaultVisible: true },
 ];
 
@@ -147,6 +150,21 @@ export default function FinanceNettingsPage() {
   const currencyOptionsQuery = useQuery(currencyOptionsQueryOptions());
   const filterItems: SearchFilterFieldItem[] = [
     { name: 'keyword', label: '综合搜索', placeholder: '对冲单号／结算单位' },
+    {
+      name: 'settlementPartyId',
+      label: '结算单位',
+      type: 'searchable-select',
+      placeholder: '输入名称/全拼搜索结算单位',
+      requestKey: [hasCompanyScope],
+      request: ({ keyWords, signal }) =>
+        hasCompanyScope
+          ? searchPartnerOptions(
+              keyWords,
+              {},
+              { signal, skipErrorHandler: true },
+            )
+          : Promise.resolve([]),
+    },
     // 币种筛选统一用下拉（component-guidelines「筛选控件」）。
     {
       name: 'currency',
@@ -410,12 +428,14 @@ export default function FinanceNettingsPage() {
         }}
         request={async (params) => {
           if (!hasCompanyScope) return { data: [], success: false, total: 0 };
+          const filters = queryState.snapshotRef.current.filters;
           const response = await settlementServiceListNettings(
             {
               page: params.current,
               pageSize: params.pageSize,
-              keyword: queryState.snapshotRef.current.filters.keyword,
-              currency: queryState.snapshotRef.current.filters.currency,
+              keyword: filters.keyword,
+              settlementPartyId: filters.settlementPartyId || undefined,
+              currency: filters.currency,
               organizationId,
             },
             { skipErrorHandler: true },

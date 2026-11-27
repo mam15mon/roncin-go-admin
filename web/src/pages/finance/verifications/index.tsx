@@ -30,6 +30,8 @@ import {
   useLedgerSelectionScope,
   verificationLedgerSummaryConfig,
 } from '@/features/finance/ledger-summary';
+import { VerificationWorkbench } from '@/features/finance/verification-workbench';
+import { searchPartnerOptions } from '@/features/partners';
 import {
   settlementServiceDeleteVerification,
   settlementServiceListVerifications,
@@ -43,15 +45,18 @@ import {
 import { formatAmount, formatDate } from '@/utils/format';
 import { makeVersionActions } from '@/utils/versionActions';
 import { verificationExportColumns } from './ledgerExport';
-import VerificationWorkbench from './VerificationWorkbench';
 
 /** 台账内置搜索表单提交的筛选字段（keyword 等分页字段由模板统一注入，不在此声明） */
 type VerificationLedgerFilterParams = {
   keyword?: string;
+  direction?: string;
+  settlementPartyId?: string;
 };
 
 const filterFields: FilterSettingsField[] = [
   { name: 'keyword', label: '综合搜索', defaultVisible: true },
+  { name: 'direction', label: '核销方向', defaultVisible: true },
+  { name: 'settlementPartyId', label: '结算单位', defaultVisible: true },
 ];
 
 export default function FinanceVerificationsPage() {
@@ -146,6 +151,30 @@ export default function FinanceVerificationsPage() {
       name: 'keyword',
       label: '综合搜索',
       placeholder: '核销号／结算单位／账单号／流水号',
+    },
+    {
+      name: 'direction',
+      label: '核销方向',
+      type: 'select',
+      options: [
+        { value: 'RECEIVABLE', label: '应收核销' },
+        { value: 'PAYABLE', label: '应付核销' },
+      ],
+    },
+    {
+      name: 'settlementPartyId',
+      label: '结算单位',
+      type: 'searchable-select',
+      placeholder: '输入名称/全拼搜索结算单位',
+      requestKey: [hasCompanyScope],
+      request: ({ keyWords, signal }) =>
+        hasCompanyScope
+          ? searchPartnerOptions(
+              keyWords,
+              {},
+              { signal, skipErrorHandler: true },
+            )
+          : Promise.resolve([]),
     },
   ];
 
@@ -409,11 +438,14 @@ export default function FinanceVerificationsPage() {
         }}
         request={async (p) => {
           if (!hasCompanyScope) return { data: [], success: false, total: 0 };
+          const filters = queryState.snapshotRef.current.filters;
           const r = await settlementServiceListVerifications(
             {
               page: p.current,
               pageSize: p.pageSize,
-              keyword: queryState.snapshotRef.current.filters.keyword,
+              keyword: filters.keyword,
+              direction: filters.direction || undefined,
+              settlementPartyId: filters.settlementPartyId || undefined,
               organizationId,
             },
             { skipErrorHandler: true },

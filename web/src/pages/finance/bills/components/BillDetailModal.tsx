@@ -1,4 +1,4 @@
-import { EditOutlined } from '@ant-design/icons';
+import { CheckCircleOutlined, EditOutlined } from '@ant-design/icons';
 import {
   Button,
   Descriptions,
@@ -23,6 +23,7 @@ import BillInvoiceExemptionSection, {
   type BillInvoiceExemptionActions,
 } from './BillInvoiceExemptionSection';
 import BillInvoiceRegistrationSection from './BillInvoiceRegistrationSection';
+import BillSettlementHistorySection from './BillSettlementHistorySection';
 
 const { Text } = Typography;
 
@@ -34,9 +35,13 @@ interface BillDetailModalProps {
   /** 有编辑权限且账单可编辑时提供：修改对账抬头、账期、结算账户、预计开票和备注。 */
   canEdit?: boolean;
   onEdit?: (bill: API.FinanceBill) => void;
+  /** 有核销创建权限且账单满足开票/免票及余额条件时提供直达核销按钮。 */
+  canVerify?: boolean;
+  onVerify?: (bill: API.FinanceBill) => void;
   /** 具备账单编辑权限时提供：在账单行上启用费用增删。 */
   invoiceExemptionActions?: BillInvoiceExemptionActions;
   onRegistrationUpdated?: () => void;
+  onSettlementChanged?: () => void;
   feeMaintenance?: {
     onUpdated: (bill: API.FinanceBill) => void;
     onRefresh: () => void;
@@ -50,9 +55,12 @@ export default function BillDetailModal({
   onClose,
   canEdit,
   onEdit,
+  canVerify,
+  onVerify,
   feeMaintenance,
   invoiceExemptionActions,
   onRegistrationUpdated,
+  onSettlementChanged,
 }: BillDetailModalProps) {
   const lineColumns: TableColumnsType<API.FinanceBillLine> = [
     { title: '订单编号', dataIndex: 'orderNo', width: 130 },
@@ -138,11 +146,22 @@ export default function BillDetailModal({
           style={{ marginBottom: 8 }}
         >
           <Text strong>账单信息</Text>
-          {canEdit && onEdit ? (
-            <Button icon={<EditOutlined />} onClick={() => onEdit(current)}>
-              编辑账单信息
-            </Button>
-          ) : null}
+          <Space>
+            {canVerify && onVerify ? (
+              <Button
+                type="primary"
+                icon={<CheckCircleOutlined />}
+                onClick={() => onVerify(current)}
+              >
+                去核销
+              </Button>
+            ) : null}
+            {canEdit && onEdit ? (
+              <Button icon={<EditOutlined />} onClick={() => onEdit(current)}>
+                编辑账单信息
+              </Button>
+            ) : null}
+          </Space>
         </Flex>
       )}
       descriptions={(detail) => (
@@ -303,6 +322,11 @@ export default function BillDetailModal({
           <BillInvoiceExemptionSection
             bill={detail}
             actions={open ? invoiceExemptionActions : undefined}
+          />
+          <BillSettlementHistorySection
+            bill={detail}
+            active={open}
+            onChanged={onSettlementChanged}
           />
         </>
       )}
