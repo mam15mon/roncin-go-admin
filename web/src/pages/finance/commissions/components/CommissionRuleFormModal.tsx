@@ -73,8 +73,13 @@ export default function CommissionRuleFormModal({
         calculationBasis: editingRule?.calculationBasis || 'REALIZED_PROFIT',
         ratePercent: editingRule ? Number(editingRule.ratePercent) : undefined,
         effectiveRange:
-          editingRule?.effectiveFrom && editingRule?.effectiveTo
-            ? [dayjs(editingRule.effectiveFrom), dayjs(editingRule.effectiveTo)]
+          editingRule?.effectiveFrom || editingRule?.effectiveTo
+            ? [
+                editingRule.effectiveFrom
+                  ? dayjs(editingRule.effectiveFrom)
+                  : null,
+                editingRule.effectiveTo ? dayjs(editingRule.effectiveTo) : null,
+              ]
             : undefined,
         enabled: editingRule?.enabled ?? true,
         note: editingRule?.note,
@@ -153,12 +158,13 @@ export default function CommissionRuleFormModal({
           }),
         ]}
         fieldProps={{
+          allowEmpty: [true, true],
           disabled: [Boolean(editingRule && editingReached), false],
         }}
         extra={
           editingRule && editingReached
             ? '方案已生效：起始日不可修改，终止日只能选择当天或未来日期。'
-            : '新启用方案的起始日必须是当天或未来日期。'
+            : '新启用方案的起始日必须是当天或未来日期，终止日可留空。'
         }
       />
       <ProFormSwitch

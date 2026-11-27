@@ -6,7 +6,7 @@ export type RuleValues = {
   personnelRole: 'SALES' | 'OPERATOR' | 'CUSTOMER_SERVICE';
   calculationBasis: 'REALIZED_PROFIT' | 'REALIZED_REVENUE';
   ratePercent: number;
-  effectiveRange?: [Dayjs, Dayjs];
+  effectiveRange?: [Dayjs | null, Dayjs | null];
   enabled: boolean;
   note?: string;
   employeeIds?: string[];
