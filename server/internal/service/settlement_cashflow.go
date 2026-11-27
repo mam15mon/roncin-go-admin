@@ -22,7 +22,7 @@ func (s *SettlementService) ListCashflows(ctx context.Context, r *v1.ListCashflo
 	if err != nil {
 		return nil, err
 	}
-	f := biz.FinanceCashflowFilter{Page: page, PageSize: pageSize, Keyword: financeOptionalString(r.Keyword), Direction: biz.OrderFeeDirection(strings.ToUpper(financeOptionalString(r.Direction))), Currency: strings.ToUpper(financeOptionalString(r.Currency))}
+	f := biz.FinanceCashflowFilter{Page: page, PageSize: pageSize, Keyword: financeOptionalString(r.Keyword), Direction: biz.OrderFeeDirection(strings.ToUpper(financeOptionalString(r.Direction))), Currency: strings.ToUpper(financeOptionalString(r.Currency)), OnlyUnverified: r.GetOnlyUnverified()}
 	if r.SettlementPartyId != nil && strings.TrimSpace(*r.SettlementPartyId) != "" {
 		id, err := uuid.Parse(strings.TrimSpace(*r.SettlementPartyId))
 		if err != nil {

@@ -32,6 +32,13 @@ func (s *SettlementService) ListNettings(ctx context.Context, request *v1.ListNe
 		}
 		filter.SettlementPartyID = &partyID
 	}
+	if request.BillId != nil && strings.TrimSpace(*request.BillId) != "" {
+		billID, parseErr := uuid.Parse(strings.TrimSpace(*request.BillId))
+		if parseErr != nil {
+			return nil, biz.ErrFinanceNettingInvalid
+		}
+		filter.BillID = &billID
+	}
 	organizationIDs, scopeErr := organizationIDsForRequestedOrganization(principal, access.FinanceNettingRead, false, request.OrganizationId)
 	if scopeErr != nil {
 		return nil, scopeErr

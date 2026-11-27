@@ -2113,6 +2113,10 @@ paths:
                   in: query
                   schema:
                     type: string
+                - name: onlyUnverified
+                  in: query
+                  schema:
+                    type: boolean
             responses:
                 "200":
                     description: OK
@@ -3323,6 +3327,10 @@ paths:
                   in: query
                   schema:
                     type: string
+                - name: billId
+                  in: query
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -3824,6 +3832,18 @@ paths:
                   schema:
                     type: string
                 - name: organizationId
+                  in: query
+                  schema:
+                    type: string
+                - name: direction
+                  in: query
+                  schema:
+                    type: string
+                - name: settlementPartyId
+                  in: query
+                  schema:
+                    type: string
+                - name: billId
                   in: query
                   schema:
                     type: string

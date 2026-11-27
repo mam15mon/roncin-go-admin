@@ -98,6 +98,7 @@ type FinanceNettingFilter struct {
 
 	SettlementPartyID *uuid.UUID
 	Currency          string
+	BillID            *uuid.UUID
 }
 
 type FinanceNettingListResult struct {

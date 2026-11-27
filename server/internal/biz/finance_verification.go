@@ -55,9 +55,11 @@ type CreateVerificationInput struct {
 	IdempotencyKey   string
 }
 type VerificationFilter struct {
-	Page, PageSize int
-	Keyword        string
-	Direction      OrderFeeDirection
+	Page, PageSize    int
+	Keyword           string
+	Direction         OrderFeeDirection
+	SettlementPartyID *uuid.UUID
+	BillID            *uuid.UUID
 }
 type VerificationListResult struct {
 	MatchedSummary FinanceLedgerMatchedSummary

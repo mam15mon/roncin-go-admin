@@ -81,6 +81,26 @@ func (s *SettlementService) ListVerifications(ctx context.Context, r *v1.ListVer
 		return nil, err
 	}
 	f := biz.VerificationFilter{Page: page, PageSize: pageSize, Keyword: financeOptionalString(r.Keyword)}
+	if rawDir := strings.ToUpper(financeOptionalString(r.Direction)); rawDir != "" {
+		if rawDir != string(biz.OrderFeeReceivable) && rawDir != string(biz.OrderFeePayable) {
+			return nil, biz.ErrVerificationInvalid
+		}
+		f.Direction = biz.OrderFeeDirection(rawDir)
+	}
+	if r.SettlementPartyId != nil && strings.TrimSpace(*r.SettlementPartyId) != "" {
+		partyID, parseErr := uuid.Parse(strings.TrimSpace(*r.SettlementPartyId))
+		if parseErr != nil {
+			return nil, biz.ErrVerificationInvalid
+		}
+		f.SettlementPartyID = &partyID
+	}
+	if r.BillId != nil && strings.TrimSpace(*r.BillId) != "" {
+		billID, parseErr := uuid.Parse(strings.TrimSpace(*r.BillId))
+		if parseErr != nil {
+			return nil, biz.ErrVerificationInvalid
+		}
+		f.BillID = &billID
+	}
 	organizationIDs, scopeErr := organizationIDsForRequestedOrganization(p, access.FinanceVerificationRead, false, r.OrganizationId)
 	if scopeErr != nil {
 		return nil, scopeErr

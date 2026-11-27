@@ -8071,6 +8071,7 @@ type ListCashflowsRequest struct {
 	SettlementPartyId *string                `protobuf:"bytes,6,opt,name=settlement_party_id,json=settlementPartyId,proto3,oneof" json:"settlement_party_id,omitempty"`
 	Currency          *string                `protobuf:"bytes,7,opt,name=currency,proto3,oneof" json:"currency,omitempty"`
 	OrganizationId    *string                `protobuf:"bytes,8,opt,name=organization_id,json=organizationId,proto3,oneof" json:"organization_id,omitempty"`
+	OnlyUnverified    *bool                  `protobuf:"varint,9,opt,name=only_unverified,json=onlyUnverified,proto3,oneof" json:"only_unverified,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -8152,6 +8153,13 @@ func (x *ListCashflowsRequest) GetOrganizationId() string {
 		return *x.OrganizationId
 	}
 	return ""
+}
+
+func (x *ListCashflowsRequest) GetOnlyUnverified() bool {
+	if x != nil && x.OnlyUnverified != nil {
+		return *x.OnlyUnverified
+	}
+	return false
 }
 
 type CreateCashflowRequest struct {
@@ -8965,13 +8973,16 @@ func (x *VerificationAllocationInput) GetAmount() string {
 }
 
 type ListVerificationsRequest struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Page           int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize       int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	Keyword        *string                `protobuf:"bytes,3,opt,name=keyword,proto3,oneof" json:"keyword,omitempty"`
-	OrganizationId *string                `protobuf:"bytes,5,opt,name=organization_id,json=organizationId,proto3,oneof" json:"organization_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Page              int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize          int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	Keyword           *string                `protobuf:"bytes,3,opt,name=keyword,proto3,oneof" json:"keyword,omitempty"`
+	OrganizationId    *string                `protobuf:"bytes,5,opt,name=organization_id,json=organizationId,proto3,oneof" json:"organization_id,omitempty"`
+	Direction         *string                `protobuf:"bytes,6,opt,name=direction,proto3,oneof" json:"direction,omitempty"`
+	SettlementPartyId *string                `protobuf:"bytes,7,opt,name=settlement_party_id,json=settlementPartyId,proto3,oneof" json:"settlement_party_id,omitempty"`
+	BillId            *string                `protobuf:"bytes,8,opt,name=bill_id,json=billId,proto3,oneof" json:"bill_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ListVerificationsRequest) Reset() {
@@ -9028,6 +9039,27 @@ func (x *ListVerificationsRequest) GetKeyword() string {
 func (x *ListVerificationsRequest) GetOrganizationId() string {
 	if x != nil && x.OrganizationId != nil {
 		return *x.OrganizationId
+	}
+	return ""
+}
+
+func (x *ListVerificationsRequest) GetDirection() string {
+	if x != nil && x.Direction != nil {
+		return *x.Direction
+	}
+	return ""
+}
+
+func (x *ListVerificationsRequest) GetSettlementPartyId() string {
+	if x != nil && x.SettlementPartyId != nil {
+		return *x.SettlementPartyId
+	}
+	return ""
+}
+
+func (x *ListVerificationsRequest) GetBillId() string {
+	if x != nil && x.BillId != nil {
+		return *x.BillId
 	}
 	return ""
 }
@@ -10975,6 +11007,7 @@ type ListNettingsRequest struct {
 	SettlementPartyId *string                `protobuf:"bytes,5,opt,name=settlement_party_id,json=settlementPartyId,proto3,oneof" json:"settlement_party_id,omitempty"`
 	Currency          *string                `protobuf:"bytes,6,opt,name=currency,proto3,oneof" json:"currency,omitempty"`
 	OrganizationId    *string                `protobuf:"bytes,7,opt,name=organization_id,json=organizationId,proto3,oneof" json:"organization_id,omitempty"`
+	BillId            *string                `protobuf:"bytes,8,opt,name=bill_id,json=billId,proto3,oneof" json:"bill_id,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -11047,6 +11080,13 @@ func (x *ListNettingsRequest) GetCurrency() string {
 func (x *ListNettingsRequest) GetOrganizationId() string {
 	if x != nil && x.OrganizationId != nil {
 		return *x.OrganizationId
+	}
+	return ""
+}
+
+func (x *ListNettingsRequest) GetBillId() string {
+	if x != nil && x.BillId != nil {
+		return *x.BillId
 	}
 	return ""
 }
@@ -17233,7 +17273,7 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x12.\n" +
 	"\x04data\x18\x04 \x01(\v2\x1a.finance.v1.FinanceInvoiceR\x04data\x12\x19\n" +
-	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\xe6\x02\n" +
+	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\xa8\x03\n" +
 	"\x14ListCashflowsRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -17241,14 +17281,16 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\tdirection\x18\x04 \x01(\tH\x01R\tdirection\x88\x01\x01\x123\n" +
 	"\x13settlement_party_id\x18\x06 \x01(\tH\x02R\x11settlementPartyId\x88\x01\x01\x12\x1f\n" +
 	"\bcurrency\x18\a \x01(\tH\x03R\bcurrency\x88\x01\x01\x12,\n" +
-	"\x0forganization_id\x18\b \x01(\tH\x04R\x0eorganizationId\x88\x01\x01B\n" +
+	"\x0forganization_id\x18\b \x01(\tH\x04R\x0eorganizationId\x88\x01\x01\x12,\n" +
+	"\x0fonly_unverified\x18\t \x01(\bH\x05R\x0eonlyUnverified\x88\x01\x01B\n" +
 	"\n" +
 	"\b_keywordB\f\n" +
 	"\n" +
 	"_directionB\x16\n" +
 	"\x14_settlement_party_idB\v\n" +
 	"\t_currencyB\x12\n" +
-	"\x10_organization_idJ\x04\b\x05\x10\x06\"\xa6\x05\n" +
+	"\x10_organization_idB\x12\n" +
+	"\x10_only_unverifiedJ\x04\b\x05\x10\x06\"\xa6\x05\n" +
 	"\x15CreateCashflowRequest\x12!\n" +
 	"\tdirection\x18\x01 \x01(\tB\x03\xe0A\x02R\tdirection\x123\n" +
 	"\x13settlement_party_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x11settlementPartyId\x12\x1f\n" +
@@ -17338,15 +17380,23 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\vcashflow_id\x18\x01 \x01(\tR\n" +
 	"cashflowId\x12\x1c\n" +
 	"\abill_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x06billId\x12\x1b\n" +
-	"\x06amount\x18\x03 \x01(\tB\x03\xe0A\x02R\x06amount\"\xc6\x01\n" +
+	"\x06amount\x18\x03 \x01(\tB\x03\xe0A\x02R\x06amount\"\xee\x02\n" +
 	"\x18ListVerificationsRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\akeyword\x18\x03 \x01(\tH\x00R\akeyword\x88\x01\x01\x12,\n" +
-	"\x0forganization_id\x18\x05 \x01(\tH\x01R\x0eorganizationId\x88\x01\x01B\n" +
+	"\x0forganization_id\x18\x05 \x01(\tH\x01R\x0eorganizationId\x88\x01\x01\x12!\n" +
+	"\tdirection\x18\x06 \x01(\tH\x02R\tdirection\x88\x01\x01\x123\n" +
+	"\x13settlement_party_id\x18\a \x01(\tH\x03R\x11settlementPartyId\x88\x01\x01\x12\x1c\n" +
+	"\abill_id\x18\b \x01(\tH\x04R\x06billId\x88\x01\x01B\n" +
 	"\n" +
 	"\b_keywordB\x12\n" +
-	"\x10_organization_idJ\x04\b\x04\x10\x05R\x06status\"\xb7\x01\n" +
+	"\x10_organization_idB\f\n" +
+	"\n" +
+	"_directionB\x16\n" +
+	"\x14_settlement_party_idB\n" +
+	"\n" +
+	"\b_bill_idJ\x04\b\x04\x10\x05R\x06status\"\xb7\x01\n" +
 	"+ListCommissionVerificationCandidatesRequest\x12,\n" +
 	"\x0forganization_id\x18\x01 \x01(\tB\x03\xe0A\x02R\x0eorganizationId\x12\x12\n" +
 	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x1b\n" +
@@ -17545,19 +17595,22 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x12\x19\n" +
-	"\btrace_id\x18\x04 \x01(\tR\atraceId\"\xb4\x02\n" +
+	"\btrace_id\x18\x04 \x01(\tR\atraceId\"\xde\x02\n" +
 	"\x13ListNettingsRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\akeyword\x18\x03 \x01(\tH\x00R\akeyword\x88\x01\x01\x123\n" +
 	"\x13settlement_party_id\x18\x05 \x01(\tH\x01R\x11settlementPartyId\x88\x01\x01\x12\x1f\n" +
 	"\bcurrency\x18\x06 \x01(\tH\x02R\bcurrency\x88\x01\x01\x12,\n" +
-	"\x0forganization_id\x18\a \x01(\tH\x03R\x0eorganizationId\x88\x01\x01B\n" +
+	"\x0forganization_id\x18\a \x01(\tH\x03R\x0eorganizationId\x88\x01\x01\x12\x1c\n" +
+	"\abill_id\x18\b \x01(\tH\x04R\x06billId\x88\x01\x01B\n" +
 	"\n" +
 	"\b_keywordB\x16\n" +
 	"\x14_settlement_party_idB\v\n" +
 	"\t_currencyB\x12\n" +
-	"\x10_organization_idJ\x04\b\x04\x10\x05\"w\n" +
+	"\x10_organization_idB\n" +
+	"\n" +
+	"\b_bill_idJ\x04\b\x04\x10\x05\"w\n" +
 	" FinanceNettingBaseCurrencyAmount\x12#\n" +
 	"\rbase_currency\x18\x01 \x01(\tR\fbaseCurrency\x12.\n" +
 	"\x13netting_base_amount\x18\x02 \x01(\tR\x11nettingBaseAmount\"\x95\x01\n" +

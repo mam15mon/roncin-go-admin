@@ -44,6 +44,9 @@ func (r *financeNettingRepo) List(ctx context.Context, organizationIDs []uuid.UU
 	if filter.Currency != "" {
 		predicates = append(predicates, financenettingent.CurrencyEQ(filter.Currency))
 	}
+	if filter.BillID != nil {
+		predicates = append(predicates, financenettingent.HasAllocationsWith(financenettingallocationent.BillIDEQ(*filter.BillID)))
+	}
 	query := client.FinanceNetting.Query().Where(predicates...)
 	matchedSummary, matchedErr := loadFinanceLedgerMatchedSummary(ctx, query.Clone().GroupBy(financenettingent.FieldCurrency, financenettingent.FieldBaseCurrency).Aggregate(financeLedgerMatchedAggregates(financenettingent.FieldAmount, financenettingent.FieldBaseCurrencyAmount)...).Scan)
 	if matchedErr != nil {

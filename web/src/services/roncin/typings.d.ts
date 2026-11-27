@@ -8310,6 +8310,7 @@ declare namespace API {
     settlementPartyId?: string;
     currency?: string;
     organizationId?: string;
+    onlyUnverified?: boolean;
   };
 
   type SettlementServiceListCommissionApplicationsParams = {
@@ -8410,6 +8411,7 @@ declare namespace API {
     settlementPartyId?: string;
     currency?: string;
     organizationId?: string;
+    billId?: string;
   };
 
   type SettlementServiceListVerificationBillCandidatesParams = {
@@ -8437,6 +8439,9 @@ declare namespace API {
     pageSize?: number;
     keyword?: string;
     organizationId?: string;
+    direction?: string;
+    settlementPartyId?: string;
+    billId?: string;
   };
 
   type SettlementServiceRedFlushInvoiceParams = {

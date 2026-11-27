@@ -44,6 +44,12 @@ func (r *verificationRepo) ListScoped(ctx context.Context, organizationIDs []uui
 	if f.Direction != "" {
 		p = append(p, ver.DirectionEQ(ver.Direction(f.Direction)))
 	}
+	if f.SettlementPartyID != nil {
+		p = append(p, ver.SettlementPartyIDEQ(*f.SettlementPartyID))
+	}
+	if f.BillID != nil {
+		p = append(p, ver.HasAllocationsWith(alloc.BillIDEQ(*f.BillID)))
+	}
 	client, clientErr := r.data.client(ctx)
 	if clientErr != nil {
 		return nil, clientErr
