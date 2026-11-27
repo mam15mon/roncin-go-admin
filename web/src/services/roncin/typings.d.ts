@@ -2735,6 +2735,8 @@ declare namespace API {
     batchNo?: string;
     statementTitle?: string;
     paymentTermsDays?: number;
+    /** 账单头汇率摘要：全部有效行汇率一致时沿用该汇率与来源/日期/设置；多汇率合单时为 4 位加权参考汇率，
+ exchange_rate_source 为 "DERIVED"，exchange_rate_date 与 exchange_rate_setting_id 为空。 */
     exchangeRate?: string;
     exchangeRateSource?: string;
     exchangeRateDate?: string;
@@ -2818,6 +2820,9 @@ declare namespace API {
     unitPrice?: string;
     invoicedAmount?: string;
     invoiceableAmount?: string;
+    exchangeRateSource?: string;
+    exchangeRateDate?: string;
+    exchangeRateSettingId?: string;
   };
 
   type FinanceBillSummary = {

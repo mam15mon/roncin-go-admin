@@ -274,6 +274,12 @@ func (_u *FinanceBillUpdate) SetNillableExchangeRateDate(v *string) *FinanceBill
 	return _u
 }
 
+// ClearExchangeRateDate clears the value of the "exchange_rate_date" field.
+func (_u *FinanceBillUpdate) ClearExchangeRateDate() *FinanceBillUpdate {
+	_u.mutation.ClearExchangeRateDate()
+	return _u
+}
+
 // SetExchangeRateSettingID sets the "exchange_rate_setting_id" field.
 func (_u *FinanceBillUpdate) SetExchangeRateSettingID(v uuid.UUID) *FinanceBillUpdate {
 	_u.mutation.SetExchangeRateSettingID(v)
@@ -886,6 +892,9 @@ func (_u *FinanceBillUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.ExchangeRateDate(); ok {
 		_spec.SetField(financebill.FieldExchangeRateDate, field.TypeString, value)
 	}
+	if _u.mutation.ExchangeRateDateCleared() {
+		_spec.ClearField(financebill.FieldExchangeRateDate, field.TypeString)
+	}
 	if value, ok := _u.mutation.ExchangeRateSettingID(); ok {
 		_spec.SetField(financebill.FieldExchangeRateSettingID, field.TypeUUID, value)
 	}
@@ -1428,6 +1437,12 @@ func (_u *FinanceBillUpdateOne) SetNillableExchangeRateDate(v *string) *FinanceB
 	if v != nil {
 		_u.SetExchangeRateDate(*v)
 	}
+	return _u
+}
+
+// ClearExchangeRateDate clears the value of the "exchange_rate_date" field.
+func (_u *FinanceBillUpdateOne) ClearExchangeRateDate() *FinanceBillUpdateOne {
+	_u.mutation.ClearExchangeRateDate()
 	return _u
 }
 
@@ -2072,6 +2087,9 @@ func (_u *FinanceBillUpdateOne) sqlSave(ctx context.Context) (_node *FinanceBill
 	}
 	if value, ok := _u.mutation.ExchangeRateDate(); ok {
 		_spec.SetField(financebill.FieldExchangeRateDate, field.TypeString, value)
+	}
+	if _u.mutation.ExchangeRateDateCleared() {
+		_spec.ClearField(financebill.FieldExchangeRateDate, field.TypeString)
 	}
 	if value, ok := _u.mutation.ExchangeRateSettingID(); ok {
 		_spec.SetField(financebill.FieldExchangeRateSettingID, field.TypeUUID, value)

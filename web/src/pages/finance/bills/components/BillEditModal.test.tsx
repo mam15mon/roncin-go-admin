@@ -375,4 +375,25 @@ describe('BillEditModal 受保护字段', () => {
     expect(screen.getByLabelText('账期（天）')).not.toBeDisabled();
     expect(screen.getByLabelText('预计开票汇率')).not.toBeDisabled();
   });
+
+  it('多汇率合单编辑弹窗展示加权汇率说明', async () => {
+    mocks.accounts.mockResolvedValue({ data: [] });
+    render(
+      <EditHarness
+        editing={{
+          id: 'bill-derived-edit',
+          billNo: 'BILL-DERIVED',
+          currency: 'USD',
+          baseCurrency: 'CNY',
+          exchangeRate: '7.15000000',
+          exchangeRateSource: 'DERIVED',
+          settlementAccountId: 'account-old',
+        }}
+      />,
+    );
+    await waitFor(() => expect(mocks.accounts).toHaveBeenCalled());
+    expect(
+      screen.getByText(/加权汇率 7.15（按明细汇总）/),
+    ).toBeInTheDocument();
+  });
 });

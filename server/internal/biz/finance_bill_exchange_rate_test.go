@@ -76,65 +76,75 @@ func (s *financeBillTargetExchangeRateRepoStub) ResolveRate(_ context.Context, o
 	return ResolvedRate{Rate: s.resolvedRate, Source: ExchangeRateSourceSystem}, nil
 }
 
-func TestApplyBillExchangeRateUsesBillDateSnapshot(t *testing.T) {
+func TestBillCreateInheritsFeeExchangeRateWithoutWeeklyLookup(t *testing.T) {
 	organizationID := uuid.New()
+	settingID := uuid.New()
+	partyID := uuid.New()
+	fee := financeBillableFeeForTest(partyID, "100", "100", "0", "720")
+	fee.Fee.Currency = "USD"
+	fee.Fee.ExchangeRate = decimal.RequireFromString("7.20")
+	fee.Fee.ExchangeRateSource = ExchangeRateSourceWeekly
+	fee.Fee.ExchangeRateDate = "2026-08-26"
+	fee.Fee.ExchangeRateSettingID = &settingID
 	exchangeRepo := &exchangeRateRepoStub{
-		rateContext:    &ExchangeRateContext{OwnerOrganizationID: organizationID, BaseCurrency: "CNY"},
-		rateByCurrency: map[string]decimal.Decimal{"USD": decimal.RequireFromString("7.20")},
+		rateContext: &ExchangeRateContext{OwnerOrganizationID: organizationID, BaseCurrency: "CNY"},
+		resolveErr:  ErrExchangeRateMissing,
 	}
-	usecase := NewFinanceBillUsecase(nil, NewExchangeRateUsecase(exchangeRepo, nil), &financeBillTransactorStub{}, nil)
-	bill := &FinanceBill{
-		Direction:    OrderFeeReceivable,
-		Currency:     "USD",
-		BaseCurrency: "CNY",
-		TotalAmount:  decimal.RequireFromString("100"),
-		BillDate:     "2026-08-26",
-	}
+	billRepo := &defaultTermsWriteRepoStub{fees: []*FinanceBillableFee{fee}}
+	usecase := NewFinanceBillUsecase(billRepo, NewExchangeRateUsecase(exchangeRepo, nil), &financeBillTransactorStub{}, nil)
 
-	if err := usecase.applyBillExchangeRate(context.Background(), organizationID, bill); err != nil {
-		t.Fatalf("应用账单日汇率失败: %v", err)
+	bill, err := usecase.Create(context.Background(), organizationID, uuid.New(), CreateFinanceBillInput{
+		FeeIDs:              []uuid.UUID{fee.Fee.ID},
+		SettlementAccountID: uuid.New(),
+		IdempotencyKey:      "inherit-single-rate",
+	})
+	if err != nil {
+		t.Fatalf("账单继承费用汇率失败: %v", err)
 	}
-	if bill.ExchangeRate.StringFixed(8) != "7.20000000" || bill.BaseCurrencyAmount.StringFixed(8) != "720.00000000" || bill.ExchangeRateSource != ExchangeRateSourceWeekly || bill.ExchangeRateDate != "2026-08-26" || bill.ExchangeRateSettingID != nil {
-		t.Fatalf("账单汇率快照不完整: %#v", bill)
+	if bill.ExchangeRate.StringFixed(8) != "7.20000000" || bill.BaseCurrencyAmount.StringFixed(8) != "720.00000000" || bill.ExchangeRateSource != ExchangeRateSourceWeekly || bill.ExchangeRateDate != "2026-08-26" || bill.ExchangeRateSettingID == nil || *bill.ExchangeRateSettingID != settingID {
+		t.Fatalf("账单汇率快照未继承费用: %#v", bill)
 	}
-	if len(exchangeRepo.resolveDates) != 1 || exchangeRepo.resolveDates[0] != "2026-08-26" {
-		t.Fatalf("账单汇率必须按账单日解析: %v", exchangeRepo.resolveDates)
+	if len(exchangeRepo.resolveDates) != 0 {
+		t.Fatalf("建账不得按创建日查询周汇率: %v", exchangeRepo.resolveDates)
 	}
 }
 
-func TestApplyBillExchangeRateUsesRoundedRateForBaseAmount(t *testing.T) {
+func TestBillCreateMixedFeeRatesDerivesWeightedHeaderAndSumsBaseAmount(t *testing.T) {
 	organizationID := uuid.New()
-	// 超过 4 位小数（业务口径）的汇率必须先固化到 4 位，头本位币金额按已固化汇率计算。
+	partyID := uuid.New()
+	first := financeBillableFeeForTest(partyID, "100", "100", "0", "700")
+	first.Fee.Currency = "USD"
+	first.Fee.ExchangeRate = decimal.RequireFromString("7.00")
+	first.Fee.ExchangeRateSource = ExchangeRateSourceWeekly
+	first.Fee.ExchangeRateDate = "2026-08-19"
+	second := financeBillableFeeForTest(partyID, "100", "100", "0", "730")
+	second.Fee.Currency = "USD"
+	second.Fee.ExchangeRate = decimal.RequireFromString("7.30")
+	second.Fee.ExchangeRateSource = ExchangeRateSourceManual
+	second.Fee.ExchangeRateDate = "2026-08-26"
 	exchangeRepo := &exchangeRateRepoStub{
-		rateContext:    &ExchangeRateContext{OwnerOrganizationID: organizationID, BaseCurrency: "CNY"},
-		rateByCurrency: map[string]decimal.Decimal{"USD": decimal.RequireFromString("7.1234567891")},
+		rateContext: &ExchangeRateContext{OwnerOrganizationID: organizationID, BaseCurrency: "CNY"},
+		resolveErr:  ErrExchangeRateMissing,
 	}
-	usecase := NewFinanceBillUsecase(nil, NewExchangeRateUsecase(exchangeRepo, nil), &financeBillTransactorStub{}, nil)
-	taxRate := decimal.Zero
-	bill := &FinanceBill{
-		Direction:    OrderFeeReceivable,
-		Currency:     "USD",
-		BaseCurrency: "CNY",
-		TotalAmount:  decimal.NewFromInt(100),
-		BillDate:     "2026-08-26",
-		Lines: []*FinanceBillLine{{
-			OrderFeeID: uuid.New(), Currency: "USD", BaseCurrency: "CNY",
-			TotalAmount: decimal.NewFromInt(100), NetAmount: decimal.NewFromInt(100), TaxRate: &taxRate,
-		}},
-	}
+	billRepo := &defaultTermsWriteRepoStub{fees: []*FinanceBillableFee{first, second}}
+	usecase := NewFinanceBillUsecase(billRepo, NewExchangeRateUsecase(exchangeRepo, nil), &financeBillTransactorStub{}, nil)
 
-	if err := usecase.applyBillExchangeRate(context.Background(), organizationID, bill); err != nil {
-		t.Fatalf("应用超长小数汇率失败: %v", err)
+	bill, err := usecase.Create(context.Background(), organizationID, uuid.New(), CreateFinanceBillInput{
+		FeeIDs:              []uuid.UUID{first.Fee.ID, second.Fee.ID},
+		SettlementAccountID: uuid.New(),
+		IdempotencyKey:      "inherit-mixed-rates",
+	})
+	if err != nil {
+		t.Fatalf("多汇率费用合单失败: %v", err)
 	}
-	if bill.ExchangeRate.StringFixed(4) != "7.1235" {
-		t.Fatalf("账单汇率未按 4 位固化: %s", bill.ExchangeRate.StringFixed(4))
+	if bill.BaseCurrencyAmount.StringFixed(8) != "1430.00000000" {
+		t.Fatalf("头本位币必须等于各行本位币合计 1430: %s", bill.BaseCurrencyAmount.StringFixed(8))
 	}
-	// 100 × 7.1235 = 712.35；不得使用未舍入汇率得出 712.34567891。
-	if bill.BaseCurrencyAmount.StringFixed(8) != "712.35000000" {
-		t.Fatalf("头本位币金额必须等于账单金额 × 已固化汇率: %s", bill.BaseCurrencyAmount.StringFixed(8))
+	if bill.ExchangeRate.StringFixed(4) != "7.1500" || bill.ExchangeRateSource != ExchangeRateSourceDerived || bill.ExchangeRateDate != "" || bill.ExchangeRateSettingID != nil {
+		t.Fatalf("多汇率合单头汇率摘要不正确: %#v", bill)
 	}
-	if bill.Lines[0].BaseCurrencyAmount.StringFixed(8) != "712.35000000" {
-		t.Fatalf("明细本位币金额未与头金额保持一致: %s", bill.Lines[0].BaseCurrencyAmount.StringFixed(8))
+	if len(bill.Lines) != 2 {
+		t.Fatalf("账单明细行数=%d", len(bill.Lines))
 	}
 }
 
@@ -149,7 +159,7 @@ func TestFinanceBillUpdateKeepsExchangeRateAndTargetOrganizationAudit(t *testing
 		ID: billID, OrganizationID: targetOrganizationID, Direction: OrderFeeReceivable,
 		SettlementPartyID: partyID, SettlementPartyName: "测试客户",
 		Currency: "USD", BaseCurrency: "CNY", ExchangeRate: decimal.RequireFromString("7.2"), ExchangeRateSource: "WEEKLY", ExchangeRateDate: "2026-09-09", BillDate: "2026-09-09", TotalAmount: decimal.NewFromInt(100), NetAmount: decimal.NewFromInt(100), Version: 2,
-		Lines: []*FinanceBillLine{{ID: uuid.New(), OrderFeeID: feeID, OrderID: orderID, OrderNo: "SE001", FeeCode: "FEE", FeeName: "运费", Quantity: decimal.NewFromInt(1), UnitPrice: decimal.NewFromInt(100), TaxRate: &taxRate, Currency: "USD", TotalAmount: decimal.NewFromInt(100), NetAmount: decimal.NewFromInt(100), TaxAmount: decimal.Zero, BaseCurrency: "CNY", Active: true}},
+		Lines: []*FinanceBillLine{{ID: uuid.New(), OrderFeeID: feeID, OrderID: orderID, OrderNo: "SE001", FeeCode: "FEE", FeeName: "运费", Quantity: decimal.NewFromInt(1), UnitPrice: decimal.NewFromInt(100), TaxRate: &taxRate, Currency: "USD", TotalAmount: decimal.NewFromInt(100), NetAmount: decimal.NewFromInt(100), TaxAmount: decimal.Zero, ExchangeRate: decimal.RequireFromString("7.2"), BaseCurrency: "CNY", BaseCurrencyAmount: decimal.NewFromInt(720), Active: true}},
 	}}
 	billRepo.fees = []*FinanceBillableFee{{OrderNo: "SE001", Fee: &OrderFee{ID: feeID, OrderID: orderID, Direction: OrderFeeReceivable, HasActiveBill: true, SettlementPartyID: partyID, SettlementPartyName: "测试客户", FeeCode: "FEE", FeeName: "运费", Quantity: decimal.NewFromInt(1), UnitPrice: decimal.NewFromInt(100), TotalAmount: decimal.NewFromInt(100), NetAmount: decimal.NewFromInt(100), TaxAmount: decimal.Zero, TaxRate: &taxRate, Currency: "USD", ExchangeRate: decimal.RequireFromString("7.10"), BaseCurrency: "CNY", BaseCurrencyAmount: decimal.NewFromInt(710)}}}
 	exchangeRepo := &financeBillTargetExchangeRateRepoStub{resolvedRate: decimal.RequireFromString("7.20")}

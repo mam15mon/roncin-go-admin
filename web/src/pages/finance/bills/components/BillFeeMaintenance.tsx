@@ -244,7 +244,7 @@ export default function BillFeeMaintenance({
           >
             添加费用
           </ReasonButton>
-          <HintTip content="增减费用不会改变到期日和账单汇率" />
+          <HintTip content="增减费用不会改变创建日期和到期日；新加入费用沿用各自费用汇率" />
         </Space>
         {toolbarExtra}
       </Flex>

@@ -114,40 +114,49 @@ func TestValidateBillFeeForAttachMatrix(t *testing.T) {
 	}
 }
 
-// TestRecomputeFinanceBillAmountsTailAndEstimate 验证按账单汇率重算：头本位币 = 总额 × 汇率，末行吸收尾差，
-// fee_count 等于有效行数，预计开票金额按已存预计币种与汇率重算；行汇率统一为账单汇率。
-func TestRecomputeFinanceBillAmountsTailAndEstimate(t *testing.T) {
+// TestRecomputeFinanceBillAmountsPreservesLinesAndDerivesHeader 验证增删费用重算：
+// 各行保留自身继承的汇率与本位币快照，头本位币为各行之和；混合汇率推导 DERIVED 加权汇率，
+// 移除差异行后恢复单汇率一致快照，预计开票金额随原币总额重算。
+func TestRecomputeFinanceBillAmountsPreservesLinesAndDerivesHeader(t *testing.T) {
 	bill := billFeeTestBill()
-	bill.ExchangeRate = decimal.RequireFromString("7.1235")
+	settingA := uuid.New()
 	estimatedCurrency, estimatedRate := "CNY", decimal.RequireFromString("7.2")
 	bill.EstimatedInvoiceCurrency, bill.EstimatedInvoiceRate = &estimatedCurrency, &estimatedRate
-	amounts := []string{"0.01000001", "0.01000001", "0.01000001"}
-	lines := make([]*FinanceBillLine, 0, len(amounts))
-	for _, amount := range amounts {
-		value := decimal.RequireFromString(amount)
-		lines = append(lines, &FinanceBillLine{ID: uuid.New(), Currency: "USD", BaseCurrency: "CNY", TotalAmount: value, NetAmount: value, ExchangeRate: decimal.RequireFromString("6.9")})
+	line1 := &FinanceBillLine{
+		ID: uuid.New(), Currency: "USD", BaseCurrency: "CNY",
+		TotalAmount: decimal.NewFromInt(100), NetAmount: decimal.NewFromInt(100),
+		ExchangeRate: decimal.RequireFromString("7.00"), ExchangeRateSource: ExchangeRateSourceWeekly,
+		ExchangeRateDate: "2026-09-01", ExchangeRateSettingID: &settingA,
+		BaseCurrencyAmount: decimal.NewFromInt(700),
 	}
-	if err := RecomputeFinanceBillAmounts(bill, lines); err != nil {
+	line2 := &FinanceBillLine{
+		ID: uuid.New(), Currency: "USD", BaseCurrency: "CNY",
+		TotalAmount: decimal.NewFromInt(100), NetAmount: decimal.NewFromInt(100),
+		ExchangeRate: decimal.RequireFromString("7.30"), ExchangeRateSource: ExchangeRateSourceManual,
+		ExchangeRateDate: "2026-09-10",
+		BaseCurrencyAmount: decimal.NewFromInt(730),
+	}
+	if err := RecomputeFinanceBillAmounts(bill, []*FinanceBillLine{line1, line2}); err != nil {
 		t.Fatal(err)
 	}
-	total := decimal.RequireFromString("0.03000003")
-	wantBase := total.Mul(bill.ExchangeRate).RoundBank(8)
-	if !bill.TotalAmount.Equal(total) || !bill.BaseCurrencyAmount.Equal(wantBase) || bill.FeeCount != 3 {
-		t.Fatalf("账单头=%s/%s/%d，期望 %s/%s/3", bill.TotalAmount, bill.BaseCurrencyAmount, bill.FeeCount, total, wantBase)
+	if !bill.TotalAmount.Equal(decimal.NewFromInt(200)) || !bill.BaseCurrencyAmount.Equal(decimal.NewFromInt(1430)) || bill.FeeCount != 2 {
+		t.Fatalf("账单头=%s/%s/%d，期望 200/1430/2", bill.TotalAmount, bill.BaseCurrencyAmount, bill.FeeCount)
 	}
-	sum := decimal.Zero
-	for _, line := range lines {
-		if !line.ExchangeRate.Equal(bill.ExchangeRate) {
-			t.Fatalf("行汇率应为账单汇率: %s", line.ExchangeRate)
-		}
-		sum = sum.Add(line.BaseCurrencyAmount)
+	if !bill.ExchangeRate.Equal(decimal.RequireFromString("7.15")) || bill.ExchangeRateSource != ExchangeRateSourceDerived || bill.ExchangeRateDate != "" || bill.ExchangeRateSettingID != nil {
+		t.Fatalf("多汇率合单头汇率摘要=%+v", bill)
 	}
-	perLine := decimal.RequireFromString("0.01000001").Mul(bill.ExchangeRate).RoundBank(8)
-	if !sum.Equal(wantBase) || !lines[0].BaseCurrencyAmount.Equal(perLine) || !lines[2].BaseCurrencyAmount.Equal(wantBase.Sub(perLine.Mul(decimal.NewFromInt(2)))) {
-		t.Fatalf("行本位币合计 %s 期望 %s，末行=%s", sum, wantBase, lines[2].BaseCurrencyAmount)
+	if !line1.ExchangeRate.Equal(decimal.RequireFromString("7.00")) || !line2.ExchangeRate.Equal(decimal.RequireFromString("7.30")) {
+		t.Fatalf("各行汇率不应被覆盖: %s / %s", line1.ExchangeRate, line2.ExchangeRate)
 	}
-	if bill.EstimatedInvoiceAmount == nil || !bill.EstimatedInvoiceAmount.Equal(total.Mul(estimatedRate).RoundBank(8)) {
+	if bill.EstimatedInvoiceAmount == nil || !bill.EstimatedInvoiceAmount.Equal(decimal.NewFromInt(200).Mul(estimatedRate).RoundBank(8)) {
 		t.Fatalf("预计开票金额=%v", bill.EstimatedInvoiceAmount)
+	}
+	// 移除差异行后恢复单行一致快照。
+	if err := RecomputeFinanceBillAmounts(bill, []*FinanceBillLine{line1}); err != nil {
+		t.Fatal(err)
+	}
+	if !bill.ExchangeRate.Equal(decimal.RequireFromString("7.00")) || bill.ExchangeRateSource != ExchangeRateSourceWeekly || bill.ExchangeRateDate != "2026-09-01" || bill.ExchangeRateSettingID == nil || *bill.ExchangeRateSettingID != settingA {
+		t.Fatalf("移除差异行后应恢复单汇率快照: %+v", bill)
 	}
 	if err := RecomputeFinanceBillAmounts(bill, nil); !errors.Is(err, ErrFinanceBillLastFee) {
 		t.Fatalf("移空应拒绝: %v", err)

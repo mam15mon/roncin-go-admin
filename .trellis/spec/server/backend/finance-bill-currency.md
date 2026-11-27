@@ -32,12 +32,14 @@ estimated_invoice_rate
 `FinanceBill.bill_date` 与 `BillBatchPreviewGroup.bill_date` 是只读业务创建日（`YYYY-MM-DD`），前端展示名为「创建日期」；`created_at` 独立保留首次真实创建时间。
 `CreateBillRequest`、`UpdateBillRequest` 与 `CreateBillBatchGroupInput` 接收可选的 `payment_terms_days`（0–3650）和 `due_date`（`YYYY-MM-DD`）。
 
-普通账单头的币种关系固定为：
+普通账单头的币种与汇率关系固定为：
 
 ```text
 bill.currency = leaf.fee_currency
-bill.exchange_rate = rate(bill.currency -> organization.base_currency, bill.bill_date)
-bill.base_currency_amount = bill.total_amount * bill.exchange_rate
+line.exchange_rate = fee.exchange_rate   // 继承来源费用（出口 ETD / 进口 ETA 或手工锁汇）快照
+line.base_currency_amount = fee.base_currency_amount
+bill.base_currency_amount = Σ active line.base_currency_amount
+bill.exchange_rate = 一致行汇率；多汇率合单时为 roundBank(bill.base_currency_amount / bill.total_amount, 4)（source=DERIVED）
 ```
 
 ## 3. Contracts
@@ -46,17 +48,16 @@ bill.base_currency_amount = bill.total_amount * bill.exchange_rate
 - API 不定义 `split_by_currency`，也不接受目标账单币种、费用原币到目标币种汇率或人工覆盖。
 - `group_key` 必须包含费用币种；服务端创建日期跨日变化、修改账户或预计开票配置不得改变 `group_key`，但必须轮转预览令牌。
 - 结算账户必须属于同一组织和结算单位、已启用、用途匹配且账户币种等于叶子费用币种。
-- 新建与预览日期由服务端 `FinanceBusinessDate(now)` 统一取北京时间当天，客户端不计算、填写或暗送日期。初次预览即返回只读日期，账户未配置时仍为不完整分组，不签发创建令牌；配置齐全后按服务端日期解析账单到本位币汇率，币种相同时固定为 `1`。
-- `bill_date`、`created_at` 和汇率快照在建账时确定。编辑和增减费用均沿用已保存的 `exchange_rate`、`exchange_rate_source`、`exchange_rate_date`、`exchange_rate_setting_id`。编辑保持账单头与明细的本位币金额，预计开票金额按原币合计和独立的预计开票汇率计算。
-- 没有费用锁定事实时，增减费用在原事务内更新关联和金额，保留 `bill_date`、`due_date`、`payment_terms_days` 和汇率快照。所有有效行用账单汇率重算本位币，最后一行吸收舍入尾差；预计开票金额随原币合计重算。已到期的账单可以继续按相同规则增减费用。
+- 新建与预览日期由服务端 `FinanceBusinessDate(now)` 统一取北京时间当天，客户端不计算、填写或暗送日期。初次预览即返回只读日期，账户未配置时仍为不完整分组，不签发创建令牌；建账预览、单笔建账与批量建账均**不再按创建日期查询周汇率**，每条账单行直接继承来源费用（已按出口 ETD / 进口 ETA 或手工锁汇确定）的汇率、来源、汇率日期、设置 ID 与本位币金额。
+- `bill_date`、`created_at` 和各行汇率快照在建账时确定。编辑保持原账单日期、各活动行汇率与本位币快照。全部有效行汇率一致时，账单头继承该汇率与来源/日期/设置 ID；多汇率合单时，账单头 `exchange_rate` 为 4 位加权参考汇率、`exchange_rate_source = DERIVED`、`exchange_rate_date` 与 `exchange_rate_setting_id` 置空。
+- 没有费用锁定事实时，增减费用在原事务内更新关联和金额，保留 `bill_date`、`due_date`、`payment_terms_days` 与既有活动行的汇率快照；新加入的费用继承其自身最新汇率与本位币快照，再汇总头本位币并重算头加权汇率（移除全部差异行时自动恢复为单汇率一致快照）；预计开票金额随原币合计重算。已到期的账单可以继续按相同规则增减费用。
 - 建账和编辑可按账期天数推导到期日，也可以直接指定不早于创建日期的日期。两字段同时存在时，到期日须等于账单日期加账期。建账时两字段均省略则按已有默认账期规则带入。编辑按表单当前方式提交账期或指定日期，保存原有的指定日期时也须提交 `due_date`。
 - 有效发票（含部分登记）、核销、对冲及免票继续沿用费用锁定事实，禁止增删。受保护账单允许编辑备注和抬头，无账期时还可单独修改到期日；原账期和其他受保护字段须保持原值。撤销相关事实后按当前事实与权限重新判定。
-- 预览令牌保持 64 字符，内部前 8 位为 `YYYYMMDD`，后 56 位为配置/费用快照的 SHA-256 摘要片段；前端只原样传递。成功回放判定之后、新建汇率解析之前，先检查令牌日期，跨北京时间午夜的旧令牌明确返回预览过期，即使当天缺汇率也不覆盖过期错误。
+- 预览令牌保持 64 字符，内部前 8 位为 `YYYYMMDD`，后 56 位为配置/费用快照（含行级汇率、来源与汇率日期）的 SHA-256 摘要片段；前端只原样传递。成功回放判定之后先检查令牌日期，跨北京时间午夜的旧令牌明确返回预览过期。
 - 批次请求摘要只反映客户端原始意图，不包含自动日期或自动推导到期日。已成功的原键跨日回放读取原账单，不能按当天重建、改日期或误报请求冲突；未成功组的旧令牌须重新预览。
 - 账单只能经批量建账（`CreateBillBatch`）生成，单张 `CreateBill` RPC 已退役；服务端单张建账用例暂仅作测试夹具入口。其原始意图摘要随 `finance.bill.create` 创建审计在同一事务写入 `details.create_request_hash`。仅 `GetByIdempotencyKey` 按公司、资源 ID、资源类型、创建动作及成功结果精确读取，避免后续修改日期、费用或默认条款改变重放判定；普通详情与列表不额外查询创建审计。缺少原摘要明确返回幂等冲突，不从当前可变内容猜测或添加历史回退。
-- 建账锁内复核来源费用的原币金额、方向、币种、归属与税率；账单本币属于账单日派生值，不得要求它等于费用日的本币快照。
-- 账单行币种与金额保存来源费用事实；账单头和行的本位币金额使用同一账单日汇率计算，最后一行
-  吸收确定性舍入尾差。
+- 建账锁内复核来源费用的原币金额、方向、币种、归属、税率与费用汇率/本位币快照；预览后若费用因改航期刷新了汇率，旧预览令牌必在锁内被拒绝。
+- 账单行币种、金额、汇率与本位币金额直接保存来源费用事实；账单头 `base_currency_amount` 等于所有有效账单行 `base_currency_amount` 之和。
 - 预计开票币种、汇率和金额是独立预估快照。它们不改变账单币种、账单金额、本位币金额、余额、
   核销或实际发票汇率。
 - 创建事务必须先按订单主键排序锁定完整订单集合，再按稳定顺序锁定费用、账户和汇率设置；
@@ -81,7 +82,8 @@ bill.base_currency_amount = bill.total_amount * bill.exchange_rate
 | 不同费用币种 | 必须形成不同叶子，不允许合单 |
 | 请求试图提交或修改账单币种 | 正式契约不提供该字段；不得在 Service/Biz 增加旁路 |
 | 账户币种不等于叶子费用币种 | 拒绝预览完成或创建 |
-| 账单币种到本位币缺少账单日有效汇率 | 拒绝创建，不允许 `1`、`0` 或任意日期回退 |
+| 当周未维护周汇率但费用自身已有合法 ETD/ETA 或手工汇率 | 允许建账预览与创建，行直接继承费用快照 |
+| 预览后费用因航期变更刷新了汇率 | 所属 `group_token` 与锁内复核失效，返回预览陈旧 |
 | 未配置结算账户 | 返回含自动创建日期的固定币种叶子；配置不完整且不得签发可创建令牌 |
 | 北京时间跨日后提交旧预览令牌 | 创建组返回预览过期，不生成账单；已成功原键重放仍读取原单 |
 | 建账或编辑的显式到期日早于账单日期，或与同时提交的账期推导结果不一致 | 拒绝请求 |
@@ -90,7 +92,7 @@ bill.base_currency_amount = bill.total_amount * bill.exchange_rate
 
 ## 5. Good / Base / Bad Cases
 
-- Good：同一单位同时有 USD、EUR 费用，服务端稳定返回两个叶子；各自选择同币种账户，按服务端自动创建日期解析到组织本位币的汇率，普通模式逐组事务生成两张账单。
+- Good：同一单位同时有 USD、EUR 费用，服务端稳定返回两个叶子；各自选择同币种账户，行直接继承费用自身汇率与本位币快照，普通模式逐组事务生成两张账单。
 - Base：账单币种等于组织本位币，账单汇率为 `1`；预计开票不填写时默认同账单币种、汇率为 `1`。
 - Bad：隐藏前端“分币种”开关，但 API 仍保留 `split_by_currency=false` 或目标币种字段，让调用方
   可以绕过页面形成跨币种账单。
@@ -101,14 +103,14 @@ bill.base_currency_amount = bill.total_amount * bill.exchange_rate
 - Biz：不同费用币种一定生成不同 `group_key`；税率和订单开关只影响各自维度。
 - Biz：`NORMAL` 单方向/混合方向均按组成功，未指定/未知模式拒绝；`NETTING` 合法双向配对成功，缺侧或错单位/币种拒绝。
 - Biz/Service：所有创建和预览入口按北京时间确定创建日期，覆盖 UTC 与北京时间日界；编辑保持原创建日期。
-- Biz/Data：初次未配账户预览返回自动日期且不可创建；同币种汇率为 `1`；外币缺创建日汇率明确失败。
+- Biz/Data：初次未配账户预览返回自动日期且不可创建；同币种汇率为 `1`；当周缺汇率时外币费用仍沿用自身历史 ETD/ETA 或手工汇率建账，多汇率合单头汇总 `base_currency_amount` 与 `DERIVED` 加权汇率。
 - Biz/Data：跨日旧令牌拒绝新建，批量及单张原幂等键跨日重放不重复创建、不改变原日期；原单后续增减费用后仍须保持创建回放语义。
-- Data：跨业务日增费、减费及同时增减保留账单日期、到期日、账期和汇率快照；当天缺少汇率仍按原账单汇率折算头和各有效行。版本冲突、最后一笔移除与锁定事实均零写入，部分发票也冻结增删。
-- Data：改值或停用原汇率设置后编辑到期日、备注或预计开票，汇率四项及头、行本币金额保持原值。覆盖尾差归属和受保护账单的指定日期。
-- Web：只读展示服务端创建日期，创建/编辑按当前到期方式只提交账期或指定日期；验证显式零、无约定、指定日期保存及重新打开后原样保存。列表/筛选/导出使用同一创建日期名称，已释放行不进入当前明细。
+- Data：跨业务日增费、减费及同时增减保留账单日期、到期日、账期与既有行快照，新行继承新费用汇率；版本冲突、最后一笔移除与锁定事实均零写入，部分发票也冻结增删。
+- Data：改值或停用原汇率设置后编辑到期日、备注或预计开票，汇率与头、行本币金额保持原值。覆盖受保护账单的指定日期。
+- Web：只读展示服务端创建日期，创建/编辑按当前到期方式只提交账期或指定日期；验证显式零、无约定、指定日期保存及重新打开后原样保存。列表/详情/导出正确展示单汇率与 `DERIVED` 加权汇率及明细行独立汇率日期。
 - Biz/Data：账户错组织、错单位、错用途、停用和错币种均被拒绝，创建事务锁内再次校验。
 - Biz：预计开票默认值、不同币种显式正汇率及预计金额计算正确，并断言不改变账单金额与本位币。
-- Biz/Data：账单头本位币金额等于账单行本位币合计，末行吸收 Decimal 舍入尾差。
+- Biz/Data：账单头本位币金额严格等于有效账单行本位币合计。
 - 并发：两个批次争抢同一费用只有一个成功；费用或配置变化后旧令牌不能创建。
 - 并发：账单更新、费用增删、免票和删除统一按“订单 → 账单 → 账单行 → 费用”处理，与审核锁定、解锁、费用删除和补审串行。
 
@@ -153,7 +155,8 @@ line.amount = convert(fee.amount, manual_pair_rate)
 ```text
 raw_group_key += fee.currency
 bill.currency = fee.currency
-bill.exchange_rate = resolve_bill_date_rate(fee.currency, organization.base_currency)
+line.exchange_rate = fee.exchange_rate
+bill.base_currency_amount = sum(line.base_currency_amount)
 ```
 
 账单币种由费用事实决定，创建日期由服务端在建账时记录。用户可设置同币种账户、到期日及独立的预计开票值。
@@ -192,7 +195,7 @@ bill.exchange_rate = resolve_bill_date_rate(fee.currency, organization.base_curr
 **Why**：对冲是双边债务消灭，只披露应收侧会让应付端本位币无处安放、汇兑损益无字段承载
 （2026-09 审计 B2）。
 
-**Related**：普通费用的提成收入及分母使用账单行 `BaseCurrencyAmount`（账单日汇率）；未建账普通费用使用费用自身快照。受控补录/更正费用使用批准时的费用经济汇率快照，后续建账日汇率不得再次改变提成基础。收入归属须消费统一账单行清偿与经济来源投影，见 [费用更正契约](./order-fee-correction.md) 与提成分母测试。
+**Related**：普通费用的提成收入及分母使用账单行 `BaseCurrencyAmount`（账单行已直接继承费用 ETD/ETA 或手工锁汇汇率）；未建账普通费用使用费用自身快照。受控补录/更正费用使用批准时的费用经济汇率快照，后续操作不得改变提成基础。收入归属须消费统一账单行清偿与经济来源投影，见 [费用更正契约](./order-fee-correction.md) 与提成分母测试。
 
 ### 对冲预览候选数量按未结账单计算
 

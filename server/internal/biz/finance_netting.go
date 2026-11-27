@@ -208,7 +208,7 @@ func planBatchFinanceNettings(organizationID, batchID uuid.UUID, batchKey string
 	keys := make([]string, 0)
 	for _, bill := range bills {
 		if bill == nil || bill.OrganizationID != organizationID || (bill.Direction != OrderFeeReceivable && bill.Direction != OrderFeePayable) ||
-			!financeBillCurrencyPattern.MatchString(bill.Currency) || !bill.TotalAmount.IsPositive() || !bill.ExchangeRate.IsPositive() {
+			!financeBillCurrencyPattern.MatchString(bill.Currency) || !bill.TotalAmount.IsPositive() || !bill.ExchangeRate.IsPositive() || !bill.BaseCurrencyAmount.IsPositive() {
 			return nil, ErrFinanceNettingInvalid
 		}
 		key := bill.SettlementPartyID.String() + "|" + bill.Currency
@@ -275,7 +275,12 @@ func planBatchFinanceNettings(organizationID, batchID uuid.UUID, batchKey string
 				if !allocated.IsPositive() {
 					continue
 				}
-				baseAmount := allocated.Mul(bill.ExchangeRate).RoundBank(8)
+				var baseAmount decimal.Decimal
+				if allocated.Equal(bill.TotalAmount) {
+					baseAmount = bill.BaseCurrencyAmount
+				} else {
+					baseAmount = bill.BaseCurrencyAmount.Mul(allocated).Div(bill.TotalAmount).RoundBank(8)
+				}
 				netting.Allocations = append(netting.Allocations, &FinanceNettingAllocation{
 					ID: uuid.Must(uuid.NewV7()), NettingID: netting.ID, BillID: bill.ID, BillNo: bill.BillNo,
 					Direction: direction, Amount: allocated, BaseCurrencyAmount: baseAmount,

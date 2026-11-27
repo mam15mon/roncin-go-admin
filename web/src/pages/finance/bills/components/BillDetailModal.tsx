@@ -6,6 +6,7 @@ import {
   Space,
   type TableColumnsType,
   Tag,
+  Tooltip,
   Typography,
 } from 'antd';
 import React from 'react';
@@ -24,6 +25,7 @@ import BillInvoiceExemptionSection, {
 } from './BillInvoiceExemptionSection';
 import BillInvoiceRegistrationSection from './BillInvoiceRegistrationSection';
 import BillSettlementHistorySection from './BillSettlementHistorySection';
+import { billExchangeRateSourceMeta } from './billRateSource';
 
 const { Text } = Typography;
 
@@ -113,6 +115,36 @@ export default function BillDetailModal({
       align: 'right',
       width: 110,
       render: (_, row) => formatAmount(row.invoiceableAmount),
+    },
+    {
+      title: '汇率',
+      dataIndex: 'exchangeRate',
+      align: 'right',
+      width: 115,
+      render: (val, row) => {
+        if (!val) return '-';
+        const meta = billExchangeRateSourceMeta(
+          row.exchangeRateSource,
+          row.currency,
+          row.baseCurrency,
+        );
+        return (
+          <Space size={4}>
+            <span>{trimDecimal(val)}</span>
+            {row.exchangeRateSource === 'MANUAL' && meta ? (
+              <Tag color={meta.color} style={{ margin: 0, fontSize: 10 }}>
+                {meta.label}
+              </Tag>
+            ) : null}
+          </Space>
+        );
+      },
+    },
+    {
+      title: '汇率日期',
+      dataIndex: 'exchangeRateDate',
+      width: 105,
+      render: (val) => val || '-',
     },
     {
       title: '费用折本币',
@@ -218,21 +250,29 @@ export default function BillDetailModal({
             {detail.exchangeRate ? (
               <Space size={4}>
                 <span>{trimDecimal(detail.exchangeRate)}</span>
-                <Tag
-                  color={
-                    detail.exchangeRateSource === 'MANUAL'
-                      ? 'purple'
-                      : detail.exchangeRateSource === 'BASE_CURRENCY'
-                        ? 'default'
-                        : 'blue'
-                  }
-                >
-                  {detail.exchangeRateSource === 'MANUAL'
-                    ? '手工'
-                    : detail.exchangeRateSource === 'BASE_CURRENCY'
-                      ? '本币'
-                      : '系统'}
-                </Tag>
+                {(() => {
+                  const meta = billExchangeRateSourceMeta(
+                    detail.exchangeRateSource,
+                    detail.currency,
+                    detail.baseCurrency,
+                  );
+                  if (!meta) return null;
+                  const tagColor =
+                    meta.color === 'default' &&
+                    detail.exchangeRateSource !== 'BASE_CURRENCY'
+                      ? 'blue'
+                      : meta.color;
+                  const tag = (
+                    <Tag color={tagColor} style={{ margin: 0 }}>
+                      {meta.label}
+                    </Tag>
+                  );
+                  return meta.tooltip ? (
+                    <Tooltip title={meta.tooltip}>{tag}</Tooltip>
+                  ) : (
+                    tag
+                  );
+                })()}
               </Space>
             ) : (
               '-'
@@ -244,7 +284,10 @@ export default function BillDetailModal({
             </strong>
           </Descriptions.Item>
           <Descriptions.Item label="汇率生效日期">
-            {detail.exchangeRateDate || detail.billDate || '-'}
+            {detail.exchangeRateDate ||
+              (detail.exchangeRateSource === 'DERIVED'
+                ? '按明细（多日期）'
+                : '-')}
           </Descriptions.Item>
           <Descriptions.Item label="创建日期">
             {detail.billDate}

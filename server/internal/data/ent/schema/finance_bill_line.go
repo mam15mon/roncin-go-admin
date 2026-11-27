@@ -33,6 +33,9 @@ func (FinanceBillLine) Fields() []ent.Field {
 		field.String("tax_rate").Optional().Nillable().SchemaType(map[string]string{dialect.Postgres: "numeric(7,4)"}),
 		field.String("currency").NotEmpty().MinLen(3).MaxLen(3),
 		field.String("exchange_rate").SchemaType(map[string]string{dialect.Postgres: "numeric(18,8)"}),
+		field.Enum("exchange_rate_source").Values("SYSTEM", "MANUAL", "DERIVED", "WEEKLY", "INHERITED_LAST_WEEK", "BOC_SYNC").Optional().Nillable(),
+		field.String("exchange_rate_date").Optional().Nillable().MinLen(10).MaxLen(10),
+		field.UUID("exchange_rate_setting_id", uuid.Nil).Optional().Nillable(),
 		field.String("base_currency").NotEmpty().MinLen(3).MaxLen(3).Immutable(),
 		field.String("base_currency_amount").SchemaType(map[string]string{dialect.Postgres: "numeric(28,8)"}),
 		field.Bool("active").Default(true),
@@ -54,5 +57,6 @@ func (FinanceBillLine) Indexes() []ent.Index {
 		index.Fields("order_fee_id", "active"),
 		index.Fields("order_fee_id").Unique().StorageKey("finance_bill_lines_active_fee_unique").Annotations(entsql.IndexWhere("active = true")),
 		index.Fields("order_id"),
+		index.Fields("exchange_rate_setting_id"),
 	}
 }

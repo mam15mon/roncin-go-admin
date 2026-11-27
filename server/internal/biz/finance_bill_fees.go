@@ -107,47 +107,51 @@ func validateBillFeeScope(bill *FinanceBill, item *FinanceBillableFee) error {
 	return nil
 }
 
-// NewFinanceBillLineFromFee 以费用当前金额快照构造有效账单行；汇率与本位币金额由账单重算统一填写。
+// NewFinanceBillLineFromFee 以费用当前金额、汇率与本位币快照构造有效账单行；
+// 账单行直接继承费用按出口 ETD / 进口 ETA 或手工锁汇确定的汇率快照，不按建账日重取。
 func NewFinanceBillLineFromFee(billID uuid.UUID, item *FinanceBillableFee) *FinanceBillLine {
 	fee := item.Fee
 	return &FinanceBillLine{
 		ID: uuid.Must(uuid.NewV7()), BillID: billID, OrderFeeID: fee.ID, OrderID: fee.OrderID,
 		OrderNo: item.OrderNo, BusinessType: item.BusinessType, FeeCode: fee.FeeCode, FeeName: fee.FeeName,
 		Quantity: fee.Quantity, UnitPrice: fee.UnitPrice, TotalAmount: fee.TotalAmount, NetAmount: fee.NetAmount, TaxAmount: fee.TaxAmount, Currency: fee.Currency,
-		TaxRate: fee.TaxRate, ExchangeRate: decimal.NewFromInt(1), BaseCurrency: fee.BaseCurrency, BaseCurrencyAmount: fee.BaseCurrencyAmount, Active: true,
+		TaxRate: fee.TaxRate, ExchangeRate: fee.ExchangeRate, ExchangeRateSource: fee.ExchangeRateSource, ExchangeRateDate: fee.ExchangeRateDate, ExchangeRateSettingID: fee.ExchangeRateSettingID,
+		BaseCurrency: fee.BaseCurrency, BaseCurrencyAmount: fee.BaseCurrencyAmount, Active: true,
 	}
 }
 
-// RecomputeFinanceBillAmounts 按账单自身汇率快照重算账单头与全部有效行：
-// 总额、不含税额、税额为有效行之和；本位币金额 = 总额 × 账单汇率（RoundBank(8)），
-// 行本位币逐行乘账单汇率、最后一行吸收尾差；fee_count 为有效行数；预计开票金额按已存预计币种与汇率重算。
-// 行汇率统一为账单汇率，不读取费用自身汇率。lines 的顺序决定尾差归属，调用方须传入稳定顺序。
+// RecomputeFinanceBillAmounts 保留各有效账单行继承自来源费用的汇率与本位币金额快照，
+// 汇总账单头金额与本位币合计，并按行汇率一致性推导头汇率摘要：
+// 全部活动行汇率相等时沿用一致快照；多汇率合单时头汇率为 4 位加权参考汇率、来源 DERIVED、日期与设置置空。
 func RecomputeFinanceBillAmounts(bill *FinanceBill, lines []*FinanceBillLine) error {
-	if bill == nil || !bill.ExchangeRate.IsPositive() {
+	if bill == nil {
 		return ErrFinanceBillInvalidArgument
 	}
 	if len(lines) == 0 {
 		return ErrFinanceBillLastFee
 	}
-	total, net, tax := decimal.Zero, decimal.Zero, decimal.Zero
+	total, net, tax, base := decimal.Zero, decimal.Zero, decimal.Zero, decimal.Zero
 	for _, line := range lines {
 		if line == nil || line.Currency != bill.Currency || line.BaseCurrency != bill.BaseCurrency {
 			return ErrFinanceBillFeeMismatch
 		}
-		total, net, tax = total.Add(line.TotalAmount), net.Add(line.NetAmount), tax.Add(line.TaxAmount)
-	}
-	bill.TotalAmount, bill.NetAmount, bill.TaxAmount = total, net, tax
-	bill.BaseCurrencyAmount = total.Mul(bill.ExchangeRate).RoundBank(8)
-	allocated := decimal.Zero
-	for index, line := range lines {
-		line.ExchangeRate = bill.ExchangeRate
-		lineBase := line.TotalAmount.Mul(bill.ExchangeRate).RoundBank(8)
-		if index == len(lines)-1 {
-			lineBase = bill.BaseCurrencyAmount.Sub(allocated)
+		if !line.ExchangeRate.IsPositive() || !line.BaseCurrencyAmount.IsPositive() || !line.TotalAmount.Equal(line.NetAmount.Add(line.TaxAmount)) {
+			return ErrFinanceBillBatchMismatch
 		}
-		line.BaseCurrencyAmount = lineBase
-		allocated = allocated.Add(lineBase)
+		total = total.Add(line.TotalAmount)
+		net = net.Add(line.NetAmount)
+		tax = tax.Add(line.TaxAmount)
+		base = base.Add(line.BaseCurrencyAmount)
 	}
+	total = total.RoundBank(8)
+	net = net.RoundBank(8)
+	tax = total.Sub(net)
+	base = base.RoundBank(8)
+	if !total.IsPositive() || !base.IsPositive() {
+		return ErrFinanceBillBatchMismatch
+	}
+	bill.TotalAmount, bill.NetAmount, bill.TaxAmount, bill.BaseCurrencyAmount = total, net, tax, base
+	deriveBillHeaderExchangeRate(bill, lines, total, base)
 	bill.Lines = lines
 	bill.FeeCount = len(lines)
 	if bill.EstimatedInvoiceCurrency != nil && bill.EstimatedInvoiceRate != nil {
@@ -158,6 +162,70 @@ func RecomputeFinanceBillAmounts(bill *FinanceBill, lines []*FinanceBillLine) er
 		bill.EstimatedInvoiceCurrency, bill.EstimatedInvoiceRate, bill.EstimatedInvoiceAmount = &currency, &rate, &amount
 	}
 	return validateFinanceBillAmountInvariants(bill)
+}
+
+func deriveBillHeaderExchangeRate(bill *FinanceBill, lines []*FinanceBillLine, total, base decimal.Decimal) {
+	firstRate := lines[0].ExchangeRate
+	allRatesEqual := true
+	allSourcesEmpty := true
+	for _, line := range lines {
+		if !line.ExchangeRate.Equal(firstRate) {
+			allRatesEqual = false
+		}
+		if line.ExchangeRateSource != "" {
+			allSourcesEmpty = false
+		}
+	}
+	if !allRatesEqual {
+		weighted := base.Div(total).RoundBank(4)
+		if !weighted.IsPositive() {
+			weighted = base.Div(total).RoundBank(8)
+		}
+		bill.ExchangeRate = weighted
+		bill.ExchangeRateSource = ExchangeRateSourceDerived
+		bill.ExchangeRateDate = ""
+		bill.ExchangeRateSettingID = nil
+		return
+	}
+	bill.ExchangeRate = firstRate
+	if allSourcesEmpty {
+		if bill.ExchangeRateSource == "" {
+			bill.ExchangeRateSource = ExchangeRateSourceDerived
+		}
+		return
+	}
+	firstSource := lines[0].ExchangeRateSource
+	firstDate := lines[0].ExchangeRateDate
+	firstSetting := lines[0].ExchangeRateSettingID
+	sameSource := firstSource != ""
+	sameDate := firstDate != ""
+	sameSetting := true
+	for _, line := range lines[1:] {
+		if line.ExchangeRateSource != firstSource {
+			sameSource = false
+		}
+		if line.ExchangeRateDate != firstDate {
+			sameDate = false
+		}
+		if !uuidPointersEqual(line.ExchangeRateSettingID, firstSetting) {
+			sameSetting = false
+		}
+	}
+	if sameSource {
+		bill.ExchangeRateSource = firstSource
+	} else {
+		bill.ExchangeRateSource = ExchangeRateSourceDerived
+	}
+	if sameDate {
+		bill.ExchangeRateDate = firstDate
+	} else {
+		bill.ExchangeRateDate = ""
+	}
+	if sameSetting {
+		bill.ExchangeRateSettingID = firstSetting
+	} else {
+		bill.ExchangeRateSettingID = nil
+	}
 }
 
 // ListFeeCandidates 返回可加入账单的费用候选；服务端筛选后再以 ValidateBillFeeForAttach 复核，

@@ -61,11 +61,12 @@ func TestValidateFinanceNettingActivation(t *testing.T) {
 }
 
 func batchNettingBillForTest(id uuid.UUID, partyID uuid.UUID, direction OrderFeeDirection, total string) *FinanceBill {
+	amount := decimal.RequireFromString(total)
 	return &FinanceBill{
 		ID: id, OrganizationID: uuid.MustParse("22222222-2222-2222-2222-222222222222"),
 		BillNo: "B" + id.String()[:8], Direction: direction,
 		SettlementPartyID: partyID, SettlementPartyName: "验收同行", Currency: "CNY", BaseCurrency: "CNY",
-		ExchangeRate: decimal.NewFromInt(1), TotalAmount: decimal.RequireFromString(total), Version: 1,
+		ExchangeRate: decimal.NewFromInt(1), TotalAmount: amount, BaseCurrencyAmount: amount, Version: 1,
 	}
 }
 
@@ -166,9 +167,11 @@ func TestPlanBatchFinanceNettingsRecordsBothBaseAmounts(t *testing.T) {
 	receivable := batchNettingBillForTest(uuid.Must(uuid.NewV7()), partyID, OrderFeeReceivable, "100")
 	receivable.Currency = "USD"
 	receivable.ExchangeRate = decimal.RequireFromString("6.5")
+	receivable.BaseCurrencyAmount = decimal.RequireFromString("650")
 	payable := batchNettingBillForTest(uuid.Must(uuid.NewV7()), partyID, OrderFeePayable, "100")
 	payable.Currency = "USD"
 	payable.ExchangeRate = decimal.RequireFromString("7.0")
+	payable.BaseCurrencyAmount = decimal.RequireFromString("700")
 	nettings, err := planBatchFinanceNettings(organizationID, uuid.New(), "batch-key-base", []*FinanceBill{receivable, payable})
 	if err != nil {
 		t.Fatalf("批次对冲计划失败: %v", err)
@@ -185,5 +188,32 @@ func TestPlanBatchFinanceNettingsRecordsBothBaseAmounts(t *testing.T) {
 	}
 	if !netting.ExchangeGainLoss.Equal(decimal.RequireFromString("50")) {
 		t.Fatalf("对冲汇差应为 50: %s", netting.ExchangeGainLoss)
+	}
+}
+
+func TestPlanBatchFinanceNettingsUsesBillBaseAmountForMixedRateBill(t *testing.T) {
+	organizationID := uuid.MustParse("22222222-2222-2222-2222-222222222222")
+	partyID := uuid.New()
+	// 混合汇率账单：30 USD（10@7.01 + 20@7.12 = 212.50），加权 4 位汇率为 7.0833（乘 30 为 212.499，差 0.001）。
+	// 全额对冲必须按 bill.BaseCurrencyAmount 精准消耗 212.50。
+	receivable := batchNettingBillForTest(uuid.Must(uuid.NewV7()), partyID, OrderFeeReceivable, "30")
+	receivable.Currency = "USD"
+	receivable.ExchangeRate = decimal.RequireFromString("7.0833")
+	receivable.ExchangeRateSource = ExchangeRateSourceDerived
+	receivable.BaseCurrencyAmount = decimal.RequireFromString("212.50")
+	payable := batchNettingBillForTest(uuid.Must(uuid.NewV7()), partyID, OrderFeePayable, "30")
+	payable.Currency = "USD"
+	payable.ExchangeRate = decimal.RequireFromString("7.10")
+	payable.BaseCurrencyAmount = decimal.RequireFromString("213.00")
+
+	nettings, err := planBatchFinanceNettings(organizationID, uuid.New(), "batch-key-mixed", []*FinanceBill{receivable, payable})
+	if err != nil {
+		t.Fatalf("混合汇率全额对冲失败: %v", err)
+	}
+	if !nettings[0].BaseCurrencyAmount.Equal(decimal.RequireFromString("212.50")) {
+		t.Fatalf("混合汇率全额对冲应收本位币应精准等于 212.50，实际 %s", nettings[0].BaseCurrencyAmount)
+	}
+	if !nettings[0].ExchangeGainLoss.Equal(decimal.RequireFromString("0.50")) {
+		t.Fatalf("混合汇率全额对冲汇差应为 0.50，实际 %s", nettings[0].ExchangeGainLoss)
 	}
 }

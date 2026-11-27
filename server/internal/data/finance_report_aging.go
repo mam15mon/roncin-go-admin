@@ -30,13 +30,14 @@ func agingReportSource(org uuid.UUID, f biz.FinanceReportFilter, today string) (
 	if f.Bucket != "" {
 		bucketFilter = "bucket=" + q.arg(f.Bucket)
 	}
-	// 两种清偿各自按账单聚合，避免核销×对冲的直接联接把金额相乘。
+	// 两种清偿各自按账单聚合，避免核销×对冲的直接联接把金额相乘；未清本位币与账单列表/信用额度同源。
 	source := `WITH bills AS (SELECT b.* FROM finance_bills b WHERE ` + q.sql() + `),
- verified AS (SELECT a.bill_id,SUM(a.amount) AS amount FROM finance_verification_allocations a JOIN finance_verifications v ON v.id=a.verification_id JOIN bills b ON b.id=a.bill_id WHERE v.organization_id=b.organization_id GROUP BY a.bill_id),
- netted AS (SELECT a.bill_id,SUM(a.amount) AS amount FROM finance_netting_allocations a JOIN finance_nettings n ON n.id=a.netting_id JOIN bills b ON b.id=a.bill_id WHERE n.organization_id=b.organization_id GROUP BY a.bill_id),
+ verified AS (SELECT a.bill_id,SUM(a.amount) AS amount,SUM(a.bill_base_amount) AS base_amount FROM finance_verification_allocations a JOIN finance_verifications v ON v.id=a.verification_id JOIN bills b ON b.id=a.bill_id WHERE v.organization_id=b.organization_id GROUP BY a.bill_id),
+ netted AS (SELECT a.bill_id,SUM(a.amount) AS amount,SUM(a.base_currency_amount) AS base_amount FROM finance_netting_allocations a JOIN finance_nettings n ON n.id=a.netting_id JOIN bills b ON b.id=a.bill_id WHERE n.organization_id=b.organization_id GROUP BY a.bill_id),
  balances AS (SELECT b.*,COALESCE(v.amount,0)+COALESCE(n.amount,0) AS settled_amount,b.total_amount-COALESCE(v.amount,0)-COALESCE(n.amount,0) AS balance,
+ b.base_currency_amount-COALESCE(v.base_amount,0)-COALESCE(n.base_amount,0) AS base_balance,
  NULLIF(b.due_date,'')::date AS due_day FROM bills b LEFT JOIN verified v ON v.bill_id=b.id LEFT JOIN netted n ON n.bill_id=b.id),
- aged AS (SELECT *,` + reportBankRound("balance*exchange_rate") + ` AS base_balance,
+ aged AS (SELECT *,
  CASE WHEN due_day IS NULL THEN NULL ELSE GREATEST(` + date + `::date-due_day,0) END AS overdue_days,
  CASE WHEN due_day IS NULL THEN 'UNDATED' WHEN due_day>=` + date + `::date THEN 'NOT_DUE' WHEN ` + date + `::date-due_day<=30 THEN 'DAYS_1_30' WHEN ` + date + `::date-due_day<=60 THEN 'DAYS_31_60' WHEN ` + date + `::date-due_day<=90 THEN 'DAYS_61_90' ELSE 'OVER_90' END AS bucket FROM balances WHERE balance<>0),
  matched AS (SELECT * FROM aged WHERE ` + bucketFilter + `)`

@@ -77,5 +77,26 @@ describe('bills 台账导出字段', () => {
     expect(csv).not.toContain('[object Object]');
     expect(csv).not.toContain('T14:44:52Z');
     expect(csv).toContain('"备注,含""引号""\n第二行"');
+
+    const derivedValues = Object.fromEntries(
+      billExportColumns.map((column) => [
+        column.header,
+        column.value({ ...row, exchangeRateSource: 'DERIVED' }),
+      ]),
+    );
+    expect(derivedValues['汇率来源']).toBe('加权');
+
+    const baseValues = Object.fromEntries(
+      billExportColumns.map((column) => [
+        column.header,
+        column.value({
+          ...row,
+          currency: 'CNY',
+          baseCurrency: 'CNY',
+          exchangeRateSource: 'SYSTEM',
+        }),
+      ]),
+    );
+    expect(baseValues['汇率来源']).toBe('本币');
   });
 });

@@ -382,49 +382,33 @@ func (uc *FinanceBillUsecase) buildFixedCurrencyFinanceBill(ctx context.Context,
 		if item == nil || item.Fee == nil || item.Fee.Currency != group.Currency || item.Fee.BaseCurrency != group.BaseCurrency {
 			return nil, ErrFinanceBillFeeMismatch
 		}
+		if !item.Fee.ExchangeRate.IsPositive() || !item.Fee.BaseCurrencyAmount.IsPositive() {
+			return nil, ErrFinanceBillFeeInvalid
+		}
 	}
-	resolved, err := uc.exchangeRate.ResolveRate(ctx, organizationID, group.Direction, group.Currency, billDate)
-	if err != nil {
-		return nil, err
+	if uc.exchangeRate != nil {
+		baseCurrency, err := uc.exchangeRate.BaseCurrency(ctx, organizationID)
+		if err != nil {
+			return nil, err
+		}
+		if baseCurrency != group.BaseCurrency {
+			return nil, ErrFinanceBillFeeMismatch
+		}
 	}
 	billID := uuid.Must(uuid.NewV7())
 	bill := &FinanceBill{
 		ID: billID, OrganizationID: organizationID, Direction: group.Direction, SettlementPartyID: group.SettlementPartyID, SettlementPartyName: group.SettlementPartyName,
 		SettlementAccountID: group.SettlementAccountID, Currency: group.Currency, BaseCurrency: group.BaseCurrency,
-		ExchangeRate: resolved.Rate.RoundBank(4), ExchangeRateSource: resolved.Source, ExchangeRateDate: billDate,
-		ExchangeRateSettingID: resolved.SettingID,
-		BillDate:              billDate, Version: 1,
+		BillDate: billDate, Version: 1,
 		Lines: make([]*FinanceBillLine, 0, len(group.Fees)),
 	}
 	for _, item := range group.Fees {
-		fee := item.Fee
-		bill.Lines = append(bill.Lines, &FinanceBillLine{
-			ID: uuid.Must(uuid.NewV7()), BillID: billID, OrderFeeID: fee.ID, OrderID: fee.OrderID,
-			OrderNo: item.OrderNo, BusinessType: item.BusinessType, FeeCode: fee.FeeCode, FeeName: fee.FeeName,
-			Quantity: fee.Quantity, UnitPrice: fee.UnitPrice, TotalAmount: fee.TotalAmount, NetAmount: fee.NetAmount, TaxAmount: fee.TaxAmount, TaxRate: fee.TaxRate,
-			Currency: group.Currency, ExchangeRate: bill.ExchangeRate, BaseCurrency: group.BaseCurrency, Active: true,
-		})
+		bill.Lines = append(bill.Lines, NewFinanceBillLineFromFee(billID, item))
 	}
 	sort.Slice(bill.Lines, func(i, j int) bool { return bill.Lines[i].OrderFeeID.String() < bill.Lines[j].OrderFeeID.String() })
-	for _, line := range bill.Lines {
-		bill.TotalAmount = bill.TotalAmount.Add(line.TotalAmount)
-		bill.NetAmount = bill.NetAmount.Add(line.NetAmount)
-		bill.TaxAmount = bill.TaxAmount.Add(line.TaxAmount)
+	if err := RecomputeFinanceBillAmounts(bill, bill.Lines); err != nil {
+		return nil, err
 	}
-	bill.TotalAmount = bill.TotalAmount.RoundBank(8)
-	bill.NetAmount = bill.NetAmount.RoundBank(8)
-	bill.TaxAmount = bill.TotalAmount.Sub(bill.NetAmount)
-	bill.BaseCurrencyAmount = bill.TotalAmount.Mul(bill.ExchangeRate).RoundBank(8)
-	allocatedBase := decimal.Zero
-	for index, line := range bill.Lines {
-		lineBase := line.TotalAmount.Mul(bill.ExchangeRate).RoundBank(8)
-		if index == len(bill.Lines)-1 {
-			lineBase = bill.BaseCurrencyAmount.Sub(allocatedBase)
-		}
-		line.BaseCurrencyAmount = lineBase
-		allocatedBase = allocatedBase.Add(lineBase)
-	}
-	bill.FeeCount = len(bill.Lines)
 	estimatedCurrency, estimatedRate, estimatedAmount, err := financeBillEstimatedInvoiceSnapshot(group.Currency, bill.TotalAmount, group.config)
 	if err != nil {
 		return nil, err
@@ -481,7 +465,11 @@ func financeBillGroupToken(organizationID uuid.UUID, policy FinanceBillGroupingP
 		if line.TaxRate != nil {
 			lineTaxRate = line.TaxRate.StringFixed(4)
 		}
-		writeFinanceHashParts(&builder, line.OrderFeeID.String(), line.OrderID.String(), line.OrderNo, line.BusinessType, line.FeeCode, line.FeeName, lineTaxRate, line.Currency, line.TotalAmount.StringFixed(8), line.NetAmount.StringFixed(8), line.TaxAmount.StringFixed(8), line.ExchangeRate.StringFixed(8), line.BaseCurrencyAmount.StringFixed(8), strconv.FormatUint(financeBillFeeVersion(group.Fees, line.OrderFeeID), 10))
+		lineSettingID := ""
+		if line.ExchangeRateSettingID != nil {
+			lineSettingID = line.ExchangeRateSettingID.String()
+		}
+		writeFinanceHashParts(&builder, line.OrderFeeID.String(), line.OrderID.String(), line.OrderNo, line.BusinessType, line.FeeCode, line.FeeName, lineTaxRate, line.Currency, line.TotalAmount.StringFixed(8), line.NetAmount.StringFixed(8), line.TaxAmount.StringFixed(8), line.ExchangeRate.StringFixed(8), line.ExchangeRateSource, line.ExchangeRateDate, lineSettingID, line.BaseCurrencyAmount.StringFixed(8), strconv.FormatUint(financeBillFeeVersion(group.Fees, line.OrderFeeID), 10))
 	}
 	// 令牌仍为不透明的64字符；日期前缀用于跨日先拒绝，后56位保留224位摘要。
 	return strings.ReplaceAll(group.BillDate, "-", "") + financeSHA256(builder.String())[:56]

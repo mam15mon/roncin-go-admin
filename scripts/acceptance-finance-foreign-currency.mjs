@@ -401,16 +401,16 @@ const bill = batch.bills[0];
 assert(bill.currency === 'EUR', `账单币种应为 EUR，实际 ${bill.currency}`);
 assert(bill.totalAmount === '100.00000000', `账单金额应为 100.00000000，实际 ${bill.totalAmount}`);
 assert(bill.baseCurrency === 'USD', `账单本位币应为 USD，实际 ${bill.baseCurrency}`);
-assert(bill.exchangeRate === '1.20000000', `账单系统汇率应为 1.20000000，实际 ${bill.exchangeRate}`);
+assert(bill.exchangeRate === '1.10000000', `账单应继承费用系统汇率 1.10000000，实际 ${bill.exchangeRate}`);
 assert(bill.exchangeRateSource === 'WEEKLY', `账单汇率来源应为 WEEKLY，实际 ${bill.exchangeRateSource}`);
 assert(bill.exchangeRateDate === today, `账单汇率日期应为 ${today}，实际 ${bill.exchangeRateDate}`);
 assert(
-  bill.exchangeRateSettingId === createdRateSettings.BILL.id,
-  '账单汇率 setting ID 未匹配 BILL 配置',
+  bill.exchangeRateSettingId === createdRateSettings.BASE_CURRENCY.id,
+  '账单汇率 setting ID 未匹配费用所继承的 BASE_CURRENCY 配置',
 );
 assert(
-  bill.baseCurrencyAmount === '120.00000000',
-  `账单折算本币应为 120.00000000 USD，实际 ${bill.baseCurrencyAmount}`,
+  bill.baseCurrencyAmount === '110.00000000',
+  `账单折算本币应为 110.00000000 USD，实际 ${bill.baseCurrencyAmount}`,
 );
 
 // 9. 创建开票资料并登记发票（100 EUR @ 1.22 = 122.00000000 USD）
@@ -520,16 +520,16 @@ assert(
   `核销本币金额应为资金分摊 50.00000000 USD，实际 ${verification.baseAmount}`,
 );
 assert(
-  verification.billBaseAmount === '48.00000000',
-  `账单本币分摊应为 48.00000000 USD，实际 ${verification.billBaseAmount}`,
+  verification.billBaseAmount === '44.00000000',
+  `账单本币分摊应为 44.00000000 USD，实际 ${verification.billBaseAmount}`,
 );
 assert(
   verification.cashflowBaseAmount === '50.00000000',
   `资金流水本币分摊应为 50.00000000 USD，实际 ${verification.cashflowBaseAmount}`,
 );
 assert(
-  verification.exchangeGainLoss === '2.00000000',
-  `应收汇兑收益应为 2.00000000 USD，实际 ${verification.exchangeGainLoss}`,
+  verification.exchangeGainLoss === '6.00000000',
+  `应收汇兑收益应为 6.00000000 USD，实际 ${verification.exchangeGainLoss}`,
 );
 
 // 12. 指派订单销售人员与创建 10% 毛利提成规则
@@ -561,9 +561,9 @@ await createRate('CNY', '0.12500000');
 const estimate = (await request('/api/v1/workbench/commission-estimate')).data;
 const commissionLine = estimate.lines?.find((line) => line.orderId === order.id);
 assert(estimate.baseCurrency === 'USD' && commissionLine, '订单提成预估未按 USD 本位币返回');
-assert(commissionLine.realizedRevenueSnapshot === '48.00000000', '预估不含税已实现收入应为 48 USD');
-assert(commissionLine.commissionAmount === '4.80000000', '预估本位币提成应为 4.8 USD');
-assert(commissionLine.cnyExchangeRate === '8.00000000' && commissionLine.cnyCommissionAmount === '38.40000000', '提成应按 1 USD = 8 CNY 记折算快照');
+assert(commissionLine.realizedRevenueSnapshot === '44.00000000', '预估不含税已实现收入应为 44 USD');
+assert(commissionLine.commissionAmount === '4.40000000', '预估本位币提成应为 4.4 USD');
+assert(commissionLine.cnyExchangeRate === '8.00000000' && commissionLine.cnyCommissionAmount === '35.20000000', '提成应按 1 USD = 8 CNY 记折算快照');
 
 const persistedSnapshots = await Promise.all([
   request(`/api/v1/orders/${order.id}/fees`),
@@ -572,11 +572,11 @@ const persistedSnapshots = await Promise.all([
   request(`/api/v1/finance/cashflows?page=1&pageSize=200&organizationId=${me.data.currentOrganization.id}`),
 ]);
 assert(persistedSnapshots[0].data.find((item) => item.id === fee.id)?.exchangeRate === '1.10000000', '自然周汇率更新不得改写费用1.1快照');
-assert(persistedSnapshots[1].data.exchangeRate === '1.20000000', '自然周汇率更新不得改写账单1.2快照');
+assert(persistedSnapshots[1].data.exchangeRate === '1.10000000', '自然周汇率更新不得改写账单继承的1.1快照');
 assert(persistedSnapshots[2].data.exchangeRate === '1.22000000', '自然周汇率更新不得改写发票1.22快照');
 assert(persistedSnapshots[3].data.find((item) => item.id === cashflow.id)?.exchangeRate === '1.25000000', '收款流水1.25快照应持久化');
 assert(verification.allocations.length === 1 && verification.allocations[0].billId === bill.id && verification.allocations[0].cashflowId === cashflow.id, '外币核销必须关联本次账单与资金流水');
-assert(verification.allocations[0].billBaseAmount === '48.00000000' && verification.allocations[0].cashflowBaseAmount === '50.00000000' && verification.allocations[0].exchangeGainLoss === '2.00000000', '行级核销分摊须保留48/50/2的八位精度快照');
+assert(verification.allocations[0].billBaseAmount === '44.00000000' && verification.allocations[0].cashflowBaseAmount === '50.00000000' && verification.allocations[0].exchangeGainLoss === '6.00000000', '行级核销分摊须保留44/50/6的八位精度快照');
 const compositeWorkflow = await verifyCompositeFinanceWorkflow(request, { organizationId: me.data.currentOrganization.id, orderId: order.id, orderNo: order.orderNo, settlementPartyId: customer.id, feeSettingId: feeSetting.id, billingUnitId: billingUnit.id, currency: 'EUR', settlementAccountId: settlementAccount.id, invoiceProfileId: profile.id, activityDate: today, stamp });
 console.log('USD 本位币 EUR 业务币外币财务全链路 API 连续验收通过。');
 console.log(

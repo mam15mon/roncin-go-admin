@@ -156,6 +156,48 @@ func (_c *FinanceBillLineCreate) SetExchangeRate(v string) *FinanceBillLineCreat
 	return _c
 }
 
+// SetExchangeRateSource sets the "exchange_rate_source" field.
+func (_c *FinanceBillLineCreate) SetExchangeRateSource(v financebillline.ExchangeRateSource) *FinanceBillLineCreate {
+	_c.mutation.SetExchangeRateSource(v)
+	return _c
+}
+
+// SetNillableExchangeRateSource sets the "exchange_rate_source" field if the given value is not nil.
+func (_c *FinanceBillLineCreate) SetNillableExchangeRateSource(v *financebillline.ExchangeRateSource) *FinanceBillLineCreate {
+	if v != nil {
+		_c.SetExchangeRateSource(*v)
+	}
+	return _c
+}
+
+// SetExchangeRateDate sets the "exchange_rate_date" field.
+func (_c *FinanceBillLineCreate) SetExchangeRateDate(v string) *FinanceBillLineCreate {
+	_c.mutation.SetExchangeRateDate(v)
+	return _c
+}
+
+// SetNillableExchangeRateDate sets the "exchange_rate_date" field if the given value is not nil.
+func (_c *FinanceBillLineCreate) SetNillableExchangeRateDate(v *string) *FinanceBillLineCreate {
+	if v != nil {
+		_c.SetExchangeRateDate(*v)
+	}
+	return _c
+}
+
+// SetExchangeRateSettingID sets the "exchange_rate_setting_id" field.
+func (_c *FinanceBillLineCreate) SetExchangeRateSettingID(v uuid.UUID) *FinanceBillLineCreate {
+	_c.mutation.SetExchangeRateSettingID(v)
+	return _c
+}
+
+// SetNillableExchangeRateSettingID sets the "exchange_rate_setting_id" field if the given value is not nil.
+func (_c *FinanceBillLineCreate) SetNillableExchangeRateSettingID(v *uuid.UUID) *FinanceBillLineCreate {
+	if v != nil {
+		_c.SetExchangeRateSettingID(*v)
+	}
+	return _c
+}
+
 // SetBaseCurrency sets the "base_currency" field.
 func (_c *FinanceBillLineCreate) SetBaseCurrency(v string) *FinanceBillLineCreate {
 	_c.mutation.SetBaseCurrency(v)
@@ -343,6 +385,16 @@ func (_c *FinanceBillLineCreate) check() error {
 	if _, ok := _c.mutation.ExchangeRate(); !ok {
 		return &ValidationError{Name: "exchange_rate", err: errors.New(`ent: missing required field "FinanceBillLine.exchange_rate"`)}
 	}
+	if v, ok := _c.mutation.ExchangeRateSource(); ok {
+		if err := financebillline.ExchangeRateSourceValidator(v); err != nil {
+			return &ValidationError{Name: "exchange_rate_source", err: fmt.Errorf(`ent: validator failed for field "FinanceBillLine.exchange_rate_source": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.ExchangeRateDate(); ok {
+		if err := financebillline.ExchangeRateDateValidator(v); err != nil {
+			return &ValidationError{Name: "exchange_rate_date", err: fmt.Errorf(`ent: validator failed for field "FinanceBillLine.exchange_rate_date": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.BaseCurrency(); !ok {
 		return &ValidationError{Name: "base_currency", err: errors.New(`ent: missing required field "FinanceBillLine.base_currency"`)}
 	}
@@ -450,6 +502,18 @@ func (_c *FinanceBillLineCreate) createSpec() (*FinanceBillLine, *sqlgraph.Creat
 	if value, ok := _c.mutation.ExchangeRate(); ok {
 		_spec.SetField(financebillline.FieldExchangeRate, field.TypeString, value)
 		_node.ExchangeRate = value
+	}
+	if value, ok := _c.mutation.ExchangeRateSource(); ok {
+		_spec.SetField(financebillline.FieldExchangeRateSource, field.TypeEnum, value)
+		_node.ExchangeRateSource = &value
+	}
+	if value, ok := _c.mutation.ExchangeRateDate(); ok {
+		_spec.SetField(financebillline.FieldExchangeRateDate, field.TypeString, value)
+		_node.ExchangeRateDate = &value
+	}
+	if value, ok := _c.mutation.ExchangeRateSettingID(); ok {
+		_spec.SetField(financebillline.FieldExchangeRateSettingID, field.TypeUUID, value)
+		_node.ExchangeRateSettingID = &value
 	}
 	if value, ok := _c.mutation.BaseCurrency(); ok {
 		_spec.SetField(financebillline.FieldBaseCurrency, field.TypeString, value)
@@ -720,6 +784,60 @@ func (u *FinanceBillLineUpsert) UpdateExchangeRate() *FinanceBillLineUpsert {
 	return u
 }
 
+// SetExchangeRateSource sets the "exchange_rate_source" field.
+func (u *FinanceBillLineUpsert) SetExchangeRateSource(v financebillline.ExchangeRateSource) *FinanceBillLineUpsert {
+	u.Set(financebillline.FieldExchangeRateSource, v)
+	return u
+}
+
+// UpdateExchangeRateSource sets the "exchange_rate_source" field to the value that was provided on create.
+func (u *FinanceBillLineUpsert) UpdateExchangeRateSource() *FinanceBillLineUpsert {
+	u.SetExcluded(financebillline.FieldExchangeRateSource)
+	return u
+}
+
+// ClearExchangeRateSource clears the value of the "exchange_rate_source" field.
+func (u *FinanceBillLineUpsert) ClearExchangeRateSource() *FinanceBillLineUpsert {
+	u.SetNull(financebillline.FieldExchangeRateSource)
+	return u
+}
+
+// SetExchangeRateDate sets the "exchange_rate_date" field.
+func (u *FinanceBillLineUpsert) SetExchangeRateDate(v string) *FinanceBillLineUpsert {
+	u.Set(financebillline.FieldExchangeRateDate, v)
+	return u
+}
+
+// UpdateExchangeRateDate sets the "exchange_rate_date" field to the value that was provided on create.
+func (u *FinanceBillLineUpsert) UpdateExchangeRateDate() *FinanceBillLineUpsert {
+	u.SetExcluded(financebillline.FieldExchangeRateDate)
+	return u
+}
+
+// ClearExchangeRateDate clears the value of the "exchange_rate_date" field.
+func (u *FinanceBillLineUpsert) ClearExchangeRateDate() *FinanceBillLineUpsert {
+	u.SetNull(financebillline.FieldExchangeRateDate)
+	return u
+}
+
+// SetExchangeRateSettingID sets the "exchange_rate_setting_id" field.
+func (u *FinanceBillLineUpsert) SetExchangeRateSettingID(v uuid.UUID) *FinanceBillLineUpsert {
+	u.Set(financebillline.FieldExchangeRateSettingID, v)
+	return u
+}
+
+// UpdateExchangeRateSettingID sets the "exchange_rate_setting_id" field to the value that was provided on create.
+func (u *FinanceBillLineUpsert) UpdateExchangeRateSettingID() *FinanceBillLineUpsert {
+	u.SetExcluded(financebillline.FieldExchangeRateSettingID)
+	return u
+}
+
+// ClearExchangeRateSettingID clears the value of the "exchange_rate_setting_id" field.
+func (u *FinanceBillLineUpsert) ClearExchangeRateSettingID() *FinanceBillLineUpsert {
+	u.SetNull(financebillline.FieldExchangeRateSettingID)
+	return u
+}
+
 // SetBaseCurrencyAmount sets the "base_currency_amount" field.
 func (u *FinanceBillLineUpsert) SetBaseCurrencyAmount(v string) *FinanceBillLineUpsert {
 	u.Set(financebillline.FieldBaseCurrencyAmount, v)
@@ -968,6 +1086,69 @@ func (u *FinanceBillLineUpsertOne) SetExchangeRate(v string) *FinanceBillLineUps
 func (u *FinanceBillLineUpsertOne) UpdateExchangeRate() *FinanceBillLineUpsertOne {
 	return u.Update(func(s *FinanceBillLineUpsert) {
 		s.UpdateExchangeRate()
+	})
+}
+
+// SetExchangeRateSource sets the "exchange_rate_source" field.
+func (u *FinanceBillLineUpsertOne) SetExchangeRateSource(v financebillline.ExchangeRateSource) *FinanceBillLineUpsertOne {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.SetExchangeRateSource(v)
+	})
+}
+
+// UpdateExchangeRateSource sets the "exchange_rate_source" field to the value that was provided on create.
+func (u *FinanceBillLineUpsertOne) UpdateExchangeRateSource() *FinanceBillLineUpsertOne {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.UpdateExchangeRateSource()
+	})
+}
+
+// ClearExchangeRateSource clears the value of the "exchange_rate_source" field.
+func (u *FinanceBillLineUpsertOne) ClearExchangeRateSource() *FinanceBillLineUpsertOne {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.ClearExchangeRateSource()
+	})
+}
+
+// SetExchangeRateDate sets the "exchange_rate_date" field.
+func (u *FinanceBillLineUpsertOne) SetExchangeRateDate(v string) *FinanceBillLineUpsertOne {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.SetExchangeRateDate(v)
+	})
+}
+
+// UpdateExchangeRateDate sets the "exchange_rate_date" field to the value that was provided on create.
+func (u *FinanceBillLineUpsertOne) UpdateExchangeRateDate() *FinanceBillLineUpsertOne {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.UpdateExchangeRateDate()
+	})
+}
+
+// ClearExchangeRateDate clears the value of the "exchange_rate_date" field.
+func (u *FinanceBillLineUpsertOne) ClearExchangeRateDate() *FinanceBillLineUpsertOne {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.ClearExchangeRateDate()
+	})
+}
+
+// SetExchangeRateSettingID sets the "exchange_rate_setting_id" field.
+func (u *FinanceBillLineUpsertOne) SetExchangeRateSettingID(v uuid.UUID) *FinanceBillLineUpsertOne {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.SetExchangeRateSettingID(v)
+	})
+}
+
+// UpdateExchangeRateSettingID sets the "exchange_rate_setting_id" field to the value that was provided on create.
+func (u *FinanceBillLineUpsertOne) UpdateExchangeRateSettingID() *FinanceBillLineUpsertOne {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.UpdateExchangeRateSettingID()
+	})
+}
+
+// ClearExchangeRateSettingID clears the value of the "exchange_rate_setting_id" field.
+func (u *FinanceBillLineUpsertOne) ClearExchangeRateSettingID() *FinanceBillLineUpsertOne {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.ClearExchangeRateSettingID()
 	})
 }
 
@@ -1390,6 +1571,69 @@ func (u *FinanceBillLineUpsertBulk) SetExchangeRate(v string) *FinanceBillLineUp
 func (u *FinanceBillLineUpsertBulk) UpdateExchangeRate() *FinanceBillLineUpsertBulk {
 	return u.Update(func(s *FinanceBillLineUpsert) {
 		s.UpdateExchangeRate()
+	})
+}
+
+// SetExchangeRateSource sets the "exchange_rate_source" field.
+func (u *FinanceBillLineUpsertBulk) SetExchangeRateSource(v financebillline.ExchangeRateSource) *FinanceBillLineUpsertBulk {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.SetExchangeRateSource(v)
+	})
+}
+
+// UpdateExchangeRateSource sets the "exchange_rate_source" field to the value that was provided on create.
+func (u *FinanceBillLineUpsertBulk) UpdateExchangeRateSource() *FinanceBillLineUpsertBulk {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.UpdateExchangeRateSource()
+	})
+}
+
+// ClearExchangeRateSource clears the value of the "exchange_rate_source" field.
+func (u *FinanceBillLineUpsertBulk) ClearExchangeRateSource() *FinanceBillLineUpsertBulk {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.ClearExchangeRateSource()
+	})
+}
+
+// SetExchangeRateDate sets the "exchange_rate_date" field.
+func (u *FinanceBillLineUpsertBulk) SetExchangeRateDate(v string) *FinanceBillLineUpsertBulk {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.SetExchangeRateDate(v)
+	})
+}
+
+// UpdateExchangeRateDate sets the "exchange_rate_date" field to the value that was provided on create.
+func (u *FinanceBillLineUpsertBulk) UpdateExchangeRateDate() *FinanceBillLineUpsertBulk {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.UpdateExchangeRateDate()
+	})
+}
+
+// ClearExchangeRateDate clears the value of the "exchange_rate_date" field.
+func (u *FinanceBillLineUpsertBulk) ClearExchangeRateDate() *FinanceBillLineUpsertBulk {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.ClearExchangeRateDate()
+	})
+}
+
+// SetExchangeRateSettingID sets the "exchange_rate_setting_id" field.
+func (u *FinanceBillLineUpsertBulk) SetExchangeRateSettingID(v uuid.UUID) *FinanceBillLineUpsertBulk {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.SetExchangeRateSettingID(v)
+	})
+}
+
+// UpdateExchangeRateSettingID sets the "exchange_rate_setting_id" field to the value that was provided on create.
+func (u *FinanceBillLineUpsertBulk) UpdateExchangeRateSettingID() *FinanceBillLineUpsertBulk {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.UpdateExchangeRateSettingID()
+	})
+}
+
+// ClearExchangeRateSettingID clears the value of the "exchange_rate_setting_id" field.
+func (u *FinanceBillLineUpsertBulk) ClearExchangeRateSettingID() *FinanceBillLineUpsertBulk {
+	return u.Update(func(s *FinanceBillLineUpsert) {
+		s.ClearExchangeRateSettingID()
 	})
 }
 

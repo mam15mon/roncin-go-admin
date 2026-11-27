@@ -1601,6 +1601,16 @@ func ExchangeRateDateHasSuffix(v string) predicate.FinanceBill {
 	return predicate.FinanceBill(sql.FieldHasSuffix(FieldExchangeRateDate, v))
 }
 
+// ExchangeRateDateIsNil applies the IsNil predicate on the "exchange_rate_date" field.
+func ExchangeRateDateIsNil() predicate.FinanceBill {
+	return predicate.FinanceBill(sql.FieldIsNull(FieldExchangeRateDate))
+}
+
+// ExchangeRateDateNotNil applies the NotNil predicate on the "exchange_rate_date" field.
+func ExchangeRateDateNotNil() predicate.FinanceBill {
+	return predicate.FinanceBill(sql.FieldNotNull(FieldExchangeRateDate))
+}
+
 // ExchangeRateDateEqualFold applies the EqualFold predicate on the "exchange_rate_date" field.
 func ExchangeRateDateEqualFold(v string) predicate.FinanceBill {
 	return predicate.FinanceBill(sql.FieldEqualFold(FieldExchangeRateDate, v))

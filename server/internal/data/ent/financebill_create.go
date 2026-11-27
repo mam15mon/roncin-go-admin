@@ -247,6 +247,14 @@ func (_c *FinanceBillCreate) SetExchangeRateDate(v string) *FinanceBillCreate {
 	return _c
 }
 
+// SetNillableExchangeRateDate sets the "exchange_rate_date" field if the given value is not nil.
+func (_c *FinanceBillCreate) SetNillableExchangeRateDate(v *string) *FinanceBillCreate {
+	if v != nil {
+		_c.SetExchangeRateDate(*v)
+	}
+	return _c
+}
+
 // SetExchangeRateSettingID sets the "exchange_rate_setting_id" field.
 func (_c *FinanceBillCreate) SetExchangeRateSettingID(v uuid.UUID) *FinanceBillCreate {
 	_c.mutation.SetExchangeRateSettingID(v)
@@ -686,9 +694,6 @@ func (_c *FinanceBillCreate) check() error {
 			return &ValidationError{Name: "exchange_rate_source", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.exchange_rate_source": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.ExchangeRateDate(); !ok {
-		return &ValidationError{Name: "exchange_rate_date", err: errors.New(`ent: missing required field "FinanceBill.exchange_rate_date"`)}
-	}
 	if v, ok := _c.mutation.ExchangeRateDate(); ok {
 		if err := financebill.ExchangeRateDateValidator(v); err != nil {
 			return &ValidationError{Name: "exchange_rate_date", err: fmt.Errorf(`ent: validator failed for field "FinanceBill.exchange_rate_date": %w`, err)}
@@ -879,7 +884,7 @@ func (_c *FinanceBillCreate) createSpec() (*FinanceBill, *sqlgraph.CreateSpec) {
 	}
 	if value, ok := _c.mutation.ExchangeRateDate(); ok {
 		_spec.SetField(financebill.FieldExchangeRateDate, field.TypeString, value)
-		_node.ExchangeRateDate = value
+		_node.ExchangeRateDate = &value
 	}
 	if value, ok := _c.mutation.ExchangeRateSettingID(); ok {
 		_spec.SetField(financebill.FieldExchangeRateSettingID, field.TypeUUID, value)
@@ -1342,6 +1347,12 @@ func (u *FinanceBillUpsert) SetExchangeRateDate(v string) *FinanceBillUpsert {
 // UpdateExchangeRateDate sets the "exchange_rate_date" field to the value that was provided on create.
 func (u *FinanceBillUpsert) UpdateExchangeRateDate() *FinanceBillUpsert {
 	u.SetExcluded(financebill.FieldExchangeRateDate)
+	return u
+}
+
+// ClearExchangeRateDate clears the value of the "exchange_rate_date" field.
+func (u *FinanceBillUpsert) ClearExchangeRateDate() *FinanceBillUpsert {
+	u.SetNull(financebill.FieldExchangeRateDate)
 	return u
 }
 
@@ -1864,6 +1875,13 @@ func (u *FinanceBillUpsertOne) SetExchangeRateDate(v string) *FinanceBillUpsertO
 func (u *FinanceBillUpsertOne) UpdateExchangeRateDate() *FinanceBillUpsertOne {
 	return u.Update(func(s *FinanceBillUpsert) {
 		s.UpdateExchangeRateDate()
+	})
+}
+
+// ClearExchangeRateDate clears the value of the "exchange_rate_date" field.
+func (u *FinanceBillUpsertOne) ClearExchangeRateDate() *FinanceBillUpsertOne {
+	return u.Update(func(s *FinanceBillUpsert) {
+		s.ClearExchangeRateDate()
 	})
 }
 
@@ -2585,6 +2603,13 @@ func (u *FinanceBillUpsertBulk) SetExchangeRateDate(v string) *FinanceBillUpsert
 func (u *FinanceBillUpsertBulk) UpdateExchangeRateDate() *FinanceBillUpsertBulk {
 	return u.Update(func(s *FinanceBillUpsert) {
 		s.UpdateExchangeRateDate()
+	})
+}
+
+// ClearExchangeRateDate clears the value of the "exchange_rate_date" field.
+func (u *FinanceBillUpsertBulk) ClearExchangeRateDate() *FinanceBillUpsertBulk {
+	return u.Update(func(s *FinanceBillUpsert) {
+		s.ClearExchangeRateDate()
 	})
 }
 

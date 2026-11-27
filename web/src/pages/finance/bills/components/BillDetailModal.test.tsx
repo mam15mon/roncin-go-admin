@@ -215,4 +215,62 @@ describe('BillDetailModal 账单详情', () => {
     expect(screen.queryByText('去核销')).not.toBeInTheDocument();
     await act(async () => {});
   });
+
+  it('多汇率合单展示加权标签、按明细多日期提示，并在明细表展示各自汇率与日期', async () => {
+    renderWithApp(
+      <BillDetailModal
+        open
+        loading={false}
+        onClose={vi.fn()}
+        detail={{
+          id: 'bill-derived',
+          billNo: 'BILL-DERIVED',
+          billDate: '2026-11-27',
+          currency: 'USD',
+          baseCurrency: 'CNY',
+          exchangeRate: '7.15000000',
+          exchangeRateSource: 'DERIVED',
+          baseCurrencyAmount: '1430.00000000',
+          lines: [
+            {
+              id: 'l1',
+              orderNo: 'SE001',
+              feeCode: 'OCEAN',
+              feeName: '海运费',
+              currency: 'USD',
+              baseCurrency: 'CNY',
+              totalAmount: '100.00000000',
+              exchangeRate: '7.00000000',
+              exchangeRateSource: 'WEEKLY',
+              exchangeRateDate: '2026-09-01',
+              baseCurrencyAmount: '700.00000000',
+              active: true,
+            },
+            {
+              id: 'l2',
+              orderNo: 'SE002',
+              feeCode: 'DOC',
+              feeName: '文件费',
+              currency: 'USD',
+              baseCurrency: 'CNY',
+              totalAmount: '100.00000000',
+              exchangeRate: '7.30000000',
+              exchangeRateSource: 'MANUAL',
+              exchangeRateDate: '2026-09-10',
+              baseCurrencyAmount: '730.00000000',
+              active: true,
+            },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByText('7.15')).toBeInTheDocument();
+    expect(screen.getByText('加权')).toBeInTheDocument();
+    expect(screen.getByText('按明细（多日期）')).toBeInTheDocument();
+    expect(screen.getByText('2026-09-01')).toBeInTheDocument();
+    expect(screen.getByText('2026-09-10')).toBeInTheDocument();
+    expect(screen.getByText('7.3')).toBeInTheDocument();
+    expect(screen.getByText('手工')).toBeInTheDocument();
+    await act(async () => {});
+  });
 });

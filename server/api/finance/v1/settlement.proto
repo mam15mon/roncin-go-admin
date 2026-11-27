@@ -474,6 +474,9 @@ message FinanceBillLine {
   string unit_price = 18;
   string invoiced_amount = 19;
   string invoiceable_amount = 20;
+  string exchange_rate_source = 21;
+  string exchange_rate_date = 22;
+  optional string exchange_rate_setting_id = 23;
 }
 
 message FinanceBill {
@@ -508,6 +511,8 @@ message FinanceBill {
   optional string batch_no = 29;
   optional string statement_title = 30;
   optional int32 payment_terms_days = 31;
+  // 账单头汇率摘要：全部有效行汇率一致时沿用该汇率与来源/日期/设置；多汇率合单时为 4 位加权参考汇率，
+  // exchange_rate_source 为 "DERIVED"，exchange_rate_date 与 exchange_rate_setting_id 为空。
   string exchange_rate = 32;
   string exchange_rate_source = 33;
   string exchange_rate_date = 34;

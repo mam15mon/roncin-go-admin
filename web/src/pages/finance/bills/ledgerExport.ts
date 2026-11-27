@@ -5,6 +5,7 @@ import {
 import { type CsvColumn, csvAmount, csvDecimal } from '@/utils/csv';
 import { formatDate } from '@/utils/format';
 import { getBillProgressStatus } from './components/billProgressStatus';
+import { billExchangeRateSourceMeta } from './components/billRateSource';
 
 export const billExportColumns: CsvColumn<API.FinanceBill>[] = [
   {
@@ -44,13 +45,11 @@ export const billExportColumns: CsvColumn<API.FinanceBill>[] = [
   {
     header: '汇率来源',
     value: (row) =>
-      row.exchangeRateSource === 'MANUAL'
-        ? '手工'
-        : row.exchangeRateSource === 'BASE_CURRENCY'
-          ? '本币'
-          : row.exchangeRateSource
-            ? '系统'
-            : '',
+      billExchangeRateSourceMeta(
+        row.exchangeRateSource,
+        row.currency,
+        row.baseCurrency,
+      )?.label ?? '',
   },
   { header: '本位币币种', value: (row) => row.baseCurrency },
   {

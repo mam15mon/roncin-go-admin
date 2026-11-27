@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
+	billent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	cash "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
 	allocation "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	verification "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
@@ -109,5 +110,45 @@ func TestFinanceReportReadSnapshotPostgres(t *testing.T) {
 	latest, err := repo.Cashflow(ctx, f.org, filter, false)
 	if err != nil || latest.Total != 0 || len(latest.Items) != 0 || len(latest.BaseTotals) != 0 {
 		t.Fatalf("下一次查询须读取新事实: %#v %v", latest, err)
+	}
+}
+
+func TestFinanceReportAgingUsesBillBaseCurrencyBalancePostgres(t *testing.T) {
+	d, cleanup := getIntegrationData(t)
+	defer cleanup()
+	ctx := context.Background()
+	f := newReportFixture(t, d)
+	due := "2026-10-01"
+	// 多汇率合单账单：30 USD 合计 212.50 CNY（加权汇率 7.0833 ≠ 212.50/30）。
+	bill := withTestFinanceBillSettlementAccountSnapshot(d.db.FinanceBill.Create().SetCreatedBy(f.actor), uuid.New(), "USD").
+		SetOrganizationID(f.org).SetBillNo("BILL-MIX-" + uuid.NewString()[:8]).SetIdempotencyKey(uuid.NewString()).
+		SetDirection(billent.DirectionRECEIVABLE).SetSettlementPartyID(f.party).SetSettlementPartyName("多汇率客户").
+		SetCurrency("USD").SetBaseCurrency("CNY").SetExchangeRate("7.08330000").
+		SetExchangeRateSource(billent.ExchangeRateSourceDERIVED).SetTotalAmount("30.00000000").
+		SetNetAmount("30.00000000").SetTaxAmount("0").SetBaseCurrencyAmount("212.50000000").
+		SetFeeCount(2).SetBillDate("2026-10-01").SetDueDate(due).SetVersion(1).SaveX(ctx)
+	flow := d.db.FinanceCashflow.Create().SetOrganizationID(f.org).SetFlowNo("FLOW-MIX-" + uuid.NewString()[:8]).
+		SetIdempotencyKey(uuid.NewString()).SetDirection(cash.DirectionRECEIVABLE).SetSettlementPartyID(f.party).
+		SetSettlementPartyName("多汇率客户").SetCurrency("USD").SetAmount("15.00000000").
+		SetExchangeRate("7.10000000").SetExchangeRateSource(cash.ExchangeRateSourceWEEKLY).SetExchangeRateDate("2026-10-01").
+		SetBaseCurrency("CNY").SetBaseAmount("106.50000000").SetTransactionDate("2026-10-01").
+		SetOurAccount("测试账户").SetPaymentMethod("银行转账").SetVersion(1).SaveX(ctx)
+	v := d.db.FinanceVerification.Create().SetOrganizationID(f.org).SetVerificationNo("V-MIX-" + uuid.NewString()[:8]).
+		SetIdempotencyKey(uuid.NewString()).SetDirection(verification.DirectionRECEIVABLE).SetSettlementPartyID(f.party).
+		SetSettlementPartyName("多汇率客户").SetCurrency("USD").SetAmount("15.00000000").
+		SetBaseCurrency("CNY").SetBaseAmount("106.50000000").SetBillBaseAmount("106.25000000").
+		SetCashflowBaseAmount("106.50000000").SetExchangeGainLoss("0.25000000").SetVerificationDate("2026-10-02").SetVersion(1).SaveX(ctx)
+	d.db.FinanceVerificationAllocation.Create().SetVerificationID(v.ID).SetCashflowID(flow.ID).SetBillID(bill.ID).
+		SetCashflowNo(flow.FlowNo).SetBillNo(bill.BillNo).SetAmount("15.00000000").
+		SetBillBaseAmount("106.25000000").SetCashflowBaseAmount("106.50000000").SetExchangeGainLoss("0.25000000").SaveX(ctx)
+
+	repo := NewFinanceReportRepo(d)
+	now := time.Date(2026, 11, 14, 0, 0, 0, 0, biz.ExchangeRateBusinessLocation())
+	aging, err := repo.Aging(ctx, f.org, biz.FinanceReportFilter{Page: 1, PageSize: 20}, false, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(aging.Items) != 1 || aging.Items[0].BaseBalance.StringFixed(2) != "106.25" {
+		t.Fatalf("多汇率账单未清本位币应等于 212.50 - 106.25 = 106.25，实际 %#v", aging.Items)
 	}
 }

@@ -156,68 +156,29 @@ func TestFinanceBillCreateSharedTransactionPostgres(t *testing.T) {
 		fixture.requireRolledBackState(feeID)
 	})
 
-	t.Run("并发修改汇率不改变事务内账单快照", func(t *testing.T) {
+	t.Run("无当周汇率时单张建账继承费用快照且不受后续汇率变更影响", func(t *testing.T) {
 		fixture := newFinanceBillPostgresFixture(t, data)
 		settingID := fixture.createExchangeRateSetting("7.20000000")
-		feeID := fixture.createUnbilledFeeWithCurrency("rate-snapshot", "USD", "7.20000000", "720.00000000", orderfeeent.ExchangeRateSourceSYSTEM)
-		exchangeRepo := &pausingExchangeRateRepo{
-			ExchangeRateRepo: NewExchangeRateRepo(data), resolved: make(chan struct{}), release: make(chan struct{}),
+		feeID := fixture.createUnbilledFeeWithCurrency("rate-snapshot", "USD", "7.20000000", "720.00000000", orderfeeent.ExchangeRateSourceWEEKLY)
+		if _, err := data.db.OrderFee.UpdateOneID(feeID).SetExchangeRateDate("2026-09-20").SetExchangeRateSettingID(settingID).Save(context.Background()); err != nil {
+			t.Fatal(err)
 		}
-		defer exchangeRepo.continueResolve()
-		usecase := biz.NewFinanceBillUsecase(NewFinanceBillRepo(data), biz.NewExchangeRateUsecase(exchangeRepo, nil), data, nil)
-		billResult := make(chan financeBillCreateResult, 1)
-		go func() {
-			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-			defer cancel()
-			bill, err := usecase.Create(ctx, fixture.organizationID, fixture.actorID, biz.CreateFinanceBillInput{
-				FeeIDs: []uuid.UUID{feeID}, BillDate: financeBillIntegrationDate, IdempotencyKey: "bill-rate-snapshot-" + fixture.suffix, SettlementAccountID: fixture.usdAccountID,
-			})
-			billResult <- financeBillCreateResult{bill: bill, err: err}
-		}()
-		select {
-		case <-exchangeRepo.resolved:
-		case <-time.After(5 * time.Second):
-			t.Fatal("账单事务未完成汇率解析")
+		// 停用本周汇率设置后建账，依然应直接继承费用已固化的快照。
+		if _, err := data.db.ExchangeRateSetting.UpdateOneID(settingID).SetIsActive(false).Save(context.Background()); err != nil {
+			t.Fatal(err)
 		}
-
-		updateResult := make(chan error, 1)
-		go func() {
-			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-			defer cancel()
-			_, err := data.db.ExchangeRateSetting.UpdateOneID(settingID).SetRate("7.30000000").Save(ctx)
-			updateResult <- err
-		}()
-		select {
-		case err := <-updateResult:
-			exchangeRepo.continueResolve()
-			t.Fatalf("账单事务提交前汇率更新未等待共享锁: %v", err)
-		case <-time.After(150 * time.Millisecond):
+		usecase := fixture.newUsecase(NewFinanceBillRepo(data))
+		created, err := usecase.Create(context.Background(), fixture.organizationID, fixture.actorID, biz.CreateFinanceBillInput{
+			FeeIDs: []uuid.UUID{feeID}, BillDate: financeBillIntegrationDate, IdempotencyKey: "bill-rate-snapshot-" + fixture.suffix, SettlementAccountID: fixture.usdAccountID,
+		})
+		if err != nil {
+			t.Fatalf("创建继承费用汇率快照账单失败: %v", err)
 		}
-		exchangeRepo.continueResolve()
-
-		var created financeBillCreateResult
-		select {
-		case created = <-billResult:
-		case <-time.After(10 * time.Second):
-			t.Fatal("等待账单事务提交超时")
+		if created.ExchangeRate.StringFixed(8) != "7.20000000" || created.BaseCurrencyAmount.StringFixed(8) != "720.00000000" || created.ExchangeRateDate != "2026-09-20" || created.ExchangeRateSettingID == nil || *created.ExchangeRateSettingID != settingID {
+			t.Fatalf("账单未继承费用汇率快照: %#v", created)
 		}
-		if created.err != nil || created.bill == nil {
-			t.Fatalf("创建汇率快照账单: bill=%#v error=%v", created.bill, created.err)
-		}
-		if created.bill.ExchangeRate.StringFixed(8) != "7.20000000" || created.bill.BaseCurrencyAmount.StringFixed(8) != "720.00000000" {
-			t.Fatalf("账单未保存事务内汇率快照: %#v", created.bill)
-		}
-		select {
-		case err := <-updateResult:
-			if err != nil {
-				t.Fatalf("账单提交后更新汇率: %v", err)
-			}
-		case <-time.After(10 * time.Second):
-			t.Fatal("等待汇率更新超时")
-		}
-		setting, err := data.db.ExchangeRateSetting.Get(context.Background(), settingID)
-		if err != nil || setting.Rate != "7.30000000" {
-			t.Fatalf("并发汇率最终值 = %#v，期望 7.30000000，error=%v", setting, err)
+		if len(created.Lines) != 1 || created.Lines[0].ExchangeRateSource != biz.ExchangeRateSourceWeekly || created.Lines[0].ExchangeRateDate != "2026-09-20" {
+			t.Fatalf("账单明细未保存汇率来源与日期快照: %#v", created.Lines)
 		}
 		fixture.requireCommittedState(feeID, 1)
 	})

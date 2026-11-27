@@ -35072,7 +35072,7 @@ func (m *FinanceBillMutation) ExchangeRateDate() (r string, exists bool) {
 // OldExchangeRateDate returns the old "exchange_rate_date" field's value of the FinanceBill entity.
 // If the FinanceBill object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FinanceBillMutation) OldExchangeRateDate(ctx context.Context) (v string, err error) {
+func (m *FinanceBillMutation) OldExchangeRateDate(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldExchangeRateDate is only allowed on UpdateOne operations")
 	}
@@ -35086,9 +35086,22 @@ func (m *FinanceBillMutation) OldExchangeRateDate(ctx context.Context) (v string
 	return oldValue.ExchangeRateDate, nil
 }
 
+// ClearExchangeRateDate clears the value of the "exchange_rate_date" field.
+func (m *FinanceBillMutation) ClearExchangeRateDate() {
+	m.exchange_rate_date = nil
+	m.clearedFields[financebill.FieldExchangeRateDate] = struct{}{}
+}
+
+// ExchangeRateDateCleared returns if the "exchange_rate_date" field was cleared in this mutation.
+func (m *FinanceBillMutation) ExchangeRateDateCleared() bool {
+	_, ok := m.clearedFields[financebill.FieldExchangeRateDate]
+	return ok
+}
+
 // ResetExchangeRateDate resets all changes to the "exchange_rate_date" field.
 func (m *FinanceBillMutation) ResetExchangeRateDate() {
 	m.exchange_rate_date = nil
+	delete(m.clearedFields, financebill.FieldExchangeRateDate)
 }
 
 // SetExchangeRateSettingID sets the "exchange_rate_setting_id" field.
@@ -36753,6 +36766,9 @@ func (m *FinanceBillMutation) ClearedFields() []string {
 	if m.FieldCleared(financebill.FieldEstimatedInvoiceAmount) {
 		fields = append(fields, financebill.FieldEstimatedInvoiceAmount)
 	}
+	if m.FieldCleared(financebill.FieldExchangeRateDate) {
+		fields = append(fields, financebill.FieldExchangeRateDate)
+	}
 	if m.FieldCleared(financebill.FieldExchangeRateSettingID) {
 		fields = append(fields, financebill.FieldExchangeRateSettingID)
 	}
@@ -36796,6 +36812,9 @@ func (m *FinanceBillMutation) ClearField(name string) error {
 		return nil
 	case financebill.FieldEstimatedInvoiceAmount:
 		m.ClearEstimatedInvoiceAmount()
+		return nil
+	case financebill.FieldExchangeRateDate:
+		m.ClearExchangeRateDate()
 		return nil
 	case financebill.FieldExchangeRateSettingID:
 		m.ClearExchangeRateSettingID()
@@ -38316,6 +38335,9 @@ type FinanceBillLineMutation struct {
 	tax_rate                   *string
 	currency                   *string
 	exchange_rate              *string
+	exchange_rate_source       *financebillline.ExchangeRateSource
+	exchange_rate_date         *string
+	exchange_rate_setting_id   *uuid.UUID
 	base_currency              *string
 	base_currency_amount       *string
 	active                     *bool
@@ -39040,6 +39062,153 @@ func (m *FinanceBillLineMutation) ResetExchangeRate() {
 	m.exchange_rate = nil
 }
 
+// SetExchangeRateSource sets the "exchange_rate_source" field.
+func (m *FinanceBillLineMutation) SetExchangeRateSource(frs financebillline.ExchangeRateSource) {
+	m.exchange_rate_source = &frs
+}
+
+// ExchangeRateSource returns the value of the "exchange_rate_source" field in the mutation.
+func (m *FinanceBillLineMutation) ExchangeRateSource() (r financebillline.ExchangeRateSource, exists bool) {
+	v := m.exchange_rate_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExchangeRateSource returns the old "exchange_rate_source" field's value of the FinanceBillLine entity.
+// If the FinanceBillLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinanceBillLineMutation) OldExchangeRateSource(ctx context.Context) (v *financebillline.ExchangeRateSource, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExchangeRateSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExchangeRateSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExchangeRateSource: %w", err)
+	}
+	return oldValue.ExchangeRateSource, nil
+}
+
+// ClearExchangeRateSource clears the value of the "exchange_rate_source" field.
+func (m *FinanceBillLineMutation) ClearExchangeRateSource() {
+	m.exchange_rate_source = nil
+	m.clearedFields[financebillline.FieldExchangeRateSource] = struct{}{}
+}
+
+// ExchangeRateSourceCleared returns if the "exchange_rate_source" field was cleared in this mutation.
+func (m *FinanceBillLineMutation) ExchangeRateSourceCleared() bool {
+	_, ok := m.clearedFields[financebillline.FieldExchangeRateSource]
+	return ok
+}
+
+// ResetExchangeRateSource resets all changes to the "exchange_rate_source" field.
+func (m *FinanceBillLineMutation) ResetExchangeRateSource() {
+	m.exchange_rate_source = nil
+	delete(m.clearedFields, financebillline.FieldExchangeRateSource)
+}
+
+// SetExchangeRateDate sets the "exchange_rate_date" field.
+func (m *FinanceBillLineMutation) SetExchangeRateDate(s string) {
+	m.exchange_rate_date = &s
+}
+
+// ExchangeRateDate returns the value of the "exchange_rate_date" field in the mutation.
+func (m *FinanceBillLineMutation) ExchangeRateDate() (r string, exists bool) {
+	v := m.exchange_rate_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExchangeRateDate returns the old "exchange_rate_date" field's value of the FinanceBillLine entity.
+// If the FinanceBillLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinanceBillLineMutation) OldExchangeRateDate(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExchangeRateDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExchangeRateDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExchangeRateDate: %w", err)
+	}
+	return oldValue.ExchangeRateDate, nil
+}
+
+// ClearExchangeRateDate clears the value of the "exchange_rate_date" field.
+func (m *FinanceBillLineMutation) ClearExchangeRateDate() {
+	m.exchange_rate_date = nil
+	m.clearedFields[financebillline.FieldExchangeRateDate] = struct{}{}
+}
+
+// ExchangeRateDateCleared returns if the "exchange_rate_date" field was cleared in this mutation.
+func (m *FinanceBillLineMutation) ExchangeRateDateCleared() bool {
+	_, ok := m.clearedFields[financebillline.FieldExchangeRateDate]
+	return ok
+}
+
+// ResetExchangeRateDate resets all changes to the "exchange_rate_date" field.
+func (m *FinanceBillLineMutation) ResetExchangeRateDate() {
+	m.exchange_rate_date = nil
+	delete(m.clearedFields, financebillline.FieldExchangeRateDate)
+}
+
+// SetExchangeRateSettingID sets the "exchange_rate_setting_id" field.
+func (m *FinanceBillLineMutation) SetExchangeRateSettingID(u uuid.UUID) {
+	m.exchange_rate_setting_id = &u
+}
+
+// ExchangeRateSettingID returns the value of the "exchange_rate_setting_id" field in the mutation.
+func (m *FinanceBillLineMutation) ExchangeRateSettingID() (r uuid.UUID, exists bool) {
+	v := m.exchange_rate_setting_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExchangeRateSettingID returns the old "exchange_rate_setting_id" field's value of the FinanceBillLine entity.
+// If the FinanceBillLine object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinanceBillLineMutation) OldExchangeRateSettingID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExchangeRateSettingID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExchangeRateSettingID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExchangeRateSettingID: %w", err)
+	}
+	return oldValue.ExchangeRateSettingID, nil
+}
+
+// ClearExchangeRateSettingID clears the value of the "exchange_rate_setting_id" field.
+func (m *FinanceBillLineMutation) ClearExchangeRateSettingID() {
+	m.exchange_rate_setting_id = nil
+	m.clearedFields[financebillline.FieldExchangeRateSettingID] = struct{}{}
+}
+
+// ExchangeRateSettingIDCleared returns if the "exchange_rate_setting_id" field was cleared in this mutation.
+func (m *FinanceBillLineMutation) ExchangeRateSettingIDCleared() bool {
+	_, ok := m.clearedFields[financebillline.FieldExchangeRateSettingID]
+	return ok
+}
+
+// ResetExchangeRateSettingID resets all changes to the "exchange_rate_setting_id" field.
+func (m *FinanceBillLineMutation) ResetExchangeRateSettingID() {
+	m.exchange_rate_setting_id = nil
+	delete(m.clearedFields, financebillline.FieldExchangeRateSettingID)
+}
+
 // SetBaseCurrency sets the "base_currency" field.
 func (m *FinanceBillLineMutation) SetBaseCurrency(s string) {
 	m.base_currency = &s
@@ -39317,7 +39486,7 @@ func (m *FinanceBillLineMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FinanceBillLineMutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 22)
 	if m.created_at != nil {
 		fields = append(fields, financebillline.FieldCreatedAt)
 	}
@@ -39365,6 +39534,15 @@ func (m *FinanceBillLineMutation) Fields() []string {
 	}
 	if m.exchange_rate != nil {
 		fields = append(fields, financebillline.FieldExchangeRate)
+	}
+	if m.exchange_rate_source != nil {
+		fields = append(fields, financebillline.FieldExchangeRateSource)
+	}
+	if m.exchange_rate_date != nil {
+		fields = append(fields, financebillline.FieldExchangeRateDate)
+	}
+	if m.exchange_rate_setting_id != nil {
+		fields = append(fields, financebillline.FieldExchangeRateSettingID)
 	}
 	if m.base_currency != nil {
 		fields = append(fields, financebillline.FieldBaseCurrency)
@@ -39415,6 +39593,12 @@ func (m *FinanceBillLineMutation) Field(name string) (ent.Value, bool) {
 		return m.Currency()
 	case financebillline.FieldExchangeRate:
 		return m.ExchangeRate()
+	case financebillline.FieldExchangeRateSource:
+		return m.ExchangeRateSource()
+	case financebillline.FieldExchangeRateDate:
+		return m.ExchangeRateDate()
+	case financebillline.FieldExchangeRateSettingID:
+		return m.ExchangeRateSettingID()
 	case financebillline.FieldBaseCurrency:
 		return m.BaseCurrency()
 	case financebillline.FieldBaseCurrencyAmount:
@@ -39462,6 +39646,12 @@ func (m *FinanceBillLineMutation) OldField(ctx context.Context, name string) (en
 		return m.OldCurrency(ctx)
 	case financebillline.FieldExchangeRate:
 		return m.OldExchangeRate(ctx)
+	case financebillline.FieldExchangeRateSource:
+		return m.OldExchangeRateSource(ctx)
+	case financebillline.FieldExchangeRateDate:
+		return m.OldExchangeRateDate(ctx)
+	case financebillline.FieldExchangeRateSettingID:
+		return m.OldExchangeRateSettingID(ctx)
 	case financebillline.FieldBaseCurrency:
 		return m.OldBaseCurrency(ctx)
 	case financebillline.FieldBaseCurrencyAmount:
@@ -39589,6 +39779,27 @@ func (m *FinanceBillLineMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetExchangeRate(v)
 		return nil
+	case financebillline.FieldExchangeRateSource:
+		v, ok := value.(financebillline.ExchangeRateSource)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExchangeRateSource(v)
+		return nil
+	case financebillline.FieldExchangeRateDate:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExchangeRateDate(v)
+		return nil
+	case financebillline.FieldExchangeRateSettingID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExchangeRateSettingID(v)
+		return nil
 	case financebillline.FieldBaseCurrency:
 		v, ok := value.(string)
 		if !ok {
@@ -39646,6 +39857,15 @@ func (m *FinanceBillLineMutation) ClearedFields() []string {
 	if m.FieldCleared(financebillline.FieldTaxRate) {
 		fields = append(fields, financebillline.FieldTaxRate)
 	}
+	if m.FieldCleared(financebillline.FieldExchangeRateSource) {
+		fields = append(fields, financebillline.FieldExchangeRateSource)
+	}
+	if m.FieldCleared(financebillline.FieldExchangeRateDate) {
+		fields = append(fields, financebillline.FieldExchangeRateDate)
+	}
+	if m.FieldCleared(financebillline.FieldExchangeRateSettingID) {
+		fields = append(fields, financebillline.FieldExchangeRateSettingID)
+	}
 	return fields
 }
 
@@ -39665,6 +39885,15 @@ func (m *FinanceBillLineMutation) ClearField(name string) error {
 		return nil
 	case financebillline.FieldTaxRate:
 		m.ClearTaxRate()
+		return nil
+	case financebillline.FieldExchangeRateSource:
+		m.ClearExchangeRateSource()
+		return nil
+	case financebillline.FieldExchangeRateDate:
+		m.ClearExchangeRateDate()
+		return nil
+	case financebillline.FieldExchangeRateSettingID:
+		m.ClearExchangeRateSettingID()
 		return nil
 	}
 	return fmt.Errorf("unknown FinanceBillLine nullable field %s", name)
@@ -39721,6 +39950,15 @@ func (m *FinanceBillLineMutation) ResetField(name string) error {
 		return nil
 	case financebillline.FieldExchangeRate:
 		m.ResetExchangeRate()
+		return nil
+	case financebillline.FieldExchangeRateSource:
+		m.ResetExchangeRateSource()
+		return nil
+	case financebillline.FieldExchangeRateDate:
+		m.ResetExchangeRateDate()
+		return nil
+	case financebillline.FieldExchangeRateSettingID:
+		m.ResetExchangeRateSettingID()
 		return nil
 	case financebillline.FieldBaseCurrency:
 		m.ResetBaseCurrency()

@@ -2624,7 +2624,6 @@ func init() {
 		fns := [...]func(string) error{
 			validators[0].(func(string) error),
 			validators[1].(func(string) error),
-			validators[2].(func(string) error),
 		}
 		return func(exchange_rate_date string) error {
 			for _, fn := range fns {
@@ -2884,8 +2883,26 @@ func init() {
 			return nil
 		}
 	}()
+	// financebilllineDescExchangeRateDate is the schema descriptor for exchange_rate_date field.
+	financebilllineDescExchangeRateDate := financebilllineFields[15].Descriptor()
+	// financebillline.ExchangeRateDateValidator is a validator for the "exchange_rate_date" field. It is called by the builders before save.
+	financebillline.ExchangeRateDateValidator = func() func(string) error {
+		validators := financebilllineDescExchangeRateDate.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(exchange_rate_date string) error {
+			for _, fn := range fns {
+				if err := fn(exchange_rate_date); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	// financebilllineDescBaseCurrency is the schema descriptor for base_currency field.
-	financebilllineDescBaseCurrency := financebilllineFields[14].Descriptor()
+	financebilllineDescBaseCurrency := financebilllineFields[17].Descriptor()
 	// financebillline.BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
 	financebillline.BaseCurrencyValidator = func() func(string) error {
 		validators := financebilllineDescBaseCurrency.Validators
@@ -2904,7 +2921,7 @@ func init() {
 		}
 	}()
 	// financebilllineDescActive is the schema descriptor for active field.
-	financebilllineDescActive := financebilllineFields[16].Descriptor()
+	financebilllineDescActive := financebilllineFields[19].Descriptor()
 	// financebillline.DefaultActive holds the default value on creation for the active field.
 	financebillline.DefaultActive = financebilllineDescActive.Default.(bool)
 	// financebilllineDescID is the schema descriptor for id field.

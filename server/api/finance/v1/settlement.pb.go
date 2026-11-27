@@ -2908,29 +2908,32 @@ func (x *DeleteBillRequest) GetExpectedVersion() uint64 {
 }
 
 type FinanceBillLine struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
-	Id                 string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	OrderFeeId         string                 `protobuf:"bytes,2,opt,name=order_fee_id,json=orderFeeId,proto3" json:"order_fee_id,omitempty"`
-	OrderId            string                 `protobuf:"bytes,3,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
-	OrderNo            string                 `protobuf:"bytes,4,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
-	BusinessType       string                 `protobuf:"bytes,5,opt,name=business_type,json=businessType,proto3" json:"business_type,omitempty"`
-	FeeCode            string                 `protobuf:"bytes,6,opt,name=fee_code,json=feeCode,proto3" json:"fee_code,omitempty"`
-	FeeName            string                 `protobuf:"bytes,7,opt,name=fee_name,json=feeName,proto3" json:"fee_name,omitempty"`
-	TotalAmount        string                 `protobuf:"bytes,8,opt,name=total_amount,json=totalAmount,proto3" json:"total_amount,omitempty"`
-	NetAmount          string                 `protobuf:"bytes,9,opt,name=net_amount,json=netAmount,proto3" json:"net_amount,omitempty"`
-	TaxAmount          string                 `protobuf:"bytes,10,opt,name=tax_amount,json=taxAmount,proto3" json:"tax_amount,omitempty"`
-	Currency           string                 `protobuf:"bytes,11,opt,name=currency,proto3" json:"currency,omitempty"`
-	ExchangeRate       string                 `protobuf:"bytes,12,opt,name=exchange_rate,json=exchangeRate,proto3" json:"exchange_rate,omitempty"`
-	BaseCurrency       string                 `protobuf:"bytes,13,opt,name=base_currency,json=baseCurrency,proto3" json:"base_currency,omitempty"`
-	BaseCurrencyAmount string                 `protobuf:"bytes,14,opt,name=base_currency_amount,json=baseCurrencyAmount,proto3" json:"base_currency_amount,omitempty"`
-	Active             bool                   `protobuf:"varint,15,opt,name=active,proto3" json:"active,omitempty"`
-	TaxRate            *string                `protobuf:"bytes,16,opt,name=tax_rate,json=taxRate,proto3,oneof" json:"tax_rate,omitempty"`
-	Quantity           string                 `protobuf:"bytes,17,opt,name=quantity,proto3" json:"quantity,omitempty"`
-	UnitPrice          string                 `protobuf:"bytes,18,opt,name=unit_price,json=unitPrice,proto3" json:"unit_price,omitempty"`
-	InvoicedAmount     string                 `protobuf:"bytes,19,opt,name=invoiced_amount,json=invoicedAmount,proto3" json:"invoiced_amount,omitempty"`
-	InvoiceableAmount  string                 `protobuf:"bytes,20,opt,name=invoiceable_amount,json=invoiceableAmount,proto3" json:"invoiceable_amount,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	Id                    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	OrderFeeId            string                 `protobuf:"bytes,2,opt,name=order_fee_id,json=orderFeeId,proto3" json:"order_fee_id,omitempty"`
+	OrderId               string                 `protobuf:"bytes,3,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	OrderNo               string                 `protobuf:"bytes,4,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
+	BusinessType          string                 `protobuf:"bytes,5,opt,name=business_type,json=businessType,proto3" json:"business_type,omitempty"`
+	FeeCode               string                 `protobuf:"bytes,6,opt,name=fee_code,json=feeCode,proto3" json:"fee_code,omitempty"`
+	FeeName               string                 `protobuf:"bytes,7,opt,name=fee_name,json=feeName,proto3" json:"fee_name,omitempty"`
+	TotalAmount           string                 `protobuf:"bytes,8,opt,name=total_amount,json=totalAmount,proto3" json:"total_amount,omitempty"`
+	NetAmount             string                 `protobuf:"bytes,9,opt,name=net_amount,json=netAmount,proto3" json:"net_amount,omitempty"`
+	TaxAmount             string                 `protobuf:"bytes,10,opt,name=tax_amount,json=taxAmount,proto3" json:"tax_amount,omitempty"`
+	Currency              string                 `protobuf:"bytes,11,opt,name=currency,proto3" json:"currency,omitempty"`
+	ExchangeRate          string                 `protobuf:"bytes,12,opt,name=exchange_rate,json=exchangeRate,proto3" json:"exchange_rate,omitempty"`
+	BaseCurrency          string                 `protobuf:"bytes,13,opt,name=base_currency,json=baseCurrency,proto3" json:"base_currency,omitempty"`
+	BaseCurrencyAmount    string                 `protobuf:"bytes,14,opt,name=base_currency_amount,json=baseCurrencyAmount,proto3" json:"base_currency_amount,omitempty"`
+	Active                bool                   `protobuf:"varint,15,opt,name=active,proto3" json:"active,omitempty"`
+	TaxRate               *string                `protobuf:"bytes,16,opt,name=tax_rate,json=taxRate,proto3,oneof" json:"tax_rate,omitempty"`
+	Quantity              string                 `protobuf:"bytes,17,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	UnitPrice             string                 `protobuf:"bytes,18,opt,name=unit_price,json=unitPrice,proto3" json:"unit_price,omitempty"`
+	InvoicedAmount        string                 `protobuf:"bytes,19,opt,name=invoiced_amount,json=invoicedAmount,proto3" json:"invoiced_amount,omitempty"`
+	InvoiceableAmount     string                 `protobuf:"bytes,20,opt,name=invoiceable_amount,json=invoiceableAmount,proto3" json:"invoiceable_amount,omitempty"`
+	ExchangeRateSource    string                 `protobuf:"bytes,21,opt,name=exchange_rate_source,json=exchangeRateSource,proto3" json:"exchange_rate_source,omitempty"`
+	ExchangeRateDate      string                 `protobuf:"bytes,22,opt,name=exchange_rate_date,json=exchangeRateDate,proto3" json:"exchange_rate_date,omitempty"`
+	ExchangeRateSettingId *string                `protobuf:"bytes,23,opt,name=exchange_rate_setting_id,json=exchangeRateSettingId,proto3,oneof" json:"exchange_rate_setting_id,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *FinanceBillLine) Reset() {
@@ -3103,6 +3106,27 @@ func (x *FinanceBillLine) GetInvoiceableAmount() string {
 	return ""
 }
 
+func (x *FinanceBillLine) GetExchangeRateSource() string {
+	if x != nil {
+		return x.ExchangeRateSource
+	}
+	return ""
+}
+
+func (x *FinanceBillLine) GetExchangeRateDate() string {
+	if x != nil {
+		return x.ExchangeRateDate
+	}
+	return ""
+}
+
+func (x *FinanceBillLine) GetExchangeRateSettingId() string {
+	if x != nil && x.ExchangeRateSettingId != nil {
+		return *x.ExchangeRateSettingId
+	}
+	return ""
+}
+
 type FinanceBill struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	Id                  string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -3118,35 +3142,37 @@ type FinanceBill struct {
 	BaseCurrencyAmount  string                 `protobuf:"bytes,12,opt,name=base_currency_amount,json=baseCurrencyAmount,proto3" json:"base_currency_amount,omitempty"`
 	FeeCount            int32                  `protobuf:"varint,13,opt,name=fee_count,json=feeCount,proto3" json:"fee_count,omitempty"`
 	// 自动业务创建日期，取首次建账时的北京时间自然日。首次创建时刻见 created_at。
-	BillDate                  string             `protobuf:"bytes,14,opt,name=bill_date,json=billDate,proto3" json:"bill_date,omitempty"`
-	DueDate                   *string            `protobuf:"bytes,15,opt,name=due_date,json=dueDate,proto3,oneof" json:"due_date,omitempty"`
-	Note                      *string            `protobuf:"bytes,16,opt,name=note,proto3,oneof" json:"note,omitempty"`
-	Version                   uint64             `protobuf:"varint,17,opt,name=version,proto3" json:"version,omitempty"`
-	Lines                     []*FinanceBillLine `protobuf:"bytes,23,rep,name=lines,proto3" json:"lines,omitempty"`
-	CreatedAt                 string             `protobuf:"bytes,24,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt                 string             `protobuf:"bytes,25,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	VerifiedAmount            string             `protobuf:"bytes,26,opt,name=verified_amount,json=verifiedAmount,proto3" json:"verified_amount,omitempty"`
-	UnverifiedAmount          string             `protobuf:"bytes,27,opt,name=unverified_amount,json=unverifiedAmount,proto3" json:"unverified_amount,omitempty"`
-	BatchId                   *string            `protobuf:"bytes,28,opt,name=batch_id,json=batchId,proto3,oneof" json:"batch_id,omitempty"`
-	BatchNo                   *string            `protobuf:"bytes,29,opt,name=batch_no,json=batchNo,proto3,oneof" json:"batch_no,omitempty"`
-	StatementTitle            *string            `protobuf:"bytes,30,opt,name=statement_title,json=statementTitle,proto3,oneof" json:"statement_title,omitempty"`
-	PaymentTermsDays          *int32             `protobuf:"varint,31,opt,name=payment_terms_days,json=paymentTermsDays,proto3,oneof" json:"payment_terms_days,omitempty"`
-	ExchangeRate              string             `protobuf:"bytes,32,opt,name=exchange_rate,json=exchangeRate,proto3" json:"exchange_rate,omitempty"`
-	ExchangeRateSource        string             `protobuf:"bytes,33,opt,name=exchange_rate_source,json=exchangeRateSource,proto3" json:"exchange_rate_source,omitempty"`
-	ExchangeRateDate          string             `protobuf:"bytes,34,opt,name=exchange_rate_date,json=exchangeRateDate,proto3" json:"exchange_rate_date,omitempty"`
-	ExchangeRateSettingId     *string            `protobuf:"bytes,35,opt,name=exchange_rate_setting_id,json=exchangeRateSettingId,proto3,oneof" json:"exchange_rate_setting_id,omitempty"`
-	OrganizationId            string             `protobuf:"bytes,37,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
-	OrganizationName          string             `protobuf:"bytes,38,opt,name=organization_name,json=organizationName,proto3" json:"organization_name,omitempty"`
-	SettlementAccountId       string             `protobuf:"bytes,39,opt,name=settlement_account_id,json=settlementAccountId,proto3" json:"settlement_account_id,omitempty"`
-	SettlementAccountName     string             `protobuf:"bytes,40,opt,name=settlement_account_name,json=settlementAccountName,proto3" json:"settlement_account_name,omitempty"`
-	SettlementAccountHolder   string             `protobuf:"bytes,41,opt,name=settlement_account_holder,json=settlementAccountHolder,proto3" json:"settlement_account_holder,omitempty"`
-	SettlementBankName        string             `protobuf:"bytes,42,opt,name=settlement_bank_name,json=settlementBankName,proto3" json:"settlement_bank_name,omitempty"`
-	SettlementBankAccount     string             `protobuf:"bytes,43,opt,name=settlement_bank_account,json=settlementBankAccount,proto3" json:"settlement_bank_account,omitempty"`
-	SettlementAccountCurrency string             `protobuf:"bytes,44,opt,name=settlement_account_currency,json=settlementAccountCurrency,proto3" json:"settlement_account_currency,omitempty"`
-	SettlementSwiftCode       string             `protobuf:"bytes,45,opt,name=settlement_swift_code,json=settlementSwiftCode,proto3" json:"settlement_swift_code,omitempty"`
-	EstimatedInvoiceCurrency  *string            `protobuf:"bytes,46,opt,name=estimated_invoice_currency,json=estimatedInvoiceCurrency,proto3,oneof" json:"estimated_invoice_currency,omitempty"`
-	EstimatedInvoiceRate      *string            `protobuf:"bytes,47,opt,name=estimated_invoice_rate,json=estimatedInvoiceRate,proto3,oneof" json:"estimated_invoice_rate,omitempty"`
-	EstimatedInvoiceAmount    *string            `protobuf:"bytes,48,opt,name=estimated_invoice_amount,json=estimatedInvoiceAmount,proto3,oneof" json:"estimated_invoice_amount,omitempty"`
+	BillDate         string             `protobuf:"bytes,14,opt,name=bill_date,json=billDate,proto3" json:"bill_date,omitempty"`
+	DueDate          *string            `protobuf:"bytes,15,opt,name=due_date,json=dueDate,proto3,oneof" json:"due_date,omitempty"`
+	Note             *string            `protobuf:"bytes,16,opt,name=note,proto3,oneof" json:"note,omitempty"`
+	Version          uint64             `protobuf:"varint,17,opt,name=version,proto3" json:"version,omitempty"`
+	Lines            []*FinanceBillLine `protobuf:"bytes,23,rep,name=lines,proto3" json:"lines,omitempty"`
+	CreatedAt        string             `protobuf:"bytes,24,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt        string             `protobuf:"bytes,25,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	VerifiedAmount   string             `protobuf:"bytes,26,opt,name=verified_amount,json=verifiedAmount,proto3" json:"verified_amount,omitempty"`
+	UnverifiedAmount string             `protobuf:"bytes,27,opt,name=unverified_amount,json=unverifiedAmount,proto3" json:"unverified_amount,omitempty"`
+	BatchId          *string            `protobuf:"bytes,28,opt,name=batch_id,json=batchId,proto3,oneof" json:"batch_id,omitempty"`
+	BatchNo          *string            `protobuf:"bytes,29,opt,name=batch_no,json=batchNo,proto3,oneof" json:"batch_no,omitempty"`
+	StatementTitle   *string            `protobuf:"bytes,30,opt,name=statement_title,json=statementTitle,proto3,oneof" json:"statement_title,omitempty"`
+	PaymentTermsDays *int32             `protobuf:"varint,31,opt,name=payment_terms_days,json=paymentTermsDays,proto3,oneof" json:"payment_terms_days,omitempty"`
+	// 账单头汇率摘要：全部有效行汇率一致时沿用该汇率与来源/日期/设置；多汇率合单时为 4 位加权参考汇率，
+	// exchange_rate_source 为 "DERIVED"，exchange_rate_date 与 exchange_rate_setting_id 为空。
+	ExchangeRate              string  `protobuf:"bytes,32,opt,name=exchange_rate,json=exchangeRate,proto3" json:"exchange_rate,omitempty"`
+	ExchangeRateSource        string  `protobuf:"bytes,33,opt,name=exchange_rate_source,json=exchangeRateSource,proto3" json:"exchange_rate_source,omitempty"`
+	ExchangeRateDate          string  `protobuf:"bytes,34,opt,name=exchange_rate_date,json=exchangeRateDate,proto3" json:"exchange_rate_date,omitempty"`
+	ExchangeRateSettingId     *string `protobuf:"bytes,35,opt,name=exchange_rate_setting_id,json=exchangeRateSettingId,proto3,oneof" json:"exchange_rate_setting_id,omitempty"`
+	OrganizationId            string  `protobuf:"bytes,37,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
+	OrganizationName          string  `protobuf:"bytes,38,opt,name=organization_name,json=organizationName,proto3" json:"organization_name,omitempty"`
+	SettlementAccountId       string  `protobuf:"bytes,39,opt,name=settlement_account_id,json=settlementAccountId,proto3" json:"settlement_account_id,omitempty"`
+	SettlementAccountName     string  `protobuf:"bytes,40,opt,name=settlement_account_name,json=settlementAccountName,proto3" json:"settlement_account_name,omitempty"`
+	SettlementAccountHolder   string  `protobuf:"bytes,41,opt,name=settlement_account_holder,json=settlementAccountHolder,proto3" json:"settlement_account_holder,omitempty"`
+	SettlementBankName        string  `protobuf:"bytes,42,opt,name=settlement_bank_name,json=settlementBankName,proto3" json:"settlement_bank_name,omitempty"`
+	SettlementBankAccount     string  `protobuf:"bytes,43,opt,name=settlement_bank_account,json=settlementBankAccount,proto3" json:"settlement_bank_account,omitempty"`
+	SettlementAccountCurrency string  `protobuf:"bytes,44,opt,name=settlement_account_currency,json=settlementAccountCurrency,proto3" json:"settlement_account_currency,omitempty"`
+	SettlementSwiftCode       string  `protobuf:"bytes,45,opt,name=settlement_swift_code,json=settlementSwiftCode,proto3" json:"settlement_swift_code,omitempty"`
+	EstimatedInvoiceCurrency  *string `protobuf:"bytes,46,opt,name=estimated_invoice_currency,json=estimatedInvoiceCurrency,proto3,oneof" json:"estimated_invoice_currency,omitempty"`
+	EstimatedInvoiceRate      *string `protobuf:"bytes,47,opt,name=estimated_invoice_rate,json=estimatedInvoiceRate,proto3,oneof" json:"estimated_invoice_rate,omitempty"`
+	EstimatedInvoiceAmount    *string `protobuf:"bytes,48,opt,name=estimated_invoice_amount,json=estimatedInvoiceAmount,proto3,oneof" json:"estimated_invoice_amount,omitempty"`
 	// netted_amount 是有效对冲分摊合计；unverified_amount 已扣除该抵销额。
 	NettedAmount         string  `protobuf:"bytes,49,opt,name=netted_amount,json=nettedAmount,proto3" json:"netted_amount,omitempty"`
 	OverdueDays          int32   `protobuf:"varint,50,opt,name=overdue_days,json=overdueDays,proto3" json:"overdue_days,omitempty"`
@@ -16789,7 +16815,7 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\btrace_id\x18\x05 \x01(\tR\atraceId\"X\n" +
 	"\x11DeleteBillRequest\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x02R\x02id\x12.\n" +
-	"\x10expected_version\x18\x02 \x01(\x04B\x03\xe0A\x02R\x0fexpectedVersion\"\xa5\x05\n" +
+	"\x10expected_version\x18\x02 \x01(\x04B\x03\xe0A\x02R\x0fexpectedVersion\"\xe0\x06\n" +
 	"\x0fFinanceBillLine\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12 \n" +
 	"\forder_fee_id\x18\x02 \x01(\tR\n" +
@@ -16815,8 +16841,12 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\n" +
 	"unit_price\x18\x12 \x01(\tR\tunitPrice\x12'\n" +
 	"\x0finvoiced_amount\x18\x13 \x01(\tR\x0einvoicedAmount\x12-\n" +
-	"\x12invoiceable_amount\x18\x14 \x01(\tR\x11invoiceableAmountB\v\n" +
-	"\t_tax_rate\"\x96\x17\n" +
+	"\x12invoiceable_amount\x18\x14 \x01(\tR\x11invoiceableAmount\x120\n" +
+	"\x14exchange_rate_source\x18\x15 \x01(\tR\x12exchangeRateSource\x12,\n" +
+	"\x12exchange_rate_date\x18\x16 \x01(\tR\x10exchangeRateDate\x12<\n" +
+	"\x18exchange_rate_setting_id\x18\x17 \x01(\tH\x01R\x15exchangeRateSettingId\x88\x01\x01B\v\n" +
+	"\t_tax_rateB\x1b\n" +
+	"\x19_exchange_rate_setting_id\"\x96\x17\n" +
 	"\vFinanceBill\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\abill_no\x18\x02 \x01(\tR\x06billNo\x12\x1c\n" +

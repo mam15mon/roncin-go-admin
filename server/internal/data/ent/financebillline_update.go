@@ -182,6 +182,66 @@ func (_u *FinanceBillLineUpdate) SetNillableExchangeRate(v *string) *FinanceBill
 	return _u
 }
 
+// SetExchangeRateSource sets the "exchange_rate_source" field.
+func (_u *FinanceBillLineUpdate) SetExchangeRateSource(v financebillline.ExchangeRateSource) *FinanceBillLineUpdate {
+	_u.mutation.SetExchangeRateSource(v)
+	return _u
+}
+
+// SetNillableExchangeRateSource sets the "exchange_rate_source" field if the given value is not nil.
+func (_u *FinanceBillLineUpdate) SetNillableExchangeRateSource(v *financebillline.ExchangeRateSource) *FinanceBillLineUpdate {
+	if v != nil {
+		_u.SetExchangeRateSource(*v)
+	}
+	return _u
+}
+
+// ClearExchangeRateSource clears the value of the "exchange_rate_source" field.
+func (_u *FinanceBillLineUpdate) ClearExchangeRateSource() *FinanceBillLineUpdate {
+	_u.mutation.ClearExchangeRateSource()
+	return _u
+}
+
+// SetExchangeRateDate sets the "exchange_rate_date" field.
+func (_u *FinanceBillLineUpdate) SetExchangeRateDate(v string) *FinanceBillLineUpdate {
+	_u.mutation.SetExchangeRateDate(v)
+	return _u
+}
+
+// SetNillableExchangeRateDate sets the "exchange_rate_date" field if the given value is not nil.
+func (_u *FinanceBillLineUpdate) SetNillableExchangeRateDate(v *string) *FinanceBillLineUpdate {
+	if v != nil {
+		_u.SetExchangeRateDate(*v)
+	}
+	return _u
+}
+
+// ClearExchangeRateDate clears the value of the "exchange_rate_date" field.
+func (_u *FinanceBillLineUpdate) ClearExchangeRateDate() *FinanceBillLineUpdate {
+	_u.mutation.ClearExchangeRateDate()
+	return _u
+}
+
+// SetExchangeRateSettingID sets the "exchange_rate_setting_id" field.
+func (_u *FinanceBillLineUpdate) SetExchangeRateSettingID(v uuid.UUID) *FinanceBillLineUpdate {
+	_u.mutation.SetExchangeRateSettingID(v)
+	return _u
+}
+
+// SetNillableExchangeRateSettingID sets the "exchange_rate_setting_id" field if the given value is not nil.
+func (_u *FinanceBillLineUpdate) SetNillableExchangeRateSettingID(v *uuid.UUID) *FinanceBillLineUpdate {
+	if v != nil {
+		_u.SetExchangeRateSettingID(*v)
+	}
+	return _u
+}
+
+// ClearExchangeRateSettingID clears the value of the "exchange_rate_setting_id" field.
+func (_u *FinanceBillLineUpdate) ClearExchangeRateSettingID() *FinanceBillLineUpdate {
+	_u.mutation.ClearExchangeRateSettingID()
+	return _u
+}
+
 // SetBaseCurrencyAmount sets the "base_currency_amount" field.
 func (_u *FinanceBillLineUpdate) SetBaseCurrencyAmount(v string) *FinanceBillLineUpdate {
 	_u.mutation.SetBaseCurrencyAmount(v)
@@ -304,6 +364,16 @@ func (_u *FinanceBillLineUpdate) check() error {
 			return &ValidationError{Name: "currency", err: fmt.Errorf(`ent: validator failed for field "FinanceBillLine.currency": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ExchangeRateSource(); ok {
+		if err := financebillline.ExchangeRateSourceValidator(v); err != nil {
+			return &ValidationError{Name: "exchange_rate_source", err: fmt.Errorf(`ent: validator failed for field "FinanceBillLine.exchange_rate_source": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ExchangeRateDate(); ok {
+		if err := financebillline.ExchangeRateDateValidator(v); err != nil {
+			return &ValidationError{Name: "exchange_rate_date", err: fmt.Errorf(`ent: validator failed for field "FinanceBillLine.exchange_rate_date": %w`, err)}
+		}
+	}
 	if _u.mutation.BillCleared() && len(_u.mutation.BillIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "FinanceBillLine.bill"`)
 	}
@@ -360,6 +430,24 @@ func (_u *FinanceBillLineUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if value, ok := _u.mutation.ExchangeRate(); ok {
 		_spec.SetField(financebillline.FieldExchangeRate, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ExchangeRateSource(); ok {
+		_spec.SetField(financebillline.FieldExchangeRateSource, field.TypeEnum, value)
+	}
+	if _u.mutation.ExchangeRateSourceCleared() {
+		_spec.ClearField(financebillline.FieldExchangeRateSource, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.ExchangeRateDate(); ok {
+		_spec.SetField(financebillline.FieldExchangeRateDate, field.TypeString, value)
+	}
+	if _u.mutation.ExchangeRateDateCleared() {
+		_spec.ClearField(financebillline.FieldExchangeRateDate, field.TypeString)
+	}
+	if value, ok := _u.mutation.ExchangeRateSettingID(); ok {
+		_spec.SetField(financebillline.FieldExchangeRateSettingID, field.TypeUUID, value)
+	}
+	if _u.mutation.ExchangeRateSettingIDCleared() {
+		_spec.ClearField(financebillline.FieldExchangeRateSettingID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.BaseCurrencyAmount(); ok {
 		_spec.SetField(financebillline.FieldBaseCurrencyAmount, field.TypeString, value)
@@ -584,6 +672,66 @@ func (_u *FinanceBillLineUpdateOne) SetNillableExchangeRate(v *string) *FinanceB
 	return _u
 }
 
+// SetExchangeRateSource sets the "exchange_rate_source" field.
+func (_u *FinanceBillLineUpdateOne) SetExchangeRateSource(v financebillline.ExchangeRateSource) *FinanceBillLineUpdateOne {
+	_u.mutation.SetExchangeRateSource(v)
+	return _u
+}
+
+// SetNillableExchangeRateSource sets the "exchange_rate_source" field if the given value is not nil.
+func (_u *FinanceBillLineUpdateOne) SetNillableExchangeRateSource(v *financebillline.ExchangeRateSource) *FinanceBillLineUpdateOne {
+	if v != nil {
+		_u.SetExchangeRateSource(*v)
+	}
+	return _u
+}
+
+// ClearExchangeRateSource clears the value of the "exchange_rate_source" field.
+func (_u *FinanceBillLineUpdateOne) ClearExchangeRateSource() *FinanceBillLineUpdateOne {
+	_u.mutation.ClearExchangeRateSource()
+	return _u
+}
+
+// SetExchangeRateDate sets the "exchange_rate_date" field.
+func (_u *FinanceBillLineUpdateOne) SetExchangeRateDate(v string) *FinanceBillLineUpdateOne {
+	_u.mutation.SetExchangeRateDate(v)
+	return _u
+}
+
+// SetNillableExchangeRateDate sets the "exchange_rate_date" field if the given value is not nil.
+func (_u *FinanceBillLineUpdateOne) SetNillableExchangeRateDate(v *string) *FinanceBillLineUpdateOne {
+	if v != nil {
+		_u.SetExchangeRateDate(*v)
+	}
+	return _u
+}
+
+// ClearExchangeRateDate clears the value of the "exchange_rate_date" field.
+func (_u *FinanceBillLineUpdateOne) ClearExchangeRateDate() *FinanceBillLineUpdateOne {
+	_u.mutation.ClearExchangeRateDate()
+	return _u
+}
+
+// SetExchangeRateSettingID sets the "exchange_rate_setting_id" field.
+func (_u *FinanceBillLineUpdateOne) SetExchangeRateSettingID(v uuid.UUID) *FinanceBillLineUpdateOne {
+	_u.mutation.SetExchangeRateSettingID(v)
+	return _u
+}
+
+// SetNillableExchangeRateSettingID sets the "exchange_rate_setting_id" field if the given value is not nil.
+func (_u *FinanceBillLineUpdateOne) SetNillableExchangeRateSettingID(v *uuid.UUID) *FinanceBillLineUpdateOne {
+	if v != nil {
+		_u.SetExchangeRateSettingID(*v)
+	}
+	return _u
+}
+
+// ClearExchangeRateSettingID clears the value of the "exchange_rate_setting_id" field.
+func (_u *FinanceBillLineUpdateOne) ClearExchangeRateSettingID() *FinanceBillLineUpdateOne {
+	_u.mutation.ClearExchangeRateSettingID()
+	return _u
+}
+
 // SetBaseCurrencyAmount sets the "base_currency_amount" field.
 func (_u *FinanceBillLineUpdateOne) SetBaseCurrencyAmount(v string) *FinanceBillLineUpdateOne {
 	_u.mutation.SetBaseCurrencyAmount(v)
@@ -719,6 +867,16 @@ func (_u *FinanceBillLineUpdateOne) check() error {
 			return &ValidationError{Name: "currency", err: fmt.Errorf(`ent: validator failed for field "FinanceBillLine.currency": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ExchangeRateSource(); ok {
+		if err := financebillline.ExchangeRateSourceValidator(v); err != nil {
+			return &ValidationError{Name: "exchange_rate_source", err: fmt.Errorf(`ent: validator failed for field "FinanceBillLine.exchange_rate_source": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ExchangeRateDate(); ok {
+		if err := financebillline.ExchangeRateDateValidator(v); err != nil {
+			return &ValidationError{Name: "exchange_rate_date", err: fmt.Errorf(`ent: validator failed for field "FinanceBillLine.exchange_rate_date": %w`, err)}
+		}
+	}
 	if _u.mutation.BillCleared() && len(_u.mutation.BillIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "FinanceBillLine.bill"`)
 	}
@@ -792,6 +950,24 @@ func (_u *FinanceBillLineUpdateOne) sqlSave(ctx context.Context) (_node *Finance
 	}
 	if value, ok := _u.mutation.ExchangeRate(); ok {
 		_spec.SetField(financebillline.FieldExchangeRate, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ExchangeRateSource(); ok {
+		_spec.SetField(financebillline.FieldExchangeRateSource, field.TypeEnum, value)
+	}
+	if _u.mutation.ExchangeRateSourceCleared() {
+		_spec.ClearField(financebillline.FieldExchangeRateSource, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.ExchangeRateDate(); ok {
+		_spec.SetField(financebillline.FieldExchangeRateDate, field.TypeString, value)
+	}
+	if _u.mutation.ExchangeRateDateCleared() {
+		_spec.ClearField(financebillline.FieldExchangeRateDate, field.TypeString)
+	}
+	if value, ok := _u.mutation.ExchangeRateSettingID(); ok {
+		_spec.SetField(financebillline.FieldExchangeRateSettingID, field.TypeUUID, value)
+	}
+	if _u.mutation.ExchangeRateSettingIDCleared() {
+		_spec.ClearField(financebillline.FieldExchangeRateSettingID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.BaseCurrencyAmount(); ok {
 		_spec.SetField(financebillline.FieldBaseCurrencyAmount, field.TypeString, value)

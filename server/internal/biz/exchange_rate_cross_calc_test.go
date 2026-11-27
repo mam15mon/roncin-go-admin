@@ -50,12 +50,30 @@ func TestExchangeRateNonCNYCompanySnapshotUsesDirectRate(t *testing.T) {
 		t.Fatalf("费用快照应记录公司直连汇率，实际 %s/%s", fee.ExchangeRate, fee.ExchangeRateSource)
 	}
 
-	billUsecase := NewFinanceBillUsecase(nil, rates, nil, nil)
-	bill := &FinanceBill{Direction: OrderFeeReceivable, Currency: "USD", BaseCurrency: "CAD", TotalAmount: decimal.RequireFromString("100"), BillDate: "2026-09-12"}
-	if err := billUsecase.applyBillExchangeRate(context.Background(), companyID, bill); err != nil {
-		t.Fatalf("账单汇率解析失败: %v", err)
+	billRepo := &defaultTermsWriteRepoStub{
+		fees:        []*FinanceBillableFee{{OrderNo: "SE001", BusinessType: "SE", Fee: fee}},
+		rateContext: &ExchangeRateContext{OwnerOrganizationID: companyID, BaseCurrency: "CAD"},
+	}
+	fee.ID = uuid.New()
+	fee.OrderID = uuid.New()
+	fee.Direction = OrderFeeReceivable
+	fee.SettlementPartyID = uuid.New()
+	fee.SettlementPartyName = "测试客户"
+	fee.AccountingRequired = true
+	fee.BaseCurrency = "CAD"
+	fee.TotalAmount = decimal.RequireFromString("100")
+	fee.NetAmount = decimal.RequireFromString("100")
+	fee.BaseCurrencyAmount = decimal.RequireFromString("150")
+	billUsecase := NewFinanceBillUsecase(billRepo, rates, &financeBillTransactorStub{}, nil)
+	bill, err := billUsecase.Create(context.Background(), companyID, uuid.New(), CreateFinanceBillInput{
+		FeeIDs:              []uuid.UUID{fee.ID},
+		SettlementAccountID: uuid.New(),
+		IdempotencyKey:      "non-cny-inherit",
+	})
+	if err != nil {
+		t.Fatalf("账单继承费用直连汇率失败: %v", err)
 	}
 	if !bill.ExchangeRate.Equal(decimal.RequireFromString("1.50")) || bill.ExchangeRateSource != ExchangeRateSourceWeekly || !bill.BaseCurrencyAmount.Equal(decimal.RequireFromString("150")) {
-		t.Fatalf("账单快照应使用公司直连汇率，实际 %+v", bill)
+		t.Fatalf("账单快照应继承费用直连汇率，实际 %+v", bill)
 	}
 }

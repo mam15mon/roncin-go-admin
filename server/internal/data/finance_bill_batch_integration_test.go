@@ -17,6 +17,7 @@ import (
 	financenettingallocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	numberruleent "github.com/roncin/roncin-go-admin/server/internal/data/ent/numberrule"
 	orderfeeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
+	partneraccountent "github.com/roncin/roncin-go-admin/server/internal/data/ent/partneraccount"
 	"github.com/shopspring/decimal"
 )
 
@@ -110,7 +111,7 @@ func TestFinanceBillBatchCreatePostgres(t *testing.T) {
 		if _, err := data.db.OrderFee.UpdateOneID(usdFee).SetCurrency("USD").SetExchangeRate("7.00000000").SetBaseCurrencyAmount("700.00000000").Save(ctx); err != nil {
 			t.Fatal(err)
 		}
-		settingID := fixture.createExchangeRateSetting("7")
+		fixture.createExchangeRateSetting("7")
 		usecase := fixture.newUsecase(NewFinanceBillRepo(data))
 		input := fixture.buildBatchInput(t, usecase, "batch-retry-"+fixture.suffix, []uuid.UUID{cnyFee, usdFee}, biz.FinanceBillGroupingPolicy{Mode: "NORMAL"}, func(group *biz.FinanceBillBatchPreviewGroup) uuid.UUID {
 			if group.Currency == "USD" {
@@ -124,8 +125,9 @@ func TestFinanceBillBatchCreatePostgres(t *testing.T) {
 				usdGroupKey = group.GroupKey
 			}
 		}
-		// 预览签发令牌后停用美元汇率：美元组因缺汇率失败，人民币组不受影响。
-		if _, err := data.db.ExchangeRateSetting.UpdateOneID(settingID).SetIsActive(false).Save(ctx); err != nil {
+		// 预览签发令牌后停用美元结算账户：美元组在创建锁内失败，人民币组不受影响。
+		if _, err := data.db.PartnerAccount.UpdateOneID(fixture.usdAccountID).
+			SetEnabled(false).SetIsDefaultReceivable(false).SetIsDefaultPayable(false).Save(ctx); err != nil {
 			t.Fatal(err)
 		}
 		first, err := usecase.CreateBatch(ctx, fixture.organizationID, fixture.actorUserID, input)
@@ -136,8 +138,8 @@ func TestFinanceBillBatchCreatePostgres(t *testing.T) {
 		var cnyBill *biz.FinanceBill
 		for key, group := range firstGroups {
 			if key == usdGroupKey {
-				if !errors.Is(group.Err, biz.ErrExchangeRateMissing) {
-					t.Fatalf("美元组应因缺汇率失败: %v", group.Err)
+				if !errors.Is(group.Err, biz.ErrFinanceBillSettlementAccountInvalid) {
+					t.Fatalf("美元组应因结算账户停用失败: %v", group.Err)
 				}
 				continue
 			}
@@ -156,7 +158,7 @@ func TestFinanceBillBatchCreatePostgres(t *testing.T) {
 			t.Fatalf("失败组费用版本不得变化: %#v %v", fee, getErr)
 		}
 
-		if _, err := data.db.ExchangeRateSetting.UpdateOneID(settingID).SetIsActive(true).Save(ctx); err != nil {
+		if _, err := data.db.PartnerAccount.UpdateOneID(fixture.usdAccountID).SetEnabled(true).Save(ctx); err != nil {
 			t.Fatal(err)
 		}
 		// 另一位财务接手重试：批次创建者不变，新增成功组的建账人及经济重算操作者取本次实际人员。
@@ -731,6 +733,88 @@ func TestFinanceBillBatchNettingCreatePostgres(t *testing.T) {
 		})
 		if !errors.Is(err, biz.ErrFinanceNettingSingleDirection) {
 			t.Fatalf("单方向费用走对冲模式错误 = %v，期望 %v", err, biz.ErrFinanceNettingSingleDirection)
+		}
+	})
+
+	t.Run("当周无汇率时历史航期外币费用仍可预览并批量建账且继承费用汇率", func(t *testing.T) {
+		ctx := context.Background()
+		fixture := newFinanceBillBatchPostgresFixture(t, data)
+		ensureFinanceBillBatchCurrencies(t, data, "EUR", "HKD")
+		createCurrencyAccount := func(currency string) uuid.UUID {
+			account, err := data.db.PartnerAccount.Create().
+				SetPartnerID(fixture.partnerID).SetName(currency + "测试账户").SetAccountHolder("测试客户").
+				SetBankName("集成测试银行").SetAccountNo(currency + "-" + fixture.suffix).
+				SetCurrency(currency).SetUsage(partneraccountent.UsageRECEIVABLE).SetEnabled(true).Save(ctx)
+			if err != nil {
+				t.Fatalf("创建 %s 结算账户: %v", currency, err)
+			}
+			return account.ID
+		}
+		eurAccount := createCurrencyAccount("EUR")
+		hkdAccount := createCurrencyAccount("HKD")
+		// 不创建当周汇率记录，模拟跨周/未维护本周汇率时给历史航期订单转账单。
+		usdFee := fixture.createBatchUnbilledFee("no-weekly-usd")
+		eurFee := fixture.createBatchUnbilledFee("no-weekly-eur")
+		hkdFee := fixture.createBatchUnbilledFee("no-weekly-hkd")
+		if _, err := data.db.OrderFee.UpdateOneID(usdFee).SetCurrency("USD").SetExchangeRate("7.25000000").SetExchangeRateSource(orderfeeent.ExchangeRateSourceWEEKLY).SetExchangeRateDate("2026-09-20").SetBaseCurrencyAmount("725.00000000").Save(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := data.db.OrderFee.UpdateOneID(eurFee).SetCurrency("EUR").SetExchangeRate("7.85000000").SetExchangeRateSource(orderfeeent.ExchangeRateSourceBOC_SYNC).SetExchangeRateDate("2026-09-20").SetBaseCurrencyAmount("785.00000000").Save(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := data.db.OrderFee.UpdateOneID(hkdFee).SetCurrency("HKD").SetExchangeRate("0.92500000").SetExchangeRateSource(orderfeeent.ExchangeRateSourceMANUAL).SetExchangeRateDate("2026-09-20").SetBaseCurrencyAmount("92.50000000").Save(ctx); err != nil {
+			t.Fatal(err)
+		}
+		usecase := fixture.newUsecase(NewFinanceBillRepo(data))
+		input := fixture.buildBatchInput(t, usecase, "batch-no-weekly-"+fixture.suffix, []uuid.UUID{usdFee, eurFee, hkdFee}, biz.FinanceBillGroupingPolicy{Mode: "NORMAL"}, func(group *biz.FinanceBillBatchPreviewGroup) uuid.UUID {
+			switch group.Currency {
+			case "EUR":
+				return eurAccount
+			case "HKD":
+				return hkdAccount
+			default:
+				return fixture.usdAccountID
+			}
+		})
+		created, err := usecase.CreateBatch(ctx, fixture.organizationID, fixture.actorUserID, input)
+		if err != nil {
+			t.Fatalf("无当周汇率建账失败: %v", err)
+		}
+		byCurrency := map[string]*biz.FinanceBill{}
+		for _, g := range created.Groups {
+			if g.Err != nil {
+				t.Fatalf("组 %s 建账不应失败: %v", g.GroupKey, g.Err)
+			}
+			byCurrency[g.Bill.Currency] = g.Bill
+		}
+		if !byCurrency["USD"].ExchangeRate.Equal(decimal.RequireFromString("7.25")) || byCurrency["USD"].ExchangeRateDate != "2026-09-20" || byCurrency["USD"].Lines[0].ExchangeRateSource != biz.ExchangeRateSourceWeekly {
+			t.Fatalf("USD 账单未继承费用快照: %#v", byCurrency["USD"])
+		}
+		if !byCurrency["EUR"].ExchangeRate.Equal(decimal.RequireFromString("7.85")) || !byCurrency["EUR"].BaseCurrencyAmount.Equal(decimal.RequireFromString("785")) || byCurrency["EUR"].Lines[0].ExchangeRateSource != biz.ExchangeRateSourceBOCSync {
+			t.Fatalf("EUR 账单未继承费用快照: %#v", byCurrency["EUR"])
+		}
+		if !byCurrency["HKD"].ExchangeRate.Equal(decimal.RequireFromString("0.925")) || byCurrency["HKD"].ExchangeRateSource != biz.ExchangeRateSourceManual || byCurrency["HKD"].Lines[0].ExchangeRateDate != "2026-09-20" {
+			t.Fatalf("HKD 账单未继承费用快照: %#v", byCurrency["HKD"])
+		}
+	})
+
+	t.Run("预览后费用汇率被航期变更刷新时旧预览令牌在锁内被拒绝", func(t *testing.T) {
+		ctx := context.Background()
+		fixture := newFinanceBillBatchPostgresFixture(t, data)
+		usdFee := fixture.createBatchUnbilledFee("rate-stale-usd")
+		if _, err := data.db.OrderFee.UpdateOneID(usdFee).SetCurrency("USD").SetExchangeRate("7.00000000").SetExchangeRateSource(orderfeeent.ExchangeRateSourceWEEKLY).SetExchangeRateDate("2026-09-20").SetBaseCurrencyAmount("700.00000000").Save(ctx); err != nil {
+			t.Fatal(err)
+		}
+		usecase := fixture.newUsecase(NewFinanceBillRepo(data))
+		input := fixture.buildBatchInput(t, usecase, "batch-rate-stale-"+fixture.suffix, []uuid.UUID{usdFee}, biz.FinanceBillGroupingPolicy{Mode: "NORMAL"}, func(_ *biz.FinanceBillBatchPreviewGroup) uuid.UUID {
+			return fixture.usdAccountID
+		})
+		if _, err := data.db.OrderFee.UpdateOneID(usdFee).SetExchangeRate("7.15000000").SetExchangeRateDate("2026-09-27").SetBaseCurrencyAmount("715.00000000").AddVersion(1).Save(ctx); err != nil {
+			t.Fatal(err)
+		}
+		res, err := usecase.CreateBatch(ctx, fixture.organizationID, fixture.actorUserID, input)
+		if err != nil || len(res.Groups) != 1 || !errors.Is(res.Groups[0].Err, biz.ErrFinanceBillPreviewStale) {
+			t.Fatalf("费用汇率变化后旧令牌应返回预览陈旧: %#v %v", res, err)
 		}
 	})
 }

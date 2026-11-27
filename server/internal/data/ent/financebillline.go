@@ -53,6 +53,12 @@ type FinanceBillLine struct {
 	Currency string `json:"currency,omitempty"`
 	// ExchangeRate holds the value of the "exchange_rate" field.
 	ExchangeRate string `json:"exchange_rate,omitempty"`
+	// ExchangeRateSource holds the value of the "exchange_rate_source" field.
+	ExchangeRateSource *financebillline.ExchangeRateSource `json:"exchange_rate_source,omitempty"`
+	// ExchangeRateDate holds the value of the "exchange_rate_date" field.
+	ExchangeRateDate *string `json:"exchange_rate_date,omitempty"`
+	// ExchangeRateSettingID holds the value of the "exchange_rate_setting_id" field.
+	ExchangeRateSettingID *uuid.UUID `json:"exchange_rate_setting_id,omitempty"`
 	// BaseCurrency holds the value of the "base_currency" field.
 	BaseCurrency string `json:"base_currency,omitempty"`
 	// BaseCurrencyAmount holds the value of the "base_currency_amount" field.
@@ -127,9 +133,11 @@ func (*FinanceBillLine) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case financebillline.FieldExchangeRateSettingID:
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case financebillline.FieldActive:
 			values[i] = new(sql.NullBool)
-		case financebillline.FieldOrderNo, financebillline.FieldFeeCode, financebillline.FieldFeeName, financebillline.FieldQuantity, financebillline.FieldUnitPrice, financebillline.FieldTotalAmount, financebillline.FieldNetAmount, financebillline.FieldTaxAmount, financebillline.FieldTaxRate, financebillline.FieldCurrency, financebillline.FieldExchangeRate, financebillline.FieldBaseCurrency, financebillline.FieldBaseCurrencyAmount:
+		case financebillline.FieldOrderNo, financebillline.FieldFeeCode, financebillline.FieldFeeName, financebillline.FieldQuantity, financebillline.FieldUnitPrice, financebillline.FieldTotalAmount, financebillline.FieldNetAmount, financebillline.FieldTaxAmount, financebillline.FieldTaxRate, financebillline.FieldCurrency, financebillline.FieldExchangeRate, financebillline.FieldExchangeRateSource, financebillline.FieldExchangeRateDate, financebillline.FieldBaseCurrency, financebillline.FieldBaseCurrencyAmount:
 			values[i] = new(sql.NullString)
 		case financebillline.FieldCreatedAt, financebillline.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -252,6 +260,27 @@ func (_m *FinanceBillLine) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field exchange_rate", values[i])
 			} else if value.Valid {
 				_m.ExchangeRate = value.String
+			}
+		case financebillline.FieldExchangeRateSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field exchange_rate_source", values[i])
+			} else if value.Valid {
+				_m.ExchangeRateSource = new(financebillline.ExchangeRateSource)
+				*_m.ExchangeRateSource = financebillline.ExchangeRateSource(value.String)
+			}
+		case financebillline.FieldExchangeRateDate:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field exchange_rate_date", values[i])
+			} else if value.Valid {
+				_m.ExchangeRateDate = new(string)
+				*_m.ExchangeRateDate = value.String
+			}
+		case financebillline.FieldExchangeRateSettingID:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field exchange_rate_setting_id", values[i])
+			} else if value.Valid {
+				_m.ExchangeRateSettingID = new(uuid.UUID)
+				*_m.ExchangeRateSettingID = *value.S.(*uuid.UUID)
 			}
 		case financebillline.FieldBaseCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -376,6 +405,21 @@ func (_m *FinanceBillLine) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("exchange_rate=")
 	builder.WriteString(_m.ExchangeRate)
+	builder.WriteString(", ")
+	if v := _m.ExchangeRateSource; v != nil {
+		builder.WriteString("exchange_rate_source=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.ExchangeRateDate; v != nil {
+		builder.WriteString("exchange_rate_date=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ExchangeRateSettingID; v != nil {
+		builder.WriteString("exchange_rate_setting_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("base_currency=")
 	builder.WriteString(_m.BaseCurrency)

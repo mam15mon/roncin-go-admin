@@ -10,6 +10,7 @@ import {
 } from '@/features/finance/bill-status';
 import { formatAmount, trimDecimal } from '@/utils/format';
 import { getBillProgressStatus } from './billProgressStatus';
+import { billExchangeRateSourceMeta } from './billRateSource';
 
 interface GetFinanceBillColumnsParams {
   access: {
@@ -120,20 +121,24 @@ export function getFinanceBillColumns({
       search: false,
       render: (_, row) => {
         if (!row.exchangeRate) return '-';
-        const sourceLabel =
-          row.exchangeRateSource === 'MANUAL'
-            ? '手工'
-            : row.exchangeRateSource === 'BASE_CURRENCY'
-              ? '本币'
-              : '系统';
-        const sourceColor =
-          row.exchangeRateSource === 'MANUAL' ? 'purple' : 'default';
+        const meta = billExchangeRateSourceMeta(
+          row.exchangeRateSource,
+          row.currency,
+          row.baseCurrency,
+        );
+        const tag = meta ? (
+          <Tag color={meta.color} style={{ margin: 0, fontSize: 10 }}>
+            {meta.label}
+          </Tag>
+        ) : null;
         return (
           <Space size={4}>
             <span>{trimDecimal(row.exchangeRate)}</span>
-            <Tag color={sourceColor} style={{ margin: 0, fontSize: 10 }}>
-              {sourceLabel}
-            </Tag>
+            {tag && meta?.tooltip ? (
+              <Tooltip title={meta.tooltip}>{tag}</Tooltip>
+            ) : (
+              tag
+            )}
           </Space>
         );
       },

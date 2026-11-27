@@ -430,17 +430,14 @@ export default function BillEditModal({
           <Col xs={24}>
             <Form.Item
               label="账单币种与汇率"
-              tooltip="账单币种和汇率已固定，不能修改。"
+              tooltip="账单币种固定，各笔费用沿用自身汇率快照，编辑账单信息不会修改汇率。"
             >
               <Typography.Text>
                 账单币种 {editing?.currency || '-'} · 组织本位币{' '}
-                {editing?.baseCurrency || '-'} · 生效汇率{' '}
-                {editing?.exchangeRate
-                  ? trimDecimal(editing.exchangeRate)
-                  : '-'}
-                {editing?.exchangeRateDate
-                  ? `（${editing.exchangeRateDate}）`
-                  : ''}
+                {editing?.baseCurrency || '-'} ·{' '}
+                {editing?.exchangeRateSource === 'DERIVED'
+                  ? `加权汇率 ${editing?.exchangeRate ? trimDecimal(editing.exchangeRate) : '-'}（按明细汇总）`
+                  : `生效汇率 ${editing?.exchangeRate ? trimDecimal(editing.exchangeRate) : '-'}${editing?.exchangeRateDate ? `（${editing.exchangeRateDate}）` : ''}`}
               </Typography.Text>
             </Form.Item>
           </Col>

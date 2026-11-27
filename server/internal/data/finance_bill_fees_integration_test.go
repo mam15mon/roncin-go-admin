@@ -151,20 +151,36 @@ func (f *billFeeUpdateFixture) requireBillConsistent(billID uuid.UUID, wantFees 
 	}
 	rate := decimal.RequireFromString(bill.ExchangeRate)
 	total, base := decimal.Zero, decimal.Zero
+	firstLineRate := decimal.RequireFromString(lines[0].ExchangeRate)
+	allRatesEqual := true
 	for _, line := range lines {
 		if !want[line.OrderFeeID] {
 			f.t.Fatalf("账单含非预期费用 %s", line.OrderFeeID)
 		}
-		if !decimal.RequireFromString(line.ExchangeRate).Equal(rate) {
-			f.t.Fatalf("行汇率 %s 不等于账单汇率 %s", line.ExchangeRate, bill.ExchangeRate)
+		lineRate := decimal.RequireFromString(line.ExchangeRate)
+		if !lineRate.IsPositive() {
+			f.t.Fatalf("行汇率非法: %s", line.ExchangeRate)
+		}
+		if !lineRate.Equal(firstLineRate) {
+			allRatesEqual = false
 		}
 		total = total.Add(decimal.RequireFromString(line.TotalAmount))
 		base = base.Add(decimal.RequireFromString(line.BaseCurrencyAmount))
 	}
 	headTotal := decimal.RequireFromString(bill.TotalAmount)
 	headBase := decimal.RequireFromString(bill.BaseCurrencyAmount)
-	if !total.Equal(headTotal) || !base.Equal(headBase) || !headBase.Equal(headTotal.Mul(rate).RoundBank(8)) {
-		f.t.Fatalf("金额不一致: 行合计 %s/%s 头 %s/%s 汇率 %s", total, base, headTotal, headBase, rate)
+	if !total.Equal(headTotal) || !base.Equal(headBase) {
+		f.t.Fatalf("金额不一致: 行合计 %s/%s 头 %s/%s", total, base, headTotal, headBase)
+	}
+	if allRatesEqual {
+		if !rate.Equal(firstLineRate) {
+			f.t.Fatalf("一致行汇率 %s 不等于账单头汇率 %s", firstLineRate, bill.ExchangeRate)
+		}
+	} else {
+		wantWeighted := headBase.Div(headTotal).RoundBank(4)
+		if string(bill.ExchangeRateSource) != biz.ExchangeRateSourceDerived || !rate.Equal(wantWeighted) {
+			f.t.Fatalf("多汇率合单头汇总错误: source=%s rate=%s want=%s", bill.ExchangeRateSource, rate, wantWeighted)
+		}
 	}
 	return bill
 }
@@ -395,8 +411,13 @@ func TestFinanceBillFeeUpdatePostgres(t *testing.T) {
 			t.Fatalf("响应版本/费用数/有效行/全部行=%d/%d/%d/%d", updated.Version, updated.FeeCount, activeLines, len(updated.Lines))
 		}
 		head := f.requireBillConsistent(bill.ID, second, third)
-		if !decimal.RequireFromString(head.TotalAmount).Equal(decimal.RequireFromString("33.40333340")) || !decimal.RequireFromString(head.ExchangeRate).Equal(decimal.RequireFromString("7.1235")) {
-			t.Fatalf("账单头总额=%s 汇率=%s", head.TotalAmount, head.ExchangeRate)
+		wantBase := decimal.RequireFromString("33.33333333").Mul(decimal.RequireFromString("7")).RoundBank(8).
+			Add(decimal.RequireFromString("0.07000007").Mul(decimal.RequireFromString("6.5")).RoundBank(8))
+		wantRate := wantBase.Div(decimal.RequireFromString("33.40333340")).RoundBank(4)
+		if !decimal.RequireFromString(head.TotalAmount).Equal(decimal.RequireFromString("33.40333340")) ||
+			!decimal.RequireFromString(head.BaseCurrencyAmount).Equal(wantBase) ||
+			!decimal.RequireFromString(head.ExchangeRate).Equal(wantRate) {
+			t.Fatalf("账单头总额=%s 本币=%s 汇率=%s 期望本币=%s 汇率=%s", head.TotalAmount, head.BaseCurrencyAmount, head.ExchangeRate, wantBase, wantRate)
 		}
 		// 移除的费用只解除关联：金额、税率、结算对象、汇率保持原值，版本 +1。
 		after, err := data.db.OrderFee.Get(f.ctx, first)
@@ -710,7 +731,7 @@ func TestFinanceBillFeeUpdatePostgres(t *testing.T) {
 			return refreshFeeRatesForOrders(ctx, tx, f.organizationID, f.actorID, []uuid.UUID{f.orderID})
 		}
 
-		// 汇率联动先获锁：增删等待后成功，新行采用账单汇率而非费用新汇率。
+		// 汇率联动先获锁：增删等待后成功，新行继承费用最新汇率（7.3），已有行保持原汇率（7.1235），头为加权 DERIVED。
 		hold := holdTransaction(data, func(ctx context.Context, tx *ent.Tx) error {
 			return refresh(ctx, tx, newETD)
 		})
@@ -722,15 +743,17 @@ func TestFinanceBillFeeUpdatePostgres(t *testing.T) {
 			t.Fatalf("汇率联动后增删: %v", err)
 		}
 		head := f.requireBillConsistent(bill.ID, base, extra)
-		if !decimal.RequireFromString(head.ExchangeRate).Equal(decimal.RequireFromString("7.1235")) || !decimal.RequireFromString(head.BaseCurrencyAmount).Equal(decimal.RequireFromString("110.01").Mul(decimal.RequireFromString("7.1235")).RoundBank(8)) {
-			t.Fatalf("账单汇率或本位币被费用汇率改写: %s/%s", head.ExchangeRate, head.BaseCurrencyAmount)
+		wantBase := decimal.RequireFromString("100").Mul(decimal.RequireFromString("7.1235")).RoundBank(8).
+			Add(decimal.RequireFromString("10.01").Mul(decimal.RequireFromString("7.3")).RoundBank(8))
+		if string(head.ExchangeRateSource) != biz.ExchangeRateSourceDerived || !decimal.RequireFromString(head.BaseCurrencyAmount).Equal(wantBase) {
+			t.Fatalf("多汇率加入后应汇总各行本位币并推导 DERIVED: source=%s base=%s want=%s", head.ExchangeRateSource, head.BaseCurrencyAmount, wantBase)
 		}
 		extraFee, err := data.db.OrderFee.Get(f.ctx, extra)
 		if err != nil || !decimal.RequireFromString(extraFee.ExchangeRate).Equal(decimal.RequireFromString("7.3")) {
 			t.Fatalf("费用自身汇率应已联动为 7.3: %v（%v）", extraFee, err)
 		}
 
-		// 增删先获锁：联动等待订单锁后执行，未受保护的已建账费用汇率照常联动，账单快照不变。
+		// 增删先获锁：联动等待订单锁后执行，未受保护的已建账费用汇率照常联动，账单行与头快照不变。
 		third := f.fee(billFeeSpec{key: "third", currency: "USD", rate: "7.3", total: "1"})
 		held := f.holdBillFeeUpdate(bill.ID, 2, []uuid.UUID{third}, nil)
 		held.waitLocked(t)
@@ -746,8 +769,9 @@ func TestFinanceBillFeeUpdatePostgres(t *testing.T) {
 			t.Fatalf("增删后汇率联动: %v", err)
 		}
 		head = f.requireBillConsistent(bill.ID, base, extra, third)
-		if !decimal.RequireFromString(head.ExchangeRate).Equal(decimal.RequireFromString("7.1235")) {
-			t.Fatalf("账单汇率不应随费用联动: %s", head.ExchangeRate)
+		wantBaseAfterThird := wantBase.Add(decimal.RequireFromString("7.3"))
+		if !decimal.RequireFromString(head.BaseCurrencyAmount).Equal(wantBaseAfterThird) {
+			t.Fatalf("账单本位币不应随后续费用联动改写: got=%s want=%s", head.BaseCurrencyAmount, wantBaseAfterThird)
 		}
 		thirdFee, err := data.db.OrderFee.Get(f.ctx, third)
 		if err != nil || !decimal.RequireFromString(thirdFee.ExchangeRate).Equal(decimal.RequireFromString("7.1235")) {

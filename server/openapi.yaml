@@ -12257,6 +12257,9 @@ components:
                     format: int32
                 exchangeRate:
                     type: string
+                    description: |-
+                        账单头汇率摘要：全部有效行汇率一致时沿用该汇率与来源/日期/设置；多汇率合单时为 4 位加权参考汇率，
+                         exchange_rate_source 为 "DERIVED"，exchange_rate_date 与 exchange_rate_setting_id 为空。
                 exchangeRateSource:
                     type: string
                 exchangeRateDate:
@@ -12419,6 +12422,12 @@ components:
                 invoicedAmount:
                     type: string
                 invoiceableAmount:
+                    type: string
+                exchangeRateSource:
+                    type: string
+                exchangeRateDate:
+                    type: string
+                exchangeRateSettingId:
                     type: string
         finance.v1.FinanceBillSummary:
             type: object

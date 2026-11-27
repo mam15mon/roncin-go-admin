@@ -493,7 +493,7 @@ func financeBillToAPI(item *biz.FinanceBill) *v1.FinanceBill {
 			BusinessType: line.BusinessType, FeeCode: line.FeeCode, FeeName: line.FeeName,
 			Quantity: line.Quantity.StringFixed(4), UnitPrice: line.UnitPrice.StringFixed(4),
 			TotalAmount: line.TotalAmount.StringFixed(8), NetAmount: line.NetAmount.StringFixed(8), TaxAmount: line.TaxAmount.StringFixed(8), Currency: line.Currency,
-			ExchangeRate: line.ExchangeRate.StringFixed(8), BaseCurrency: line.BaseCurrency, BaseCurrencyAmount: line.BaseCurrencyAmount.StringFixed(8), Active: line.Active,
+			ExchangeRate: line.ExchangeRate.StringFixed(8), ExchangeRateSource: line.ExchangeRateSource, ExchangeRateDate: line.ExchangeRateDate, ExchangeRateSettingId: uuidStringPtr(line.ExchangeRateSettingID), BaseCurrency: line.BaseCurrency, BaseCurrencyAmount: line.BaseCurrencyAmount.StringFixed(8), Active: line.Active,
 			TaxRate:        financeDecimalPointer(line.TaxRate, 4),
 			InvoicedAmount: financeDecimalText(line.InvoicedAmount), InvoiceableAmount: financeDecimalText(line.InvoiceableAmount),
 		})

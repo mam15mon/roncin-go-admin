@@ -57,8 +57,12 @@ func TestFinanceBillBatchMidnightTokenAndReplay(t *testing.T) {
 			repo := &defaultTermsWriteRepoStub{fees: fees, rateContext: &ExchangeRateContext{OwnerOrganizationID: org, BaseCurrency: "CNY"}}
 			for _, fee := range fees {
 				fee.Fee.Currency = "USD"
+				fee.Fee.ExchangeRate = decimal.RequireFromString("7.2")
+				fee.Fee.ExchangeRateSource = ExchangeRateSourceWeekly
+				fee.Fee.ExchangeRateDate = "2026-11-10"
+				fee.Fee.BaseCurrencyAmount = fee.Fee.TotalAmount.Mul(fee.Fee.ExchangeRate).RoundBank(8)
 			}
-			rates := &exchangeRateRepoStub{rateContext: repo.rateContext, rateByCurrency: map[string]decimal.Decimal{"USD": decimal.RequireFromString("7.2")}}
+			rates := &exchangeRateRepoStub{rateContext: repo.rateContext, resolveErr: ErrExchangeRateMissing}
 			uc := NewFinanceBillUsecase(repo, NewExchangeRateUsecase(rates, nil), &financeBillTransactorStub{}, nil)
 			now := time.Date(2026, 11, 16, 15, 59, 0, 0, time.UTC)
 			uc.now = func() time.Time { return now }
@@ -88,10 +92,8 @@ func TestFinanceBillBatchMidnightTokenAndReplay(t *testing.T) {
 				}
 				request.Groups = append(request.Groups, group)
 			}
-			// 不成功的新请求跨上海午夜，必须在今日汇率解析前拒绝旧令牌。
+			// 跨日旧预览令牌必须在创建时间校验证明过期并拒绝，且全程不查询今日周汇率。
 			now = now.Add(2 * time.Minute)
-			beforeLookups := len(rates.resolveDates)
-			rates.resolveErr = ErrExchangeRateMissing
 			if mode == "NORMAL" {
 				result, err := uc.CreateBatch(context.Background(), org, uuid.New(), request)
 				if err != nil || len(result.Groups) != 1 || !errors.Is(result.Groups[0].Err, ErrFinanceBillPreviewStale) {
@@ -100,10 +102,9 @@ func TestFinanceBillBatchMidnightTokenAndReplay(t *testing.T) {
 			} else if _, err := uc.CreateBatch(context.Background(), org, uuid.New(), request); !errors.Is(err, ErrFinanceBillPreviewStale) {
 				t.Fatalf("对冲跨日旧预览须原子拒绝: %v", err)
 			}
-			if len(rates.resolveDates) != beforeLookups {
-				t.Fatal("跨日旧令牌必须先拒绝，不能查询今日缺失的汇率")
+			if len(rates.resolveDates) != 0 {
+				t.Fatal("建账不得按创建日查询周汇率")
 			}
-			rates.resolveErr = nil
 			// 新的当天预览创建成功后，跨日原键仍回放已创建账单，不要求重新预览。
 			preview, err = uc.PreviewBatch(t.Context(), org, input)
 			if err != nil {
@@ -127,14 +128,12 @@ func TestFinanceBillBatchMidnightTokenAndReplay(t *testing.T) {
 				}
 			}
 			now = now.AddDate(0, 0, 1)
-			rates.resolveErr = ErrExchangeRateMissing
-			beforeLookups = len(rates.resolveDates)
 			replay, err := uc.CreateBatch(t.Context(), org, uuid.New(), request)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(rates.resolveDates) != beforeLookups {
-				t.Fatal("成功原键跨日回放不应再次解析汇率")
+			if len(rates.resolveDates) != 0 {
+				t.Fatal("建账与回放都不应解析创建日汇率")
 			}
 			if len(replay.Groups) != len(created.Groups) {
 				t.Fatal("重放组数变化")

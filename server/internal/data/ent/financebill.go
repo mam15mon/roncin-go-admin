@@ -71,7 +71,7 @@ type FinanceBill struct {
 	// ExchangeRateSource holds the value of the "exchange_rate_source" field.
 	ExchangeRateSource financebill.ExchangeRateSource `json:"exchange_rate_source,omitempty"`
 	// ExchangeRateDate holds the value of the "exchange_rate_date" field.
-	ExchangeRateDate string `json:"exchange_rate_date,omitempty"`
+	ExchangeRateDate *string `json:"exchange_rate_date,omitempty"`
 	// ExchangeRateSettingID holds the value of the "exchange_rate_setting_id" field.
 	ExchangeRateSettingID *uuid.UUID `json:"exchange_rate_setting_id,omitempty"`
 	// TotalAmount holds the value of the "total_amount" field.
@@ -406,7 +406,8 @@ func (_m *FinanceBill) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field exchange_rate_date", values[i])
 			} else if value.Valid {
-				_m.ExchangeRateDate = value.String
+				_m.ExchangeRateDate = new(string)
+				*_m.ExchangeRateDate = value.String
 			}
 		case financebill.FieldExchangeRateSettingID:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
@@ -652,8 +653,10 @@ func (_m *FinanceBill) String() string {
 	builder.WriteString("exchange_rate_source=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ExchangeRateSource))
 	builder.WriteString(", ")
-	builder.WriteString("exchange_rate_date=")
-	builder.WriteString(_m.ExchangeRateDate)
+	if v := _m.ExchangeRateDate; v != nil {
+		builder.WriteString("exchange_rate_date=")
+		builder.WriteString(*v)
+	}
 	builder.WriteString(", ")
 	if v := _m.ExchangeRateSettingID; v != nil {
 		builder.WriteString("exchange_rate_setting_id=")

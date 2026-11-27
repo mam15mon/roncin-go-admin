@@ -3,6 +3,7 @@
 package financebillline
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -47,6 +48,12 @@ const (
 	FieldCurrency = "currency"
 	// FieldExchangeRate holds the string denoting the exchange_rate field in the database.
 	FieldExchangeRate = "exchange_rate"
+	// FieldExchangeRateSource holds the string denoting the exchange_rate_source field in the database.
+	FieldExchangeRateSource = "exchange_rate_source"
+	// FieldExchangeRateDate holds the string denoting the exchange_rate_date field in the database.
+	FieldExchangeRateDate = "exchange_rate_date"
+	// FieldExchangeRateSettingID holds the string denoting the exchange_rate_setting_id field in the database.
+	FieldExchangeRateSettingID = "exchange_rate_setting_id"
 	// FieldBaseCurrency holds the string denoting the base_currency field in the database.
 	FieldBaseCurrency = "base_currency"
 	// FieldBaseCurrencyAmount holds the string denoting the base_currency_amount field in the database.
@@ -112,6 +119,9 @@ var Columns = []string{
 	FieldTaxRate,
 	FieldCurrency,
 	FieldExchangeRate,
+	FieldExchangeRateSource,
+	FieldExchangeRateDate,
+	FieldExchangeRateSettingID,
 	FieldBaseCurrency,
 	FieldBaseCurrencyAmount,
 	FieldActive,
@@ -142,6 +152,8 @@ var (
 	FeeNameValidator func(string) error
 	// CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	CurrencyValidator func(string) error
+	// ExchangeRateDateValidator is a validator for the "exchange_rate_date" field. It is called by the builders before save.
+	ExchangeRateDateValidator func(string) error
 	// BaseCurrencyValidator is a validator for the "base_currency" field. It is called by the builders before save.
 	BaseCurrencyValidator func(string) error
 	// DefaultActive holds the default value on creation for the "active" field.
@@ -149,6 +161,33 @@ var (
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
+
+// ExchangeRateSource defines the type for the "exchange_rate_source" enum field.
+type ExchangeRateSource string
+
+// ExchangeRateSource values.
+const (
+	ExchangeRateSourceSYSTEM              ExchangeRateSource = "SYSTEM"
+	ExchangeRateSourceMANUAL              ExchangeRateSource = "MANUAL"
+	ExchangeRateSourceDERIVED             ExchangeRateSource = "DERIVED"
+	ExchangeRateSourceWEEKLY              ExchangeRateSource = "WEEKLY"
+	ExchangeRateSourceINHERITED_LAST_WEEK ExchangeRateSource = "INHERITED_LAST_WEEK"
+	ExchangeRateSourceBOC_SYNC            ExchangeRateSource = "BOC_SYNC"
+)
+
+func (ers ExchangeRateSource) String() string {
+	return string(ers)
+}
+
+// ExchangeRateSourceValidator is a validator for the "exchange_rate_source" field enum values. It is called by the builders before save.
+func ExchangeRateSourceValidator(ers ExchangeRateSource) error {
+	switch ers {
+	case ExchangeRateSourceSYSTEM, ExchangeRateSourceMANUAL, ExchangeRateSourceDERIVED, ExchangeRateSourceWEEKLY, ExchangeRateSourceINHERITED_LAST_WEEK, ExchangeRateSourceBOC_SYNC:
+		return nil
+	default:
+		return fmt.Errorf("financebillline: invalid enum value for exchange_rate_source field: %q", ers)
+	}
+}
 
 // OrderOption defines the ordering options for the FinanceBillLine queries.
 type OrderOption func(*sql.Selector)
@@ -236,6 +275,21 @@ func ByCurrency(opts ...sql.OrderTermOption) OrderOption {
 // ByExchangeRate orders the results by the exchange_rate field.
 func ByExchangeRate(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExchangeRate, opts...).ToFunc()
+}
+
+// ByExchangeRateSource orders the results by the exchange_rate_source field.
+func ByExchangeRateSource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExchangeRateSource, opts...).ToFunc()
+}
+
+// ByExchangeRateDate orders the results by the exchange_rate_date field.
+func ByExchangeRateDate(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExchangeRateDate, opts...).ToFunc()
+}
+
+// ByExchangeRateSettingID orders the results by the exchange_rate_setting_id field.
+func ByExchangeRateSettingID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExchangeRateSettingID, opts...).ToFunc()
 }
 
 // ByBaseCurrency orders the results by the base_currency field.

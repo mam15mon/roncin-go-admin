@@ -95,6 +95,9 @@ type FinanceBillLine struct {
 	TaxRate                           *decimal.Decimal
 	Currency                          string
 	ExchangeRate                      decimal.Decimal
+	ExchangeRateSource                string
+	ExchangeRateDate                  string
+	ExchangeRateSettingID             *uuid.UUID
 	BaseCurrency                      string
 	BaseCurrencyAmount                decimal.Decimal
 	Active                            bool

@@ -1588,7 +1588,7 @@ var (
 		{Name: "base_currency", Type: field.TypeString, Size: 3},
 		{Name: "exchange_rate", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(18,8)"}},
 		{Name: "exchange_rate_source", Type: field.TypeEnum, Enums: []string{"SYSTEM", "MANUAL", "DERIVED", "WEEKLY", "INHERITED_LAST_WEEK", "BOC_SYNC"}},
-		{Name: "exchange_rate_date", Type: field.TypeString, Size: 10},
+		{Name: "exchange_rate_date", Type: field.TypeString, Nullable: true, Size: 10},
 		{Name: "exchange_rate_setting_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "total_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
 		{Name: "net_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
@@ -1756,6 +1756,9 @@ var (
 		{Name: "tax_rate", Type: field.TypeString, Nullable: true, SchemaType: map[string]string{"postgres": "numeric(7,4)"}},
 		{Name: "currency", Type: field.TypeString, Size: 3},
 		{Name: "exchange_rate", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(18,8)"}},
+		{Name: "exchange_rate_source", Type: field.TypeEnum, Nullable: true, Enums: []string{"SYSTEM", "MANUAL", "DERIVED", "WEEKLY", "INHERITED_LAST_WEEK", "BOC_SYNC"}},
+		{Name: "exchange_rate_date", Type: field.TypeString, Nullable: true, Size: 10},
+		{Name: "exchange_rate_setting_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "base_currency", Type: field.TypeString, Size: 3},
 		{Name: "base_currency_amount", Type: field.TypeString, SchemaType: map[string]string{"postgres": "numeric(28,8)"}},
 		{Name: "active", Type: field.TypeBool, Default: true},
@@ -1771,19 +1774,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "finance_bill_lines_finance_bills_lines",
-				Columns:    []*schema.Column{FinanceBillLinesColumns[17]},
+				Columns:    []*schema.Column{FinanceBillLinesColumns[20]},
 				RefColumns: []*schema.Column{FinanceBillsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_bill_lines_orders_finance_bill_lines",
-				Columns:    []*schema.Column{FinanceBillLinesColumns[18]},
+				Columns:    []*schema.Column{FinanceBillLinesColumns[21]},
 				RefColumns: []*schema.Column{OrdersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "finance_bill_lines_order_fees_finance_bill_lines",
-				Columns:    []*schema.Column{FinanceBillLinesColumns[19]},
+				Columns:    []*schema.Column{FinanceBillLinesColumns[22]},
 				RefColumns: []*schema.Column{OrderFeesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1797,17 +1800,17 @@ var (
 			{
 				Name:    "financebillline_bill_id_active",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillLinesColumns[17], FinanceBillLinesColumns[16]},
+				Columns: []*schema.Column{FinanceBillLinesColumns[20], FinanceBillLinesColumns[19]},
 			},
 			{
 				Name:    "financebillline_order_fee_id_active",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillLinesColumns[19], FinanceBillLinesColumns[16]},
+				Columns: []*schema.Column{FinanceBillLinesColumns[22], FinanceBillLinesColumns[19]},
 			},
 			{
 				Name:    "finance_bill_lines_active_fee_unique",
 				Unique:  true,
-				Columns: []*schema.Column{FinanceBillLinesColumns[19]},
+				Columns: []*schema.Column{FinanceBillLinesColumns[22]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "active = true",
 				},
@@ -1815,7 +1818,12 @@ var (
 			{
 				Name:    "financebillline_order_id",
 				Unique:  false,
-				Columns: []*schema.Column{FinanceBillLinesColumns[18]},
+				Columns: []*schema.Column{FinanceBillLinesColumns[21]},
+			},
+			{
+				Name:    "financebillline_exchange_rate_setting_id",
+				Unique:  false,
+				Columns: []*schema.Column{FinanceBillLinesColumns[16]},
 			},
 		},
 	}

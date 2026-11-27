@@ -36,11 +36,10 @@ func TestConfiguredFinanceBillPreviewSplitsByFeeCurrencyAndUsesBillBaseRate(t *t
 	organizationID, partyID, accountID := uuid.New(), uuid.New(), uuid.New()
 	cnyFee := financeBillableFeeForTest(partyID, "100", "94", "6", "100")
 	usdFee := financeBillableFeeForTest(partyID, "10", "8", "2", "72")
-	usdFee.Fee.Currency, usdFee.Fee.ExchangeRate, usdFee.Fee.BaseCurrencyAmount = "USD", decimal.RequireFromString("7.2"), decimal.RequireFromString("72")
+	usdFee.Fee.Currency, usdFee.Fee.ExchangeRate, usdFee.Fee.ExchangeRateSource, usdFee.Fee.ExchangeRateDate, usdFee.Fee.BaseCurrencyAmount = "USD", decimal.RequireFromString("7.2"), ExchangeRateSourceWeekly, "2026-09-05", decimal.RequireFromString("72")
+	cnyFee.Fee.ExchangeRateSource, cnyFee.Fee.ExchangeRateDate = ExchangeRateSourceSystem, "2026-09-05"
 	fees := []*FinanceBillableFee{usdFee, cnyFee}
-	rates := NewExchangeRateUsecase(&exchangeRateRepoStub{rateContext: &ExchangeRateContext{OwnerOrganizationID: organizationID, BaseCurrency: "CNY"}, rateByCurrency: map[string]decimal.Decimal{
-		"USD": decimal.RequireFromString("7.2"),
-	}}, nil)
+	rates := NewExchangeRateUsecase(&exchangeRateRepoStub{rateContext: &ExchangeRateContext{OwnerOrganizationID: organizationID, BaseCurrency: "CNY"}}, nil)
 	uc := NewFinanceBillUsecase(&configuredFinanceBillRepoStub{fees: fees}, rates, nil, nil)
 	input := PreviewFinanceBillBatchInput{FeeIDs: []uuid.UUID{cnyFee.Fee.ID, usdFee.Fee.ID}, GroupingPolicy: FinanceBillGroupingPolicy{Mode: "NORMAL"}}
 	initial, err := uc.PreviewBatch(t.Context(), organizationID, input)
@@ -60,8 +59,8 @@ func TestConfiguredFinanceBillPreviewSplitsByFeeCurrencyAndUsesBillBaseRate(t *t
 			t.Fatalf("完整配置的组必须签发组令牌: %#v", group)
 		}
 		tokens[group.Currency] = group.GroupToken
-		if !group.ConfigurationComplete || group.preparedBill == nil || group.Currency != group.Fees[0].Fee.Currency || group.preparedBill.ExchangeRateDate != uc.businessDate() {
-			t.Fatalf("费用币种或账单日汇率未固化: %#v", group)
+		if !group.ConfigurationComplete || group.preparedBill == nil || group.Currency != group.Fees[0].Fee.Currency || group.preparedBill.ExchangeRateDate != group.Fees[0].Fee.ExchangeRateDate {
+			t.Fatalf("费用币种或费用汇率日期未固化: %#v", group)
 		}
 		if err := validateFinanceBillAmountInvariants(group.preparedBill); err != nil {
 			t.Fatal(err)
@@ -105,23 +104,33 @@ func TestConfiguredFinanceBillPreviewSplitsMixedDirectionIntoGroups(t *testing.T
 	}
 }
 
-func TestConfiguredFinanceBillInitialPreviewUsesServerDateAndRequiresRate(t *testing.T) {
+func TestConfiguredFinanceBillInitialPreviewInheritsFeeRateWithoutWeeklyRate(t *testing.T) {
 	organizationID, partyID := uuid.New(), uuid.New()
-	fee := financeBillableFeeForTest(partyID, "100", "94", "6", "100")
+	fee := financeBillableFeeForTest(partyID, "100", "94", "6", "720")
 	fee.Fee.Currency = "USD"
 	fee.Fee.ExchangeRate = decimal.RequireFromString("7.2")
-	fee.Fee.BaseCurrencyAmount = decimal.NewFromInt(720)
+	fee.Fee.ExchangeRateSource = ExchangeRateSourceWeekly
+	fee.Fee.ExchangeRateDate = "2026-09-05"
+	fee2 := financeBillableFeeForTest(partyID, "100", "94", "6", "730")
+	fee2.Fee.Currency = "USD"
+	fee2.Fee.ExchangeRate = decimal.RequireFromString("7.3")
+	fee2.Fee.ExchangeRateSource = ExchangeRateSourceManual
+	fee2.Fee.ExchangeRateDate = "2026-09-12"
 	rateRepo := &exchangeRateRepoStub{
 		rateContext: &ExchangeRateContext{OwnerOrganizationID: organizationID, BaseCurrency: "CNY"},
 		resolveErr:  ErrExchangeRateMissing,
 	}
-	uc := NewFinanceBillUsecase(&configuredFinanceBillRepoStub{fees: []*FinanceBillableFee{fee}}, NewExchangeRateUsecase(rateRepo, nil), nil, nil)
-	input := PreviewFinanceBillBatchInput{FeeIDs: []uuid.UUID{fee.Fee.ID}, GroupingPolicy: FinanceBillGroupingPolicy{Mode: "NORMAL"}}
-	if _, err := uc.PreviewBatch(t.Context(), organizationID, input); err != ErrExchangeRateMissing {
-		t.Fatalf("自动创建日缺汇率必须拒绝，错误=%v", err)
+	uc := NewFinanceBillUsecase(&configuredFinanceBillRepoStub{fees: []*FinanceBillableFee{fee, fee2}}, NewExchangeRateUsecase(rateRepo, nil), nil, nil)
+	input := PreviewFinanceBillBatchInput{FeeIDs: []uuid.UUID{fee.Fee.ID, fee2.Fee.ID}, GroupingPolicy: FinanceBillGroupingPolicy{Mode: "NORMAL"}}
+	preview, err := uc.PreviewBatch(t.Context(), organizationID, input)
+	if err != nil {
+		t.Fatalf("当周缺汇率时建账预览应沿用费用汇率成功，错误=%v", err)
 	}
-	if len(rateRepo.resolveDates) != 1 || rateRepo.resolveDates[0] != uc.businessDate() {
-		t.Fatalf("初次预览必须按服务端当天解析汇率: %v", rateRepo.resolveDates)
+	if len(rateRepo.resolveDates) != 0 {
+		t.Fatalf("预览不应按建账日查询周汇率: %v", rateRepo.resolveDates)
+	}
+	if len(preview.Groups) != 1 || !preview.Groups[0].BaseCurrencyAmount.Equal(decimal.NewFromInt(1450)) {
+		t.Fatalf("多汇率预览本位币合计错误: %#v", preview.Groups)
 	}
 }
 

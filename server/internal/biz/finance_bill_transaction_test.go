@@ -134,7 +134,7 @@ func TestFinanceBillCreateUsesOneSharedTransaction(t *testing.T) {
 			FeeCode: "OCEAN_FREIGHT", FeeName: "海运费", SettlementPartyID: uuid.New(), SettlementPartyName: "测试客户",
 			Quantity: decimal.NewFromInt(1), UnitPrice: decimal.NewFromInt(100), TotalAmount: decimal.NewFromInt(100),
 			NetAmount: decimal.NewFromInt(100), TaxAmount: decimal.Zero, Currency: "USD", BaseCurrency: "CNY",
-			ExchangeRate: decimal.NewFromInt(7), BaseCurrencyAmount: decimal.NewFromInt(700),
+			ExchangeRate: decimal.NewFromInt(7), ExchangeRateSource: ExchangeRateSourceWeekly, ExchangeRateDate: "2026-08-30", BaseCurrencyAmount: decimal.NewFromInt(700),
 		},
 		OrderNo: "SE2026083000001", BusinessType: string(OrderBusinessSE),
 	}}
@@ -151,7 +151,7 @@ func TestFinanceBillCreateUsesOneSharedTransaction(t *testing.T) {
 	if err != nil {
 		t.Fatalf("创建账单失败: %v", err)
 	}
-	if created.BillNo != "BILL-00001" || created.ExchangeRate.StringFixed(8) != "7.20000000" {
+	if created.BillNo != "BILL-00001" || created.ExchangeRate.StringFixed(8) != "7.00000000" {
 		t.Fatalf("账单创建结果不正确: %#v", created)
 	}
 	if transactor.calls != 1 {
@@ -163,8 +163,8 @@ func TestFinanceBillCreateUsesOneSharedTransaction(t *testing.T) {
 	if repo.responseReads != 1 {
 		t.Fatalf("提交后账单读取次数 = %d，期望 1", repo.responseReads)
 	}
-	if exchangeRepo.transactionCalls != 3 {
-		t.Fatalf("汇率仓储事务内调用次数 = %d，期望 3", exchangeRepo.transactionCalls)
+	if exchangeRepo.transactionCalls != 1 {
+		t.Fatalf("汇率仓储事务内仅校验本币调用次数 = %d，期望 1", exchangeRepo.transactionCalls)
 	}
 }
 

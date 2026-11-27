@@ -136,6 +136,16 @@ func ExchangeRate(v string) predicate.FinanceBillLine {
 	return predicate.FinanceBillLine(sql.FieldEQ(FieldExchangeRate, v))
 }
 
+// ExchangeRateDate applies equality check predicate on the "exchange_rate_date" field. It's identical to ExchangeRateDateEQ.
+func ExchangeRateDate(v string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldEQ(FieldExchangeRateDate, v))
+}
+
+// ExchangeRateSettingID applies equality check predicate on the "exchange_rate_setting_id" field. It's identical to ExchangeRateSettingIDEQ.
+func ExchangeRateSettingID(v uuid.UUID) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldEQ(FieldExchangeRateSettingID, v))
+}
+
 // BaseCurrency applies equality check predicate on the "base_currency" field. It's identical to BaseCurrencyEQ.
 func BaseCurrency(v string) predicate.FinanceBillLine {
 	return predicate.FinanceBillLine(sql.FieldEQ(FieldBaseCurrency, v))
@@ -1024,6 +1034,161 @@ func ExchangeRateEqualFold(v string) predicate.FinanceBillLine {
 // ExchangeRateContainsFold applies the ContainsFold predicate on the "exchange_rate" field.
 func ExchangeRateContainsFold(v string) predicate.FinanceBillLine {
 	return predicate.FinanceBillLine(sql.FieldContainsFold(FieldExchangeRate, v))
+}
+
+// ExchangeRateSourceEQ applies the EQ predicate on the "exchange_rate_source" field.
+func ExchangeRateSourceEQ(v ExchangeRateSource) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldEQ(FieldExchangeRateSource, v))
+}
+
+// ExchangeRateSourceNEQ applies the NEQ predicate on the "exchange_rate_source" field.
+func ExchangeRateSourceNEQ(v ExchangeRateSource) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldNEQ(FieldExchangeRateSource, v))
+}
+
+// ExchangeRateSourceIn applies the In predicate on the "exchange_rate_source" field.
+func ExchangeRateSourceIn(vs ...ExchangeRateSource) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldIn(FieldExchangeRateSource, vs...))
+}
+
+// ExchangeRateSourceNotIn applies the NotIn predicate on the "exchange_rate_source" field.
+func ExchangeRateSourceNotIn(vs ...ExchangeRateSource) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldNotIn(FieldExchangeRateSource, vs...))
+}
+
+// ExchangeRateSourceIsNil applies the IsNil predicate on the "exchange_rate_source" field.
+func ExchangeRateSourceIsNil() predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldIsNull(FieldExchangeRateSource))
+}
+
+// ExchangeRateSourceNotNil applies the NotNil predicate on the "exchange_rate_source" field.
+func ExchangeRateSourceNotNil() predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldNotNull(FieldExchangeRateSource))
+}
+
+// ExchangeRateDateEQ applies the EQ predicate on the "exchange_rate_date" field.
+func ExchangeRateDateEQ(v string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldEQ(FieldExchangeRateDate, v))
+}
+
+// ExchangeRateDateNEQ applies the NEQ predicate on the "exchange_rate_date" field.
+func ExchangeRateDateNEQ(v string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldNEQ(FieldExchangeRateDate, v))
+}
+
+// ExchangeRateDateIn applies the In predicate on the "exchange_rate_date" field.
+func ExchangeRateDateIn(vs ...string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldIn(FieldExchangeRateDate, vs...))
+}
+
+// ExchangeRateDateNotIn applies the NotIn predicate on the "exchange_rate_date" field.
+func ExchangeRateDateNotIn(vs ...string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldNotIn(FieldExchangeRateDate, vs...))
+}
+
+// ExchangeRateDateGT applies the GT predicate on the "exchange_rate_date" field.
+func ExchangeRateDateGT(v string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldGT(FieldExchangeRateDate, v))
+}
+
+// ExchangeRateDateGTE applies the GTE predicate on the "exchange_rate_date" field.
+func ExchangeRateDateGTE(v string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldGTE(FieldExchangeRateDate, v))
+}
+
+// ExchangeRateDateLT applies the LT predicate on the "exchange_rate_date" field.
+func ExchangeRateDateLT(v string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldLT(FieldExchangeRateDate, v))
+}
+
+// ExchangeRateDateLTE applies the LTE predicate on the "exchange_rate_date" field.
+func ExchangeRateDateLTE(v string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldLTE(FieldExchangeRateDate, v))
+}
+
+// ExchangeRateDateContains applies the Contains predicate on the "exchange_rate_date" field.
+func ExchangeRateDateContains(v string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldContains(FieldExchangeRateDate, v))
+}
+
+// ExchangeRateDateHasPrefix applies the HasPrefix predicate on the "exchange_rate_date" field.
+func ExchangeRateDateHasPrefix(v string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldHasPrefix(FieldExchangeRateDate, v))
+}
+
+// ExchangeRateDateHasSuffix applies the HasSuffix predicate on the "exchange_rate_date" field.
+func ExchangeRateDateHasSuffix(v string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldHasSuffix(FieldExchangeRateDate, v))
+}
+
+// ExchangeRateDateIsNil applies the IsNil predicate on the "exchange_rate_date" field.
+func ExchangeRateDateIsNil() predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldIsNull(FieldExchangeRateDate))
+}
+
+// ExchangeRateDateNotNil applies the NotNil predicate on the "exchange_rate_date" field.
+func ExchangeRateDateNotNil() predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldNotNull(FieldExchangeRateDate))
+}
+
+// ExchangeRateDateEqualFold applies the EqualFold predicate on the "exchange_rate_date" field.
+func ExchangeRateDateEqualFold(v string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldEqualFold(FieldExchangeRateDate, v))
+}
+
+// ExchangeRateDateContainsFold applies the ContainsFold predicate on the "exchange_rate_date" field.
+func ExchangeRateDateContainsFold(v string) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldContainsFold(FieldExchangeRateDate, v))
+}
+
+// ExchangeRateSettingIDEQ applies the EQ predicate on the "exchange_rate_setting_id" field.
+func ExchangeRateSettingIDEQ(v uuid.UUID) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldEQ(FieldExchangeRateSettingID, v))
+}
+
+// ExchangeRateSettingIDNEQ applies the NEQ predicate on the "exchange_rate_setting_id" field.
+func ExchangeRateSettingIDNEQ(v uuid.UUID) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldNEQ(FieldExchangeRateSettingID, v))
+}
+
+// ExchangeRateSettingIDIn applies the In predicate on the "exchange_rate_setting_id" field.
+func ExchangeRateSettingIDIn(vs ...uuid.UUID) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldIn(FieldExchangeRateSettingID, vs...))
+}
+
+// ExchangeRateSettingIDNotIn applies the NotIn predicate on the "exchange_rate_setting_id" field.
+func ExchangeRateSettingIDNotIn(vs ...uuid.UUID) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldNotIn(FieldExchangeRateSettingID, vs...))
+}
+
+// ExchangeRateSettingIDGT applies the GT predicate on the "exchange_rate_setting_id" field.
+func ExchangeRateSettingIDGT(v uuid.UUID) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldGT(FieldExchangeRateSettingID, v))
+}
+
+// ExchangeRateSettingIDGTE applies the GTE predicate on the "exchange_rate_setting_id" field.
+func ExchangeRateSettingIDGTE(v uuid.UUID) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldGTE(FieldExchangeRateSettingID, v))
+}
+
+// ExchangeRateSettingIDLT applies the LT predicate on the "exchange_rate_setting_id" field.
+func ExchangeRateSettingIDLT(v uuid.UUID) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldLT(FieldExchangeRateSettingID, v))
+}
+
+// ExchangeRateSettingIDLTE applies the LTE predicate on the "exchange_rate_setting_id" field.
+func ExchangeRateSettingIDLTE(v uuid.UUID) predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldLTE(FieldExchangeRateSettingID, v))
+}
+
+// ExchangeRateSettingIDIsNil applies the IsNil predicate on the "exchange_rate_setting_id" field.
+func ExchangeRateSettingIDIsNil() predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldIsNull(FieldExchangeRateSettingID))
+}
+
+// ExchangeRateSettingIDNotNil applies the NotNil predicate on the "exchange_rate_setting_id" field.
+func ExchangeRateSettingIDNotNil() predicate.FinanceBillLine {
+	return predicate.FinanceBillLine(sql.FieldNotNull(FieldExchangeRateSettingID))
 }
 
 // BaseCurrencyEQ applies the EQ predicate on the "base_currency" field.

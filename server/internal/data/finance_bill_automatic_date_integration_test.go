@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	financeinvoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
+	orderfeeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	"github.com/shopspring/decimal"
 )
 
@@ -25,11 +26,20 @@ func TestFinanceBillAutomaticDatePostgres(t *testing.T) {
 		tiny := f.fee(billFeeSpec{key: "date-tiny", currency: "USD", total: "1", rate: "7.2"})
 		data.db.OrderFee.UpdateOneID(tiny).SetQuantity("0.0001").SetUnitPrice("0.0001").SetTotalAmount("0.00000001").SetNetAmount("0.00000001").SetBaseCurrencyAmount("0.00000007").ExecX(f.ctx)
 		added := f.fee(billFeeSpec{key: "date-added", currency: "USD", total: "10", rate: "7.2"})
+		data.db.OrderFee.Update().Where(orderfeeent.IDIn(first, tiny, added)).
+			SetExchangeRateSettingID(setting).
+			SetExchangeRateSource(orderfeeent.ExchangeRateSourceWEEKLY).
+			SetExchangeRateDate("2026-11-18").
+			ExecX(f.ctx)
 		bill := f.bill("date", f.usdAccountID, first, tiny)
-		old := data.db.FinanceBill.UpdateOneID(bill.ID).SetBillDate("2026-11-18").SetPaymentTermsDays(30).SetDueDate("2026-12-18").SetExchangeRateDate("2026-11-18").SaveX(f.ctx)
+		old := data.db.FinanceBill.UpdateOneID(bill.ID).SetBillDate("2026-11-18").SetPaymentTermsDays(30).SetDueDate("2026-12-18").SaveX(f.ctx)
 		// 缺失任何可用汇率后仍可增、减和同时增减；业务日期不再参与维护。
 		data.db.ExchangeRateSetting.UpdateOneID(setting).SetIsActive(false).ExecX(f.ctx)
 		version := bill.Version
+		oldRateDate := ""
+		if old.ExchangeRateDate != nil {
+			oldRateDate = *old.ExchangeRateDate
+		}
 		for _, step := range []struct{ add, remove []uuid.UUID }{
 			{[]uuid.UUID{added}, nil},
 			{nil, []uuid.UUID{added}},
@@ -39,7 +49,7 @@ func TestFinanceBillAutomaticDatePostgres(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if updated.BillDate != old.BillDate || updated.DueDate == nil || *updated.DueDate != "2026-12-18" || updated.PaymentTermsDays == nil || *updated.PaymentTermsDays != 30 || updated.ExchangeRateDate != old.ExchangeRateDate || updated.ExchangeRate.StringFixed(8) != old.ExchangeRate || updated.ExchangeRateSource != string(old.ExchangeRateSource) || updated.ExchangeRateSettingID == nil || *updated.ExchangeRateSettingID != setting || !updated.CreatedAt.Equal(old.CreatedAt) {
+			if updated.BillDate != old.BillDate || updated.DueDate == nil || *updated.DueDate != "2026-12-18" || updated.PaymentTermsDays == nil || *updated.PaymentTermsDays != 30 || updated.ExchangeRateDate != oldRateDate || updated.ExchangeRate.StringFixed(8) != old.ExchangeRate || updated.ExchangeRateSource != string(old.ExchangeRateSource) || updated.ExchangeRateSettingID == nil || *updated.ExchangeRateSettingID != setting || !updated.CreatedAt.Equal(old.CreatedAt) {
 				t.Fatalf("增减不得改变日期、账期与汇率快照: %#v", updated)
 			}
 			sum := decimal.Zero
@@ -121,13 +131,14 @@ func TestFinanceBillUpdateFixedExchangeSnapshotPostgres(t *testing.T) {
 	for _, id := range []uuid.UUID{second, third} {
 		data.db.OrderFee.UpdateOneID(id).SetQuantity("0.0002").SetUnitPrice("0.0002").SetTotalAmount("0.00000004").SetNetAmount("0.00000004").SetBaseCurrencyAmount("0.00000028").ExecX(f.ctx)
 	}
+	data.db.OrderFee.Update().Where(orderfeeent.IDIn(first, second, third)).
+		SetExchangeRateSettingID(setting).
+		SetExchangeRateSource(orderfeeent.ExchangeRateSourceWEEKLY).
+		ExecX(f.ctx)
 	original := f.bill("edit-fixed", f.usdAccountID, first, second, third)
-	roundedSum := decimal.Zero
-	for _, line := range original.Lines {
-		roundedSum = roundedSum.Add(line.TotalAmount.Mul(original.ExchangeRate).RoundBank(8))
-	}
-	if !original.BaseCurrencyAmount.Sub(roundedSum).Equal(decimal.RequireFromString("0.00000001")) {
-		t.Fatal("夹具必须包含非零尾差，才能验证编辑保留每行本币金额")
+	wantBase := decimal.RequireFromString("712.35000056")
+	if !original.BaseCurrencyAmount.Equal(wantBase) {
+		t.Fatalf("头本位币应等于各行继承本位币之和 712.35000056，实际 %s", original.BaseCurrencyAmount)
 	}
 	current := original
 	due := time.Now().In(biz.ExchangeRateBusinessLocation()).AddDate(0, 0, 30).Format("2006-01-02")

@@ -244,17 +244,9 @@ func (r *financeBillRepo) UpdateFees(ctx context.Context, organizationIDs []uuid
 		builders := make([]*ent.FinanceBillLineCreate, 0, len(input.AddFeeIDs))
 		for _, line := range bill.Lines {
 			if _, exists := storedLines[line.ID]; exists {
-				if _, updateErr := client.FinanceBillLine.UpdateOneID(line.ID).SetExchangeRate(line.ExchangeRate.StringFixed(8)).SetBaseCurrencyAmount(line.BaseCurrencyAmount.StringFixed(8)).Save(ctx); updateErr != nil {
-					return updateErr
-				}
 				continue
 			}
-			builders = append(builders, client.FinanceBillLine.Create().
-				SetID(line.ID).SetBillID(bill.ID).SetOrderFeeID(line.OrderFeeID).SetOrderID(line.OrderID).
-				SetOrderNo(line.OrderNo).SetFeeCode(line.FeeCode).SetFeeName(line.FeeName).SetQuantity(line.Quantity.StringFixed(4)).SetUnitPrice(line.UnitPrice.StringFixed(4)).
-				SetTotalAmount(line.TotalAmount.StringFixed(8)).SetNetAmount(line.NetAmount.StringFixed(8)).SetTaxAmount(line.TaxAmount.StringFixed(8)).SetNillableTaxRate(financeDecimalString(line.TaxRate, 4)).SetCurrency(line.Currency).
-				SetExchangeRate(line.ExchangeRate.StringFixed(8)).SetBaseCurrency(line.BaseCurrency).SetBaseCurrencyAmount(line.BaseCurrencyAmount.StringFixed(8)).
-				SetActive(true))
+			builders = append(builders, buildFinanceBillLineCreate(client.FinanceBillLine, bill.ID, line))
 		}
 		if len(builders) > 0 {
 			if _, createErr := client.FinanceBillLine.CreateBulk(builders...).Save(ctx); createErr != nil {
@@ -267,7 +259,17 @@ func (r *financeBillRepo) UpdateFees(ctx context.Context, organizationIDs []uuid
 			SetBaseCurrencyAmount(bill.BaseCurrencyAmount.StringFixed(8)).SetFeeCount(bill.FeeCount).
 			SetBillDate(bill.BillDate).SetNillableDueDate(bill.DueDate).
 			SetExchangeRate(bill.ExchangeRate.StringFixed(8)).SetExchangeRateSource(financebillent.ExchangeRateSource(bill.ExchangeRateSource)).
-			SetExchangeRateDate(bill.ExchangeRateDate).SetNillableExchangeRateSettingID(bill.ExchangeRateSettingID).SetVersion(newVersion)
+			SetVersion(newVersion)
+		if rateDate := optionalFinanceRateDate(bill.ExchangeRateDate); rateDate == nil {
+			update.ClearExchangeRateDate()
+		} else {
+			update.SetExchangeRateDate(*rateDate)
+		}
+		if bill.ExchangeRateSettingID == nil {
+			update.ClearExchangeRateSettingID()
+		} else {
+			update.SetExchangeRateSettingID(*bill.ExchangeRateSettingID)
+		}
 		if bill.EstimatedInvoiceAmount != nil {
 			update.SetEstimatedInvoiceAmount(bill.EstimatedInvoiceAmount.StringFixed(8))
 		}

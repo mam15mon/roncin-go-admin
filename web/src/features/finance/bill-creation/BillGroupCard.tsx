@@ -134,7 +134,7 @@ export default function BillGroupCard({
           showIcon
           style={{ marginBottom: 16 }}
           title="这张账单还有必填资料没补全"
-          description="请补齐结算账户或汇率后，点击「刷新账单」。"
+          description="请补齐结算账户后，点击「刷新账单」。"
         />
       )}
       <BillTermsCreditWarnings

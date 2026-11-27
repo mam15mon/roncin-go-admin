@@ -117,12 +117,12 @@ func validFinanceBillOrganizationIDs(organizationIDs []uuid.UUID) bool {
 }
 
 func validateFinanceBillAmountInvariants(bill *FinanceBill) error {
-	if bill == nil || len(bill.Lines) == 0 || !bill.ExchangeRate.IsPositive() || !bill.TotalAmount.Equal(bill.NetAmount.Add(bill.TaxAmount)) {
+	if bill == nil || len(bill.Lines) == 0 || !bill.TotalAmount.IsPositive() || !bill.BaseCurrencyAmount.IsPositive() || !bill.ExchangeRate.IsPositive() || !bill.TotalAmount.Equal(bill.NetAmount.Add(bill.TaxAmount)) {
 		return ErrFinanceBillBatchMismatch
 	}
 	total, net, tax, base := decimal.Zero, decimal.Zero, decimal.Zero, decimal.Zero
 	for _, line := range bill.Lines {
-		if line == nil || !line.ExchangeRate.IsPositive() || !line.TotalAmount.Equal(line.NetAmount.Add(line.TaxAmount)) {
+		if line == nil || !line.ExchangeRate.IsPositive() || !line.BaseCurrencyAmount.IsPositive() || !line.TotalAmount.Equal(line.NetAmount.Add(line.TaxAmount)) {
 			return ErrFinanceBillBatchMismatch
 		}
 		total, net, tax, base = total.Add(line.TotalAmount), net.Add(line.NetAmount), tax.Add(line.TaxAmount), base.Add(line.BaseCurrencyAmount)
@@ -220,7 +220,7 @@ func (uc *FinanceBillUsecase) Create(ctx context.Context, organizationID, actorI
 		if transactionErr = uc.repo.ValidateBillCurrencies(txCtx, []string{bill.Currency, bill.BaseCurrency}); transactionErr != nil {
 			return transactionErr
 		}
-		if transactionErr = uc.applyBillExchangeRate(txCtx, organizationID, bill); transactionErr != nil {
+		if transactionErr = uc.finalizeBillFromFeeRates(txCtx, organizationID, bill); transactionErr != nil {
 			return transactionErr
 		}
 		audit := financeBillAudit(organizationID, actorID, bill.ID, "finance.bill.create")
@@ -266,13 +266,11 @@ func normalizeFinanceBillCreateIntent(input CreateFinanceBillInput) (CreateFinan
 	return input, nil
 }
 
-func (uc *FinanceBillUsecase) applyBillExchangeRate(ctx context.Context, organizationID uuid.UUID, bill *FinanceBill) error {
+// finalizeBillFromFeeRates 校验费用所属组织本币与账单一致，并由已继承费用汇率的明细汇总账单头金额与汇率摘要；
+// 建账不再按创建日重取周汇率。
+func (uc *FinanceBillUsecase) finalizeBillFromFeeRates(ctx context.Context, organizationID uuid.UUID, bill *FinanceBill) error {
 	if uc.exchangeRate == nil || bill == nil {
 		return ErrFinanceBillInvalidArgument
-	}
-	resolved, err := uc.exchangeRate.ResolveRate(ctx, organizationID, bill.Direction, bill.Currency, bill.BillDate)
-	if err != nil {
-		return err
 	}
 	baseCurrency, err := uc.exchangeRate.BaseCurrency(ctx, organizationID)
 	if err != nil {
@@ -281,23 +279,7 @@ func (uc *FinanceBillUsecase) applyBillExchangeRate(ctx context.Context, organiz
 	if baseCurrency != bill.BaseCurrency {
 		return ErrFinanceBillFeeMismatch
 	}
-	bill.ExchangeRate = resolved.Rate.RoundBank(4)
-	bill.ExchangeRateSource = resolved.Source
-	bill.ExchangeRateDate = bill.BillDate
-	bill.ExchangeRateSettingID = resolved.SettingID
-	// 头本位币金额必须使用已固化（舍入到 4 位）的账单汇率，与批量内核口径一致。
-	bill.BaseCurrencyAmount = bill.TotalAmount.Mul(bill.ExchangeRate).RoundBank(8)
-	allocated := decimal.Zero
-	for index, line := range bill.Lines {
-		line.ExchangeRate = bill.ExchangeRate
-		lineBase := line.TotalAmount.Mul(bill.ExchangeRate).RoundBank(8)
-		if index == len(bill.Lines)-1 {
-			lineBase = bill.BaseCurrencyAmount.Sub(allocated)
-		}
-		line.BaseCurrencyAmount = lineBase
-		allocated = allocated.Add(lineBase)
-	}
-	return nil
+	return RecomputeFinanceBillAmounts(bill, bill.Lines)
 }
 
 func (uc *FinanceBillUsecase) Update(ctx context.Context, organizationIDs []uuid.UUID, actorID uuid.UUID, input UpdateFinanceBillInput) (*FinanceBill, error) {
@@ -511,13 +493,14 @@ func buildFinanceBill(organizationID uuid.UUID, fees []*FinanceBillableFee, inpu
 			return nil, err
 		}
 		fee := item.Fee
-		bill.TotalAmount = bill.TotalAmount.Add(fee.TotalAmount)
-		bill.NetAmount = bill.NetAmount.Add(fee.NetAmount)
-		bill.TaxAmount = bill.TaxAmount.Add(fee.TaxAmount)
-		bill.BaseCurrencyAmount = bill.BaseCurrencyAmount.Add(fee.BaseCurrencyAmount)
+		if !fee.ExchangeRate.IsPositive() || !fee.BaseCurrencyAmount.IsPositive() {
+			return nil, ErrFinanceBillFeeInvalid
+		}
 		bill.Lines = append(bill.Lines, NewFinanceBillLineFromFee(billID, item))
 	}
-	bill.FeeCount = len(bill.Lines)
+	if err := RecomputeFinanceBillAmounts(bill, bill.Lines); err != nil {
+		return nil, err
+	}
 	return bill, nil
 }
 
