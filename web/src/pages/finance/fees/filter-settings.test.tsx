@@ -109,7 +109,8 @@ describe('费用台账筛选设置接入', () => {
     });
     const params = vi.mocked(settlementServiceListFeeLedger).mock
       .lastCall?.[0] as Record<string, unknown>;
-    expect(params.keyword).toBe('订单条件');
+    expect(params.orderNo).toBe('订单条件');
+    expect(params.keyword).toBeUndefined();
     expect(params.masterNo).toBeUndefined();
     expect(params.createdAtFrom).toBeUndefined();
     expect(params.createdAtTo).toBeUndefined();

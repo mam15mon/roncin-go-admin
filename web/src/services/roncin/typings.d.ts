@@ -8365,6 +8365,16 @@ declare namespace API {
     organizationId?: string;
     hasPendingFeeSupplement?: boolean;
     orderLocked?: boolean;
+    orderNo?: string;
+    houseNo?: string;
+    feeName?: string;
+    invoiceNo?: string;
+    consignee?: string;
+    shipper?: string;
+    salesName?: string;
+    operatorName?: string;
+    vesselName?: string;
+    voyageNo?: string;
   };
 
   type SettlementServiceListFinanceSettlementPartyOptionsParams = {

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -166,5 +167,77 @@ func TestListNettingsBillFilterAndValidation(t *testing.T) {
 		Page: 1, PageSize: 20, OrganizationId: &orgStr, BillId: &badUUID,
 	}); err != biz.ErrFinanceNettingInvalid {
 		t.Fatalf("非法 bill_id 错误 = %v, 期望 %v", err, biz.ErrFinanceNettingInvalid)
+	}
+}
+
+type feeLedgerListRepoStub struct {
+	biz.SettlementRepo
+	organizationIDs []uuid.UUID
+	filter          biz.FeeLedgerFilter
+}
+
+func (s *feeLedgerListRepoStub) ListFeeLedger(_ context.Context, organizationIDs []uuid.UUID, filter biz.FeeLedgerFilter) (*biz.FeeLedgerResult, error) {
+	s.organizationIDs = append([]uuid.UUID(nil), organizationIDs...)
+	s.filter = filter
+	return &biz.FeeLedgerResult{}, nil
+}
+
+func TestListFeeLedgerIndependentFiltersAndValidation(t *testing.T) {
+	org := uuid.New()
+	ctx := biz.WithPrincipal(context.Background(), financeReadPrincipal(org, access.FinanceFeeRead))
+	repo := &feeLedgerListRepoStub{}
+	service := &SettlementService{usecase: biz.NewSettlementUsecase(repo)}
+
+	orgStr := org.String()
+	kw := " 关键词 "
+	orderNo := " ORD-1 "
+	houseNo := " HBL-1 "
+	feeName := " 海运费 "
+	invoiceNo := " INV-1 "
+	consignee := " 收货甲 "
+	shipper := " 发货乙 "
+	salesName := " 张三 "
+	operatorName := " 李四 "
+	vesselName := " COSCO "
+	voyageNo := " V001 "
+
+	resp, err := service.ListFeeLedger(ctx, &v1.ListFeeLedgerRequest{
+		Page:           1,
+		PageSize:       20,
+		OrganizationId: &orgStr,
+		Keyword:        &kw,
+		OrderNo:        &orderNo,
+		HouseNo:        &houseNo,
+		FeeName:        &feeName,
+		InvoiceNo:      &invoiceNo,
+		Consignee:      &consignee,
+		Shipper:        &shipper,
+		SalesName:      &salesName,
+		OperatorName:   &operatorName,
+		VesselName:     &vesselName,
+		VoyageNo:       &voyageNo,
+	})
+	if err != nil || resp == nil {
+		t.Fatalf("ListFeeLedger 失败: %v", err)
+	}
+	if repo.filter.Keyword != "关键词" ||
+		repo.filter.OrderNo != "ORD-1" ||
+		repo.filter.HouseNo != "HBL-1" ||
+		repo.filter.FeeName != "海运费" ||
+		repo.filter.InvoiceNo != "INV-1" ||
+		repo.filter.Consignee != "收货甲" ||
+		repo.filter.Shipper != "发货乙" ||
+		repo.filter.SalesName != "张三" ||
+		repo.filter.OperatorName != "李四" ||
+		repo.filter.VesselName != "COSCO" ||
+		repo.filter.VoyageNo != "V001" {
+		t.Fatalf("独立筛选字段未完整透传: %+v", repo.filter)
+	}
+
+	tooLong := strings.Repeat("a", 101)
+	if _, err := service.ListFeeLedger(ctx, &v1.ListFeeLedgerRequest{
+		Page: 1, PageSize: 20, OrganizationId: &orgStr, OrderNo: &tooLong,
+	}); err != biz.ErrFinanceLedgerInvalidArgument {
+		t.Fatalf("超长 order_no 错误 = %v, 期望 %v", err, biz.ErrFinanceLedgerInvalidArgument)
 	}
 }

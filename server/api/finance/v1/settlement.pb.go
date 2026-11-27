@@ -538,6 +538,16 @@ type ListFeeLedgerRequest struct {
 	OrganizationId          *string                     `protobuf:"bytes,16,opt,name=organization_id,json=organizationId,proto3,oneof" json:"organization_id,omitempty"`
 	HasPendingFeeSupplement *bool                       `protobuf:"varint,18,opt,name=has_pending_fee_supplement,json=hasPendingFeeSupplement,proto3,oneof" json:"has_pending_fee_supplement,omitempty"`
 	OrderLocked             *bool                       `protobuf:"varint,19,opt,name=order_locked,json=orderLocked,proto3,oneof" json:"order_locked,omitempty"`
+	OrderNo                 *string                     `protobuf:"bytes,29,opt,name=order_no,json=orderNo,proto3,oneof" json:"order_no,omitempty"`
+	HouseNo                 *string                     `protobuf:"bytes,30,opt,name=house_no,json=houseNo,proto3,oneof" json:"house_no,omitempty"`
+	FeeName                 *string                     `protobuf:"bytes,31,opt,name=fee_name,json=feeName,proto3,oneof" json:"fee_name,omitempty"`
+	InvoiceNo               *string                     `protobuf:"bytes,32,opt,name=invoice_no,json=invoiceNo,proto3,oneof" json:"invoice_no,omitempty"`
+	Consignee               *string                     `protobuf:"bytes,33,opt,name=consignee,proto3,oneof" json:"consignee,omitempty"`
+	Shipper                 *string                     `protobuf:"bytes,34,opt,name=shipper,proto3,oneof" json:"shipper,omitempty"`
+	SalesName               *string                     `protobuf:"bytes,35,opt,name=sales_name,json=salesName,proto3,oneof" json:"sales_name,omitempty"`
+	OperatorName            *string                     `protobuf:"bytes,36,opt,name=operator_name,json=operatorName,proto3,oneof" json:"operator_name,omitempty"`
+	VesselName              *string                     `protobuf:"bytes,37,opt,name=vessel_name,json=vesselName,proto3,oneof" json:"vessel_name,omitempty"`
+	VoyageNo                *string                     `protobuf:"bytes,38,opt,name=voyage_no,json=voyageNo,proto3,oneof" json:"voyage_no,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -682,6 +692,76 @@ func (x *ListFeeLedgerRequest) GetOrderLocked() bool {
 		return *x.OrderLocked
 	}
 	return false
+}
+
+func (x *ListFeeLedgerRequest) GetOrderNo() string {
+	if x != nil && x.OrderNo != nil {
+		return *x.OrderNo
+	}
+	return ""
+}
+
+func (x *ListFeeLedgerRequest) GetHouseNo() string {
+	if x != nil && x.HouseNo != nil {
+		return *x.HouseNo
+	}
+	return ""
+}
+
+func (x *ListFeeLedgerRequest) GetFeeName() string {
+	if x != nil && x.FeeName != nil {
+		return *x.FeeName
+	}
+	return ""
+}
+
+func (x *ListFeeLedgerRequest) GetInvoiceNo() string {
+	if x != nil && x.InvoiceNo != nil {
+		return *x.InvoiceNo
+	}
+	return ""
+}
+
+func (x *ListFeeLedgerRequest) GetConsignee() string {
+	if x != nil && x.Consignee != nil {
+		return *x.Consignee
+	}
+	return ""
+}
+
+func (x *ListFeeLedgerRequest) GetShipper() string {
+	if x != nil && x.Shipper != nil {
+		return *x.Shipper
+	}
+	return ""
+}
+
+func (x *ListFeeLedgerRequest) GetSalesName() string {
+	if x != nil && x.SalesName != nil {
+		return *x.SalesName
+	}
+	return ""
+}
+
+func (x *ListFeeLedgerRequest) GetOperatorName() string {
+	if x != nil && x.OperatorName != nil {
+		return *x.OperatorName
+	}
+	return ""
+}
+
+func (x *ListFeeLedgerRequest) GetVesselName() string {
+	if x != nil && x.VesselName != nil {
+		return *x.VesselName
+	}
+	return ""
+}
+
+func (x *ListFeeLedgerRequest) GetVoyageNo() string {
+	if x != nil && x.VoyageNo != nil {
+		return *x.VoyageNo
+	}
+	return ""
 }
 
 type FeeLedgerItem struct {
@@ -16406,7 +16486,7 @@ var File_finance_v1_settlement_proto protoreflect.FileDescriptor
 const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\n" +
 	"\x1bfinance/v1/settlement.proto\x12\n" +
-	"finance.v1\x1a\x16access/v1/access.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1egoogle/protobuf/wrappers.proto\"\xb1\b\n" +
+	"finance.v1\x1a\x16access/v1/access.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1egoogle/protobuf/wrappers.proto\"\x9c\f\n" +
 	"\x14ListFeeLedgerRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -16425,7 +16505,20 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"R\x06billNo\x88\x01\x01\x12,\n" +
 	"\x0forganization_id\x18\x10 \x01(\tH\vR\x0eorganizationId\x88\x01\x01\x12@\n" +
 	"\x1ahas_pending_fee_supplement\x18\x12 \x01(\bH\fR\x17hasPendingFeeSupplement\x88\x01\x01\x12&\n" +
-	"\forder_locked\x18\x13 \x01(\bH\rR\vorderLocked\x88\x01\x01B\n" +
+	"\forder_locked\x18\x13 \x01(\bH\rR\vorderLocked\x88\x01\x01\x12\x1e\n" +
+	"\border_no\x18\x1d \x01(\tH\x0eR\aorderNo\x88\x01\x01\x12\x1e\n" +
+	"\bhouse_no\x18\x1e \x01(\tH\x0fR\ahouseNo\x88\x01\x01\x12\x1e\n" +
+	"\bfee_name\x18\x1f \x01(\tH\x10R\afeeName\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"invoice_no\x18  \x01(\tH\x11R\tinvoiceNo\x88\x01\x01\x12!\n" +
+	"\tconsignee\x18! \x01(\tH\x12R\tconsignee\x88\x01\x01\x12\x1d\n" +
+	"\ashipper\x18\" \x01(\tH\x13R\ashipper\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"sales_name\x18# \x01(\tH\x14R\tsalesName\x88\x01\x01\x12(\n" +
+	"\roperator_name\x18$ \x01(\tH\x15R\foperatorName\x88\x01\x01\x12$\n" +
+	"\vvessel_name\x18% \x01(\tH\x16R\n" +
+	"vesselName\x88\x01\x01\x12 \n" +
+	"\tvoyage_no\x18& \x01(\tH\x17R\bvoyageNo\x88\x01\x01B\n" +
 	"\n" +
 	"\b_keywordB\x10\n" +
 	"\x0e_business_typeB\f\n" +
@@ -16443,7 +16536,20 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\b_bill_noB\x12\n" +
 	"\x10_organization_idB\x1d\n" +
 	"\x1b_has_pending_fee_supplementB\x0f\n" +
-	"\r_order_lockedJ\x04\b\x06\x10\aJ\x04\b\t\x10\n" +
+	"\r_order_lockedB\v\n" +
+	"\t_order_noB\v\n" +
+	"\t_house_noB\v\n" +
+	"\t_fee_nameB\r\n" +
+	"\v_invoice_noB\f\n" +
+	"\n" +
+	"_consigneeB\n" +
+	"\n" +
+	"\b_shipperB\r\n" +
+	"\v_sales_nameB\x10\n" +
+	"\x0e_operator_nameB\x0e\n" +
+	"\f_vessel_nameB\f\n" +
+	"\n" +
+	"_voyage_noJ\x04\b\x06\x10\aJ\x04\b\t\x10\n" +
 	"J\x04\b\n" +
 	"\x10\vJ\x04\b\x0e\x10\x0fJ\x04\b\x0f\x10\x10J\x04\b\x11\x10\x12R\x06statusR\x11expense_date_fromR\x0fexpense_date_toR\x0efinance_lockedR\atag_idsR\x11fee_review_status\"\xca\r\n" +
 	"\rFeeLedgerItem\x12\x0e\n" +

@@ -221,9 +221,6 @@ function buildFeeLedgerFilterItems(enabled: boolean): SearchFilterFieldItem[] {
         { label: '海运进口 (SI)', value: 'SI' },
         { label: '空运出口 (AE)', value: 'AE' },
         { label: '空运进口 (AI)', value: 'AI' },
-        { label: '铁运出口 (RE)', value: 'RE' },
-        { label: '散货拼箱 (LCL)', value: 'LCL' },
-        { label: '其他业务', value: 'OTHER' },
       ],
     },
     {
@@ -257,12 +254,12 @@ function buildFeeLedgerFilterItems(enabled: boolean): SearchFilterFieldItem[] {
     {
       name: 'consignee',
       label: '收货人',
-      placeholder: '输入收货人抬头',
+      placeholder: '输入收货人简称/拼音',
     },
     {
       name: 'shipper',
       label: '发货人',
-      placeholder: '输入发货人抬头',
+      placeholder: '输入发货人简称/拼音',
     },
   ];
 }

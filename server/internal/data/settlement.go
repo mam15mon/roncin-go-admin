@@ -14,14 +14,20 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
+	financeinvoicefeeallocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicefeeallocation"
 
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	correctionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeecorrectionrequest"
 	supplementent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeesupplementrequest"
+	orderpersonnelent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderpersonnel"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
 	partneralias "github.com/roncin/roncin-go-admin/server/internal/data/ent/partneralias"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
+	seahousebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seahousebill"
+	seamasterbillorderlinkent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seamasterbillorderlink"
+	seatransportexecutionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seatransportexecution"
+	userent "github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 	"github.com/shopspring/decimal"
 )
 
@@ -359,6 +365,29 @@ func (r *settlementRepo) ListFeeLedger(ctx context.Context, organizationIDs []uu
 	return result, nil
 }
 
+func feeLedgerFeeNamePredicate(organizationIDs []uuid.UUID, keyword string) predicate.OrderFee {
+	return orderfee.Or(
+		orderfee.FeeCodeContainsFold(keyword),
+		orderfee.FeeNameContainsFold(keyword),
+		orderfee.FeeNameEnContainsFold(keyword),
+		orderfee.SearchKeywordsContainsFold(keyword),
+		orderfee.HasFeeSettingWith(
+			feesettingent.OrganizationIDIn(organizationIDs...),
+			feesettingent.Or(feesettingent.AliasNameContainsFold(keyword), feesettingent.SearchKeywordsContainsFold(keyword)),
+		),
+	)
+}
+
+func feeLedgerPersonnelNamePredicate(role orderpersonnelent.Role, name string) predicate.Order {
+	return order.HasPersonnelWith(
+		orderpersonnelent.RoleEQ(role),
+		orderpersonnelent.HasUserWith(userent.Or(
+			userent.DisplayNameContainsFold(name),
+			userent.SearchKeywordsContainsFold(name),
+		)),
+	)
+}
+
 func (r *settlementRepo) listFeeLedger(ctx context.Context, organizationIDs []uuid.UUID, filter biz.FeeLedgerFilter) (*biz.FeeLedgerResult, error) {
 	client, err := r.data.client(ctx)
 	if err != nil {
@@ -367,10 +396,7 @@ func (r *settlementRepo) listFeeLedger(ctx context.Context, organizationIDs []uu
 	predicates := []predicate.OrderFee{orderfee.HasOrderWith(order.OrganizationIDIn(organizationIDs...)), orderfee.Or(currentOrderFeePredicate(), orderfee.And(orderfee.EconomicEffectEQ(orderfee.EconomicEffectDECREASE), accountingOrderFeePredicate()))}
 	if filter.Keyword != "" {
 		predicates = append(predicates, orderfee.Or(
-			orderfee.FeeCodeContainsFold(filter.Keyword),
-			orderfee.FeeNameContainsFold(filter.Keyword),
-			orderfee.FeeNameEnContainsFold(filter.Keyword), orderfee.SearchKeywordsContainsFold(filter.Keyword),
-			orderfee.HasFeeSettingWith(feesettingent.OrganizationIDIn(organizationIDs...), feesettingent.Or(feesettingent.AliasNameContainsFold(filter.Keyword), feesettingent.SearchKeywordsContainsFold(filter.Keyword))),
+			feeLedgerFeeNamePredicate(organizationIDs, filter.Keyword),
 			orderfee.HasOrderWith(order.OrderNoContainsFold(filter.Keyword)),
 			orderfee.HasOrderWith(feeLedgerMasterNoPredicate(filter.Keyword)),
 			orderfee.HasSettlementPartyWith(financePartyKeywordPredicate(filter.Keyword)),
@@ -385,6 +411,70 @@ func (r *settlementRepo) listFeeLedger(ctx context.Context, organizationIDs []uu
 	}
 	if filter.MasterNo != "" {
 		predicates = append(predicates, orderfee.HasOrderWith(feeLedgerMasterNoPredicate(filter.MasterNo)))
+	}
+	if filter.OrderNo != "" {
+		predicates = append(predicates, orderfee.HasOrderWith(order.OrderNoContainsFold(filter.OrderNo)))
+	}
+	if filter.HouseNo != "" {
+		predicates = append(predicates, orderfee.HasOrderWith(order.Or(
+			order.HasSeaHouseBillsWith(
+				seahousebillent.OrganizationIDIn(organizationIDs...),
+				seahousebillent.StatusNEQ(seahousebillent.StatusVOIDED),
+				seahousebillent.HouseNoContainsFold(filter.HouseNo),
+			),
+			airOrderNumberContainsFold(filter.HouseNo, true, false),
+		)))
+	}
+	if filter.FeeName != "" {
+		predicates = append(predicates, feeLedgerFeeNamePredicate(organizationIDs, filter.FeeName))
+	}
+	if filter.InvoiceNo != "" {
+		predicates = append(predicates, orderfee.HasFinanceBillLinesWith(
+			financebillline.ActiveEQ(true),
+			financebillline.HasInvoiceAllocationsWith(
+				financeinvoicefeeallocationent.HasInvoiceBillWith(
+					financeinvoicebill.ActiveEQ(true),
+					financeinvoicebill.HasInvoiceWith(
+						financeinvoice.StatusEQ(financeinvoice.StatusISSUED),
+						financeinvoice.Or(
+							financeinvoice.TaxInvoiceNoContainsFold(filter.InvoiceNo),
+							financeinvoice.RecordNoContainsFold(filter.InvoiceNo),
+						),
+					),
+				),
+			),
+		))
+	}
+	if filter.Consignee != "" {
+		predicates = append(predicates, orderfee.HasOrderWith(order.Or(
+			order.ConsigneeShortNameContainsFold(filter.Consignee),
+			order.ConsigneeSearchKeywordsContainsFold(filter.Consignee),
+		)))
+	}
+	if filter.Shipper != "" {
+		predicates = append(predicates, orderfee.HasOrderWith(order.Or(
+			order.ShipperShortNameContainsFold(filter.Shipper),
+			order.ShipperSearchKeywordsContainsFold(filter.Shipper),
+		)))
+	}
+	if filter.SalesName != "" {
+		predicates = append(predicates, orderfee.HasOrderWith(feeLedgerPersonnelNamePredicate(orderpersonnelent.RoleSALES, filter.SalesName)))
+	}
+	if filter.OperatorName != "" {
+		predicates = append(predicates, orderfee.HasOrderWith(feeLedgerPersonnelNamePredicate(orderpersonnelent.RoleOPERATOR, filter.OperatorName)))
+	}
+	if filter.VesselName != "" || filter.VoyageNo != "" {
+		execPreds := make([]predicate.SeaTransportExecution, 0, 2)
+		if filter.VesselName != "" {
+			execPreds = append(execPreds, seatransportexecutionent.VesselNameContainsFold(filter.VesselName))
+		}
+		if filter.VoyageNo != "" {
+			execPreds = append(execPreds, seatransportexecutionent.VoyageNoContainsFold(filter.VoyageNo))
+		}
+		predicates = append(predicates, orderfee.HasOrderWith(order.HasSeaMasterBillLinksWith(
+			seamasterbillorderlinkent.StatusEQ(seamasterbillorderlinkent.StatusACTIVE),
+			seamasterbillorderlinkent.HasTransportExecutionWith(execPreds...),
+		)))
 	}
 	if filter.BusinessType != "" {
 		predicates = append(predicates, orderfee.HasOrderWith(order.BusinessTypeEQ(order.BusinessType(filter.BusinessType))))

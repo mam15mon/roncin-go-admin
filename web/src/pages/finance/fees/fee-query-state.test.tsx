@@ -14,6 +14,7 @@ import FinanceFeeLedgerPage from './index';
 type LedgerProps = {
   columns: { dataIndex?: unknown }[];
   batchActions: { key: string }[];
+  onImport?: unknown;
   metricCards: { key: string; value: string | number }[];
   onAcceptedSnapshot: (snapshot: {
     total: number;
@@ -175,7 +176,7 @@ describe('费用查询恢复消费', () => {
     );
   });
 
-  it('保存原始筛选而保留原keyword优先级，日期/公司/分页恢复，提交立即生效，重置保公司', async () => {
+  it('独立透传各业务筛选条件，互不覆盖，日期/公司/分页恢复与重置正确且无空壳导入', async () => {
     const { rerender } = renderWithClient(
       <ListQueryStateProvider enabled>
         <Seed />
@@ -188,6 +189,7 @@ describe('费用查询恢复消费', () => {
         </App>
       </ListQueryStateProvider>,
     );
+    expect(state.ledger?.onImport).toBeUndefined();
     expect(state.ledger?.pagination).toMatchObject({
       defaultCurrent: 4,
       defaultPageSize: 50,
@@ -208,7 +210,8 @@ describe('费用查询恢复消费', () => {
       expect.objectContaining({
         page: 4,
         pageSize: 50,
-        keyword: '订单条件',
+        keyword: undefined,
+        orderNo: '订单条件',
         masterNo: 'MBL12345',
         organizationId: 'workspace-org',
         createdAtFrom: '2026-10-01',
@@ -217,12 +220,38 @@ describe('费用查询恢复消费', () => {
       }),
       { skipErrorHandler: true },
     );
-    act(() => state.search?.onSearch({ feeName: '新费用条件' }));
+    act(() =>
+      state.search?.onSearch({
+        keyword: '综合条件',
+        orderNo: 'ORD-002',
+        houseNo: 'HBL-002',
+        feeName: '新费用条件',
+        invoiceNo: 'INV-002',
+        consignee: '收货人',
+        shipper: '发货人',
+        salesName: '业务甲',
+        operatorName: '操作乙',
+        vesselName: '船名丙',
+        voyageNo: 'V002',
+      }),
+    );
     await act(async () => {
       await state.ledger?.request({ current: 1, pageSize: 50 });
     });
     expect(settlementServiceListFeeLedger).toHaveBeenLastCalledWith(
-      expect.objectContaining({ keyword: '新费用条件' }),
+      expect.objectContaining({
+        keyword: '综合条件',
+        orderNo: 'ORD-002',
+        houseNo: 'HBL-002',
+        feeName: '新费用条件',
+        invoiceNo: 'INV-002',
+        consignee: '收货人',
+        shipper: '发货人',
+        salesName: '业务甲',
+        operatorName: '操作乙',
+        vesselName: '船名丙',
+        voyageNo: 'V002',
+      }),
       { skipErrorHandler: true },
     );
     expect(state.reload).toHaveBeenCalledWith(true);
@@ -236,6 +265,8 @@ describe('费用查询恢复消费', () => {
     expect(settlementServiceListFeeLedger).toHaveBeenLastCalledWith(
       expect.objectContaining({
         keyword: undefined,
+        orderNo: undefined,
+        feeName: undefined,
         organizationId: 'workspace-org',
       }),
       { skipErrorHandler: true },

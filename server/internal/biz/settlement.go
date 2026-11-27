@@ -42,6 +42,16 @@ type FeeLedgerFilter struct {
 	Currency                string
 	MasterNo                string
 	BillNo                  string
+	OrderNo                 string
+	HouseNo                 string
+	FeeName                 string
+	InvoiceNo               string
+	Consignee               string
+	Shipper                 string
+	SalesName               string
+	OperatorName            string
+	VesselName              string
+	VoyageNo                string
 	CreatedDateFrom         string
 	CreatedDateTo           string
 }
@@ -168,9 +178,24 @@ func (uc *SettlementUsecase) ListFeeLedger(ctx context.Context, organizationIDs 
 	filter.Currency = strings.ToUpper(strings.TrimSpace(filter.Currency))
 	filter.BillNo = strings.TrimSpace(filter.BillNo)
 	filter.MasterNo = strings.TrimSpace(filter.MasterNo)
+	filter.OrderNo = strings.TrimSpace(filter.OrderNo)
+	filter.HouseNo = strings.TrimSpace(filter.HouseNo)
+	filter.FeeName = strings.TrimSpace(filter.FeeName)
+	filter.InvoiceNo = strings.TrimSpace(filter.InvoiceNo)
+	filter.Consignee = strings.TrimSpace(filter.Consignee)
+	filter.Shipper = strings.TrimSpace(filter.Shipper)
+	filter.SalesName = strings.TrimSpace(filter.SalesName)
+	filter.OperatorName = strings.TrimSpace(filter.OperatorName)
+	filter.VesselName = strings.TrimSpace(filter.VesselName)
+	filter.VoyageNo = strings.TrimSpace(filter.VoyageNo)
 	filter.FinancialProgress = FeeLedgerFinancialProgress(strings.ToUpper(strings.TrimSpace(string(filter.FinancialProgress))))
 	if !validFinanceOrganizationIDs(organizationIDs) || !ValidListPagination(filter.Page, filter.PageSize) || len([]rune(filter.Keyword)) > 100 || len([]rune(filter.BillNo)) > 64 || len([]rune(filter.MasterNo)) > 100 {
 		return nil, ErrFinanceLedgerInvalidArgument
+	}
+	for _, value := range []string{filter.OrderNo, filter.HouseNo, filter.FeeName, filter.InvoiceNo, filter.Consignee, filter.Shipper, filter.SalesName, filter.OperatorName, filter.VesselName, filter.VoyageNo} {
+		if utf8.RuneCountInString(value) > 100 {
+			return nil, ErrFinanceLedgerInvalidArgument
+		}
 	}
 	if filter.CustomerID != nil && *filter.CustomerID == uuid.Nil {
 		return nil, ErrFinanceLedgerInvalidArgument

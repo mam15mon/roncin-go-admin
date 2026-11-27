@@ -340,7 +340,6 @@ export default function FinanceFeeLedgerPage() {
               ]
             : []),
         ]}
-        onImport={() => message.info('可通过 Excel 模板批量导入费用明细')}
         columnSettingsKey="finance-fees:ledger"
         columnSettingsStructuralKeys={['direction']}
         advancedSettings={
@@ -376,19 +375,17 @@ export default function FinanceFeeLedgerPage() {
             {
               page: params.current,
               pageSize: params.pageSize,
-              keyword:
-                filterParams.orderNo ||
-                filterParams.houseNo ||
-                filterParams.feeName ||
-                filterParams.operatorName ||
-                filterParams.salesName ||
-                filterParams.invoiceNo ||
-                filterParams.consignee ||
-                filterParams.shipper ||
-                filterParams.vesselName ||
-                filterParams.voyageNo ||
-                filterParams.keyword ||
-                undefined,
+              keyword: filterParams.keyword || undefined,
+              orderNo: filterParams.orderNo || undefined,
+              houseNo: filterParams.houseNo || undefined,
+              feeName: filterParams.feeName || undefined,
+              invoiceNo: filterParams.invoiceNo || undefined,
+              consignee: filterParams.consignee || undefined,
+              shipper: filterParams.shipper || undefined,
+              salesName: filterParams.salesName || undefined,
+              operatorName: filterParams.operatorName || undefined,
+              vesselName: filterParams.vesselName || undefined,
+              voyageNo: filterParams.voyageNo || undefined,
               masterNo: filterParams.masterNo || undefined,
               billNo: filterParams.billNo || undefined,
               businessType: filterParams.businessType || undefined,

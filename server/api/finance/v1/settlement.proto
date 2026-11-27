@@ -237,6 +237,16 @@ message ListFeeLedgerRequest {
   reserved "fee_review_status";
   optional bool has_pending_fee_supplement = 18;
   optional bool order_locked = 19;
+  optional string order_no = 29;
+  optional string house_no = 30;
+  optional string fee_name = 31;
+  optional string invoice_no = 32;
+  optional string consignee = 33;
+  optional string shipper = 34;
+  optional string sales_name = 35;
+  optional string operator_name = 36;
+  optional string vessel_name = 37;
+  optional string voyage_no = 38;
 }
 
 message FeeLedgerItem {

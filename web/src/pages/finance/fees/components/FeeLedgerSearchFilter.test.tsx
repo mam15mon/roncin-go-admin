@@ -95,6 +95,15 @@ describe('FeeLedgerSearchFilter', () => {
     expect(screen.getByText('未锁定')).not.toBeNull();
     expect(screen.getByText(/收起/)).not.toBeNull();
 
+    fireEvent.mouseDown(screen.getByLabelText('业务类型'));
+    expect(screen.getByText('海运出口 (SE)')).toBeInTheDocument();
+    expect(screen.getByText('海运进口 (SI)')).toBeInTheDocument();
+    expect(screen.getByText('空运出口 (AE)')).toBeInTheDocument();
+    expect(screen.getByText('空运进口 (AI)')).toBeInTheDocument();
+    expect(screen.queryByText('铁运出口 (RE)')).not.toBeInTheDocument();
+    expect(screen.queryByText('散货拼箱 (LCL)')).not.toBeInTheDocument();
+    expect(screen.queryByText('其他业务')).not.toBeInTheDocument();
+
     // 展开后挂载的结算单位/委托单位/计价币种远程下拉请求收敛
     await waitFor(() =>
       expect(masterDataServiceListCurrencies).toHaveBeenCalled(),
