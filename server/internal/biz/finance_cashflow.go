@@ -142,7 +142,7 @@ func (uc *FinanceCashflowUsecase) Create(ctx context.Context, org, actor uuid.UU
 		// 收款折应收汇率（ar_rate），付款折应付汇率（ap_rate）。
 		weeklyRate, err := uc.exchangeRate.ResolveRate(ctx, org, in.Direction, in.Currency, in.TransactionDate)
 		if err != nil {
-			return nil, err
+			return nil, wrapExchangeRateMissingForScene(err, in.Currency, in.TransactionDate, in.Direction, ExchangeRateMissingSceneCashflow)
 		}
 		resolvedRate, resolvedSource, resolvedSettingID = weeklyRate.Rate, weeklyRate.Source, weeklyRate.SettingID
 	}

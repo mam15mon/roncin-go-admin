@@ -17,7 +17,16 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
 )
 
-// feeHasProtectedFinanceFact 判断费用是否受后续财务事实保护（此时禁止按订单日期变化自动重取汇率）。
+// feeHasActiveBillLine 判断费用当前是否已被有效账单行（active = true）占用。
+// 改航期自动刷新汇率时，只要费用仍在有效账单上即保持冻结，保证费用与账单本位币口径一致；
+// 删账单或从账单移出费用释放占用后，再按需补刷至订单当前取汇率日。
+func feeHasActiveBillLine(ctx context.Context, client *ent.Client, feeID uuid.UUID) (bool, error) {
+	return client.FinanceBillLine.Query().
+		Where(financebillline.OrderFeeIDEQ(feeID), effectiveBillLinePredicate()).
+		Exist(ctx)
+}
+
+// feeHasProtectedFinanceFact 判断费用是否受后续财务事实保护。
 // 判定是账单级的：费用所在有效账单（活动账单行）上只要存在下列任一有效事实即受保护，
 // 不要求事实逐行落到该费用上：
 //

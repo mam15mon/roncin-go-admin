@@ -11,18 +11,21 @@ import (
 
 func TestEncodeErrorExposesOnlyAllowedMetadata(t *testing.T) {
 	err := errors.New(400, "FEE_EXCHANGE_RATE_MISSING", "汇率日期未命中生效汇率").WithMetadata(map[string]string{
-		"currency": "USD", "week_start": "2026-11-09", "direction": "RECEIVABLE", "internal_secret": "x",
+		"scene": "CASHFLOW", "currency": "USD", "week_start": "2026-11-09", "direction": "RECEIVABLE", "internal_secret": "x",
 	})
 	recorder := httptest.NewRecorder()
 	encodeError(recorder, httptest.NewRequest(nethttp.MethodPut, "/api/v1/orders/1/fees", nil), err)
 	body := recorder.Body.String()
-	for _, want := range []string{`"currency":"USD"`, `"week_start":"2026-11-09"`, `"direction":"RECEIVABLE"`} {
+	for _, want := range []string{`"scene":"CASHFLOW"`, `"currency":"USD"`, `"week_start":"2026-11-09"`, `"direction":"RECEIVABLE"`} {
 		if !contains(body, want) {
 			t.Fatalf("响应缺少 %s：%s", want, body)
 		}
 	}
 	if contains(body, "internal_secret") {
 		t.Fatalf("不应暴露非白名单 metadata：%s", body)
+	}
+	if filtered := publicErrorMetadata(map[string]string{"scene": "UNKNOWN"}); len(filtered) != 0 {
+		t.Fatalf("非法 scene 应被过滤: %+v", filtered)
 	}
 }
 

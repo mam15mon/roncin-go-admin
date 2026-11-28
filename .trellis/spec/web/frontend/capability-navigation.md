@@ -70,6 +70,7 @@
 | 后端请求 | [`web/src/services/roncin/`](../../../../web/src/services/roncin/) | OpenAPI 生成客户端（禁手改） | 页面自拼后端主机地址 |
 
 | 月度提成明细 | [features/finance/commission-monthly](../../../../web/src/features/finance/commission-monthly/index.ts) | 财务申请与员工申请/预估共用月度累计、已申请与本次金额的展示 | 页面自行重算提成、页面间深引 |
+| 财务汇率来源标签 | [`features/finance/rate-source`](../../../../web/src/features/finance/rate-source/index.ts) | 账单、发票、资金流水共用 `exchangeRateSourceMeta`，统一映射手工（`MANUAL`）、加权（`DERIVED`）、本币（`SYSTEM && currency === baseCurrency`）与系统标签及悬浮说明 | 各页自写 `'BASE_CURRENCY'` 死判断或将未知日期静默回退到开票日/建账日 |
 
 ## 何时提取新能力（单一路径）
 

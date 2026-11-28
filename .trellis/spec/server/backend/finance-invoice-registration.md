@@ -43,6 +43,7 @@ ReviseInvoiceRegistrations = {
 
 - 同一票所有账单必须同当前公司、方向、结算对象、原币与本币，且是有效普通账单。费用必须来自该账单的当前有效普通经济行；不可拿别账单、已失效、重复或越公司来源凑额。
 - `sum(费用含税分配)=账单分配`，`sum(账单分配)=票总额`。本次所有票对同一费用累计分配不得超过实时剩余额；同一次多票共用一个提交账单基线，不能要求第二张票预填第一张写后的版本。
+- **汇率与折本币继承来源账单行**：发票不再按 `invoiceDate` 查询周汇率，每笔逐费分摊按分配占比直接继承对应账单行（`FinanceBillLine`）的本位币金额快照（全额直接取行本位币，部分按 `line.base * alloc / line.total` 8 位银行家舍入），表头 `base_currency_amount` 等于全部分摊折本币之和；所有涉及行汇率一致时沿用该汇率与来源/日期/设置 ID，跨不同汇率行合开时表头为 4 位加权参考汇率、来源 `DERIVED`、`exchange_rate_date` 与 `exchange_rate_setting_id` 置空（由迁移 `20261128090000_finance_invoice_inherit_bill_exchange_rate.sql` 约束保障）。
 - 金额复用 `numeric(28,8)`：含税额严格大于0，税额满足 `0<=tax<=gross`，未税额为二者相减；服务端不算税、不补尾差，也不反写原费用及提成税基。值域绝对值小于 `10^20`、小数最多8位；领域先对指数 `-8..19` 短路，再比较值域和生成JSON指纹，不能展开巨大指数。独立RPC输入拒科学记数文本。
 - `FinanceInvoiceFeeAllocation.source_tax_rate` 为可空不可变来源快照；领域为指针、Schema为Optional/Nillable、Proto为optional。未设保持未设，显式0保持0；界面分别显示 `-` 与 `0%`，不能用 `COALESCE(...,0)` 或页面默认值抹掉存在性。
 

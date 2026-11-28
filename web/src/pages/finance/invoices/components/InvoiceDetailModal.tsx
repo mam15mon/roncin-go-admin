@@ -1,4 +1,4 @@
-import { Descriptions, Flex, Space, type TableColumnsType, Tag } from 'antd';
+import { Descriptions, Flex, Space, type TableColumnsType, Tag, Tooltip } from 'antd';
 import React from 'react';
 import {
   DescriptionsDetailModal,
@@ -11,6 +11,7 @@ import {
   InvoiceAllocationDetails,
   InvoiceRevisionHistory,
 } from '@/features/finance/invoice-registration';
+import { exchangeRateSourceMeta } from '@/features/finance/rate-source';
 import { formatAmount, trimDecimal } from '@/utils/format';
 import {
   invoiceIssueDateLabel,
@@ -152,21 +153,21 @@ export default function InvoiceDetailModal({
             {detail.exchangeRate ? (
               <Space size={4}>
                 <span>{trimDecimal(detail.exchangeRate)}</span>
-                <Tag
-                  color={
-                    detail.exchangeRateSource === 'MANUAL'
-                      ? 'purple'
-                      : detail.exchangeRateSource === 'BASE_CURRENCY'
-                        ? 'default'
-                        : 'blue'
-                  }
-                >
-                  {detail.exchangeRateSource === 'MANUAL'
-                    ? '手工'
-                    : detail.exchangeRateSource === 'BASE_CURRENCY'
-                      ? '本币'
-                      : '系统'}
-                </Tag>
+                {(() => {
+                  const meta = exchangeRateSourceMeta(
+                    detail.exchangeRateSource,
+                    detail.currency,
+                    detail.baseCurrency,
+                    '该发票包含不同汇率的账单费用，此处为加权参考汇率',
+                  );
+                  if (!meta) return null;
+                  const tag = <Tag color={meta.color}>{meta.label}</Tag>;
+                  return meta.tooltip ? (
+                    <Tooltip title={meta.tooltip}>{tag}</Tooltip>
+                  ) : (
+                    tag
+                  );
+                })()}
               </Space>
             ) : (
               '-'
@@ -182,7 +183,9 @@ export default function InvoiceDetailModal({
             )}
           </Descriptions.Item>
           <Descriptions.Item label="汇率生效日期">
-            {detail.exchangeRateDate || detail.invoiceDate || '-'}
+            {detail.exchangeRateSource === 'DERIVED'
+              ? '按来源明细（多日期）'
+              : detail.exchangeRateDate || '-'}
           </Descriptions.Item>
           <DItem label="备注" span={2}>
             {detail.note}

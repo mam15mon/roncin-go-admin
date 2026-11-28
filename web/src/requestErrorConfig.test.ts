@@ -164,6 +164,48 @@ describe('requestErrorConfig', () => {
         '失败',
       ),
     ).toBe(envelope.message);
+    expect(
+      getRequestErrorMessage(
+        {
+          response: {
+            data: {
+              ...envelope,
+              message: '交易日期所在周未维护该币种汇率，请先维护汇率或手填实际汇率',
+              metadata: {
+                scene: 'CASHFLOW',
+                currency: 'USD',
+                week_start: '2026-09-21',
+                direction: 'RECEIVABLE',
+              },
+            },
+          },
+        },
+        '失败',
+      ),
+    ).toBe(
+      '交易日期所在周未维护该币种汇率，请先维护汇率或手填实际汇率（收款流水 USD 在 2026-09-21 起的自然周未维护汇率）',
+    );
+    expect(
+      getRequestErrorMessage(
+        {
+          response: {
+            data: {
+              ...envelope,
+              message: '提成折算日期所在周未维护人民币汇率，请先维护汇率',
+              metadata: {
+                scene: 'COMMISSION',
+                currency: 'CNY',
+                week_start: '2026-09-21',
+                direction: 'RECEIVABLE',
+              },
+            },
+          },
+        },
+        '失败',
+      ),
+    ).toBe(
+      '提成折算日期所在周未维护人民币汇率，请先维护汇率（提成折算所需 CNY 在 2026-09-21 起的自然周未维护汇率）',
+    );
   });
 
   it('should handle a generic network error', () => {

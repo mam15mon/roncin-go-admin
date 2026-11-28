@@ -15,6 +15,7 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	auditlogent "github.com/roncin/roncin-go-admin/server/internal/data/ent/auditlog"
 	financebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
+	financebilllineent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	financeinvoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	financeinvoicebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
@@ -154,7 +155,7 @@ func (f *financeInvoicePostgresFixture) createConfirmedBill(key string) *ent.Fin
 	if err != nil {
 		f.t.Fatalf("创建测试账单: %v", err)
 	}
-	if _, err = f.data.db.FinanceBillLine.Create().
+	lineCreate := f.data.db.FinanceBillLine.Create().
 		SetBillID(bill.ID).
 		SetOrderID(f.orderID).
 		SetOrderFeeID(fee.ID).
@@ -170,8 +171,12 @@ func (f *financeInvoicePostgresFixture) createConfirmedBill(key string) *ent.Fin
 		SetExchangeRate("1.00000000").
 		SetBaseCurrencyAmount("100.00000000").
 		SetBaseCurrency("CNY").
-		SetActive(true).
-		Save(ctx); err != nil {
+		SetActive(true)
+	if !f.beforePinyin {
+		lineCreate.SetExchangeRateSource(financebilllineent.ExchangeRateSourceSYSTEM).
+			SetExchangeRateDate(financeInvoiceIntegrationDate)
+	}
+	if _, err = lineCreate.Save(ctx); err != nil {
 		f.t.Fatalf("创建测试账单明细: %v", err)
 	}
 	return bill

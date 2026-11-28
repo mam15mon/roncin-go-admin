@@ -62,21 +62,32 @@ vi.mock('@/features/master-data/currencies', () => ({
 }));
 vi.mock('@ant-design/pro-components', () => ({
   ProFormDatePicker: () => null,
-  ProFormText: ({ label }: { label: string }) => <input aria-label={label} />,
+  ProFormText: ({
+    label,
+    rules,
+  }: {
+    label: string;
+    rules?: Array<{ validator?: (_: unknown, val: unknown) => Promise<void> }>;
+  }) => (
+    <div>
+      <input aria-label={label} />
+      {rules?.[0]?.validator && (
+        <span data-testid="rate-validator-check">
+          {label}
+        </span>
+      )}
+    </div>
+  ),
   ProFormTextArea: () => null,
 }));
 vi.mock('@/services/roncin/settlementService', () => ({}));
 
 describe('流水手工汇率入口权限', () => {
   it.each([
-    ['汇率维护权限', ['system.finance.exchange_rate.update'], true],
-    [
-      '仅订单费用汇率权限',
-      ['system.finance.order_fee.exchange_rate.override'],
-      false,
-    ],
-    ['没有汇率权限', [], false],
-  ] as const)('%s按服务端权限显示入口', async (_, permissions, visible) => {
+    ['汇率维护权限', ['system.finance.exchange_rate.update']],
+    ['仅订单费用汇率权限', ['system.finance.order_fee.exchange_rate.override']],
+    ['仅收付流水创建权限', []],
+  ] as const)('%s下均可填实际汇率', async (_, permissions) => {
     state.permissions = ['system.finance.cashflow.create', ...permissions];
     renderWithClient(
       <App>
@@ -86,12 +97,6 @@ describe('流水手工汇率入口权限', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: '登记流水' }));
     });
-    if (visible) {
-      expect(screen.getByLabelText('结算汇率（可选）')).toBeVisible();
-    } else {
-      expect(
-        screen.queryByLabelText('结算汇率（可选）'),
-      ).not.toBeInTheDocument();
-    }
+    expect(screen.getByLabelText('结算汇率（可选）')).toBeVisible();
   });
 });

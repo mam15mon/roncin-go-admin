@@ -5,6 +5,7 @@ import (
 	"errors"
 	"testing"
 
+	kratoserrors "github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
@@ -109,6 +110,26 @@ func TestCreateFinanceCashflowUsesTransactionDateRateSnapshot(t *testing.T) {
 	}
 	if len(exchangeRepo.resolveDates) != 1 || exchangeRepo.resolveDates[0] != "2026-08-27" {
 		t.Fatalf("资金流水汇率必须按到账日解析: %v", exchangeRepo.resolveDates)
+	}
+
+	// 未维护当周汇率且未手工填写时，须返回带 CASHFLOW 场景与周次元数据的缺汇率错误。
+	_, missingErr := NewFinanceCashflowUsecase(&financeCashflowRepoStub{}, NewExchangeRateUsecase(&exchangeRateRepoStub{
+		rateContext: &ExchangeRateContext{OwnerOrganizationID: uuid.New(), BaseCurrency: "CNY"},
+	}, nil)).Create(context.Background(), uuid.New(), uuid.New(), CreateFinanceCashflowInput{
+		Direction:         OrderFeePayable,
+		SettlementPartyID: uuid.New(),
+		Currency:          "USD",
+		Amount:            decimal.RequireFromString("100"),
+		TransactionDate:   "2026-08-27",
+		OurAccount:        "基本户",
+		PaymentMethod:     "银行转账",
+		IdempotencyKey:    "cashflow-rate-missing-meta",
+	}, true)
+	if !errors.Is(missingErr, ErrExchangeRateMissing) {
+		t.Fatalf("缺汇率错误码不匹配: %v", missingErr)
+	}
+	if meta := kratoserrors.FromError(missingErr).Metadata; meta["scene"] != ExchangeRateMissingSceneCashflow || meta["currency"] != "USD" || meta["week_start"] != "2026-08-24" || meta["direction"] != "PAYABLE" {
+		t.Fatalf("资金流水缺汇率元数据不完整: %+v", meta)
 	}
 }
 

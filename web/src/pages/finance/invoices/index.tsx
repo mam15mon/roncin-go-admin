@@ -35,6 +35,7 @@ import {
   mapMatchedSummary,
   useLedgerSelectionScope,
 } from '@/features/finance/ledger-summary';
+import { exchangeRateSourceMeta } from '@/features/finance/rate-source';
 import {
   settlementServiceCancelInvoice,
   settlementServiceGetInvoice,
@@ -391,20 +392,25 @@ export default function FinanceInvoicesPage() {
         if (!r.exchangeRate) {
           return '-';
         }
-        const sourceLabel =
-          r.exchangeRateSource === 'MANUAL'
-            ? '手工'
-            : r.exchangeRateSource === 'BASE_CURRENCY'
-              ? '本币'
-              : '系统';
-        const sourceColor =
-          r.exchangeRateSource === 'MANUAL' ? 'purple' : 'default';
+        const meta = exchangeRateSourceMeta(
+          r.exchangeRateSource,
+          r.currency,
+          r.baseCurrency,
+          '该发票包含不同汇率的账单费用，此处为加权参考汇率',
+        );
+        const tag = meta ? (
+          <Tag color={meta.color} style={{ margin: 0, fontSize: 10 }}>
+            {meta.label}
+          </Tag>
+        ) : null;
         return (
           <Space size={4}>
             <span>{trimDecimal(r.exchangeRate)}</span>
-            <Tag color={sourceColor} style={{ margin: 0, fontSize: 10 }}>
-              {sourceLabel}
-            </Tag>
+            {tag && meta?.tooltip ? (
+              <Tooltip title={meta.tooltip}>{tag}</Tooltip>
+            ) : (
+              tag
+            )}
           </Space>
         );
       },

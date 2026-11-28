@@ -409,6 +409,8 @@ func (uc *FinanceInvoiceUsecase) buildRegistrationInvoices(ctx context.Context, 
 		}
 		id := uuid.Must(uuid.NewV7())
 		inv := &FinanceInvoice{ID: id, OrganizationID: org, InvoiceProfileID: &r.InvoiceProfileID, Direction: first.Direction, Status: FinanceInvoiceIssued, InvoiceType: r.InvoiceType, SettlementPartyID: first.SettlementPartyID, SettlementPartyName: first.SettlementPartyName, Currency: first.Currency, BaseCurrency: first.BaseCurrency, InvoiceTitle: profile.InvoiceTitle, TaxpayerIdentificationNo: profile.TaxpayerIdentificationNo, RegisteredAddress: profile.RegisteredAddress, RegisteredPhone: profile.RegisteredPhone, BankName: profile.BankName, BankAccount: profile.BankAccount, TaxInvoiceNo: &r.TaxInvoiceNo, InvoiceDate: &r.InvoiceDate, Note: r.Note, Version: 1, TotalAmount: r.TotalAmount}
+		allocatedLines := make([]*FinanceBillLine, 0)
+		baseTotal := decimal.Zero
 		for _, a := range r.Allocations {
 			b := byID[a.BillID]
 			if b == nil || b.OrganizationID != org {
@@ -424,13 +426,21 @@ func (uc *FinanceInvoiceUsecase) buildRegistrationInvoices(ctx context.Context, 
 			}
 			for _, f := range a.Fees {
 				l := lineMap[f.OrderFeeID]
-				if l == nil || !l.Active {
+				if l == nil || !l.Active || !l.TotalAmount.IsPositive() || !l.ExchangeRate.IsPositive() || !l.BaseCurrencyAmount.IsPositive() {
 					return nil, invoiceRegistrationError(ErrFinanceInvoiceBillInvalid, recordIndex)
 				}
 				if f.Amount.GreaterThan(remaining[l.ID]) {
 					return nil, invoiceRegistrationError(ErrFinanceInvoiceAllocationExceeded, recordIndex)
 				}
 				remaining[l.ID] = remaining[l.ID].Sub(f.Amount)
+				var allocBase decimal.Decimal
+				if f.Amount.Equal(l.TotalAmount) {
+					allocBase = l.BaseCurrencyAmount
+				} else {
+					allocBase = l.BaseCurrencyAmount.Mul(f.Amount).Div(l.TotalAmount).RoundBank(8)
+				}
+				baseTotal = baseTotal.Add(allocBase)
+				allocatedLines = append(allocatedLines, l)
 				rate := l.TaxRate
 				allocation := &FinanceInvoiceFeeAllocation{ID: uuid.Must(uuid.NewV7()), InvoiceID: id, InvoiceBillID: link.ID, BillID: b.ID, BillLineID: l.ID, OrderFeeID: l.OrderFeeID, FeeCode: l.FeeCode, FeeName: l.FeeName, Currency: l.Currency, SourceTaxRate: rate, Amount: f.Amount, TaxAmount: f.TaxAmount, NetAmount: f.Amount.Sub(f.TaxAmount)}
 				link.SourceFeeIDs = append(link.SourceFeeIDs, f.OrderFeeID)
@@ -451,19 +461,82 @@ func (uc *FinanceInvoiceUsecase) buildRegistrationInvoices(ctx context.Context, 
 				return nil, invoiceRegistrationError(err, recordIndex)
 			}
 		}
-		resolved, err := uc.exchangeRate.ResolveRate(ctx, org, inv.Direction, inv.Currency, r.InvoiceDate)
-		if err != nil {
+		if err := deriveInvoiceHeaderExchangeRate(inv, allocatedLines, baseTotal); err != nil {
 			return nil, invoiceRegistrationError(err, recordIndex)
 		}
-		inv.ExchangeRate = &resolved.Rate
-		inv.ExchangeRateSource = &resolved.Source
-		inv.ExchangeRateDate = &resolved.Date
-		inv.ExchangeRateSettingID = resolved.SettingID
-		amount := inv.TotalAmount.Mul(resolved.Rate).RoundBank(8)
-		inv.BaseCurrencyAmount = &amount
 		out = append(out, inv)
 	}
 	return out, nil
+}
+
+// deriveInvoiceHeaderExchangeRate 根据来源账单行快照汇总发票本位币金额并推导表头汇率摘要：
+// 所有涉及账单行汇率相等时直接沿用，多汇率合开时以「本位币合计 / 发票原币总额」计算 4 位加权参考汇率、
+// 来源置为 DERIVED，汇率日期与设置 ID 置空。
+func deriveInvoiceHeaderExchangeRate(inv *FinanceInvoice, lines []*FinanceBillLine, baseTotal decimal.Decimal) error {
+	if inv == nil || len(lines) == 0 || !inv.TotalAmount.IsPositive() {
+		return ErrFinanceInvoiceInvalidArgument
+	}
+	baseTotal = baseTotal.RoundBank(8)
+	if !baseTotal.IsPositive() {
+		return ErrFinanceInvoiceBillInvalid
+	}
+	firstRate := lines[0].ExchangeRate
+	allRatesEqual := true
+	for _, line := range lines[1:] {
+		if !line.ExchangeRate.Equal(firstRate) {
+			allRatesEqual = false
+			break
+		}
+	}
+	var rate decimal.Decimal
+	var source string
+	var rateDate *string
+	var settingID *uuid.UUID
+	if !allRatesEqual {
+		weighted := baseTotal.Div(inv.TotalAmount).RoundBank(4)
+		if !weighted.IsPositive() {
+			weighted = baseTotal.Div(inv.TotalAmount).RoundBank(8)
+		}
+		rate = weighted
+		source = ExchangeRateSourceDerived
+	} else {
+		rate = firstRate
+		firstSource := lines[0].ExchangeRateSource
+		firstDate := lines[0].ExchangeRateDate
+		firstSetting := lines[0].ExchangeRateSettingID
+		sameSource := firstSource != ""
+		sameDate := firstDate != ""
+		sameSetting := true
+		for _, line := range lines[1:] {
+			if line.ExchangeRateSource != firstSource {
+				sameSource = false
+			}
+			if line.ExchangeRateDate != firstDate {
+				sameDate = false
+			}
+			if !uuidPointersEqual(line.ExchangeRateSettingID, firstSetting) {
+				sameSetting = false
+			}
+		}
+		if sameSource {
+			source = firstSource
+		} else {
+			source = ExchangeRateSourceDerived
+		}
+		if sameDate {
+			d := firstDate
+			rateDate = &d
+		}
+		if sameSetting {
+			settingID = firstSetting
+		}
+	}
+	inv.ExchangeRate = &rate
+	inv.ExchangeRateSource = &source
+	inv.ExchangeRateDate = rateDate
+	inv.ExchangeRateSettingID = settingID
+	inv.BaseCurrencyAmount = &baseTotal
+	return nil
 }
 
 // 附带项位置属于调用上下文，复制领域错误后附元数据，禁止修改共享错误常量。

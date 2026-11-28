@@ -265,7 +265,7 @@ func resolveMonthlyCNYRate(ctx context.Context, c *ent.Client, org uuid.UUID, ba
 		return decimal.Zero, err
 	}
 	if !found || !rate.IsPositive() {
-		return decimal.Zero, biz.ErrExchangeRateMissing
+		return decimal.Zero, biz.NewExchangeRateMissingForScene("CNY", date, biz.OrderFeeReceivable, biz.ExchangeRateMissingSceneCommission)
 	}
 	return decimal.NewFromInt(1).DivRound(rate, 8), nil
 }

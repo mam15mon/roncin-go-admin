@@ -340,7 +340,7 @@ func (s *SettlementService) CreateBillBatch(ctx context.Context, request *v1.Cre
 }
 
 // billBatchGroupPublicMetadataKeys 与 HTTP 错误响应的公开键口径一致，仅放行缺汇率提示。
-var billBatchGroupPublicMetadataKeys = []string{"currency", "week_start", "direction"}
+var billBatchGroupPublicMetadataKeys = []string{"scene", "currency", "week_start", "direction"}
 
 // billBatchGroupErrorToAPI 把单组失败转换为响应体错误；未知内部错误不透出原始文本。
 func billBatchGroupErrorToAPI(err error) *v1.BillBatchGroupError {

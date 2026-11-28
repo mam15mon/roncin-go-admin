@@ -299,6 +299,9 @@ func (r *financeBillRepo) Delete(ctx context.Context, organizationIDs []uuid.UUI
 		if err := deleteFinanceBillRows(ctx, client, id, lineIDs); err != nil {
 			return err
 		}
+		if err := refreshReleasedFeeRates(ctx, tx, item.OrganizationID, actorID, feeIDs, "BILL_DELETED"); err != nil {
+			return err
+		}
 		released = len(feeIDs)
 		return writeAudit(ctx, tx.AuditLog, audit)
 	}); err != nil {

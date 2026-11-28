@@ -753,7 +753,8 @@ func TestFinanceBillFeeUpdatePostgres(t *testing.T) {
 			t.Fatalf("费用自身汇率应已联动为 7.3: %v（%v）", extraFee, err)
 		}
 
-		// 增删先获锁：联动等待订单锁后执行，未受保护的已建账费用汇率照常联动，账单行与头快照不变。
+		// 增删先获锁：联动等待订单锁后执行，已建账费用汇率保持冻结不变，账单行与头快照不变；
+		// 随后从账单移出该费用，刚释放费用自动补刷为订单当前航期（oldETD -> 7.1235）汇率。
 		third := f.fee(billFeeSpec{key: "third", currency: "USD", rate: "7.3", total: "1"})
 		held := f.holdBillFeeUpdate(bill.ID, 2, []uuid.UUID{third}, nil)
 		held.waitLocked(t)
@@ -774,8 +775,16 @@ func TestFinanceBillFeeUpdatePostgres(t *testing.T) {
 			t.Fatalf("账单本位币不应随后续费用联动改写: got=%s want=%s", head.BaseCurrencyAmount, wantBaseAfterThird)
 		}
 		thirdFee, err := data.db.OrderFee.Get(f.ctx, third)
+		if err != nil || !decimal.RequireFromString(thirdFee.ExchangeRate).Equal(decimal.RequireFromString("7.3")) {
+			t.Fatalf("已建账费用改航期时应保持冻结: %v（%v）", thirdFee, err)
+		}
+		if _, err := f.update(bill.ID, 3, nil, []uuid.UUID{third}); err != nil {
+			t.Fatalf("从账单移出费用并补刷失败: %v", err)
+		}
+		f.requireBillConsistent(bill.ID, base, extra)
+		thirdFee, err = data.db.OrderFee.Get(f.ctx, third)
 		if err != nil || !decimal.RequireFromString(thirdFee.ExchangeRate).Equal(decimal.RequireFromString("7.1235")) {
-			t.Fatalf("已建账未受保护费用应随日期联动: %v（%v）", thirdFee, err)
+			t.Fatalf("移出账单释放后应自动补刷为当前航期汇率 7.1235: %v（%v）", thirdFee, err)
 		}
 	})
 }

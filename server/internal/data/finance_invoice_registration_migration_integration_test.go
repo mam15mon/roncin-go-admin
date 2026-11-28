@@ -18,7 +18,7 @@ func oldRegistrationInvoice(t *testing.T, d *Data, f *financeInvoicePostgresFixt
 	t.Helper()
 	ctx := context.Background()
 	bill := f.createConfirmedBill("legacy-" + status)
-	line := d.db.FinanceBillLine.Query().Where(financebillline.BillIDEQ(bill.ID)).OnlyX(ctx)
+	line := d.db.FinanceBillLine.Query().Where(financebillline.BillIDEQ(bill.ID)).Select(financebillline.FieldID, financebillline.FieldOrderFeeID).OnlyX(ctx)
 	invoiceID, linkID := uuid.New(), uuid.New()
 	sourceIDs, err := json.Marshal([]uuid.UUID{line.OrderFeeID})
 	if err != nil {
@@ -43,7 +43,7 @@ func TestFinanceInvoiceRegistrationMigrationPostgres(t *testing.T) {
 		ctx := context.Background()
 		issued, _, _ := oldRegistrationInvoice(t, d, f, "ISSUED")
 		cancelled, zeroLine, _ := oldRegistrationInvoice(t, d, f, "CANCELLED")
-		if err := d.db.FinanceBillLine.UpdateOneID(zeroLine).SetTaxRate("0").Exec(ctx); err != nil {
+		if _, err := d.sqlDB.ExecContext(ctx, `UPDATE finance_bill_lines SET tax_rate = '0' WHERE id = $1`, zeroLine); err != nil {
 			t.Fatal(err)
 		}
 		if err := migration.Apply(ctx, d.sqlDB, filepath.Join("..", "..", "migrations")); err != nil {
@@ -80,7 +80,7 @@ func TestFinanceInvoiceRegistrationMigrationPostgres(t *testing.T) {
 			}
 			invoice, line, fee := oldRegistrationInvoice(t, d, f, status)
 			if status == "CANCELLED" {
-				if err := d.db.FinanceBillLine.UpdateOneID(line).SetActive(false).Exec(ctx); err != nil {
+				if _, err := d.sqlDB.ExecContext(ctx, `UPDATE finance_bill_lines SET active = false WHERE id = $1`, line); err != nil {
 					t.Fatal(err)
 				}
 				if err := d.db.OrderFee.DeleteOneID(fee).Exec(ctx); err != nil {

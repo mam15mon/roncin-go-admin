@@ -44,4 +44,43 @@ describe('发票详情状态', () => {
     expect(screen.getByText('线下票据已作废')).toBeInTheDocument();
     await act(async () => {});
   });
+
+  it('同币种 SYSTEM 发票展示本币标签，多日期 DERIVED 不回退开票日期', async () => {
+    const { rerender } = renderWithApp(
+      <InvoiceDetailModal
+        detail={{
+          ...detail,
+          status: FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED,
+          currency: 'CNY',
+          baseCurrency: 'CNY',
+          exchangeRate: '1.00000000',
+          exchangeRateSource: 'SYSTEM',
+          invoiceDate: '2026-11-28',
+        }}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('本币')).toBeInTheDocument();
+    expect(screen.queryByText('系统')).not.toBeInTheDocument();
+    // exchangeRateDate 缺失时仅保留「开票日期」一处显示，不再静默回退到「汇率生效日期」
+    expect(screen.getAllByText('2026-11-28')).toHaveLength(1);
+
+    rerender(
+      <InvoiceDetailModal
+        detail={{
+          ...detail,
+          status: FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED,
+          currency: 'USD',
+          baseCurrency: 'CNY',
+          exchangeRate: '7.13330000',
+          exchangeRateSource: 'DERIVED',
+          invoiceDate: '2026-11-28',
+        }}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('加权')).toBeInTheDocument();
+    expect(screen.getByText('按来源明细（多日期）')).toBeInTheDocument();
+    await act(async () => {});
+  });
 });

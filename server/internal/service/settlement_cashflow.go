@@ -82,14 +82,8 @@ func (s *SettlementService) CreateCashflow(ctx context.Context, r *v1.CreateCash
 		}
 		rateOverride = &rate
 	}
-	canOverrideRate := false
-	if rateOverride != nil {
-		overrideOrganizationIDs, overrideScopeErr := organizationIDsForPermission(p, access.FinanceExchangeRateUpdate, true)
-		if overrideScopeErr != nil || !uuidIn(organizationID, overrideOrganizationIDs) {
-			return nil, biz.ErrPermissionDenied
-		}
-		canOverrideRate = true
-	}
+	// 具备收付流水创建权限即可按银行水单手填实际结算汇率，不再额外绑定周汇率维护权限。
+	canOverrideRate := true
 	x, e := s.cashflowUsecase.Create(ctx, organizationID, p.UserID, biz.CreateFinanceCashflowInput{Direction: biz.OrderFeeDirection(strings.ToUpper(r.GetDirection())), SettlementPartyID: party, Currency: r.GetCurrency(), Amount: amount, ExchangeRateOverride: rateOverride, BaseCurrency: r.GetBaseCurrency(), TransactionDate: r.GetTransactionDate(), OurAccount: r.GetOurAccount(), CounterpartyAccount: r.CounterpartyAccount, PaymentMethod: r.GetPaymentMethod(), BankReferenceNo: r.BankReferenceNo, Note: r.Note, IdempotencyKey: r.GetIdempotencyKey()}, canOverrideRate)
 	if e != nil {
 		return nil, e

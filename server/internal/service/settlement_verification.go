@@ -181,10 +181,6 @@ func (s *SettlementService) CreateVerification(ctx context.Context, r *v1.Create
 			if err != nil {
 				return nil, biz.ErrFinanceCashflowInvalidArgument
 			}
-			ids, err := organizationIDsForPermission(p, access.FinanceExchangeRateUpdate, true)
-			if err != nil || !uuidIn(organizationID, ids) {
-				return nil, biz.ErrPermissionDenied
-			}
 			rate = &rawRate
 		}
 		result, err := s.verificationUsecase.CreateWithCashflow(ctx, organizationID, p.UserID, input, biz.CreateFinanceCashflowInput{

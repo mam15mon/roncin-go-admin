@@ -108,7 +108,7 @@ func billBatchOperationPermissions(principal *biz.Principal, org uuid.UUID) biz.
 	}
 	return biz.FinanceBillBatchOperationPermissions{
 		RegisterInvoices: allowed(access.FinanceInvoiceCreate), CreateVerifications: allowed(access.FinanceVerificationCreate),
-		CreateCashflows: allowed(access.FinanceCashflowCreate), OverrideCashflowRate: allowed(access.FinanceExchangeRateUpdate),
+		CreateCashflows: allowed(access.FinanceCashflowCreate), OverrideCashflowRate: allowed(access.FinanceCashflowCreate),
 	}
 }
 

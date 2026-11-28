@@ -36,6 +36,7 @@ import {
   mapMatchedSummary,
   useLedgerSelectionScope,
 } from '@/features/finance/ledger-summary';
+import { exchangeRateSourceMeta } from '@/features/finance/rate-source';
 import { searchFinanceSettlementPartnerOptions } from '@/features/finance/settlement-party-options';
 import {
   VerificationWorkbench,
@@ -94,6 +95,8 @@ const decimalRule = {
   pattern: /^(0|[1-9][0-9]{0,19})(\.[0-9]{1,8})?$/,
   message: '请输入大于 0 且最多 8 位小数的金额',
 };
+
+const exchangeRatePattern = /^(0|[1-9][0-9]{0,9})(\.[0-9]{1,4})?$/;
 
 const filterFields: FilterSettingsField[] = [
   { name: 'keyword', label: '综合搜索', defaultVisible: true },
@@ -351,20 +354,19 @@ export default function FinanceCashflowsPage() {
       search: false,
       render: (_, r) => {
         if (!r.exchangeRate) return '-';
-        const sourceLabel =
-          r.exchangeRateSource === 'MANUAL'
-            ? '手工'
-            : r.exchangeRateSource === 'BASE_CURRENCY'
-              ? '本币'
-              : '系统';
-        const sourceColor =
-          r.exchangeRateSource === 'MANUAL' ? 'purple' : 'default';
+        const meta = exchangeRateSourceMeta(
+          r.exchangeRateSource,
+          r.currency,
+          r.baseCurrency,
+        );
         return (
           <Space size={4}>
             <span>{trimDecimal(r.exchangeRate)}</span>
-            <Tag color={sourceColor} style={{ margin: 0, fontSize: 10 }}>
-              {sourceLabel}
-            </Tag>
+            {meta && (
+              <Tag color={meta.color} style={{ margin: 0, fontSize: 10 }}>
+                {meta.label}
+              </Tag>
+            )}
           </Space>
         );
       },
@@ -761,27 +763,26 @@ export default function FinanceCashflowsPage() {
           label="发生金额"
           rules={[{ required: true }, decimalRule]}
         />
-        {access.canUpdateExchangeRates && (
-          <ProFormText
-            name="exchangeRate"
-            label="结算汇率（可选）"
-            placeholder="留空按交易日期匹配本公司周汇率"
-            extra="手动输入的汇率仅用于本笔流水，不修改公司周汇率"
-            rules={[
-              {
-                validator: (_, val) => {
-                  if (!val) return Promise.resolve();
-                  if (!decimalRule.pattern.test(val)) {
-                    return Promise.reject(
-                      new Error('请输入大于 0 且最多 8 位小数的汇率'),
-                    );
-                  }
-                  return Promise.resolve();
-                },
+        <ProFormText
+          name="exchangeRate"
+          label="结算汇率（可选）"
+          placeholder="留空按交易日期匹配本公司周汇率，或手填银行实际汇率"
+          extra="留空默认按交易日期取公司周汇率；如按银行水单折算，可直接填写实际汇率（最多 4 位小数）"
+          rules={[
+            {
+              validator: (_, val) => {
+                const text = String(val ?? '').trim();
+                if (!text) return Promise.resolve();
+                if (!exchangeRatePattern.test(text) || Number(text) <= 0) {
+                  return Promise.reject(
+                    new Error('请输入大于 0 且最多 4 位小数的汇率'),
+                  );
+                }
+                return Promise.resolve();
               },
-            ]}
-          />
-        )}
+            },
+          ]}
+        />
         <ProFormDatePicker
           name="transactionDate"
           label="交易日期"

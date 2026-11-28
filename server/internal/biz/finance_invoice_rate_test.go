@@ -18,60 +18,135 @@ func (s *invoiceRegistrationProfileStub) LoadInvoiceProfile(context.Context, uui
 	return s.profile, nil
 }
 
-type invoiceDirectionRateRepoStub struct {
+type invoiceForbiddenRateRepoStub struct {
 	exchangeRateRepoStub
-	direction OrderFeeDirection
+	called bool
 }
 
-func (s *invoiceDirectionRateRepoStub) ResolveRate(_ context.Context, _ uuid.UUID, direction OrderFeeDirection, _, _, _ string) (ResolvedRate, error) {
-	s.direction = direction
-	if s.resolveErr != nil {
-		return ResolvedRate{}, s.resolveErr
-	}
-	rate := decimal.RequireFromString("7.2")
-	if direction == OrderFeePayable {
-		rate = decimal.NewFromInt(7)
-	}
-	return ResolvedRate{Rate: rate, Source: ExchangeRateSourceWeekly}, nil
+func (s *invoiceForbiddenRateRepoStub) ResolveRate(_ context.Context, _ uuid.UUID, _ OrderFeeDirection, _, _, _ string) (ResolvedRate, error) {
+	s.called = true
+	return ResolvedRate{}, ErrExchangeRateMissing
 }
 
-func TestInvoiceRegistrationResolvesRateByBillDirection(t *testing.T) {
-	for _, direction := range []OrderFeeDirection{OrderFeeReceivable, OrderFeePayable} {
-		for _, missing := range []bool{false, true} {
-			t.Run(string(direction)+map[bool]string{true: "缺汇率"}[missing], func(t *testing.T) {
-				org, party, profileID, feeID, lineID := uuid.New(), uuid.New(), uuid.New(), uuid.New(), uuid.New()
-				repo := &invoiceRegistrationProfileStub{profile: &PartnerInvoiceProfile{ID: profileID, InvoiceTitle: "测试抬头", TaxpayerIdentificationNo: "TAX", Enabled: true}}
-				rates := &invoiceDirectionRateRepoStub{exchangeRateRepoStub: exchangeRateRepoStub{rateContext: &ExchangeRateContext{OwnerOrganizationID: org, BaseCurrency: "CNY"}}}
-				if missing {
-					rates.resolveErr = ErrExchangeRateMissing
+func TestInvoiceRegistrationInheritsBillLineRatesAndSupportsMultiRateDerived(t *testing.T) {
+	org, party, profileID := uuid.New(), uuid.New(), uuid.New()
+	settingA, settingB := uuid.New(), uuid.New()
+	repo := &invoiceRegistrationProfileStub{profile: &PartnerInvoiceProfile{ID: profileID, InvoiceTitle: "测试抬头", TaxpayerIdentificationNo: "TAX", Enabled: true}}
+	rates := &invoiceForbiddenRateRepoStub{exchangeRateRepoStub: exchangeRateRepoStub{rateContext: &ExchangeRateContext{OwnerOrganizationID: org, BaseCurrency: "CNY"}}}
+	uc := NewFinanceInvoiceUsecase(repo, NewOrderConfigUsecase(orderConfigNumberStub{}), NewExchangeRateUsecase(rates, nil), nil)
+
+	t.Run("单汇率账单直接继承汇率且不按开票日查周汇率", func(t *testing.T) {
+		for _, tc := range []struct {
+			name      string
+			direction OrderFeeDirection
+			rate      string
+			source    string
+			rateDate  string
+			setting   *uuid.UUID
+		}{
+			{"应收周汇率", OrderFeeReceivable, "7.2", ExchangeRateSourceWeekly, "2026-09-10", &settingA},
+			{"应付手工汇率", OrderFeePayable, "6.95", ExchangeRateSourceManual, "2026-09-12", nil},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				feeID, lineID := uuid.New(), uuid.New()
+				rate := decimal.RequireFromString(tc.rate)
+				total := decimal.NewFromInt(100)
+				bill := &FinanceBill{
+					ID: uuid.New(), OrganizationID: org, Direction: tc.direction, SettlementPartyID: party,
+					Currency: "USD", BaseCurrency: "CNY",
+					Lines: []*FinanceBillLine{{
+						ID: lineID, OrderFeeID: feeID, Active: true, Currency: "USD", BaseCurrency: "CNY",
+						TotalAmount: total, ExchangeRate: rate, ExchangeRateSource: tc.source,
+						ExchangeRateDate: tc.rateDate, ExchangeRateSettingID: tc.setting,
+						BaseCurrencyAmount: total.Mul(rate).RoundBank(8),
+					}},
 				}
-				uc := NewFinanceInvoiceUsecase(repo, NewOrderConfigUsecase(orderConfigNumberStub{}), NewExchangeRateUsecase(rates, nil), nil)
-				bill := &FinanceBill{ID: uuid.New(), OrganizationID: org, Direction: direction, SettlementPartyID: party, Currency: "USD", BaseCurrency: "CNY", Lines: []*FinanceBillLine{{ID: lineID, OrderFeeID: feeID, Active: true, TotalAmount: decimal.NewFromInt(100)}}}
-				input := FinanceInvoiceRegistrationInput{InvoiceProfileID: profileID, InvoiceType: FinanceInvoiceDigitalNormal, TaxInvoiceNo: "INV-001", InvoiceDate: "2026-11-04", TotalAmount: decimal.NewFromInt(100), Allocations: []FinanceInvoiceAllocationInput{{BillID: bill.ID, ExpectedVersion: 1, Amount: decimal.NewFromInt(100), Fees: []FinanceInvoiceFeeInput{{OrderFeeID: feeID, Amount: decimal.NewFromInt(100), TaxAmount: decimal.NewFromInt(9)}}}}}
+				// 部分开票 40 USD，开票日期在无周汇率的另一周
+				input := FinanceInvoiceRegistrationInput{
+					InvoiceProfileID: profileID, InvoiceType: FinanceInvoiceDigitalNormal,
+					TaxInvoiceNo: "INV-PART-" + string(tc.direction), InvoiceDate: "2026-11-28",
+					TotalAmount: decimal.NewFromInt(40),
+					Allocations: []FinanceInvoiceAllocationInput{{
+						BillID: bill.ID, ExpectedVersion: 1, Amount: decimal.NewFromInt(40),
+						Fees: []FinanceInvoiceFeeInput{{OrderFeeID: feeID, Amount: decimal.NewFromInt(40), TaxAmount: decimal.NewFromInt(3)}},
+					}},
+				}
 				invoices, err := uc.buildRegistrationInvoices(context.Background(), org, []FinanceInvoiceRegistrationInput{input}, []*FinanceBill{bill}, nil)
-				if missing {
-					if !errors.Is(err, ErrExchangeRateMissing) {
-						t.Fatalf("缺少方向汇率应拒绝: %v", err)
-					}
-					return
+				if err != nil {
+					t.Fatalf("应直接继承账单行汇率而不依赖开票周汇率: %v", err)
 				}
-				amount := decimal.NewFromInt(720)
-				if direction == OrderFeePayable {
-					amount = decimal.NewFromInt(700)
+				if rates.called {
+					t.Fatal("发票登记不得调用周汇率解析")
 				}
-				if err != nil || rates.direction != direction || len(invoices) != 1 || !invoices[0].BaseCurrencyAmount.Equal(amount) || !invoices[0].TaxAmount.Equal(decimal.NewFromInt(9)) {
-					t.Fatalf("登记未保留方向汇率/手填税额: %v %+v", err, invoices)
+				got := invoices[0]
+				wantBase := decimal.NewFromInt(40).Mul(rate).RoundBank(8)
+				if !got.ExchangeRate.Equal(rate) || *got.ExchangeRateSource != tc.source || *got.ExchangeRateDate != tc.rateDate ||
+					!uuidPointersEqual(got.ExchangeRateSettingID, tc.setting) || !got.BaseCurrencyAmount.Equal(wantBase) {
+					t.Fatalf("发票表头汇率快照未正确继承: %+v", got)
 				}
 			})
 		}
-	}
+	})
+
+	t.Run("多汇率合开派生DERIVED加权汇率且不要求日期", func(t *testing.T) {
+		fee1, fee2 := uuid.New(), uuid.New()
+		bill1 := &FinanceBill{
+			ID: uuid.New(), OrganizationID: org, Direction: OrderFeeReceivable, SettlementPartyID: party,
+			Currency: "USD", BaseCurrency: "CNY",
+			Lines: []*FinanceBillLine{{
+				ID: uuid.New(), OrderFeeID: fee1, Active: true, Currency: "USD", BaseCurrency: "CNY",
+				TotalAmount: decimal.NewFromInt(100), ExchangeRate: decimal.RequireFromString("7.2"),
+				ExchangeRateSource: ExchangeRateSourceWeekly, ExchangeRateDate: "2026-09-10", ExchangeRateSettingID: &settingA,
+				BaseCurrencyAmount: decimal.NewFromInt(720),
+			}},
+		}
+		bill2 := &FinanceBill{
+			ID: uuid.New(), OrganizationID: org, Direction: OrderFeeReceivable, SettlementPartyID: party,
+			Currency: "USD", BaseCurrency: "CNY",
+			Lines: []*FinanceBillLine{{
+				ID: uuid.New(), OrderFeeID: fee2, Active: true, Currency: "USD", BaseCurrency: "CNY",
+				TotalAmount: decimal.NewFromInt(50), ExchangeRate: decimal.RequireFromString("7.0"),
+				ExchangeRateSource: ExchangeRateSourceWeekly, ExchangeRateDate: "2026-09-17", ExchangeRateSettingID: &settingB,
+				BaseCurrencyAmount: decimal.NewFromInt(350),
+			}},
+		}
+		input := FinanceInvoiceRegistrationInput{
+			InvoiceProfileID: profileID, InvoiceType: FinanceInvoiceDigitalNormal,
+			TaxInvoiceNo: "INV-DERIVED", InvoiceDate: "2026-11-28", TotalAmount: decimal.NewFromInt(150),
+			Allocations: []FinanceInvoiceAllocationInput{
+				{BillID: bill1.ID, ExpectedVersion: 1, Amount: decimal.NewFromInt(100), Fees: []FinanceInvoiceFeeInput{{OrderFeeID: fee1, Amount: decimal.NewFromInt(100), TaxAmount: decimal.Zero}}},
+				{BillID: bill2.ID, ExpectedVersion: 1, Amount: decimal.NewFromInt(50), Fees: []FinanceInvoiceFeeInput{{OrderFeeID: fee2, Amount: decimal.NewFromInt(50), TaxAmount: decimal.Zero}}},
+			},
+		}
+		invoices, err := uc.buildRegistrationInvoices(context.Background(), org, []FinanceInvoiceRegistrationInput{input}, []*FinanceBill{bill1, bill2}, nil)
+		if err != nil {
+			t.Fatalf("多汇率合开失败: %v", err)
+		}
+		got := invoices[0]
+		wantBase := decimal.NewFromInt(1070)
+		wantWeighted := wantBase.Div(decimal.NewFromInt(150)).RoundBank(4)
+		if *got.ExchangeRateSource != ExchangeRateSourceDerived || !got.ExchangeRate.Equal(wantWeighted) ||
+			!got.BaseCurrencyAmount.Equal(wantBase) || got.ExchangeRateDate != nil || got.ExchangeRateSettingID != nil {
+			t.Fatalf("多汇率派生错误: rate=%v source=%v date=%v setting=%v base=%v",
+				got.ExchangeRate, got.ExchangeRateSource, got.ExchangeRateDate, got.ExchangeRateSettingID, got.BaseCurrencyAmount)
+		}
+	})
 }
 
 func TestInvoiceRevisionUsesEachOriginalProfileSnapshot(t *testing.T) {
 	org, party, profileID := uuid.New(), uuid.New(), uuid.New()
 	rate := decimal.Zero
 	makeBill := func() *FinanceBill {
-		return &FinanceBill{ID: uuid.New(), OrganizationID: org, Direction: OrderFeeReceivable, SettlementPartyID: party, Currency: "CNY", BaseCurrency: "CNY", Lines: []*FinanceBillLine{{ID: uuid.New(), OrderFeeID: uuid.New(), Active: true, TotalAmount: decimal.NewFromInt(100)}}}
+		return &FinanceBill{
+			ID: uuid.New(), OrganizationID: org, Direction: OrderFeeReceivable, SettlementPartyID: party,
+			Currency: "CNY", BaseCurrency: "CNY",
+			Lines: []*FinanceBillLine{{
+				ID: uuid.New(), OrderFeeID: uuid.New(), Active: true, Currency: "CNY", BaseCurrency: "CNY",
+				TotalAmount: decimal.NewFromInt(100), ExchangeRate: decimal.NewFromInt(1),
+				ExchangeRateSource: ExchangeRateSourceSystem, ExchangeRateDate: "2026-11-14",
+				BaseCurrencyAmount: decimal.NewFromInt(100),
+			}},
+		}
 	}
 	first, second, third := makeBill(), makeBill(), makeBill()
 	second.Lines[0].TaxRate = &rate
@@ -81,7 +156,7 @@ func TestInvoiceRevisionUsesEachOriginalProfileSnapshot(t *testing.T) {
 	old1 := &FinanceInvoice{InvoiceProfileID: &profileID, InvoiceTitle: "早期原抬头", TaxpayerIdentificationNo: "OLD-1", RecordNo: "OLD-REC-1"}
 	old2 := &FinanceInvoice{InvoiceProfileID: &profileID, InvoiceTitle: "后期原抬头", TaxpayerIdentificationNo: "OLD-2", RegisteredAddress: "原地址", RegisteredPhone: "原电话", BankName: "原银行", BankAccount: "原账号", RecordNo: "OLD-REC-2"}
 	repo := &invoiceRegistrationProfileStub{profile: &PartnerInvoiceProfile{ID: profileID, InvoiceTitle: "当前主档抬头", TaxpayerIdentificationNo: "NEW-TAX", Enabled: true}}
-	rates := &invoiceDirectionRateRepoStub{exchangeRateRepoStub: exchangeRateRepoStub{rateContext: &ExchangeRateContext{OwnerOrganizationID: org, BaseCurrency: "CNY"}}}
+	rates := &invoiceForbiddenRateRepoStub{exchangeRateRepoStub: exchangeRateRepoStub{rateContext: &ExchangeRateContext{OwnerOrganizationID: org, BaseCurrency: "CNY"}}}
 	uc := NewFinanceInvoiceUsecase(repo, NewOrderConfigUsecase(orderConfigNumberStub{}), NewExchangeRateUsecase(rates, nil), nil)
 	records := []FinanceInvoiceRegistrationInput{makeRecord(first, "N1"), makeRecord(second, "N2"), makeRecord(third, "N3")}
 	invoices, err := uc.buildRegistrationInvoices(context.Background(), org, records, []*FinanceBill{first, second, third}, []*FinanceInvoice{old1, old2, nil})

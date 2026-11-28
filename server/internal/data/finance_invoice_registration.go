@@ -402,7 +402,17 @@ func (r *financeInvoiceRepo) SaveRegistrations(ctx context.Context, org, actor u
 			inv.Version = existing.Version + 1
 			update := client.FinanceInvoice.UpdateOneID(inv.ID).SetInvoiceType(invoiceent.InvoiceType(inv.InvoiceType)).
 				SetTotalAmount(inv.TotalAmount.StringFixed(8)).SetNetAmount(inv.NetAmount.StringFixed(8)).SetTaxAmount(inv.TaxAmount.StringFixed(8)).SetBillCount(inv.BillCount).
-				SetTaxInvoiceNo(*inv.TaxInvoiceNo).SetInvoiceDate(*inv.InvoiceDate).SetExchangeRate(inv.ExchangeRate.StringFixed(8)).SetExchangeRateSource(invoiceent.ExchangeRateSource(*inv.ExchangeRateSource)).SetExchangeRateDate(*inv.ExchangeRateDate).SetNillableExchangeRateSettingID(inv.ExchangeRateSettingID).SetBaseCurrencyAmount(inv.BaseCurrencyAmount.StringFixed(8)).SetVersion(inv.Version).SetRevisionNumber(revision)
+				SetTaxInvoiceNo(*inv.TaxInvoiceNo).SetInvoiceDate(*inv.InvoiceDate).SetExchangeRate(inv.ExchangeRate.StringFixed(8)).SetExchangeRateSource(invoiceent.ExchangeRateSource(*inv.ExchangeRateSource)).SetBaseCurrencyAmount(inv.BaseCurrencyAmount.StringFixed(8)).SetVersion(inv.Version).SetRevisionNumber(revision)
+			if inv.ExchangeRateDate == nil {
+				update.ClearExchangeRateDate()
+			} else {
+				update.SetExchangeRateDate(*inv.ExchangeRateDate)
+			}
+			if inv.ExchangeRateSettingID == nil {
+				update.ClearExchangeRateSettingID()
+			} else {
+				update.SetExchangeRateSettingID(*inv.ExchangeRateSettingID)
+			}
 			if inv.Note == nil {
 				update.ClearNote()
 			} else {
@@ -416,7 +426,7 @@ func (r *financeInvoiceRepo) SaveRegistrations(ctx context.Context, org, actor u
 				SetInvoiceType(invoiceent.InvoiceType(inv.InvoiceType)).SetNillableInvoiceProfileID(inv.InvoiceProfileID).SetSettlementPartyID(inv.SettlementPartyID).SetSettlementPartyName(inv.SettlementPartyName).
 				SetInvoiceTitle(inv.InvoiceTitle).SetTaxpayerIdentificationNo(inv.TaxpayerIdentificationNo).SetRegisteredAddress(inv.RegisteredAddress).SetRegisteredPhone(inv.RegisteredPhone).SetBankName(inv.BankName).SetBankAccount(inv.BankAccount).
 				SetCurrency(inv.Currency).SetBaseCurrency(inv.BaseCurrency).SetTotalAmount(inv.TotalAmount.StringFixed(8)).SetNetAmount(inv.NetAmount.StringFixed(8)).SetTaxAmount(inv.TaxAmount.StringFixed(8)).SetBillCount(inv.BillCount).
-				SetTaxInvoiceNo(*inv.TaxInvoiceNo).SetInvoiceDate(*inv.InvoiceDate).SetExchangeRate(inv.ExchangeRate.StringFixed(8)).SetExchangeRateSource(invoiceent.ExchangeRateSource(*inv.ExchangeRateSource)).SetExchangeRateDate(*inv.ExchangeRateDate).SetNillableExchangeRateSettingID(inv.ExchangeRateSettingID).SetBaseCurrencyAmount(inv.BaseCurrencyAmount.StringFixed(8)).SetIssuedAt(now).SetIssuedBy(actor).SetNillableNote(inv.Note).SetVersion(1).SetRevisionNumber(1).Save(ctx)
+				SetTaxInvoiceNo(*inv.TaxInvoiceNo).SetInvoiceDate(*inv.InvoiceDate).SetExchangeRate(inv.ExchangeRate.StringFixed(8)).SetExchangeRateSource(invoiceent.ExchangeRateSource(*inv.ExchangeRateSource)).SetNillableExchangeRateDate(inv.ExchangeRateDate).SetNillableExchangeRateSettingID(inv.ExchangeRateSettingID).SetBaseCurrencyAmount(inv.BaseCurrencyAmount.StringFixed(8)).SetIssuedAt(now).SetIssuedBy(actor).SetNillableNote(inv.Note).SetVersion(1).SetRevisionNumber(1).Save(ctx)
 			if err != nil {
 				return nil, mapEntConstraint(err, "financeinvoice_org_tax_invoice_no", biz.ErrFinanceInvoiceTaxNoExists)
 			}

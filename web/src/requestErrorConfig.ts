@@ -48,7 +48,12 @@ const rateMissingDirectionText: Record<string, string> = {
   PAYABLE: '应付',
 };
 
-/** 缺汇率错误的补充说明：币种、目标周与方向；缺少币种或目标周时不输出。 */
+const cashflowMissingDirectionText: Record<string, string> = {
+  RECEIVABLE: '收款流水',
+  PAYABLE: '付款流水',
+};
+
+/** 缺汇率错误的补充说明：区分费用/资金流水/提成场景、币种与目标自然周；缺少币种或目标周时不输出。 */
 export function describeRateMissing(envelope?: {
   reason?: string;
   metadata?: Record<string, string>;
@@ -56,11 +61,21 @@ export function describeRateMissing(envelope?: {
   if (envelope?.reason !== financeErrorReasons.FEE_EXCHANGE_RATE_MISSING)
     return undefined;
   const {
+    scene,
     currency,
     week_start: weekStart,
     direction,
   } = envelope.metadata ?? {};
   if (!currency || !weekStart) return undefined;
+  if (scene === 'CASHFLOW') {
+    const label = direction
+      ? (cashflowMissingDirectionText[direction] ?? '资金流水')
+      : '资金流水';
+    return `${label} ${currency} 在 ${weekStart} 起的自然周未维护汇率`;
+  }
+  if (scene === 'COMMISSION') {
+    return `提成折算所需 ${currency} 在 ${weekStart} 起的自然周未维护汇率`;
+  }
   const directionText = direction
     ? (rateMissingDirectionText[direction] ?? direction)
     : undefined;

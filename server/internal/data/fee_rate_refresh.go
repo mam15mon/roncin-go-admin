@@ -14,6 +14,18 @@ import (
 	orderfeeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 )
 
+type feeRateRefreshTarget struct {
+	fee      *ent.OrderFee
+	rateDay  string
+	resolved biz.ResolvedRate
+}
+
+type feeRateLookupKey struct {
+	direction orderfeeent.Direction
+	currency  string
+	rateDay   string
+}
+
 // orderRateDayOf 把订单行投影为 biz.OrderRateDay 所需的最小订单对象。
 func orderRateDayOf(o *ent.Order) (string, error) {
 	return biz.OrderRateDay(&biz.Order{TradeDirection: biz.OrderTradeDirection(o.TradeDirection), ETD: o.Etd, ETA: o.Eta})
@@ -34,20 +46,16 @@ func orderRateDayChanged(before, after *ent.Order) bool {
 	return beforeDay != afterDay
 }
 
-// refreshFeeRatesForOrders 在订单取汇率日变化后，于同一事务内按新取值日重取可更新费用的周汇率。
+// refreshFeeRatesForOrders 在订单取汇率日变化后，于同一事务内按新取值日重取未建账系统汇率的周汇率。
 //
 // 前提：调用方已在本事务内按主键升序 FOR UPDATE 锁定 orderIDs 对应订单、通过内容门禁，
-// 且订单取汇率日期列已写入。联动只再锁费用行（订单 → 费用行升序），不锁账单、发票、核销与对冲：
-// 这些写路径均先锁 Order，持有订单锁期间不会提交新的保护事实（见 research/a1-verification.md）。
+// 且订单取汇率日期列已写入。联动只再锁费用行（订单 → 费用行升序），不锁账单、发票、核销与对冲。
 //
-// 可更新费用：来源不是 MANUAL（SYSTEM/WEEKLY/BOC_SYNC/DERIVED/INHERITED_LAST_WEEK 视为系统汇率）、
-// 当前有效（biz.IsCurrentFee）、锁内无受保护财务事实。已建账但无保护事实的费用同样更新，
-// 账单行汇率与折本币快照不动，也不改其他字段。
+// 可更新费用：来源不是 MANUAL、当前有效（未被替代、非 DECREASE 冲回）、未被有效账单行占用
+// （active = true）。已建账费用一律冻结汇率，确保费用、账单与发票本位币口径一致。
 //
 // 先解析全部目标汇率，任一缺失立即返回专用错误，此时尚未写入任何费用；调用方须让整个事务回滚，
 // 使日期与费用同成败。不需更新的费用不要求其汇率存在。
-// 写入：汇率、取值日、来源、设置 ID、折本币金额（原币金额不变）、费用 version+1、
-// 订单 fee_content_version+1，随后写审计。
 func refreshFeeRatesForOrders(ctx context.Context, tx *ent.Tx, organizationID, actorID uuid.UUID, orderIDs []uuid.UUID) error {
 	orderIDs = sortAndDeduplicateUUIDs(orderIDs)
 	if len(orderIDs) == 0 {
@@ -68,34 +76,23 @@ func refreshFeeRatesForOrders(ctx context.Context, tx *ent.Tx, organizationID, a
 	if err != nil {
 		return err
 	}
-
-	type feeTarget struct {
-		fee      *ent.OrderFee
-		rateDay  string
-		resolved biz.ResolvedRate
-	}
-	type rateKey struct {
-		direction orderfeeent.Direction
-		currency  string
-		rateDay   string
-	}
-	cache := make(map[rateKey]biz.ResolvedRate)
-	targets := make(map[uuid.UUID][]*feeTarget, len(orders))
 	orderByID := make(map[uuid.UUID]*ent.Order, len(orders))
 	for _, o := range orders {
 		orderByID[o.ID] = o
 	}
+	cache := make(map[feeRateLookupKey]biz.ResolvedRate)
+	targets := make(map[uuid.UUID][]*feeRateRefreshTarget, len(orders))
 	// 先对全部可更新费用解析目标汇率，任一缺失即整体失败；此阶段不写任何费用。
 	for _, fee := range fees {
 		if fee.ExchangeRateSource == orderfeeent.ExchangeRateSourceMANUAL ||
 			fee.SupersededByRequestID != nil || fee.EconomicEffect == orderfeeent.EconomicEffectDECREASE {
 			continue
 		}
-		protected, err := feeHasProtectedFinanceFact(ctx, tx.Client(), fee.ID)
+		billed, err := feeHasActiveBillLine(ctx, tx.Client(), fee.ID)
 		if err != nil {
 			return err
 		}
-		if protected {
+		if billed {
 			continue
 		}
 		order := orderByID[fee.OrderID]
@@ -106,18 +103,101 @@ func refreshFeeRatesForOrders(ctx context.Context, tx *ent.Tx, organizationID, a
 		if err != nil {
 			return err
 		}
-		key := rateKey{direction: fee.Direction, currency: fee.Currency, rateDay: rateDay}
-		resolved, ok := cache[key]
-		if !ok {
-			resolved, err = resolveRateWithClient(ctx, tx.Client(), organizationID, biz.OrderFeeDirection(fee.Direction), fee.Currency, rateDay)
-			if err != nil {
-				return err
-			}
-			cache[key] = resolved
+		resolved, err := resolveCachedFeeRate(ctx, tx.Client(), organizationID, fee, rateDay, cache)
+		if err != nil {
+			return err
 		}
-		targets[fee.OrderID] = append(targets[fee.OrderID], &feeTarget{fee: fee, rateDay: rateDay, resolved: resolved})
+		targets[fee.OrderID] = append(targets[fee.OrderID], &feeRateRefreshTarget{fee: fee, rateDay: rateDay, resolved: resolved})
 	}
+	return applyFeeRateRefreshTargets(ctx, tx, organizationID, actorID, orderIDs, orderByID, targets, "ORDER_RATE_DAY_CHANGED")
+}
 
+// refreshReleasedFeeRates 在删除账单或从账单移出费用释放占有后，于同一事务内对刚释放的费用检查其
+// 订单当前取汇率日：若订单已业务锁定/终止、费用为 MANUAL、已失效、或费率日期与当前取汇率日一致则跳过；
+// 若已落后于最新航期，则按最新取汇率日补刷周汇率（缺汇率时返回带元数据错误并回滚整个释放事务）。
+// 调用方须已在事务内按「订单升序 → 账单 → 费用」锁好相关订单与 feeIDs，并完成账单行释放。
+func refreshReleasedFeeRates(ctx context.Context, tx *ent.Tx, organizationID, actorID uuid.UUID, feeIDs []uuid.UUID, trigger string) error {
+	feeIDs = sortAndDeduplicateUUIDs(feeIDs)
+	if len(feeIDs) == 0 {
+		return nil
+	}
+	fees, err := tx.OrderFee.Query().
+		Where(orderfeeent.IDIn(feeIDs...)).
+		Order(orderfeeent.ByID()).
+		ForUpdate().
+		All(ctx)
+	if err != nil {
+		return err
+	}
+	orderIDSet := make([]uuid.UUID, 0, len(fees))
+	for _, fee := range fees {
+		orderIDSet = append(orderIDSet, fee.OrderID)
+	}
+	orderIDs := sortAndDeduplicateUUIDs(orderIDSet)
+	if len(orderIDs) == 0 {
+		return nil
+	}
+	orders, err := tx.Order.Query().
+		Where(orderent.OrganizationIDEQ(organizationID), orderent.IDIn(orderIDs...)).
+		Order(orderent.ByID()).
+		All(ctx)
+	if err != nil {
+		return err
+	}
+	orderByID := make(map[uuid.UUID]*ent.Order, len(orders))
+	for _, o := range orders {
+		orderByID[o.ID] = o
+	}
+	cache := make(map[feeRateLookupKey]biz.ResolvedRate)
+	targets := make(map[uuid.UUID][]*feeRateRefreshTarget, len(orderIDs))
+	for _, fee := range fees {
+		if fee.ExchangeRateSource == orderfeeent.ExchangeRateSourceMANUAL ||
+			fee.SupersededByRequestID != nil || fee.EconomicEffect == orderfeeent.EconomicEffectDECREASE {
+			continue
+		}
+		order := orderByID[fee.OrderID]
+		if order == nil || order.TerminationStatus != orderent.TerminationStatusACTIVE || order.LockedAt != nil {
+			continue
+		}
+		billed, err := feeHasActiveBillLine(ctx, tx.Client(), fee.ID)
+		if err != nil {
+			return err
+		}
+		if billed {
+			continue
+		}
+		rateDay, err := orderRateDayOf(order)
+		if err != nil {
+			// 订单未填写 ETD/ETA 时无目标航期可补刷，保留费用原快照，不阻断删账单或移出费用。
+			continue
+		}
+		// 航期未变化时不触发周汇率查询，避免历史周已停用时误阻塞账单删除。
+		if fee.ExchangeRateDate == rateDay {
+			continue
+		}
+		resolved, err := resolveCachedFeeRate(ctx, tx.Client(), organizationID, fee, rateDay, cache)
+		if err != nil {
+			return err
+		}
+		targets[fee.OrderID] = append(targets[fee.OrderID], &feeRateRefreshTarget{fee: fee, rateDay: rateDay, resolved: resolved})
+	}
+	return applyFeeRateRefreshTargets(ctx, tx, organizationID, actorID, orderIDs, orderByID, targets, trigger)
+}
+
+func resolveCachedFeeRate(ctx context.Context, client *ent.Client, organizationID uuid.UUID, fee *ent.OrderFee, rateDay string, cache map[feeRateLookupKey]biz.ResolvedRate) (biz.ResolvedRate, error) {
+	key := feeRateLookupKey{direction: fee.Direction, currency: fee.Currency, rateDay: rateDay}
+	if resolved, ok := cache[key]; ok {
+		return resolved, nil
+	}
+	resolved, err := resolveRateWithClient(ctx, client, organizationID, biz.OrderFeeDirection(fee.Direction), fee.Currency, rateDay)
+	if err != nil {
+		return biz.ResolvedRate{}, err
+	}
+	cache[key] = resolved
+	return resolved, nil
+}
+
+func applyFeeRateRefreshTargets(ctx context.Context, tx *ent.Tx, organizationID, actorID uuid.UUID, orderIDs []uuid.UUID, orderByID map[uuid.UUID]*ent.Order, targets map[uuid.UUID][]*feeRateRefreshTarget, trigger string) error {
 	for _, orderID := range orderIDs {
 		var changedFeeIDs []string
 		for _, target := range targets[orderID] {
@@ -159,9 +239,13 @@ func refreshFeeRatesForOrders(ctx context.Context, tx *ent.Tx, organizationID, a
 			return err
 		}
 		sort.Strings(changedFeeIDs)
+		var actor *uuid.UUID
+		if actorID != uuid.Nil {
+			actor = &actorID
+		}
 		audit := &biz.AuditEvent{
 			OrganizationID: &organizationID,
-			UserID:         &actorID,
+			UserID:         actor,
 			Action:         "order.fee.exchange_rate_refresh",
 			Result:         "success",
 			ResourceType:   "order",
@@ -172,7 +256,7 @@ func refreshFeeRatesForOrders(ctx context.Context, tx *ent.Tx, organizationID, a
 				"rate_day":  targets[orderID][0].rateDay,
 				"fee.ids":   strings.Join(changedFeeIDs, ","),
 				"fee.count": decimal.NewFromInt(int64(len(changedFeeIDs))).String(),
-				"trigger":   "ORDER_RATE_DAY_CHANGED",
+				"trigger":   trigger,
 			},
 		}
 		if err := writeAudit(ctx, tx.AuditLog, audit); err != nil {

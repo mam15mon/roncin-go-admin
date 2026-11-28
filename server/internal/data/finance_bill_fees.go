@@ -283,6 +283,15 @@ func (r *financeBillRepo) UpdateFees(ctx context.Context, organizationIDs []uuid
 		if affected != len(changedFeeIDs) {
 			return biz.ErrFinanceBillFeeInvalid
 		}
+		if len(input.RemoveFeeIDs) > 0 {
+			var actorID uuid.UUID
+			if audit != nil && audit.UserID != nil {
+				actorID = *audit.UserID
+			}
+			if err := refreshReleasedFeeRates(ctx, tx, organizationID, actorID, input.RemoveFeeIDs, "BILL_FEE_REMOVED"); err != nil {
+				return err
+			}
+		}
 
 		return writeAudit(ctx, tx.AuditLog, audit)
 	})

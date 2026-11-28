@@ -533,9 +533,9 @@ func TestBillBatchGroupErrorHidesUnknownErrors(t *testing.T) {
 	if unknown.GetReason() != "FINANCE_BILL_BATCH_GROUP_FAILED" || strings.Contains(unknown.GetMessage(), "pq") || unknown.GetMetadata() != nil {
 		t.Fatalf("未知错误不得透出内部文本: %#v", unknown)
 	}
-	rate := biz.ErrExchangeRateMissingForDate.WithMetadata(map[string]string{"currency": "USD", "week_start": "2026-09-07", "direction": "RECEIVABLE", "internal": "x"})
+	rate := biz.ErrExchangeRateMissingForDate.WithMetadata(map[string]string{"scene": "CASHFLOW", "currency": "USD", "week_start": "2026-09-07", "direction": "RECEIVABLE", "internal": "x"})
 	missing := billBatchGroupErrorToAPI(rate)
-	if missing.GetReason() == "" || missing.GetMetadata()["currency"] != "USD" || missing.GetMetadata()["internal"] != "" {
+	if missing.GetReason() == "" || missing.GetMetadata()["scene"] != "CASHFLOW" || missing.GetMetadata()["currency"] != "USD" || missing.GetMetadata()["internal"] != "" {
 		t.Fatalf("缺汇率组错误应保留公开元数据: %#v", missing)
 	}
 }

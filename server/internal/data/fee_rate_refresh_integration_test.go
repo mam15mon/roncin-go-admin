@@ -230,23 +230,78 @@ func TestFeeRateRefreshMatrixPostgres(t *testing.T) {
 		}
 	})
 
-	t.Run("已建账但无财务事实更新费用而账单行不动", func(t *testing.T) {
+	t.Run("已建账费用改航期冻结汇率且释放后按当前航期补刷", func(t *testing.T) {
 		orderID := e.newOrder("billed", orderent.TradeDirectionExport, rateRefreshW1, "")
 		fee := e.addFee(orderID, "billed", orderfeeent.DirectionRECEIVABLE, "USD", "100", "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10")
-		billFee(orderID, "billed", fee)
+		bill := billFee(orderID, "billed", fee)
+		// 改 ETD 到 W2 甚至缺汇率周 W3，已建账费用一律冻结且不阻塞改航期。
+		if err := e.changeDates(orderID, rateRefreshW3, ""); err != nil {
+			t.Fatalf("已建账费用应冻结且不被新周缺汇率阻塞: %v", err)
+		}
+		e.expectFee("已建账在W3下冻结", fee.ID, "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10", "680", 1)
+		expectLine(fee.ID)
+
+		// 删账单释放时若订单当前航期 W3 缺周汇率，整笔删除回滚并携带缺汇率元数据。
+		billRepo := NewFinanceBillRepo(data)
+		_, err := billRepo.Delete(ctx, []uuid.UUID{f.organizationID}, bill.ID, f.actorID, bill.Version, &biz.AuditEvent{OrganizationID: &f.organizationID, UserID: &f.actorID, Action: "finance.bill.delete", Result: "success", ResourceType: "finance_bill", ResourceID: bill.ID.String()})
+		if !errors.Is(err, biz.ErrExchangeRateMissing) {
+			t.Fatalf("释放时新航期缺汇率应回滚并报错: %v", err)
+		}
+		if meta := kratoserrors.FromError(err).Metadata; meta["currency"] != "USD" || meta["week_start"] != "2026-09-21" || meta["direction"] != "RECEIVABLE" {
+			t.Fatalf("缺汇率元数据不正确: %v", meta)
+		}
+		if _, getErr := data.db.FinanceBill.Get(ctx, bill.ID); getErr != nil {
+			t.Fatalf("回滚后账单必须仍存在: %v", getErr)
+		}
+
+		// 航期改到有汇率的 W2，删账单后刚释放费用自动补刷为 W2 汇率并写入审计。
 		if err := e.changeDates(orderID, rateRefreshW2, ""); err != nil {
 			t.Fatal(err)
 		}
-		e.expectFee("已建账无事实", fee.ID, "7.0", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-15", "700", 2)
-		expectLine(fee.ID)
+		e.expectFee("仍已建账继续冻结", fee.ID, "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10", "680", 1)
+		beforeOrder := e.order(orderID)
+		if _, err := billRepo.Delete(ctx, []uuid.UUID{f.organizationID}, bill.ID, f.actorID, bill.Version, &biz.AuditEvent{OrganizationID: &f.organizationID, UserID: &f.actorID, Action: "finance.bill.delete", Result: "success", ResourceType: "finance_bill", ResourceID: bill.ID.String()}); err != nil {
+			t.Fatalf("删账单并补刷费用失败: %v", err)
+		}
+		e.expectFee("删账单释放后自动补刷W2", fee.ID, "7.0", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-15", "700", 3)
+		if afterOrder := e.order(orderID); afterOrder.FeeContentVersion != beforeOrder.FeeContentVersion+1 {
+			t.Fatalf("释放补刷应递增订单费用版本: %d->%d", beforeOrder.FeeContentVersion, afterOrder.FeeContentVersion)
+		}
+		if e.refreshAuditCount(orderID) != 1 {
+			t.Fatal("删账单释放补刷应写入一次汇率联动审计")
+		}
+
+		// 手工汇率与航期未变费用删账单时保留原快照。
+		manualOrderID := e.newOrder("billed-manual", orderent.TradeDirectionExport, rateRefreshW1, "")
+		manualFee := e.addFee(manualOrderID, "billed-m", orderfeeent.DirectionRECEIVABLE, "USD", "50", "7.5", orderfeeent.ExchangeRateSourceMANUAL, "2026-09-10")
+		sameDayFee := e.addFee(manualOrderID, "billed-same", orderfeeent.DirectionRECEIVABLE, "USD", "20", "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10")
+		mBill := billFee(manualOrderID, "billed-m", manualFee)
+		if _, err := data.db.FinanceBillLine.Create().
+			SetBillID(mBill.ID).SetOrderFeeID(sameDayFee.ID).SetOrderID(manualOrderID).SetOrderNo("RR-billed-m").
+			SetFeeCode("OCEAN_FREIGHT").SetFeeName("海运费").SetQuantity("1.0000").SetUnitPrice("20.0000").
+			SetTotalAmount("20.00000000").SetNetAmount("20.00000000").SetTaxAmount("0.00000000").
+			SetCurrency("CNY").SetExchangeRate("1.00000000").SetBaseCurrency("CNY").SetBaseCurrencyAmount("20.00000000").
+			SetActive(true).Save(ctx); err != nil {
+			t.Fatal(err)
+		}
+		// 仅 manualOrder 上的 manualFee 经历改期；验证删账单后 manual 保留且不会对 sameDayFee 多余重算。
+		if _, err := billRepo.Delete(ctx, []uuid.UUID{f.organizationID}, mBill.ID, f.actorID, mBill.Version, &biz.AuditEvent{OrganizationID: &f.organizationID, UserID: &f.actorID, Action: "finance.bill.delete", Result: "success", ResourceType: "finance_bill", ResourceID: mBill.ID.String()}); err != nil {
+			t.Fatalf("航期未变与手工汇率删账单失败: %v", err)
+		}
+		e.expectFee("手工汇率释放保留", manualFee.ID, "7.5", orderfeeent.ExchangeRateSourceMANUAL, "2026-09-10", "375", 2)
+		e.expectFee("同日费用释放不改汇率", sameDayFee.ID, "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10", "136", 2)
+		if e.refreshAuditCount(manualOrderID) != 0 {
+			t.Fatal("无需补刷时不应写多余联动审计")
+		}
 	})
 
-	t.Run("发票核销对冲保护的费用保留", func(t *testing.T) {
+	t.Run("已建账全部费用冻结而同单未建账费用联动", func(t *testing.T) {
 		orderID := e.newOrder("protected", orderent.TradeDirectionExport, rateRefreshW1, "")
 		invoiced := e.addFee(orderID, "p-inv", orderfeeent.DirectionRECEIVABLE, "USD", "100", "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10")
 		verified := e.addFee(orderID, "p-ver", orderfeeent.DirectionRECEIVABLE, "USD", "100", "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10")
 		netted := e.addFee(orderID, "p-net", orderfeeent.DirectionRECEIVABLE, "USD", "100", "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10")
-		free := e.addFee(orderID, "p-free", orderfeeent.DirectionRECEIVABLE, "USD", "100", "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10")
+		billedOnly := e.addFee(orderID, "p-billed", orderfeeent.DirectionRECEIVABLE, "USD", "100", "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10")
+		unbilled := e.addFee(orderID, "p-free", orderfeeent.DirectionRECEIVABLE, "USD", "100", "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10")
 
 		invBill := billFee(orderID, "p-inv", invoiced)
 		invoice, err := data.db.FinanceInvoice.Create().
@@ -271,16 +326,16 @@ func TestFeeRateRefreshMatrixPostgres(t *testing.T) {
 		netBill := billFee(orderID, "p-net", netted)
 		f.createNetting("rr-net", "CONFIRMED", netBill, "100", true)
 
-		billFee(orderID, "p-free", free)
+		billFee(orderID, "p-billed", billedOnly)
 
 		if err := e.changeDates(orderID, rateRefreshW2, ""); err != nil {
 			t.Fatal(err)
 		}
-		for name, fee := range map[string]*ent.OrderFee{"发票": invoiced, "核销": verified, "对冲": netted} {
-			e.expectFee(name+"保护", fee.ID, "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10", "680", 1)
+		for name, fee := range map[string]*ent.OrderFee{"发票": invoiced, "核销": verified, "对冲": netted, "仅建账": billedOnly} {
+			e.expectFee(name+"冻结", fee.ID, "6.8", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-10", "680", 1)
 			expectLine(fee.ID)
 		}
-		e.expectFee("无事实同单更新", free.ID, "7.0", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-15", "700", 2)
+		e.expectFee("未建账同单更新", unbilled.ID, "7.0", orderfeeent.ExchangeRateSourceWEEKLY, "2026-09-15", "700", 2)
 	})
 
 	t.Run("缺目标周汇率整体失败且日期与费用都不变", func(t *testing.T) {
