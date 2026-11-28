@@ -94,9 +94,11 @@ export type VerificationWorkbenchProps = {
 type Props = VerificationWorkbenchProps;
 
 const SHORTFALL_ID = 'new-shortfall-cashflow';
+const exchangeRatePattern = /^(?:0|[1-9]\d{0,9})(?:\.\d{1,4})?$/;
 
 type ShortfallDraft = {
   amount: string;
+  exchangeRate: string;
   transactionDate: Dayjs;
   ourAccount: string;
   counterpartyAccount: string;
@@ -199,6 +201,7 @@ function VerificationSession({
   const [shortfallEnabled, setShortfallEnabled] = useState(false);
   const [shortfall, setShortfall] = useState<ShortfallDraft>({
     amount: '',
+    exchangeRate: '',
     transactionDate: dayjs(),
     ourAccount: '',
     counterpartyAccount: '',
@@ -436,6 +439,15 @@ function VerificationSession({
       return '请填写完整的差额收付款资料';
     if (shortfallEnabled && new Decimal(shortfall.amount).decimalPlaces() > 8)
       return '差额金额最多保留 8 位小数';
+    if (shortfallEnabled) {
+      const trimmedRate = shortfall.exchangeRate.trim();
+      if (
+        trimmedRate &&
+        (!exchangeRatePattern.test(trimmedRate) || new Decimal(trimmedRate).lte(0))
+      ) {
+        return '差额结算汇率必须大于 0 且最多 4 位小数';
+      }
+    }
     const pairs = new Set<string>();
     const cashUsed = new Map<string, Decimal>();
     const billUsed = new Map<string, Decimal>();
@@ -518,6 +530,7 @@ function VerificationSession({
             settlementPartyId: scope.settlementPartyId,
             currency: scope.currency,
             amount: new Decimal(shortfall.amount).toFixed(),
+            exchangeRate: shortfall.exchangeRate.trim() || undefined,
             transactionDate: shortfall.transactionDate.format('YYYY-MM-DD'),
             ourAccount: shortfall.ourAccount.trim(),
             counterpartyAccount:
@@ -1033,6 +1046,21 @@ function VerificationSession({
                       setShortfall((value) => ({
                         ...value,
                         bankReferenceNo: event.target.value,
+                      }));
+                    }}
+                  />
+                </Col>
+                <Col span={8}>
+                  <Typography.Text>结算汇率（可选）</Typography.Text>
+                  <Input
+                    aria-label="差额结算汇率"
+                    placeholder="留空按交易日期匹配周汇率，最多 4 位小数"
+                    value={shortfall.exchangeRate}
+                    onChange={(event) => {
+                      markDraftDirty();
+                      setShortfall((value) => ({
+                        ...value,
+                        exchangeRate: event.target.value,
                       }));
                     }}
                   />

@@ -278,6 +278,7 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 			bm[x.ID] = x
 		}
 		usedCash, usedBill := map[uuid.UUID]decimal.Decimal{}, map[uuid.UUID]decimal.Decimal{}
+		usedCashBase, usedBillBase := map[uuid.UUID]decimal.Decimal{}, map[uuid.UUID]decimal.Decimal{}
 		v.BaseAmount, v.BillBaseAmount, v.CashflowBaseAmount, v.ExchangeGainLoss = decimal.Zero, decimal.Zero, decimal.Zero, decimal.Zero
 		existing, e := tx.FinanceVerificationAllocation.Query().Where(alloc.Or(alloc.CashflowIDIn(cashIDs...), alloc.BillIDIn(billIDs...))).All(ctx)
 		if e != nil {
@@ -288,8 +289,18 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 			if parseErr != nil {
 				return parseErr
 			}
+			cb, parseErr := decimalOf(x.CashflowBaseAmount)
+			if parseErr != nil {
+				return parseErr
+			}
+			bb, parseErr := decimalOf(x.BillBaseAmount)
+			if parseErr != nil {
+				return parseErr
+			}
 			usedCash[x.CashflowID] = usedCash[x.CashflowID].Add(z)
 			usedBill[x.BillID] = usedBill[x.BillID].Add(z)
+			usedCashBase[x.CashflowID] = usedCashBase[x.CashflowID].Add(cb)
+			usedBillBase[x.BillID] = usedBillBase[x.BillID].Add(bb)
 		}
 		// 有效对冲分摊同样占用账单余额；普通资金核销只能处理抵销后的剩余余额。
 		nettingExisting, e := tx.FinanceNettingAllocation.Query().Where(nettingallocent.BillIDIn(billIDs...)).All(ctx)
@@ -301,7 +312,12 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 			if parseErr != nil {
 				return parseErr
 			}
+			bb, parseErr := decimalOf(x.BaseCurrencyAmount)
+			if parseErr != nil {
+				return parseErr
+			}
 			usedBill[x.BillID] = usedBill[x.BillID].Add(z)
+			usedBillBase[x.BillID] = usedBillBase[x.BillID].Add(bb)
 		}
 		for i, x := range v.Allocations {
 			c, b := cm[x.CashflowID], bm[x.BillID]
@@ -352,12 +368,23 @@ func (r *verificationRepo) Create(ctx context.Context, org, actor uuid.UUID, v *
 			if usedCash[c.ID].GreaterThan(ca) || usedBill[b.ID].GreaterThan(ba) {
 				return biz.ErrVerificationBalance
 			}
+			var billRemainingBase, cashflowRemainingBase *decimal.Decimal
+			if usedBill[b.ID].Equal(ba) {
+				rem := billBaseTotal.Sub(usedBillBase[b.ID])
+				billRemainingBase = &rem
+			}
+			if usedCash[c.ID].Equal(ca) {
+				rem := cashBaseTotal.Sub(usedCashBase[c.ID])
+				cashflowRemainingBase = &rem
+			}
 			x.CashflowNo = c.FlowNo
 			x.BillNo = b.BillNo
-			x.BillBaseAmount, x.CashflowBaseAmount, x.ExchangeGainLoss, e = biz.CalculateVerificationAllocationAmounts(v.Direction, x.Amount, ba, billBaseTotal, ca, cashBaseTotal)
+			x.BillBaseAmount, x.CashflowBaseAmount, x.ExchangeGainLoss, e = biz.CalculateVerificationAllocationAmountsWithResidual(v.Direction, x.Amount, ba, billBaseTotal, ca, cashBaseTotal, billRemainingBase, cashflowRemainingBase)
 			if e != nil {
 				return e
 			}
+			usedBillBase[b.ID] = usedBillBase[b.ID].Add(x.BillBaseAmount)
+			usedCashBase[c.ID] = usedCashBase[c.ID].Add(x.CashflowBaseAmount)
 			v.BillBaseAmount = v.BillBaseAmount.Add(x.BillBaseAmount)
 			v.CashflowBaseAmount = v.CashflowBaseAmount.Add(x.CashflowBaseAmount)
 			// 单头本位币金额严格等于行级流水本位币合计（B1：核销不再解析汇率）。

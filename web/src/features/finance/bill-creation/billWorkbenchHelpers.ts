@@ -23,6 +23,7 @@ export type BillVerificationDraft = {
   shortfallEnabled?: boolean;
   shortfall?: {
     amount?: string;
+    exchangeRate?: string;
     transactionDate?: Dayjs;
     ourAccount?: string;
     paymentMethod?: string;
@@ -350,8 +351,19 @@ export function billGroupOperationPayload(
         )
           throw new Error(`第${index + 1}笔差额收付款资料必填`);
         const amount = money(cash.amount, '差额金额');
+        const rawRate = cash.exchangeRate?.trim();
+        if (
+          rawRate &&
+          (!/^(?:0|[1-9]\d{0,9})(?:\.\d{1,4})?$/.test(rawRate) ||
+            new Decimal(rawRate).lte(0))
+        ) {
+          throw new Error(
+            `第${index + 1}笔差额结算汇率必须大于 0 且最多 4 位小数`,
+          );
+        }
         payload.shortfallCashflow = {
           amount,
+          exchangeRate: rawRate || undefined,
           transactionDate: cash.transactionDate.format('YYYY-MM-DD'),
           ourAccount: cash.ourAccount.trim(),
           paymentMethod: cash.paymentMethod,

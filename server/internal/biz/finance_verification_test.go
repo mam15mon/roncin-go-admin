@@ -170,6 +170,42 @@ func TestCalculateVerificationAllocationAmountsRecognizesExchangeGainLoss(t *tes
 	}
 }
 
+func TestCalculateVerificationAllocationAmountsWithResidualAbsorbsRoundingTail(t *testing.T) {
+	billTotal := decimal.RequireFromString("30")
+	billBaseTotal := decimal.RequireFromString("100")
+	cashflowTotal := decimal.RequireFromString("30")
+	cashflowBaseTotal := decimal.RequireFromString("103")
+	step := decimal.RequireFromString("10")
+
+	var billSum, cashSum, gainLossSum decimal.Decimal
+	for i := 0; i < 3; i++ {
+		var billRem, cashRem *decimal.Decimal
+		if i == 2 {
+			rBill := billBaseTotal.Sub(billSum)
+			rCash := cashflowBaseTotal.Sub(cashSum)
+			billRem, cashRem = &rBill, &rCash
+		}
+		billBase, cashBase, gainLoss, err := CalculateVerificationAllocationAmountsWithResidual(
+			OrderFeeReceivable, step, billTotal, billBaseTotal, cashflowTotal, cashflowBaseTotal, billRem, cashRem,
+		)
+		if err != nil {
+			t.Fatalf("第 %d 笔分摊计算失败: %v", i+1, err)
+		}
+		billSum = billSum.Add(billBase)
+		cashSum = cashSum.Add(cashBase)
+		gainLossSum = gainLossSum.Add(gainLoss)
+	}
+	if !billSum.Equal(billBaseTotal) {
+		t.Fatalf("末笔吸收后账单本币累计 = %s，期望 %s", billSum, billBaseTotal)
+	}
+	if !cashSum.Equal(cashflowBaseTotal) {
+		t.Fatalf("末笔吸收后流水本币累计 = %s，期望 %s", cashSum, cashflowBaseTotal)
+	}
+	if !gainLossSum.Equal(cashflowBaseTotal.Sub(billBaseTotal)) {
+		t.Fatalf("累计汇兑损益 = %s，期望 %s", gainLossSum, cashflowBaseTotal.Sub(billBaseTotal))
+	}
+}
+
 func TestVerificationCreateUsesOneSharedTransaction(t *testing.T) {
 	organizationID := uuid.New()
 	actorID := uuid.New()

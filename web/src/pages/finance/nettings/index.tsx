@@ -249,29 +249,15 @@ export default function FinanceNettingsPage() {
     {
       title: '对冲汇差',
       dataIndex: 'exchangeGainLoss',
-      width: 140,
+      width: 175,
       align: 'right',
       search: false,
-      render: (_, record) => {
-        const val = Number(record.exchangeGainLoss || 0);
-        if (val > 0) {
-          return (
-            <Tag color="green" style={{ margin: 0 }}>
-              +{formatAmount(record.exchangeGainLoss)} {record.baseCurrency}
-            </Tag>
-          );
-        }
-        if (val < 0) {
-          return (
-            <Tag color="red" style={{ margin: 0 }}>
-              {formatAmount(record.exchangeGainLoss)} {record.baseCurrency}
-            </Tag>
-          );
-        }
-        return (
-          <span style={{ color: '#8c8c8c' }}>0.00 {record.baseCurrency}</span>
-        );
-      },
+      render: (_, record) => (
+        <ExchangeGainLossTag
+          value={record.exchangeGainLoss}
+          baseCurrency={record.baseCurrency}
+        />
+      ),
     },
     {
       title: '分摊数',

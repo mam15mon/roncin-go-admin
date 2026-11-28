@@ -263,11 +263,35 @@ func validVerificationAmount(amount decimal.Decimal) bool {
 // CalculateVerificationAllocationAmounts 计算单笔分摊的账单侧与流水侧本位币金额及汇兑损益；
 // 核销不再携带汇率，金额只由账单/流水各自已固化的本位币快照按分摊比例折算。
 func CalculateVerificationAllocationAmounts(direction OrderFeeDirection, amount, billTotal, billBaseTotal, cashflowTotal, cashflowBaseTotal decimal.Decimal) (billBase, cashflowBase, gainLoss decimal.Decimal, err error) {
+	return CalculateVerificationAllocationAmountsWithResidual(direction, amount, billTotal, billBaseTotal, cashflowTotal, cashflowBaseTotal, nil, nil)
+}
+
+// CalculateVerificationAllocationAmountsWithResidual 计算单笔核销分摊的账单侧与流水侧本位币及汇兑损益；
+// 当该笔分摊恰好结清账单或流水的原币余额时，直接吸收该侧剩余本位币，避免多次非整除分批核销产生 1e-8 级尾差。
+func CalculateVerificationAllocationAmountsWithResidual(
+	direction OrderFeeDirection,
+	amount, billTotal, billBaseTotal, cashflowTotal, cashflowBaseTotal decimal.Decimal,
+	billRemainingBase, cashflowRemainingBase *decimal.Decimal,
+) (billBase, cashflowBase, gainLoss decimal.Decimal, err error) {
 	if (direction != OrderFeeReceivable && direction != OrderFeePayable) || !amount.IsPositive() || !billTotal.IsPositive() || !billBaseTotal.IsPositive() || !cashflowTotal.IsPositive() || !cashflowBaseTotal.IsPositive() {
 		return decimal.Zero, decimal.Zero, decimal.Zero, ErrVerificationInvalid
 	}
-	billBase = billBaseTotal.Mul(amount).Div(billTotal).RoundBank(8)
-	cashflowBase = cashflowBaseTotal.Mul(amount).Div(cashflowTotal).RoundBank(8)
+	if billRemainingBase != nil {
+		billBase = billRemainingBase.RoundBank(8)
+		if !billBase.IsPositive() {
+			return decimal.Zero, decimal.Zero, decimal.Zero, ErrVerificationInvalid
+		}
+	} else {
+		billBase = billBaseTotal.Mul(amount).Div(billTotal).RoundBank(8)
+	}
+	if cashflowRemainingBase != nil {
+		cashflowBase = cashflowRemainingBase.RoundBank(8)
+		if !cashflowBase.IsPositive() {
+			return decimal.Zero, decimal.Zero, decimal.Zero, ErrVerificationInvalid
+		}
+	} else {
+		cashflowBase = cashflowBaseTotal.Mul(amount).Div(cashflowTotal).RoundBank(8)
+	}
 	if direction == OrderFeeReceivable {
 		gainLoss = cashflowBase.Sub(billBase).RoundBank(8)
 	} else {

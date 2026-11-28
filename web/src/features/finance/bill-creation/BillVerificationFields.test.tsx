@@ -149,6 +149,9 @@ describe('建账附带多笔核销输入', () => {
     fireEvent.change(screen.getByLabelText('我方账户'), {
       target: { value: '公司收款账户' },
     });
+    fireEvent.change(screen.getByLabelText('结算汇率（可选）'), {
+      target: { value: '7.1234' },
+    });
     fireEvent.click(verificationSection());
     fireEvent.click(screen.getByRole('button', { name: '保存本组' }));
     await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
@@ -164,6 +167,7 @@ describe('建账附带多笔核销输入', () => {
         allocations: [{ cashflowId: '', amount: '40.00000000' }],
         shortfallCashflow: expect.objectContaining({
           amount: '40.00000000',
+          exchangeRate: '7.1234',
           ourAccount: '公司收款账户',
           paymentMethod: 'BANK_TRANSFER',
         }),

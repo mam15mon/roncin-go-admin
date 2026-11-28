@@ -1,5 +1,6 @@
 import { Alert, Collapse, Descriptions, Typography } from 'antd';
 import { ResponsiveTable } from '@/components/ui';
+import { exchangeRateSourceMeta } from '@/features/finance/rate-source';
 import { formatAmount, formatDate, trimDecimal } from '@/utils/format';
 import { invoiceTypeLabel } from './invoiceTypes';
 
@@ -35,14 +36,26 @@ type Snapshot = {
   note?: string;
   bills?: BillSnapshot[];
 };
-const rateSourceLabels: Record<string, string> = {
-  SYSTEM: '系统',
-  MANUAL: '手工',
+const legacyRateSourceLabels: Record<string, string> = {
   WEEKLY: '公司周汇率',
   BOC_SYNC: '中行同步',
-  DERIVED: '推导',
   INHERITED_LAST_WEEK: '上周继承（历史）',
 };
+const standardRateSources = new Set(['SYSTEM', 'MANUAL', 'DERIVED']);
+function revisionRateSourceLabel(snapshot: Snapshot): string {
+  const source = snapshot.exchangeRateSource;
+  if (source === undefined) return '-';
+  if (standardRateSources.has(source)) {
+    return (
+      exchangeRateSourceMeta(
+        source,
+        snapshot.currency,
+        snapshot.baseCurrency,
+      )?.label ?? '未识别'
+    );
+  }
+  return legacyRateSourceLabels[source] ?? '未识别';
+}
 function readSnapshot(value?: string): Snapshot | null | undefined {
   try {
     const parsed: unknown = JSON.parse(value ?? '');
@@ -111,15 +124,16 @@ function SnapshotView({ value }: { value?: string }) {
           {
             key: 'exchangeRateSource',
             label: '汇率来源',
-            children:
-              snapshot.exchangeRateSource === undefined
-                ? '-'
-                : (rateSourceLabels[snapshot.exchangeRateSource] ?? '未识别'),
+            children: revisionRateSourceLabel(snapshot),
           },
           {
             key: 'exchangeRateDate',
             label: '汇率生效日期',
-            children: formatDate(snapshot.exchangeRateDate, 'date'),
+            children:
+              snapshot.exchangeRateSource === 'DERIVED' &&
+              !snapshot.exchangeRateDate
+                ? '按明细日期汇总'
+                : formatDate(snapshot.exchangeRateDate, 'date'),
           },
           {
             key: 'baseCurrencyAmount',

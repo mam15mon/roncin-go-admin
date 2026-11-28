@@ -141,4 +141,41 @@ describe('发票修订历史', () => {
       screen.queryByText('修订快照不完整，请联系管理员核对'),
     ).not.toBeInTheDocument();
   });
+
+  it('同币种 SYSTEM 显示本币，多日期 DERIVED 显示加权与按明细日期汇总', async () => {
+    const base = JSON.parse(snapshot);
+    renderWithApp(
+      <InvoiceRevisionHistory
+        revisions={[
+          {
+            id: 'derived-history',
+            actorName: '财务戊',
+            reason: '核对多汇率汇总',
+            beforeSnapshot: JSON.stringify({
+              ...base,
+              currency: 'CNY',
+              baseCurrency: 'CNY',
+              exchangeRate: '1.00000000',
+              exchangeRateSource: 'SYSTEM',
+              exchangeRateDate: '2026-11-14',
+              baseCurrencyAmount: '100.00000000',
+            }),
+            afterSnapshot: JSON.stringify({
+              ...base,
+              currency: 'USD',
+              baseCurrency: 'CNY',
+              exchangeRate: '7.15000000',
+              exchangeRateSource: 'DERIVED',
+              exchangeRateDate: null,
+              baseCurrencyAmount: '715.00000000',
+            }),
+          },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByText(/财务戊 · 核对多汇率汇总/));
+    expect(await screen.findByText('本币')).toBeInTheDocument();
+    expect(screen.getByText('加权')).toBeInTheDocument();
+    expect(screen.getByText('按明细日期汇总')).toBeInTheDocument();
+  });
 });

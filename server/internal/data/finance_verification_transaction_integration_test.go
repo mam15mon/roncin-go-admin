@@ -10,6 +10,7 @@ import (
 	auditlogent "github.com/roncin/roncin-go-admin/server/internal/data/ent/auditlog"
 	financebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	financecashflowent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
+	financenettingallocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	financeverificationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
 	financeverificationallocationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	numberruleent "github.com/roncin/roncin-go-admin/server/internal/data/ent/numberrule"
@@ -68,6 +69,151 @@ func TestVerificationCreateSharedTransactionPostgres(t *testing.T) {
 			t.Fatal("审计结果非法时创建核销未失败")
 		}
 		fixture.requireRolledBackState()
+	})
+	t.Run("分批核销清零与对冲组合清零均吸收末笔本位币尾差", func(t *testing.T) {
+		ctx := context.Background()
+		t.Run("三次部分核销清零零尾差", func(t *testing.T) {
+			fixture := newVerificationPostgresFixture(t, data)
+			if err := data.db.FinanceBill.UpdateOneID(fixture.billID).
+				SetExchangeRate("7.23410000").
+				SetTotalAmount("100.00000000").
+				SetNetAmount("100.00000000").
+				SetBaseCurrencyAmount("723.41000000").
+				Exec(ctx); err != nil {
+				t.Fatalf("调整测试账单金额: %v", err)
+			}
+			cashflow, err := data.db.FinanceCashflow.Create().
+				SetOrganizationID(fixture.organizationID).
+				SetFlowNo("FLOW-RES3-" + fixture.suffix).
+				SetIdempotencyKey("cashflow-res3-" + fixture.suffix).
+				SetDirection(financecashflowent.DirectionRECEIVABLE).
+				SetSettlementPartyID(fixture.partnerID).
+				SetSettlementPartyName("账单事务测试客户-" + fixture.suffix).
+				SetCurrency("USD").
+				SetAmount("100.00000000").
+				SetExchangeRate("7.12340000").
+				SetExchangeRateSource(financecashflowent.ExchangeRateSourceSYSTEM).
+				SetExchangeRateDate(financeBillIntegrationDate).
+				SetBaseCurrency("CNY").
+				SetBaseAmount("712.34000000").
+				SetTransactionDate(financeBillIntegrationDate).
+				SetOurAccount("测试账户").
+				SetPaymentMethod("BANK_TRANSFER").
+				SetVersion(1).
+				Save(ctx)
+			if err != nil {
+				t.Fatalf("创建测试资金流水: %v", err)
+			}
+			usecase := fixture.newUsecase(NewVerificationRepo(fixture.data), NewExchangeRateRepo(fixture.data))
+			steps := []string{"33.33333333", "33.33333333", "33.33333334"}
+			var billSum, cashSum decimal.Decimal
+			for i, step := range steps {
+				created, err := usecase.Create(ctx, fixture.organizationID, fixture.actorID, biz.CreateVerificationInput{
+					Allocations:      []*biz.VerificationAllocation{{CashflowID: cashflow.ID, BillID: fixture.billID, Amount: decimal.RequireFromString(step)}},
+					VerificationDate: financeBillIntegrationDate,
+					IdempotencyKey:   "residual-three-" + uuid.NewString(),
+				})
+				if err != nil {
+					t.Fatalf("第 %d 次核销失败: %v", i+1, err)
+				}
+				billSum = billSum.Add(created.BillBaseAmount)
+				cashSum = cashSum.Add(created.CashflowBaseAmount)
+			}
+			if !billSum.Equal(decimal.RequireFromString("723.41")) {
+				t.Fatalf("三次分批核销账单本位币合计 = %s，期望 723.41", billSum)
+			}
+			if !cashSum.Equal(decimal.RequireFromString("712.34")) {
+				t.Fatalf("三次分批核销流水本位币合计 = %s，期望 712.34", cashSum)
+			}
+		})
+
+		t.Run("已有对冲占用后再分两次核销清零", func(t *testing.T) {
+			fixture := newVerificationPostgresFixture(t, data)
+			if err := data.db.FinanceBill.UpdateOneID(fixture.billID).
+				SetTotalAmount("30.00000000").
+				SetNetAmount("30.00000000").
+				SetBaseCurrencyAmount("100.00000000").
+				Exec(ctx); err != nil {
+				t.Fatalf("调整测试账单金额: %v", err)
+			}
+			cashflow, err := data.db.FinanceCashflow.Create().
+				SetOrganizationID(fixture.organizationID).
+				SetFlowNo("FLOW-RES2-" + fixture.suffix).
+				SetIdempotencyKey("cashflow-res2-" + fixture.suffix).
+				SetDirection(financecashflowent.DirectionRECEIVABLE).
+				SetSettlementPartyID(fixture.partnerID).
+				SetSettlementPartyName("账单事务测试客户-" + fixture.suffix).
+				SetCurrency("USD").
+				SetAmount("20.00000000").
+				SetExchangeRate("3.35000000").
+				SetExchangeRateSource(financecashflowent.ExchangeRateSourceSYSTEM).
+				SetExchangeRateDate(financeBillIntegrationDate).
+				SetBaseCurrency("CNY").
+				SetBaseAmount("67.00000000").
+				SetTransactionDate(financeBillIntegrationDate).
+				SetOurAccount("测试账户").
+				SetPaymentMethod("BANK_TRANSFER").
+				SetVersion(1).
+				Save(ctx)
+			if err != nil {
+				t.Fatalf("创建测试资金流水: %v", err)
+			}
+			netting, err := data.db.FinanceNetting.Create().
+				SetOrganizationID(fixture.organizationID).
+				SetNettingNo("NT-RES-" + fixture.suffix).
+				SetIdempotencyKey("nt-res-" + fixture.suffix).
+				SetRequestHash("test").
+				SetEffectiveAt(time.Now()).
+				SetSettlementPartyID(fixture.partnerID).
+				SetSettlementPartyName("账单事务测试客户-" + fixture.suffix).
+				SetCurrency("USD").
+				SetAmount("10.00000000").
+				SetBaseCurrency("CNY").
+				SetBaseCurrencyAmount("33.33333333").
+				SetPayableBaseAmount("33.33333333").
+				SetExchangeGainLoss("0.00000000").
+				SetVersion(1).
+				Save(ctx)
+			if err != nil {
+				t.Fatalf("创建对冲记录: %v", err)
+			}
+			if _, err := data.db.FinanceNettingAllocation.Create().
+				SetNettingID(netting.ID).
+				SetBillID(fixture.billID).
+				SetBillNo("BILL-V-" + fixture.suffix).
+				SetDirection(financenettingallocationent.DirectionRECEIVABLE).
+				SetAmount("10.00000000").
+				SetBaseCurrencyAmount("33.33333333").
+				Save(ctx); err != nil {
+				t.Fatalf("创建对冲分摊: %v", err)
+			}
+			t.Cleanup(func() {
+				_, _ = data.db.FinanceNettingAllocation.Delete().Where(financenettingallocationent.NettingIDEQ(netting.ID)).Exec(context.Background())
+				_ = data.db.FinanceNetting.DeleteOneID(netting.ID).Exec(context.Background())
+			})
+
+			usecase := fixture.newUsecase(NewVerificationRepo(fixture.data), NewExchangeRateRepo(fixture.data))
+			billSum := decimal.RequireFromString("33.33333333")
+			var cashSum decimal.Decimal
+			for i := 0; i < 2; i++ {
+				created, err := usecase.Create(ctx, fixture.organizationID, fixture.actorID, biz.CreateVerificationInput{
+					Allocations:      []*biz.VerificationAllocation{{CashflowID: cashflow.ID, BillID: fixture.billID, Amount: decimal.RequireFromString("10")}},
+					VerificationDate: financeBillIntegrationDate,
+					IdempotencyKey:   "residual-netting-" + uuid.NewString(),
+				})
+				if err != nil {
+					t.Fatalf("第 %d 次核销失败: %v", i+1, err)
+				}
+				billSum = billSum.Add(created.BillBaseAmount)
+				cashSum = cashSum.Add(created.CashflowBaseAmount)
+			}
+			if !billSum.Equal(decimal.RequireFromString("100")) {
+				t.Fatalf("对冲与核销合计账单本位币 = %s，期望 100", billSum)
+			}
+			if !cashSum.Equal(decimal.RequireFromString("67")) {
+				t.Fatalf("两次核销流水本位币合计 = %s，期望 67", cashSum)
+			}
+		})
 	})
 }
 

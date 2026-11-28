@@ -273,4 +273,28 @@ describe('BillDetailModal 账单详情', () => {
     expect(screen.getByText('手工')).toBeInTheDocument();
     await act(async () => {});
   });
+
+  it('同币种账单的本币标签保持默认灰样式，不再错误渲染蓝色', async () => {
+    renderWithApp(
+      <BillDetailModal
+        open
+        loading={false}
+        onClose={vi.fn()}
+        detail={{
+          id: 'bill-base',
+          billNo: 'BILL-BASE',
+          currency: 'CNY',
+          baseCurrency: 'CNY',
+          exchangeRate: '1.00000000',
+          exchangeRateSource: 'SYSTEM',
+          baseCurrencyAmount: '100.00000000',
+          lines: [],
+        }}
+      />,
+    );
+    const baseTag = screen.getByText('本币').closest('.ant-tag');
+    expect(baseTag).toBeInTheDocument();
+    expect(baseTag).not.toHaveClass('ant-tag-blue');
+    await act(async () => {});
+  });
 });

@@ -241,31 +241,15 @@ export default function FinanceVerificationsPage() {
     {
       title: '汇兑损益',
       dataIndex: 'exchangeGainLoss',
-      width: 145,
+      width: 175,
       align: 'right',
       search: false,
-      render: (_, r) => {
-        const val = Number(r.exchangeGainLoss || 0);
-        if (val > 0) {
-          return (
-            <Tag color="green">
-              +{formatAmount(r.exchangeGainLoss)} {r.baseCurrency || 'CNY'}
-            </Tag>
-          );
-        }
-        if (val < 0) {
-          return (
-            <Tag color="red">
-              {formatAmount(r.exchangeGainLoss)} {r.baseCurrency || 'CNY'}
-            </Tag>
-          );
-        }
-        return (
-          <span style={{ color: '#8c8c8c' }}>
-            0.00 {r.baseCurrency || 'CNY'}
-          </span>
-        );
-      },
+      render: (_, r) => (
+        <ExchangeGainLossTag
+          value={r.exchangeGainLoss}
+          baseCurrency={r.baseCurrency}
+        />
+      ),
     },
     {
       title: '分配数',

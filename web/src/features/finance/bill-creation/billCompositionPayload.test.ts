@@ -72,6 +72,18 @@ describe('建账组合载荷与逐项失败回显', () => {
     expect(payload.verifications?.[1].shortfallCashflow?.ourAccount).toBe(
       '收款账户',
     );
+    expect(payload.verifications?.[1].shortfallCashflow?.exchangeRate).toBeUndefined();
+    const withRate = values();
+    if (!withRate.verifications?.[1]?.shortfall) throw new Error('缺少差额夹具');
+    withRate.verifications[1].shortfall.exchangeRate = ' 7.1234 ';
+    expect(
+      billGroupOperationPayload(group, withRate).verifications?.[1]
+        .shortfallCashflow?.exchangeRate,
+    ).toBe('7.1234');
+    withRate.verifications[1].shortfall.exchangeRate = '7.12345';
+    expect(() => billGroupOperationPayload(group, withRate)).toThrow(
+      '第2笔差额结算汇率必须大于 0 且最多 4 位小数',
+    );
     expect(JSON.stringify(payload)).not.toContain('billId');
     expect(input.invoices?.[0].allocations?.[0].billId).toBe('group-ar');
   });

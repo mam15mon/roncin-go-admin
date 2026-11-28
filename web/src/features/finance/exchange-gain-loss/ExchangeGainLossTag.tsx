@@ -15,19 +15,26 @@ export function ExchangeGainLossTag({
   baseCurrency,
 }: ExchangeGainLossTagProps) {
   const numeric = Number(value || 0);
+  const currencySuffix = baseCurrency ? ` ${baseCurrency}` : '';
   if (numeric > 0) {
     return (
-      <Tag color="green">
-        +{formatAmount(value)} {baseCurrency} (收益)
+      <Tag color="green" style={{ margin: 0 }}>
+        +{formatAmount(value)}
+        {currencySuffix} (收益)
       </Tag>
     );
   }
   if (numeric < 0) {
     return (
-      <Tag color="red">
-        {formatAmount(value)} {baseCurrency} (损失)
+      <Tag color="red" style={{ margin: 0 }}>
+        {formatAmount(value)}
+        {currencySuffix} (损失)
       </Tag>
     );
   }
-  return <span>0.00 {baseCurrency}</span>;
+  return (
+    <span style={{ color: '#8c8c8c' }}>
+      0.00{currencySuffix}
+    </span>
+  );
 }

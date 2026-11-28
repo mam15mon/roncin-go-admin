@@ -37,6 +37,7 @@ const positiveDecimal = {
   pattern: /^(?:0|[1-9]\d{0,19})(?:\.\d{1,8})?$/,
   message: '请输入有效金额，最多8位小数',
 };
+const exchangeRatePattern = /^(?:0|[1-9]\d{0,9})(?:\.\d{1,4})?$/;
 
 type Props = { group: API.BillBatchPreviewGroup; organizationId: string };
 
@@ -357,6 +358,38 @@ export default function BillVerificationFields({
                                 label="银行参考号"
                               >
                                 <Input />
+                              </Form.Item>
+                            </Col>
+                            <Col xs={24} md={8}>
+                              <Form.Item
+                                name={[
+                                  field.name,
+                                  'shortfall',
+                                  'exchangeRate',
+                                ]}
+                                label="结算汇率（可选）"
+                                extra="留空按交易日期取周汇率，最多 4 位小数"
+                                rules={[
+                                  {
+                                    validator: (_, val) => {
+                                      const text = String(val ?? '').trim();
+                                      if (!text) return Promise.resolve();
+                                      if (
+                                        !exchangeRatePattern.test(text) ||
+                                        Number(text) <= 0
+                                      ) {
+                                        return Promise.reject(
+                                          new Error(
+                                            '请输入大于 0 且最多 4 位小数的汇率',
+                                          ),
+                                        );
+                                      }
+                                      return Promise.resolve();
+                                    },
+                                  },
+                                ]}
+                              >
+                                <Input placeholder="留空自动匹配周汇率" />
                               </Form.Item>
                             </Col>
                             <Col span={24}>

@@ -257,13 +257,8 @@ export default function BillDetailModal({
                     detail.baseCurrency,
                   );
                   if (!meta) return null;
-                  const tagColor =
-                    meta.color === 'default' &&
-                    detail.exchangeRateSource !== 'BASE_CURRENCY'
-                      ? 'blue'
-                      : meta.color;
                   const tag = (
-                    <Tag color={tagColor} style={{ margin: 0 }}>
+                    <Tag color={meta.color} style={{ margin: 0 }}>
                       {meta.label}
                     </Tag>
                   );

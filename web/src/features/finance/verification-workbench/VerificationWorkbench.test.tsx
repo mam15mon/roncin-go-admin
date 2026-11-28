@@ -177,7 +177,8 @@ vi.mock('antd', async () => {
     React.createElement('input', props);
   Input.TextArea = (props: any) => React.createElement('textarea', props);
   return {
-    Alert: passthrough,
+    Alert: ({ title, message: alertMessage, children }: any) =>
+      React.createElement('div', { role: 'alert' }, title ?? alertMessage ?? children),
     App,
     Button: ({
       children,
@@ -598,7 +599,19 @@ describe('核销创建工作台组织候选', () => {
     fireEvent.change(screen.getByLabelText('差额我方账户'), {
       target: { value: '差额账户' },
     });
+    fireEvent.change(screen.getByLabelText('差额结算汇率'), {
+      target: { value: '7.12345' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /按余额自动分配/ }));
+    expect(screen.getByRole('button', { name: /提交核销/ })).toBeDisabled();
+    expect(
+      screen.getByText('差额结算汇率必须大于 0 且最多 4 位小数'),
+    ).toBeInTheDocument();
+    expect(serviceMocks.createVerification).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('差额结算汇率'), {
+      target: { value: '7.1234' },
+    });
+    expect(screen.getByRole('button', { name: /提交核销/ })).toBeEnabled();
     expect(serviceMocks.createVerification).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /提交核销/ }));
     await waitFor(() =>
@@ -606,6 +619,7 @@ describe('核销创建工作台组织候选', () => {
     );
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByLabelText('差额我方账户')).toHaveValue('差额账户');
+    expect(screen.getByLabelText('差额结算汇率')).toHaveValue('7.1234');
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /提交核销/ })).toBeEnabled(),
     );
@@ -619,6 +633,7 @@ describe('核销创建工作台组织候选', () => {
     expect(first.shortfallCashflow).toEqual(
       expect.objectContaining({
         amount: '400',
+        exchangeRate: '7.1234',
         organizationId: 'organization-a',
         ourAccount: '差额账户',
       }),
