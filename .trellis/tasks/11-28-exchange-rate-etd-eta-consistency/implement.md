@@ -21,3 +21,9 @@
 6. **规范与测试验证**：
    - 同步 `.trellis/spec/server/backend/{exchange-rate-single-rate,finance-invoice-registration}.md` 与 `.trellis/spec/web/frontend/capability-navigation.md`；
    - `pnpm run check:server`、真实 PostgreSQL 集成测试（`TestFeeRateRefresh|TestFinanceInvoice|TestFinanceBill|TestFinanceCashflow|TestFinanceCommission|TestFeeHasProtectedFinanceFact`，0 skip）与 `pnpm run check:web` 全部通过。
+
+## 归档复核（2026-11-29 UTC）
+
+`c89cbf41` 已交付发票继承账单行快照、航期变更与费用释放联动，以及资金流水手填汇率。`89a1dc46` 补齐差额核销手填、末笔尾差和展示，`882eddfe` 更新外币验收脚本并通过隔离 HTTP 复测。
+
+- [ ] 补齐同数值汇率、不同取汇率日期的发票合开。PRD 和 `exchange-rate-single-rate.md` 要求跨日期使用 `DERIVED` 且清空日期与设置 ID。针对 `deriveInvoiceHeaderExchangeRate` 的临时 Go 用例以两个 `7.2`、同一周设置、不同日期的 `WEEKLY` 账单行复现：实际来源仍为 `WEEKLY`，日期为空，但设置 ID 保留。隔离 HTTP 覆盖的是单一费率快照，现有多汇率单测覆盖数值不同的两行。修正并验证同汇率跨日期分支后再归档。

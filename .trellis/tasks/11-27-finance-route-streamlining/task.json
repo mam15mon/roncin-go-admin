@@ -15,12 +15,12 @@
   "branch": "main",
   "base_branch": "main",
   "worktree_path": null,
-  "commit": null,
+  "commit": "abf5cb3b03510993736c6b678028a2da4f7642bb",
   "pr_url": null,
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "",
+  "notes": "后端 34e30ad5、前端 abf5cb3b。2026-11-29 UTC 归档复核发现详情结算轨迹只显示前 50 条，待补齐分页，见 implement.md。",
   "meta": {}
 }

@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-4.md`
-- **Total Sessions**: 225
+- **Total Sessions**: 226
 - **Last Active**: 2026-11-30
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-4.md` | ~239 | Active |
+| `journal-4.md` | ~284 | Active |
 | `journal-3.md` | ~1999 | Archived |
 | `journal-2.md` | ~2003 | Archived |
 | `journal-1.md` | ~1979 | Archived |
@@ -32,6 +32,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 226 | 2026-11-30 | 复核财务隔离验收并归档前置任务 | `34e30ad5`, `abf5cb3b`, `16f8734a`, `9d365a25`, `6e01e435`, `c89cbf41`, `89a1dc46`, `64f0a74f` | `main` |
 | 225 | 2026-11-30 | 财务汇率方向与台账优化 | `8d39ac29ec418fb8d2313f8253e0489fbbfa7934` | `main` |
 | 224 | 2026-11-20 | 清理财务草稿状态与无效费用开关 | `7303b8b0`, `84876c2c`, `2b582dd3` | `main` |
 | 223 | 2026-11-20 | 财务单据去草稿与月度累计提成 | `ec718917`, `94076b62`, `7cacd601` | `main` |

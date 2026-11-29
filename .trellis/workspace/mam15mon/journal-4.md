@@ -237,3 +237,48 @@
 ### Status
 
 [OK] **Completed**
+
+
+## Session 226: 复核财务隔离验收并归档前置任务
+<!-- trellis-session: v=2 fp=71e1b62cd4e24aaf -->
+
+**Date**: 2026-11-30
+**Task**: 复核财务隔离验收并归档前置任务
+**Branch**: `main`
+
+### Summary
+
+复核财务隔离验收及四项前置任务。人民币、外币真实 HTTP 和海运 Chromium 验收记录通过，财务流程审核仍待专用 OSS 的完整无跳过门禁。归档已验收的账单汇率继承与费用台账筛选，记录财务操作路线和 ETD/ETA 汇率一致性的剩余缺口。
+
+### Main Changes
+
+- 账单继承费用快照、混合汇率汇总、增删费用及对冲与账龄口径已核对，归档 11-27-bill-inherit-fee-exchange-rate。
+- 费用台账 10 项独立过滤、有效业务品类及 OpenTelemetry v1.47.0 漏洞门禁已核对，归档 11-27-fee-ledger-filters-and-otel-vuln。
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `34e30ad5` | feat(finance): 补齐收付核销对冲只读查询过滤 |
+| `abf5cb3b` | feat(web): 打通账单与收付直达核销开票闭环 |
+| `16f8734a` | chore(server): 升级 OpenTelemetry 依赖修复漏洞门禁 |
+| `9d365a25` | fix(finance): 修复费用台账独立筛选与业务类型选项 |
+| `6e01e435` | feat(finance): 账单行直接继承费用汇率与本位币快照 |
+| `c89cbf41` | feat(finance): 统一发票继承账单汇率、冻结已建账费用并放开流水手填汇率 |
+| `89a1dc46` | fix(finance): 补齐差额核销手填汇率、末笔尾差吸收并统一前端展示口径 |
+| `64f0a74f` | docs(trellis): 记录财务隔离验收与完整门禁缺口 |
+
+### Testing
+
+- [OK] Go service/biz、data 定向 SQL mock、前端 Vitest 14 套 81 例、前端架构、Go vet、漏洞门禁和 Trellis 上下文校验通过。
+- [OK] 临时 Go overlay 复现同汇率跨日期合开时实际来源为 WEEKLY，日期为空，设置 ID 仍保留。复现用例未入库。
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- 财务操作路线需补齐账单结算轨迹分页，当前第 51 条起不可见。
+- ETD/ETA 汇率一致性需按契约为同汇率跨日期合开返回 DERIVED，并清空日期和设置 ID。
+- 具备专用 OSS 的隔离环境中重跑财务流程完整一次性编排。
