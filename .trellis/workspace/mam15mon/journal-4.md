@@ -215,3 +215,25 @@
 ### Status
 
 [OK] **Completed**
+
+
+## Session 225: 财务汇率方向与台账优化
+<!-- trellis-session: v=2 fp=085f23f5a7b3f3f1 -->
+
+**Date**: 2026-11-30
+**Task**: 财务汇率方向与台账优化
+**Branch**: `main`
+
+### Summary
+
+统一应收买价与应付卖价，补齐提成操作人姓名、日期展示及核销本位币默认值。账单与资金流水使用一致读快照和 SQL 汇总。完成独立审查、前后端全量门禁与 PostgreSQL 定向验证。
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `8d39ac29ec418fb8d2313f8253e0489fbbfa7934` | fix(finance): 统一买卖汇率口径并完善财务台账与操作展示 |
+
+### Status
+
+[OK] **Completed**

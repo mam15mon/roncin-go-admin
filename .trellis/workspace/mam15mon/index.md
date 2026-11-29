@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-4.md`
-- **Total Sessions**: 224
-- **Last Active**: 2026-11-20
+- **Total Sessions**: 225
+- **Last Active**: 2026-11-30
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-4.md` | ~217 | Active |
+| `journal-4.md` | ~239 | Active |
 | `journal-3.md` | ~1999 | Archived |
 | `journal-2.md` | ~2003 | Archived |
 | `journal-1.md` | ~1979 | Archived |
@@ -32,6 +32,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 225 | 2026-11-30 | 财务汇率方向与台账优化 | `8d39ac29ec418fb8d2313f8253e0489fbbfa7934` | `main` |
 | 224 | 2026-11-20 | 清理财务草稿状态与无效费用开关 | `7303b8b0`, `84876c2c`, `2b582dd3` | `main` |
 | 223 | 2026-11-20 | 财务单据去草稿与月度累计提成 | `ec718917`, `94076b62`, `7cacd601` | `main` |
 | 222 | 2026-11-20 | 账单物理删除、财务台账统一与全站弹窗/提示收纳 | `b36287c9`, `e27250f8`, `b68db0c2`, `f9bd3cba`, `78706c5f`, `79c09979`, `fae7ad6b`, `84f1357a`, `3087fe95`, `c9ff6c45`, `79d9414b`, `66d8b0d5`, `a40c70fa`, `bc8864cc`, `7b5877f9`, `970570c0`, `f0a7767d`, `932b29d3` | `main` |
