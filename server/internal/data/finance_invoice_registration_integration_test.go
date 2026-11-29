@@ -6,10 +6,12 @@ import (
 	"errors"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
+	billent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	billline "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
 	cash "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
 	invoiceent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
@@ -18,6 +20,7 @@ import (
 	verificationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
 	verificationallocent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
 	number "github.com/roncin/roncin-go-admin/server/internal/data/ent/numberrule"
+	orderfeeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	"github.com/shopspring/decimal"
 )
 
@@ -203,6 +206,86 @@ func TestFinanceInvoiceRegistrationRevisionHistoryPostgres(t *testing.T) {
 	if d.db.FinanceBill.GetX(ctx, b.ID).Version != 4 {
 		t.Fatal("重复移除不推进账单版本")
 	}
+}
+
+func TestFinanceInvoiceRegistrationSameRateAcrossDatesPostgres(t *testing.T) {
+	d, cleanup := getIntegrationData(t)
+	defer cleanup()
+	f := newRegistrationFixture(t, d)
+	ctx := t.Context()
+	setting := d.db.ExchangeRateSetting.Create().SetOrganizationID(f.organizationID).
+		SetFromCurrency("USD").SetToCurrency("CNY").SetRate("7.2").
+		SetEffectiveFrom(time.Date(2026, 9, 7, 0, 0, 0, 0, biz.ExchangeRateBusinessLocation())).SaveX(ctx)
+	newWeeklyBill := func(key, rateDate string) *ent.FinanceBill {
+		bill := f.createConfirmedBill(key)
+		line := d.db.FinanceBillLine.Query().Where(billline.BillIDEQ(bill.ID)).OnlyX(ctx)
+		d.db.OrderFee.UpdateOneID(line.OrderFeeID).
+			SetCurrency("USD").SetExchangeRate("7.2").SetExchangeRateSource(orderfeeent.ExchangeRateSourceWEEKLY).
+			SetExchangeRateDate(rateDate).SetExchangeRateSettingID(setting.ID).SetBaseCurrencyAmount("720").ExecX(ctx)
+		d.db.FinanceBillLine.UpdateOneID(line.ID).
+			SetCurrency("USD").SetExchangeRate("7.2").SetExchangeRateSource(billline.ExchangeRateSourceWEEKLY).
+			SetExchangeRateDate(rateDate).SetExchangeRateSettingID(setting.ID).SetBaseCurrencyAmount("720").ExecX(ctx)
+		return d.db.FinanceBill.UpdateOneID(bill.ID).SetCurrency("USD").SetSettlementAccountCurrency("USD").
+			SetExchangeRate("7.2").SetExchangeRateSource(billent.ExchangeRateSourceWEEKLY).
+			SetExchangeRateDate(rateDate).SetExchangeRateSettingID(setting.ID).SetBaseCurrencyAmount("720").SaveX(ctx)
+	}
+	first := newWeeklyBill("rate-day-a", "2026-09-10")
+	second := newWeeklyBill("rate-day-b", "2026-09-11")
+	makeRecord := func(bills ...*ent.FinanceBill) biz.FinanceInvoiceRegistrationInput {
+		record := f.record(bills[0], "RATE-DAYS", "30", "0")
+		record.InvoiceDate = "2026-11-28"
+		if len(bills) == 2 {
+			allocation := f.record(bills[1], "RATE-DAYS", "20", "0").Allocations[0]
+			record.TotalAmount = record.TotalAmount.Add(allocation.Amount)
+			record.Allocations = append(record.Allocations, allocation)
+		}
+		return record
+	}
+	created, err := f.register("rate-days", makeRecord(first, second))
+	if err != nil {
+		t.Fatal(err)
+	}
+	current := created[0]
+	requireDerived := func() {
+		t.Helper()
+		stored := d.db.FinanceInvoice.GetX(ctx, current.ID)
+		if stored.ExchangeRateSource == nil || *stored.ExchangeRateSource != invoiceent.ExchangeRateSourceDERIVED ||
+			stored.ExchangeRateDate != nil || stored.ExchangeRateSettingID != nil ||
+			stored.ExchangeRate == nil || *stored.ExchangeRate != "7.20000000" ||
+			stored.BaseCurrencyAmount == nil || *stored.BaseCurrencyAmount != "360.00000000" {
+			t.Fatalf("跨日合开发票应保存加权汇率及分摊折本币，并清空周汇率元数据：%+v", stored)
+		}
+	}
+	revise := func(key string, includeSecond bool) {
+		t.Helper()
+		first = d.db.FinanceBill.GetX(ctx, first.ID)
+		second = d.db.FinanceBill.GetX(ctx, second.ID)
+		record := makeRecord(first)
+		if includeSecond {
+			record = makeRecord(first, second)
+		}
+		revised, err := f.uc.ReviseRegistrations(ctx, []uuid.UUID{f.organizationID}, f.actorID, biz.ReviseFinanceInvoiceRegistrationsInput{
+			IdempotencyKey: key, Reason: "校正来源账单",
+			BillVersions: []biz.FinanceInvoiceBillVersion{
+				{BillID: first.ID, ExpectedVersion: first.Version}, {BillID: second.ID, ExpectedVersion: second.Version},
+			},
+			Entries: []biz.FinanceInvoiceRevisionEntry{{ID: current.ID, ExpectedVersion: current.Version, Registration: &record}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		current = revised[0]
+	}
+	requireDerived()
+	revise("rate-days-single", false)
+	stored := d.db.FinanceInvoice.GetX(ctx, current.ID)
+	if stored.ExchangeRateSource == nil || *stored.ExchangeRateSource != invoiceent.ExchangeRateSourceWEEKLY ||
+		stored.ExchangeRateDate == nil || *stored.ExchangeRateDate != "2026-09-10" ||
+		stored.ExchangeRateSettingID == nil || *stored.ExchangeRateSettingID != setting.ID {
+		t.Fatalf("修订为单一来源后应保存完整周汇率快照：%+v", stored)
+	}
+	revise("rate-days-restored", true)
+	requireDerived()
 }
 
 func TestFinanceInvoiceRegistrationCrossBillAndSettlementPostgres(t *testing.T) {

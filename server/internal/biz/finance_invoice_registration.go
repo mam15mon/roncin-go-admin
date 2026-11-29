@@ -470,7 +470,7 @@ func (uc *FinanceInvoiceUsecase) buildRegistrationInvoices(ctx context.Context, 
 }
 
 // deriveInvoiceHeaderExchangeRate 根据来源账单行快照汇总发票本位币金额并推导表头汇率摘要：
-// 所有涉及账单行汇率相等时直接沿用，多汇率合开时以「本位币合计 / 发票原币总额」计算 4 位加权参考汇率、
+// 所有涉及账单行的汇率、来源、日期与设置一致时直接沿用，否则以「本位币合计 / 发票原币总额」计算 4 位加权参考汇率、
 // 来源置为 DERIVED，汇率日期与设置 ID 置空。
 func deriveInvoiceHeaderExchangeRate(inv *FinanceInvoice, lines []*FinanceBillLine, baseTotal decimal.Decimal) error {
 	if inv == nil || len(lines) == 0 || !inv.TotalAmount.IsPositive() {
@@ -480,56 +480,10 @@ func deriveInvoiceHeaderExchangeRate(inv *FinanceInvoice, lines []*FinanceBillLi
 	if !baseTotal.IsPositive() {
 		return ErrFinanceInvoiceBillInvalid
 	}
-	firstRate := lines[0].ExchangeRate
-	allRatesEqual := true
-	for _, line := range lines[1:] {
-		if !line.ExchangeRate.Equal(firstRate) {
-			allRatesEqual = false
-			break
-		}
-	}
-	var rate decimal.Decimal
-	var source string
+	rate, source, date, settingID := deriveFinanceHeaderExchangeRate(lines, inv.TotalAmount, baseTotal)
 	var rateDate *string
-	var settingID *uuid.UUID
-	if !allRatesEqual {
-		weighted := baseTotal.Div(inv.TotalAmount).RoundBank(4)
-		if !weighted.IsPositive() {
-			weighted = baseTotal.Div(inv.TotalAmount).RoundBank(8)
-		}
-		rate = weighted
-		source = ExchangeRateSourceDerived
-	} else {
-		rate = firstRate
-		firstSource := lines[0].ExchangeRateSource
-		firstDate := lines[0].ExchangeRateDate
-		firstSetting := lines[0].ExchangeRateSettingID
-		sameSource := firstSource != ""
-		sameDate := firstDate != ""
-		sameSetting := true
-		for _, line := range lines[1:] {
-			if line.ExchangeRateSource != firstSource {
-				sameSource = false
-			}
-			if line.ExchangeRateDate != firstDate {
-				sameDate = false
-			}
-			if !uuidPointersEqual(line.ExchangeRateSettingID, firstSetting) {
-				sameSetting = false
-			}
-		}
-		if sameSource {
-			source = firstSource
-		} else {
-			source = ExchangeRateSourceDerived
-		}
-		if sameDate {
-			d := firstDate
-			rateDate = &d
-		}
-		if sameSetting {
-			settingID = firstSetting
-		}
+	if date != "" {
+		rateDate = &date
 	}
 	inv.ExchangeRate = &rate
 	inv.ExchangeRateSource = &source

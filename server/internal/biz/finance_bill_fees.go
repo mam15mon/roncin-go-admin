@@ -122,7 +122,7 @@ func NewFinanceBillLineFromFee(billID uuid.UUID, item *FinanceBillableFee) *Fina
 
 // RecomputeFinanceBillAmounts 保留各有效账单行继承自来源费用的汇率与本位币金额快照，
 // 汇总账单头金额与本位币合计，并按行汇率一致性推导头汇率摘要：
-// 全部活动行汇率相等时沿用一致快照；多汇率合单时头汇率为 4 位加权参考汇率、来源 DERIVED、日期与设置置空。
+// 全部活动行的汇率、来源、日期与设置一致时沿用快照；否则头汇率为 4 位加权参考汇率、来源 DERIVED、日期与设置置空。
 func RecomputeFinanceBillAmounts(bill *FinanceBill, lines []*FinanceBillLine) error {
 	if bill == nil {
 		return ErrFinanceBillInvalidArgument
@@ -165,67 +165,7 @@ func RecomputeFinanceBillAmounts(bill *FinanceBill, lines []*FinanceBillLine) er
 }
 
 func deriveBillHeaderExchangeRate(bill *FinanceBill, lines []*FinanceBillLine, total, base decimal.Decimal) {
-	firstRate := lines[0].ExchangeRate
-	allRatesEqual := true
-	allSourcesEmpty := true
-	for _, line := range lines {
-		if !line.ExchangeRate.Equal(firstRate) {
-			allRatesEqual = false
-		}
-		if line.ExchangeRateSource != "" {
-			allSourcesEmpty = false
-		}
-	}
-	if !allRatesEqual {
-		weighted := base.Div(total).RoundBank(4)
-		if !weighted.IsPositive() {
-			weighted = base.Div(total).RoundBank(8)
-		}
-		bill.ExchangeRate = weighted
-		bill.ExchangeRateSource = ExchangeRateSourceDerived
-		bill.ExchangeRateDate = ""
-		bill.ExchangeRateSettingID = nil
-		return
-	}
-	bill.ExchangeRate = firstRate
-	if allSourcesEmpty {
-		if bill.ExchangeRateSource == "" {
-			bill.ExchangeRateSource = ExchangeRateSourceDerived
-		}
-		return
-	}
-	firstSource := lines[0].ExchangeRateSource
-	firstDate := lines[0].ExchangeRateDate
-	firstSetting := lines[0].ExchangeRateSettingID
-	sameSource := firstSource != ""
-	sameDate := firstDate != ""
-	sameSetting := true
-	for _, line := range lines[1:] {
-		if line.ExchangeRateSource != firstSource {
-			sameSource = false
-		}
-		if line.ExchangeRateDate != firstDate {
-			sameDate = false
-		}
-		if !uuidPointersEqual(line.ExchangeRateSettingID, firstSetting) {
-			sameSetting = false
-		}
-	}
-	if sameSource {
-		bill.ExchangeRateSource = firstSource
-	} else {
-		bill.ExchangeRateSource = ExchangeRateSourceDerived
-	}
-	if sameDate {
-		bill.ExchangeRateDate = firstDate
-	} else {
-		bill.ExchangeRateDate = ""
-	}
-	if sameSetting {
-		bill.ExchangeRateSettingID = firstSetting
-	} else {
-		bill.ExchangeRateSettingID = nil
-	}
+	bill.ExchangeRate, bill.ExchangeRateSource, bill.ExchangeRateDate, bill.ExchangeRateSettingID = deriveFinanceHeaderExchangeRate(lines, total, base)
 }
 
 // ListFeeCandidates 返回可加入账单的费用候选；服务端筛选后再以 ValidateBillFeeForAttach 复核，
