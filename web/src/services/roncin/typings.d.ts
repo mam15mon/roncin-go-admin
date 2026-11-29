@@ -1387,9 +1387,9 @@ declare namespace API {
     toCurrency: string;
     /** 任选目标自然周内时刻，服务端归一化为该周周一 00:00:00（Asia/Shanghai）。 */
     effectiveFrom: string;
-    /** ar_rate 为应收汇率（现汇卖出价），必填。 */
+    /** ar_rate 为应收汇率（现汇买入价），必填。 */
     arRate: string;
-    /** ap_rate 为应付汇率（现汇买入价），必填。 */
+    /** ap_rate 为应付汇率（现汇卖出价），必填。 */
     apRate: string;
     /** rate 为基准汇率（中行折算价口径），可空；缺省时按应收/应付中间价记录。 */
     rate?: string;
@@ -2223,9 +2223,9 @@ declare namespace API {
     rowNumber?: number;
     fromCurrency?: string;
     toCurrency?: string;
-    /** ar_rate 为应收汇率（现汇卖出价）。 */
+    /** ar_rate 为应收汇率（现汇买入价）。 */
     arRate?: string;
-    /** ap_rate 为应付汇率（现汇买入价）。 */
+    /** ap_rate 为应付汇率（现汇卖出价）。 */
     apRate?: string;
     /** rate 为基准汇率（中行折算价口径），可空。 */
     rate?: string;
@@ -2259,9 +2259,9 @@ declare namespace API {
     effectiveFrom?: string;
     /** effective_to 为带时区且精确到秒的 RFC 3339 时间（同一自然周周日 23:59:59，Asia/Shanghai），区间右边界包含该时刻。 */
     effectiveTo?: string;
-    /** ar_rate 为应收汇率（现汇卖出价）：客户账单（AR）外币折本币收款使用。 */
+    /** ar_rate 为应收汇率（现汇买入价）：客户账单（AR）外币折本币收款使用。 */
     arRate?: string;
-    /** ap_rate 为应付汇率（现汇买入价）：供应商账单（AP）外币折本币付款使用。 */
+    /** ap_rate 为应付汇率（现汇卖出价）：供应商账单（AP）外币折本币付款使用。 */
     apRate?: string;
     isActive?: boolean;
     createdAt?: string;
@@ -2285,9 +2285,9 @@ declare namespace API {
 
   type ExchangeRateSyncPreviewRow = {
     fromCurrency?: string;
-    /** ar_rate 为建议应收汇率（现汇卖出价/直盘 Ask）。 */
+    /** ar_rate 为建议应收汇率（现汇买入价/直盘 Bid）。 */
     arRate?: string;
-    /** ap_rate 为建议应付汇率（现汇买入价/直盘 Bid）。 */
+    /** ap_rate 为建议应付汇率（现汇卖出价/直盘 Ask）。 */
     apRate?: string;
     /** rate 为建议基准汇率（中行折算价/中间价口径）。 */
     rate?: string;
@@ -2888,6 +2888,9 @@ declare namespace API {
     updatedAt?: string;
     paidAt?: string;
     paidBy?: string;
+    submittedByName?: string;
+    decidedByName?: string;
+    paidByName?: string;
   };
 
   type FinanceCommissionApplicationDetail = {
@@ -8868,9 +8871,9 @@ declare namespace API {
     toCurrency: string;
     /** 任选目标自然周内时刻，服务端归一化为该周周一 00:00:00（Asia/Shanghai）。 */
     effectiveFrom: string;
-    /** ar_rate 为应收汇率（现汇卖出价），必填。 */
+    /** ar_rate 为应收汇率（现汇买入价），必填。 */
     arRate: string;
-    /** ap_rate 为应付汇率（现汇买入价），必填。 */
+    /** ap_rate 为应付汇率（现汇卖出价），必填。 */
     apRate: string;
     /** rate 为基准汇率（中行折算价口径），可空；缺省时按应收/应付中间价记录。 */
     rate?: string;

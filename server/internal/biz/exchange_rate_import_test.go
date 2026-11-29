@@ -73,6 +73,9 @@ func TestNormalizeExchangeRateImportRowsRequiresDualRates(t *testing.T) {
 	if rows[0].Status != ExchangeRateImportRowInvalid || len(rows[0].Errors) == 0 {
 		t.Fatalf("缺少应收汇率的行必须标记错误: %#v", rows[0])
 	}
+	if !strings.Contains(strings.Join(rows[0].Errors, ";"), "应收汇率（现汇买入价）格式不合法") {
+		t.Fatalf("应收校验须明确买入价口径: %#v", rows[0].Errors)
+	}
 }
 
 func TestNormalizeExchangeRateImportRowsRejectsWrongBaseCurrency(t *testing.T) {

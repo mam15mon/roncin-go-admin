@@ -7,6 +7,7 @@
 - 六列表 List*Response 新增 `matchedSummary: FinanceLedgerMatchedSummary`，`count` 等于列表 `total`，`amounts` 是分页前全部匹配记录的方向/原币/本币金额桶。
 - 桶字段：`direction`（RECEIVABLE/PAYABLE，对冲无方向留空）、`currency`、decimal 字符串 `amount`、optional `baseCurrency/baseAmount`、`unconvertedCount`。
 - 业务 `summary` 仍负责有效费用/已确认/已开票等顶部指标；`matchedSummary` 与完整列表筛选一致，不再额外过滤业务状态。
+- 账单与收付列表的计数、顶部指标、完整筛选汇总、分页行及行进度必须共用 `Data.withReadSnapshot` 的只读 REPEATABLE READ；已有只读快照直接复用，写事务内读取完整列表显式拒绝。账单核销与对冲分开按账单本位币 SQL 求和后扣减，流水核销按流水本位币 SQL 求和后扣减，不拉取完整分摊明细、不联接两种分摊造成金额相乘；使用实际分摊本币快照，不用头汇率重算，保留八位精度与既有逾期本币负值钳零口径。
 - 公共签名：`FinanceLedgerTemplate<T, TFilter, TSummary>` 接收
   `onAcceptedSnapshot(snapshot)`、`summaryConfig`、`selectionScope`；
   `FinanceSummaryBoard({ summary, selected, config, scopeLabel? })` 只展示已明确的范围。

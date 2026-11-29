@@ -78,14 +78,26 @@ vi.mock('@ant-design/pro-components', () => ({
       name: '旧方案',
       organizationId: modalState.sourceOrganizationId,
       version: 3,
-      assignments: [{ employeeId: 'employee-1', employeeName: '张三' }],
+      assignments: [
+        {
+          id: 'assignment-1',
+          employeeId: 'employee-1',
+          employeeName: '张三',
+          effectiveFrom: '2026-11-01',
+          effectiveTo: '2026-11-30',
+        },
+      ],
     };
     return (
       <div>
         {/* 真实 ProTable 会按列 key 为每个单元格容器补 key；替身直接铺开 option
             列渲染结果时同样需要按列提供稳定 key，否则触发 React 缺 key 警告。 */}
         {(props.columns ?? [])
-          .filter((column: any) => column.valueType === 'option')
+          .filter(
+            (column: any) =>
+              column.valueType === 'option' ||
+              column.dataIndex === 'activeEmployeeCount',
+          )
           .map((column: any) => (
             <div key={column.key ?? column.dataIndex ?? 'option'}>
               {column.render ? column.render(undefined, sample) : null}
@@ -234,6 +246,20 @@ describe('提成方案抽屉', () => {
     expect(candidates.some((option) => option.value === 'old-employee')).toBe(
       false,
     );
+  });
+
+  it('名单只展示一次纯日期有效区间', async () => {
+    render(
+      <App>
+        <CommissionRulesModal open onClose={vi.fn()} canManage />
+      </App>,
+    );
+    fireEvent.click(screen.getByText('0 人'));
+    expect(
+      await screen.findByText('2026-11-01 ~ 2026-11-30'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('记录时间')).not.toBeInTheDocument();
+    expect(screen.queryByText(/00:00:00/)).not.toBeInTheDocument();
   });
 
   it('复制为新方案提交新起始日与员工列表', async () => {

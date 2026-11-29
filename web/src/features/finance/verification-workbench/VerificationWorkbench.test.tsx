@@ -13,6 +13,7 @@ import { getAnyDirtyTabKey } from '@/components/layout/tabCloseGuard';
 const serviceMocks = vi.hoisted(() => ({
   createVerification: vi.fn(),
   organizationId: 'organization-a' as string | undefined,
+  baseCurrency: undefined as string | undefined,
   canOperate: true,
   listFinanceOrganizationOptions: vi.fn(),
   listFinanceSettlementPartyOptions: vi.fn(),
@@ -27,7 +28,10 @@ vi.mock('@/app/AppProvider', () => ({
     initialState: {
       currentUser: {
         id: 'user',
-        currentOrganization: { id: serviceMocks.organizationId },
+        currentOrganization: {
+          id: serviceMocks.organizationId,
+          baseCurrency: serviceMocks.baseCurrency,
+        },
       },
     },
   }),
@@ -232,7 +236,10 @@ vi.mock('antd', async () => {
 vi.mock('@/services/roncin/masterDataService', () => ({
   masterDataServiceListCurrencies: vi.fn().mockResolvedValue({
     success: true,
-    data: [{ code: 'USD', name: '美元', enabled: true }],
+    data: [
+      { code: 'CNY', name: '人民币', enabled: true },
+      { code: 'USD', name: '美元', enabled: true },
+    ],
   }),
 }));
 
@@ -242,6 +249,7 @@ describe('核销创建工作台组织候选', () => {
   beforeEach(() => {
     window.history.replaceState({}, '', '/finance/verifications');
     serviceMocks.organizationId = 'organization-a';
+    serviceMocks.baseCurrency = undefined;
     serviceMocks.canOperate = true;
     serviceMocks.createVerification.mockReset();
     serviceMocks.listFinanceOrganizationOptions.mockReset();
@@ -333,7 +341,8 @@ describe('核销创建工作台组织候选', () => {
     });
   };
 
-  it('默认当前公司请求候选并能自动分配提交', async () => {
+  it('默认当前公司及其本位币请求候选并能自动分配提交', async () => {
+    serviceMocks.baseCurrency = 'USD';
     const onCreated = vi.fn();
     renderWithClient(
       <App>
@@ -352,10 +361,11 @@ describe('核销创建工作台组织候选', () => {
           organizationId: 'organization-a',
           direction: 'RECEIVABLE',
           settlementPartyId: 'party-organization-a',
-          currency: 'CNY',
+          currency: 'USD',
         }),
       ),
     );
+    expect(screen.getByLabelText('核销币种')).toHaveValue('USD');
     expect(await screen.findByText('FLOW-A')).toBeInTheDocument();
     expect(screen.getByText('BILL-A')).toBeInTheDocument();
 
@@ -837,6 +847,7 @@ describe('核销创建工作台组织候选', () => {
   });
 
   it('带上下文预填打开时自动锁定作用域与预选单据，切换单位清空并拒绝外公司来源', async () => {
+    serviceMocks.baseCurrency = 'CNY';
     const prefilledBill: API.FinanceBill = {
       id: 'bill-a',
       billNo: 'BILL-A',

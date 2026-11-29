@@ -1044,7 +1044,7 @@ message ExportCommissionApplicationsResponse {
 }
 
 // FinanceCommissionApplication 是申请批次头投影：金额与覆盖月份为提交当时
-// 快照；员工姓名按 employee_id 服务端解析，供财务列表展示。
+// 快照；财务读取时由服务端解析员工及操作人姓名。
 message FinanceCommissionApplication {
   string id=1;
   string application_month=2;
@@ -1068,6 +1068,9 @@ message FinanceCommissionApplication {
   string updated_at=20;
   optional string paid_at=21;
   optional string paid_by=22;
+  string submitted_by_name=23;
+  optional string decided_by_name=24;
+  optional string paid_by_name=25;
 }
 message ListCommissionApplicationsResponse { bool success=1; int32 code=2; string message=3; repeated FinanceCommissionApplication data=4; int64 total=5; string trace_id=6; int32 page=7; int32 page_size=8; }
 message GetCommissionApplicationRequest { string id=1 [(google.api.field_behavior)=REQUIRED]; }

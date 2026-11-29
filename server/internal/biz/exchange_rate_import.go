@@ -29,7 +29,7 @@ var (
 )
 
 const (
-	ExchangeRateImportTemplateVersion = 3
+	ExchangeRateImportTemplateVersion = 4
 	ExchangeRateImportMaxRows         = 500
 	ExchangeRateImportPreviewTTL      = 30 * time.Minute
 	ExchangeRateImportPreviewReady    = "PREVIEW_READY"
@@ -174,11 +174,11 @@ func normalizeExchangeRateImportRows(input []*ExchangeRateImportRow, baseCurrenc
 		}
 		arRate, arErr := decimal.NewFromString(row.ARRate)
 		if arErr != nil {
-			row.Errors = appendUniqueStrings(row.Errors, "应收汇率（现汇卖出价）格式不合法")
+			row.Errors = appendUniqueStrings(row.Errors, "应收汇率（现汇买入价）格式不合法")
 		}
 		apRate, apErr := decimal.NewFromString(row.APRate)
 		if apErr != nil {
-			row.Errors = appendUniqueStrings(row.Errors, "应付汇率（现汇买入价）格式不合法")
+			row.Errors = appendUniqueStrings(row.Errors, "应付汇率（现汇卖出价）格式不合法")
 		}
 		rate := decimal.Zero
 		if row.Rate != "" {

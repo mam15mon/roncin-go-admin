@@ -45,8 +45,7 @@ const (
 
 // FinanceCommissionApplication 是员工在组织内按提交自然月形成的申请头投影；
 // 金额与覆盖月份为提交当时快照，驳回后重提保留原申请月份。
-// EmployeeName/OrganizationName 为财务列表/详情的展示投影，按 ID 服务端解析，
-// 员工本人读取路径不填充。
+// 员工、组织及操作人姓名是财务读取时按 ID 解析的展示投影。
 type FinanceCommissionApplication struct {
 	ID, OrganizationID, EmployeeID                  uuid.UUID
 	ApplicationMonth, CoverageTo                    string
@@ -57,10 +56,13 @@ type FinanceCommissionApplication struct {
 	TotalCommissionAmount, TotalCNYCommissionAmount decimal.Decimal
 	SubmittedAt                                     time.Time
 	SubmittedBy                                     uuid.UUID
+	SubmittedByName                                 string
 	PaidAt                                          *time.Time
 	PaidBy                                          *uuid.UUID
+	PaidByName                                      *string
 	DecidedAt                                       *time.Time
 	DecidedBy                                       *uuid.UUID
+	DecidedByName                                   *string
 	DecisionReason                                  *string
 	CreatedAt, UpdatedAt                            time.Time
 	EmployeeName, OrganizationName                  string

@@ -28,16 +28,16 @@ func TestParseSinaBankForexQuotes(t *testing.T) {
 		t.Fatalf("应命中 3 个币种（非中行条目与未知币种被过滤），实际 %d", len(quotes))
 	}
 	usd := quotes["USD"]
-	if usd.ARRate.StringFixed(4) != "6.7523" || usd.APRate.StringFixed(4) != "6.7117" {
-		t.Fatalf("USD 卖出/买入价不符: %#v", usd)
+	if usd.ARRate.StringFixed(4) != "6.7117" || usd.APRate.StringFixed(4) != "6.7523" {
+		t.Fatalf("USD 买入/卖出价不符: %#v", usd)
 	}
 	// 基准价缺省为中间价口径。
 	if !usd.Rate.Equal(decimal.RequireFromString("6.7523").Add(decimal.RequireFromString("6.7117")).Div(decimal.NewFromInt(2)).RoundBank(8)) {
 		t.Fatalf("USD 基准价应为中间价: %s", usd.Rate)
 	}
 	// 字符串数值同样支持。
-	if quotes["EUR"].ARRate.StringFixed(4) != "7.9120" {
-		t.Fatalf("EUR 卖出价不符: %#v", quotes["EUR"])
+	if quotes["EUR"].ARRate.StringFixed(4) != "7.8460" {
+		t.Fatalf("EUR 买入价不符: %#v", quotes["EUR"])
 	}
 }
 
@@ -69,12 +69,12 @@ func TestParseSinaBankForexQuotesMapStructure(t *testing.T) {
 		t.Fatalf("应命中 2 个币种，实际 %d", len(quotes))
 	}
 	usd := quotes["USD"]
-	if usd.ARRate.StringFixed(4) != "6.7262" || usd.APRate.StringFixed(4) != "6.6980" {
-		t.Fatalf("USD 卖出/买入价不符: %#v", usd)
+	if usd.ARRate.StringFixed(4) != "6.6980" || usd.APRate.StringFixed(4) != "6.7262" {
+		t.Fatalf("USD 买入/卖出价不符: %#v", usd)
 	}
 	eur := quotes["EUR"]
-	if eur.ARRate.StringFixed(4) != "7.7751" || eur.APRate.StringFixed(4) != "7.7186" {
-		t.Fatalf("EUR 卖出/买入价不符: %#v", eur)
+	if eur.ARRate.StringFixed(4) != "7.7186" || eur.APRate.StringFixed(4) != "7.7751" {
+		t.Fatalf("EUR 买入/卖出价不符: %#v", eur)
 	}
 }
 
@@ -99,14 +99,14 @@ func TestParseBOCOfficialPriceTableNormalizesPer100(t *testing.T) {
 	}
 	usd := quotes["USD"]
 	// 官方页报价基准为 100 外币，须按 /100 归一化。
-	if usd.ARRate.StringFixed(4) != "6.7523" || usd.APRate.StringFixed(4) != "6.7117" {
+	if usd.ARRate.StringFixed(4) != "6.7117" || usd.APRate.StringFixed(4) != "6.7523" {
 		t.Fatalf("USD /100 归一化不符: %#v", usd)
 	}
 	// 中行折算价直接作为基准价。
 	if usd.Rate.StringFixed(4) != "6.7230" {
 		t.Fatalf("USD 基准价应取中行折算价: %s", usd.Rate)
 	}
-	if quotes["HKD"].APRate.StringFixed(4) != "0.8655" {
+	if quotes["HKD"].ARRate.StringFixed(4) != "0.8655" {
 		t.Fatalf("HKD 现汇买入价不符: %#v", quotes["HKD"])
 	}
 }
@@ -133,11 +133,11 @@ func TestParseSinaDirectQuotesUsesBidAsk(t *testing.T) {
 		t.Fatalf("应命中 2 个直盘币种，实际 %d", len(quotes))
 	}
 	usd := quotes["USD"]
-	// Bid→ap（应付），Ask→ar（应收）。
-	if usd.ARRate.StringFixed(4) != "7.8226" || usd.APRate.StringFixed(4) != "7.8222" {
-		t.Fatalf("USD 直盘 Ask/Bid 映射不符: %#v", usd)
+	// Bid→ar（应收），Ask→ap（应付）。
+	if usd.ARRate.StringFixed(4) != "7.8222" || usd.APRate.StringFixed(4) != "7.8226" {
+		t.Fatalf("USD 直盘 Bid/Ask 映射不符: %#v", usd)
 	}
-	if usd.Detail == "" || usd.Detail != "国际直盘 USD→HKD（Ask→应收，Bid→应付）" {
+	if usd.Detail == "" || usd.Detail != "国际直盘 USD→HKD（Bid→应收，Ask→应付）" {
 		t.Fatalf("直盘换算路径应明示: %s", usd.Detail)
 	}
 	// 缺失币种（JPY）不出现在结果中。
@@ -177,11 +177,11 @@ func TestParseSinaForexHistoricalTableExact(t *testing.T) {
 	if !ok {
 		t.Fatal("应成功命中 2026-09-14")
 	}
-	if quote.ARRate.StringFixed(4) != "6.7258" {
-		t.Fatalf("ARRate(卖出价)应为 6.7258, 实际 %s", quote.ARRate.StringFixed(4))
+	if quote.ARRate.StringFixed(4) != "6.6977" {
+		t.Fatalf("ARRate(买入价)应为 6.6977, 实际 %s", quote.ARRate.StringFixed(4))
 	}
-	if quote.APRate.StringFixed(4) != "6.6977" {
-		t.Fatalf("APRate(买入价)应为 6.6977, 实际 %s", quote.APRate.StringFixed(4))
+	if quote.APRate.StringFixed(4) != "6.7258" {
+		t.Fatalf("APRate(卖出价)应为 6.7258, 实际 %s", quote.APRate.StringFixed(4))
 	}
 	if quote.Rate.StringFixed(4) != "6.7698" {
 		t.Fatalf("Rate(折算价)应为 6.7698, 实际 %s", quote.Rate.StringFixed(4))
@@ -193,6 +193,9 @@ func TestParseSinaForexHistoricalTableHolidayFallback(t *testing.T) {
 	quote, ok := parseSinaForexHistoricalTable([]byte(sinaForexHistoricalFixture), "2026-09-13")
 	if !ok {
 		t.Fatal("休市应回溯获取最近交易日")
+	}
+	if quote.ARRate.StringFixed(4) != "6.6974" || quote.APRate.StringFixed(4) != "6.7255" {
+		t.Fatalf("休市回溯应保留买入/卖出价方向: %#v", quote)
 	}
 	if quote.Rate.StringFixed(4) != "6.7743" {
 		t.Fatalf("回溯日折算价应为 6.7743, 实际 %s", quote.Rate.StringFixed(4))

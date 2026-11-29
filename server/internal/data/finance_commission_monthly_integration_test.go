@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -22,6 +23,8 @@ func TestCommissionMonthlyManualLifecyclePostgres(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
+	reviewer := d.db.User.Create().SetDisplayName("财务审批人").SaveX(ctx)
+	payer := d.db.User.Create().SetDisplayName("财务发放人").SaveX(ctx)
 	_, e = d.db.Membership.Create().SetOrganizationID(org.ID).SetUserID(employee.ID).SetEnabled(true).Save(ctx)
 	if e != nil {
 		t.Fatal(e)
@@ -62,15 +65,34 @@ func TestCommissionMonthlyManualLifecyclePostgres(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	approved, e := r.Approve(ctx, []uuid.UUID{org.ID}, employee.ID, a.ID, a.Version)
+	pending, e := r.GetForOrganization(ctx, []uuid.UUID{org.ID}, a.ID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if app := pending.Application; app.SubmittedByName != employee.DisplayName || app.DecidedByName != nil || app.PaidByName != nil {
+		t.Fatalf("待审批申请的操作人投影错误: %+v", app)
+	}
+	approved, e := r.Approve(ctx, []uuid.UUID{org.ID}, reviewer.ID, a.ID, a.Version)
 	if e != nil {
 		t.Fatal(e)
 	}
 	if e = r.DeleteApplication(ctx, s, a.ID, approved.Version); e == nil {
 		t.Fatal("批准申请不可删除")
 	}
-	if e = r.MarkPaid(ctx, []uuid.UUID{org.ID}, employee.ID, map[uuid.UUID]uint64{a.ID: approved.Version}); e != nil {
+	if e = r.MarkPaid(ctx, []uuid.UUID{org.ID}, payer.ID, map[uuid.UUID]uint64{a.ID: approved.Version}); e != nil {
 		t.Fatal(e)
+	}
+	paid, e := r.GetForOrganization(ctx, []uuid.UUID{org.ID}, a.ID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if app := paid.Application; app.SubmittedByName != employee.DisplayName ||
+		app.DecidedByName == nil || *app.DecidedByName != reviewer.DisplayName ||
+		app.PaidByName == nil || *app.PaidByName != payer.DisplayName {
+		t.Fatalf("已发放申请的操作人投影错误: %+v", app)
+	}
+	if _, e = r.GetForOrganization(ctx, []uuid.UUID{uuid.New()}, a.ID); !errors.Is(e, biz.ErrCommissionApplicationNotFound) {
+		t.Fatalf("跨公司不得读取操作人姓名: %v", e)
 	}
 	detail, e := r.GetMyApplication(ctx, s, a.ID)
 	if e != nil {

@@ -11412,10 +11412,10 @@ components:
                     description: 任选目标自然周内时刻，服务端归一化为该周周一 00:00:00（Asia/Shanghai）。
                 arRate:
                     type: string
-                    description: ar_rate 为应收汇率（现汇卖出价），必填。
+                    description: ar_rate 为应收汇率（现汇买入价），必填。
                 apRate:
                     type: string
-                    description: ap_rate 为应付汇率（现汇买入价），必填。
+                    description: ap_rate 为应付汇率（现汇卖出价），必填。
                 rate:
                     type: string
                     description: rate 为基准汇率（中行折算价口径），可空；缺省时按应收/应付中间价记录。
@@ -11734,10 +11734,10 @@ components:
                     type: string
                 arRate:
                     type: string
-                    description: ar_rate 为应收汇率（现汇卖出价）。
+                    description: ar_rate 为应收汇率（现汇买入价）。
                 apRate:
                     type: string
-                    description: ap_rate 为应付汇率（现汇买入价）。
+                    description: ap_rate 为应付汇率（现汇卖出价）。
                 rate:
                     type: string
                     description: rate 为基准汇率（中行折算价口径），可空。
@@ -11771,10 +11771,10 @@ components:
                     description: effective_to 为带时区且精确到秒的 RFC 3339 时间（同一自然周周日 23:59:59，Asia/Shanghai），区间右边界包含该时刻。
                 arRate:
                     type: string
-                    description: ar_rate 为应收汇率（现汇卖出价）：客户账单（AR）外币折本币收款使用。
+                    description: ar_rate 为应收汇率（现汇买入价）：客户账单（AR）外币折本币收款使用。
                 apRate:
                     type: string
-                    description: ap_rate 为应付汇率（现汇买入价）：供应商账单（AP）外币折本币付款使用。
+                    description: ap_rate 为应付汇率（现汇卖出价）：供应商账单（AP）外币折本币付款使用。
                 isActive:
                     type: boolean
                 createdAt:
@@ -11814,10 +11814,10 @@ components:
                     type: string
                 arRate:
                     type: string
-                    description: ar_rate 为建议应收汇率（现汇卖出价/直盘 Ask）。
+                    description: ar_rate 为建议应收汇率（现汇买入价/直盘 Bid）。
                 apRate:
                     type: string
-                    description: ap_rate 为建议应付汇率（现汇买入价/直盘 Bid）。
+                    description: ap_rate 为建议应付汇率（现汇卖出价/直盘 Ask）。
                 rate:
                     type: string
                     description: rate 为建议基准汇率（中行折算价/中间价口径）。
@@ -12552,9 +12552,15 @@ components:
                     type: string
                 paidBy:
                     type: string
+                submittedByName:
+                    type: string
+                decidedByName:
+                    type: string
+                paidByName:
+                    type: string
             description: |-
                 FinanceCommissionApplication 是申请批次头投影：金额与覆盖月份为提交当时
-                 快照；员工姓名按 employee_id 服务端解析，供财务列表展示。
+                 快照；财务读取时由服务端解析员工及操作人姓名。
         finance.v1.FinanceCommissionApplicationDetail:
             type: object
             properties:
@@ -14640,10 +14646,10 @@ components:
                     description: 任选目标自然周内时刻，服务端归一化为该周周一 00:00:00（Asia/Shanghai）。
                 arRate:
                     type: string
-                    description: ar_rate 为应收汇率（现汇卖出价），必填。
+                    description: ar_rate 为应收汇率（现汇买入价），必填。
                 apRate:
                     type: string
-                    description: ap_rate 为应付汇率（现汇买入价），必填。
+                    description: ap_rate 为应付汇率（现汇卖出价），必填。
                 rate:
                     type: string
                     description: rate 为基准汇率（中行折算价口径），可空；缺省时按应收/应付中间价记录。

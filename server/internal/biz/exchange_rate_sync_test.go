@@ -36,7 +36,7 @@ func newSyncUsecaseForTest(provider ExchangeRateQuoteProvider, now time.Time) (*
 func TestFetchExchangeRatesRoutesCNYBaseToBankQuotes(t *testing.T) {
 	now := time.Date(2026, 9, 16, 9, 0, 0, 0, ExchangeRateBusinessLocation())
 	provider := &quoteProviderStub{cnySet: &ExchangeRateQuoteSet{Source: "新浪财经中行专线", Quotes: map[string]ExchangeRateQuote{
-		"USD": {ARRate: decimal.RequireFromString("6.75"), APRate: decimal.RequireFromString("6.70"), Rate: decimal.RequireFromString("6.725")},
+		"USD": {ARRate: decimal.RequireFromString("6.70"), APRate: decimal.RequireFromString("6.75"), Rate: decimal.RequireFromString("6.725")},
 	}}}
 	uc, repo := newSyncUsecaseForTest(provider, now)
 	repo.rateContext.BaseCurrency = "CNY"
@@ -55,7 +55,7 @@ func TestFetchExchangeRatesRoutesCNYBaseToBankQuotes(t *testing.T) {
 func TestFetchExchangeRatesPrefersDirectQuotesForNonCNYBase(t *testing.T) {
 	now := time.Date(2026, 9, 16, 9, 0, 0, 0, ExchangeRateBusinessLocation())
 	provider := &quoteProviderStub{directSet: &ExchangeRateQuoteSet{Source: "国际直盘行情", Quotes: map[string]ExchangeRateQuote{
-		"USD": {ARRate: decimal.RequireFromString("7.8226"), APRate: decimal.RequireFromString("7.8222"), Rate: decimal.RequireFromString("7.8224")},
+		"USD": {ARRate: decimal.RequireFromString("7.8222"), APRate: decimal.RequireFromString("7.8226"), Rate: decimal.RequireFromString("7.8224")},
 	}}}
 	uc, repo := newSyncUsecaseForTest(provider, now)
 	repo.rateContext.BaseCurrency = "HKD"
@@ -73,8 +73,8 @@ func TestFetchExchangeRatesFallsBackToBOCCrossQuotes(t *testing.T) {
 	provider := &quoteProviderStub{
 		directErr: errors.New("network unreachable"),
 		cnySet: &ExchangeRateQuoteSet{Source: "中国银行官方牌价", FallbackUsed: true, Quotes: map[string]ExchangeRateQuote{
-			"USD": {ARRate: decimal.RequireFromString("6.75"), APRate: decimal.RequireFromString("6.70"), Rate: decimal.RequireFromString("6.725")},
-			"HKD": {ARRate: decimal.RequireFromString("0.87"), APRate: decimal.RequireFromString("0.85"), Rate: decimal.RequireFromString("0.86")},
+			"USD": {ARRate: decimal.RequireFromString("6.70"), APRate: decimal.RequireFromString("6.75"), Rate: decimal.RequireFromString("6.725")},
+			"HKD": {ARRate: decimal.RequireFromString("0.85"), APRate: decimal.RequireFromString("0.87"), Rate: decimal.RequireFromString("0.86")},
 		}},
 	}
 	uc, repo := newSyncUsecaseForTest(provider, now)
@@ -95,11 +95,11 @@ func TestFetchExchangeRatesFallsBackToBOCCrossQuotes(t *testing.T) {
 	if row.ConversionPath != "中行交叉盘 USD→CNY ÷ HKD→CNY" {
 		t.Fatalf("换算路径应明示交叉算法: %s", row.ConversionPath)
 	}
-	// 银行交叉商法：ar = 卖出价腿 ÷ 买入价腿 = 6.75 ÷ 0.85，按业务口径固化为 4 位。
-	expectedAR := decimal.RequireFromString("6.75").Div(decimal.RequireFromString("0.85")).RoundBank(4)
-	expectedAP := decimal.RequireFromString("6.70").Div(decimal.RequireFromString("0.87")).RoundBank(4)
+	// 银行交叉商法：ar = 买入价腿 ÷ 卖出价腿 = 6.70 ÷ 0.87，按业务口径固化为 4 位。
+	expectedAR := decimal.RequireFromString("6.70").Div(decimal.RequireFromString("0.87")).RoundBank(4)
+	expectedAP := decimal.RequireFromString("6.75").Div(decimal.RequireFromString("0.85")).RoundBank(4)
 	if !row.ARRate.Equal(expectedAR) || !row.APRate.Equal(expectedAP) {
-		t.Fatalf("交叉报价应为 ar=(6.75÷0.85)=%s ap=(6.70÷0.87)=%s，实际 %s/%s", expectedAR, expectedAP, row.ARRate, row.APRate)
+		t.Fatalf("交叉报价应为 ar=(6.70÷0.87)=%s ap=(6.75÷0.85)=%s，实际 %s/%s", expectedAR, expectedAP, row.ARRate, row.APRate)
 	}
 }
 
@@ -118,8 +118,8 @@ func TestSyncExchangeRatesValidatesAndUpserts(t *testing.T) {
 	uc, repo := newSyncUsecaseForTest(&quoteProviderStub{}, now)
 	orgID, actorID := uuid.Must(uuid.NewV7()), uuid.Must(uuid.NewV7())
 	rows := []*ExchangeRateSyncRow{
-		{FromCurrency: "USD", ARRate: decimal.RequireFromString("6.7500"), APRate: decimal.RequireFromString("6.7000")},
-		{FromCurrency: "eur", ARRate: decimal.RequireFromString("7.9000"), APRate: decimal.RequireFromString("7.8000"), Rate: decimal.RequireFromString("7.85")},
+		{FromCurrency: "USD", ARRate: decimal.RequireFromString("6.7000"), APRate: decimal.RequireFromString("6.7500")},
+		{FromCurrency: "eur", ARRate: decimal.RequireFromString("7.8000"), APRate: decimal.RequireFromString("7.9000"), Rate: decimal.RequireFromString("7.85")},
 	}
 	ctx := principalContext(companyPrincipal("system.finance.exchange_rate.create"))
 	count, from, to, err := uc.SyncExchangeRates(ctx, orgID, actorID, ExchangeRateSyncTargetCurrentWeek, rows)
@@ -153,7 +153,7 @@ func TestSyncExchangeRatesWritesOrganizationRowForBranch(t *testing.T) {
 	branchOrg, actorID := uuid.Must(uuid.NewV7()), uuid.Must(uuid.NewV7())
 	repo.rateContext = &ExchangeRateContext{OwnerOrganizationID: branchOrg, BaseCurrency: "HKD"}
 	rows := []*ExchangeRateSyncRow{
-		{FromCurrency: "USD", ARRate: decimal.RequireFromString("7.8226"), APRate: decimal.RequireFromString("7.8222")},
+		{FromCurrency: "USD", ARRate: decimal.RequireFromString("7.8222"), APRate: decimal.RequireFromString("7.8226")},
 	}
 	ctx := principalContext(companyPrincipal("system.finance.exchange_rate.create"))
 	count, _, _, err := uc.SyncExchangeRates(ctx, branchOrg, actorID, ExchangeRateSyncTargetCurrentWeek, rows)
@@ -200,22 +200,39 @@ func TestSyncExchangeRatesRejectsInvalidRows(t *testing.T) {
 
 func TestDeriveCrossQuotesPreservesSpreadDirection(t *testing.T) {
 	cnyQuotes := map[string]ExchangeRateQuote{
-		"USD": {ARRate: decimal.RequireFromString("6.75"), APRate: decimal.RequireFromString("6.70"), Rate: decimal.RequireFromString("6.725")},
-		"SGD": {ARRate: decimal.RequireFromString("5.10"), APRate: decimal.RequireFromString("5.00"), Rate: decimal.RequireFromString("5.05")},
+		"USD": {ARRate: decimal.RequireFromString("6.70"), APRate: decimal.RequireFromString("6.75"), Rate: decimal.RequireFromString("6.725")},
+		"SGD": {ARRate: decimal.RequireFromString("5.00"), APRate: decimal.RequireFromString("5.10"), Rate: decimal.RequireFromString("5.05")},
 	}
 	quotes := DeriveCrossQuotes("SGD", []string{"USD"}, cnyQuotes)
 	quote, ok := quotes["USD"]
 	if !ok {
 		t.Fatalf("USD 交叉报价缺失: %#v", quotes)
 	}
-	// 卖出价腿 ÷ 卖出价腿保留点差方向：ar > ap。
-	if !quote.ARRate.GreaterThan(quote.APRate) {
+	// 买入价腿 ÷ 卖出价腿保留点差方向：ar < ap。
+	if !quote.ARRate.LessThan(quote.APRate) {
 		t.Fatalf("交叉报价应保留买卖点差方向: ar=%s ap=%s", quote.ARRate, quote.APRate)
 	}
-	expectedAR := decimal.RequireFromString("6.75").Div(decimal.RequireFromString("5.00")).RoundBank(4)
-	expectedAP := decimal.RequireFromString("6.70").Div(decimal.RequireFromString("5.10")).RoundBank(4)
+	expectedAR := decimal.RequireFromString("6.70").Div(decimal.RequireFromString("5.10")).RoundBank(4)
+	expectedAP := decimal.RequireFromString("6.75").Div(decimal.RequireFromString("5.00")).RoundBank(4)
 	if !quote.ARRate.Equal(expectedAR) || !quote.APRate.Equal(expectedAP) {
-		t.Fatalf("交叉报价应为 ar=(6.75÷5.00)=%s ap=(6.70÷5.10)=%s，实际 %s/%s", expectedAR, expectedAP, quote.ARRate, quote.APRate)
+		t.Fatalf("交叉报价应为 ar=(6.70÷5.10)=%s ap=(6.75÷5.00)=%s，实际 %s/%s", expectedAR, expectedAP, quote.ARRate, quote.APRate)
+	}
+	expectedRate := decimal.RequireFromString("6.725").Div(decimal.RequireFromString("5.05")).RoundBank(4)
+	if !quote.Rate.Equal(expectedRate) {
+		t.Fatalf("基准汇率应按折算价腿直除: %s", quote.Rate)
+	}
+	// 正常微小点差在四位舍入后允许归零。
+	cnyQuotes["USD"] = ExchangeRateQuote{
+		ARRate: decimal.RequireFromString("6.70000001"),
+		APRate: decimal.RequireFromString("6.70000002"),
+		Rate:   decimal.RequireFromString("6.7"),
+	}
+	cnyQuotes["SGD"] = ExchangeRateQuote{
+		ARRate: decimal.NewFromInt(5), APRate: decimal.NewFromInt(5), Rate: decimal.NewFromInt(5),
+	}
+	rounded := DeriveCrossQuotes("SGD", []string{"USD"}, cnyQuotes)["USD"]
+	if !rounded.ARRate.Equal(decimal.RequireFromString("1.34")) || !rounded.ARRate.Equal(rounded.APRate) {
+		t.Fatalf("微小点差舍入后应为平价 1.34: %#v", rounded)
 	}
 	// 缺少本币 CNY 腿时整体跳过。
 	if DeriveCrossQuotes("JPY", []string{"USD"}, cnyQuotes) != nil {

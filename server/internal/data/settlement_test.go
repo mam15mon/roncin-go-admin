@@ -124,26 +124,31 @@ func TestVerificationCreationCandidatesKeepOrganizationPredicateInBothSourceQuer
 	organizationID := uuid.New()
 	partyID := uuid.New()
 
+	mock.ExpectBegin()
 	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_cashflows".*organization_id.*finance_verification_allocations.*finance_verifications`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 0, "0", "0", 0))
 	mock.ExpectQuery(`SELECT .*FROM "finance_cashflows".*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "base_currency", "base_amount"}))
-	mock.ExpectQuery(`SELECT .*FROM "finance_verification_allocations".*finance_cashflows.*organization_id`).
-		WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	mock.ExpectQuery(`SELECT .*FROM "finance_cashflows" JOIN "finance_verification_allocations".*organization_id.*GROUP BY`).
+		WillReturnRows(sqlmock.NewRows([]string{"base_currency", "base_amount"}))
 	mock.ExpectQuery(`SELECT .*FROM "finance_cashflows".*organization_id`).
 		WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	mock.ExpectCommit()
+	mock.ExpectBegin()
 	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_bills".*organization_id.*finance_verification_allocations.*finance_netting_allocations`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 0, "0", "0", 0))
 	mock.ExpectQuery(`SELECT .*FROM "finance_bills".*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "base_currency", "base_amount"}))
-	mock.ExpectQuery(`SELECT .*FROM "finance_verification_allocations".*finance_bills.*organization_id`).
-		WillReturnRows(sqlmock.NewRows([]string{"id"}))
-	mock.ExpectQuery(`SELECT .*FROM "finance_netting_allocations".*finance_bills.*organization_id`).
-		WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	mock.ExpectQuery(`SELECT .*FROM "finance_bills" JOIN "finance_verification_allocations".*organization_id.*GROUP BY`).
+		WillReturnRows(sqlmock.NewRows([]string{"base_currency", "base_amount"}))
+	mock.ExpectQuery(`SELECT .*FROM "finance_bills" JOIN "finance_netting_allocations".*organization_id.*GROUP BY`).
+		WillReturnRows(sqlmock.NewRows([]string{"base_currency", "base_amount"}))
 	mock.ExpectQuery(`SELECT .*FROM "finance_bills".*due_date.*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"base_currency", "base_amount"}))
 	mock.ExpectQuery(`SELECT .*FROM "finance_bills".*organization_id`).
 		WillReturnRows(sqlmock.NewRows(financebill.Columns))
+
+	mock.ExpectCommit()
 
 	result, err := repo.ListCashflowCandidates(context.Background(), organizationID, biz.VerificationCreationCandidateFilter{Page: 1, PageSize: 200,
 		Direction:         biz.OrderFeeReceivable,
@@ -178,26 +183,31 @@ func TestVerificationCreationCandidatesPushDownBalancePredicates(t *testing.T) {
 	// 账单未结清为带符号比较（总额 <> 有效核销 + 有效对冲），零额与负数更正账单按净额判定。
 	billBalance := `finance_bills"\."total_amount" <> \(COALESCE\(\(SELECT SUM\(fva.amount\) FROM finance_verification_allocations AS fva WHERE fva.bill_id = "finance_bills"\."id"\), 0\) \+ COALESCE\(\(SELECT SUM\(fna.amount\) FROM finance_netting_allocations AS fna`
 
+	mock.ExpectBegin()
 	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_cashflows".*` + cashflowBalance).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 0, "0", "0", 0))
 	mock.ExpectQuery(`SELECT .*FROM "finance_cashflows".*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "base_currency", "base_amount"}))
-	mock.ExpectQuery(`SELECT .*FROM "finance_verification_allocations".*finance_cashflows`).
-		WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	mock.ExpectQuery(`SELECT .*FROM "finance_cashflows" JOIN "finance_verification_allocations".*GROUP BY`).
+		WillReturnRows(sqlmock.NewRows([]string{"base_currency", "base_amount"}))
 	mock.ExpectQuery(`SELECT .*FROM "finance_cashflows".*` + cashflowBalance + `.*ORDER BY`).
 		WillReturnRows(sqlmock.NewRows(financecashflow.Columns))
+	mock.ExpectCommit()
+	mock.ExpectBegin()
 	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_bills".*` + billBalance).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 0, "0", "0", 0))
 	mock.ExpectQuery(`SELECT .*FROM "finance_bills".*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "base_currency", "base_amount"}))
-	mock.ExpectQuery(`SELECT .*FROM "finance_verification_allocations".*finance_bills`).
-		WillReturnRows(sqlmock.NewRows([]string{"id"}))
-	mock.ExpectQuery(`SELECT .*FROM "finance_netting_allocations".*finance_bills`).
-		WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	mock.ExpectQuery(`SELECT .*FROM "finance_bills" JOIN "finance_verification_allocations".*GROUP BY`).
+		WillReturnRows(sqlmock.NewRows([]string{"base_currency", "base_amount"}))
+	mock.ExpectQuery(`SELECT .*FROM "finance_bills" JOIN "finance_netting_allocations".*GROUP BY`).
+		WillReturnRows(sqlmock.NewRows([]string{"base_currency", "base_amount"}))
 	mock.ExpectQuery(`SELECT .*FROM "finance_bills".*due_date.*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"base_currency", "base_amount"}))
 	mock.ExpectQuery(`SELECT .*FROM "finance_bills".*` + billBalance + `.*ORDER BY`).
 		WillReturnRows(sqlmock.NewRows(financebill.Columns))
+
+	mock.ExpectCommit()
 
 	result, err := repo.ListCashflowCandidates(context.Background(), uuid.New(), biz.VerificationCreationCandidateFilter{Page: 1, PageSize: 200,
 		Direction:         biz.OrderFeeReceivable,
@@ -228,14 +238,17 @@ func TestFinanceCashflowOnlyUnverifiedEntersCountAndPageQuery(t *testing.T) {
 	repo := &financeCashflowRepo{data: settlementRepo.data}
 	balance := `finance_cashflows"\."amount" > COALESCE\(\(SELECT SUM\(fva.amount\) FROM finance_verification_allocations AS fva JOIN finance_verifications AS fv`
 
+	mock.ExpectBegin()
 	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_cashflows".*` + balance).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 0, "0", "0", 0))
 	mock.ExpectQuery(`SELECT .*FROM "finance_cashflows".*GROUP BY`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "base_currency", "base_amount"}))
-	mock.ExpectQuery(`SELECT .*FROM "finance_verification_allocations".*finance_cashflows.*` + balance).
-		WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	mock.ExpectQuery(`SELECT .*SUM.*FROM "finance_cashflows" JOIN "finance_verification_allocations".*` + balance).
+		WillReturnRows(sqlmock.NewRows([]string{"base_currency", "base_amount"}))
 	mock.ExpectQuery(`SELECT .*FROM "finance_cashflows".*` + balance + `.*ORDER BY`).
 		WillReturnRows(sqlmock.NewRows(financecashflow.Columns))
+
+	mock.ExpectCommit()
 
 	result, err := repo.ListScoped(context.Background(), []uuid.UUID{uuid.New()}, biz.FinanceCashflowFilter{Page: 1, PageSize: 20, OnlyUnverified: true})
 	if err != nil {

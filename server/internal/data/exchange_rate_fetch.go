@@ -184,7 +184,7 @@ type sinaBankForexResponse struct {
 
 // parseSinaBankForexQuotes 解析新浪中行专线 JSON：支持 real 线上字典结构
 // data.bank[CURRENCY][] 与数组结构；筛选 bank=boc（中国银行）条目，
-// xh_sell_price（现汇卖出价）→ 建议 ar_rate，xh_buy_price（现汇买入价）→ 建议
+// xh_buy_price（现汇买入价）→ 建议 ar_rate，xh_sell_price（现汇卖出价）→ 建议
 // ap_rate；数值已归一化，直接使用。
 func parseSinaBankForexQuotes(payload []byte, wanted map[string]struct{}) (map[string]biz.ExchangeRateQuote, error) {
 	var parsed sinaBankForexResponse
@@ -209,8 +209,8 @@ func parseSinaBankForexQuotes(payload []byte, wanted map[string]struct{}) (map[s
 			return
 		}
 		quotes[code] = biz.ExchangeRateQuote{
-			ARRate: sell,
-			APRate: buy,
+			ARRate: buy,
+			APRate: sell,
 			Rate:   sell.Add(buy).Div(decimal.NewFromInt(2)).RoundBank(8),
 			Detail: "中国银行现汇买卖价（新浪中行专线，已归一化）",
 		}
@@ -334,10 +334,10 @@ func parseBOCOfficialPriceTable(payload []byte, wanted map[string]struct{}) (map
 			continue
 		}
 		quotes[code] = biz.ExchangeRateQuote{
-			ARRate: sell,
-			APRate: buy,
+			ARRate: buy,
+			APRate: sell,
 			Rate:   conversion,
-			Detail: "中国银行官方牌价（现汇卖出/买入价与中行折算价，/100 归一化）",
+			Detail: "中国银行官方牌价（现汇买入/卖出价与中行折算价，/100 归一化）",
 		}
 	}
 	return quotes, nil
@@ -357,7 +357,7 @@ func bocNormalizedPrice(text string) (decimal.Decimal, bool) {
 var sinaQuoteLinePattern = regexp.MustCompile(`hq_str_fx_s([a-z]{6})="([^"]*)"`)
 
 // parseSinaDirectQuotes 解析新浪外汇直盘行情（fx_s{from}{to}）：字段序为
-// 名称,买入价(Bid),卖出价(Ask),...；Bid→建议 ap_rate，Ask→建议 ar_rate，
+// 名称,买入价(Bid),卖出价(Ask),...；Bid→建议 ar_rate，Ask→建议 ap_rate，
 // 基准价取中间价口径。报价已归一化（1 外币折目标币）。
 func parseSinaDirectQuotes(payload []byte, baseCurrency string, wanted map[string]struct{}) (map[string]biz.ExchangeRateQuote, error) {
 	quotes := make(map[string]biz.ExchangeRateQuote)
@@ -381,10 +381,10 @@ func parseSinaDirectQuotes(payload []byte, baseCurrency string, wanted map[strin
 			continue
 		}
 		quotes[from] = biz.ExchangeRateQuote{
-			ARRate: ask,
-			APRate: bid,
+			ARRate: bid,
+			APRate: ask,
 			Rate:   ask.Add(bid).Div(decimal.NewFromInt(2)).RoundBank(8),
-			Detail: fmt.Sprintf("国际直盘 %s→%s（Ask→应收，Bid→应付）", from, to),
+			Detail: fmt.Sprintf("国际直盘 %s→%s（Bid→应收，Ask→应付）", from, to),
 		}
 	}
 	return quotes, nil
@@ -424,8 +424,8 @@ func parseSinaForexHistoricalTable(payload []byte, targetDate string) (biz.Excha
 			continue
 		}
 		quote := biz.ExchangeRateQuote{
-			ARRate: sell,
-			APRate: buy,
+			ARRate: buy,
+			APRate: sell,
 			Rate:   conversion,
 			Detail: fmt.Sprintf("中国银行官方牌价（%s 周一开盘，新浪中行专线，已归一化）", rowDate),
 		}

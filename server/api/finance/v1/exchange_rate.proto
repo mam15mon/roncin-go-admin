@@ -85,9 +85,9 @@ message ExchangeRateSetting {
   string effective_from = 7;
   // effective_to 为带时区且精确到秒的 RFC 3339 时间（同一自然周周日 23:59:59，Asia/Shanghai），区间右边界包含该时刻。
   optional string effective_to = 8;
-  // ar_rate 为应收汇率（现汇卖出价）：客户账单（AR）外币折本币收款使用。
+  // ar_rate 为应收汇率（现汇买入价）：客户账单（AR）外币折本币收款使用。
   string ar_rate = 9;
-  // ap_rate 为应付汇率（现汇买入价）：供应商账单（AP）外币折本币付款使用。
+  // ap_rate 为应付汇率（现汇卖出价）：供应商账单（AP）外币折本币付款使用。
   string ap_rate = 10;
   bool is_active = 11;
   string created_at = 12;
@@ -122,9 +122,9 @@ message CreateExchangeRateSettingRequest {
   // 任选目标自然周内时刻，服务端归一化为该周周一 00:00:00（Asia/Shanghai）。
   string effective_from = 5 [(google.api.field_behavior) = REQUIRED];
   reserved 6;
-  // ar_rate 为应收汇率（现汇卖出价），必填。
+  // ar_rate 为应收汇率（现汇买入价），必填。
   string ar_rate = 7 [(google.api.field_behavior) = REQUIRED];
-  // ap_rate 为应付汇率（现汇买入价），必填。
+  // ap_rate 为应付汇率（现汇卖出价），必填。
   string ap_rate = 8 [(google.api.field_behavior) = REQUIRED];
   // rate 为基准汇率（中行折算价口径），可空；缺省时按应收/应付中间价记录。
   string rate = 9;
@@ -141,9 +141,9 @@ message UpdateExchangeRateSettingRequest {
   // 任选目标自然周内时刻，服务端归一化为该周周一 00:00:00（Asia/Shanghai）。
   string effective_from = 6 [(google.api.field_behavior) = REQUIRED];
   reserved 7;
-  // ar_rate 为应收汇率（现汇卖出价），必填。
+  // ar_rate 为应收汇率（现汇买入价），必填。
   string ar_rate = 8 [(google.api.field_behavior) = REQUIRED];
-  // ap_rate 为应付汇率（现汇买入价），必填。
+  // ap_rate 为应付汇率（现汇卖出价），必填。
   string ap_rate = 9 [(google.api.field_behavior) = REQUIRED];
   // rate 为基准汇率（中行折算价口径），可空；缺省时按应收/应付中间价记录。
   string rate = 10;
@@ -205,9 +205,9 @@ message ExchangeRateImportRow {
   reserved "rate_type";
   string from_currency = 3;
   string to_currency = 4;
-  // ar_rate 为应收汇率（现汇卖出价）。
+  // ar_rate 为应收汇率（现汇买入价）。
   string ar_rate = 5;
-  // ap_rate 为应付汇率（现汇买入价）。
+  // ap_rate 为应付汇率（现汇卖出价）。
   string ap_rate = 6;
   // rate 为基准汇率（中行折算价口径），可空。
   string rate = 7;
@@ -259,9 +259,9 @@ message FetchExchangeRatesRequest {
 // ExchangeRateSyncPreviewRow 是单币种的抓取建议值（财务终审前可微调）。
 message ExchangeRateSyncPreviewRow {
   string from_currency = 1;
-  // ar_rate 为建议应收汇率（现汇卖出价/直盘 Ask）。
+  // ar_rate 为建议应收汇率（现汇买入价/直盘 Bid）。
   string ar_rate = 2;
-  // ap_rate 为建议应付汇率（现汇买入价/直盘 Bid）。
+  // ap_rate 为建议应付汇率（现汇卖出价/直盘 Ask）。
   string ap_rate = 3;
   // rate 为建议基准汇率（中行折算价/中间价口径）。
   string rate = 4;

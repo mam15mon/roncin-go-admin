@@ -186,7 +186,7 @@ export function ExchangeRateImportModal({ open, onClose, onSuccess }: Props) {
       align: 'center',
     },
     {
-      title: '应收汇率（卖出价）',
+      title: '应收汇率（买入价）',
       dataIndex: 'arRate',
       width: 140,
       align: 'right',
@@ -195,7 +195,7 @@ export function ExchangeRateImportModal({ open, onClose, onSuccess }: Props) {
       ),
     },
     {
-      title: '应付汇率（买入价）',
+      title: '应付汇率（卖出价）',
       dataIndex: 'apRate',
       width: 140,
       align: 'right',
@@ -215,7 +215,7 @@ export function ExchangeRateImportModal({ open, onClose, onSuccess }: Props) {
       dataIndex: 'effectiveFrom',
       width: 190,
       render: (_, r) =>
-        `${formatDate(r.effectiveFrom)} ~ ${formatDate(r.effectiveTo)}`,
+        `${formatDate(r.effectiveFrom, 'date')} ~ ${formatDate(r.effectiveTo, 'date')}`,
     },
     {
       title: '预检状态',

@@ -108,7 +108,7 @@ type ExchangeRateSetting struct {
 	ToCurrency     string
 	EffectiveFrom  string
 	EffectiveTo    *string
-	// ARRate 为应收汇率（现汇卖出价），APRate 为应付汇率（现汇买入价）；
+	// ARRate 为应收汇率（现汇买入价），APRate 为应付汇率（现汇卖出价）；
 	// Rate 为基准汇率（中行折算价口径，内部审计与报表基准）。
 	ARRate    *decimal.Decimal
 	APRate    *decimal.Decimal
@@ -444,9 +444,10 @@ func (uc *ExchangeRateUsecase) fetchNonCNYQuotes(ctx context.Context, baseCurren
 }
 
 // DeriveCrossQuotes 按银行交叉盘算法换算 外币→本币 牌价（bid/ask 交叉口径）：
-// ar_rate = Rate(外币→CNY 现汇卖出价) ÷ Rate(本币→CNY 现汇买入价)，
-// ap_rate = Rate(外币→CNY 现汇买入价) ÷ Rate(本币→CNY 现汇卖出价)；
-// 交叉商法保证 ar > ap（买卖点差方向不丢失），rate 基准价按折算价腿直除。
+// ar_rate = Rate(外币→CNY 现汇买入价) ÷ Rate(本币→CNY 现汇卖出价)，
+// ap_rate = Rate(外币→CNY 现汇卖出价) ÷ Rate(本币→CNY 现汇买入价)；
+// 正常买入价不高于卖出价时，交叉商法保持 ar <= ap；4 位舍入后点差可归零。
+// rate 基准价按折算价腿直除。
 // 本币或外币缺少 CNY 腿时跳过该币种。
 func DeriveCrossQuotes(baseCurrency string, currencies []string, cnyQuotes map[string]ExchangeRateQuote) map[string]ExchangeRateQuote {
 	baseLeg, ok := cnyQuotes[baseCurrency]

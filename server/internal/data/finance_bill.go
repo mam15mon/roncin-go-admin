@@ -39,6 +39,19 @@ type financeBillSummaryRow struct {
 func NewFinanceBillRepo(data *Data) biz.FinanceBillRepo { return &financeBillRepo{data: data} }
 
 func (r *financeBillRepo) List(ctx context.Context, organizationIDs []uuid.UUID, filter biz.FinanceBillFilter) (*biz.FinanceBillListResult, error) {
+	var result *biz.FinanceBillListResult
+	err := r.data.withReadSnapshot(ctx, func(readCtx context.Context) error {
+		var err error
+		result, err = r.listSnapshot(readCtx, organizationIDs, filter)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+func (r *financeBillRepo) listSnapshot(ctx context.Context, organizationIDs []uuid.UUID, filter biz.FinanceBillFilter) (*biz.FinanceBillListResult, error) {
 	client, err := r.data.client(ctx)
 	if err != nil {
 		return nil, err
@@ -131,44 +144,16 @@ func (r *financeBillRepo) List(ctx context.Context, organizationIDs []uuid.UUID,
 	for _, bucket := range amountsByBaseCurrency {
 		bucket.UnverifiedBaseAmount = bucket.ReceivableBaseAmount.Add(bucket.PayableBaseAmount)
 	}
-	allocations, err := client.FinanceVerificationAllocation.Query().
-		Where(verificationallocationent.HasBillWith(summaryPredicates...)).
-		WithBill(func(query *ent.FinanceBillQuery) {
-			query.Select(financebillent.FieldID, financebillent.FieldBaseCurrency)
-		}).All(ctx)
+	settledRows, err := loadBillSettlementBaseAmounts(ctx, client, summaryPredicates)
 	if err != nil {
 		return nil, err
 	}
-	for _, allocation := range allocations {
-		amount, parseErr := decimalOf(allocation.BillBaseAmount)
+	for _, row := range settledRows {
+		amount, parseErr := decimalOf(row.BaseAmount)
 		if parseErr != nil {
 			return nil, parseErr
 		}
-		bill, edgeErr := allocation.Edges.BillOrErr()
-		if edgeErr != nil {
-			return nil, edgeErr
-		}
-		bucket := financeBaseCurrencyAmountFor(amountsByBaseCurrency, bill.BaseCurrency)
-		bucket.UnverifiedBaseAmount = bucket.UnverifiedBaseAmount.Sub(amount)
-	}
-	nettingAllocations, err := client.FinanceNettingAllocation.Query().
-		Where(financenettingallocationent.HasBillWith(summaryPredicates...)).
-		WithBill(func(query *ent.FinanceBillQuery) {
-			query.Select(financebillent.FieldID, financebillent.FieldBaseCurrency)
-		}).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	for _, allocation := range nettingAllocations {
-		amount, parseErr := decimalOf(allocation.BaseCurrencyAmount)
-		if parseErr != nil {
-			return nil, parseErr
-		}
-		bill, edgeErr := allocation.Edges.BillOrErr()
-		if edgeErr != nil {
-			return nil, edgeErr
-		}
-		bucket := financeBaseCurrencyAmountFor(amountsByBaseCurrency, bill.BaseCurrency)
+		bucket := financeBaseCurrencyAmountFor(amountsByBaseCurrency, row.BaseCurrency)
 		bucket.UnverifiedBaseAmount = bucket.UnverifiedBaseAmount.Sub(amount)
 	}
 	overduePredicates := append([]predicate.FinanceBill{}, summaryPredicates...)
@@ -195,45 +180,16 @@ func (r *financeBillRepo) List(ctx context.Context, organizationIDs []uuid.UUID,
 		bucket.OverdueReceivableBaseAmount = bucket.OverdueReceivableBaseAmount.Add(value)
 	}
 	if len(overdueSummaryRows) > 0 {
-		overdueAllocations, err := client.FinanceVerificationAllocation.Query().
-			Where(verificationallocationent.HasBillWith(overduePredicates...)).
-			WithBill(func(query *ent.FinanceBillQuery) {
-				query.Select(financebillent.FieldID, financebillent.FieldBaseCurrency)
-			}).All(ctx)
+		overdueSettledRows, err := loadBillSettlementBaseAmounts(ctx, client, overduePredicates)
 		if err != nil {
 			return nil, err
 		}
-		for _, allocation := range overdueAllocations {
-			amount, parseErr := decimalOf(allocation.BillBaseAmount)
+		for _, row := range overdueSettledRows {
+			amount, parseErr := decimalOf(row.BaseAmount)
 			if parseErr != nil {
 				return nil, parseErr
 			}
-			bill, edgeErr := allocation.Edges.BillOrErr()
-			if edgeErr != nil {
-				return nil, edgeErr
-			}
-			bucket := financeBaseCurrencyAmountFor(amountsByBaseCurrency, bill.BaseCurrency)
-			bucket.OverdueReceivableBaseAmount = bucket.OverdueReceivableBaseAmount.Sub(amount)
-		}
-
-		overdueNettings, err := client.FinanceNettingAllocation.Query().
-			Where(financenettingallocationent.HasBillWith(overduePredicates...)).
-			WithBill(func(query *ent.FinanceBillQuery) {
-				query.Select(financebillent.FieldID, financebillent.FieldBaseCurrency)
-			}).All(ctx)
-		if err != nil {
-			return nil, err
-		}
-		for _, allocation := range overdueNettings {
-			amount, parseErr := decimalOf(allocation.BaseCurrencyAmount)
-			if parseErr != nil {
-				return nil, parseErr
-			}
-			bill, edgeErr := allocation.Edges.BillOrErr()
-			if edgeErr != nil {
-				return nil, edgeErr
-			}
-			bucket := financeBaseCurrencyAmountFor(amountsByBaseCurrency, bill.BaseCurrency)
+			bucket := financeBaseCurrencyAmountFor(amountsByBaseCurrency, row.BaseCurrency)
 			bucket.OverdueReceivableBaseAmount = bucket.OverdueReceivableBaseAmount.Sub(amount)
 		}
 	}
@@ -263,6 +219,30 @@ func (r *financeBillRepo) List(ctx context.Context, organizationIDs []uuid.UUID,
 		return nil, err
 	}
 	return result, nil
+}
+
+// 核销与对冲分别关联账单后按本位币求和，避免多笔分摊相互联接放大金额。
+// 复用完整账单筛选，不加载筛选范围内的逐笔分摊或账单 ID 到内存。
+func loadBillSettlementBaseAmounts(ctx context.Context, client *ent.Client, predicates []predicate.FinanceBill) ([]financeBillSummaryRow, error) {
+	var rows []financeBillSummaryRow
+	for _, source := range []struct{ table, billID, amount string }{
+		{verificationallocationent.Table, verificationallocationent.FieldBillID, verificationallocationent.FieldBillBaseAmount},
+		{financenettingallocationent.Table, financenettingallocationent.FieldBillID, financenettingallocationent.FieldBaseCurrencyAmount},
+	} {
+		var sourceRows []financeBillSummaryRow
+		err := client.FinanceBill.Query().Where(predicates...).
+			GroupBy(financebillent.FieldBaseCurrency).
+			Aggregate(func(selector *entsql.Selector) string {
+				allocations := entsql.Table(source.table)
+				selector.Join(allocations).On(selector.C(financebillent.FieldID), allocations.C(source.billID))
+				return entsql.As(entsql.Sum(allocations.C(source.amount)), "base_amount")
+			}).Scan(ctx, &sourceRows)
+		if err != nil {
+			return nil, err
+		}
+		rows = append(rows, sourceRows...)
+	}
+	return rows, nil
 }
 
 func (r *financeBillRepo) Get(ctx context.Context, organizationIDs []uuid.UUID, id uuid.UUID) (*biz.FinanceBill, error) {

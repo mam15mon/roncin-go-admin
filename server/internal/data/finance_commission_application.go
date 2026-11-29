@@ -84,33 +84,35 @@ func (r *financeCommissionApplicationRepo) GetMyApplication(ctx context.Context,
 	return detail, nil
 }
 
-// fillApplicationDisplayNames 批量填充申请头的员工与组织展示名：页内去重后
-// 一次查询，不逐行回表。
+// fillApplicationDisplayNames 对范围校验后的申请批量解析员工、操作人和组织展示名。
 func fillApplicationDisplayNames(ctx context.Context, client *ent.Client, items []*biz.FinanceCommissionApplication) error {
 	if len(items) == 0 {
 		return nil
 	}
-	employeeIDs := make([]uuid.UUID, 0, len(items))
+	userIDs := make([]uuid.UUID, 0, len(items))
 	organizationIDs := make([]uuid.UUID, 0, len(items))
-	seenEmployee := make(map[uuid.UUID]struct{}, len(items))
 	seenOrganization := make(map[uuid.UUID]struct{}, len(items))
 	for _, item := range items {
-		if _, exists := seenEmployee[item.EmployeeID]; !exists {
-			seenEmployee[item.EmployeeID] = struct{}{}
-			employeeIDs = append(employeeIDs, item.EmployeeID)
+		userIDs = append(userIDs, item.EmployeeID, item.SubmittedBy)
+		if item.DecidedBy != nil {
+			userIDs = append(userIDs, *item.DecidedBy)
+		}
+		if item.PaidBy != nil {
+			userIDs = append(userIDs, *item.PaidBy)
 		}
 		if _, exists := seenOrganization[item.OrganizationID]; !exists {
 			seenOrganization[item.OrganizationID] = struct{}{}
 			organizationIDs = append(organizationIDs, item.OrganizationID)
 		}
 	}
-	employees, err := client.User.Query().Where(user.IDIn(employeeIDs...)).Select(user.FieldID, user.FieldDisplayName).All(ctx)
+	users, err := client.User.Query().Where(user.IDIn(uniqueUUIDs(userIDs)...), user.IDNEQ(uuid.Nil)).
+		Select(user.FieldID, user.FieldDisplayName).All(ctx)
 	if err != nil {
 		return err
 	}
-	nameByEmployee := make(map[uuid.UUID]string, len(employees))
-	for _, item := range employees {
-		nameByEmployee[item.ID] = item.DisplayName
+	nameByUser := make(map[uuid.UUID]string, len(users))
+	for _, item := range users {
+		nameByUser[item.ID] = item.DisplayName
 	}
 	organizations, err := client.Organization.Query().Where(organizationent.IDIn(organizationIDs...)).Select(organizationent.FieldID, organizationent.FieldName).All(ctx)
 	if err != nil {
@@ -121,8 +123,19 @@ func fillApplicationDisplayNames(ctx context.Context, client *ent.Client, items 
 		nameByOrganization[item.ID] = item.Name
 	}
 	for _, item := range items {
-		item.EmployeeName = nameByEmployee[item.EmployeeID]
+		item.EmployeeName = nameByUser[item.EmployeeID]
 		item.OrganizationName = nameByOrganization[item.OrganizationID]
+		item.SubmittedByName = nameByUser[item.SubmittedBy]
+		if item.DecidedBy != nil {
+			if name := nameByUser[*item.DecidedBy]; name != "" {
+				item.DecidedByName = &name
+			}
+		}
+		if item.PaidBy != nil {
+			if name := nameByUser[*item.PaidBy]; name != "" {
+				item.PaidByName = &name
+			}
+		}
 	}
 	return nil
 }

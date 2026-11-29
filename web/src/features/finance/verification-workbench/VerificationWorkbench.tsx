@@ -146,7 +146,8 @@ function VerificationSession({
   const { message } = App.useApp();
   const { initialState } = useInitialState();
   const access = useAccess();
-  const organizationId = initialState?.currentUser?.currentOrganization?.id;
+  const organization = initialState?.currentUser?.currentOrganization;
+  const organizationId = organization?.id;
   const canOperate =
     Boolean(initialState?.currentUser?.id) &&
     access.canCreateFinanceVerifications &&
@@ -165,7 +166,9 @@ function VerificationSession({
   const [scope, setScope] = useState<Scope>(() => ({
     direction: effectiveInitialContext?.direction ?? 'RECEIVABLE',
     settlementPartyId: effectiveInitialContext?.settlementPartyId,
-    currency: effectiveInitialContext?.currency ?? 'CNY',
+    currency:
+      effectiveInitialContext?.currency ??
+      (organization?.baseCurrency || 'CNY'),
     verificationDate: dayjs(),
   }));
   // 结算单位关键字搜索态：输入即收敛进 queryKey，竞态由库按 key 收敛。

@@ -171,7 +171,7 @@ interface ExchangeRateSyncModalProps {
  * - 精度选择器（4位中行标准/3位/2位/原始抓取），无损切换；
  * - 商业加点与微调记忆（自动记住上次各币种微调量，支持一键套用与还原）；
  * - 严格固定单元格高度与基线对齐，杜绝错位对不齐与 -0.0000 噪音；
- * - 实时计算买卖点差 (AR - AP)，倒挂鲜明警示；
+ * - 实时计算买卖点差 (AP - AR)，倒挂鲜明警示；
  * - 财务终审「确认发布」；抓取失败显式引导手工录入。
  */
 export function ExchangeRateSyncModal({
@@ -456,7 +456,7 @@ export function ExchangeRateSyncModal({
       },
     },
     {
-      title: '应收汇率（卖出价）',
+      title: '应收汇率（买入价）',
       dataIndex: 'arRate',
       width: 165,
       render: (_, row) => {
@@ -473,7 +473,7 @@ export function ExchangeRateSyncModal({
           >
             <Input
               value={row.arRate}
-              placeholder="现汇卖出价"
+              placeholder="现汇买入价"
               onChange={(event) =>
                 updateDraft(row.fromCurrency, 'arRate', event.target.value)
               }
@@ -509,7 +509,7 @@ export function ExchangeRateSyncModal({
       },
     },
     {
-      title: '应付汇率（买入价）',
+      title: '应付汇率（卖出价）',
       dataIndex: 'apRate',
       width: 165,
       render: (_, row) => {
@@ -526,7 +526,7 @@ export function ExchangeRateSyncModal({
           >
             <Input
               value={row.apRate}
-              placeholder="现汇买入价"
+              placeholder="现汇卖出价"
               onChange={(event) =>
                 updateDraft(row.fromCurrency, 'apRate', event.target.value)
               }
@@ -563,7 +563,7 @@ export function ExchangeRateSyncModal({
     },
     {
       title: (
-        <Tooltip title="应收汇率（卖出价）与应付汇率（买入价）之差。正数表示正常收益点差，负数表示买卖倒挂风险。">
+        <Tooltip title="应付汇率（卖出价）与应收汇率（买入价）之差。正数表示正常保守记账点差，负数表示买卖倒挂风险。">
           <Space size={2} align="center">
             <span>买卖点差</span>
             <InfoCircleOutlined style={{ fontSize: 12, color: '#8c8c8c' }} />
@@ -594,7 +594,7 @@ export function ExchangeRateSyncModal({
             </div>
           );
         }
-        const diff = ar - ap;
+        const diff = ap - ar;
         const formatted = diff.toFixed(p);
         return (
           <div

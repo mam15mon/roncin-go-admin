@@ -29,15 +29,15 @@ const previewResponse = {
     rows: [
       {
         fromCurrency: 'USD',
-        arRate: '6.75230000',
-        apRate: '6.71170000',
+        arRate: '6.71170000',
+        apRate: '6.75230000',
         rate: '6.73200000',
         conversionPath: '中国银行现汇买卖价（新浪中行专线，已归一化）',
       },
       {
         fromCurrency: 'EUR',
-        arRate: '7.91200000',
-        apRate: '7.84600000',
+        arRate: '7.84600000',
+        apRate: '7.91200000',
         rate: '7.87900000',
         conversionPath: '中国银行现汇买卖价（新浪中行专线，已归一化）',
       },
@@ -84,10 +84,16 @@ describe('ExchangeRateSyncModal', () => {
       screen.getAllByText(/中国银行现汇买卖价（新浪中行专线，已归一化）+/)
         .length,
     ).toBeGreaterThan(0);
-    // 默认 4 位精度回填：应收=现汇卖出价，应付=现汇买入价
-    expect(screen.getByDisplayValue('6.7523')).toBeInTheDocument();
+    // 默认 4 位精度回填：应收=现汇买入价，应付=现汇卖出价
     expect(screen.getByDisplayValue('6.7117')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('7.9120')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('6.7523')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('7.8460')).toBeInTheDocument();
+    expect(screen.getAllByPlaceholderText('现汇买入价')[0]).toHaveValue(
+      '6.7117',
+    );
+    expect(screen.getAllByPlaceholderText('现汇卖出价')[0]).toHaveValue(
+      '6.7523',
+    );
     // 币种名称与代码
     expect(screen.getByText('USD')).toBeInTheDocument();
     expect(screen.getByText('美元')).toBeInTheDocument();
@@ -102,56 +108,59 @@ describe('ExchangeRateSyncModal', () => {
     serviceMocks.fetchExchangeRates.mockResolvedValue(previewResponse);
     renderModal();
     fireEvent.click(screen.getByRole('button', { name: /抓取牌价/ }));
-    await screen.findByDisplayValue('6.7523');
+    await screen.findByDisplayValue('6.7117');
 
     // 切换到 2 位小数（对账简化）
     fireEvent.click(screen.getByRole('radio', { name: /2 位（对账简化）/ }));
     expect(screen.getByDisplayValue('6.75')).toBeInTheDocument();
     expect(screen.getByDisplayValue('6.71')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('7.91')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('7.85')).toBeInTheDocument();
     expect(screen.getByText('+0.04')).toBeInTheDocument();
 
     // 切换到 3 位小数
     fireEvent.click(screen.getByRole('radio', { name: /3 位/ }));
     expect(screen.getByDisplayValue('6.752')).toBeInTheDocument();
     expect(screen.getByDisplayValue('6.712')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('7.912')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('7.846')).toBeInTheDocument();
 
     // 切换到原始抓取数据
     fireEvent.click(screen.getByRole('radio', { name: /原始抓取/ }));
-    expect(screen.getByDisplayValue('6.7523')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('7.912')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('6.7117')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('7.846')).toBeInTheDocument();
   });
 
   it('支持一键套用上次微调加点并能还原原价', async () => {
     serviceMocks.fetchExchangeRates.mockResolvedValue(previewResponse);
     renderModal();
     fireEvent.click(screen.getByRole('button', { name: /抓取牌价/ }));
-    await screen.findByDisplayValue('6.7117');
+    await screen.findByDisplayValue('6.7523');
 
     // 点击「套用上次微调」（预置/记忆中的 USD apOffset +0.02、EUR +0.02）
     fireEvent.click(screen.getByRole('button', { name: /套用上次微调/ }));
-    // 6.7117 + 0.02 = 6.7317
-    expect(screen.getByDisplayValue('6.7317')).toBeInTheDocument();
-    // 7.8460 + 0.02 = 7.8660
-    expect(screen.getByDisplayValue('7.8660')).toBeInTheDocument();
+    // 6.7523 + 0.02 = 6.7723
+    expect(screen.getByDisplayValue('6.7723')).toBeInTheDocument();
+    // 7.9120 + 0.02 = 7.9320
+    expect(screen.getByDisplayValue('7.9320')).toBeInTheDocument();
     expect(screen.getAllByText(/加点 \+0.0200/).length).toBeGreaterThan(0);
 
     // 点击「还原原价」恢复为原始牌价
     fireEvent.click(screen.getByRole('button', { name: /还原原价/ }));
-    expect(screen.getByDisplayValue('6.7117')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('7.8460')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('6.7523')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('7.9120')).toBeInTheDocument();
   });
 
   it('买卖倒挂时显示警示标签', async () => {
     serviceMocks.fetchExchangeRates.mockResolvedValue(previewResponse);
     renderModal();
     fireEvent.click(screen.getByRole('button', { name: /抓取牌价/ }));
-    await screen.findByDisplayValue('6.7523');
+    await screen.findByDisplayValue('6.7117');
 
-    // 修改卖出价使其低于买入价：6.70 < 6.7117
-    const arInput = screen.getByDisplayValue('6.7523');
-    fireEvent.change(arInput, { target: { value: '6.7000' } });
+    const arInput = screen.getByDisplayValue('6.7117');
+    // 平价不提示倒挂，再提高买入价形成负点差。
+    fireEvent.change(arInput, { target: { value: '6.7523' } });
+    expect(screen.getByText('0.0000')).toBeInTheDocument();
+    expect(screen.queryByText(/倒挂/)).not.toBeInTheDocument();
+    fireEvent.change(arInput, { target: { value: '6.7640' } });
 
     // 点差变为倒挂
     expect(screen.getByText(/倒挂 -0.0117/)).toBeInTheDocument();
@@ -161,9 +170,9 @@ describe('ExchangeRateSyncModal', () => {
     serviceMocks.fetchExchangeRates.mockResolvedValue(previewResponse);
     renderModal();
     fireEvent.click(screen.getByRole('button', { name: /抓取牌价/ }));
-    await screen.findByDisplayValue('6.7523');
+    await screen.findByDisplayValue('6.7117');
     // 微调应收汇率（商业加点）。
-    const arInput = screen.getByDisplayValue('6.7523');
+    const arInput = screen.getByDisplayValue('6.7117');
     fireEvent.change(arInput, { target: { value: '6.8' } });
     fireEvent.click(screen.getByRole('button', { name: /确认发布/ }));
     await waitFor(() => {
@@ -173,7 +182,7 @@ describe('ExchangeRateSyncModal', () => {
       target: 1,
       rows: expect.arrayContaining([
         expect.objectContaining({ fromCurrency: 'USD', arRate: '6.8' }),
-        expect.objectContaining({ fromCurrency: 'EUR', arRate: '7.9120' }),
+        expect.objectContaining({ fromCurrency: 'EUR', arRate: '7.8460' }),
       ]),
     });
     // 验证 localStorage 记忆了微调
@@ -221,11 +230,11 @@ describe('ExchangeRateSyncModal', () => {
     const callbacks = renderModal();
     expect(getAnyDirtyTabKey()).toBeUndefined();
     fireEvent.click(screen.getByRole('button', { name: /抓取牌价/ }));
-    await screen.findByDisplayValue('6.7523');
+    await screen.findByDisplayValue('6.7117');
     expect(getAnyDirtyTabKey()).toBeUndefined();
     for (const [before, after] of [
-      ['6.7523', '6.8'],
-      ['6.7117', '6.7'],
+      ['6.7117', '6.8'],
+      ['6.7523', '6.7'],
       ['6.7320', '6.75'],
     ]) {
       fireEvent.change(screen.getByDisplayValue(before), {

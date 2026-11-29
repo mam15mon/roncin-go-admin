@@ -33,6 +33,19 @@ func (r *financeCashflowRepo) List(ctx context.Context, org uuid.UUID, f biz.Fin
 	return r.ListScoped(ctx, []uuid.UUID{org}, f)
 }
 func (r *financeCashflowRepo) ListScoped(ctx context.Context, organizationIDs []uuid.UUID, f biz.FinanceCashflowFilter) (*biz.FinanceCashflowListResult, error) {
+	var result *biz.FinanceCashflowListResult
+	err := r.data.withReadSnapshot(ctx, func(readCtx context.Context) error {
+		var err error
+		result, err = r.listScopedSnapshot(readCtx, organizationIDs, f)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+func (r *financeCashflowRepo) listScopedSnapshot(ctx context.Context, organizationIDs []uuid.UUID, f biz.FinanceCashflowFilter) (*biz.FinanceCashflowListResult, error) {
 	p := []predicate.FinanceCashflow{cash.OrganizationIDIn(organizationIDs...)}
 	if f.Keyword != "" {
 		p = append(p, cash.Or(cash.FlowNoContainsFold(f.Keyword), cash.SettlementPartyNameContainsFold(f.Keyword), cash.SearchKeywordsContainsFold(f.Keyword), cash.BankReferenceNoContainsFold(f.Keyword), cash.HasSettlementPartyWith(financePartyKeywordPredicate(f.Keyword))))
@@ -86,24 +99,21 @@ func (r *financeCashflowRepo) ListScoped(ctx context.Context, organizationIDs []
 	for _, bucket := range amountsByBaseCurrency {
 		bucket.UnverifiedBaseAmount = bucket.ReceivableBaseAmount.Add(bucket.PayableBaseAmount)
 	}
-	allocations, e := client.FinanceVerificationAllocation.Query().
-		Where(allocation.HasCashflowWith(p...)).
-		WithCashflow(func(query *ent.FinanceCashflowQuery) {
-			query.Select(cash.FieldID, cash.FieldBaseCurrency)
-		}).All(ctx)
-	if e != nil {
-		return nil, e
+	var allocatedRows []financeCashflowSummaryRow
+	if err := client.FinanceCashflow.Query().Where(p...).GroupBy(cash.FieldBaseCurrency).
+		Aggregate(func(selector *entsql.Selector) string {
+			allocations := entsql.Table(allocation.Table)
+			selector.Join(allocations).On(selector.C(cash.FieldID), allocations.C(allocation.FieldCashflowID))
+			return entsql.As(entsql.Sum(allocations.C(allocation.FieldCashflowBaseAmount)), "base_amount")
+		}).Scan(ctx, &allocatedRows); err != nil {
+		return nil, err
 	}
-	for _, item := range allocations {
-		amount, parseErr := decimalOf(item.CashflowBaseAmount)
+	for _, row := range allocatedRows {
+		amount, parseErr := decimalOf(row.BaseAmount)
 		if parseErr != nil {
 			return nil, parseErr
 		}
-		cashflow, edgeErr := item.Edges.CashflowOrErr()
-		if edgeErr != nil {
-			return nil, edgeErr
-		}
-		bucket := financeBaseCurrencyAmountFor(amountsByBaseCurrency, cashflow.BaseCurrency)
+		bucket := financeBaseCurrencyAmountFor(amountsByBaseCurrency, row.BaseCurrency)
 		bucket.UnverifiedBaseAmount = bucket.UnverifiedBaseAmount.Sub(amount)
 	}
 	summary.AmountsByBaseCurrency = financeBaseCurrencyAmountItems(amountsByBaseCurrency)

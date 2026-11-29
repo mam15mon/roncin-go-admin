@@ -86,9 +86,9 @@ type ExchangeRateSetting struct {
 	EffectiveFrom string `protobuf:"bytes,7,opt,name=effective_from,json=effectiveFrom,proto3" json:"effective_from,omitempty"`
 	// effective_to 为带时区且精确到秒的 RFC 3339 时间（同一自然周周日 23:59:59，Asia/Shanghai），区间右边界包含该时刻。
 	EffectiveTo *string `protobuf:"bytes,8,opt,name=effective_to,json=effectiveTo,proto3,oneof" json:"effective_to,omitempty"`
-	// ar_rate 为应收汇率（现汇卖出价）：客户账单（AR）外币折本币收款使用。
+	// ar_rate 为应收汇率（现汇买入价）：客户账单（AR）外币折本币收款使用。
 	ArRate string `protobuf:"bytes,9,opt,name=ar_rate,json=arRate,proto3" json:"ar_rate,omitempty"`
-	// ap_rate 为应付汇率（现汇买入价）：供应商账单（AP）外币折本币付款使用。
+	// ap_rate 为应付汇率（现汇卖出价）：供应商账单（AP）外币折本币付款使用。
 	ApRate    string `protobuf:"bytes,10,opt,name=ap_rate,json=apRate,proto3" json:"ap_rate,omitempty"`
 	IsActive  bool   `protobuf:"varint,11,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"`
 	CreatedAt string `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
@@ -371,9 +371,9 @@ type CreateExchangeRateSettingRequest struct {
 	ToCurrency   string                 `protobuf:"bytes,3,opt,name=to_currency,json=toCurrency,proto3" json:"to_currency,omitempty"`
 	// 任选目标自然周内时刻，服务端归一化为该周周一 00:00:00（Asia/Shanghai）。
 	EffectiveFrom string `protobuf:"bytes,5,opt,name=effective_from,json=effectiveFrom,proto3" json:"effective_from,omitempty"`
-	// ar_rate 为应收汇率（现汇卖出价），必填。
+	// ar_rate 为应收汇率（现汇买入价），必填。
 	ArRate string `protobuf:"bytes,7,opt,name=ar_rate,json=arRate,proto3" json:"ar_rate,omitempty"`
-	// ap_rate 为应付汇率（现汇买入价），必填。
+	// ap_rate 为应付汇率（现汇卖出价），必填。
 	ApRate string `protobuf:"bytes,8,opt,name=ap_rate,json=apRate,proto3" json:"ap_rate,omitempty"`
 	// rate 为基准汇率（中行折算价口径），可空；缺省时按应收/应付中间价记录。
 	Rate          string `protobuf:"bytes,9,opt,name=rate,proto3" json:"rate,omitempty"`
@@ -460,9 +460,9 @@ type UpdateExchangeRateSettingRequest struct {
 	ToCurrency   string                 `protobuf:"bytes,4,opt,name=to_currency,json=toCurrency,proto3" json:"to_currency,omitempty"`
 	// 任选目标自然周内时刻，服务端归一化为该周周一 00:00:00（Asia/Shanghai）。
 	EffectiveFrom string `protobuf:"bytes,6,opt,name=effective_from,json=effectiveFrom,proto3" json:"effective_from,omitempty"`
-	// ar_rate 为应收汇率（现汇卖出价），必填。
+	// ar_rate 为应收汇率（现汇买入价），必填。
 	ArRate string `protobuf:"bytes,8,opt,name=ar_rate,json=arRate,proto3" json:"ar_rate,omitempty"`
-	// ap_rate 为应付汇率（现汇买入价），必填。
+	// ap_rate 为应付汇率（现汇卖出价），必填。
 	ApRate string `protobuf:"bytes,9,opt,name=ap_rate,json=apRate,proto3" json:"ap_rate,omitempty"`
 	// rate 为基准汇率（中行折算价口径），可空；缺省时按应收/应付中间价记录。
 	Rate          string `protobuf:"bytes,10,opt,name=rate,proto3" json:"rate,omitempty"`
@@ -1058,9 +1058,9 @@ type ExchangeRateImportRow struct {
 	RowNumber    int32                  `protobuf:"varint,1,opt,name=row_number,json=rowNumber,proto3" json:"row_number,omitempty"`
 	FromCurrency string                 `protobuf:"bytes,3,opt,name=from_currency,json=fromCurrency,proto3" json:"from_currency,omitempty"`
 	ToCurrency   string                 `protobuf:"bytes,4,opt,name=to_currency,json=toCurrency,proto3" json:"to_currency,omitempty"`
-	// ar_rate 为应收汇率（现汇卖出价）。
+	// ar_rate 为应收汇率（现汇买入价）。
 	ArRate string `protobuf:"bytes,5,opt,name=ar_rate,json=arRate,proto3" json:"ar_rate,omitempty"`
-	// ap_rate 为应付汇率（现汇买入价）。
+	// ap_rate 为应付汇率（现汇卖出价）。
 	ApRate string `protobuf:"bytes,6,opt,name=ap_rate,json=apRate,proto3" json:"ap_rate,omitempty"`
 	// rate 为基准汇率（中行折算价口径），可空。
 	Rate          string   `protobuf:"bytes,7,opt,name=rate,proto3" json:"rate,omitempty"`
@@ -1529,9 +1529,9 @@ func (x *FetchExchangeRatesRequest) GetTarget() ExchangeRateSyncTarget {
 type ExchangeRateSyncPreviewRow struct {
 	state        protoimpl.MessageState `protogen:"open.v1"`
 	FromCurrency string                 `protobuf:"bytes,1,opt,name=from_currency,json=fromCurrency,proto3" json:"from_currency,omitempty"`
-	// ar_rate 为建议应收汇率（现汇卖出价/直盘 Ask）。
+	// ar_rate 为建议应收汇率（现汇买入价/直盘 Bid）。
 	ArRate string `protobuf:"bytes,2,opt,name=ar_rate,json=arRate,proto3" json:"ar_rate,omitempty"`
-	// ap_rate 为建议应付汇率（现汇买入价/直盘 Bid）。
+	// ap_rate 为建议应付汇率（现汇卖出价/直盘 Ask）。
 	ApRate string `protobuf:"bytes,3,opt,name=ap_rate,json=apRate,proto3" json:"ap_rate,omitempty"`
 	// rate 为建议基准汇率（中行折算价/中间价口径）。
 	Rate string `protobuf:"bytes,4,opt,name=rate,proto3" json:"rate,omitempty"`

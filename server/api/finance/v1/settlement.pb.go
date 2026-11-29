@@ -13147,7 +13147,7 @@ func (x *ExportCommissionApplicationsResponse) GetTraceId() string {
 }
 
 // FinanceCommissionApplication 是申请批次头投影：金额与覆盖月份为提交当时
-// 快照；员工姓名按 employee_id 服务端解析，供财务列表展示。
+// 快照；财务读取时由服务端解析员工及操作人姓名。
 type FinanceCommissionApplication struct {
 	state                    protoimpl.MessageState             `protogen:"open.v1"`
 	Id                       string                             `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -13172,6 +13172,9 @@ type FinanceCommissionApplication struct {
 	UpdatedAt                string                             `protobuf:"bytes,20,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	PaidAt                   *string                            `protobuf:"bytes,21,opt,name=paid_at,json=paidAt,proto3,oneof" json:"paid_at,omitempty"`
 	PaidBy                   *string                            `protobuf:"bytes,22,opt,name=paid_by,json=paidBy,proto3,oneof" json:"paid_by,omitempty"`
+	SubmittedByName          string                             `protobuf:"bytes,23,opt,name=submitted_by_name,json=submittedByName,proto3" json:"submitted_by_name,omitempty"`
+	DecidedByName            *string                            `protobuf:"bytes,24,opt,name=decided_by_name,json=decidedByName,proto3,oneof" json:"decided_by_name,omitempty"`
+	PaidByName               *string                            `protobuf:"bytes,25,opt,name=paid_by_name,json=paidByName,proto3,oneof" json:"paid_by_name,omitempty"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -13356,6 +13359,27 @@ func (x *FinanceCommissionApplication) GetPaidAt() string {
 func (x *FinanceCommissionApplication) GetPaidBy() string {
 	if x != nil && x.PaidBy != nil {
 		return *x.PaidBy
+	}
+	return ""
+}
+
+func (x *FinanceCommissionApplication) GetSubmittedByName() string {
+	if x != nil {
+		return x.SubmittedByName
+	}
+	return ""
+}
+
+func (x *FinanceCommissionApplication) GetDecidedByName() string {
+	if x != nil && x.DecidedByName != nil {
+		return *x.DecidedByName
+	}
+	return ""
+}
+
+func (x *FinanceCommissionApplication) GetPaidByName() string {
+	if x != nil && x.PaidByName != nil {
+		return *x.PaidByName
 	}
 	return ""
 }
@@ -17936,7 +17960,7 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x12<\n" +
 	"\x04data\x18\x04 \x03(\v2(.finance.v1.FinanceCommissionApplicationR\x04data\x12\x19\n" +
-	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\xb5\a\n" +
+	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\xda\b\n" +
 	"\x1cFinanceCommissionApplication\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12+\n" +
 	"\x11application_month\x18\x02 \x01(\tR\x10applicationMonth\x12\x1f\n" +
@@ -17967,14 +17991,20 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x14 \x01(\tR\tupdatedAt\x12\x1c\n" +
 	"\apaid_at\x18\x15 \x01(\tH\x03R\x06paidAt\x88\x01\x01\x12\x1c\n" +
-	"\apaid_by\x18\x16 \x01(\tH\x04R\x06paidBy\x88\x01\x01B\r\n" +
+	"\apaid_by\x18\x16 \x01(\tH\x04R\x06paidBy\x88\x01\x01\x12*\n" +
+	"\x11submitted_by_name\x18\x17 \x01(\tR\x0fsubmittedByName\x12+\n" +
+	"\x0fdecided_by_name\x18\x18 \x01(\tH\x05R\rdecidedByName\x88\x01\x01\x12%\n" +
+	"\fpaid_by_name\x18\x19 \x01(\tH\x06R\n" +
+	"paidByName\x88\x01\x01B\r\n" +
 	"\v_decided_atB\r\n" +
 	"\v_decided_byB\x12\n" +
 	"\x10_decision_reasonB\n" +
 	"\n" +
 	"\b_paid_atB\n" +
 	"\n" +
-	"\b_paid_by\"\x8c\x02\n" +
+	"\b_paid_byB\x12\n" +
+	"\x10_decided_by_nameB\x0f\n" +
+	"\r_paid_by_name\"\x8c\x02\n" +
 	"\"ListCommissionApplicationsResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +

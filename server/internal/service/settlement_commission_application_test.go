@@ -2,12 +2,14 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"testing"
 
 	kratoserrors "github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
+	"google.golang.org/protobuf/encoding/protojson"
 
 	v1 "github.com/roncin/roncin-go-admin/server/api/finance/v1"
 	"github.com/roncin/roncin-go-admin/server/internal/access"
@@ -92,6 +94,46 @@ func commissionApplicationPrincipalContext(permission string, organizationID uui
 func newCommissionApplicationServiceForTest(repo *commissionApplicationRepoStub) *SettlementService {
 	return NewSettlementService(nil, nil, nil, nil, nil, nil, nil,
 		biz.NewFinanceCommissionApplicationUsecase(repo), nil, nil)
+}
+
+func TestCommissionApplicationActorNamesProtoJSON(t *testing.T) {
+	decidedByName, paidByName := "财务审批人", "财务发放人"
+	for _, tc := range []struct {
+		name string
+		app  *biz.FinanceCommissionApplication
+		want map[string]string
+	}{
+		{
+			name: "待审批",
+			app:  &biz.FinanceCommissionApplication{SubmittedByName: "申请员工"},
+			want: map[string]string{"submittedByName": "申请员工"},
+		},
+		{
+			name: "已发放",
+			app: &biz.FinanceCommissionApplication{
+				SubmittedByName: "申请员工", DecidedByName: &decidedByName, PaidByName: &paidByName,
+			},
+			want: map[string]string{"submittedByName": "申请员工", "decidedByName": decidedByName, "paidByName": paidByName},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			payload, err := protojson.Marshal(commissionApplicationToAPI(tc.app))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var wire map[string]any
+			if err := json.Unmarshal(payload, &wire); err != nil {
+				t.Fatal(err)
+			}
+			for _, key := range []string{"submittedByName", "decidedByName", "paidByName"} {
+				actual, present := wire[key]
+				want, expected := tc.want[key]
+				if present != expected || (expected && actual != want) {
+					t.Errorf("%s = %v (%v), want %q (%v)", key, actual, present, want, expected)
+				}
+			}
+		})
+	}
 }
 
 // TestCommissionApplicationServicePermissionGate 验证服务层权限解析：只持有

@@ -134,7 +134,7 @@ export function ExchangeRatesPanel() {
       },
     },
     {
-      title: '应收汇率（现汇卖出价）',
+      title: '应收汇率（现汇买入价）',
       dataIndex: 'arRate',
       align: 'right',
       width: 150,
@@ -145,7 +145,7 @@ export function ExchangeRatesPanel() {
       ),
     },
     {
-      title: '应付汇率（现汇买入价）',
+      title: '应付汇率（现汇卖出价）',
       dataIndex: 'apRate',
       align: 'right',
       width: 150,
@@ -465,7 +465,7 @@ export function ExchangeRatesPanel() {
         <ProFormText
           name="arRate"
           label="应收汇率"
-          extra="现汇卖出价：客户账单（AR）折本币收款使用"
+          extra="现汇买入价：客户账单（AR）折本币收款使用"
           rules={[
             { required: true, message: '请输入应收汇率' },
             { validator: rateRule('应收汇率', true) },
@@ -474,7 +474,7 @@ export function ExchangeRatesPanel() {
         <ProFormText
           name="apRate"
           label="应付汇率"
-          extra="现汇买入价：供应商账单（AP）折本币付款使用"
+          extra="现汇卖出价：供应商账单（AP）折本币付款使用"
           rules={[
             { required: true, message: '请输入应付汇率' },
             { validator: rateRule('应付汇率', true) },

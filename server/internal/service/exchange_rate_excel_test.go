@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"io"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -22,8 +23,54 @@ func TestExchangeRateImportTemplateCanBeParsed(t *testing.T) {
 		t.Fatalf("生成结果不是有效 xlsx: %v", err)
 	}
 	defer file.Close()
-	if version, _ := file.GetCellValue(exchangeRateImportHelpSheet, "B1"); version != "3" {
+	if version, _ := file.GetCellValue(exchangeRateImportHelpSheet, "B1"); version != strconv.Itoa(biz.ExchangeRateImportTemplateVersion) {
 		t.Fatalf("模板版本错误: %q", version)
+	}
+	for cell, expected := range map[string]string{
+		"C1": "应收汇率（现汇买入价）",
+		"D1": "应付汇率（现汇卖出价）",
+	} {
+		if actual, _ := file.GetCellValue(exchangeRateImportSheet, cell); actual != expected {
+			t.Fatalf("%s 买卖价方向错误: %q", cell, actual)
+		}
+	}
+	for cell, prefix := range map[string]string{"B3": "现汇买入价口径：", "B4": "现汇卖出价口径："} {
+		if actual, _ := file.GetCellValue(exchangeRateImportHelpSheet, cell); !strings.HasPrefix(actual, prefix) {
+			t.Fatalf("%s 填写说明买卖价方向错误: %q", cell, actual)
+		}
+	}
+}
+
+func TestParseExchangeRateImportWorkbookRejectsOldDirection(t *testing.T) {
+	for _, testCase := range []struct {
+		name, sheet, cell string
+		value             any
+	}{
+		{name: "旧版本", sheet: exchangeRateImportHelpSheet, cell: "B1", value: 3},
+		{name: "旧应收表头", sheet: exchangeRateImportSheet, cell: "C1", value: "应收汇率（现汇卖出价）"},
+		{name: "旧应付表头", sheet: exchangeRateImportSheet, cell: "D1", value: "应付汇率（现汇买入价）"},
+	} {
+		t.Run(testCase.name, func(t *testing.T) {
+			content, err := buildExchangeRateImportTemplate()
+			if err != nil {
+				t.Fatal(err)
+			}
+			file, err := excelize.OpenReader(bytes.NewReader(content))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer file.Close()
+			if err = file.SetCellValue(testCase.sheet, testCase.cell, testCase.value); err != nil {
+				t.Fatal(err)
+			}
+			buffer, err := file.WriteToBuffer()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err = parseExchangeRateImportWorkbook("汇率.xlsx", buffer.Bytes()); err != biz.ErrExchangeRateImportFileInvalid {
+				t.Fatalf("旧模板方向必须拒绝，实际 %v", err)
+			}
+		})
 	}
 }
 

@@ -63,6 +63,11 @@ export default function CommissionApplicationDetailModal({
   const loading = detailQuery.isFetching;
 
   const application = detail?.application;
+  const hasPayment =
+    application?.paidAt ||
+    application?.paidByName ||
+    application?.status ===
+      FinanceCommissionApplicationStatus.FINANCE_COMMISSION_APPLICATION_STATUS_PAID;
   const canDecide =
     canManage &&
     access.canOperateOrganization(application?.organizationId) &&
@@ -150,13 +155,22 @@ export default function CommissionApplicationDetailModal({
                 {
                   key: 'submitted',
                   label: '提交人 / 时间',
-                  children: `${application?.submittedBy || '-'} · ${formatDate(application?.submittedAt)}`,
+                  children: `${application?.submittedByName || '-'} · ${formatDate(application?.submittedAt)}`,
                 },
                 {
                   key: 'decided',
                   label: '决策人 / 时间',
-                  children: `${application?.decidedBy || '-'} · ${formatDate(application?.decidedAt)}`,
+                  children: `${application?.decidedByName || '-'} · ${formatDate(application?.decidedAt)}`,
                 },
+                ...(hasPayment
+                  ? [
+                      {
+                        key: 'paid',
+                        label: '发放人 / 时间',
+                        children: `${application?.paidByName || '-'} · ${formatDate(application?.paidAt)}`,
+                      },
+                    ]
+                  : []),
                 {
                   key: 'reason',
                   label: '驳回原因',

@@ -67,7 +67,7 @@ export default function CommissionRuleRosterModal({
         title: '有效区间',
         key: 'range',
         render: (_, record) =>
-          `${record.effectiveFrom || '-'} ~ ${record.effectiveTo || '长期'}`,
+          `${formatDate(record.effectiveFrom, 'date')} ~ ${record.effectiveTo ? formatDate(record.effectiveTo, 'date') : '长期'}`,
       },
       {
         title: '状态',
@@ -77,12 +77,6 @@ export default function CommissionRuleRosterModal({
           const status = assignmentStatus(record);
           return <Tag color={status.color}>{status.text}</Tag>;
         },
-      },
-      {
-        title: '记录时间',
-        key: 'recordedAt',
-        width: 110,
-        render: (_, record) => formatDate(record.effectiveFrom),
       },
     ];
 
