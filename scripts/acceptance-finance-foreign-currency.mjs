@@ -323,7 +323,7 @@ assert(
 
 assert(fee.hasActiveBill !== true, '新录入费用必须未建账');
 
-// 8. 账单预览与创建（100 EUR @ 1.20 = 120.00000000 USD）
+// 8. 更新当周汇率到 1.20，账单仍继承费用快照（100 EUR @ 1.10 = 110 USD）。
 // 账单必须固化结算账户快照：为客户创建 EUR 应收结算账户。
 const accountResponse = await request(`/api/v1/partners/${customer.id}/accounts`, {
   method: 'POST',
@@ -413,7 +413,7 @@ assert(
   `账单折算本币应为 110.00000000 USD，实际 ${bill.baseCurrencyAmount}`,
 );
 
-// 9. 创建开票资料并登记发票（100 EUR @ 1.22 = 122.00000000 USD）
+// 9. 更新当周汇率到 1.22，实际发票仍继承账单行快照。
 const profileResponse = await request(
   `/api/v1/partners/${customer.id}/invoice-profiles`,
   {
@@ -444,19 +444,19 @@ assert(issuedInvoice?.status === 2, '发票登记开具失败');
 assert(issuedInvoice.currency === 'EUR', `发票币种应为 EUR，实际 ${issuedInvoice.currency}`);
 assert(issuedInvoice.totalAmount === '100.00000000', `发票金额应为 100.00000000，实际 ${issuedInvoice.totalAmount}`);
 assert(issuedInvoice.baseCurrency === 'USD', `发票本位币应为 USD，实际 ${issuedInvoice.baseCurrency}`);
-assert(issuedInvoice.exchangeRate === '1.22000000', `发票系统汇率应为 1.22000000，实际 ${issuedInvoice.exchangeRate}`);
-assert(issuedInvoice.exchangeRateSource === 'WEEKLY', `发票汇率来源应为 WEEKLY，实际 ${issuedInvoice.exchangeRateSource}`);
-assert(issuedInvoice.exchangeRateDate === today, `发票汇率日期应为 ${today}，实际 ${issuedInvoice.exchangeRateDate}`);
+assert(issuedInvoice.exchangeRate === bill.exchangeRate, `发票应继承来源账单行汇率 ${bill.exchangeRate}，实际 ${issuedInvoice.exchangeRate}`);
+assert(issuedInvoice.exchangeRateSource === bill.exchangeRateSource, `发票应继承来源账单行汇率来源 ${bill.exchangeRateSource}，实际 ${issuedInvoice.exchangeRateSource}`);
+assert(issuedInvoice.exchangeRateDate === bill.exchangeRateDate, `发票应继承来源账单行汇率日期 ${bill.exchangeRateDate}，实际 ${issuedInvoice.exchangeRateDate}`);
 assert(
-  issuedInvoice.exchangeRateSettingId === createdRateSettings.INVOICE.id,
-  '发票汇率 setting ID 未匹配 INVOICE 配置',
+  issuedInvoice.exchangeRateSettingId === bill.exchangeRateSettingId,
+  '发票应继承来源账单行汇率设置',
 );
 assert(
-  issuedInvoice.baseCurrencyAmount === '122.00000000',
-  `发票折算本币应为 122.00000000 USD，实际 ${issuedInvoice.baseCurrencyAmount}`,
+  issuedInvoice.baseCurrencyAmount === '110.00000000',
+  `发票折算本币应为 110.00000000 USD，实际 ${issuedInvoice.baseCurrencyAmount}`,
 );
 
-// 10. 创建 EUR 收款流水并确认（40 EUR @ 1.25 = 50.00000000 USD，禁止携带 exchangeRate）
+// 10. EUR 收款流水留空手工汇率，按当周 1.25 将 40 EUR 折为 50 USD。
 await updateEURRate('1.25000000');
 const cashflowResponse = await request('/api/v1/finance/cashflows', {
   method: 'POST',
@@ -493,7 +493,7 @@ assert(
   `流水折算本币应为 50.00000000 USD，实际 ${cashflow.baseAmount}`,
 );
 
-// 11. 执行 EUR 核销（40 EUR @ 1.30 = 52.00000000 USD）
+// 11. 执行 40 EUR 核销，核对账单 44 USD、流水 50 USD 和汇差 6 USD。
 const verificationResponse = await request('/api/v1/finance/verifications', {
   method: 'POST',
   body: JSON.stringify({
@@ -573,7 +573,7 @@ const persistedSnapshots = await Promise.all([
 ]);
 assert(persistedSnapshots[0].data.find((item) => item.id === fee.id)?.exchangeRate === '1.10000000', '自然周汇率更新不得改写费用1.1快照');
 assert(persistedSnapshots[1].data.exchangeRate === '1.10000000', '自然周汇率更新不得改写账单继承的1.1快照');
-assert(persistedSnapshots[2].data.exchangeRate === '1.22000000', '自然周汇率更新不得改写发票1.22快照');
+assert(persistedSnapshots[2].data.exchangeRate === '1.10000000', '自然周汇率更新不得改写发票继承的 1.10 快照');
 assert(persistedSnapshots[3].data.find((item) => item.id === cashflow.id)?.exchangeRate === '1.25000000', '收款流水1.25快照应持久化');
 assert(verification.allocations.length === 1 && verification.allocations[0].billId === bill.id && verification.allocations[0].cashflowId === cashflow.id, '外币核销必须关联本次账单与资金流水');
 assert(verification.allocations[0].billBaseAmount === '44.00000000' && verification.allocations[0].cashflowBaseAmount === '50.00000000' && verification.allocations[0].exchangeGainLoss === '6.00000000', '行级核销分摊须保留44/50/6的八位精度快照');
