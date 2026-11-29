@@ -48,7 +48,7 @@ describe('BillDetailModal 账单详情', () => {
     await act(async () => {});
   });
 
-  it('采纳费用变更响应后显示新的创建日期，首次创建时间不代替业务日期', async () => {
+  it('刷新期间保留详情内容，采纳响应后更新创建日期与业务日期', async () => {
     const detail: API.FinanceBill = {
       id: 'bill-date',
       billNo: 'BILL-DATE',
@@ -67,6 +67,11 @@ describe('BillDetailModal 账单详情', () => {
       />,
     );
     expect(screen.getByText('2026-11-16')).toBeInTheDocument();
+    rerender(
+      <BillDetailModal open loading onClose={onClose} detail={detail} />,
+    );
+    expect(screen.getByText('2026-11-16')).toBeInTheDocument();
+
     rerender(
       <BillDetailModal
         open

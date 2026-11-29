@@ -1,6 +1,18 @@
-import { useQuery } from '@tanstack/react-query';
-import { App, type TableColumnsType, Tag } from 'antd';
+import { paginationSizeChanger } from '@root/config/pagination';
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import {
+  App,
+  Button,
+  type TableColumnsType,
+  type TablePaginationConfig,
+  Tag,
+} from 'antd';
 import Decimal from 'decimal.js';
+import { useEffect, useState } from 'react';
 import { useAccess } from '@/app/access';
 import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
 import {
@@ -16,7 +28,12 @@ import {
   settlementServiceListNettings,
   settlementServiceListVerifications,
 } from '@/services/roncin/settlementService';
-import { ensureListResponse, isWriteResponse, unwrapList } from '@/utils/api';
+import {
+  type ApiPageResponse,
+  ensureListResponse,
+  isWriteResponse,
+  unwrapPage,
+} from '@/utils/api';
 import { formatAmount, formatDate } from '@/utils/format';
 import { makeVersionActions } from '@/utils/versionActions';
 
@@ -26,64 +43,143 @@ type Props = {
   onChanged?: () => void;
 };
 
+type BillScope = { billId: string; organizationId: string };
+type Page = { page: number; pageSize: number };
+
+function useSettlementHistoryPage<T extends { id?: string }>(
+  scope: BillScope,
+  resource: 'bill-verifications' | 'bill-nettings',
+  enabled: boolean,
+  list: (
+    params: BillScope & Page,
+    options: { signal: AbortSignal; skipErrorHandler: true },
+  ) => Promise<ApiPageResponse<T> | undefined>,
+  errorMessage: string,
+) {
+  const [{ page, pageSize }, setPage] = useState<Page>({
+    page: 1,
+    pageSize: 50,
+  });
+  const query = useQuery({
+    queryKey: ['finance', resource, { ...scope, page, pageSize }],
+    enabled,
+    meta: { errorMessage },
+    placeholderData: keepPreviousData,
+    queryFn: async ({ signal }) => {
+      const response = await list(
+        { ...scope, page, pageSize },
+        { signal, skipErrorHandler: true },
+      );
+      const result = unwrapPage(ensureListResponse(response, errorMessage));
+      if (
+        !Number.isSafeInteger(result.total) ||
+        result.total < result.data.length ||
+        result.data.some((row) => !row.id)
+      ) {
+        throw new Error(errorMessage);
+      }
+      return result;
+    },
+  });
+
+  const total = query.data?.total;
+  const lastPage = Math.max(1, Math.ceil((total ?? 0) / pageSize));
+  const settled =
+    query.isSuccess && !query.isPlaceholderData && !query.isFetching;
+  // 回退或刷新可能让末页消失，按服务端最新总数切到仍存在的页。
+  useEffect(() => {
+    if (settled && page > lastPage) {
+      setPage({ page: lastPage, pageSize });
+    }
+  }, [lastPage, page, pageSize, settled]);
+
+  const pagination: TablePaginationConfig | false = total
+    ? {
+        current: page,
+        pageSize,
+        total,
+        pageSizeOptions: [10, 20, 50, 100, 200],
+        showSizeChanger: paginationSizeChanger,
+        onChange: (current, size) =>
+          setPage({ page: pageSize === size ? current : 1, pageSize: size }),
+      }
+    : false;
+  const retry = query.isError ? (
+    <Button type="link" onClick={() => void query.refetch()}>
+      加载失败，重试
+    </Button>
+  ) : undefined;
+
+  return {
+    total,
+    loading: query.isFetching,
+    failed: query.isError,
+    tableProps: {
+      loading: query.isFetching,
+      dataSource: query.isPlaceholderData ? [] : query.data?.data,
+      locale: { emptyText: query.isFetching ? false : retry },
+      pagination,
+    },
+  };
+}
+
 export default function BillSettlementHistorySection({
   bill,
   active,
   onChanged,
 }: Props) {
   const access = useAccess();
-  const { message, modal } = App.useApp();
-  const getModalOwnerSignal = useModalOwnerSignal();
-  const canOperateBillOrg =
-    active &&
-    Boolean(bill.id) &&
-    access.canOperateOrganization(bill.organizationId);
-  const canReadVerifications =
-    canOperateBillOrg && Boolean(access.canReadFinanceVerifications);
-  const canReadNettings =
-    canOperateBillOrg && Boolean(access.canReadFinanceNettings);
-
-  const verificationsQuery = useQuery({
-    queryKey: ['finance', 'bill-verifications', bill.organizationId, bill.id],
-    enabled: canReadVerifications,
-    meta: { errorMessage: '加载账单核销记录失败' },
-    queryFn: async ({ signal }) => {
-      const response = await settlementServiceListVerifications(
-        {
-          organizationId: bill.organizationId,
-          billId: bill.id,
-          page: 1,
-          pageSize: 50,
-        },
-        { signal, skipErrorHandler: true },
-      );
-      ensureListResponse(response, '加载账单核销记录失败');
-      return unwrapList(response);
-    },
-  });
-
-  const nettingsQuery = useQuery({
-    queryKey: ['finance', 'bill-nettings', bill.organizationId, bill.id],
-    enabled: canReadNettings,
-    meta: { errorMessage: '加载账单对冲记录失败' },
-    queryFn: async ({ signal }) => {
-      const response = await settlementServiceListNettings(
-        {
-          organizationId: bill.organizationId,
-          billId: bill.id,
-          page: 1,
-          pageSize: 50,
-        },
-        { signal, skipErrorHandler: true },
-      );
-      ensureListResponse(response, '加载账单对冲记录失败');
-      return unwrapList(response);
-    },
-  });
-
-  if (!access.canReadFinanceVerifications && !access.canReadFinanceNettings) {
+  const { id: billId, organizationId } = bill;
+  if (
+    !active ||
+    !billId ||
+    !organizationId ||
+    !access.canOperateOrganization(organizationId) ||
+    (!access.canReadFinanceVerifications && !access.canReadFinanceNettings)
+  ) {
     return null;
   }
+
+  return (
+    <BillSettlementHistory
+      key={`${organizationId}:${billId}`}
+      bill={bill}
+      scope={{ billId, organizationId }}
+      onChanged={onChanged}
+    />
+  );
+}
+
+function BillSettlementHistory({
+  bill,
+  scope,
+  onChanged,
+}: Pick<Props, 'bill' | 'onChanged'> & { scope: BillScope }) {
+  const access = useAccess();
+  const { message, modal } = App.useApp();
+  const getModalOwnerSignal = useModalOwnerSignal();
+  const queryClient = useQueryClient();
+  const verifications = useSettlementHistoryPage(
+    scope,
+    'bill-verifications',
+    access.canReadFinanceVerifications,
+    settlementServiceListVerifications,
+    '加载账单核销记录失败',
+  );
+  const nettings = useSettlementHistoryPage(
+    scope,
+    'bill-nettings',
+    access.canReadFinanceNettings,
+    settlementServiceListNettings,
+    '加载账单对冲记录失败',
+  );
+
+  const refreshAfterRollback = async () => {
+    // 核销和对冲共用结算顺序，回退后两张表都要重读可删除状态。
+    const refresh = queryClient.invalidateQueries({ queryKey: ['finance'] });
+    onChanged?.();
+    await refresh;
+  };
 
   const verificationActions = makeVersionActions<API.FinanceVerification>(
     { modal, message },
@@ -102,8 +198,7 @@ export default function BillSettlementHistorySection({
       });
       if (!isWriteResponse(response)) return false;
       message.success('核销已删除，资金与账单余额已恢复');
-      await verificationsQuery.refetch();
-      onChanged?.();
+      await refreshAfterRollback();
       return undefined;
     });
 
@@ -115,8 +210,7 @@ export default function BillSettlementHistorySection({
       });
       if (!isWriteResponse(response)) return false;
       message.success('对冲已删除，账单余额已恢复');
-      await nettingsQuery.refetch();
-      onChanged?.();
+      await refreshAfterRollback();
       return undefined;
     });
 
@@ -131,10 +225,7 @@ export default function BillSettlementHistorySection({
       render: (_, record) => {
         const sum = (record.allocations ?? [])
           .filter((item) => item.billId === bill.id)
-          .reduce(
-            (acc, item) => acc.plus(item.amount ?? '0'),
-            new Decimal(0),
-          );
+          .reduce((acc, item) => acc.plus(item.amount ?? '0'), new Decimal(0));
         return (
           <strong>
             {formatAmount(sum.toString())} {record.currency ?? bill.currency}
@@ -168,7 +259,7 @@ export default function BillSettlementHistorySection({
         />
       ),
     },
-    ...(access.canDeleteFinanceVerifications && canOperateBillOrg
+    ...(access.canDeleteFinanceVerifications
       ? [
           {
             title: '操作',
@@ -213,10 +304,7 @@ export default function BillSettlementHistorySection({
       render: (_, record) => {
         const sum = (record.allocations ?? [])
           .filter((item) => item.billId === bill.id)
-          .reduce(
-            (acc, item) => acc.plus(item.amount ?? '0'),
-            new Decimal(0),
-          );
+          .reduce((acc, item) => acc.plus(item.amount ?? '0'), new Decimal(0));
         return (
           <strong>
             {formatAmount(sum.toString())} {record.currency ?? bill.currency}
@@ -256,7 +344,7 @@ export default function BillSettlementHistorySection({
         );
       },
     },
-    ...(access.canDeleteFinanceNettings && canOperateBillOrg
+    ...(access.canDeleteFinanceNettings
       ? [
           {
             title: '操作',
@@ -285,40 +373,33 @@ export default function BillSettlementHistorySection({
       : []),
   ];
 
-  const verifications = verificationsQuery.data ?? [];
-  const nettings = nettingsQuery.data ?? [];
-
   return (
     <>
       {access.canReadFinanceVerifications && (
         <SectionCard
-          title={`已有核销记录（${verifications.length}）`}
+          title={`已有核销记录${verifications.total === undefined ? '' : `（${verifications.total}）`}`}
           style={{ marginTop: 16 }}
         >
           <Table<API.FinanceVerification>
             rowKey="id"
             size="small"
             bordered
-            loading={verificationsQuery.isFetching}
-            pagination={false}
-            dataSource={verifications}
+            {...verifications.tableProps}
             columns={verificationColumns}
           />
         </SectionCard>
       )}
       {access.canReadFinanceNettings &&
-        (nettings.length > 0 || nettingsQuery.isFetching) && (
+        (Boolean(nettings.total) || nettings.loading || nettings.failed) && (
           <SectionCard
-            title={`已有对冲记录（${nettings.length}）`}
+            title={`已有对冲记录${nettings.total === undefined ? '' : `（${nettings.total}）`}`}
             style={{ marginTop: 16 }}
           >
             <Table<API.FinanceNetting>
               rowKey="id"
               size="small"
               bordered
-              loading={nettingsQuery.isFetching}
-              pagination={false}
-              dataSource={nettings}
+              {...nettings.tableProps}
               columns={nettingColumns}
             />
           </SectionCard>

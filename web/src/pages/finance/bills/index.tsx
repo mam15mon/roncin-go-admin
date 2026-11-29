@@ -786,11 +786,7 @@ export default function FinanceBillsPage() {
           if (detail) void openDetail(detail);
           void actionRef.current?.reload();
         }}
-        onSettlementChanged={() => {
-          void queryClient.invalidateQueries({ queryKey: ['finance'] });
-          if (detail) void openDetail(detail);
-          void actionRef.current?.reload();
-        }}
+        onSettlementChanged={reload}
         invoiceExemptionActions={
           access.canExemptFinanceInvoices &&
           hasCompanyScope &&

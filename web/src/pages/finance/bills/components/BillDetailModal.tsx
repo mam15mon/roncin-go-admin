@@ -168,7 +168,7 @@ export default function BillDetailModal({
       title={(current) => `账单详情 ${current?.billNo || ''}`}
       open={open}
       detail={detail}
-      loading={loading}
+      loading={loading && !detail}
       column={3}
       onClose={onClose}
       header={(current) => (
