@@ -160,8 +160,8 @@ type ExchangeRateRepo interface {
 	ConfirmImport(ctx context.Context, organizationID, ownerOrganizationID, actorID uuid.UUID, previewTokenHash, idempotencyKey string, now time.Time, audit *AuditEvent) (*ExchangeRateImportBatch, error)
 }
 
-// ExchangeRateQuote 是单币种抓取建议值（1 外币折本币），ar/ap 分别来自现汇
-// 卖出价（Ask）与现汇买入价（Bid），rate 为折算价（中行折算价或中间价口径）。
+// ExchangeRateQuote 是单币种抓取建议值（1 外币折本币）。
+// ar/ap 分别来自现汇买入价（Bid）与现汇卖出价（Ask），rate 为折算价（中行折算价或中间价口径）。
 type ExchangeRateQuote struct {
 	ARRate decimal.Decimal
 	APRate decimal.Decimal
