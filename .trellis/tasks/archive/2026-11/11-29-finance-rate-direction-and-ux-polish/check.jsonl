@@ -1,0 +1,6 @@
+{"file":".trellis/spec/server/backend/index.md","reason":"服务端分层、生成与质量门禁"}
+{"file":".trellis/spec/server/backend/finance-commission-lock.md","reason":"提成申请授权范围与读写契约"}
+{"file":".trellis/spec/server/backend/finance-bill-currency.md","reason":"账单折本币与结算分摊边界"}
+{"file":".trellis/spec/web/frontend/index.md","reason":"前端分层与验证规范"}
+{"file":".trellis/spec/web/frontend/finance-ledger-snapshots.md","reason":"列表筛选汇总及快照契约"}
+{"file":".trellis/spec/web/frontend/finance-current-workspace.md","reason":"工作区身份、来源校验与会话边界"}
