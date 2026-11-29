@@ -36,7 +36,7 @@ go -C server test -p 32 -timeout 10m -count=1 -v ./internal/data -run '^Test(Bil
 RONCIN_POSTGRES_MIGRATION_TEST=1 go -C server test -p 32 -timeout 10m -count=1 -v ./internal/platform/migration
 ```
 
-完整无跳过门禁仍缺真实 OSS 验证。未用运行复验或定向回归替代完整门禁，任务保留 `in_progress`，归档待完整编排在具备专用 OSS 的隔离环境中通过。
+当时完整无跳过门禁仍缺真实 OSS 验证，任务保留为 `in_progress`。运行复验及定向回归的覆盖范围见上文。
 
 ## 已确认的验收缺陷
 
@@ -81,3 +81,9 @@ RONCIN_POSTGRES_MIGRATION_TEST=1 go -C server test -p 32 -timeout 10m -count=1 -
 - `6c0b0e5e` 记录的台账与汇率专项验收保存了方向汇率、分摊和一致读快照的既有 PostgreSQL 证据。本轮补做了上述真实角色、操作入口及实测金额对照。
 - 已归档的 `11-13-finance-reports/research/report-final-review.md` 记录报表半偶舍入、中点相邻值、日期、分页及公司范围的定向证据。本轮补做真实报表查询、浏览器汇总和利润 CSV 下载。
 - 本轮 Chromium 主用例使用海运出口，没有重跑空运变体。提成方案只实测名单读取与纯日期，汇率导入只实测预检。驳回和重提、导入确认、红冲等非主链路没有在浏览器逐一办理。
+
+## 关闭归档
+
+按用户要求关闭归档。已完成隔离环境下人民币应收、应付与外币财务主链路的全链路验收，包括真实 HTTP 和海运出口 Chromium 操作。复核发现的两项缺口已修复并通过定向复核：账单详情结算记录分页（`8f31f16b`）与同汇率跨日期合开时的汇率快照判定（`0075518a`）。
+
+专用真实 OSS Bucket 验证（`TestOrderAttachmentOSSLive`）未执行，完整无跳过门禁未通过。空运变体、提成申请驳回及重提、汇率导入确认和红冲等长尾路径未逐一手测。上述剩余验证按用户要求停止，直接关闭归档。

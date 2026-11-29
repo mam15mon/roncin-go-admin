@@ -3,7 +3,7 @@
   "name": "table-display-preferences",
   "title": "表头与现有展示设置跨浏览器保存",
   "description": "接入统一账号偏好Provider，持久化公共及专有列设置、列宽、行密度和费用台账行配色。",
-  "status": "planning",
+  "status": "completed",
   "dev_type": null,
   "scope": null,
   "package": null,
@@ -11,7 +11,7 @@
   "creator": "mam15mon",
   "assignee": "mam15mon",
   "createdAt": "2026-11-16",
-  "completedAt": null,
+  "completedAt": "2026-11-30",
   "branch": null,
   "base_branch": "main",
   "worktree_path": null,
@@ -22,5 +22,7 @@
   "parent": "11-16-global-filter-settings",
   "relatedFiles": [],
   "notes": "",
-  "meta": {}
+  "meta": {
+    "closureReason": "按用户要求关闭归档。原状态为 planning，结束后续规划与实施，本次未执行功能验收。"
+  }
 }

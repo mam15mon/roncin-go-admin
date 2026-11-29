@@ -3,7 +3,7 @@
   "name": "finance-workflow-audit",
   "title": "审核并修复财务业务流程",
   "description": "审核财务入口、费用建账、票据与收付核销及报表提成的主要流程，可复现问题实施最小修复并回归。",
-  "status": "in_progress",
+  "status": "completed",
   "dev_type": null,
   "scope": null,
   "package": null,
@@ -11,7 +11,7 @@
   "creator": "mam15mon",
   "assignee": "mam15mon",
   "createdAt": "2026-11-24",
-  "completedAt": null,
+  "completedAt": "2026-11-30",
   "branch": "main",
   "base_branch": "main",
   "worktree_path": null,
@@ -29,5 +29,7 @@
     "server/internal/data/order_settlement_review_lock_integration_test.go"
   ],
   "notes": "基线 077e644f。修复 882eddfe、ae8f09ba、4cd65799；逐场景实测与真实 OSS 门禁缺口见 acceptance.md。",
-  "meta": {}
+  "meta": {
+    "closureReason": "按用户要求关闭归档。原状态为 in_progress。已完成隔离环境财务主链路全链路验收，结算记录分页与跨日期合开汇率快照两项缺口已修复。专用真实 OSS Bucket 验证（TestOrderAttachmentOSSLive）及未手测长尾变体按用户要求停止，完整无跳过门禁未通过。详见 acceptance.md。"
+  }
 }

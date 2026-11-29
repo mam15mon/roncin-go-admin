@@ -3,7 +3,7 @@
   "name": "frontend-ui-consistency-audit",
   "title": "前端控件与排版一致性审查",
   "description": "用 REA 逐页审查全站控件形态、行为与排版一致性，出差异清单后按优先级修复",
-  "status": "in_progress",
+  "status": "completed",
   "dev_type": null,
   "scope": null,
   "package": null,
@@ -11,7 +11,7 @@
   "creator": "mam15mon",
   "assignee": "mam15mon",
   "createdAt": "2026-11-17",
-  "completedAt": null,
+  "completedAt": "2026-11-30",
   "branch": "codex/retire-shipment-mode",
   "base_branch": "main",
   "worktree_path": null,
@@ -22,5 +22,7 @@
   "parent": null,
   "relatedFiles": [],
   "notes": "",
-  "meta": {}
+  "meta": {
+    "closureReason": "按用户要求关闭归档。原状态为 in_progress，保留已有审查记录，停止后续工作，本次未执行功能验收。"
+  }
 }

@@ -154,7 +154,7 @@
 
 ## 同语义控件与文案统一口径（2026-11-17 审查确认）
 
-来源：`.trellis/tasks/11-17-frontend-ui-consistency-audit/research/audit-findings.md` B/C 类，用户逐项确认。
+B/C 类结论已由用户逐项确认。[前端控件与排版一致性审查](../../../tasks/archive/2026-11/11-17-frontend-ui-consistency-audit/research/audit-findings.md)
 
 - **二选一/少选项表单字段一律单选圆点**（`Radio.Group` / `ProFormRadio.Group`），包括提单模式、
   航空单证模式、托运类型、实际装箱方式、计费重量来源。按钮组（`optionType="button"`、

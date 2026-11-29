@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-4.md`
-- **Total Sessions**: 227
+- **Total Sessions**: 228
 - **Last Active**: 2026-11-30
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-4.md` | ~323 | Active |
+| `journal-4.md` | ~357 | Active |
 | `journal-3.md` | ~1999 | Archived |
 | `journal-2.md` | ~2003 | Archived |
 | `journal-1.md` | ~1979 | Archived |
@@ -32,6 +32,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 228 | 2026-11-30 | 按用户要求关闭并归档剩余历史任务 | `64f0a74f`, `8f31f16b`, `0075518a` | `main` |
 | 227 | 2026-11-30 | 合流并归档账单分页与汇率快照修复 | `8f31f16b`, `0075518a`, `11d087c1` | `main` |
 | 226 | 2026-11-30 | 复核财务隔离验收并归档前置任务 | `34e30ad5`, `abf5cb3b`, `16f8734a`, `9d365a25`, `6e01e435`, `c89cbf41`, `89a1dc46`, `64f0a74f` | `main` |
 | 225 | 2026-11-30 | 财务汇率方向与台账优化 | `8d39ac29ec418fb8d2313f8253e0489fbbfa7934` | `main` |
