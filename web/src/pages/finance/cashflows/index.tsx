@@ -573,6 +573,7 @@ export default function FinanceCashflowsPage() {
         }}
       />
       <GuardedModalForm<Values>
+        name="financeCashflowRegistration"
         title="登记资金流水"
         submitter={{
           searchConfig: { submitText: '保存' },

@@ -355,8 +355,9 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
   const editRow = page.locator('.ant-table-row[data-row-key^="new_"]').first();
   await selectOption(
     page,
-    editRow.locator('td').nth(2).locator('.ant-select'),
-    feeSetting.nameZh,
+    editRow.locator('td').nth(2).getByRole('combobox'),
+    feeSetting.feeCode,
+    { search: true },
   );
   // 等待费用项目选择写入行模型，再录金额，避免紧接着输入触发行预览时读取旧选择。
   await expect(editRow.locator('td').nth(1)).toHaveText(feeSetting.feeCode);
