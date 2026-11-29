@@ -31,7 +31,6 @@ type settlementOrderLockFixture struct {
 	ctx               context.Context
 	organizationID    uuid.UUID
 	partnerID         uuid.UUID
-	actorID           uuid.UUID
 	triggerUserID     uuid.UUID
 	suffix            string
 	mblID             uuid.UUID
@@ -78,9 +77,9 @@ func newSettlementOrderLockFixture(t *testing.T, data *Data) *settlementOrderLoc
 	fixture := &settlementOrderLockFixture{
 		t: t, data: data, ctx: ctx,
 		organizationID: organization.ID, partnerID: partner.ID,
-		actorID: uuid.New(), triggerUserID: triggerUser.ID,
-		suffix:     suffix,
-		orderBills: map[uuid.UUID]uuid.UUID{},
+		triggerUserID: triggerUser.ID,
+		suffix:        suffix,
+		orderBills:    map[uuid.UUID]uuid.UUID{},
 	}
 	t.Cleanup(fixture.cleanup)
 
@@ -242,7 +241,7 @@ func (f *settlementOrderLockFixture) createReceivableBillAmounts(orders []*ent.O
 		accountID = account.ID
 	}
 	billNo := "BILL-AL-" + uuid.NewString()[:8]
-	billCreate := f.data.db.FinanceBill.Create().SetCreatedBy(f.actorID).
+	billCreate := f.data.db.FinanceBill.Create().SetCreatedBy(f.triggerUserID).
 		SetOrganizationID(f.organizationID).
 		SetBillNo(billNo).
 		SetIdempotencyKey("bill-" + billNo).

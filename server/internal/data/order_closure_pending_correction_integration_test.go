@@ -20,7 +20,7 @@ func readyClosureTestOrder(t *testing.T, f *feeSupplementPostgresFixture) *ent.O
 	t.Helper()
 	o := f.createOrder("CLOSE-" + uuid.NewString())
 	f.approveInitialFees(o)
-	o, err := f.data.db.Order.UpdateOneID(o.ID).SetFlowStatus(orderent.FlowStatusDOCUMENT_RELEASED).Save(f.ctx)
+	o, err := f.data.db.Order.Get(f.ctx, o.ID)
 	if err != nil {
 		t.Fatal(err)
 	}

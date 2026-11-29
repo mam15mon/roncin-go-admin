@@ -21,6 +21,10 @@ func TestBillingUnitCatalogColdStartPostgres(t *testing.T) {
 	if n, err := d.db.Organization.Query().Count(ctx); err != nil || n != 0 {
 		t.Fatalf("冷启动目录不应依赖组织: count=%d err=%v", n, err)
 	}
+	// 与正式迁移入口一致，先完成候选检索键回填，再读取冷启动目录。
+	if err := BackfillSelectorSearchKeywords(ctx, d.sqlDB); err != nil {
+		t.Fatal(err)
+	}
 	assertDefaultBillingUnitCatalog(t, d)
 
 	// 完整迁移重复执行不会再新增单位，也不会重复记录 revision。
