@@ -1,0 +1,33 @@
+{
+  "id": "finance-workflow-audit",
+  "name": "finance-workflow-audit",
+  "title": "审核并修复财务业务流程",
+  "description": "审核财务入口、费用建账、票据与收付核销及报表提成的主要流程，可复现问题实施最小修复并回归。",
+  "status": "in_progress",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "mam15mon",
+  "assignee": "mam15mon",
+  "createdAt": "2026-11-24",
+  "completedAt": null,
+  "branch": "main",
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": "4cd65799e1683dc1fa147192361c63f3beecb236",
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "scripts/acceptance-finance-foreign-currency.mjs",
+    "web/src/pages/finance/cashflows/index.tsx",
+    "web/tests/e2e/finance-bill-batch.e2e.ts",
+    "server/internal/data/billing_unit_catalog_integration_test.go",
+    "server/internal/data/order_closure_pending_correction_integration_test.go",
+    "server/internal/data/order_settlement_review_lock_integration_test.go"
+  ],
+  "notes": "基线 077e644f。修复 882eddfe、ae8f09ba、4cd65799；逐场景实测与真实 OSS 门禁缺口见 acceptance.md。",
+  "meta": {}
+}

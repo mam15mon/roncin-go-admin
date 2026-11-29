@@ -1,0 +1,4 @@
+{"file": ".trellis/spec/domain/architecture-map.md", "reason": "核对跨模块真实财务流程"}
+{"file": ".trellis/spec/web/frontend/finance-current-workspace.md", "reason": "当前公司读写与切换"}
+{"file": ".trellis/spec/web/frontend/finance-ledger-snapshots.md", "reason": "财务列表金额与选择"}
+{"file": ".trellis/spec/server/backend/finance-bill-currency.md", "reason": "核对币种与结算语义"}
