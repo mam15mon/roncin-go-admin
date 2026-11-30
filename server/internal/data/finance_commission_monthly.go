@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -20,7 +21,6 @@ import (
 	nettingallocation "github.com/roncin/roncin-go-admin/server/internal/data/ent/financenettingallocation"
 	verificationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverification"
 	verificationallocation "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeverificationallocation"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent/membership"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	attr "github.com/roncin/roncin-go-admin/server/internal/data/ent/ordercommissionattribution"
 	orgent "github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
@@ -28,26 +28,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
 	"github.com/shopspring/decimal"
 )
-
-func lockApplicationMembership(ctx context.Context, client *ent.Client, organizationID, employeeID uuid.UUID) (*ent.User, error) {
-	employee, err := client.User.Query().Where(user.IDEQ(employeeID)).ForUpdate().Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, biz.ErrCommissionApplicationEmployeeInvalid
-	}
-	if err != nil {
-		return nil, err
-	}
-	if !employee.Enabled {
-		return nil, biz.ErrCommissionApplicationEmployeeInvalid
-	}
-	_, err = client.Membership.Query().Where(
-		membership.UserIDEQ(employeeID), membership.OrganizationIDEQ(organizationID), membership.EnabledEQ(true),
-	).ForUpdate().Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, biz.ErrCommissionApplicationEmployeeInvalid
-	}
-	return employee, err
-}
 
 func (r *financeCommissionApplicationRepo) Estimate(ctx context.Context, scope biz.WorkbenchScope, cutoff string) (*biz.CommissionEstimate, error) {
 	if parsed, err := time.Parse(time.DateOnly, cutoff); scope.OrganizationID == uuid.Nil || scope.UserID == uuid.Nil || err != nil || parsed.Format(time.DateOnly) != cutoff {
@@ -289,32 +269,31 @@ func (r *financeCommissionApplicationRepo) submit(ctx context.Context, s biz.Wor
 		if _, e = lockApplicationMembership(tc, c, s.OrganizationID, s.UserID); e != nil {
 			return e
 		}
+		var existing *ent.FinanceCommissionApplication
 		if old != uuid.Nil {
-			h, e := c.FinanceCommissionApplication.Query().Where(app.IDEQ(old), app.OrganizationIDEQ(s.OrganizationID), app.EmployeeIDEQ(s.UserID)).ForUpdate().Only(tc)
+			existing, e = c.FinanceCommissionApplication.Query().
+				Where(app.IDEQ(old), app.OrganizationIDEQ(s.OrganizationID), app.EmployeeIDEQ(s.UserID)).
+				ForUpdate().Only(tc)
 			if e != nil {
-				return biz.ErrCommissionApplicationNotFound
+				return mapEntError(e, biz.ErrCommissionApplicationNotFound, nil)
 			}
-			if h.Version != v || h.Status != app.StatusREJECTED {
+			if existing.Version != v || existing.Status != app.StatusREJECTED {
 				return biz.ErrCommissionApplicationStatusConflict
 			}
-			month = h.ApplicationMonth
-			_, cutoff, ok = biz.CommissionApplicationPeriod(month + "-01")
-			if !ok {
-				return biz.ErrCommissionApplicationInvalid
-			}
-			if _, e = c.FinanceCommissionApplicationLine.Delete().Where(line.ApplicationIDEQ(old)).Exec(tc); e != nil {
+			cutoff = existing.CoverageTo
+			// 释放本单占用的奖惩以便纳入重算。重算或写入失败会一起回滚。
+			if _, e = c.FinanceCommissionApplicationLine.Delete().Where(line.ApplicationIDEQ(existing.ID)).Exec(tc); e != nil {
 				return e
 			}
-			if e = c.FinanceCommissionApplication.DeleteOneID(old).Exec(tc); e != nil {
-				return e
+		} else {
+			exists, err := c.FinanceCommissionApplication.Query().
+				Where(app.OrganizationIDEQ(s.OrganizationID), app.EmployeeIDEQ(s.UserID), app.ApplicationMonthEQ(month)).Exist(tc)
+			if err != nil {
+				return err
 			}
-		}
-		exists, e := c.FinanceCommissionApplication.Query().Where(app.OrganizationIDEQ(s.OrganizationID), app.EmployeeIDEQ(s.UserID), app.ApplicationMonthEQ(month)).Exist(tc)
-		if e != nil {
-			return e
-		}
-		if exists {
-			return biz.ErrCommissionApplicationConflict
+			if exists {
+				return biz.ErrCommissionApplicationConflict
+			}
 		}
 		estimate, e := r.estimate(tc, c, s, cutoff)
 		if e != nil {
@@ -327,7 +306,32 @@ func (r *financeCommissionApplicationRepo) submit(ctx context.Context, s biz.Wor
 			return biz.ErrCommissionApplicationNegative
 		}
 		now := time.Now().UTC()
-		h, e := c.FinanceCommissionApplication.Create().SetOrganizationID(s.OrganizationID).SetEmployeeID(s.UserID).SetApplicationMonth(month).SetCoverageTo(cutoff).SetStatus(app.StatusPENDING_REVIEW).SetVersion(1).SetLineCount(len(estimate.Lines)).SetBaseCurrency(estimate.BaseCurrency).SetTotalCommissionAmount(estimate.TotalCommissionAmount.StringFixed(8)).SetTotalCnyCommissionAmount(estimate.TotalCNYCommissionAmount.StringFixed(8)).SetSubmittedAt(now).SetSubmittedBy(s.UserID).Save(tc)
+		var h *ent.FinanceCommissionApplication
+		action := "finance.commission_application.submit"
+		details := map[string]string{}
+		if existing == nil {
+			h, e = c.FinanceCommissionApplication.Create().
+				SetOrganizationID(s.OrganizationID).SetEmployeeID(s.UserID).SetApplicationMonth(month).
+				SetCoverageTo(cutoff).SetStatus(app.StatusPENDING_REVIEW).SetVersion(1).
+				SetLineCount(len(estimate.Lines)).SetBaseCurrency(estimate.BaseCurrency).
+				SetTotalCommissionAmount(estimate.TotalCommissionAmount.StringFixed(8)).
+				SetTotalCnyCommissionAmount(estimate.TotalCNYCommissionAmount.StringFixed(8)).
+				SetSubmittedAt(now).SetSubmittedBy(s.UserID).Save(tc)
+		} else {
+			if existing.BaseCurrency != estimate.BaseCurrency {
+				return biz.ErrCommissionBaseCurrencyMismatch
+			}
+			h, e = c.FinanceCommissionApplication.UpdateOne(existing).
+				SetStatus(app.StatusPENDING_REVIEW).SetVersion(existing.Version + 1).
+				SetLineCount(len(estimate.Lines)).
+				SetTotalCommissionAmount(estimate.TotalCommissionAmount.StringFixed(8)).
+				SetTotalCnyCommissionAmount(estimate.TotalCNYCommissionAmount.StringFixed(8)).Save(tc)
+			action = "finance.commission_application.resubmit"
+			details["previous_version"] = strconv.FormatUint(existing.Version, 10)
+			if existing.DecisionReason != nil {
+				details["previous_decision_reason"] = *existing.DecisionReason
+			}
+		}
 		if e != nil {
 			return mapEntError(e, nil, biz.ErrCommissionApplicationConflict)
 		}
@@ -338,20 +342,20 @@ func (r *financeCommissionApplicationRepo) submit(ctx context.Context, s biz.Wor
 			}
 		}
 		out = financeCommissionApplicationToBiz(h)
-		action := "finance.commission_application.submit"
-		if old != uuid.Nil {
-			action = "finance.commission_application.resubmit"
-		}
-		return monthlyAudit(tc, c, s.OrganizationID, s.UserID, h.ID, action)
+		details["version"] = strconv.FormatUint(h.Version, 10)
+		return monthlyAudit(tc, c, s.OrganizationID, s.UserID, h.ID, action, details)
 	})
-	return out, err
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
-func monthlyAudit(ctx context.Context, c *ent.Client, org, actor, id uuid.UUID, action string) error {
+func monthlyAudit(ctx context.Context, c *ent.Client, org, actor, id uuid.UUID, action string, details map[string]string) error {
 	resource := "finance_commission_application"
 	if strings.HasPrefix(action, "finance.commission_manual.") {
 		resource = "finance_commission_manual_adjustment"
 	}
-	return writeAudit(ctx, c.AuditLog, &biz.AuditEvent{OrganizationID: &org, UserID: &actor, ResourceType: resource, ResourceID: id.String(), Action: action, Result: "success"})
+	return writeAudit(ctx, c.AuditLog, &biz.AuditEvent{OrganizationID: &org, UserID: &actor, ResourceType: resource, ResourceID: id.String(), Action: action, Result: "success", Details: details})
 }
 func (r *financeCommissionApplicationRepo) Approve(ctx context.Context, orgs []uuid.UUID, actor, id uuid.UUID, v uint64) (*biz.FinanceCommissionApplication, error) {
 	return r.decide(ctx, orgs, actor, id, v, true, "")
@@ -362,9 +366,17 @@ func (r *financeCommissionApplicationRepo) Reject(ctx context.Context, orgs []uu
 func (r *financeCommissionApplicationRepo) decide(ctx context.Context, orgs []uuid.UUID, actor, id uuid.UUID, v uint64, approve bool, reason string) (*biz.FinanceCommissionApplication, error) {
 	var out *biz.FinanceCommissionApplication
 	e := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		h, e := tx.FinanceCommissionApplication.Query().Where(app.IDEQ(id), app.OrganizationIDIn(orgs...)).ForUpdate().Only(ctx)
+		query := tx.FinanceCommissionApplication.Query().Where(app.IDEQ(id), app.OrganizationIDIn(orgs...))
+		target, err := query.Clone().Select(app.FieldEmployeeID).Only(ctx)
+		if err != nil {
+			return mapEntError(err, biz.ErrCommissionApplicationNotFound, nil)
+		}
+		if _, err := lockCommissionUsers(ctx, tx.Client(), []uuid.UUID{target.EmployeeID}); err != nil {
+			return err
+		}
+		h, e := query.ForUpdate().Only(ctx)
 		if e != nil {
-			return biz.ErrCommissionApplicationNotFound
+			return mapEntError(e, biz.ErrCommissionApplicationNotFound, nil)
 		}
 		if h.Version != v || h.Status != app.StatusPENDING_REVIEW {
 			return biz.ErrCommissionApplicationStatusConflict
@@ -379,10 +391,13 @@ func (r *financeCommissionApplicationRepo) decide(ctx context.Context, orgs []uu
 		}
 		out = financeCommissionApplicationToBiz(h)
 		action := "finance.commission_application.reject"
+		details := map[string]string{"version": strconv.FormatUint(h.Version, 10)}
 		if approve {
 			action = "finance.commission_application.approve"
+		} else {
+			details["decision_reason"] = reason
 		}
-		return monthlyAudit(ctx, tx.Client(), h.OrganizationID, actor, id, action)
+		return monthlyAudit(ctx, tx.Client(), h.OrganizationID, actor, id, action, details)
 	})
 	return out, e
 }
@@ -404,7 +419,7 @@ func (r *financeCommissionApplicationRepo) DeleteApplication(ctx context.Context
 		if e = tx.FinanceCommissionApplication.DeleteOneID(id).Exec(ctx); e != nil {
 			return e
 		}
-		return monthlyAudit(ctx, tx.Client(), s.OrganizationID, s.UserID, id, "finance.commission_application.delete")
+		return monthlyAudit(ctx, tx.Client(), s.OrganizationID, s.UserID, id, "finance.commission_application.delete", nil)
 	})
 }
 func (r *financeCommissionApplicationRepo) MarkPaid(ctx context.Context, orgs []uuid.UUID, actor uuid.UUID, versions map[uuid.UUID]uint64) error {
@@ -414,6 +429,21 @@ func (r *financeCommissionApplicationRepo) MarkPaid(ctx context.Context, orgs []
 	}
 	sort.Slice(ids, func(i, j int) bool { return ids[i].String() < ids[j].String() })
 	return r.data.WithTx(ctx, func(tx *ent.Tx) error {
+		headers, err := tx.FinanceCommissionApplication.Query().
+			Where(app.IDIn(ids...), app.OrganizationIDIn(orgs...)).Select(app.FieldEmployeeID).All(ctx)
+		if err != nil {
+			return err
+		}
+		if len(headers) != len(ids) {
+			return biz.ErrCommissionApplicationNotFound
+		}
+		employeeIDs := make([]uuid.UUID, 0, len(headers))
+		for _, h := range headers {
+			employeeIDs = append(employeeIDs, h.EmployeeID)
+		}
+		if _, err := lockCommissionUsers(ctx, tx.Client(), employeeIDs); err != nil {
+			return err
+		}
 		for _, id := range ids {
 			h, e := tx.FinanceCommissionApplication.Query().Where(app.IDEQ(id), app.OrganizationIDIn(orgs...)).ForUpdate().Only(ctx)
 			if e != nil {
@@ -425,7 +455,7 @@ func (r *financeCommissionApplicationRepo) MarkPaid(ctx context.Context, orgs []
 			if e = tx.FinanceCommissionApplication.UpdateOne(h).SetStatus(app.StatusPAID).SetPaidAt(time.Now().UTC()).SetPaidBy(actor).AddVersion(1).Exec(ctx); e != nil {
 				return e
 			}
-			if e = monthlyAudit(ctx, tx.Client(), h.OrganizationID, actor, id, "finance.commission_application.pay"); e != nil {
+			if e = monthlyAudit(ctx, tx.Client(), h.OrganizationID, actor, id, "finance.commission_application.pay", map[string]string{"version": strconv.FormatUint(h.Version+1, 10)}); e != nil {
 				return e
 			}
 		}
@@ -528,7 +558,7 @@ func (r *financeCommissionApplicationRepo) CreateManual(ctx context.Context, org
 		if err != nil {
 			return err
 		}
-		return monthlyAudit(ctx, tx.Client(), organizationID, actor, created.ID, "finance.commission_manual.create")
+		return monthlyAudit(ctx, tx.Client(), organizationID, actor, created.ID, "finance.commission_manual.create", nil)
 	})
 	if err != nil {
 		return nil, err
@@ -545,7 +575,7 @@ func (r *financeCommissionApplicationRepo) DeleteManual(ctx context.Context, org
 			return biz.ErrCommissionApplicationNotFound
 		}
 		// 与申请提交使用相同员工行锁，员工停用不阻止删除未被引用的奖惩。
-		if _, e = tx.User.Query().Where(user.IDEQ(a.EmployeeID)).ForUpdate().Only(ctx); e != nil && !ent.IsNotFound(e) {
+		if _, e = lockCommissionUsers(ctx, tx.Client(), []uuid.UUID{a.EmployeeID}); e != nil {
 			return e
 		}
 		a, e = tx.FinanceCommissionManualAdjustment.Query().Where(manual.IDEQ(id)).ForUpdate().Only(ctx)
@@ -562,6 +592,6 @@ func (r *financeCommissionApplicationRepo) DeleteManual(ctx context.Context, org
 		if e = tx.FinanceCommissionManualAdjustment.DeleteOneID(id).Exec(ctx); e != nil {
 			return e
 		}
-		return monthlyAudit(ctx, tx.Client(), a.OrganizationID, actor, id, "finance.commission_manual.delete")
+		return monthlyAudit(ctx, tx.Client(), a.OrganizationID, actor, id, "finance.commission_manual.delete", nil)
 	})
 }

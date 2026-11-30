@@ -16,7 +16,7 @@ import (
 	membershipent "github.com/roncin/roncin-go-admin/server/internal/data/ent/membership"
 )
 
-// 提成方案员工分配集成测试：真实 PostgreSQL 上验证固定锁序（Membership → Rule）、
+// 提成方案员工分配集成测试：真实 PostgreSQL 上验证固定锁序（User → Membership → Rule）、
 // 跨方案实际区间唯一、今天/未来名单变更、已生效方案参数锁定、【复制为新方案】
 // 衔接、旧规则只读与成员停用阻断，以及并发把同一员工身份加入重叠方案时仅一个
 // 成功。方案或名单写入口的锁互斥行为无法用 sqlmock 覆盖，必须以集成环境验证。
@@ -46,7 +46,7 @@ func newCommissionRuleAssignmentFixture(t *testing.T) *commissionRuleAssignmentF
 	org, err := data.db.Organization.Create().
 		SetCode("CRA-" + suffix).
 		SetName("方案分配测试组织-" + suffix).
-		SetKind("system").
+		SetKind("company").
 		SetBaseCurrency("CNY").
 		Save(ctx)
 	if err != nil {
@@ -102,7 +102,7 @@ func newCommissionRuleAssignmentFixture(t *testing.T) *commissionRuleAssignmentF
 	secondOrg, err := data.db.Organization.Create().
 		SetCode("CRA2-" + suffix).
 		SetName("方案分配备援组织-" + suffix).
-		SetKind("system").
+		SetKind("company").
 		SetBaseCurrency("CNY").
 		Save(ctx)
 	if err != nil {

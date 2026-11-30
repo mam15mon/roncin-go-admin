@@ -2,12 +2,15 @@ package data
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"strconv"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/auditlog"
 	"github.com/shopspring/decimal"
 )
 
@@ -155,12 +158,90 @@ func TestCommissionMonthlyNegativeAndRejectedReleasePostgres(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
+	if _, e = r.Resubmit(ctx, scope, a.ID, a.Version); !errors.Is(e, biz.ErrCommissionApplicationStatusConflict) {
+		t.Fatalf("重提必须校验驳回后的版本: %v", e)
+	}
+	if _, e := r.CreateManual(ctx, o.ID, u.ID, u.ID, "DECREASE", decimal.NewFromInt(100), "追加处罚", uuid.NewString()); e != nil {
+		t.Fatal(e)
+	}
+	scope.Today = "2026-12-20"
+	if _, e = r.Resubmit(ctx, scope, a.ID, rejected.Version); !errors.Is(e, biz.ErrCommissionApplicationNegative) {
+		t.Fatalf("重算合计为负时应拒绝重提: %v", e)
+	}
+	oldDetail, e := r.GetMyApplication(ctx, scope, a.ID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if oldDetail.Application.Status != biz.CommissionApplicationRejected || oldDetail.Application.Version != rejected.Version || len(oldDetail.Lines) != 2 {
+		t.Fatalf("重提失败应保留原申请和明细: %+v", oldDetail)
+	}
+	reward, e := r.CreateManual(ctx, o.ID, u.ID, u.ID, "INCREASE", decimal.NewFromInt(30), "追加奖励", uuid.NewString())
+	if e != nil {
+		t.Fatal(e)
+	}
 	b, e := r.Resubmit(ctx, scope, a.ID, rejected.Version)
 	if e != nil {
 		t.Fatal(e)
 	}
-	if b.ID == a.ID || !b.TotalCommissionAmount.Equal(decimal.NewFromInt(80)) {
-		t.Fatal("重提应重建并重新纳入奖惩")
+	if b.ID != a.ID || b.Version != rejected.Version+1 || b.Status != biz.CommissionApplicationPendingReview ||
+		b.ApplicationMonth != a.ApplicationMonth || b.CoverageTo != a.CoverageTo ||
+		!b.SubmittedAt.Equal(oldDetail.Application.SubmittedAt) || b.SubmittedBy != oldDetail.Application.SubmittedBy ||
+		b.DecisionReason == nil || *b.DecisionReason != "请重算" ||
+		!b.TotalCommissionAmount.Equal(decimal.NewFromInt(10)) {
+		t.Fatalf("重提应保留 ID、首次提交及驳回记录，并重算金额: %+v", b)
+	}
+	if _, e = r.Resubmit(ctx, scope, a.ID, b.Version); !errors.Is(e, biz.ErrCommissionApplicationStatusConflict) {
+		t.Fatalf("待审批申请不得重提: %v", e)
+	}
+	if _, e = r.Approve(ctx, []uuid.UUID{o.ID}, u.ID, a.ID, rejected.Version); !errors.Is(e, biz.ErrCommissionApplicationStatusConflict) {
+		t.Fatalf("重提后旧审批版本应冲突: %v", e)
+	}
+	approved, e := r.Approve(ctx, []uuid.UUID{o.ID}, u.ID, a.ID, b.Version)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = r.MarkPaid(ctx, []uuid.UUID{o.ID}, u.ID, map[uuid.UUID]uint64{a.ID: approved.Version}); e != nil {
+		t.Fatal(e)
+	}
+	detail, e := r.GetMyApplication(ctx, scope, a.ID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if detail.Application.ID != a.ID || detail.Application.Status != biz.CommissionApplicationPaid ||
+		detail.Application.Version != 5 || d.db.FinanceCommissionApplication.Query().CountX(ctx) != 1 || len(detail.Lines) != 4 {
+		t.Fatalf("原 ID 应可查询已发放的唯一申请及新明细: %+v", detail)
+	}
+	foundReward := false
+	for _, item := range detail.Lines {
+		if item.ManualAdjustmentID != nil && *item.ManualAdjustmentID == reward.ID {
+			foundReward = true
+		}
+	}
+	if !foundReward {
+		t.Fatal("重提应纳入后来登记的奖惩")
+	}
+	logs := d.db.AuditLog.Query().
+		Where(auditlog.ResourceTypeEQ("finance_commission_application"), auditlog.ResourceIDEQ(a.ID.String())).
+		Order(auditlog.ByCreatedAt(), auditlog.ByID()).AllX(ctx)
+	actions := []string{"submit", "reject", "resubmit", "approve", "pay"}
+	if len(logs) != len(actions) {
+		t.Fatalf("原 ID 应有五条审计记录，实际 %d", len(logs))
+	}
+	for i, action := range actions {
+		entry := logs[i]
+		var details map[string]string
+		if e := json.Unmarshal(entry.Details, &details); e != nil {
+			t.Fatal(e)
+		}
+		if entry.Action != "finance.commission_application."+action || details["version"] != strconv.Itoa(i+1) {
+			t.Fatalf("原 ID 审计事件或版本错误: %+v / %v", entry, details)
+		}
+		if action == "reject" && details["decision_reason"] != "请重算" {
+			t.Fatalf("审计未保留驳回原因: %v", details)
+		}
+		if action == "resubmit" && (details["previous_version"] != "2" || details["previous_decision_reason"] != "请重算") {
+			t.Fatalf("重提审计未关联驳回版本与原因: %v", details)
+		}
 	}
 }
 

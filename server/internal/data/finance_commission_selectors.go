@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
@@ -15,9 +16,17 @@ func (r *commissionRepo) ListEmployeesScoped(ctx context.Context, organizationID
 	if err != nil {
 		return nil, err
 	}
+	organizations, err := loadOrganizationTree(ctx, client)
+	if err != nil {
+		return nil, err
+	}
+	var membershipOrganizationIDs []uuid.UUID
+	for _, companyID := range organizationIDs {
+		membershipOrganizationIDs = append(membershipOrganizationIDs, personnelOrganizationIDs(organizations, companyID)...)
+	}
 	predicates := []predicate.User{
 		user.EnabledEQ(true),
-		user.HasMembershipsWith(membership.OrganizationIDIn(organizationIDs...), membership.EnabledEQ(true)),
+		user.HasMembershipsWith(membership.OrganizationIDIn(membershipOrganizationIDs...), membership.EnabledEQ(true)),
 	}
 	if options.Keyword != "" {
 		predicates = append(predicates, user.Or(
