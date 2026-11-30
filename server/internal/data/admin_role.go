@@ -4,12 +4,14 @@ import (
 	"context"
 	"sort"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/roncin/roncin-go-admin/server/internal/access"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/membership"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/permission"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/predicate"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/role"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/roleassignment"
 	userent "github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
@@ -56,6 +58,9 @@ func (r *adminRepo) ListRoles(ctx context.Context, organizationID uuid.UUID) ([]
 		return nil, err
 	}
 	if principal, ok := biz.PrincipalFromContext(ctx); ok {
+		if principal.Organization.Kind == biz.OrganizationKindCompany && roleOrgID != principal.Organization.ID {
+			return nil, biz.ErrAdminOrganizationNotFound
+		}
 		scope, scopeErr := adminWorkspaceScope(ctx, client, principal.Organization.ID)
 		if scopeErr != nil {
 			return nil, scopeErr
@@ -73,13 +78,60 @@ func (r *adminRepo) ListRoles(ctx context.Context, organizationID uuid.UUID) ([]
 	if err != nil {
 		return nil, err
 	}
+	userCounts, err := roleAssignedUserCounts(ctx, client, roleOrgID)
+	if err != nil {
+		return nil, err
+	}
 	result := make([]*biz.AdminRole, 0, len(items))
 	for _, item := range items {
 		roleItem := roleToBiz(item)
 		roleItem.AssignmentsCount = counts[item.ID]
+		roleItem.AssignedUsersCount = userCounts[item.ID]
 		result = append(result, roleItem)
 	}
 	return result, nil
+}
+
+// roleWorkspaceMembership 限定角色分配关系的工作区，与成员筛选共用同一范围。
+func roleWorkspaceMembership(ctx context.Context, client *ent.Client, workspaceID uuid.UUID) (predicate.Membership, error) {
+	nodes, err := loadOrganizationTree(ctx, client)
+	if err != nil {
+		return nil, err
+	}
+	orgNodes := authOrganizationNodes(nodes)
+	ids := workspaceMembershipScopeIDs(orgNodes, workspaceID)
+	return membership.And(
+		membership.OrganizationIDIn(ids...),
+		membership.HasOrganizationWith(organization.EnabledEQ(true)),
+		membership.HasUserWith(userent.PendingAssignmentEQ(false)),
+	), nil
+}
+
+func roleAssignedUserCounts(ctx context.Context, client *ent.Client, workspaceID uuid.UUID) (map[uuid.UUID]int, error) {
+	inWorkspace, err := roleWorkspaceMembership(ctx, client, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	var rows []struct {
+		RoleID uuid.UUID `json:"role_id"`
+		Count  int       `json:"count"`
+	}
+	err = client.RoleAssignment.Query().
+		Where(roleassignment.HasRoleWith(role.OrganizationIDEQ(workspaceID)), roleassignment.HasMembershipWith(inWorkspace)).
+		GroupBy(roleassignment.FieldRoleID).
+		Aggregate(func(s *sql.Selector) string {
+			members := sql.Table(membership.Table)
+			s.Join(members).On(s.C(roleassignment.FieldMembershipID), members.C(membership.FieldID))
+			return sql.As(sql.Count(sql.Distinct(members.C(membership.FieldUserID))), "count")
+		}).Scan(ctx, &rows)
+	if err != nil {
+		return nil, err
+	}
+	counts := make(map[uuid.UUID]int, len(rows))
+	for _, row := range rows {
+		counts[row.RoleID] = row.Count
+	}
+	return counts, nil
 }
 
 func (r *adminRepo) GetRole(ctx context.Context, organizationID, id uuid.UUID) (*biz.AdminRole, error) {

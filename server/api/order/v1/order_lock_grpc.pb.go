@@ -36,7 +36,7 @@ type OrderLockServiceClient interface {
 	GetOrderLockState(ctx context.Context, in *GetOrderLockStateRequest, opts ...grpc.CallOption) (*GetOrderLockStateResponse, error)
 	// LockOrder 审核完整订单与费用并锁定；海运出口同时固定单证不可变版本。
 	LockOrder(ctx context.Context, in *LockOrderRequest, opts ...grpc.CallOption) (*LockOrderResponse, error)
-	// RequestOrderUnlock 请求或直接解锁订单（根据调用人角色分流）。
+	// RequestOrderUnlock 订单锁定人员可直接解锁，订单编辑人员可发起解锁申请。
 	RequestOrderUnlock(ctx context.Context, in *RequestOrderUnlockRequest, opts ...grpc.CallOption) (*RequestOrderUnlockResponse, error)
 	// ListOrderUnlockRequests 查询订单解锁请求历史。
 	ListOrderUnlockRequests(ctx context.Context, in *ListOrderUnlockRequestsRequest, opts ...grpc.CallOption) (*ListOrderUnlockRequestsResponse, error)
@@ -112,7 +112,7 @@ type OrderLockServiceServer interface {
 	GetOrderLockState(context.Context, *GetOrderLockStateRequest) (*GetOrderLockStateResponse, error)
 	// LockOrder 审核完整订单与费用并锁定；海运出口同时固定单证不可变版本。
 	LockOrder(context.Context, *LockOrderRequest) (*LockOrderResponse, error)
-	// RequestOrderUnlock 请求或直接解锁订单（根据调用人角色分流）。
+	// RequestOrderUnlock 订单锁定人员可直接解锁，订单编辑人员可发起解锁申请。
 	RequestOrderUnlock(context.Context, *RequestOrderUnlockRequest) (*RequestOrderUnlockResponse, error)
 	// ListOrderUnlockRequests 查询订单解锁请求历史。
 	ListOrderUnlockRequests(context.Context, *ListOrderUnlockRequestsRequest) (*ListOrderUnlockRequestsResponse, error)

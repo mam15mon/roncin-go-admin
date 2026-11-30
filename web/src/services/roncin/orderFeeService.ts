@@ -203,7 +203,8 @@ export async function orderFeeServicePreviewFeeQuantity(
   );
 }
 
-/** GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。 GET /api/v1/orders/${param0}/fee-review */
+/** GetOrderFeeReview 读取当前启用公司的订单费用详情、审核锁及逐费建账和汇率快照。
+ 公司费用台账读权限、本品类费用读权限或本品类锁单权限可访问。 GET /api/v1/orders/${param0}/fee-review */
 export async function orderFeeServiceGetOrderFeeReview(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
   params: API.OrderFeeServiceGetOrderFeeReviewParams,
@@ -374,6 +375,29 @@ export async function orderFeeServiceBulkUpdateOrderFees(
     `/api/v1/orders/${param0}/fees/bulk-update`,
     {
       method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      params: { ...queryParams },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+/** AdjustOrderFeeFinanceTerms 调整未锁订单中有效且未建账的既有费用汇率或税率。
+ 须能读取本票费用且持有对应字段的财务权限，整批原子提交。手填汇率沿用应收应付币种集合校验。 PATCH /api/v1/orders/${param0}/fees/finance-terms */
+export async function orderFeeServiceAdjustOrderFeeFinanceTerms(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.OrderFeeServiceAdjustOrderFeeFinanceTermsParams,
+  body: API.AdjustOrderFeeFinanceTermsRequest,
+  options?: { [key: string]: any }
+) {
+  const { orderId: param0, ...queryParams } = params;
+  return request<API.AdjustOrderFeeFinanceTermsResponse>(
+    `/api/v1/orders/${param0}/fees/finance-terms`,
+    {
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
       },

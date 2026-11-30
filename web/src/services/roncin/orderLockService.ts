@@ -38,7 +38,7 @@ export async function orderLockServiceGetOrderLockState(
   );
 }
 
-/** RequestOrderUnlock 请求或直接解锁订单（根据调用人角色分流）。 POST /api/v1/orders/${param0}/unlock */
+/** RequestOrderUnlock 订单锁定人员可直接解锁，订单编辑人员可发起解锁申请。 POST /api/v1/orders/${param0}/unlock */
 export async function orderLockServiceRequestOrderUnlock(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
   params: API.OrderLockServiceRequestOrderUnlockParams,

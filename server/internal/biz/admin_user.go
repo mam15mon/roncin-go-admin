@@ -74,6 +74,7 @@ type AdminUserListOptions struct {
 	PageSize int
 	Keyword  string
 	Status   AdminUserStatus
+	RoleID   *uuid.UUID
 	// Enabled 过滤账号启用状态：nil=不过滤；true=在职；false=离职/停用。
 	Enabled *bool
 }
@@ -82,6 +83,9 @@ type AdminUserList = PagedList[*AdminUser]
 
 func (uc *AdminUsecase) ListUsers(ctx context.Context, organizationID uuid.UUID, options AdminUserListOptions) (*AdminUserList, error) {
 	if organizationID == uuid.Nil || !ValidListPagination(options.Page, options.PageSize) {
+		return nil, ErrAdminInvalidArgument
+	}
+	if options.RoleID != nil && *options.RoleID == uuid.Nil {
 		return nil, ErrAdminInvalidArgument
 	}
 	switch options.Status {

@@ -95,6 +95,23 @@ declare namespace API {
     traceId?: string;
   };
 
+  type AdjustOrderFeeFinanceTermsRequest = {
+    orderId: string;
+    /** 一次提交 1 至 200 行，每行至少指定一项。调整汇率后同一方向、同一币种的有效费用汇率必须一致。 */
+    rows: OrderFeeFinanceTermsAdjustment[];
+  };
+
+  type AdjustOrderFeeFinanceTermsResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    /** 本次调整的费用行。 */
+    data?: OrderFee[];
+    traceId?: string;
+    /** 成功提交后的整票费用内容版本。 */
+    feeContentVersion?: string;
+  };
+
   type AdminAuditLog = {
     id?: string;
     organizationId?: string;
@@ -157,6 +174,8 @@ declare namespace API {
     updatedAt?: string;
     /** 该角色被分配到的成员关系数量；前端据此禁用删除入口。 */
     assignmentsCount?: number;
+    /** 角色在所属工作区已分配的去重用户数，与 ListUsers 按角色的默认筛选口径一致。 */
+    assignedUsersCount?: number;
   };
 
   type AdminServiceAuthorizeDingTalkUserParams = {
@@ -213,6 +232,8 @@ declare namespace API {
     /** 是否启用：不传=不过滤；true=已启用成员；false=离职/停用成员（排除待分配）。 */
     enabled?: boolean;
     status?: number;
+    /** 按当前工作区角色的 ID 精确筛选；同一用户在多个组织分配该角色时只返回一行。 */
+    roleId?: string;
   };
 
   type AdminServicePreviewNotificationTestParams = {
@@ -5335,6 +5356,17 @@ declare namespace API {
     minorUnit?: number;
   };
 
+  type OrderFeeFinanceTermsAdjustment = {
+    feeId: string;
+    expectedVersion: string;
+    /** 手填正数汇率，最多四位小数。本币固定为 1。 */
+    exchangeRateOverride?: string;
+    /** 恢复订单业务日对应的公司周汇率，与手填汇率互斥。 */
+    useSystemExchangeRate?: boolean;
+    /** 百分数，0 至 100，最多两位小数；省略表示保留。 */
+    taxRate?: string;
+  };
+
   type OrderFeeReviewData = {
     orderId?: string;
     orderNo?: string;
@@ -5359,6 +5391,8 @@ declare namespace API {
     blockedReasons?: string[];
     notificationFailedCount?: number;
     notificationUnboundCount?: number;
+    /** 当前订单是否处于人工审核锁定。 */
+    orderLocked?: boolean;
   };
 
   type OrderFeeReviewEventData = {
@@ -5402,6 +5436,10 @@ declare namespace API {
   };
 
   type OrderFeeServiceAddFeeParams = {
+    orderId: string;
+  };
+
+  type OrderFeeServiceAdjustOrderFeeFinanceTermsParams = {
     orderId: string;
   };
 

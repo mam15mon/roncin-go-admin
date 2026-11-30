@@ -737,8 +737,10 @@ type ListUsersRequest struct {
 	PageSize int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	Keyword  string                 `protobuf:"bytes,3,opt,name=keyword,proto3" json:"keyword,omitempty"`
 	// 是否启用：不传=不过滤；true=已启用成员；false=离职/停用成员（排除待分配）。
-	Enabled       *bool           `protobuf:"varint,4,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
-	Status        AdminUserStatus `protobuf:"varint,5,opt,name=status,proto3,enum=admin.v1.AdminUserStatus" json:"status,omitempty"`
+	Enabled *bool           `protobuf:"varint,4,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
+	Status  AdminUserStatus `protobuf:"varint,5,opt,name=status,proto3,enum=admin.v1.AdminUserStatus" json:"status,omitempty"`
+	// 按当前工作区角色的 ID 精确筛选；同一用户在多个组织分配该角色时只返回一行。
+	RoleId        *string `protobuf:"bytes,6,opt,name=role_id,json=roleId,proto3,oneof" json:"role_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -806,6 +808,13 @@ func (x *ListUsersRequest) GetStatus() AdminUserStatus {
 		return x.Status
 	}
 	return AdminUserStatus_ADMIN_USER_STATUS_UNSPECIFIED
+}
+
+func (x *ListUsersRequest) GetRoleId() string {
+	if x != nil && x.RoleId != nil {
+		return *x.RoleId
+	}
+	return ""
 }
 
 type CreateUserRequest struct {
@@ -2695,8 +2704,10 @@ type AdminRole struct {
 	UpdatedAt      string                 `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	// 该角色被分配到的成员关系数量；前端据此禁用删除入口。
 	AssignmentsCount int32 `protobuf:"varint,10,opt,name=assignments_count,json=assignmentsCount,proto3" json:"assignments_count,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// 角色在所属工作区已分配的去重用户数，与 ListUsers 按角色的默认筛选口径一致。
+	AssignedUsersCount int32 `protobuf:"varint,11,opt,name=assigned_users_count,json=assignedUsersCount,proto3" json:"assigned_users_count,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *AdminRole) Reset() {
@@ -2788,6 +2799,13 @@ func (x *AdminRole) GetUpdatedAt() string {
 func (x *AdminRole) GetAssignmentsCount() int32 {
 	if x != nil {
 		return x.AssignmentsCount
+	}
+	return 0
+}
+
+func (x *AdminRole) GetAssignedUsersCount() int32 {
+	if x != nil {
+		return x.AssignedUsersCount
 	}
 	return 0
 }
@@ -5339,15 +5357,18 @@ const file_admin_v1_admin_proto_rawDesc = "" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x12/\n" +
 	"\x04data\x18\x04 \x01(\v2\x1b.admin.v1.AdminOrganizationR\x04data\x12\x19\n" +
-	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\xbb\x01\n" +
+	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\xe5\x01\n" +
 	"\x10ListUsersRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x18\n" +
 	"\akeyword\x18\x03 \x01(\tR\akeyword\x12\x1d\n" +
 	"\aenabled\x18\x04 \x01(\bH\x00R\aenabled\x88\x01\x01\x121\n" +
-	"\x06status\x18\x05 \x01(\x0e2\x19.admin.v1.AdminUserStatusR\x06statusB\n" +
+	"\x06status\x18\x05 \x01(\x0e2\x19.admin.v1.AdminUserStatusR\x06status\x12\x1c\n" +
+	"\arole_id\x18\x06 \x01(\tH\x01R\x06roleId\x88\x01\x01B\n" +
 	"\n" +
-	"\b_enabled\"\xbd\x01\n" +
+	"\b_enabledB\n" +
+	"\n" +
+	"\b_role_id\"\xbd\x01\n" +
 	"\x11CreateUserRequest\x12\x1f\n" +
 	"\busername\x18\x01 \x01(\tB\x03\xe0A\x02R\busername\x12&\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12\x1f\n" +
@@ -5516,7 +5537,7 @@ const file_admin_v1_admin_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tB\x03\xe0A\x02R\x04name\x12\x18\n" +
 	"\aenabled\x18\x04 \x01(\bR\aenabled\x12'\n" +
 	"\x0fpermission_keys\x18\x05 \x03(\tR\x0epermissionKeysJ\x04\b\x03\x10\x04R\n" +
-	"data_scope\"\xac\x02\n" +
+	"data_scope\"\xde\x02\n" +
 	"\tAdminRole\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x0forganization_id\x18\x02 \x01(\tR\x0eorganizationId\x12\x12\n" +
@@ -5529,7 +5550,8 @@ const file_admin_v1_admin_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\t \x01(\tR\tupdatedAt\x12+\n" +
 	"\x11assignments_count\x18\n" +
-	" \x01(\x05R\x10assignmentsCountJ\x04\b\x05\x10\x06R\n" +
+	" \x01(\x05R\x10assignmentsCount\x120\n" +
+	"\x14assigned_users_count\x18\v \x01(\x05R\x12assignedUsersCountJ\x04\b\x05\x10\x06R\n" +
 	"data_scope\"\x9f\x01\n" +
 	"\x11ListRolesResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
@@ -5764,7 +5786,7 @@ const file_admin_v1_admin_proto_rawDesc = "" +
 	"\x1cADMIN_USER_STATUS_TERMINATED\x10\x03\x12/\n" +
 	"+ADMIN_USER_STATUS_REMOVED_FROM_ORGANIZATION\x10\x04\x12\x1e\n" +
 	"\x1aADMIN_USER_STATUS_DISABLED\x10\x05\x12(\n" +
-	"$ADMIN_USER_STATUS_PENDING_ASSIGNMENT\x10\x062\x88%\n" +
+	"$ADMIN_USER_STATUS_PENDING_ASSIGNMENT\x10\x062\xf4$\n" +
 	"\fAdminService\x12\xa3\x01\n" +
 	"\x11ListOrganizations\x12\".admin.v1.ListOrganizationsRequest\x1a#.admin.v1.ListOrganizationsResponse\"E\x82\xb5\x18\x1e\b\x03\x12\x18system.organization.read \x02\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/admin/organizations\x12\xab\x01\n" +
 	"\x12CreateOrganization\x12#.admin.v1.CreateOrganizationRequest\x1a$.admin.v1.CreateOrganizationResponse\"J\x82\xb5\x18 \b\x03\x12\x1asystem.organization.create \x02\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/admin/organizations\x12\xb0\x01\n" +
@@ -5781,8 +5803,8 @@ const file_admin_v1_admin_proto_rawDesc = "" +
 	"\rTerminateUser\x12\x1e.admin.v1.TerminateUserRequest\x1a\x1f.admin.v1.TerminateUserResponse\"K\x82\xb5\x18\x18\b\x03\x12\x12system.user.delete \x02\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/admin/users/{id}/termination\x12\xcc\x01\n" +
 	"\x15AuthorizeDingTalkUser\x12&.admin.v1.AuthorizeDingTalkUserRequest\x1a'.admin.v1.AuthorizeDingTalkUserResponse\"b\x82\xb5\x18$\b\x03\x12\x1esystem.user.authorize_dingtalk \x01\x82\xd3\xe4\x93\x024:\x01*\"//api/v1/admin/users/{id}/dingtalk-authorization\x12\xae\x01\n" +
 	"\x11ResetUserPassword\x12\".admin.v1.ResetUserPasswordRequest\x1a#.admin.v1.ResetUserPasswordResponse\"P\x82\xb5\x18 \b\x03\x12\x1asystem.user.reset_password \x02\x82\xd3\xe4\x93\x02&:\x01*\x1a!/api/v1/admin/users/{id}/password\x12{\n" +
-	"\tListRoles\x12\x1a.admin.v1.ListRolesRequest\x1a\x1b.admin.v1.ListRolesResponse\"5\x82\xb5\x18\x16\b\x03\x12\x10system.role.read \x02\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/admin/roles\x12\xbf\x01\n" +
-	"\x15ListOrganizationRoles\x12&.admin.v1.ListOrganizationRolesRequest\x1a'.admin.v1.ListOrganizationRolesResponse\"U\x82\xb5\x18\x16\b\x03\x12\x10system.role.read \x02\x82\xd3\xe4\x93\x025\x123/api/v1/admin/organizations/{organization_id}/roles\x12\x83\x01\n" +
+	"\tListRoles\x12\x1a.admin.v1.ListRolesRequest\x1a\x1b.admin.v1.ListRolesResponse\"5\x82\xb5\x18\x16\b\x03\x12\x10system.role.read \x02\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/admin/roles\x12\xab\x01\n" +
+	"\x15ListOrganizationRoles\x12&.admin.v1.ListOrganizationRolesRequest\x1a'.admin.v1.ListOrganizationRolesResponse\"A\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x025\x123/api/v1/admin/organizations/{organization_id}/roles\x12\x83\x01\n" +
 	"\n" +
 	"CreateRole\x12\x1b.admin.v1.CreateRoleRequest\x1a\x1c.admin.v1.CreateRoleResponse\":\x82\xb5\x18\x18\b\x03\x12\x12system.role.create \x02\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/v1/admin/roles\x12\x88\x01\n" +
 	"\n" +

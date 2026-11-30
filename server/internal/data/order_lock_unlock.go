@@ -27,7 +27,10 @@ func (r *orderLockRepo) RequestOrderUnlock(ctx context.Context, caller *biz.Prin
 
 	var resultRequest *ent.OrderUnlockRequest
 	err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		// 1. 锁序 1: Order FOR UPDATE
+		if err := lockFeeAuthorizationParents(ctx, tx.Client(), caller.UserID); err != nil {
+			return err
+		}
+		// 取得授权父行锁后再锁订单。
 		order, queryErr := tx.Order.Query().
 			Where(orderent.IDEQ(orderID), orderent.OrganizationIDEQ(organizationID)).
 			ForUpdate().
@@ -38,6 +41,19 @@ func (r *orderLockRepo) RequestOrderUnlock(ctx context.Context, caller *biz.Prin
 		businessType, parseErr := orderAccessBusinessType(order.BusinessType)
 		if parseErr != nil {
 			return parseErr
+		}
+		qualifiedRoleMember := false
+		if caller.IsBootstrapAdmin {
+			qualifiedRoleMember = hasOrderUnlockPermission(caller, businessType, access.OrderLock, organizationID)
+		} else {
+			var qualificationErr error
+			qualifiedRoleMember, qualificationErr = isUserQualifiedBusinessLockRole(ctx, tx.Client(), organizationID, caller.UserID, businessType)
+			if qualificationErr != nil {
+				return qualificationErr
+			}
+		}
+		if !qualifiedRoleMember && !hasOrderUnlockPermission(caller, businessType, access.OrderUpdate, organizationID) {
+			return biz.ErrOrderLockRoleRequired
 		}
 		if order.LockedAt == nil && order.LockGeneration == 0 {
 			return biz.ErrOrderNotLocked
@@ -202,10 +218,6 @@ func (r *orderLockRepo) RequestOrderUnlock(ctx context.Context, caller *biz.Prin
 		}
 
 		// 分支 B: 业务锁定/解锁角色成员直接解锁
-		qualifiedRoleMember, err := isUserQualifiedBusinessLockRole(ctx, tx.Client(), organizationID, caller.UserID, businessType)
-		if err != nil {
-			return err
-		}
 		if qualifiedRoleMember {
 			var newReqID = uuid.Must(uuid.NewV7())
 			newOrderVersion := order.Version + 1
@@ -296,11 +308,6 @@ func (r *orderLockRepo) RequestOrderUnlock(ctx context.Context, caller *biz.Prin
 		}
 
 		// 分支 C: 普通订单编辑人发起钉钉审批
-		updatePermission := access.OrderPermission(businessType, access.OrderUpdate)
-		if !caller.HasPermissionInScope(updatePermission, biz.DataScopeOrganization) || !caller.CanAccessOrganizationForPermission(updatePermission, order.OrganizationID, true) {
-			return biz.ErrOrderLockRoleRequired
-		}
-
 		// 同一锁定代次若已有活动审批，普通编辑人重提返回既有活动请求
 		if activeReq != nil {
 			resultRequest = activeReq

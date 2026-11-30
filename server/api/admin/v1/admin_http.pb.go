@@ -58,6 +58,8 @@ type AdminServiceHTTPServer interface {
 	GetLatestDingTalkDirectorySync(context.Context, *GetLatestDingTalkDirectorySyncRequest) (*GetLatestDingTalkDirectorySyncResponse, error)
 	ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsResponse, error)
 	ListNotificationTestTypes(context.Context, *ListNotificationTestTypesRequest) (*ListNotificationTestTypesResponse, error)
+	// ListOrganizationRoles ListOrganizationRoles 返回组织所属工作区的角色候选，供成员新建、编辑及角色查看。
+	// 允许查看角色、编辑用户或新建用户的调用者；仅有用户写权限时返回启用角色的候选资料。
 	ListOrganizationRoles(context.Context, *ListOrganizationRolesRequest) (*ListOrganizationRolesResponse, error)
 	ListOrganizations(context.Context, *ListOrganizationsRequest) (*ListOrganizationsResponse, error)
 	ListPermissions(context.Context, *ListPermissionsRequest) (*ListPermissionsResponse, error)
@@ -672,6 +674,8 @@ type AdminServiceHTTPClient interface {
 	GetLatestDingTalkDirectorySync(ctx context.Context, req *GetLatestDingTalkDirectorySyncRequest, opts ...http.CallOption) (rsp *GetLatestDingTalkDirectorySyncResponse, err error)
 	ListAuditLogs(ctx context.Context, req *ListAuditLogsRequest, opts ...http.CallOption) (rsp *ListAuditLogsResponse, err error)
 	ListNotificationTestTypes(ctx context.Context, req *ListNotificationTestTypesRequest, opts ...http.CallOption) (rsp *ListNotificationTestTypesResponse, err error)
+	// ListOrganizationRoles ListOrganizationRoles 返回组织所属工作区的角色候选，供成员新建、编辑及角色查看。
+	// 允许查看角色、编辑用户或新建用户的调用者；仅有用户写权限时返回启用角色的候选资料。
 	ListOrganizationRoles(ctx context.Context, req *ListOrganizationRolesRequest, opts ...http.CallOption) (rsp *ListOrganizationRolesResponse, err error)
 	ListOrganizations(ctx context.Context, req *ListOrganizationsRequest, opts ...http.CallOption) (rsp *ListOrganizationsResponse, err error)
 	ListPermissions(ctx context.Context, req *ListPermissionsRequest, opts ...http.CallOption) (rsp *ListPermissionsResponse, err error)
@@ -896,6 +900,8 @@ func (c *AdminServiceHTTPClientImpl) ListNotificationTestTypes(ctx context.Conte
 	return &out, nil
 }
 
+// ListOrganizationRoles ListOrganizationRoles 返回组织所属工作区的角色候选，供成员新建、编辑及角色查看。
+// 允许查看角色、编辑用户或新建用户的调用者；仅有用户写权限时返回启用角色的候选资料。
 func (c *AdminServiceHTTPClientImpl) ListOrganizationRoles(ctx context.Context, in *ListOrganizationRolesRequest, opts ...http.CallOption) (*ListOrganizationRolesResponse, error) {
 	var out ListOrganizationRolesResponse
 	pattern := "/api/v1/admin/organizations/{organization_id}/roles"

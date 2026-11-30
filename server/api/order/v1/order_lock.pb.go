@@ -1997,13 +1997,13 @@ const file_order_v1_order_lock_proto_rawDesc = "" +
 	"\rmembership_id\x18\x04 \x01(\tR\fmembershipId\x12\x17\n" +
 	"\arole_id\x18\x05 \x01(\tR\x06roleId\x122\n" +
 	"\x15display_name_snapshot\x18\x06 \x01(\tR\x13displayNameSnapshot\x128\n" +
-	"\x18dingtalk_userid_snapshot\x18\a \x01(\tR\x16dingtalkUseridSnapshot2\xb6\x06\n" +
+	"\x18dingtalk_userid_snapshot\x18\a \x01(\tR\x16dingtalkUseridSnapshot2\xac\x06\n" +
 	"\x10OrderLockService\x12\x98\x01\n" +
 	"\x11GetOrderLockState\x12\".order.v1.GetOrderLockStateRequest\x1a#.order.v1.GetOrderLockStateResponse\":\x82\xb5\x18\n" +
 	"\b\x04\x1a\x04read \x02\x82\xd3\xe4\x93\x02&\x12$/api/v1/orders/{order_id}/lock-state\x12}\n" +
 	"\tLockOrder\x12\x1a.order.v1.LockOrderRequest\x1a\x1b.order.v1.LockOrderResponse\"7\x82\xb5\x18\n" +
-	"\b\x04\x1a\x04lock \x02\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/orders/{order_id}/lock\x12\x9c\x01\n" +
-	"\x12RequestOrderUnlock\x12#.order.v1.RequestOrderUnlockRequest\x1a$.order.v1.RequestOrderUnlockResponse\";\x82\xb5\x18\f\b\x04\x1a\x06update \x02\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/orders/{order_id}/unlock\x12\xaf\x01\n" +
+	"\b\x04\x1a\x04lock \x02\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/orders/{order_id}/lock\x12\x92\x01\n" +
+	"\x12RequestOrderUnlock\x12#.order.v1.RequestOrderUnlockRequest\x1a$.order.v1.RequestOrderUnlockResponse\"1\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/orders/{order_id}/unlock\x12\xaf\x01\n" +
 	"\x17ListOrderUnlockRequests\x12(.order.v1.ListOrderUnlockRequestsRequest\x1a).order.v1.ListOrderUnlockRequestsResponse\"?\x82\xb5\x18\n" +
 	"\b\x04\x1a\x04read \x02\x82\xd3\xe4\x93\x02+\x12)/api/v1/orders/{order_id}/unlock-requests\x12\xb6\x01\n" +
 	"\x15GetOrderUnlockRequest\x12&.order.v1.GetOrderUnlockRequestRequest\x1a'.order.v1.GetOrderUnlockRequestResponse\"L\x82\xb5\x18\n" +

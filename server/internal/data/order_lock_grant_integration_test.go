@@ -267,7 +267,7 @@ func TestOrderLockGrantScopes_PostgresFlows(t *testing.T) {
 	treePrincipal := principalFor(treeUser, grantFor(treeRole, "business.order.si.lock"))
 	allAdminPrincipal := principalFor(allAdminUser, grantFor(allAdminRole, "business.order.si.lock"))
 	normalPrincipal := principalFor(normalUser, grantFor(normalRole, "business.order.si.update"))
-	bootstrapPrincipal := principalFor(bootstrapUser)
+	bootstrapPrincipal := principalFor(bootstrapUser, grantFor(orgRole, "business.order.si.update"))
 
 	orderLockRepo := NewOrderLockRepo(data, &conf.Security{Dingtalk: &conf.Security_DingTalk{
 		Enabled:             true,

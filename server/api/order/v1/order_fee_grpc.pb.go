@@ -33,6 +33,7 @@ const (
 	OrderFeeService_ResolveFeeExchangeRate_FullMethodName            = "/order.v1.OrderFeeService/ResolveFeeExchangeRate"
 	OrderFeeService_AddFee_FullMethodName                            = "/order.v1.OrderFeeService/AddFee"
 	OrderFeeService_UpdateFee_FullMethodName                         = "/order.v1.OrderFeeService/UpdateFee"
+	OrderFeeService_AdjustOrderFeeFinanceTerms_FullMethodName        = "/order.v1.OrderFeeService/AdjustOrderFeeFinanceTerms"
 	OrderFeeService_RemoveFee_FullMethodName                         = "/order.v1.OrderFeeService/RemoveFee"
 	OrderFeeService_SaveOrderFees_FullMethodName                     = "/order.v1.OrderFeeService/SaveOrderFees"
 	OrderFeeService_BulkUpdateOrderFees_FullMethodName               = "/order.v1.OrderFeeService/BulkUpdateOrderFees"
@@ -55,7 +56,8 @@ type OrderFeeServiceClient interface {
 	ApproveOrderFeeCorrection(ctx context.Context, in *ApproveOrderFeeCorrectionRequest, opts ...grpc.CallOption) (*ApproveOrderFeeCorrectionResponse, error)
 	RejectOrderFeeCorrection(ctx context.Context, in *RejectOrderFeeCorrectionRequest, opts ...grpc.CallOption) (*RejectOrderFeeCorrectionResponse, error)
 	WithdrawOrderFeeCorrection(ctx context.Context, in *WithdrawOrderFeeCorrectionRequest, opts ...grpc.CallOption) (*WithdrawOrderFeeCorrectionResponse, error)
-	// GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。
+	// GetOrderFeeReview 读取当前启用公司的订单费用详情、审核锁及逐费建账和汇率快照。
+	// 公司费用台账读权限、本品类费用读权限或本品类锁单权限可访问。
 	GetOrderFeeReview(ctx context.Context, in *GetOrderFeeReviewRequest, opts ...grpc.CallOption) (*GetOrderFeeReviewResponse, error)
 	// ListFeeOptions 获取费用录入所需的费用设置、计费单位、结算单位和币种候选项。
 	ListFeeOptions(ctx context.Context, in *ListFeeOptionsRequest, opts ...grpc.CallOption) (*ListFeeOptionsResponse, error)
@@ -70,6 +72,9 @@ type OrderFeeServiceClient interface {
 	// UpdateFee 更新订单费用，总金额由服务端重新精确计算；未被有效账单关联占用
 	// （未建账）且订单未锁定的费用可维护；已建账费用必须按权限回退账务。
 	UpdateFee(ctx context.Context, in *UpdateFeeRequest, opts ...grpc.CallOption) (*UpdateFeeResponse, error)
+	// AdjustOrderFeeFinanceTerms 调整未锁订单中有效且未建账的既有费用汇率或税率。
+	// 须能读取本票费用且持有对应字段的财务权限，整批原子提交。手填汇率沿用应收应付币种集合校验。
+	AdjustOrderFeeFinanceTerms(ctx context.Context, in *AdjustOrderFeeFinanceTermsRequest, opts ...grpc.CallOption) (*AdjustOrderFeeFinanceTermsResponse, error)
 	// RemoveFee 物理删除未被有效账单关联占用（未建账）的订单费用；补录生成的费用
 	// 必须通过补录申请专用撤销删除，历史账单行快照保留、来源引用置空。
 	RemoveFee(ctx context.Context, in *RemoveFeeRequest, opts ...grpc.CallOption) (*RemoveFeeResponse, error)
@@ -244,6 +249,16 @@ func (c *orderFeeServiceClient) UpdateFee(ctx context.Context, in *UpdateFeeRequ
 	return out, nil
 }
 
+func (c *orderFeeServiceClient) AdjustOrderFeeFinanceTerms(ctx context.Context, in *AdjustOrderFeeFinanceTermsRequest, opts ...grpc.CallOption) (*AdjustOrderFeeFinanceTermsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdjustOrderFeeFinanceTermsResponse)
+	err := c.cc.Invoke(ctx, OrderFeeService_AdjustOrderFeeFinanceTerms_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *orderFeeServiceClient) RemoveFee(ctx context.Context, in *RemoveFeeRequest, opts ...grpc.CallOption) (*RemoveFeeResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(RemoveFeeResponse)
@@ -318,7 +333,8 @@ type OrderFeeServiceServer interface {
 	ApproveOrderFeeCorrection(context.Context, *ApproveOrderFeeCorrectionRequest) (*ApproveOrderFeeCorrectionResponse, error)
 	RejectOrderFeeCorrection(context.Context, *RejectOrderFeeCorrectionRequest) (*RejectOrderFeeCorrectionResponse, error)
 	WithdrawOrderFeeCorrection(context.Context, *WithdrawOrderFeeCorrectionRequest) (*WithdrawOrderFeeCorrectionResponse, error)
-	// GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。
+	// GetOrderFeeReview 读取当前启用公司的订单费用详情、审核锁及逐费建账和汇率快照。
+	// 公司费用台账读权限、本品类费用读权限或本品类锁单权限可访问。
 	GetOrderFeeReview(context.Context, *GetOrderFeeReviewRequest) (*GetOrderFeeReviewResponse, error)
 	// ListFeeOptions 获取费用录入所需的费用设置、计费单位、结算单位和币种候选项。
 	ListFeeOptions(context.Context, *ListFeeOptionsRequest) (*ListFeeOptionsResponse, error)
@@ -333,6 +349,9 @@ type OrderFeeServiceServer interface {
 	// UpdateFee 更新订单费用，总金额由服务端重新精确计算；未被有效账单关联占用
 	// （未建账）且订单未锁定的费用可维护；已建账费用必须按权限回退账务。
 	UpdateFee(context.Context, *UpdateFeeRequest) (*UpdateFeeResponse, error)
+	// AdjustOrderFeeFinanceTerms 调整未锁订单中有效且未建账的既有费用汇率或税率。
+	// 须能读取本票费用且持有对应字段的财务权限，整批原子提交。手填汇率沿用应收应付币种集合校验。
+	AdjustOrderFeeFinanceTerms(context.Context, *AdjustOrderFeeFinanceTermsRequest) (*AdjustOrderFeeFinanceTermsResponse, error)
 	// RemoveFee 物理删除未被有效账单关联占用（未建账）的订单费用；补录生成的费用
 	// 必须通过补录申请专用撤销删除，历史账单行快照保留、来源引用置空。
 	RemoveFee(context.Context, *RemoveFeeRequest) (*RemoveFeeResponse, error)
@@ -408,6 +427,9 @@ func (UnimplementedOrderFeeServiceServer) AddFee(context.Context, *AddFeeRequest
 }
 func (UnimplementedOrderFeeServiceServer) UpdateFee(context.Context, *UpdateFeeRequest) (*UpdateFeeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateFee not implemented")
+}
+func (UnimplementedOrderFeeServiceServer) AdjustOrderFeeFinanceTerms(context.Context, *AdjustOrderFeeFinanceTermsRequest) (*AdjustOrderFeeFinanceTermsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdjustOrderFeeFinanceTerms not implemented")
 }
 func (UnimplementedOrderFeeServiceServer) RemoveFee(context.Context, *RemoveFeeRequest) (*RemoveFeeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RemoveFee not implemented")
@@ -700,6 +722,24 @@ func _OrderFeeService_UpdateFee_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrderFeeService_AdjustOrderFeeFinanceTerms_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdjustOrderFeeFinanceTermsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderFeeServiceServer).AdjustOrderFeeFinanceTerms(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrderFeeService_AdjustOrderFeeFinanceTerms_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderFeeServiceServer).AdjustOrderFeeFinanceTerms(ctx, req.(*AdjustOrderFeeFinanceTermsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OrderFeeService_RemoveFee_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(RemoveFeeRequest)
 	if err := dec(in); err != nil {
@@ -870,6 +910,10 @@ var OrderFeeService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateFee",
 			Handler:    _OrderFeeService_UpdateFee_Handler,
+		},
+		{
+			MethodName: "AdjustOrderFeeFinanceTerms",
+			Handler:    _OrderFeeService_AdjustOrderFeeFinanceTerms_Handler,
 		},
 		{
 			MethodName: "RemoveFee",

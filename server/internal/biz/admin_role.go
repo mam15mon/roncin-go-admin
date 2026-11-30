@@ -34,8 +34,10 @@ type AdminRole struct {
 	// AssignmentsCount 是角色当前被分配到的成员关系数量，仅作展示与删除前置判断；
 	// 删除时仓储在事务内重新复核，防止校验与删除之间新增分配。
 	AssignmentsCount int
-	CreatedAt        time.Time
-	UpdatedAt        time.Time
+	// AssignedUsersCount 是所属工作区内匹配角色筛选的去重用户数。
+	AssignedUsersCount int
+	CreatedAt          time.Time
+	UpdatedAt          time.Time
 }
 
 type AdminPermission struct {

@@ -132,8 +132,6 @@ func (r *orderLockRepo) GetOrderLockState(ctx context.Context, organizationID, o
 	if err != nil {
 		return nil, err
 	}
-	updatePermission := access.OrderPermission(businessType, access.OrderUpdate)
-
 	isLocked := order.LockedAt != nil
 	var lockedByName *string
 	if order.LockedBy != nil {
@@ -273,10 +271,11 @@ func (r *orderLockRepo) GetOrderLockState(ctx context.Context, organizationID, o
 
 		if caller != nil {
 			if caller.IsBootstrapAdmin {
-				state.CanAdminEmergencyUnlock = true
+				state.CanAdminEmergencyUnlock = hasOrderUnlockPermission(caller, businessType, access.OrderLock, organizationID) ||
+					hasOrderUnlockPermission(caller, businessType, access.OrderUpdate, organizationID)
 			} else if isQualifiedBusinessRole {
 				state.CanRoleDirectUnlock = true
-			} else if caller.HasPermissionInScope(updatePermission, biz.DataScopeOrganization) && caller.CanAccessOrganizationForPermission(updatePermission, order.OrganizationID, true) {
+			} else if hasOrderUnlockPermission(caller, businessType, access.OrderUpdate, organizationID) {
 				if state.ActiveUnlockRequest == nil {
 					state.CanRequestUnlock = true
 				} else {
@@ -297,4 +296,9 @@ func (r *orderLockRepo) GetOrderLockState(ctx context.Context, organizationID, o
 		state.UnlockBlockedReasons = append(state.UnlockBlockedReasons, "存在待补审的费用变更，请先审核或撤回")
 	}
 	return state, nil
+}
+
+func hasOrderUnlockPermission(caller *biz.Principal, businessType access.OrderBusinessType, operation access.OrderOperation, org uuid.UUID) bool {
+	permission := access.OrderPermission(businessType, operation)
+	return caller.HasPermissionInScope(permission, biz.DataScopeOrganization) && caller.CanAccessOrganizationForPermission(permission, org, true)
 }

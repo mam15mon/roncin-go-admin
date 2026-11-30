@@ -107,8 +107,10 @@ service AdminService {
     option (google.api.http) = {get: "/api/v1/admin/roles"};
   }
 
+  // ListOrganizationRoles 返回组织所属工作区的角色候选，供成员新建、编辑及角色查看。
+  // 允许查看角色、编辑用户或新建用户的调用者；仅有用户写权限时返回启用角色的候选资料。
   rpc ListOrganizationRoles(ListOrganizationRolesRequest) returns (ListOrganizationRolesResponse) {
-    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.role.read" scope: DATA_SCOPE_ORGANIZATION};
+    option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
     option (google.api.http) = {get: "/api/v1/admin/organizations/{organization_id}/roles"};
   }
 
@@ -266,6 +268,8 @@ message ListUsersRequest {
   // 是否启用：不传=不过滤；true=已启用成员；false=离职/停用成员（排除待分配）。
   optional bool enabled = 4;
   AdminUserStatus status = 5;
+  // 按当前工作区角色的 ID 精确筛选；同一用户在多个组织分配该角色时只返回一行。
+  optional string role_id = 6;
 }
 
 message CreateUserRequest {
@@ -494,6 +498,8 @@ message AdminRole {
   string updated_at = 9;
   // 该角色被分配到的成员关系数量；前端据此禁用删除入口。
   int32 assignments_count = 10;
+  // 角色在所属工作区已分配的去重用户数，与 ListUsers 按角色的默认筛选口径一致。
+  int32 assigned_users_count = 11;
 }
 
 message ListRolesResponse {

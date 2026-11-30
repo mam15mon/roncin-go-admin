@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 
 	"github.com/go-kratos/kratos/v3/encoding"
+	orderv1 "github.com/roncin/roncin-go-admin/server/api/order/v1"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
@@ -43,6 +44,9 @@ func (protoJSONCodec) Unmarshal(data []byte, v any) error {
 	switch m := v.(type) {
 	case json.Unmarshaler:
 		return m.UnmarshalJSON(data)
+	case *orderv1.AdjustOrderFeeFinanceTermsRequest:
+		// 财务专用写入口显式拒绝费用业务字段及任何未知字段。
+		return protojson.Unmarshal(data, m)
 	case proto.Message:
 		return protojson.UnmarshalOptions{DiscardUnknown: true}.Unmarshal(data, m)
 	default:

@@ -175,6 +175,9 @@ func (s *OrderFeeService) SaveOrderFees(ctx context.Context, request *v1.SaveOrd
 	if principalErr != nil {
 		return nil, principalErr
 	}
+	if !principal.CanOperateBusiness() {
+		return nil, biz.ErrOperatingCompanyRequired
+	}
 	orderID, err := uuid.Parse(request.GetOrderId())
 	if err != nil {
 		return nil, biz.ErrOrderFeeInvalidArgument
@@ -191,9 +194,19 @@ func (s *OrderFeeService) SaveOrderFees(ctx context.Context, request *v1.SaveOrd
 		permission := access.OrderPermission(access.OrderBusinessType(businessType), operation)
 		return permission != "" && principal.CanAccessOrganizationForPermission(permission, principal.Organization.ID, true)
 	}
+	perms := biz.OrderFeeSavePermissions{
+		CanCreate:               canOperate(access.OrderFeeCreate),
+		CanUpdate:               canOperate(access.OrderFeeUpdate),
+		CanOverrideExchangeRate: principal.HasPermissionInScope(access.FinanceOrderFeeExchangeRateOverride, biz.DataScopeOrganization),
+		CanEditTaxRate:          principal.HasPermissionInScope(access.FinanceOrderFeeTaxRateEdit, biz.DataScopeOrganization),
+	}
 	var failures []biz.OrderFeeSaveRowFailure
 	rows := make([]*biz.OrderFeeSaveRowInput, 0, len(request.GetRows()))
 	for _, item := range request.GetRows() {
+		if item != nil && !perms.AllowsRow(item.FeeId != nil) {
+			failure, _ := biz.NewOrderFeeSaveRowFailure(item.GetClientRowId(), biz.ErrPermissionDenied)
+			return nil, biz.NewOrderFeeSaveFailure([]biz.OrderFeeSaveRowFailure{failure})
+		}
 		row, rowErr := saveOrderFeeRowFromAPI(request.GetOrderId(), request.GetDirection(), item)
 		if rowErr != nil {
 			failure, isRowFailure := biz.NewOrderFeeSaveRowFailure(item.GetClientRowId(), rowErr)
@@ -208,12 +221,7 @@ func (s *OrderFeeService) SaveOrderFees(ctx context.Context, request *v1.SaveOrd
 	if len(failures) > 0 {
 		return nil, biz.NewOrderFeeSaveFailure(failures)
 	}
-	result, err := s.usecase.Save(ctx, principal.Organization.ID, principal.UserID, orderID, direction, request.GetRequestKey(), rows, biz.OrderFeeSavePermissions{
-		CanCreate:               canOperate(access.OrderFeeCreate),
-		CanUpdate:               canOperate(access.OrderFeeUpdate),
-		CanOverrideExchangeRate: principal.HasPermissionInScope(access.FinanceOrderFeeExchangeRateOverride, biz.DataScopeOrganization),
-		CanEditTaxRate:          principal.HasPermissionInScope(access.FinanceOrderFeeTaxRateEdit, biz.DataScopeOrganization),
-	})
+	result, err := s.usecase.Save(ctx, principal.Organization.ID, principal.UserID, orderID, direction, request.GetRequestKey(), rows, perms)
 	if err != nil {
 		return nil, err
 	}

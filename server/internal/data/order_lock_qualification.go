@@ -85,7 +85,7 @@ func qualifiedBusinessLockGrantPredicate(permissionKey string, targetOrganizatio
 	rolePredicates := []predicate.Role{roleent.EnabledEQ(true), roleent.OrganizationIDEQ(targetOrganizationID), roleent.HasPermissionsWith(permissionent.KeyEQ(permissionKey))}
 	if strings.HasPrefix(permissionKey, "business.order.") && strings.HasSuffix(permissionKey, ".lock") {
 		base := strings.TrimSuffix(permissionKey, ".lock")
-		for _, required := range []string{base + ".read", base + ".update", base + ".fee.read"} {
+		for _, required := range []string{base + ".read", base + ".fee.read"} {
 			rolePredicates = append(rolePredicates, roleent.HasPermissionsWith(permissionent.KeyEQ(required)))
 		}
 	}

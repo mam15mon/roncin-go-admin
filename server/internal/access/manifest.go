@@ -142,8 +142,6 @@ var orderBusinessTypes = []OrderBusinessType{
 	OrderBusinessSI,
 	OrderBusinessAE,
 	OrderBusinessAI,
-	OrderBusinessLand,
-	OrderBusinessRail,
 }
 
 type OrderOperation string
@@ -201,11 +199,11 @@ var manifest = append([]Permission{
 	{Key: UserAuthorizeDingTalk, Name: "授权钉钉成员", Group: "系统管理 · 用户", Description: "为钉钉人员分配组织与角色并开通账号", Requires: []string{UserRead, RoleRead}},
 	{Key: UserDingTalkDirectorySync, Name: "同步钉钉通讯录", Group: "系统管理 · 用户", Description: "在系统管理工作台同步钉钉人员并查看同步结果", Requires: []string{UserRead}},
 	{Key: UserResetPassword, Name: "重置用户密码", Group: "系统管理 · 用户", Description: "为系统用户重置登录密码", Requires: []string{UserRead}},
-	{Key: RoleRead, Name: "查看角色", Group: "系统管理 · 角色与权限", Description: "查看角色、权限和数据范围", Requires: []string{PermissionRead, OrganizationRead}},
-	{Key: RoleCreate, Name: "新建角色", Group: "系统管理 · 角色与权限", Description: "新建角色并配置权限和数据范围", Requires: []string{RoleRead}},
-	{Key: RoleUpdate, Name: "编辑角色", Group: "系统管理 · 角色与权限", Description: "修改角色、权限和数据范围", Requires: []string{RoleRead}},
-	{Key: RoleDelete, Name: "删除角色", Group: "系统管理 · 角色与权限", Description: "删除未被成员关系引用的角色", Requires: []string{RoleRead}},
-	{Key: PermissionRead, Name: "查看权限字典", Group: "系统管理 · 角色与权限", Description: "查看系统功能权限字典"},
+	{Key: RoleRead, Name: "查看角色与授权", Group: "系统管理 · 角色与权限", Description: "查看当前工作区的角色、已授权限与已分配成员数量", Requires: []string{PermissionRead, OrganizationRead}},
+	{Key: RoleCreate, Name: "新建角色并配置权限", Group: "系统管理 · 角色与权限", Description: "在当前工作区新建角色并选择可授予的功能权限", Requires: []string{RoleRead}},
+	{Key: RoleUpdate, Name: "维护角色与授权", Group: "系统管理 · 角色与权限", Description: "修改角色名称、启停状态与功能权限", Requires: []string{RoleRead}},
+	{Key: RoleDelete, Name: "删除未分配的角色", Group: "系统管理 · 角色与权限", Description: "删除尚未分配到任何成员关系的角色", Requires: []string{RoleRead}},
+	{Key: PermissionRead, Name: "查看功能权限目录", Group: "系统管理 · 角色与权限", Description: "查看可配置的功能权限、用途与依赖"},
 	{Key: AuditRead, Name: "查看审计日志", Group: "系统管理 · 审计", Description: "查看安全与业务操作审计"},
 	{Key: TaskRead, Name: "查看后台任务", Group: "系统管理 · 后台任务", Description: "查看后台任务执行状态"},
 	{Key: TaskRequeue, Name: "重新入队后台任务", Group: "系统管理 · 后台任务", Description: "重新入队失败或死信后台任务", Requires: []string{TaskRead}},
@@ -213,38 +211,38 @@ var manifest = append([]Permission{
 	{Key: EnterpriseResourceCreate, Name: "新建资源备忘", Group: "业务资料 · 企业资源 · 资源备忘", Description: "新建资源", Requires: []string{EnterpriseResourceRead}},
 	{Key: EnterpriseResourceUpdate, Name: "编辑资源备忘", Group: "业务资料 · 企业资源 · 资源备忘", Description: "编辑资源和企业关联", Requires: []string{EnterpriseResourceRead}},
 	{Key: EnterpriseResourceDelete, Name: "删除资源备忘", Group: "业务资料 · 企业资源 · 资源备忘", Description: "删除资源", Requires: []string{EnterpriseResourceRead}},
-	{Key: FinanceExchangeRateRead, Name: "查看汇率", Group: "费用管理 · 汇率", Description: "查看本公司业务汇率"},
-	{Key: FinanceExchangeRateCreate, Name: "新建汇率", Group: "费用管理 · 汇率", Description: "新建本公司业务汇率（含导入与一键同步）", Requires: []string{FinanceExchangeRateRead}},
-	{Key: FinanceExchangeRateUpdate, Name: "编辑汇率", Group: "费用管理 · 汇率", Description: "修改本公司业务汇率", Requires: []string{FinanceExchangeRateRead}},
-	{Key: FinanceOrderFeeExchangeRateOverride, Name: "调整订单费用汇率", Group: "费用管理 · 汇率", Description: "在应收应付同币种的订单费用中手工指定汇率", Requires: []string{FinanceExchangeRateRead}},
-	{Key: FinanceOrderFeeTaxRateEdit, Name: "订单费用税率更改权限", Group: "费用管理 · 税率", Description: "在未建账的订单费用中新增或修改税率", Requires: []string{FinanceFeeSettingRead}},
-	{Key: FinanceExchangeRateDisable, Name: "停用汇率", Group: "费用管理 · 汇率", Description: "停用本公司业务汇率", Requires: []string{FinanceExchangeRateRead}},
-	{Key: FinanceFeeSettingRead, Name: "查看费用设置", Group: "费用管理 · 费用设置", Description: "查看费用设置及关联基础资料"},
-	{Key: FinanceFeeSettingCreate, Name: "新建费用设置", Group: "费用管理 · 费用设置", Description: "新建费用设置及关联基础资料", Requires: []string{FinanceFeeSettingRead}},
-	{Key: FinanceFeeSettingUpdate, Name: "编辑费用设置", Group: "费用管理 · 费用设置", Description: "编辑和停用费用设置及关联基础资料", Requires: []string{FinanceFeeSettingRead}},
-	{Key: FinanceReportRead, Name: "查看财务报表", Group: "费用管理 · 财务报表", Description: "查看和导出本公司利润、实际收付及当前账龄报表"},
-	{Key: FinanceFeeRead, Name: "查看费用总台账", Group: "费用管理 · 费用总台账", Description: "查看当前组织全部业务线的应收应付费用"},
-	{Key: FinanceBillConfigure, Name: "配置公司信用额度策略", Group: "费用管理 · 账单", Description: "维护信用额度管控策略", Requires: []string{FinanceBillRead}},
-	{Key: FinanceBillRead, Name: "查看账单", Group: "费用管理 · 账单", Description: "查看应收应付账单及明细"},
-	{Key: FinanceBillCreate, Name: "创建账单", Group: "费用管理 · 账单", Description: "按结算单位聚合未建账费用创建账单", Requires: []string{FinanceBillRead}},
-	{Key: FinanceBillUpdate, Name: "编辑账单", Group: "费用管理 · 账单", Description: "编辑、撤回或作废未结清账单", Requires: []string{FinanceBillRead}},
-	{Key: FinanceInvoiceRead, Name: "查看开票记录", Group: "费用管理 · 开票", Description: "查看销项和进项发票台账"},
-	{Key: FinanceInvoiceCreate, Name: "登记发票", Group: "费用管理 · 开票", Description: "登记发票并向账单分配开票金额", Requires: []string{FinanceInvoiceRead}},
-	{Key: FinanceInvoiceUpdate, Name: "处理发票", Group: "费用管理 · 开票", Description: "修订、作废或红冲发票", Requires: []string{FinanceInvoiceRead}},
-	{Key: FinanceInvoiceExempt, Name: "账单免票管理", Group: "费用管理 · 开票", Description: "填写原因标记或撤销账单无需发票决定", Requires: []string{FinanceBillRead}},
-	{Key: FinanceCashflowRead, Name: "查看收付", Group: "费用管理 · 收付", Description: "查看银行流水和收付款单"},
-	{Key: FinanceCashflowCreate, Name: "登记收付", Group: "费用管理 · 收付", Description: "登记银行流水和收付款单", Requires: []string{FinanceCashflowRead}},
-	{Key: FinanceCashflowUpdate, Name: "处理收付", Group: "费用管理 · 收付", Description: "删除未被核销引用的收付款流水", Requires: []string{FinanceCashflowRead}},
-	{Key: FinanceVerificationRead, Name: "查看核销", Group: "费用管理 · 核销", Description: "查看账单与收付款核销记录"},
-	{Key: FinanceVerificationCreate, Name: "执行核销", Group: "费用管理 · 核销", Description: "将收付款金额分配到应收应付账单", Requires: []string{FinanceVerificationRead}},
-	{Key: FinanceVerificationDelete, Name: "删除核销", Group: "费用管理 · 核销", Description: "删除无后续结算的核销并释放分配", Requires: []string{FinanceVerificationRead}},
-	{Key: FinanceNettingRead, Name: "查看对冲", Group: "费用管理 · 对冲", Description: "查看同币种应收应付对冲结算单"},
-	{Key: FinanceNettingCreate, Name: "创建对冲", Group: "费用管理 · 对冲", Description: "按结算单位和账单币种创建同币种对冲抵销", Requires: []string{FinanceNettingRead}},
-	{Key: FinanceNettingDelete, Name: "删除对冲", Group: "费用管理 · 对冲", Description: "删除没有后续结算依赖的对冲并恢复账单余额", Requires: []string{FinanceNettingRead}},
-	{Key: FinanceCommissionRead, Name: "查看提成", Group: "费用管理 · 提成", Description: "查看单票毛利和人员提成结果"},
-	{Key: FinanceCommissionConfigure, Name: "配置提成方案", Group: "费用管理 · 提成", Description: "维护提成方案与员工分配", Requires: []string{FinanceCommissionRead}},
-	{Key: FinanceCommissionManage, Name: "办理提成", Group: "费用管理 · 提成", Description: "计算、确认、支付提成及审批提成申请", Requires: []string{FinanceCommissionRead}},
-	{Key: FinanceCommissionExport, Name: "导出提成", Group: "费用管理 · 提成", Description: "按当前筛选条件导出提成双口径数据", Requires: []string{FinanceCommissionRead}},
+	{Key: FinanceExchangeRateRead, Name: "查看公司周汇率", Group: "费用管理 · 汇率", Description: "查看当前公司的应收、应付周汇率配置"},
+	{Key: FinanceExchangeRateCreate, Name: "新增公司周汇率", Group: "费用管理 · 汇率", Description: "为当前公司新建、导入或同步周汇率", Requires: []string{FinanceExchangeRateRead}},
+	{Key: FinanceExchangeRateUpdate, Name: "编辑公司周汇率", Group: "费用管理 · 汇率", Description: "维护当前公司的应收、应付周汇率配置", Requires: []string{FinanceExchangeRateRead}},
+	{Key: FinanceOrderFeeExchangeRateOverride, Name: "调整单票订单费用汇率", Group: "费用管理 · 汇率", Description: "可读取本票费用时，仅调整既有费用汇率，支持手填或恢复周汇率"},
+	{Key: FinanceOrderFeeTaxRateEdit, Name: "调整单票订单费用税率", Group: "费用管理 · 税率", Description: "可读取本票费用时，仅调整既有费用税率"},
+	{Key: FinanceExchangeRateDisable, Name: "停用公司周汇率", Group: "费用管理 · 汇率", Description: "停用当前公司的周汇率配置", Requires: []string{FinanceExchangeRateRead}},
+	{Key: FinanceFeeSettingRead, Name: "查看费用设置", Group: "费用管理 · 费用设置", Description: "查看费用目录、计费单位、应税服务及默认税率"},
+	{Key: FinanceFeeSettingCreate, Name: "新增费用设置", Group: "费用管理 · 费用设置", Description: "新增费用目录项目及其计费配置", Requires: []string{FinanceFeeSettingRead}},
+	{Key: FinanceFeeSettingUpdate, Name: "维护费用设置", Group: "费用管理 · 费用设置", Description: "编辑或停用费用目录及其计费配置", Requires: []string{FinanceFeeSettingRead}},
+	{Key: FinanceReportRead, Name: "查看和导出公司财务报表", Group: "费用管理 · 财务报表", Description: "查看和导出当前公司的经营利润、实际收付及未清偿账龄"},
+	{Key: FinanceFeeRead, Name: "查看公司财务费用总台账", Group: "费用管理 · 费用总台账", Description: "查看当前公司全部业务品类的应收应付费用和单票费用详情"},
+	{Key: FinanceBillConfigure, Name: "配置公司信用额度策略", Group: "费用管理 · 账单", Description: "设置本公司应收建账时的信用额度管控策略", Requires: []string{FinanceBillRead}},
+	{Key: FinanceBillRead, Name: "查看公司应收应付账单", Group: "费用管理 · 账单", Description: "查看公司账单台账、账单明细及结算进度"},
+	{Key: FinanceBillCreate, Name: "汇总费用建立账单", Group: "费用管理 · 账单", Description: "按结算单位将符合条件的未建账费用汇总成应收或应付账单", Requires: []string{FinanceBillRead}},
+	{Key: FinanceBillUpdate, Name: "维护应收应付账单", Group: "费用管理 · 账单", Description: "编辑、撤回或作废符合条件的未结清账单", Requires: []string{FinanceBillRead}},
+	{Key: FinanceInvoiceRead, Name: "查看公司发票台账", Group: "费用管理 · 开票", Description: "查看当前公司的销项、进项发票和账单开票明细"},
+	{Key: FinanceInvoiceCreate, Name: "登记发票并分配金额", Group: "费用管理 · 开票", Description: "登记已开具发票，按账单和费用分配开票金额", Requires: []string{FinanceInvoiceRead}},
+	{Key: FinanceInvoiceUpdate, Name: "修订、作废或红冲发票", Group: "费用管理 · 开票", Description: "办理发票修订、作废与红冲，保留处理记录", Requires: []string{FinanceInvoiceRead}},
+	{Key: FinanceInvoiceExempt, Name: "办理账单免票", Group: "费用管理 · 开票", Description: "填写原因，将符合条件的账单标记为无需发票或撤销免票", Requires: []string{FinanceBillRead}},
+	{Key: FinanceCashflowRead, Name: "查看公司收付款流水", Group: "费用管理 · 收付", Description: "查看公司银行流水、收付款单及分配情况"},
+	{Key: FinanceCashflowCreate, Name: "登记收付款流水", Group: "费用管理 · 收付", Description: "登记实际收到或支付的款项", Requires: []string{FinanceCashflowRead}},
+	{Key: FinanceCashflowUpdate, Name: "删除未核销收付款流水", Group: "费用管理 · 收付", Description: "删除尚未被核销引用的收付款流水", Requires: []string{FinanceCashflowRead}},
+	{Key: FinanceVerificationRead, Name: "查看公司核销记录", Group: "费用管理 · 核销", Description: "查看账单与收付款之间的核销记录及金额分配"},
+	{Key: FinanceVerificationCreate, Name: "核销应收应付账单", Group: "费用管理 · 核销", Description: "将实际收付款金额分配到符合条件的应收或应付账单", Requires: []string{FinanceVerificationRead}},
+	{Key: FinanceVerificationDelete, Name: "撤销账单核销", Group: "费用管理 · 核销", Description: "删除无后续结算的核销并释放已分配金额", Requires: []string{FinanceVerificationRead}},
+	{Key: FinanceNettingRead, Name: "查看公司账单对冲", Group: "费用管理 · 对冲", Description: "查看同币种应收应付账单的对冲结算单"},
+	{Key: FinanceNettingCreate, Name: "办理应收应付对冲", Group: "费用管理 · 对冲", Description: "对冲同一结算单位下同币种的应收与应付账单", Requires: []string{FinanceNettingRead}},
+	{Key: FinanceNettingDelete, Name: "撤销账单对冲", Group: "费用管理 · 对冲", Description: "删除没有后续结算依赖的对冲并恢复账单余额", Requires: []string{FinanceNettingRead}},
+	{Key: FinanceCommissionRead, Name: "查看公司提成台账", Group: "费用管理 · 提成", Description: "查看全公司的提成台账、单票毛利与人员提成。个人提成对本人自动开放，无需勾选"},
+	{Key: FinanceCommissionConfigure, Name: "配置公司提成方案", Group: "费用管理 · 提成", Description: "维护公司提成规则，按员工和岗位分配生效方案", Requires: []string{FinanceCommissionRead}},
+	{Key: FinanceCommissionManage, Name: "审批与发放公司提成", Group: "费用管理 · 提成", Description: "审批月度提成申请、登记提成奖惩并记录实际发放", Requires: []string{FinanceCommissionRead}},
+	{Key: FinanceCommissionExport, Name: "导出公司提成台账", Group: "费用管理 · 提成", Description: "按筛选条件导出公司提成台账及对应计算口径", Requires: []string{FinanceCommissionRead}},
 	{Key: PartnerRead, Name: "查看往来单位", Group: "业务资料 · 往来单位 · 单位档案", Description: "查看客户、供应商和国外代理档案"},
 	{Key: PartnerCreate, Name: "新建往来单位", Group: "业务资料 · 往来单位 · 单位档案", Description: "新建客户、供应商或国外代理档案", Requires: []string{PartnerRead}},
 	{Key: PartnerUpdate, Name: "编辑往来单位", Group: "业务资料 · 往来单位 · 单位档案", Description: "修改客户、供应商或国外代理档案", Requires: []string{PartnerRead}},
@@ -311,10 +309,13 @@ var orderPermissionDefinitions = []orderPermissionDefinition{
 	{operation: OrderCargoItemRead, name: "查看货物明细", resource: "货物", description: "查看订单货物明细"}, {operation: OrderCargoItemCreate, name: "新增货物明细", resource: "货物", description: "新增订单货物明细"}, {operation: OrderCargoItemUpdate, name: "编辑货物明细", resource: "货物", description: "修改订单货物明细"}, {operation: OrderCargoItemDelete, name: "删除货物明细", resource: "货物", description: "删除订单货物明细"},
 	{operation: OrderAbnormalCaseRead, name: "查看异常事件", resource: "异常", description: "查看订单异常事件"}, {operation: OrderAbnormalCaseCreate, name: "登记异常事件", resource: "异常", description: "登记订单异常事件"}, {operation: OrderAbnormalCaseResolve, name: "处理异常事件", resource: "异常", description: "解决或重新打开订单异常事件"}, {operation: OrderAbnormalCaseDelete, name: "删除异常事件", resource: "异常", description: "删除订单异常事件"},
 	{operation: OrderReleasePodRead, name: "查看放货凭证", resource: "放货", description: "查看订单放货凭证"}, {operation: OrderReleasePodCreate, name: "新增放货凭证", resource: "放货", description: "新增订单放货凭证"}, {operation: OrderReleasePodUpdate, name: "编辑放货凭证", resource: "放货", description: "修改订单放货凭证"}, {operation: OrderReleasePodTransition, name: "流转放货状态", resource: "放货", description: "执行放货状态流转"}, {operation: OrderReleasePodDelete, name: "删除放货凭证", resource: "放货", description: "删除订单放货凭证"},
-	{operation: OrderFeeRead, name: "查看费用", resource: "费用", description: "查看订单应收应付费用"}, {operation: OrderFeeCreate, name: "录入费用", resource: "费用", description: "录入订单应收应付费用"}, {operation: OrderFeeUpdate, name: "编辑费用", resource: "费用", description: "修改订单应收应付费用"}, {operation: OrderFeeDelete, name: "删除费用", resource: "费用", description: "删除订单应收应付费用"},
+	{operation: OrderFeeRead, name: "查看单票订单费用", resource: "费用", description: "查看本品类每票订单的应收应付费用"},
+	{operation: OrderFeeCreate, name: "新增单票订单费用", resource: "费用", description: "在本品类订单新增应收应付费用，支持整表提交新增行"},
+	{operation: OrderFeeUpdate, name: "编辑单票订单费用", resource: "费用", description: "维护本品类订单既有费用的费目、结算单位、币种、数量、单价和备注，手调汇率或税率另需对应专权"},
+	{operation: OrderFeeDelete, name: "删除单票订单费用", resource: "费用", description: "删除本品类订单未锁定且未被活动账单占用的可删除费用"},
 	{operation: OrderSplit, name: "拆票", resource: "订单", description: "执行海运出口拆票", businessTypes: []OrderBusinessType{OrderBusinessSE}},
 	{operation: OrderReassign, name: "整体改配", resource: "订单", description: "执行海运出口整体改配", businessTypes: []OrderBusinessType{OrderBusinessSE}},
-	{operation: OrderLock, name: "锁定/直接解锁订单", resource: "订单", description: "锁定订单及费用、直接解锁订单及处理费用补审"},
+	{operation: OrderLock, name: "审核锁单、直解与费用补审", resource: "订单", description: "审核并锁定本品类订单及费用，直接解锁，审批锁单后的费用新增、更改与作废"},
 	{operation: OrderAmend, name: "改单", resource: "订单", description: "执行海运出口单证改单", businessTypes: []OrderBusinessType{OrderBusinessSE}},
 	{operation: OrderVoid, name: "作废提单", resource: "订单", description: "执行海运出口单证作废", businessTypes: []OrderBusinessType{OrderBusinessSE}},
 	{operation: OrderSwitch, name: "Switch B/L", resource: "订单", description: "执行海运出口换单（Switch B/L）", businessTypes: []OrderBusinessType{OrderBusinessSE}},
@@ -352,6 +353,10 @@ func OrderPermission(businessType OrderBusinessType, operation OrderOperation) s
 }
 
 func (v OrderBusinessType) Valid() bool {
+	// 保留未上线的业务枚举，供订单数据与单证契约使用。
+	if v == OrderBusinessLand || v == OrderBusinessRail {
+		return true
+	}
 	for _, businessType := range orderBusinessTypes {
 		if v == businessType {
 			return true
@@ -426,7 +431,7 @@ func orderManifest() []Permission {
 func orderPermissionRequires(businessType OrderBusinessType, operation OrderOperation) []string {
 	orderRead := OrderPermission(businessType, OrderRead)
 	if operation == OrderLock {
-		return []string{orderRead, OrderPermission(businessType, OrderUpdate), OrderPermission(businessType, OrderFeeRead)}
+		return []string{orderRead, OrderPermission(businessType, OrderFeeRead)}
 	}
 	if operation == OrderSplit || operation == OrderReassign || operation == OrderAmend || operation == OrderVoid || operation == OrderSwitch {
 		return []string{orderRead, OrderPermission(businessType, OrderUpdate)}

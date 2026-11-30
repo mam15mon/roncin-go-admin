@@ -18,6 +18,7 @@ var _ = new(context.Context)
 const _ = http.SupportPackageIsVersion3
 
 const OperationOrderFeeServiceAddFee = "/order.v1.OrderFeeService/AddFee"
+const OperationOrderFeeServiceAdjustOrderFeeFinanceTerms = "/order.v1.OrderFeeService/AdjustOrderFeeFinanceTerms"
 const OperationOrderFeeServiceApproveOrderFeeCorrection = "/order.v1.OrderFeeService/ApproveOrderFeeCorrection"
 const OperationOrderFeeServiceBulkRemoveOrderFees = "/order.v1.OrderFeeService/BulkRemoveOrderFees"
 const OperationOrderFeeServiceBulkUpdateOrderFees = "/order.v1.OrderFeeService/BulkUpdateOrderFees"
@@ -41,6 +42,9 @@ const OperationOrderFeeServiceWithdrawOrderFeeCorrection = "/order.v1.OrderFeeSe
 type OrderFeeServiceHTTPServer interface {
 	// AddFee AddFee 录入订单费用，总金额由服务端按数量乘单价精确计算。
 	AddFee(context.Context, *AddFeeRequest) (*AddFeeResponse, error)
+	// AdjustOrderFeeFinanceTerms AdjustOrderFeeFinanceTerms 调整未锁订单中有效且未建账的既有费用汇率或税率。
+	// 须能读取本票费用且持有对应字段的财务权限，整批原子提交。手填汇率沿用应收应付币种集合校验。
+	AdjustOrderFeeFinanceTerms(context.Context, *AdjustOrderFeeFinanceTermsRequest) (*AdjustOrderFeeFinanceTermsResponse, error)
 	ApproveOrderFeeCorrection(context.Context, *ApproveOrderFeeCorrectionRequest) (*ApproveOrderFeeCorrectionResponse, error)
 	// BulkRemoveOrderFees BulkRemoveOrderFees 批量物理删除订单未建账费用：整批单一事务，被有效账单
 	// 关联占用、补录来源、版本冲突或越订单任一不满足时整批回滚并返回具体费用与
@@ -52,7 +56,8 @@ type OrderFeeServiceHTTPServer interface {
 	BulkUpdateOrderFees(context.Context, *BulkUpdateOrderFeesRequest) (*BulkUpdateOrderFeesResponse, error)
 	CreateOrderFeeCorrection(context.Context, *CreateOrderFeeCorrectionRequest) (*CreateOrderFeeCorrectionResponse, error)
 	GetOrderFeeCorrectionRequest(context.Context, *GetOrderFeeCorrectionRequestRequest) (*GetOrderFeeCorrectionRequestResponse, error)
-	// GetOrderFeeReview GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。
+	// GetOrderFeeReview GetOrderFeeReview 读取当前启用公司的订单费用详情、审核锁及逐费建账和汇率快照。
+	// 公司费用台账读权限、本品类费用读权限或本品类锁单权限可访问。
 	GetOrderFeeReview(context.Context, *GetOrderFeeReviewRequest) (*GetOrderFeeReviewResponse, error)
 	// ListFeeOptions ListFeeOptions 获取费用录入所需的费用设置、计费单位、结算单位和币种候选项。
 	ListFeeOptions(context.Context, *ListFeeOptionsRequest) (*ListFeeOptionsResponse, error)
@@ -103,6 +108,7 @@ func RegisterOrderFeeServiceHTTPServer(s *http.Server, srv OrderFeeServiceHTTPSe
 	r.Handle("GET", "/api/v1/orders/{order_id}/fee-exchange-rate", _OrderFeeService_ResolveFeeExchangeRate0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/orders/{order_id}/fees", _OrderFeeService_AddFee0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/orders/{order_id}/fees/{id}", _OrderFeeService_UpdateFee0_HTTP_Handler(srv))
+	r.Handle("PATCH", "/api/v1/orders/{order_id}/fees/finance-terms", _OrderFeeService_AdjustOrderFeeFinanceTerms0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/api/v1/orders/{order_id}/fees/{id}", _OrderFeeService_RemoveFee0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/orders/{order_id}/fees:save", _OrderFeeService_SaveOrderFees0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/orders/{order_id}/fees/bulk-update", _OrderFeeService_BulkUpdateOrderFees0_HTTP_Handler(srv))
@@ -419,6 +425,28 @@ func _OrderFeeService_UpdateFee0_HTTP_Handler(srv OrderFeeServiceHTTPServer) fun
 	}
 }
 
+func _OrderFeeService_AdjustOrderFeeFinanceTerms0_HTTP_Handler(srv OrderFeeServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in AdjustOrderFeeFinanceTermsRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationOrderFeeServiceAdjustOrderFeeFinanceTerms)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.AdjustOrderFeeFinanceTerms(ctx, req.(*AdjustOrderFeeFinanceTermsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*AdjustOrderFeeFinanceTermsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _OrderFeeService_RemoveFee0_HTTP_Handler(srv OrderFeeServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in RemoveFeeRequest
@@ -554,6 +582,9 @@ func _OrderFeeService_PreviewOrderFeeSupplementApproval0_HTTP_Handler(srv OrderF
 type OrderFeeServiceHTTPClient interface {
 	// AddFee AddFee 录入订单费用，总金额由服务端按数量乘单价精确计算。
 	AddFee(ctx context.Context, req *AddFeeRequest, opts ...http.CallOption) (rsp *AddFeeResponse, err error)
+	// AdjustOrderFeeFinanceTerms AdjustOrderFeeFinanceTerms 调整未锁订单中有效且未建账的既有费用汇率或税率。
+	// 须能读取本票费用且持有对应字段的财务权限，整批原子提交。手填汇率沿用应收应付币种集合校验。
+	AdjustOrderFeeFinanceTerms(ctx context.Context, req *AdjustOrderFeeFinanceTermsRequest, opts ...http.CallOption) (rsp *AdjustOrderFeeFinanceTermsResponse, err error)
 	ApproveOrderFeeCorrection(ctx context.Context, req *ApproveOrderFeeCorrectionRequest, opts ...http.CallOption) (rsp *ApproveOrderFeeCorrectionResponse, err error)
 	// BulkRemoveOrderFees BulkRemoveOrderFees 批量物理删除订单未建账费用：整批单一事务，被有效账单
 	// 关联占用、补录来源、版本冲突或越订单任一不满足时整批回滚并返回具体费用与
@@ -565,7 +596,8 @@ type OrderFeeServiceHTTPClient interface {
 	BulkUpdateOrderFees(ctx context.Context, req *BulkUpdateOrderFeesRequest, opts ...http.CallOption) (rsp *BulkUpdateOrderFeesResponse, err error)
 	CreateOrderFeeCorrection(ctx context.Context, req *CreateOrderFeeCorrectionRequest, opts ...http.CallOption) (rsp *CreateOrderFeeCorrectionResponse, err error)
 	GetOrderFeeCorrectionRequest(ctx context.Context, req *GetOrderFeeCorrectionRequestRequest, opts ...http.CallOption) (rsp *GetOrderFeeCorrectionRequestResponse, err error)
-	// GetOrderFeeReview GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。
+	// GetOrderFeeReview GetOrderFeeReview 读取当前启用公司的订单费用详情、审核锁及逐费建账和汇率快照。
+	// 公司费用台账读权限、本品类费用读权限或本品类锁单权限可访问。
 	GetOrderFeeReview(ctx context.Context, req *GetOrderFeeReviewRequest, opts ...http.CallOption) (rsp *GetOrderFeeReviewResponse, err error)
 	// ListFeeOptions ListFeeOptions 获取费用录入所需的费用设置、计费单位、结算单位和币种候选项。
 	ListFeeOptions(ctx context.Context, req *ListFeeOptionsRequest, opts ...http.CallOption) (rsp *ListFeeOptionsResponse, err error)
@@ -620,6 +652,25 @@ func (c *OrderFeeServiceHTTPClientImpl) AddFee(ctx context.Context, in *AddFeeRe
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// AdjustOrderFeeFinanceTerms AdjustOrderFeeFinanceTerms 调整未锁订单中有效且未建账的既有费用汇率或税率。
+// 须能读取本票费用且持有对应字段的财务权限，整批原子提交。手填汇率沿用应收应付币种集合校验。
+func (c *OrderFeeServiceHTTPClientImpl) AdjustOrderFeeFinanceTerms(ctx context.Context, in *AdjustOrderFeeFinanceTermsRequest, opts ...http.CallOption) (*AdjustOrderFeeFinanceTermsResponse, error) {
+	var out AdjustOrderFeeFinanceTermsResponse
+	pattern := "/api/v1/orders/{order_id}/fees/finance-terms"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationOrderFeeServiceAdjustOrderFeeFinanceTerms),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "PATCH", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -716,7 +767,8 @@ func (c *OrderFeeServiceHTTPClientImpl) GetOrderFeeCorrectionRequest(ctx context
 	return &out, nil
 }
 
-// GetOrderFeeReview GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。
+// GetOrderFeeReview GetOrderFeeReview 读取当前启用公司的订单费用详情、审核锁及逐费建账和汇率快照。
+// 公司费用台账读权限、本品类费用读权限或本品类锁单权限可访问。
 func (c *OrderFeeServiceHTTPClientImpl) GetOrderFeeReview(ctx context.Context, in *GetOrderFeeReviewRequest, opts ...http.CallOption) (*GetOrderFeeReviewResponse, error) {
 	var out GetOrderFeeReviewResponse
 	pattern := "/api/v1/orders/{order_id}/fee-review"

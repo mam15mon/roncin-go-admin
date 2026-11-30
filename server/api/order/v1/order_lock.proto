@@ -26,9 +26,9 @@ service OrderLockService {
     };
   }
 
-  // RequestOrderUnlock 请求或直接解锁订单（根据调用人角色分流）。
+  // RequestOrderUnlock 订单锁定人员可直接解锁，订单编辑人员可发起解锁申请。
   rpc RequestOrderUnlock(RequestOrderUnlockRequest) returns (RequestOrderUnlockResponse) {
-    option (access.v1.rule) = {mode: ACCESS_MODE_ORDER_PERMISSION order_operation: "update" scope: DATA_SCOPE_ORGANIZATION};
+    option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
     option (google.api.http) = {
       post: "/api/v1/orders/{order_id}/unlock"
       body: "*"

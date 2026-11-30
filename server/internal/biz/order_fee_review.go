@@ -123,6 +123,7 @@ type FeeReviewEvent struct {
 type OrderFeeReview struct {
 	OrderID                  uuid.UUID
 	OrderNo                  string
+	OrderLocked              bool
 	Status                   string
 	ContentVersion           uint64
 	ReviewVersion            uint64

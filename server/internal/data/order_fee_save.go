@@ -29,6 +29,9 @@ func (r *orderFeeRepo) Save(ctx context.Context, organizationID, orderID uuid.UU
 		updateIDs := make([]uuid.UUID, 0, len(input.Rows))
 		addKeys := make([]string, 0, len(input.Rows))
 		for _, row := range input.Rows {
+			if !input.Permissions.AllowsRow(row.FeeID != nil) {
+				return biz.ErrPermissionDenied
+			}
 			if row.FeeID != nil {
 				updateIDs = append(updateIDs, *row.FeeID)
 			} else {

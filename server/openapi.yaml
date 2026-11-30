@@ -248,6 +248,9 @@ paths:
         get:
             tags:
                 - AdminService
+            description: |-
+                ListOrganizationRoles 返回组织所属工作区的角色候选，供成员新建、编辑及角色查看。
+                 允许查看角色、编辑用户或新建用户的调用者；仅有用户写权限时返回启用角色的候选资料。
             operationId: AdminService_ListOrganizationRoles
             parameters:
                 - name: organizationId
@@ -374,6 +377,11 @@ paths:
                   schema:
                     type: integer
                     format: enum
+                - name: roleId
+                  in: query
+                  description: 按当前工作区角色的 ID 精确筛选；同一用户在多个组织分配该角色时只返回一行。
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -6014,7 +6022,9 @@ paths:
         get:
             tags:
                 - OrderFeeService
-            description: GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。
+            description: |-
+                GetOrderFeeReview 读取当前启用公司的订单费用详情、审核锁及逐费建账和汇率快照。
+                 公司费用台账读权限、本品类费用读权限或本品类锁单权限可访问。
             operationId: OrderFeeService_GetOrderFeeReview
             parameters:
                 - name: orderId
@@ -6188,6 +6198,33 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/order.v1.BulkUpdateOrderFeesResponse'
+    /api/v1/orders/{orderId}/fees/finance-terms:
+        patch:
+            tags:
+                - OrderFeeService
+            description: |-
+                AdjustOrderFeeFinanceTerms 调整未锁订单中有效且未建账的既有费用汇率或税率。
+                 须能读取本票费用且持有对应字段的财务权限，整批原子提交。手填汇率沿用应收应付币种集合校验。
+            operationId: OrderFeeService_AdjustOrderFeeFinanceTerms
+            parameters:
+                - name: orderId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/order.v1.AdjustOrderFeeFinanceTermsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.AdjustOrderFeeFinanceTermsResponse'
     /api/v1/orders/{orderId}/fees/{id}:
         put:
             tags:
@@ -7265,7 +7302,7 @@ paths:
         post:
             tags:
                 - OrderLockService
-            description: RequestOrderUnlock 请求或直接解锁订单（根据调用人角色分流）。
+            description: RequestOrderUnlock 订单锁定人员可直接解锁，订单编辑人员可发起解锁申请。
             operationId: OrderLockService_RequestOrderUnlock
             parameters:
                 - name: orderId
@@ -8508,6 +8545,10 @@ components:
                 assignmentsCount:
                     type: integer
                     description: 该角色被分配到的成员关系数量；前端据此禁用删除入口。
+                    format: int32
+                assignedUsersCount:
+                    type: integer
+                    description: 角色在所属工作区已分配的去重用户数，与 ListUsers 按角色的默认筛选口径一致。
                     format: int32
         admin.v1.AdminUser:
             type: object
@@ -16143,6 +16184,39 @@ components:
                 traceId:
                     type: string
             description: AddShippingDocumentResponse 单条提单响应。
+        order.v1.AdjustOrderFeeFinanceTermsRequest:
+            required:
+                - orderId
+                - rows
+            type: object
+            properties:
+                orderId:
+                    type: string
+                rows:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/order.v1.OrderFeeFinanceTermsAdjustment'
+                    description: 一次提交 1 至 200 行，每行至少指定一项。调整汇率后同一方向、同一币种的有效费用汇率必须一致。
+        order.v1.AdjustOrderFeeFinanceTermsResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                code:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/order.v1.OrderFee'
+                    description: 本次调整的费用行。
+                traceId:
+                    type: string
+                feeContentVersion:
+                    type: string
+                    description: 成功提交后的整票费用内容版本。
         order.v1.AirChargeSummary:
             type: object
             properties:
@@ -19062,6 +19136,25 @@ components:
                 minorUnit:
                     type: integer
                     format: int32
+        order.v1.OrderFeeFinanceTermsAdjustment:
+            required:
+                - feeId
+                - expectedVersion
+            type: object
+            properties:
+                feeId:
+                    type: string
+                expectedVersion:
+                    type: string
+                exchangeRateOverride:
+                    type: string
+                    description: 手填正数汇率，最多四位小数。本币固定为 1。
+                useSystemExchangeRate:
+                    type: boolean
+                    description: 恢复订单业务日对应的公司周汇率，与手填汇率互斥。
+                taxRate:
+                    type: string
+                    description: 百分数，0 至 100，最多两位小数；省略表示保留。
         order.v1.OrderFeeReviewData:
             type: object
             properties:
@@ -19119,6 +19212,9 @@ components:
                 notificationUnboundCount:
                     type: integer
                     format: int32
+                orderLocked:
+                    type: boolean
+                    description: 当前订单是否处于人工审核锁定。
         order.v1.OrderFeeReviewEventData:
             type: object
             properties:

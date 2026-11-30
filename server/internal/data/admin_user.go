@@ -145,6 +145,17 @@ func (r *adminRepo) ListUsers(ctx context.Context, organizationID uuid.UUID, opt
 	if workspace.Kind != organization.KindSystem {
 		predicates = append(predicates, userent.PendingAssignmentEQ(false), userent.HasMembershipsWith(membership.OrganizationIDIn(scope...)))
 	}
+	if options.RoleID != nil {
+		inWorkspace, err := roleWorkspaceMembership(ctx, client, organizationID)
+		if err != nil {
+			return nil, err
+		}
+		predicates = append(predicates, userent.HasMembershipsWith(
+			inWorkspace,
+			membership.HasRoleAssignmentsWith(roleassignment.RoleIDEQ(*options.RoleID),
+				roleassignment.HasRoleWith(roleent.OrganizationIDEQ(organizationID))),
+		))
+	}
 	switch options.Status {
 	case biz.AdminUserStatusPendingAssignment:
 		if workspace.Kind != organization.KindSystem {

@@ -384,11 +384,11 @@ func TestHasPermissionRejectsUnfilteredOrderListWithoutReadPermission(t *testing
 	}
 }
 
-func TestHasAnyOrderPermissionIncludesLandAndRail(t *testing.T) {
+func TestHasAnyOrderPermissionExcludesLandAndRail(t *testing.T) {
 	for _, businessType := range []access.OrderBusinessType{access.OrderBusinessLand, access.OrderBusinessRail} {
 		principal := principalWithOrderPermission(businessType, access.OrderRead)
-		if !hasAnyOrderPermission(principal, access.OrderRead, false) {
-			t.Fatalf("任一订单权限检查未覆盖业务类型 %s", businessType)
+		if hasAnyOrderPermission(principal, access.OrderRead, false) {
+			t.Fatalf("当前订单业务范围不得包含未上线品类 %s", businessType)
 		}
 	}
 }

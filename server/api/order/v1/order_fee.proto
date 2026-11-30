@@ -41,7 +41,8 @@ service OrderFeeService {
     option (google.api.http) = {post: "/api/v1/orders/{order_id}/fee-correction-requests/{id}/withdraw" body: "*"};
   }
 
-  // GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。
+  // GetOrderFeeReview 读取当前启用公司的订单费用详情、审核锁及逐费建账和汇率快照。
+  // 公司费用台账读权限、本品类费用读权限或本品类锁单权限可访问。
   rpc GetOrderFeeReview(GetOrderFeeReviewRequest) returns (GetOrderFeeReviewResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
     option (google.api.http) = {get: "/api/v1/orders/{order_id}/fee-review"};
@@ -90,6 +91,13 @@ service OrderFeeService {
     };
   }
 
+  // AdjustOrderFeeFinanceTerms 调整未锁订单中有效且未建账的既有费用汇率或税率。
+  // 须能读取本票费用且持有对应字段的财务权限，整批原子提交。手填汇率沿用应收应付币种集合校验。
+  rpc AdjustOrderFeeFinanceTerms(AdjustOrderFeeFinanceTermsRequest) returns (AdjustOrderFeeFinanceTermsResponse) {
+    option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
+    option (google.api.http) = {patch: "/api/v1/orders/{order_id}/fees/finance-terms" body: "*"};
+  }
+
   // RemoveFee 物理删除未被有效账单关联占用（未建账）的订单费用；补录生成的费用
   // 必须通过补录申请专用撤销删除，历史账单行快照保留、来源引用置空。
   rpc RemoveFee(RemoveFeeRequest) returns (RemoveFeeResponse) {
@@ -104,7 +112,7 @@ service OrderFeeService {
   // 修改行要求 fee.update，在服务端分别校验。行级错误通过错误 metadata 的
   // client_row_id、field、reason 定位。
   rpc SaveOrderFees(SaveOrderFeesRequest) returns (SaveOrderFeesResponse) {
-    option (access.v1.rule) = {mode: ACCESS_MODE_ORDER_PERMISSION order_operation: "fee.update" scope: DATA_SCOPE_ORGANIZATION};
+    option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
     option (google.api.http) = {
       post: "/api/v1/orders/{order_id}/fees:save"
       body: "*"
@@ -353,6 +361,34 @@ message SaveOrderFeeRow {
   // use_system_exchange_rate 为 true 时按订单汇率日重新解析系统汇率，丢弃已存手工汇率；
   // 仅用于修改行，与 exchange_rate_override 互斥，须具备订单费用汇率覆盖权限。
   bool use_system_exchange_rate = 15;
+}
+
+message OrderFeeFinanceTermsAdjustment {
+  string fee_id = 1 [(google.api.field_behavior) = REQUIRED];
+  uint64 expected_version = 2 [(google.api.field_behavior) = REQUIRED];
+  // 手填正数汇率，最多四位小数。本币固定为 1。
+  optional string exchange_rate_override = 3;
+  // 恢复订单业务日对应的公司周汇率，与手填汇率互斥。
+  bool use_system_exchange_rate = 4;
+  // 百分数，0 至 100，最多两位小数；省略表示保留。
+  optional string tax_rate = 5;
+}
+
+message AdjustOrderFeeFinanceTermsRequest {
+  string order_id = 1 [(google.api.field_behavior) = REQUIRED];
+  // 一次提交 1 至 200 行，每行至少指定一项。调整汇率后同一方向、同一币种的有效费用汇率必须一致。
+  repeated OrderFeeFinanceTermsAdjustment rows = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+message AdjustOrderFeeFinanceTermsResponse {
+  bool success = 1;
+  int32 code = 2;
+  string message = 3;
+  // 本次调整的费用行。
+  repeated OrderFee data = 4;
+  string trace_id = 5;
+  // 成功提交后的整票费用内容版本。
+  uint64 fee_content_version = 6;
 }
 
 message SaveOrderFeesRequest {
@@ -792,6 +828,8 @@ message OrderFeeReviewData {
  repeated string blocked_reasons = 19;
  int32 notification_failed_count = 20;
  int32 notification_unbound_count = 21;
+ // 当前订单是否处于人工审核锁定。
+ bool order_locked = 24;
 }
 message GetOrderFeeReviewResponse {
  bool success = 1;

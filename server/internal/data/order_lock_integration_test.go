@@ -382,6 +382,10 @@ func TestOrderLock_PostgresFlows(t *testing.T) {
 		IsBootstrapAdmin:  true,
 		OrganizationNodes: []biz.OrganizationScopeNode{{ID: org.ID, Kind: biz.OrganizationKindCompany}},
 		Organization:      biz.Organization{Kind: biz.OrganizationKindCompany, ID: org.ID, Code: org.Code, Name: org.Name},
+		RoleGrants: []biz.RoleGrant{{
+			RoleCode: "administrator", DataScope: biz.DataScopeOrganization,
+			Permissions: map[string]struct{}{"business.order.se.update": {}},
+		}},
 	}
 
 	orderLockRepo := NewOrderLockRepo(data, &conf.Security{Dingtalk: &conf.Security_DingTalk{

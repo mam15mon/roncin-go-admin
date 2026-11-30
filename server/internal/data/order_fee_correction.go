@@ -27,6 +27,9 @@ func NewOrderFeeCorrectionRepo(data *Data) biz.OrderFeeCorrectionRepo {
 
 // Authorize 在Order锁之前稳定授权父行，再重读同一grant中的资格与组织范围。
 func (r *orderFeeCorrectionRepo) Authorize(ctx context.Context, p *biz.Principal, org, order uuid.UUID, action string) error {
+	if !p.CanOperateBusiness() || p.Organization.ID != org || p.UserID == uuid.Nil {
+		return biz.ErrFeeReviewForbidden
+	}
 	client, err := r.data.client(ctx)
 	if err != nil {
 		return err
@@ -56,6 +59,7 @@ func (r *orderFeeCorrectionRepo) Authorize(ctx context.Context, p *biz.Principal
 			return biz.ErrOrderFeeTaxRateForbidden
 		}
 	case "approve":
+		// 补审沿用锁单的同品类有效角色资格。
 		allowed, err = hasOrderReviewPermission(ctx, client, org, o.ID, p.UserID, false)
 	case "submit:ADD", "submit:REPLACE", "submit:VOID":
 		operation := access.OrderFeeUpdate

@@ -42,6 +42,13 @@ type OrderFeeSavePermissions struct {
 	CanEditTaxRate          bool
 }
 
+func (p OrderFeeSavePermissions) AllowsRow(existing bool) bool {
+	if existing {
+		return p.CanUpdate
+	}
+	return p.CanCreate
+}
+
 // OrderFeeSaveRow 是已完成目录、税率、汇率与金额准备的一行，供仓储在事务内复核并写入。
 type OrderFeeSaveRow struct {
 	ClientRowID     string
@@ -53,8 +60,9 @@ type OrderFeeSaveRow struct {
 }
 
 type OrderFeeSaveInput struct {
-	Direction OrderFeeDirection
-	Rows      []*OrderFeeSaveRow
+	Direction   OrderFeeDirection
+	Rows        []*OrderFeeSaveRow
+	Permissions OrderFeeSavePermissions
 }
 
 type OrderFeeSaveResult struct {
@@ -255,7 +263,7 @@ func (uc *OrderFeeUsecase) Save(ctx context.Context, organizationID, actorID, or
 	if len(failures) > 0 {
 		return nil, NewOrderFeeSaveFailure(failures)
 	}
-	return uc.repo.Save(ctx, organizationID, orderID, &OrderFeeSaveInput{Direction: direction, Rows: prepared}, audits)
+	return uc.repo.Save(ctx, organizationID, orderID, &OrderFeeSaveInput{Direction: direction, Rows: prepared, Permissions: perms}, audits)
 }
 
 // prepareSaveRow 复用 Add/Update 的目录、税率、汇率与金额口径；手工汇率的币种集合条件推迟到

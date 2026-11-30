@@ -91,6 +91,13 @@ func (s *AdminService) ListUsers(ctx context.Context, request *v1.ListUsersReque
 		return nil, err
 	}
 	options := biz.AdminUserListOptions{Page: page, PageSize: pageSize, Keyword: request.GetKeyword(), Status: status}
+	if request.RoleId != nil {
+		roleID, parseErr := uuid.Parse(request.GetRoleId())
+		if parseErr != nil {
+			return nil, biz.ErrAdminInvalidArgument
+		}
+		options.RoleID = &roleID
+	}
 	if request.Enabled != nil {
 		enabled := request.GetEnabled()
 		options.Enabled = &enabled
@@ -299,6 +306,15 @@ func (s *AdminService) ListRoles(ctx context.Context, _ *v1.ListRolesRequest) (*
 }
 
 func (s *AdminService) ListOrganizationRoles(ctx context.Context, request *v1.ListOrganizationRolesRequest) (*v1.ListOrganizationRolesResponse, error) {
+	p, err := requirePrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	canReadRoles := p.HasPermissionInScope(access.RoleRead, biz.DataScopeOrganization)
+	if !canReadRoles && !p.HasPermissionInScope(access.UserCreate, biz.DataScopeOrganization) &&
+		!p.HasPermissionInScope(access.UserUpdate, biz.DataScopeOrganization) {
+		return nil, biz.ErrPermissionDenied
+	}
 	organizationID, err := uuid.Parse(request.GetOrganizationId())
 	if err != nil {
 		return nil, biz.ErrAdminInvalidArgument
@@ -309,7 +325,14 @@ func (s *AdminService) ListOrganizationRoles(ctx context.Context, request *v1.Li
 	}
 	data := make([]*v1.AdminRole, 0, len(items))
 	for _, item := range items {
-		data = append(data, roleToAPI(item))
+		if canReadRoles {
+			data = append(data, roleToAPI(item))
+		} else if item.Enabled {
+			data = append(data, &v1.AdminRole{
+				Id: item.ID.String(), OrganizationId: item.OrganizationID.String(),
+				Code: item.Code, Name: item.Name, Enabled: true,
+			})
+		}
 	}
 	return okList(ctx, &v1.ListOrganizationRolesResponse{Data: data}), nil
 }
@@ -526,7 +549,7 @@ func userMembershipToAPI(value *biz.AdminUserMembership) *v1.AdminUserMembership
 }
 
 func roleToAPI(value *biz.AdminRole) *v1.AdminRole {
-	return &v1.AdminRole{Id: value.ID.String(), OrganizationId: value.OrganizationID.String(), Code: value.Code, Name: value.Name, Enabled: value.Enabled, PermissionKeys: value.PermissionKeys, AssignmentsCount: int32(value.AssignmentsCount), CreatedAt: value.CreatedAt.Format(time.RFC3339), UpdatedAt: value.UpdatedAt.Format(time.RFC3339)}
+	return &v1.AdminRole{Id: value.ID.String(), OrganizationId: value.OrganizationID.String(), Code: value.Code, Name: value.Name, Enabled: value.Enabled, PermissionKeys: value.PermissionKeys, AssignmentsCount: int32(value.AssignmentsCount), AssignedUsersCount: int32(value.AssignedUsersCount), CreatedAt: value.CreatedAt.Format(time.RFC3339), UpdatedAt: value.UpdatedAt.Format(time.RFC3339)}
 }
 
 func auditLogToAPI(value *biz.AuditLog) *v1.AdminAuditLog {

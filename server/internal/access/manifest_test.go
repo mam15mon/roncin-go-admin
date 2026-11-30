@@ -76,8 +76,8 @@ func TestOrderPermissionsIncludeBusinessType(t *testing.T) {
 		if !strings.HasPrefix(permission.Key, "business.order.") {
 			continue
 		}
-		if !strings.Contains(permission.Key, ".se.") && !strings.Contains(permission.Key, ".si.") && !strings.Contains(permission.Key, ".ae.") && !strings.Contains(permission.Key, ".ai.") && !strings.Contains(permission.Key, ".land.") && !strings.Contains(permission.Key, ".rail.") {
-			t.Fatalf("订单权限未包含业务类型: %s", permission.Key)
+		if !strings.Contains(permission.Key, ".se.") && !strings.Contains(permission.Key, ".si.") && !strings.Contains(permission.Key, ".ae.") && !strings.Contains(permission.Key, ".ai.") {
+			t.Fatalf("订单权限未归入已上线品类: %s", permission.Key)
 		}
 	}
 }
@@ -88,8 +88,6 @@ func TestOrderLockPermissionIsIndependentForEveryBusinessType(t *testing.T) {
 		OrderBusinessSI,
 		OrderBusinessAE,
 		OrderBusinessAI,
-		OrderBusinessLand,
-		OrderBusinessRail,
 	}
 	manifestByKey := make(map[string]Permission, len(Manifest()))
 	for _, permission := range Manifest() {
@@ -107,7 +105,6 @@ func TestOrderLockPermissionIsIndependentForEveryBusinessType(t *testing.T) {
 		}
 		wantRequires := []string{
 			OrderPermission(businessType, OrderRead),
-			OrderPermission(businessType, OrderUpdate),
 			OrderPermission(businessType, OrderFeeRead),
 		}
 		if !slicesEqual(permission.Requires, wantRequires) {
@@ -133,8 +130,6 @@ func TestOrderBusinessTypesReturnsDefensiveCompleteCopy(t *testing.T) {
 		OrderBusinessSI,
 		OrderBusinessAE,
 		OrderBusinessAI,
-		OrderBusinessLand,
-		OrderBusinessRail,
 	}
 	if len(types) != len(want) {
 		t.Fatalf("订单业务类型数量 = %d，期望 %d", len(types), len(want))
@@ -150,6 +145,9 @@ func TestOrderBusinessTypesReturnsDefensiveCompleteCopy(t *testing.T) {
 	}
 	if OrderPermission("BROKEN", OrderLock) != "" {
 		t.Fatal("非法业务类型不得生成锁定权限")
+	}
+	if !OrderBusinessLand.Valid() || !OrderBusinessRail.Valid() {
+		t.Fatal("业务数据契约应保留陆运与铁路枚举")
 	}
 }
 
@@ -192,6 +190,13 @@ func TestManifestRequiresHaveNoCycle(t *testing.T) {
 func TestManifestNonReadPermissionsRequireRead(t *testing.T) {
 	for _, permission := range Manifest() {
 		if strings.HasSuffix(permission.Key, ".read") || permission.Key == PlatformAccess {
+			continue
+		}
+		// 这两项专权的读取前置是公司费用台账或本品类费用，两者由写入口择一校验。
+		if permission.Key == FinanceOrderFeeExchangeRateOverride || permission.Key == FinanceOrderFeeTaxRateEdit {
+			if len(permission.Requires) != 0 {
+				t.Fatalf("单票费用专权不应强制附加单一读取来源: %s %v", permission.Key, permission.Requires)
+			}
 			continue
 		}
 		if len(permission.Requires) == 0 {

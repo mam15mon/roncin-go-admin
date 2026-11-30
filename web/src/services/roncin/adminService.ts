@@ -189,7 +189,8 @@ export async function adminServiceUpdateOrganization(
   );
 }
 
-/** 此处后端没有提供注释 GET /api/v1/admin/organizations/${param0}/roles */
+/** ListOrganizationRoles 返回组织所属工作区的角色候选，供成员新建、编辑及角色查看。
+ 允许查看角色、编辑用户或新建用户的调用者；仅有用户写权限时返回启用角色的候选资料。 GET /api/v1/admin/organizations/${param0}/roles */
 export async function adminServiceListOrganizationRoles(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
   params: API.AdminServiceListOrganizationRolesParams,

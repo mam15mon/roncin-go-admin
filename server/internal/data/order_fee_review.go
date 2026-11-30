@@ -155,22 +155,27 @@ func (r *orderFeeReviewRepo) Get(ctx context.Context, p *biz.Principal, id uuid.
 	if !p.CanOperateBusiness() || p.UserID == uuid.Nil {
 		return nil, biz.ErrFeeReviewForbidden
 	}
-	client, err := r.data.client(ctx)
-	if err != nil {
-		return nil, err
-	}
-	o, err := client.Order.Query().Where(orderent.IDEQ(id), orderent.OrganizationIDEQ(p.Organization.ID)).Only(ctx)
-	if err != nil {
-		return nil, mapEntError(err, biz.ErrOrderNotFound, nil)
-	}
-	readable, err := feeReviewReadable(ctx, client, p, o)
-	if err != nil {
-		return nil, err
-	}
-	if !readable {
-		return nil, biz.ErrFeeReviewForbidden
-	}
-	return buildOrderFeeReview(ctx, client, p, o, true)
+	var result *biz.OrderFeeReview
+	err := r.data.withReadSnapshot(ctx, func(readCtx context.Context) error {
+		client, err := r.data.client(readCtx)
+		if err != nil {
+			return err
+		}
+		o, err := client.Order.Query().Where(orderent.IDEQ(id), orderent.OrganizationIDEQ(p.Organization.ID)).Only(readCtx)
+		if err != nil {
+			return mapEntError(err, biz.ErrOrderNotFound, nil)
+		}
+		readable, err := feeReviewReadable(readCtx, client, p, o)
+		if err != nil {
+			return err
+		}
+		if !readable {
+			return biz.ErrFeeReviewForbidden
+		}
+		result, err = buildOrderFeeReview(readCtx, client, p, o, true)
+		return err
+	})
+	return result, err
 }
 func buildOrderFeeReview(ctx context.Context, client *ent.Client, p *biz.Principal, o *ent.Order, history bool) (*biz.OrderFeeReview, error) {
 	snapshot, fingerprint, err := loadFeeReviewSnapshot(ctx, client, o.ID)
@@ -191,7 +196,7 @@ func buildOrderFeeReview(ctx context.Context, client *ent.Client, p *biz.Princip
 			displayFees = append(displayFees, fee)
 		}
 	}
-	result := &biz.OrderFeeReview{OrderID: o.ID, OrderNo: o.OrderNo, Status: projectedFeeReviewStatus(o), ContentVersion: o.FeeContentVersion, ReviewVersion: o.FeeReviewVersion, ApprovedEventID: o.ApprovedFeeReviewEventID, Summary: &snapshot.Summary, Fees: displayFees, PreviewToken: feeReviewPreviewToken(o, fingerprint)}
+	result := &biz.OrderFeeReview{OrderID: o.ID, OrderNo: o.OrderNo, OrderLocked: o.LockedAt != nil, Status: projectedFeeReviewStatus(o), ContentVersion: o.FeeContentVersion, ReviewVersion: o.FeeReviewVersion, ApprovedEventID: o.ApprovedFeeReviewEventID, Summary: &snapshot.Summary, Fees: displayFees, PreviewToken: feeReviewPreviewToken(o, fingerprint)}
 	pending, err := hasPendingFeeSupplement(ctx, client, o.ID)
 	if err != nil {
 		return nil, err

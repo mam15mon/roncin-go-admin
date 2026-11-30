@@ -22,7 +22,7 @@ var (
 	ErrOrderFeeSettingInvalid                = errors.BadRequest("ORDER_FEE_SETTING_INVALID", "费用设置不存在、已停用或不适用于当前订单")
 	ErrOrderFeeBillingUnitInvalid            = errors.BadRequest("ORDER_FEE_BILLING_UNIT_INVALID", "计费单位不存在、已停用或不属于当前组织")
 	ErrOrderFeeQuantityMustBeInteger         = errors.BadRequest("ORDER_FEE_QUANTITY_MUST_BE_INTEGER", "该计费单位的数量必须为正整数")
-	ErrOrderFeeExchangeRateOverrideForbidden = errors.Forbidden("ORDER_FEE_EXCHANGE_RATE_OVERRIDE_FORBIDDEN", "无权手工覆盖费用汇率")
+	ErrOrderFeeExchangeRateOverrideForbidden = errors.Forbidden("ORDER_FEE_EXCHANGE_RATE_OVERRIDE_FORBIDDEN", "无权调整订单费用汇率")
 	ErrOrderFeeTaxRateForbidden              = errors.Forbidden("ORDER_FEE_TAX_RATE_FORBIDDEN", "无权更改订单费用税率")
 	ErrOrderFeeExchangeRateOverrideMismatch  = errors.Forbidden("ORDER_FEE_EXCHANGE_RATE_OVERRIDE_MISMATCH", "订单应收与应付费用币种不一致或尚不完整，不能手工调整汇率")
 	ErrOrderFeeEtdMissing                    = errors.BadRequest("ORDER_ETD_MISSING", "出口订单按 ETD 取汇率，请先填写订单 ETD")
@@ -179,6 +179,7 @@ type OrderFeeRepo interface {
 	BulkRemove(ctx context.Context, organizationID, orderID uuid.UUID, targets []OrderFeeBulkTarget, audits map[uuid.UUID]*AuditEvent) error
 	// Save 单事务整表保存单侧费用的新增与修改，见 order_fee_save.go。
 	Save(ctx context.Context, organizationID, orderID uuid.UUID, input *OrderFeeSaveInput, audits map[string]*AuditEvent) (*OrderFeeSaveResult, error)
+	AdjustFinanceTerms(context.Context, *Principal, uuid.UUID, []OrderFeeFinanceTermsAdjustment, PrepareOrderFeeFinanceTerms) (*OrderFeeFinanceTermsResult, error)
 }
 
 // OrderFeeBulkTarget 批量维护操作的单一费用目标：费用 ID 与乐观锁版本。
@@ -408,6 +409,18 @@ func explicitOrderFeeTaxRateChange(override, baseline *decimal.Decimal) bool {
 }
 
 func (uc *OrderFeeUsecase) calculateAmounts(ctx context.Context, organizationID uuid.UUID, fee *OrderFee) error {
+	if err := calculateOrderFeeAmounts(fee); err != nil {
+		return err
+	}
+	baseCurrency, err := uc.exchangeRate.BaseCurrency(ctx, organizationID)
+	if err != nil {
+		return err
+	}
+	fee.BaseCurrency = baseCurrency
+	return nil
+}
+
+func calculateOrderFeeAmounts(fee *OrderFee) error {
 	if fee.TaxRate == nil {
 		return ErrOrderFeeInvalidArgument
 	}
@@ -420,16 +433,22 @@ func (uc *OrderFeeUsecase) calculateAmounts(ctx context.Context, organizationID 
 		fee.TaxAmount = fee.NetAmount.Mul(*fee.TaxRate).Div(decimal.NewFromInt(100)).RoundBank(8)
 		fee.TotalAmount = fee.NetAmount.Add(fee.TaxAmount)
 	}
-	baseCurrency, err := uc.exchangeRate.BaseCurrency(ctx, organizationID)
-	if err != nil {
-		return err
+	if !totalAmountPattern.MatchString(fee.TotalAmount.String()) || !totalAmountPattern.MatchString(fee.NetAmount.String()) || !totalAmountPattern.MatchString(fee.TaxAmount.String()) {
+		return ErrOrderFeeInvalidArgument
 	}
-	fee.BaseCurrency = baseCurrency
+	return calculateOrderFeeBaseAmount(fee)
+}
+
+func calculateOrderFeeBaseAmount(fee *OrderFee) error {
 	fee.BaseCurrencyAmount = fee.TotalAmount.Mul(fee.ExchangeRate).RoundBank(8)
-	if !totalAmountPattern.MatchString(fee.TotalAmount.String()) || !totalAmountPattern.MatchString(fee.NetAmount.String()) || !totalAmountPattern.MatchString(fee.TaxAmount.String()) || !totalAmountPattern.MatchString(fee.BaseCurrencyAmount.String()) {
+	if !totalAmountPattern.MatchString(fee.BaseCurrencyAmount.String()) {
 		return ErrOrderFeeInvalidArgument
 	}
 	return nil
+}
+
+func validOrderFeeTaxRate(rate decimal.Decimal) bool {
+	return !rate.IsNegative() && rate.LessThanOrEqual(decimal.NewFromInt(100)) && taxRatePattern.MatchString(rate.String())
 }
 
 func (uc *OrderFeeUsecase) resolveCatalog(ctx context.Context, organizationID, orderID uuid.UUID, fee *OrderFee, validateQuantity, allowDisabledUnit bool) error {
@@ -813,7 +832,7 @@ func normalizeOrderFee(input *OrderFee) (*OrderFee, error) {
 	if input.ExchangeRateOverride != nil && !validExchangeRate(*input.ExchangeRateOverride) {
 		return nil, ErrOrderFeeInvalidArgument
 	}
-	if input.TaxRateOverride != nil && (input.TaxRateOverride.IsNegative() || input.TaxRateOverride.GreaterThan(decimal.NewFromInt(100)) || !taxRatePattern.MatchString(input.TaxRateOverride.String())) {
+	if input.TaxRateOverride != nil && !validOrderFeeTaxRate(*input.TaxRateOverride) {
 		return nil, ErrOrderFeeInvalidArgument
 	}
 	if input.FeeNameOverride != nil {
