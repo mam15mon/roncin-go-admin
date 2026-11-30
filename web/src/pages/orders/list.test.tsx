@@ -33,12 +33,14 @@ const accessControl = vi.hoisted(() => ({
   canUpdate: true,
   canLock: true,
   canReadFees: true,
+  canReadPartners: true,
 }));
 
 vi.mock('@/app/access', () => ({
   useAccess: () => ({
     canOperateOrganization: () => true,
     canOperateBusiness: true,
+    canReadPartners: accessControl.canReadPartners,
     canOrder: (_businessType: number | string, operation: string) => {
       if (operation === 'create') return accessControl.canCreate;
       if (operation === 'update') return accessControl.canUpdate;
@@ -140,6 +142,7 @@ describe('订单列表新建入口权限收口', () => {
     locationState.pathname = '/orders/sea-export';
     accessControl.canCreate = true;
     accessControl.canUpdate = true;
+    accessControl.canReadPartners = true;
     mockListOrders.mockResolvedValue({ success: true, data: [], total: 0 });
   });
 
@@ -162,6 +165,28 @@ describe('订单列表新建入口权限收口', () => {
     );
 
     expect(screen.queryByText('新增海运出口订单')).not.toBeInTheDocument();
+  });
+
+  it('仅有海出读权时保留订单展示且不请求客商和人员候选', async () => {
+    accessControl.canReadPartners = false;
+    accessControl.canCreate = false;
+    mockListOrders.mockResolvedValue({
+      success: true,
+      data: [
+        { id: 'order-1', orderNo: 'SE202611300001', customerName: '运单客户' },
+      ],
+      total: 1,
+    });
+    renderWithClient(
+      <App>
+        <OrderListPage />
+      </App>,
+    );
+
+    expect(await screen.findByText('运单客户')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: '委托单位' })).toBeNull();
+    expect(mockSearchPartners).not.toHaveBeenCalled();
+    expect(mockListPersonnelOptions).not.toHaveBeenCalled();
   });
 
   it('无 update 权限时不渲染批量维护标签按钮', () => {

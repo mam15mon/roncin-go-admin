@@ -612,6 +612,17 @@ export default function OrderDetailPage() {
   const customerSeeds = customerOption ? [customerOption] : [];
   const bookingAgentSeeds = bookingAgentOption ? [bookingAgentOption] : [];
   const foreignAgentSeeds = foreignAgentOption ? [foreignAgentOption] : [];
+  const partnerOptions = (
+    role: number,
+    seeds: Array<{ label: string; value: string }>,
+  ) =>
+    access.canReadPartners
+      ? withSeededOptions(
+          (keyword, requestOptions) =>
+            searchPartnersByRole(role, keyword, requestOptions),
+          seeds,
+        )
+      : async () => seeds;
   const shippingAgentSeeds = shippingAgentOption ? [shippingAgentOption] : [];
   const shippingLineSeeds = shippingLineOption ? [shippingLineOption] : [];
   const creatorUserId = personnel.find(
@@ -635,27 +646,17 @@ export default function OrderDetailPage() {
         templateActionsRef.current?.applyValues(
           airDocumentImportPatch(...args),
         ),
-      searchCustomers: withSeededOptions(
-        (keyword?: string, requestOptions?: RequestOptions) =>
-          searchPartnersByRole(PARTNER_ROLES.CUSTOMER, keyword, requestOptions),
-        customerSeeds,
-      ),
+      searchCustomers: partnerOptions(PARTNER_ROLES.CUSTOMER, customerSeeds),
       searchShippingLines: withSeededOptions(
         searchShippingLineOptions,
         shippingLineSeeds,
       ),
-      searchBookingAgents: withSeededOptions(
-        (keyword?: string, requestOptions?: RequestOptions) =>
-          searchPartnersByRole(PARTNER_ROLES.SUPPLIER, keyword, requestOptions),
+      searchBookingAgents: partnerOptions(
+        PARTNER_ROLES.SUPPLIER,
         bookingAgentSeeds,
       ),
-      searchForeignAgents: withSeededOptions(
-        (keyword?: string, requestOptions?: RequestOptions) =>
-          searchPartnersByRole(
-            PARTNER_ROLES.FOREIGN_AGENT,
-            keyword,
-            requestOptions,
-          ),
+      searchForeignAgents: partnerOptions(
+        PARTNER_ROLES.FOREIGN_AGENT,
         foreignAgentSeeds,
       ),
       searchShippingAgents: withSeededOptions(
@@ -776,6 +777,7 @@ export default function OrderDetailPage() {
       creatorUserId,
       order?.creatorName,
       canSearchPersonnel,
+      access.canReadPartners,
       effectiveReadonly,
       order?.organizationId,
       order?.terminationStatus,

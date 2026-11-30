@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthOrganizationKind, OrderBusinessType } from '@/enums.generated';
 import { orderFeeServiceListFeeOptions } from '@/services/roncin/orderFeeService';
 import { orderServiceGetOrder } from '@/services/roncin/orderService';
+import { searchPartnersByRole } from './common';
 import OrderDetailPage from './detail';
 import OrderFeesPage from './fees';
 
@@ -113,6 +114,7 @@ vi.mock('./common', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./common')>();
   return {
     ...actual,
+    searchPartnersByRole: vi.fn().mockResolvedValue([]),
     fetchOrderMasterData: vi.fn().mockResolvedValue({
       cargoCategoryOptions: [],
       seaLocationOptions: [],
@@ -315,7 +317,7 @@ describe('订单模块面包屑与异常路由校验', () => {
     expect(screen.queryByText('返回订单列表')).not.toBeInTheDocument();
   });
 
-  it('正常详情页正确接入公共页头面包屑层级', async () => {
+  it('详情页使用公共页头，缺少客商读取权限时直接展示订单客户名称', async () => {
     mockParams = { kind: 'sea-export', id: 'ord-detail-1' };
     mockGetOrder.mockResolvedValue({
       data: {
@@ -323,6 +325,8 @@ describe('订单模块面包屑与异常路由校验', () => {
         businessType: OrderBusinessType.BUSINESS_TYPE_SE,
         organizationId: 'org-1',
         orderNo: 'SE20260905001',
+        customerId: 'customer-1',
+        customerName: '已有订单客户',
         version: '1',
       },
     } as any);
@@ -332,6 +336,8 @@ describe('订单模块面包屑与异常路由校验', () => {
     await waitFor(() => {
       expect(screen.getAllByText('SE20260905001').length).toBeGreaterThan(0);
     });
+    expect(await screen.findByText('已有订单客户')).toBeInTheDocument();
+    expect(searchPartnersByRole).not.toHaveBeenCalled();
 
     expect(screen.queryByText('订单管理')).not.toBeInTheDocument();
     expect(screen.getByText('海运出口')).toBeInTheDocument();

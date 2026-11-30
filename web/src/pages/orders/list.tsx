@@ -70,6 +70,9 @@ export default function OrderListPage() {
   const { initialState } = useInitialState();
   const workspaceId = initialState?.currentUser?.currentOrganization?.id;
   const userId = initialState?.currentUser?.id;
+  const canCreateOrder = Boolean(
+    definition && access.canOrder(definition.businessType, 'create'),
+  );
   const canReadContainers = Boolean(
     definition && access.canOrder(definition.businessType, 'container.read'),
   );
@@ -151,6 +154,7 @@ export default function OrderListPage() {
       access.canOrder(definition.businessType, 'read')
       ? definition
       : undefined,
+    access.canReadPartners,
   );
   const exportOrders = useMutation({
     mutationFn: async ({
@@ -281,9 +285,9 @@ export default function OrderListPage() {
             definition.transportMode === 'air'
               ? searchLocations
               : searchOrderPorts,
-          loadPartners: searchCustomers,
+          loadPartners: access.canReadPartners ? searchCustomers : undefined,
           loadCarriers: searchOrderCarriers,
-          loadPersonnel: searchOrderPersonnel,
+          loadPersonnel: canCreateOrder ? searchOrderPersonnel : undefined,
         }}
         queryOrders={(params) =>
           queryOrderList(params, definition, {
@@ -298,7 +302,7 @@ export default function OrderListPage() {
           exportOrders.mutate({ snapshot, isCurrent })
         }
         onCreateOrder={
-          access.canOrder(definition.businessType, 'create')
+          canCreateOrder
             ? () => history.push(`/orders/${definition.kind}/new`)
             : undefined
         }

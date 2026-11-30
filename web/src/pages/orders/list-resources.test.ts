@@ -130,9 +130,12 @@ describe('useOrderListResources', () => {
   it('缺少当前组织时，不触发主数据请求，候选项置空', async () => {
     mockCurrentUser = { id: 'user-1', currentOrganization: null };
 
-    const { result } = renderHook(() => useOrderListResources(seaConfig), {
-      wrapper: Wrapper,
-    });
+    const { result } = renderHook(
+      () => useOrderListResources(seaConfig, true),
+      {
+        wrapper: Wrapper,
+      },
+    );
 
     expect(result.current.masterOptions).toEqual([]);
     expect(result.current.ports).toEqual([]);
@@ -156,9 +159,12 @@ describe('useOrderListResources', () => {
   });
 
   it('sea 模式按需拉取：仅拉取港口，不拉取机场', async () => {
-    const { result } = renderHook(() => useOrderListResources(seaConfig), {
-      wrapper: Wrapper,
-    });
+    const { result } = renderHook(
+      () => useOrderListResources(seaConfig, true),
+      {
+        wrapper: Wrapper,
+      },
+    );
 
     await waitFor(() => expect(result.current.ports).toHaveLength(1));
     expect(mockGetMasterData).toHaveBeenCalledWith(
@@ -186,9 +192,12 @@ describe('useOrderListResources', () => {
       transportMode: 'air',
     } as typeof seaConfig;
 
-    const { result } = renderHook(() => useOrderListResources(airConfig), {
-      wrapper: Wrapper,
-    });
+    const { result } = renderHook(
+      () => useOrderListResources(airConfig, true),
+      {
+        wrapper: Wrapper,
+      },
+    );
 
     await waitFor(() => expect(result.current.airports).toHaveLength(1));
     expect(mockGetMasterData).toHaveBeenCalledWith(
@@ -218,7 +227,7 @@ describe('useOrderListResources', () => {
       } as typeof seaConfig;
 
       const { result } = renderHook(
-        () => useOrderListResources(unimplementedDefinition),
+        () => useOrderListResources(unimplementedDefinition, true),
         { wrapper: Wrapper },
       );
 
@@ -253,7 +262,7 @@ describe('useOrderListResources', () => {
   it('同组织 sea 切换到 air：旧港口立即隐藏，迟到的海运港口联想不回写', async () => {
     let currentDefinition = seaConfig;
     const { result, rerender } = renderHook(
-      () => useOrderListResources(currentDefinition),
+      () => useOrderListResources(currentDefinition, true),
       { wrapper: Wrapper },
     );
     await waitFor(() => expect(result.current.ports).toHaveLength(1));
@@ -301,9 +310,12 @@ describe('useOrderListResources', () => {
       transportMode: 'air',
     } as typeof seaConfig;
 
-    const { result } = renderHook(() => useOrderListResources(airConfig), {
-      wrapper: Wrapper,
-    });
+    const { result } = renderHook(
+      () => useOrderListResources(airConfig, true),
+      {
+        wrapper: Wrapper,
+      },
+    );
 
     await waitFor(() => expect(result.current.airports).toHaveLength(1));
     await expect(result.current.searchOrderPorts('港口')).resolves.toEqual([]);
@@ -313,9 +325,12 @@ describe('useOrderListResources', () => {
   });
 
   it('未注册订单类型时 fail-closed：不发起任何主数据请求，候选项全为空', async () => {
-    const { result } = renderHook(() => useOrderListResources(undefined), {
-      wrapper: Wrapper,
-    });
+    const { result } = renderHook(
+      () => useOrderListResources(undefined, true),
+      {
+        wrapper: Wrapper,
+      },
+    );
 
     expect(result.current.masterOptions).toEqual([]);
     expect(result.current.ports).toEqual([]);
@@ -350,7 +365,7 @@ describe('useOrderListResources', () => {
     };
 
     const { result, rerender } = renderHook(
-      () => useOrderListResources(seaConfig),
+      () => useOrderListResources(seaConfig, true),
       { wrapper: Wrapper },
     );
 
@@ -400,7 +415,7 @@ describe('useOrderListResources', () => {
     ]);
 
     const { result, rerender } = renderHook(
-      () => useOrderListResources(seaConfig),
+      () => useOrderListResources(seaConfig, true),
       { wrapper: Wrapper },
     );
 
@@ -444,7 +459,7 @@ describe('useOrderListResources', () => {
       currentOrganization: { id: 'org-A', name: '组织A' },
     };
     const { result, rerender } = renderHook(
-      () => useOrderListResources(seaConfig),
+      () => useOrderListResources(seaConfig, true),
       { wrapper: Wrapper },
     );
 
@@ -517,7 +532,7 @@ describe('useOrderListResources', () => {
   it('同组织切换业务配置时，地点和人员搜索拒绝旧类别的迟到结果', async () => {
     let currentConfig = seaConfig;
     const { result, rerender } = renderHook(
-      () => useOrderListResources(currentConfig),
+      () => useOrderListResources(currentConfig, true),
       { wrapper: Wrapper },
     );
     await waitFor(() => expect(result.current.masterOptions).toHaveLength(1));

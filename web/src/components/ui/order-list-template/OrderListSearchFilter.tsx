@@ -350,18 +350,22 @@ export function OrderListSearchFilter({
               </Space.Compact>
             </Form.Item>
           </Col>
-          <Col xs={24} sm={12} lg={5}>
-            <Form.Item name="customerId" label="委托单位">
-              <RemoteSelect
-                selectedLabel={labelsRef.current.customerId}
-                selectedValue={initialValues.customerId}
-                onChange={captureLabel('customerId')}
-                placeholder="输入代码、名称或别名检索"
-                options={options.partners}
-                loadOptions={options.loadPartners}
-              />
-            </Form.Item>
-          </Col>
+          {(options.loadPartners ||
+            options.partners ||
+            initialValues.customerId) && (
+            <Col xs={24} sm={12} lg={5}>
+              <Form.Item name="customerId" label="委托单位">
+                <RemoteSelect
+                  selectedLabel={labelsRef.current.customerId}
+                  selectedValue={initialValues.customerId}
+                  onChange={captureLabel('customerId')}
+                  placeholder="输入代码、名称或别名检索"
+                  options={options.partners}
+                  loadOptions={options.loadPartners}
+                />
+              </Form.Item>
+            </Col>
+          )}
           <Col xs={24} sm={12} lg={4}>
             <Form.Item
               name="originLocationId"
@@ -483,18 +487,22 @@ export function OrderListSearchFilter({
           </Row>
 
           <Row gutter={[12, 0]}>
-            {filterRows.map(([label, userField]) => (
-              <Col xs={24} sm={12} lg={6} key={userField}>
-                <PersonnelFilter
-                  label={label}
-                  userField={userField}
-                  selectedLabel={labelsRef.current[userField]}
-                  selectedValue={initialValues[userField] as string | undefined}
-                  onSelectLabel={captureLabel(userField)}
-                  loadUsers={loadPersonnelUsers}
-                />
-              </Col>
-            ))}
+            {filterRows
+              .filter(([, field]) => loadPersonnelUsers || initialValues[field])
+              .map(([label, userField]) => (
+                <Col xs={24} sm={12} lg={6} key={userField}>
+                  <PersonnelFilter
+                    label={label}
+                    userField={userField}
+                    selectedLabel={labelsRef.current[userField]}
+                    selectedValue={
+                      initialValues[userField] as string | undefined
+                    }
+                    onSelectLabel={captureLabel(userField)}
+                    loadUsers={loadPersonnelUsers}
+                  />
+                </Col>
+              ))}
           </Row>
 
           <Row gutter={[12, 0]}>

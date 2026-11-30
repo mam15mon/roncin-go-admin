@@ -29,7 +29,10 @@ interface OrderListResourceData {
 }
 
 /** 订单列表页共用的主数据加载、候选项派生与联想搜索逻辑。 */
-export function useOrderListResources(definition?: OrderKindDefinition) {
+export function useOrderListResources(
+  definition: OrderKindDefinition | undefined,
+  canReadPartners: boolean,
+) {
   const queryClient = useQueryClient();
   const { initialState } = useInitialState();
   const organizationId = initialState?.currentUser?.currentOrganization?.id;
@@ -45,6 +48,7 @@ export function useOrderListResources(definition?: OrderKindDefinition) {
     organizationId,
     transportMode: locationTransportMode,
     businessType: personnelBusinessType,
+    canReadPartners,
   };
   const resourceKey = ['orders', 'list-resources', identity] as const;
   const resourcesEnabled = Boolean(
@@ -73,14 +77,16 @@ export function useOrderListResources(definition?: OrderKindDefinition) {
               skipErrorHandler: true,
             })
           : Promise.resolve([]),
-        searchPartnerOptions(
-          undefined,
-          {
-            role: PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER,
-            enabled: true,
-          },
-          { signal, skipErrorHandler: true },
-        ),
+        canReadPartners
+          ? searchPartnerOptions(
+              undefined,
+              {
+                role: PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER,
+                enabled: true,
+              },
+              { signal, skipErrorHandler: true },
+            )
+          : Promise.resolve([]),
       ]);
       signal.throwIfAborted();
       return {
@@ -180,7 +186,7 @@ export function useOrderListResources(definition?: OrderKindDefinition) {
   const searchCustomers = async (keyword?: string) => {
     const requestOrgId = organizationId;
     const requestTransportMode = locationTransportMode;
-    if (!requestOrgId || !resourcesEnabled) {
+    if (!requestOrgId || !resourcesEnabled || !canReadPartners) {
       return [];
     }
     const options = await fetchOptions('list-customers', keyword, (signal) =>
