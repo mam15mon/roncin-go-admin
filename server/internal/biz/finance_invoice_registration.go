@@ -73,11 +73,17 @@ type FinanceInvoiceCommand struct {
 	Completed                                bool
 }
 
+// FinanceInvoiceRegistrationBalances 记录锁内账单及当前有效的逐费用本位币分摊。
+type FinanceInvoiceRegistrationBalances struct {
+	Bills               []*FinanceBill
+	AllocatedBaseByLine map[uuid.UUID]decimal.Decimal
+}
+
 type FinanceInvoiceFeeAllocation struct {
 	ID, InvoiceID, InvoiceBillID, BillID, BillLineID, OrderFeeID uuid.UUID
 	FeeCode, FeeName, Currency                                   string
 	SourceTaxRate                                                *decimal.Decimal
-	Amount, NetAmount, TaxAmount                                 decimal.Decimal
+	Amount, NetAmount, TaxAmount, BaseCurrencyAmount             decimal.Decimal
 }
 
 type FinanceInvoiceRevision struct {
@@ -370,17 +376,16 @@ func registrationBillVersions(records []FinanceInvoiceRegistrationInput) ([]Fina
 	return out, nil
 }
 
-func (uc *FinanceInvoiceUsecase) buildRegistrationInvoices(ctx context.Context, org uuid.UUID, records []FinanceInvoiceRegistrationInput, bills []*FinanceBill, previous []*FinanceInvoice) ([]*FinanceInvoice, error) {
+func (uc *FinanceInvoiceUsecase) buildRegistrationInvoices(ctx context.Context, org uuid.UUID, records []FinanceInvoiceRegistrationInput, balances *FinanceInvoiceRegistrationBalances, previous []*FinanceInvoice) ([]*FinanceInvoice, error) {
 	byID := map[uuid.UUID]*FinanceBill{}
-	remaining := map[uuid.UUID]decimal.Decimal{}
-	for _, b := range bills {
+	used, usedBase := map[uuid.UUID]decimal.Decimal{}, map[uuid.UUID]decimal.Decimal{}
+	for _, b := range balances.Bills {
 		byID[b.ID] = b
 		for _, l := range b.Lines {
-			if l.InvoiceableAmount != nil {
-				remaining[l.ID] = *l.InvoiceableAmount
-			} else {
-				remaining[l.ID] = l.TotalAmount
+			if l.InvoicedAmount != nil {
+				used[l.ID] = *l.InvoicedAmount
 			}
+			usedBase[l.ID] = balances.AllocatedBaseByLine[l.ID]
 		}
 	}
 	out := make([]*FinanceInvoice, 0, len(records))
@@ -429,20 +434,16 @@ func (uc *FinanceInvoiceUsecase) buildRegistrationInvoices(ctx context.Context, 
 				if l == nil || !l.Active || !l.TotalAmount.IsPositive() || !l.ExchangeRate.IsPositive() || !l.BaseCurrencyAmount.IsPositive() {
 					return nil, invoiceRegistrationError(ErrFinanceInvoiceBillInvalid, recordIndex)
 				}
-				if f.Amount.GreaterThan(remaining[l.ID]) {
+				allocBase, ok := allocateFinanceBase(f.Amount, l.TotalAmount, l.BaseCurrencyAmount, used[l.ID], usedBase[l.ID])
+				if !ok {
 					return nil, invoiceRegistrationError(ErrFinanceInvoiceAllocationExceeded, recordIndex)
 				}
-				remaining[l.ID] = remaining[l.ID].Sub(f.Amount)
-				var allocBase decimal.Decimal
-				if f.Amount.Equal(l.TotalAmount) {
-					allocBase = l.BaseCurrencyAmount
-				} else {
-					allocBase = l.BaseCurrencyAmount.Mul(f.Amount).Div(l.TotalAmount).RoundBank(8)
-				}
+				used[l.ID] = used[l.ID].Add(f.Amount)
+				usedBase[l.ID] = usedBase[l.ID].Add(allocBase)
 				baseTotal = baseTotal.Add(allocBase)
 				allocatedLines = append(allocatedLines, l)
 				rate := l.TaxRate
-				allocation := &FinanceInvoiceFeeAllocation{ID: uuid.Must(uuid.NewV7()), InvoiceID: id, InvoiceBillID: link.ID, BillID: b.ID, BillLineID: l.ID, OrderFeeID: l.OrderFeeID, FeeCode: l.FeeCode, FeeName: l.FeeName, Currency: l.Currency, SourceTaxRate: rate, Amount: f.Amount, TaxAmount: f.TaxAmount, NetAmount: f.Amount.Sub(f.TaxAmount)}
+				allocation := &FinanceInvoiceFeeAllocation{ID: uuid.Must(uuid.NewV7()), InvoiceID: id, InvoiceBillID: link.ID, BillID: b.ID, BillLineID: l.ID, OrderFeeID: l.OrderFeeID, FeeCode: l.FeeCode, FeeName: l.FeeName, Currency: l.Currency, SourceTaxRate: rate, Amount: f.Amount, BaseCurrencyAmount: allocBase, TaxAmount: f.TaxAmount, NetAmount: f.Amount.Sub(f.TaxAmount)}
 				link.SourceFeeIDs = append(link.SourceFeeIDs, f.OrderFeeID)
 				link.Fees = append(link.Fees, allocation)
 				link.TaxAmount = link.TaxAmount.Add(f.TaxAmount)
@@ -477,7 +478,7 @@ func deriveInvoiceHeaderExchangeRate(inv *FinanceInvoice, lines []*FinanceBillLi
 		return ErrFinanceInvoiceInvalidArgument
 	}
 	baseTotal = baseTotal.RoundBank(8)
-	if !baseTotal.IsPositive() {
+	if baseTotal.IsNegative() {
 		return ErrFinanceInvoiceBillInvalid
 	}
 	rate, source, date, settingID := deriveFinanceHeaderExchangeRate(lines, inv.TotalAmount, baseTotal)

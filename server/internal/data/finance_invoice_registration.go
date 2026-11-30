@@ -116,7 +116,7 @@ func enrichInvoiceableBalances(ctx context.Context, client *ent.Client, bills []
 	return nil
 }
 
-func (r *financeInvoiceRepo) LockRegistrationBills(ctx context.Context, scope []uuid.UUID, versions []biz.FinanceInvoiceBillVersion, exclude []uuid.UUID, requireUnsettledFree bool) ([]*biz.FinanceBill, error) {
+func (r *financeInvoiceRepo) LockRegistrationBills(ctx context.Context, scope []uuid.UUID, versions []biz.FinanceInvoiceBillVersion, exclude []uuid.UUID, requireUnsettledFree bool) (*biz.FinanceInvoiceRegistrationBalances, error) {
 	client, err := r.data.client(ctx)
 	if err != nil {
 		return nil, err
@@ -174,7 +174,34 @@ func (r *financeInvoiceRepo) LockRegistrationBills(ctx context.Context, scope []
 	if err := enrichInvoiceableBalances(ctx, client, out, exclude); err != nil {
 		return nil, err
 	}
-	return out, nil
+	baseByLine := make(map[uuid.UUID]decimal.Decimal)
+	var lineIDs []uuid.UUID
+	for _, b := range out {
+		for _, l := range b.Lines {
+			if l.Active {
+				lineIDs = append(lineIDs, l.ID)
+			}
+		}
+	}
+	if len(lineIDs) > 0 {
+		var rows []struct {
+			BillLineID uuid.UUID       `json:"bill_line_id"`
+			Allocated  decimal.Decimal `json:"allocated"`
+		}
+		err := client.FinanceInvoiceFeeAllocation.Query().
+			Where(allocationent.BillLineIDIn(lineIDs...), activeInvoiceAllocationPredicate(exclude)).
+			GroupBy(allocationent.FieldBillLineID).
+			Aggregate(func(s *entsql.Selector) string {
+				return entsql.As(entsql.Sum(s.C("base_currency_amount")), "allocated")
+			}).Scan(ctx, &rows)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			baseByLine[row.BillLineID] = row.Allocated
+		}
+	}
+	return &biz.FinanceInvoiceRegistrationBalances{Bills: out, AllocatedBaseByLine: baseByLine}, nil
 }
 
 func assertInvoiceBillsHaveNoSettlement(ctx context.Context, client *ent.Client, billIDs []uuid.UUID) error {
@@ -437,7 +464,15 @@ func (r *financeInvoiceRepo) SaveRegistrations(ctx context.Context, org, actor u
 				return nil, err
 			}
 			for _, a := range link.Fees {
-				if _, err := client.FinanceInvoiceFeeAllocation.Create().SetID(a.ID).SetInvoiceID(inv.ID).SetInvoiceBillID(link.ID).SetBillLineID(a.BillLineID).SetOrderFeeID(a.OrderFeeID).SetFeeCode(a.FeeCode).SetFeeName(a.FeeName).SetCurrency(a.Currency).SetNillableSourceTaxRate(financeDecimalString(a.SourceTaxRate, 4)).SetAmount(a.Amount.StringFixed(8)).SetNetAmount(a.NetAmount.StringFixed(8)).SetTaxAmount(a.TaxAmount.StringFixed(8)).Save(ctx); err != nil {
+				// 本位币分摊是 SQL 迁移管理的内部快照，随原币分摊在同一事务写入。
+				if _, err := client.ExecContext(ctx, `
+					INSERT INTO finance_invoice_fee_allocations
+						(id, created_at, updated_at, invoice_id, invoice_bill_id, bill_line_id, order_fee_id,
+						 fee_code, fee_name, currency, source_tax_rate, amount, net_amount, tax_amount, base_currency_amount)
+					VALUES ($1, $2, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+					a.ID, now, inv.ID, link.ID, a.BillLineID, a.OrderFeeID, a.FeeCode, a.FeeName, a.Currency,
+					financeDecimalString(a.SourceTaxRate, 4), a.Amount.StringFixed(8), a.NetAmount.StringFixed(8),
+					a.TaxAmount.StringFixed(8), a.BaseCurrencyAmount.StringFixed(8)); err != nil {
 					return nil, err
 				}
 			}

@@ -323,6 +323,13 @@ func TestFinanceInvoiceRegistrationCrossBillAndSettlementPostgres(t *testing.T) 
 	if err != nil || impact.CanRevise || len(impact.Dependencies) != 1 || impact.Dependencies[0].ID == uuid.Nil {
 		t.Fatalf("应展示已结算影响并禁止直改: %+v %v", impact, err)
 	}
+	missing.BillVersions = []biz.FinanceInvoiceBillVersion{
+		{BillID: a.ID, ExpectedVersion: 2}, {BillID: b.ID, ExpectedVersion: 2},
+	}
+	missing.IdempotencyKey = "stale-after-settlement"
+	if _, err := f.uc.ReviseRegistrations(ctx, []uuid.UUID{f.organizationID}, f.actorID, missing); !errors.Is(err, biz.ErrFinanceBillVersionConflict) {
+		t.Fatalf("核销应使修订基线过期: %v", err)
+	}
 	versions := []biz.FinanceInvoiceBillVersion{}
 	for _, bill := range impact.Bills {
 		versions = append(versions, biz.FinanceInvoiceBillVersion{BillID: bill.ID, ExpectedVersion: bill.Version})
@@ -353,4 +360,78 @@ func TestFinanceInvoiceRegistrationCrossBillAndSettlementPostgres(t *testing.T) 
 	if err != nil || len(listed.Items) != 1 || listed.Items[0].ReverseBlockedReason != detail.ReverseBlockedReason {
 		t.Fatalf("列表不能作废原因不一致: %+v %v", listed, err)
 	}
+}
+
+func TestFinanceInvoiceFeeBaseConservationPostgres(t *testing.T) {
+	d, cleanup := getIntegrationData(t)
+	t.Cleanup(cleanup)
+	f := newRegistrationFixture(t, d)
+	ctx := context.Background()
+	bill := f.createConfirmedBill("base-tail")
+	line := d.db.FinanceBillLine.Query().Where(billline.BillIDEQ(bill.ID)).OnlyX(ctx)
+	d.db.FinanceBillLine.UpdateOneID(line.ID).SetTotalAmount("0.00000003").SetNetAmount("0.00000003").
+		SetExchangeRate("0.6667").SetBaseCurrencyAmount("0.00000002").ExecX(ctx)
+	d.db.FinanceBill.UpdateOneID(bill.ID).SetTotalAmount("0.00000003").SetNetAmount("0.00000003").
+		SetExchangeRate("0.6667").SetBaseCurrencyAmount("0.00000002").ExecX(ctx)
+
+	register := func(key, want string) *biz.FinanceInvoice {
+		t.Helper()
+		bill = d.db.FinanceBill.GetX(ctx, bill.ID)
+		invoices, err := f.register(key, f.record(bill, key, "0.00000001", "0"))
+		if err != nil || invoices[0].BaseCurrencyAmount.StringFixed(8) != want {
+			t.Fatalf("分次登记 %s 本位币应为 %s: %+v %v", key, want, invoices, err)
+		}
+		return invoices[0]
+	}
+	requireFull := func() {
+		t.Helper()
+		var amount, base, totalHeads decimal.Decimal
+		err := d.sqlDB.QueryRowContext(ctx, `
+			SELECT sum(a.amount), sum(a.base_currency_amount), sum(i.base_currency_amount)
+			FROM finance_invoice_fee_allocations a
+			JOIN finance_invoice_bills l ON l.id = a.invoice_bill_id
+			JOIN finance_invoices i ON i.id = l.invoice_id
+			WHERE a.bill_line_id = $1 AND l.active AND i.status = 'ISSUED'`, line.ID).Scan(&amount, &base, &totalHeads)
+		if err != nil || !amount.Equal(decimal.New(3, -8)) || !base.Equal(decimal.New(2, -8)) || !base.Equal(totalHeads) {
+			t.Fatalf("有效逐费分配和发票头应守恒: amount=%s base=%s headers=%s err=%v", amount, base, totalHeads, err)
+		}
+	}
+	first := register("BASE-1", "0.00000001")
+	second := register("BASE-2", "0.00000000")
+	third := register("BASE-3", "0.00000001")
+	requireFull()
+
+	bill = d.db.FinanceBill.GetX(ctx, bill.ID)
+	replacement := f.record(bill, "BASE-1-REV", "0.00000001", "0")
+	_, err := f.uc.ReviseRegistrations(ctx, []uuid.UUID{f.organizationID}, f.actorID, biz.ReviseFinanceInvoiceRegistrationsInput{
+		IdempotencyKey: "base-revise", Reason: "更正原票号码",
+		BillVersions: []biz.FinanceInvoiceBillVersion{{BillID: bill.ID, ExpectedVersion: bill.Version}},
+		Entries:      []biz.FinanceInvoiceRevisionEntry{{ID: first.ID, ExpectedVersion: first.Version, Registration: &replacement}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	requireFull()
+	if _, err := f.uc.Cancel(ctx, f.organizationID, f.actorID, third.ID, third.Version, "作废后重新登记"); err != nil {
+		t.Fatal(err)
+	}
+	register("BASE-4", "0.00000001")
+	requireFull()
+
+	before := d.db.FinanceBill.GetX(ctx, bill.ID).Version
+	if _, err := f.uc.RedFlush(ctx, f.organizationID, f.actorID, second.ID, second.Version, *second.TaxInvoiceNo, *second.InvoiceDate, "同号红冲"); !errors.Is(err, biz.ErrFinanceInvoiceRedNoSame) {
+		t.Fatalf("同号红冲错误: %v", err)
+	}
+	if _, err := f.uc.RedFlush(ctx, f.organizationID, f.actorID, second.ID, second.Version, "RED-BASE", "2020-01-01", "日期逆序"); !errors.Is(err, biz.ErrFinanceInvoiceRedDateBefore) {
+		t.Fatalf("日期逆序红冲错误: %v", err)
+	}
+	if got := d.db.FinanceBill.GetX(ctx, bill.ID).Version; got != before {
+		t.Fatalf("无效红冲不应改变账单版本，实际 %d，原值 %d", got, before)
+	}
+	requireFull()
+	if _, err := f.uc.RedFlush(ctx, f.organizationID, f.actorID, second.ID, second.Version, "RED-BASE", *second.InvoiceDate, "同日合法红冲"); err != nil {
+		t.Fatal(err)
+	}
+	register("BASE-5", "0.00000000")
+	requireFull()
 }
