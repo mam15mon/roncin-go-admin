@@ -1616,10 +1616,12 @@ type ExchangeRateSyncPreview struct {
 	// source 为数据来源明示（如「中国银行官方牌价」「新浪财经中行专线」「国际直盘行情」）。
 	Source string `protobuf:"bytes,5,opt,name=source,proto3" json:"source,omitempty"`
 	// fallback_used 表示主源失败后启用了备选源（非静默兜底，前端需展示）。
-	FallbackUsed  bool                          `protobuf:"varint,6,opt,name=fallback_used,json=fallbackUsed,proto3" json:"fallback_used,omitempty"`
-	Rows          []*ExchangeRateSyncPreviewRow `protobuf:"bytes,7,rep,name=rows,proto3" json:"rows,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	FallbackUsed bool                          `protobuf:"varint,6,opt,name=fallback_used,json=fallbackUsed,proto3" json:"fallback_used,omitempty"`
+	Rows         []*ExchangeRateSyncPreviewRow `protobuf:"bytes,7,rep,name=rows,proto3" json:"rows,omitempty"`
+	// 已启用但报价源未提供有效报价的币种。
+	MissingCurrencies []string `protobuf:"bytes,8,rep,name=missing_currencies,json=missingCurrencies,proto3" json:"missing_currencies,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ExchangeRateSyncPreview) Reset() {
@@ -1697,6 +1699,13 @@ func (x *ExchangeRateSyncPreview) GetFallbackUsed() bool {
 func (x *ExchangeRateSyncPreview) GetRows() []*ExchangeRateSyncPreviewRow {
 	if x != nil {
 		return x.Rows
+	}
+	return nil
+}
+
+func (x *ExchangeRateSyncPreview) GetMissingCurrencies() []string {
+	if x != nil {
+		return x.MissingCurrencies
 	}
 	return nil
 }
@@ -1781,9 +1790,11 @@ type SyncExchangeRatesRequest struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Target ExchangeRateSyncTarget `protobuf:"varint,1,opt,name=target,proto3,enum=finance.v1.ExchangeRateSyncTarget" json:"target,omitempty"`
 	// rows 为财务终审（含微调）后的牌价行；同周重复发布执行幂等覆盖更新。
-	Rows          []*SyncExchangeRateRow `protobuf:"bytes,2,rep,name=rows,proto3" json:"rows,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Rows []*SyncExchangeRateRow `protobuf:"bytes,2,rep,name=rows,proto3" json:"rows,omitempty"`
+	// 抓取预览所属自然周的业务周一（Asia/Shanghai，YYYY-MM-DD）。
+	TargetWeekStart string `protobuf:"bytes,3,opt,name=target_week_start,json=targetWeekStart,proto3" json:"target_week_start,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *SyncExchangeRatesRequest) Reset() {
@@ -1828,6 +1839,13 @@ func (x *SyncExchangeRatesRequest) GetRows() []*SyncExchangeRateRow {
 		return x.Rows
 	}
 	return nil
+}
+
+func (x *SyncExchangeRatesRequest) GetTargetWeekStart() string {
+	if x != nil {
+		return x.TargetWeekStart
+	}
+	return ""
 }
 
 type SyncExchangeRateRow struct {
@@ -2138,7 +2156,7 @@ const file_finance_v1_exchange_rate_proto_rawDesc = "" +
 	"\aar_rate\x18\x02 \x01(\tR\x06arRate\x12\x17\n" +
 	"\aap_rate\x18\x03 \x01(\tR\x06apRate\x12\x12\n" +
 	"\x04rate\x18\x04 \x01(\tR\x04rate\x12'\n" +
-	"\x0fconversion_path\x18\x05 \x01(\tR\x0econversionPath\"\xbd\x02\n" +
+	"\x0fconversion_path\x18\x05 \x01(\tR\x0econversionPath\"\xec\x02\n" +
 	"\x17ExchangeRateSyncPreview\x12:\n" +
 	"\x06target\x18\x01 \x01(\x0e2\".finance.v1.ExchangeRateSyncTargetR\x06target\x12#\n" +
 	"\rbase_currency\x18\x02 \x01(\tR\fbaseCurrency\x12%\n" +
@@ -2146,16 +2164,18 @@ const file_finance_v1_exchange_rate_proto_rawDesc = "" +
 	"\feffective_to\x18\x04 \x01(\tR\veffectiveTo\x12\x16\n" +
 	"\x06source\x18\x05 \x01(\tR\x06source\x12#\n" +
 	"\rfallback_used\x18\x06 \x01(\bR\ffallbackUsed\x12:\n" +
-	"\x04rows\x18\a \x03(\v2&.finance.v1.ExchangeRateSyncPreviewRowR\x04rows\"\xb8\x01\n" +
+	"\x04rows\x18\a \x03(\v2&.finance.v1.ExchangeRateSyncPreviewRowR\x04rows\x12-\n" +
+	"\x12missing_currencies\x18\b \x03(\tR\x11missingCurrencies\"\xb8\x01\n" +
 	"\x1aFetchExchangeRatesResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x127\n" +
 	"\x04data\x18\x04 \x01(\v2#.finance.v1.ExchangeRateSyncPreviewR\x04data\x12\x19\n" +
-	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\x95\x01\n" +
+	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\xc6\x01\n" +
 	"\x18SyncExchangeRatesRequest\x12?\n" +
 	"\x06target\x18\x01 \x01(\x0e2\".finance.v1.ExchangeRateSyncTargetB\x03\xe0A\x02R\x06target\x128\n" +
-	"\x04rows\x18\x02 \x03(\v2\x1f.finance.v1.SyncExchangeRateRowB\x03\xe0A\x02R\x04rows\"\x8f\x01\n" +
+	"\x04rows\x18\x02 \x03(\v2\x1f.finance.v1.SyncExchangeRateRowB\x03\xe0A\x02R\x04rows\x12/\n" +
+	"\x11target_week_start\x18\x03 \x01(\tB\x03\xe0A\x02R\x0ftargetWeekStart\"\x8f\x01\n" +
 	"\x13SyncExchangeRateRow\x12(\n" +
 	"\rfrom_currency\x18\x01 \x01(\tB\x03\xe0A\x02R\ffromCurrency\x12\x1c\n" +
 	"\aar_rate\x18\x02 \x01(\tB\x03\xe0A\x02R\x06arRate\x12\x1c\n" +

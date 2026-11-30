@@ -289,7 +289,7 @@ func (uc *OrderFeeUsecase) prepareSaveAddRow(ctx context.Context, organizationID
 	if err := uc.resolveCatalog(ctx, organizationID, orderID, normalized, true, false); err != nil {
 		return nil, nil, err
 	}
-	taxRateChanged := normalized.TaxRateOverride != nil && !decimalPointersEqual(normalized.TaxRateOverride, normalized.TaxRate)
+	taxRateChanged := explicitOrderFeeTaxRateChange(normalized.TaxRateOverride, normalized.TaxRate)
 	if taxRateChanged {
 		if !perms.CanEditTaxRate {
 			return nil, nil, ErrOrderFeeTaxRateForbidden
@@ -357,7 +357,7 @@ func (uc *OrderFeeUsecase) prepareSaveUpdateRow(ctx context.Context, organizatio
 		normalized.TaxRate = current.TaxRate
 	}
 	taxRateChanged := !decimalPointersEqual(current.TaxRate, normalized.TaxRate)
-	if normalized.TaxRateOverride != nil && taxRateChanged && !perms.CanEditTaxRate {
+	if explicitOrderFeeTaxRateChange(normalized.TaxRateOverride, current.TaxRate) && !perms.CanEditTaxRate {
 		return nil, nil, ErrOrderFeeTaxRateForbidden
 	}
 	overridden := normalized.ExchangeRateOverride != nil

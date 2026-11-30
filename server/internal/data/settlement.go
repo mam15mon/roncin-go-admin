@@ -9,6 +9,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
+	airhouseent "github.com/roncin/roncin-go-admin/server/internal/data/ent/airhousewaybill"
+	airlinkent "github.com/roncin/roncin-go-admin/server/internal/data/ent/airmasterwaybillorderlink"
 	feesettingent "github.com/roncin/roncin-go-admin/server/internal/data/ent/feesetting"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
@@ -181,6 +183,56 @@ func feeLedgerOrderQuery(query *ent.OrderQuery) *ent.OrderQuery {
 	return query.WithOrganization().WithCustomer()
 }
 
+// enrichFeeLedgerHouseNos 与主单读取使用相同的活动/本次终止关联，避免取到旧改配分单。
+func enrichFeeLedgerHouseNos(ctx context.Context, client *ent.Client, items []*biz.FeeLedgerItem) error {
+	if len(items) == 0 {
+		return nil
+	}
+	ids := make([]uuid.UUID, 0, len(items))
+	for _, item := range items {
+		ids = append(ids, item.Fee.OrderID)
+	}
+	sea, err := client.SeaHouseBill.Query().Where(seahousebillent.OrderIDIn(ids...), seahousebillent.StatusNEQ(seahousebillent.StatusVOIDED), func(s *entsql.Selector) {
+		link := entsql.Table(seamasterbillorderlinkent.Table)
+		q := entsql.Select(link.C(seamasterbillorderlinkent.FieldOrderID)).From(link)
+		q.Where(entsql.And(
+			feeLedgerReadableMasterLink(q, false),
+			entsql.EQ(link.C(seamasterbillorderlinkent.FieldDocumentStructure), seamasterbillorderlinkent.DocumentStructureHOUSE),
+			entsql.ColumnsEQ(link.C(seamasterbillorderlinkent.FieldMasterBillID), s.C(seahousebillent.FieldMasterBillID)),
+			entsql.ColumnsEQ(link.C(seamasterbillorderlinkent.FieldOrganizationID), s.C(seahousebillent.FieldOrganizationID)),
+		))
+		s.Where(entsql.In(s.C(seahousebillent.FieldOrderID), q))
+	}).Select(seahousebillent.FieldOrderID, seahousebillent.FieldHouseNo).All(ctx)
+	if err != nil {
+		return err
+	}
+	air, err := client.AirHouseWaybill.Query().Where(airhouseent.OrderIDIn(ids...), func(s *entsql.Selector) {
+		link := entsql.Table(airlinkent.Table)
+		q := entsql.Select(link.C(airlinkent.FieldOrderID)).From(link)
+		q.Where(entsql.And(
+			feeLedgerReadableMasterLink(q, true),
+			entsql.EQ(link.C(airlinkent.FieldDocumentMode), "HOUSE"),
+			entsql.ColumnsEQ(link.C(airlinkent.FieldMasterWaybillID), s.C(airhouseent.FieldMasterWaybillID)),
+			entsql.ColumnsEQ(link.C(airlinkent.FieldOrganizationID), s.C(airhouseent.FieldOrganizationID)),
+		))
+		s.Where(entsql.In(s.C(airhouseent.FieldOrderID), q))
+	}).Select(airhouseent.FieldOrderID, airhouseent.FieldHouseNo).All(ctx)
+	if err != nil {
+		return err
+	}
+	numbers := make(map[uuid.UUID]string, len(sea)+len(air))
+	for _, house := range sea {
+		numbers[house.OrderID] = house.HouseNo
+	}
+	for _, house := range air {
+		numbers[house.OrderID] = house.HouseNo
+	}
+	for _, item := range items {
+		item.Fee.OrderHouseNo = numbers[item.Fee.OrderID]
+	}
+	return nil
+}
+
 func NewSettlementRepo(data *Data) biz.SettlementRepo {
 	return &settlementRepo{data: data}
 }
@@ -344,6 +396,9 @@ func (r *settlementRepo) getFeeLedgerOrderDetail(ctx context.Context, organizati
 		return detail.AmountsByBaseCurrency[i].BaseCurrency < detail.AmountsByBaseCurrency[j].BaseCurrency
 	})
 	if err := enrichFeeLedgerMasterNos(ctx, client, detail.Items); err != nil {
+		return nil, err
+	}
+	if err := enrichFeeLedgerHouseNos(ctx, client, detail.Items); err != nil {
 		return nil, err
 	}
 	if err := enrichFeeLedgerBalances(ctx, client, detail.Items, item.Edges.Fees); err != nil {
@@ -665,6 +720,9 @@ func (r *settlementRepo) listFeeLedger(ctx context.Context, organizationIDs []uu
 		resultItems = append(resultItems, ledgerItem)
 	}
 	if err := enrichFeeLedgerMasterNos(ctx, client, resultItems); err != nil {
+		return nil, err
+	}
+	if err := enrichFeeLedgerHouseNos(ctx, client, resultItems); err != nil {
 		return nil, err
 	}
 	if err := enrichFeeLedgerBalances(ctx, client, resultItems, items); err != nil {

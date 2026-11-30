@@ -56,8 +56,10 @@ type OrderFee struct {
 	CorrectionRequestID   *uuid.UUID
 	SupersededByRequestID *uuid.UUID
 	OrderID               uuid.UUID
-	IdempotencyKey        string
-	Direction             OrderFeeDirection
+	// OrderHouseNo 是费用台账的只读订单分单号投影，不参与费用持久化与审核快照。
+	OrderHouseNo   string `json:"-"`
+	IdempotencyKey string
+	Direction      OrderFeeDirection
 	// HasActiveBill 只读关联事实：费用是否被有效账单关联占用（活动账单行，含草稿
 	// 账单）。由 data 层批量投影，未加载关联时不允许默认为未建账。
 	HasActiveBill         bool
@@ -258,7 +260,7 @@ func (uc *OrderFeeUsecase) Add(ctx context.Context, organizationID, actorID, ord
 		return nil, err
 	}
 	// 显式税率与目录税率不同才算更改税率，须具备专属权限；相同值不需要授权。
-	taxRateChanged := normalized.TaxRateOverride != nil && !decimalPointersEqual(normalized.TaxRateOverride, normalized.TaxRate)
+	taxRateChanged := explicitOrderFeeTaxRateChange(normalized.TaxRateOverride, normalized.TaxRate)
 	if taxRateChanged {
 		if !canEditTaxRate {
 			return nil, ErrOrderFeeTaxRateForbidden
@@ -357,7 +359,7 @@ func (uc *OrderFeeUsecase) Update(ctx context.Context, organizationID, actorID, 
 		normalized.TaxRate = current.TaxRate
 	}
 	taxRateChanged := !decimalPointersEqual(current.TaxRate, normalized.TaxRate)
-	if normalized.TaxRateOverride != nil && taxRateChanged && !canEditTaxRate {
+	if explicitOrderFeeTaxRateChange(normalized.TaxRateOverride, current.TaxRate) && !canEditTaxRate {
 		return nil, ErrOrderFeeTaxRateForbidden
 	}
 	if normalized.ExchangeRateOverride == nil && normalized.Currency == current.Currency && normalized.Direction == current.Direction {
@@ -397,6 +399,12 @@ func decimalPointerAuditText(value *decimal.Decimal) string {
 
 func decimalPointersEqual(left, right *decimal.Decimal) bool {
 	return (left == nil && right == nil) || (left != nil && right != nil && left.Equal(*right))
+}
+
+// explicitOrderFeeTaxRateChange 只判断用户显式输入与业务基线的差异，
+// 供普通录费、整表保存及锁后补审共用专属改税授权口径。
+func explicitOrderFeeTaxRateChange(override, baseline *decimal.Decimal) bool {
+	return override != nil && !decimalPointersEqual(override, baseline)
 }
 
 func (uc *OrderFeeUsecase) calculateAmounts(ctx context.Context, organizationID uuid.UUID, fee *OrderFee) error {

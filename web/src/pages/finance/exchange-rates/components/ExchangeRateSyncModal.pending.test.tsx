@@ -5,6 +5,16 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import ExchangeRateSyncModal from './ExchangeRateSyncModal';
 
 const api = vi.hoisted(() => ({ fetch: vi.fn(), publish: vi.fn() }));
+vi.mock('@/app/AppProvider', () => ({
+  useInitialState: () => ({
+    initialState: {
+      currentUser: {
+        id: 'user-1',
+        currentOrganization: { id: 'company-1', kind: 2 },
+      },
+    },
+  }),
+}));
 vi.mock('@/services/roncin/exchangeRateService', () => ({
   exchangeRateServiceFetchExchangeRates: api.fetch,
   exchangeRateServiceSyncExchangeRates: api.publish,
@@ -16,6 +26,8 @@ beforeEach(() => {
     success: true,
     data: {
       baseCurrency: 'CNY',
+      effectiveFrom: '2026-11-30T00:00:00+08:00',
+      effectiveTo: '2026-12-06T23:59:59+08:00',
       rows: [
         { fromCurrency: 'USD', arRate: '7.2', apRate: '7.1', rate: '7.15' },
       ],

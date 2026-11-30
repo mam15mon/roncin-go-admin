@@ -64,6 +64,9 @@ func lockFeeAuthorizationParents(ctx context.Context, client *ent.Client, userID
 }
 
 func feeReviewReadable(ctx context.Context, client *ent.Client, p *biz.Principal, o *ent.Order) (bool, error) {
+	if !p.CanOperateBusiness() || o.OrganizationID != p.Organization.ID {
+		return false, nil
+	}
 	for _, key := range []string{access.FinanceFeeRead, access.OrderPermission(access.OrderBusinessType(o.BusinessType), access.OrderFeeRead), access.OrderPermission(access.OrderBusinessType(o.BusinessType), access.OrderLock)} {
 		yes, err := hasRealtimeFeePermission(ctx, client, o.OrganizationID, p.UserID, key, false)
 		if err != nil {
@@ -149,11 +152,14 @@ func feeReviewPreviewToken(o *ent.Order, fingerprint string) string {
 	return biz.FeeReviewHash([]byte(fmt.Sprintf("fee-review-v1|%s|%d|%d|%v|%s", o.ID, o.FeeContentVersion, o.FeeReviewVersion, o.CurrentFeeReviewEventID, fingerprint)))
 }
 func (r *orderFeeReviewRepo) Get(ctx context.Context, p *biz.Principal, id uuid.UUID) (*biz.OrderFeeReview, error) {
+	if !p.CanOperateBusiness() || p.UserID == uuid.Nil {
+		return nil, biz.ErrFeeReviewForbidden
+	}
 	client, err := r.data.client(ctx)
 	if err != nil {
 		return nil, err
 	}
-	o, err := client.Order.Get(ctx, id)
+	o, err := client.Order.Query().Where(orderent.IDEQ(id), orderent.OrganizationIDEQ(p.Organization.ID)).Only(ctx)
 	if err != nil {
 		return nil, mapEntError(err, biz.ErrOrderNotFound, nil)
 	}

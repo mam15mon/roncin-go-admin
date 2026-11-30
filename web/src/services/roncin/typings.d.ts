@@ -2281,6 +2281,8 @@ declare namespace API {
     /** fallback_used 表示主源失败后启用了备选源（非静默兜底，前端需展示）。 */
     fallbackUsed?: boolean;
     rows?: ExchangeRateSyncPreviewRow[];
+    /** 已启用但报价源未提供有效报价的币种。 */
+    missingCurrencies?: string[];
   };
 
   type ExchangeRateSyncPreviewRow = {
@@ -2579,6 +2581,8 @@ declare namespace API {
     masterNo?: string;
     /** 只读计算字段：本币不含税金额，口径同 OrderFee.base_currency_net_amount。 */
     baseCurrencyNetAmount?: string;
+    /** 海运 HBL / 空运 HAWB；直单无分单号。 */
+    houseNo?: string;
   };
 
   type FeeLedgerOrderDetail = {
@@ -8555,6 +8559,8 @@ declare namespace API {
     target: number;
     /** rows 为财务终审（含微调）后的牌价行；同周重复发布执行幂等覆盖更新。 */
     rows: SyncExchangeRateRow[];
+    /** 抓取预览所属自然周的业务周一（Asia/Shanghai，YYYY-MM-DD）。 */
+    targetWeekStart: string;
   };
 
   type SyncExchangeRatesResponse = {

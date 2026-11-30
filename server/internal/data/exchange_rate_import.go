@@ -92,25 +92,11 @@ func (r *exchangeRateRepo) ConfirmImport(ctx context.Context, organizationID, ow
 	if !preview.ExpiresAt.After(now) {
 		return nil, biz.ErrExchangeRateImportExpired
 	}
-	rows, err := exchangeRateImportRowsFromJSON(preview.Rows)
-	if err != nil {
-		return nil, err
-	}
-	// 导入按所属公司落地（汇率完全下沉分公司，公共基线写入入口已移除）；
-	// 与页面写入、牌价同步共用公司作用域级 advisory 锁。
-	lockKey := "exchange-rate-weekly:" + organizationID.String()
-	connection, err := r.data.sqlDB.Conn(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer connection.Close()
-	if _, err = connection.ExecContext(ctx, "SELECT pg_advisory_lock(hashtext($1))", lockKey); err != nil {
-		return nil, err
-	}
-	defer connection.ExecContext(context.Background(), "SELECT pg_advisory_unlock(hashtext($1))", lockKey)
-
 	var updated *ent.ExchangeRateImportBatch
 	err = r.data.WithTx(ctx, func(tx *ent.Tx) error {
+		if err := lockWeeklyExchangeRates(ctx, tx, ownerOrganizationID); err != nil {
+			return err
+		}
 		current, queryErr := tx.ExchangeRateImportBatch.Query().Where(importent.IDEQ(preview.ID), importent.OrganizationIDEQ(organizationID)).ForUpdate().Only(ctx)
 		if queryErr != nil {
 			return queryErr
@@ -135,7 +121,7 @@ func (r *exchangeRateRepo) ConfirmImport(ctx context.Context, organizationID, ow
 		if idempotencyUsed {
 			return biz.ErrExchangeRateImportIdempotencyConflict
 		}
-		rows, queryErr = exchangeRateImportRowsFromJSON(current.Rows)
+		rows, queryErr := exchangeRateImportRowsFromJSON(current.Rows)
 		if queryErr != nil {
 			return queryErr
 		}
@@ -147,7 +133,6 @@ func (r *exchangeRateRepo) ConfirmImport(ctx context.Context, organizationID, ow
 		}
 		// 行归属恒为调用公司（服务端从 principal 解析所属公司，不写 NULL 基线行）；
 		// 同周重复导入按幂等 Upsert 覆盖更新，不抛唯一键冲突。
-		organizationScope := &organizationID
 		for _, row := range rows {
 			arRate, arErr := decimal.NewFromString(row.ARRate)
 			apRate, apErr := decimal.NewFromString(row.APRate)
@@ -156,7 +141,7 @@ func (r *exchangeRateRepo) ConfirmImport(ctx context.Context, organizationID, ow
 				return biz.ErrExchangeRateImportStale
 			}
 			if _, saveErr := upsertWeeklyExchangeRate(ctx, tx, &biz.ExchangeRateSetting{
-				ID: row.SettingID, OrganizationID: organizationScope,
+				ID: row.SettingID, OrganizationID: &ownerOrganizationID,
 				FromCurrency: row.FromCurrency, ToCurrency: row.ToCurrency,
 				EffectiveFrom: row.EffectiveFrom, EffectiveTo: row.EffectiveTo,
 				ARRate: &arRate, APRate: &apRate, Rate: rate,

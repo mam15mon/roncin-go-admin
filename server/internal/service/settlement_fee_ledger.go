@@ -116,6 +116,9 @@ func feeLedgerItemToAPI(item *biz.FeeLedgerItem) *v1.FeeLedgerItem {
 		v := fee.CorrectionRequestID.String()
 		result.CorrectionRequestId = &v
 	}
+	if fee.OrderHouseNo != "" {
+		result.HouseNo = &fee.OrderHouseNo
+	}
 	if item.BillNo != "" {
 		result.BillNo = &item.BillNo
 	}

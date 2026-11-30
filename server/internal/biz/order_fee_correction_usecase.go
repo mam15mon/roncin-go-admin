@@ -97,8 +97,16 @@ func (uc *OrderFeeCorrectionUsecase) Submit(ctx context.Context, p *Principal, o
 			if after.FeeNameOverride != nil {
 				after.FeeName = *after.FeeNameOverride
 			}
+			catalogTaxRate := after.TaxRate
 			if after.TaxRateOverride != nil {
 				after.TaxRate = after.TaxRateOverride
+			} else if r.Before != nil && uuidPointersEqual(r.Before.FeeSettingID, after.FeeSettingID) && r.Before.TaxRate != nil {
+				after.TaxRate = r.Before.TaxRate
+			}
+			if OrderFeeCorrectionTaxRateChanged(r.Before, after, catalogTaxRate) {
+				if err = uc.repo.Authorize(txCtx, p, org, order, "tax_rate"); err != nil {
+					return err
+				}
 			}
 			if err = uc.fee.resolveExchangeRate(txCtx, org, order, after, override, current); err != nil {
 				return err

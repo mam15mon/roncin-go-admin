@@ -52,6 +52,7 @@ type OrderFeeServiceHTTPServer interface {
 	BulkUpdateOrderFees(context.Context, *BulkUpdateOrderFeesRequest) (*BulkUpdateOrderFeesResponse, error)
 	CreateOrderFeeCorrection(context.Context, *CreateOrderFeeCorrectionRequest) (*CreateOrderFeeCorrectionResponse, error)
 	GetOrderFeeCorrectionRequest(context.Context, *GetOrderFeeCorrectionRequestRequest) (*GetOrderFeeCorrectionRequestResponse, error)
+	// GetOrderFeeReview GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。
 	GetOrderFeeReview(context.Context, *GetOrderFeeReviewRequest) (*GetOrderFeeReviewResponse, error)
 	// ListFeeOptions ListFeeOptions 获取费用录入所需的费用设置、计费单位、结算单位和币种候选项。
 	ListFeeOptions(context.Context, *ListFeeOptionsRequest) (*ListFeeOptionsResponse, error)
@@ -564,6 +565,7 @@ type OrderFeeServiceHTTPClient interface {
 	BulkUpdateOrderFees(ctx context.Context, req *BulkUpdateOrderFeesRequest, opts ...http.CallOption) (rsp *BulkUpdateOrderFeesResponse, err error)
 	CreateOrderFeeCorrection(ctx context.Context, req *CreateOrderFeeCorrectionRequest, opts ...http.CallOption) (rsp *CreateOrderFeeCorrectionResponse, err error)
 	GetOrderFeeCorrectionRequest(ctx context.Context, req *GetOrderFeeCorrectionRequestRequest, opts ...http.CallOption) (rsp *GetOrderFeeCorrectionRequestResponse, err error)
+	// GetOrderFeeReview GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。
 	GetOrderFeeReview(ctx context.Context, req *GetOrderFeeReviewRequest, opts ...http.CallOption) (rsp *GetOrderFeeReviewResponse, err error)
 	// ListFeeOptions ListFeeOptions 获取费用录入所需的费用设置、计费单位、结算单位和币种候选项。
 	ListFeeOptions(ctx context.Context, req *ListFeeOptionsRequest, opts ...http.CallOption) (rsp *ListFeeOptionsResponse, err error)
@@ -714,6 +716,7 @@ func (c *OrderFeeServiceHTTPClientImpl) GetOrderFeeCorrectionRequest(ctx context
 	return &out, nil
 }
 
+// GetOrderFeeReview GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。
 func (c *OrderFeeServiceHTTPClientImpl) GetOrderFeeReview(ctx context.Context, in *GetOrderFeeReviewRequest, opts ...http.CallOption) (*GetOrderFeeReviewResponse, error) {
 	var out GetOrderFeeReviewResponse
 	pattern := "/api/v1/orders/{order_id}/fee-review"

@@ -78,6 +78,28 @@ func TestNormalizeExchangeRateImportRowsRequiresDualRates(t *testing.T) {
 	}
 }
 
+func TestNormalizeExchangeRateImportRowsRejectsExplicitInvalidBaseline(t *testing.T) {
+	for _, rate := range []string{"0", "-1", "7.12345", "7.12340"} {
+		t.Run(rate, func(t *testing.T) {
+			rows := normalizeExchangeRateImportRows([]*ExchangeRateImportRow{{
+				RowNumber: 12, FromCurrency: "USD", ToCurrency: "CNY",
+				ARRate: "7.3", APRate: "7.1", Rate: rate, EffectiveFrom: "2026-08-27 09:30:01",
+			}}, "CNY")
+			row := rows[0]
+			if row.Status != ExchangeRateImportRowInvalid || row.RowNumber != 12 || row.Rate != rate || !strings.Contains(strings.Join(row.Errors, " "), "基准汇率") {
+				t.Fatalf("显式非法基准汇率应保留原输入并报告出错行，实际 %+v", row)
+			}
+		})
+	}
+	rows := normalizeExchangeRateImportRows([]*ExchangeRateImportRow{{
+		RowNumber: 12, FromCurrency: "USD", ToCurrency: "CNY",
+		ARRate: "7.3", APRate: "7.1", Rate: " ", EffectiveFrom: "2026-08-27 09:30:01",
+	}}, "CNY")
+	if row := rows[0]; row.Status != ExchangeRateImportRowValid || row.Rate != "7.20000000" {
+		t.Fatalf("空基准汇率应取买卖中间价，实际 %+v", row)
+	}
+}
+
 func TestNormalizeExchangeRateImportRowsRejectsWrongBaseCurrency(t *testing.T) {
 	rows := normalizeExchangeRateImportRows([]*ExchangeRateImportRow{{
 		RowNumber: 2, FromCurrency: "USD", ToCurrency: "EUR",

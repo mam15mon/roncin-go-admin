@@ -2,7 +2,6 @@ package data
 
 import (
 	"context"
-	"fmt"
 	"sort"
 	"strings"
 	"time"
@@ -125,19 +124,6 @@ func (r *exchangeRateRepo) UpsertWeeklyBatch(ctx context.Context, source string,
 			return nil, err
 		}
 	}
-	// 公司作用域级 advisory 锁：同一公司的周写入串行化，避免并发 Upsert 与唯一
-	// 索引冲突竞争。
-	lockKey := fmt.Sprintf("exchange-rate-weekly:%s", scopeID)
-	connection, err := r.data.sqlDB.Conn(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer connection.Close()
-	if _, err = connection.ExecContext(ctx, "SELECT pg_advisory_lock(hashtext($1))", lockKey); err != nil {
-		return nil, err
-	}
-	defer connection.ExecContext(context.Background(), "SELECT pg_advisory_unlock(hashtext($1))", lockKey)
-
 	// 固定加锁顺序：按货币对排序后逐行 ForUpdate，防止死锁。
 	ordered := append([]*biz.ExchangeRateSetting(nil), inputs...)
 	sort.Slice(ordered, func(i, j int) bool {
@@ -148,8 +134,10 @@ func (r *exchangeRateRepo) UpsertWeeklyBatch(ctx context.Context, source string,
 		return left.ToCurrency < right.ToCurrency
 	})
 	saved := make([]*ent.ExchangeRateSetting, 0, len(ordered))
-	err = r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		saved = saved[:0]
+	err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
+		if err := lockWeeklyExchangeRates(ctx, tx, scopeID); err != nil {
+			return err
+		}
 		for _, input := range ordered {
 			item, err := upsertWeeklyExchangeRate(ctx, tx, input, source)
 			if err != nil {
@@ -171,6 +159,12 @@ func (r *exchangeRateRepo) UpsertWeeklyBatch(ctx context.Context, source string,
 		result = append(result, converted)
 	}
 	return result, nil
+}
+
+// lockWeeklyExchangeRates 在写入所在事务连接上串行化同公司周汇率写入与确认导入。
+func lockWeeklyExchangeRates(ctx context.Context, tx *ent.Tx, organizationID uuid.UUID) error {
+	_, err := tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", "exchange-rate-weekly:"+organizationID.String())
+	return err
 }
 
 // upsertWeeklyExchangeRate 在事务内按（公司, 货币对, 当周周一）命中即覆盖更新，

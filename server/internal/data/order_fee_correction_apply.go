@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"github.com/google/uuid"
+	"github.com/roncin/roncin-go-admin/server/internal/access"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	feeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
 	correctionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfeecorrectionrequest"
+	"github.com/shopspring/decimal"
 )
 
 func createCorrectionFee(ctx context.Context, client *ent.Client, fee *biz.OrderFee) error {
@@ -69,6 +71,21 @@ func (r *orderFeeCorrectionRepo) Apply(ctx context.Context, request *biz.OrderFe
 	if err != nil {
 		return err
 	}
+	// 批准写入之前复核实际批准人的专属授权，不能用订单审核锁权限替代改税权限。
+	if request.After != nil && request.After.TaxRateOverride != nil {
+		if request.SourceFeeID == nil {
+			if request.After.FeeSettingID == nil || request.After.BillingUnitID == nil {
+				return biz.ErrFeeCorrectionInvalid
+			}
+			catalog, err := (&orderFeeRepo{data: r.data}).ResolveCatalog(ctx, request.OrganizationID, request.OrderID, *request.After.FeeSettingID, *request.After.BillingUnitID, false)
+			if err != nil {
+				return err
+			}
+			if err := requireCorrectionTaxRatePermission(ctx, client, request, nil, &catalog.TaxRate, actor); err != nil {
+				return err
+			}
+		}
+	}
 	if request.SourceFeeID != nil {
 		source, err := client.OrderFee.Query().Where(feeent.IDEQ(*request.SourceFeeID), feeent.OrderIDEQ(request.OrderID)).WithSettlementParty().WithFinanceBillLines(effectiveBillLineFilter).ForUpdate().Only(ctx)
 		if err != nil {
@@ -79,6 +96,13 @@ func (r *orderFeeCorrectionRepo) Apply(ctx context.Context, request *biz.OrderFe
 		}
 		if len(source.Edges.FinanceBillLines) > 0 {
 			return biz.ErrOrderFeeBillOccupied
+		}
+		before, err := orderFeeToBiz(source)
+		if err != nil {
+			return err
+		}
+		if err := requireCorrectionTaxRatePermission(ctx, client, request, before, nil, actor); err != nil {
+			return err
 		}
 		occupied := false
 		if _, err = client.OrderFee.UpdateOne(source).SetSupersededByRequestID(request.ID).SetAccountingRequired(occupied).SetVersion(source.Version + 1).Save(ctx); err != nil {
@@ -119,4 +143,18 @@ func (r *orderFeeCorrectionRepo) Apply(ctx context.Context, request *biz.OrderFe
 		return err
 	}
 	return client.OrderFeeCorrectionRequest.Update().Where(correctionent.IDEQ(request.ID)).SetApprovalResultSnapshot(payload).Exec(ctx)
+}
+
+func requireCorrectionTaxRatePermission(ctx context.Context, client *ent.Client, request *biz.OrderFeeCorrectionRequest, before *biz.OrderFee, catalogTaxRate *decimal.Decimal, actor uuid.UUID) error {
+	if !biz.OrderFeeCorrectionTaxRateChanged(before, request.After, catalogTaxRate) {
+		return nil
+	}
+	allowed, err := hasRealtimeFeePermission(ctx, client, request.OrganizationID, actor, access.FinanceOrderFeeTaxRateEdit, false)
+	if err != nil {
+		return err
+	}
+	if !allowed {
+		return biz.ErrOrderFeeTaxRateForbidden
+	}
+	return nil
 }

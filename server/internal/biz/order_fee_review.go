@@ -154,5 +154,11 @@ func NewOrderFeeReviewUsecase(repo OrderFeeReviewRepo) *OrderFeeReviewUsecase {
 	return &OrderFeeReviewUsecase{repo: repo}
 }
 func (u *OrderFeeReviewUsecase) Get(ctx context.Context, p *Principal, id uuid.UUID) (*OrderFeeReview, error) {
+	if !p.CanOperateBusiness() || p.UserID == uuid.Nil {
+		return nil, ErrFeeReviewForbidden
+	}
+	if id == uuid.Nil {
+		return nil, ErrFeeReviewInvalid
+	}
 	return u.repo.Get(ctx, p, id)
 }

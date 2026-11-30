@@ -305,6 +305,8 @@ message FeeLedgerItem {
   string master_no = 48;
   // 只读计算字段：本币不含税金额，口径同 OrderFee.base_currency_net_amount。
   string base_currency_net_amount = 49;
+  // 海运 HBL / 空运 HAWB；直单无分单号。
+  optional string house_no = 50;
   reserved 32 to 33;
 }
 

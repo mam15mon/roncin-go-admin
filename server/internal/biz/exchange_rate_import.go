@@ -180,14 +180,9 @@ func normalizeExchangeRateImportRows(input []*ExchangeRateImportRow, baseCurrenc
 		if apErr != nil {
 			row.Errors = appendUniqueStrings(row.Errors, "应付汇率（现汇卖出价）格式不合法")
 		}
-		rate := decimal.Zero
-		if row.Rate != "" {
-			parsed, rateErr := decimal.NewFromString(row.Rate)
-			if rateErr != nil {
-				row.Errors = appendUniqueStrings(row.Errors, "基准汇率格式不合法")
-			} else {
-				rate = parsed
-			}
+		rate, rateErr := ParseExchangeRateBaseline(row.Rate)
+		if rateErr != nil {
+			row.Errors = appendUniqueStrings(row.Errors, errors.FromError(rateErr).Message)
 		}
 		if row.EffectiveFrom == "" {
 			row.Errors = appendUniqueStrings(row.Errors, "生效开始时间格式不合法")
@@ -195,8 +190,11 @@ func normalizeExchangeRateImportRows(input []*ExchangeRateImportRow, baseCurrenc
 		if row.ToCurrency != baseCurrency {
 			row.Errors = appendUniqueStrings(row.Errors, "本币必须是当前组织本币 "+baseCurrency)
 		}
-		if arErr == nil && apErr == nil && row.EffectiveFrom != "" {
-			setting := &ExchangeRateSetting{FromCurrency: row.FromCurrency, ToCurrency: row.ToCurrency, EffectiveFrom: row.EffectiveFrom, EffectiveTo: row.EffectiveTo, ARRate: &arRate, APRate: &apRate, Rate: rate}
+		if arErr == nil && apErr == nil && rateErr == nil && row.EffectiveFrom != "" {
+			setting := &ExchangeRateSetting{FromCurrency: row.FromCurrency, ToCurrency: row.ToCurrency, EffectiveFrom: row.EffectiveFrom, EffectiveTo: row.EffectiveTo, ARRate: &arRate, APRate: &apRate}
+			if rate != nil {
+				setting.Rate = *rate
+			}
 			if normalized, err := normalizeExchangeRateSetting(setting); err != nil {
 				row.Errors = appendUniqueStrings(row.Errors, "汇率字段或生效周不合法")
 			} else {

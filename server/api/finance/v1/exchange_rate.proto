@@ -280,6 +280,8 @@ message ExchangeRateSyncPreview {
   // fallback_used 表示主源失败后启用了备选源（非静默兜底，前端需展示）。
   bool fallback_used = 6;
   repeated ExchangeRateSyncPreviewRow rows = 7;
+  // 已启用但报价源未提供有效报价的币种。
+  repeated string missing_currencies = 8;
 }
 
 message FetchExchangeRatesResponse {
@@ -294,6 +296,8 @@ message SyncExchangeRatesRequest {
   ExchangeRateSyncTarget target = 1 [(google.api.field_behavior) = REQUIRED];
   // rows 为财务终审（含微调）后的牌价行；同周重复发布执行幂等覆盖更新。
   repeated SyncExchangeRateRow rows = 2 [(google.api.field_behavior) = REQUIRED];
+  // 抓取预览所属自然周的业务周一（Asia/Shanghai，YYYY-MM-DD）。
+  string target_week_start = 3 [(google.api.field_behavior) = REQUIRED];
 }
 
 message SyncExchangeRateRow {

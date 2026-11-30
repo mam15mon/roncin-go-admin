@@ -53,6 +53,9 @@ func (s *OrderFeeService) getFeeReview(ctx context.Context, orderID string) (*v1
 	if err != nil {
 		return nil, err
 	}
+	if !p.CanOperateBusiness() {
+		return nil, biz.ErrFeeReviewForbidden
+	}
 	id, err := uuid.Parse(orderID)
 	if err != nil {
 		return nil, biz.ErrFeeReviewInvalid

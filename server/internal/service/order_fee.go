@@ -102,7 +102,12 @@ func (s *OrderFeeService) ResolveFeeExchangeRate(ctx context.Context, request *v
 	if err != nil {
 		return nil, err
 	}
-	return ok(ctx, &v1.ResolveFeeExchangeRateResponse{ExchangeRate: resolved.Rate.StringFixed(8), ExchangeRateSource: resolved.Source, ExchangeRateDate: resolved.Date}), nil
+	response := &v1.ResolveFeeExchangeRateResponse{ExchangeRate: resolved.Rate.StringFixed(8), ExchangeRateSource: resolved.Source, ExchangeRateDate: resolved.Date}
+	if resolved.SettingID != nil {
+		id := resolved.SettingID.String()
+		response.ExchangeRateSettingId = &id
+	}
+	return ok(ctx, response), nil
 }
 
 func (s *OrderFeeService) AddFee(ctx context.Context, request *v1.AddFeeRequest) (*v1.AddFeeResponse, error) {

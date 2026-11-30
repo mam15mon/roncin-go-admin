@@ -65,7 +65,7 @@ func buildExchangeRateImportTemplate() ([]byte, error) {
 		{"填写规则", "生效开始时间精确到秒，格式为 YYYY-MM-DD HH:mm:ss，按 Asia/Shanghai 解释；任选目标自然周内时刻，服务端自动归一化为该自然周（周一 00:00:00 至周日 23:59:59）。"},
 		{"应收汇率", "现汇买入价口径：客户账单（AR）外币折本币收款使用，最多 4 位小数且必须大于 0。"},
 		{"应付汇率", "现汇卖出价口径：供应商账单（AP）外币折本币付款使用，最多 4 位小数且必须大于 0。"},
-		{"基准汇率", "中行折算价口径（可空）：内部综合审计与报表基准；留空按应收/应付中间价记录。"},
+		{"基准汇率", "中行折算价口径（可空）：填写时必须大于 0 且最多 4 位小数；留空按应收/应付中间价记录。"},
 		{"导入策略", "整批导入：任一行错误或文件内同周重复时不能确认；与现有同周汇率重复时执行覆盖更新。"},
 		{"最大行数", biz.ExchangeRateImportMaxRows},
 	}
@@ -146,6 +146,12 @@ func parseExchangeRateImportWorkbook(fileName string, content []byte) (biz.Previ
 				values[index] = strings.TrimSpace(columns[index])
 			}
 		}
+		// 读基准汇率原值，避免单元格显示格式隐藏多余的小数位。
+		baseline, cellErr := file.GetCellValue(exchangeRateImportSheet, "E"+strconv.Itoa(rowNumber), excelize.Options{RawCellValue: true})
+		if cellErr != nil {
+			return biz.PreviewExchangeRateImportInput{}, biz.ErrExchangeRateImportFileInvalid
+		}
+		values[4] = strings.TrimSpace(baseline)
 		rows = append(rows, &biz.ExchangeRateImportRow{RowNumber: rowNumber, FromCurrency: values[0], ToCurrency: values[1], ARRate: values[2], APRate: values[3], Rate: values[4], EffectiveFrom: values[5], Errors: []string{}})
 	}
 	if err = iterator.Error(); err != nil {

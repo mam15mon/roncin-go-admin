@@ -83,12 +83,21 @@ func TestParseExchangeRateImportWorkbook(t *testing.T) {
 	if err != nil {
 		t.Fatalf("打开模板失败: %v", err)
 	}
-	values := []any{"USD", "CNY", "7.30000000", "7.10000000", "7.20000000", "2026-08-27 09:30:01"}
+	values := []any{"USD", "CNY", "7.30000000", "7.10000000", 7.20001, "2026-08-27 09:30:01"}
 	for index, value := range values {
 		cell, _ := excelize.CoordinatesToCellName(index+1, 2)
 		if err = file.SetCellValue(exchangeRateImportSheet, cell, value); err != nil {
 			t.Fatalf("写测试数据失败: %v", err)
 		}
+	}
+	// 工作簿显示四位小数，仍应把超精度原值交给导入校验。
+	baselineDisplayFormat := "0.0000"
+	baselineStyle, err := file.NewStyle(&excelize.Style{CustomNumFmt: &baselineDisplayFormat})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = file.SetCellStyle(exchangeRateImportSheet, "E2", "E2", baselineStyle); err != nil {
+		t.Fatal(err)
 	}
 	buffer, err := file.WriteToBuffer()
 	_ = file.Close()
@@ -101,6 +110,9 @@ func TestParseExchangeRateImportWorkbook(t *testing.T) {
 	}
 	if input.TemplateVersion != biz.ExchangeRateImportTemplateVersion || len(input.Rows) != 1 || input.Rows[0].RowNumber != 2 || input.Rows[0].EffectiveFrom != "2026-08-27 09:30:01" || input.Rows[0].ARRate != "7.30000000" || input.Rows[0].APRate != "7.10000000" {
 		t.Fatalf("工作簿解析结果不正确: %#v", input)
+	}
+	if input.Rows[0].Rate != "7.20001" {
+		t.Fatalf("基准汇率必须按原始精度校验，实际 %s", input.Rows[0].Rate)
 	}
 }
 

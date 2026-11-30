@@ -18,8 +18,11 @@ import (
 // newCorrectionTestUsecase 使用真实授权与提成适配器，不以空实现跳过共享事务。
 func newCorrectionTestUsecase(t *testing.T, f *feeSupplementPostgresFixture) *biz.OrderFeeCorrectionUsecase {
 	t.Helper()
+	keys := []string{access.FinanceOrderFeeTaxRateEdit}
 	for _, op := range []access.OrderOperation{access.OrderRead, access.OrderUpdate, access.OrderFeeCreate, access.OrderFeeUpdate, access.OrderFeeDelete, access.OrderFeeRead} {
-		key := access.OrderPermission(access.OrderBusinessType("SI"), op)
+		keys = append(keys, access.OrderPermission(access.OrderBusinessType("SI"), op))
+	}
+	for _, key := range keys {
 		p, err := f.data.db.Permission.Query().Where(permissionent.KeyEQ(key)).First(f.ctx)
 		if ent.IsNotFound(err) {
 			p, err = f.data.db.Permission.Create().SetKey(key).SetName(key).SetDescription("费用更正测试").SetGroup("order").Save(f.ctx)

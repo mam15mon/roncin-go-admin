@@ -97,6 +97,20 @@ type OrderFeeCorrectionPreview struct {
 	PreviewToken         string
 	FinancialFingerprint string
 }
+
+// OrderFeeCorrectionTaxRateChanged 与普通录费/改费一致：仅显式税率与新增目录税率
+// 或原费用税率不同才要求专属授权；目录自然变化不视为手工改税。
+func OrderFeeCorrectionTaxRateChanged(before, after *OrderFee, catalogTaxRate *decimal.Decimal) bool {
+	if after == nil || after.TaxRateOverride == nil {
+		return false
+	}
+	baseline := catalogTaxRate
+	if before != nil {
+		baseline = before.TaxRate
+	}
+	return explicitOrderFeeTaxRateChange(after.TaxRateOverride, baseline)
+}
+
 type OrderFeeCorrectionRepo interface {
 	Authorize(context.Context, *Principal, uuid.UUID, uuid.UUID, string) error
 	LockOrder(context.Context, uuid.UUID, uuid.UUID) (*OrderFeeSupplementLockEvidence, error)

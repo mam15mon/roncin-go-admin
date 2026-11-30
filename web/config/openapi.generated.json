@@ -10010,6 +10010,7 @@
         "tags": [
           "OrderFeeService"
         ],
+        "description": "GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。",
         "operationId": "OrderFeeService_GetOrderFeeReview",
         "parameters": [
           {
@@ -18893,6 +18894,13 @@
             "items": {
               "$ref": "#/components/schemas/finance.v1.ExchangeRateSyncPreviewRow"
             }
+          },
+          "missingCurrencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "已启用但报价源未提供有效报价的币种。"
           }
         }
       },
@@ -19244,6 +19252,10 @@
           "baseCurrencyNetAmount": {
             "type": "string",
             "description": "只读计算字段：本币不含税金额，口径同 OrderFee.base_currency_net_amount。"
+          },
+          "houseNo": {
+            "type": "string",
+            "description": "海运 HBL / 空运 HAWB；直单无分单号。"
           }
         }
       },
@@ -22770,7 +22782,8 @@
       "finance.v1.SyncExchangeRatesRequest": {
         "required": [
           "target",
-          "rows"
+          "rows",
+          "targetWeekStart"
         ],
         "type": "object",
         "properties": {
@@ -22784,6 +22797,10 @@
               "$ref": "#/components/schemas/finance.v1.SyncExchangeRateRow"
             },
             "description": "rows 为财务终审（含微调）后的牌价行；同周重复发布执行幂等覆盖更新。"
+          },
+          "targetWeekStart": {
+            "type": "string",
+            "description": "抓取预览所属自然周的业务周一（Asia/Shanghai，YYYY-MM-DD）。"
           }
         }
       },

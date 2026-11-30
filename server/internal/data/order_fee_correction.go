@@ -50,6 +50,11 @@ func (r *orderFeeCorrectionRepo) Authorize(ctx context.Context, p *biz.Principal
 	}
 	var allowed bool
 	switch action {
+	case "tax_rate":
+		allowed, err = hasRealtimeFeePermission(ctx, client, org, p.UserID, access.FinanceOrderFeeTaxRateEdit, false)
+		if err == nil && !allowed {
+			return biz.ErrOrderFeeTaxRateForbidden
+		}
 	case "approve":
 		allowed, err = hasOrderReviewPermission(ctx, client, org, o.ID, p.UserID, false)
 	case "submit:ADD", "submit:REPLACE", "submit:VOID":

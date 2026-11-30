@@ -203,7 +203,7 @@ export async function orderFeeServicePreviewFeeQuantity(
   );
 }
 
-/** 此处后端没有提供注释 GET /api/v1/orders/${param0}/fee-review */
+/** GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。 GET /api/v1/orders/${param0}/fee-review */
 export async function orderFeeServiceGetOrderFeeReview(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
   params: API.OrderFeeServiceGetOrderFeeReviewParams,

@@ -34,9 +34,10 @@ import {
   toTableRequest,
 } from '@/utils/api';
 import { isPositiveExactDecimal } from '@/utils/decimal';
-import { formatDate, trimDecimal } from '@/utils/format';
+import { trimDecimal } from '@/utils/format';
 import { ExchangeRateImportModal } from './ExchangeRateImportModal';
 import { ExchangeRateSyncModal } from './ExchangeRateSyncModal';
+import { exchangeRateWeekRange } from './exchangeRateBusinessDate';
 import { downloadExchangeRateImportTemplate } from './exchangeRateTemplate';
 
 const exchangeRatePattern = /^(0|[1-9][0-9]{0,9})(\.[0-9]{1,4})?$/;
@@ -50,13 +51,16 @@ type ExchangeRateFormValues = {
   rate?: string;
 };
 
-const rateRule =
+export const rateRule =
   (label: string, required: boolean) => async (_: unknown, value?: string) => {
     if (!value) {
       if (required) throw new Error(`请输入${label}`);
       return;
     }
-    if (!isPositiveExactDecimal(value, exchangeRatePattern)) {
+    if (
+      !isPositiveExactDecimal(value, exchangeRatePattern) ||
+      Number(value) <= 0
+    ) {
       throw new Error(`${label}必须大于 0，最多 10 位整数、4 位小数`);
     }
   };
@@ -171,7 +175,7 @@ export function ExchangeRatesPanel() {
       dataIndex: 'effectiveFrom',
       width: 200,
       render: (_, record) =>
-        `${formatDate(record.effectiveFrom, 'date')} ~ ${formatDate(record.effectiveTo, 'date')}`,
+        exchangeRateWeekRange(record.effectiveFrom, record.effectiveTo),
     },
     {
       title: '状态',

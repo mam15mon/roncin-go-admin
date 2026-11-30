@@ -9,6 +9,16 @@ const serviceMocks = vi.hoisted(() => ({
   fetchExchangeRates: vi.fn(),
   syncExchangeRates: vi.fn(),
 }));
+vi.mock('@/app/AppProvider', () => ({
+  useInitialState: () => ({
+    initialState: {
+      currentUser: {
+        id: 'user-1',
+        currentOrganization: { id: 'company-1', kind: 2 },
+      },
+    },
+  }),
+}));
 
 vi.mock('@/services/roncin/exchangeRateService', () => ({
   exchangeRateServiceFetchExchangeRates: serviceMocks.fetchExchangeRates,
@@ -178,16 +188,22 @@ describe('ExchangeRateSyncModal', () => {
     await waitFor(() => {
       expect(serviceMocks.syncExchangeRates).toHaveBeenCalledTimes(1);
     });
-    expect(serviceMocks.syncExchangeRates).toHaveBeenCalledWith({
-      target: 1,
-      rows: expect.arrayContaining([
-        expect.objectContaining({ fromCurrency: 'USD', arRate: '6.8' }),
-        expect.objectContaining({ fromCurrency: 'EUR', arRate: '7.8460' }),
-      ]),
-    });
+    expect(serviceMocks.syncExchangeRates).toHaveBeenCalledWith(
+      {
+        target: 1,
+        targetWeekStart: '2026-09-14',
+        rows: expect.arrayContaining([
+          expect.objectContaining({ fromCurrency: 'USD', arRate: '6.8' }),
+          expect.objectContaining({ fromCurrency: 'EUR', arRate: '7.8460' }),
+        ]),
+      },
+      { skipErrorHandler: true },
+    );
     // 验证 localStorage 记忆了微调
     expect(
-      localStorage.getItem('roncin_exchange_rate_last_markups'),
+      localStorage.getItem(
+        'roncin:exchange-rate-markups:v1:user-1:company-1:CNY',
+      ),
     ).toBeTruthy();
   });
 

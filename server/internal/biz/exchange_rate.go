@@ -31,6 +31,7 @@ var (
 	ErrExchangeRatePermissionDenied    = errors.Forbidden("EXCHANGE_RATE_PERMISSION_DENIED", "无权维护当前公司汇率")
 	ErrExchangeRateQuoteUnavailable    = errors.BadRequest("EXCHANGE_RATE_QUOTE_UNAVAILABLE", "外汇牌价抓取失败，请稍后重试或手工录入汇率")
 	ErrExchangeRateSyncTargetInvalid   = errors.BadRequest("EXCHANGE_RATE_SYNC_TARGET_INVALID", "汇率同步目标周不合法")
+	ErrExchangeRateSyncWeekChanged     = errors.Conflict("EXCHANGE_RATE_SYNC_WEEK_CHANGED", "汇率同步目标周已变更，请重新抓取牌价后发布")
 	ErrExchangeRateSyncRowsInvalid     = errors.BadRequest("EXCHANGE_RATE_SYNC_ROWS_INVALID", "汇率同步数据不合法")
 	ErrExchangeRateSyncRowsEmpty       = errors.BadRequest("EXCHANGE_RATE_SYNC_ROWS_EMPTY", "汇率同步数据为空")
 )
@@ -336,13 +337,14 @@ func (uc *ExchangeRateUsecase) BaseCurrency(ctx context.Context, organizationID 
 // ExchangeRateSyncPreview 是一键同步的抓取预览：来源与换算路径明示，财务微调并
 // 终审「确认发布」后才批量入库。
 type ExchangeRateSyncPreview struct {
-	Target        ExchangeRateSyncTarget
-	BaseCurrency  string
-	EffectiveFrom string
-	EffectiveTo   string
-	Source        string
-	FallbackUsed  bool
-	Rows          []*ExchangeRateSyncPreviewRow
+	Target            ExchangeRateSyncTarget
+	BaseCurrency      string
+	EffectiveFrom     string
+	EffectiveTo       string
+	Source            string
+	FallbackUsed      bool
+	Rows              []*ExchangeRateSyncPreviewRow
+	MissingCurrencies []string
 }
 
 type ExchangeRateSyncPreviewRow struct {
@@ -358,7 +360,7 @@ type ExchangeRateSyncRow struct {
 	FromCurrency string
 	ARRate       decimal.Decimal
 	APRate       decimal.Decimal
-	Rate         decimal.Decimal
+	Rate         *decimal.Decimal
 }
 
 // FetchExchangeRates 按当前组织本币路由数据源抓取目标周牌价，返回结构化预览，
@@ -369,7 +371,8 @@ func (uc *ExchangeRateUsecase) FetchExchangeRates(ctx context.Context, organizat
 	if uc == nil || uc.repo == nil || uc.quoteProvider == nil || organizationID == uuid.Nil {
 		return nil, ErrExchangeRateInvalidArgument
 	}
-	from, to, valid := ExchangeRateSyncWeekWindow(target, uc.now())
+	now := uc.now()
+	from, to, valid := ExchangeRateSyncWeekWindow(target, now)
 	if !valid {
 		return nil, ErrExchangeRateSyncTargetInvalid
 	}
@@ -395,7 +398,7 @@ func (uc *ExchangeRateUsecase) FetchExchangeRates(ctx context.Context, organizat
 	}
 	var targetDate string
 	mondayDate := from.Format("2006-01-02")
-	if !from.After(uc.now()) {
+	if !from.After(now) {
 		targetDate = mondayDate
 	}
 	var quotes *ExchangeRateQuoteSet
@@ -407,10 +410,15 @@ func (uc *ExchangeRateUsecase) FetchExchangeRates(ctx context.Context, organizat
 	if err != nil {
 		return nil, err
 	}
+	if quotes == nil {
+		return nil, ErrExchangeRateQuoteUnavailable
+	}
 	rows := make([]*ExchangeRateSyncPreviewRow, 0, len(quotes.Quotes))
+	var missingCurrencies []string
 	for _, code := range targets {
 		quote, ok := quotes.Quotes[code]
-		if !ok {
+		if !ok || !quote.hasPositiveRates() {
+			missingCurrencies = append(missingCurrencies, code)
 			continue
 		}
 		rows = append(rows, &ExchangeRateSyncPreviewRow{FromCurrency: code, ARRate: quote.ARRate, APRate: quote.APRate, Rate: quote.Rate, ConversionPath: quote.Detail})
@@ -421,7 +429,7 @@ func (uc *ExchangeRateUsecase) FetchExchangeRates(ctx context.Context, organizat
 	return &ExchangeRateSyncPreview{
 		Target: target, BaseCurrency: rateContext.BaseCurrency,
 		EffectiveFrom: from.Format(time.RFC3339), EffectiveTo: to.Format(time.RFC3339),
-		Source: quotes.Source, FallbackUsed: quotes.FallbackUsed, Rows: rows,
+		Source: quotes.Source, FallbackUsed: quotes.FallbackUsed, Rows: rows, MissingCurrencies: missingCurrencies,
 	}, nil
 }
 
@@ -432,8 +440,15 @@ func (uc *ExchangeRateUsecase) fetchNonCNYQuotes(ctx context.Context, baseCurren
 	if directErr == nil {
 		return direct, nil
 	}
-	cnySet, cnyErr := uc.quoteProvider.FetchCNYBankQuotes(ctx, append(append([]string(nil), currencies...), baseCurrency), targetDate...)
-	if cnyErr != nil {
+	bankCurrencies := make([]string, 0, len(currencies)+1)
+	bankCurrencies = append(bankCurrencies, baseCurrency)
+	for _, code := range currencies {
+		if code != cnyCurrency {
+			bankCurrencies = append(bankCurrencies, code)
+		}
+	}
+	cnySet, cnyErr := uc.quoteProvider.FetchCNYBankQuotes(ctx, bankCurrencies, targetDate...)
+	if cnyErr != nil || cnySet == nil {
 		return nil, ErrExchangeRateQuoteUnavailable
 	}
 	cross := DeriveCrossQuotes(baseCurrency, currencies, cnySet.Quotes)
@@ -448,40 +463,55 @@ func (uc *ExchangeRateUsecase) fetchNonCNYQuotes(ctx context.Context, baseCurren
 // ap_rate = Rate(外币→CNY 现汇卖出价) ÷ Rate(本币→CNY 现汇买入价)；
 // 正常买入价不高于卖出价时，交叉商法保持 ar <= ap；4 位舍入后点差可归零。
 // rate 基准价按折算价腿直除。
-// 本币或外币缺少 CNY 腿时跳过该币种。
+// 人民币兑自身恒为 1，其他币种缺少有效的 CNY 腿时跳过。
 func DeriveCrossQuotes(baseCurrency string, currencies []string, cnyQuotes map[string]ExchangeRateQuote) map[string]ExchangeRateQuote {
 	baseLeg, ok := cnyQuotes[baseCurrency]
-	if !ok || !baseLeg.APRate.IsPositive() || !baseLeg.ARRate.IsPositive() {
+	if !ok || !baseLeg.hasPositiveRates() {
 		return nil
 	}
+	one := decimal.NewFromInt(1)
 	result := make(map[string]ExchangeRateQuote, len(currencies))
 	for _, code := range currencies {
-		if code == baseCurrency || code == cnyCurrency {
+		if code == baseCurrency {
 			continue
 		}
-		leg, ok := cnyQuotes[code]
-		if !ok || !leg.APRate.IsPositive() || !leg.ARRate.IsPositive() {
+		leg := cnyQuotes[code]
+		if code == cnyCurrency {
+			leg = ExchangeRateQuote{ARRate: one, APRate: one, Rate: one}
+		}
+		if !leg.hasPositiveRates() {
 			continue
 		}
-		result[code] = ExchangeRateQuote{
+		quote := ExchangeRateQuote{
 			ARRate: leg.ARRate.Div(baseLeg.APRate).RoundBank(4),
 			APRate: leg.APRate.Div(baseLeg.ARRate).RoundBank(4),
 			Rate:   leg.Rate.Div(baseLeg.Rate).RoundBank(4),
 			Detail: fmt.Sprintf("中行交叉盘 %s→CNY ÷ %s→CNY", code, baseCurrency),
 		}
+		if quote.hasPositiveRates() {
+			result[code] = quote
+		}
 	}
 	return result
 }
 
+func (q ExchangeRateQuote) hasPositiveRates() bool {
+	return q.ARRate.IsPositive() && q.APRate.IsPositive() && q.Rate.IsPositive()
+}
+
 // SyncExchangeRates 将财务终审（含微调）后的牌价按目标自然周幂等入库：
 // 同作用域同货币对同周命中即覆盖更新，绝不报唯一键冲突；历史费用快照不受影响。
-func (uc *ExchangeRateUsecase) SyncExchangeRates(ctx context.Context, organizationID, actorID uuid.UUID, target ExchangeRateSyncTarget, rows []*ExchangeRateSyncRow) (int, string, string, error) {
+func (uc *ExchangeRateUsecase) SyncExchangeRates(ctx context.Context, organizationID, actorID uuid.UUID, target ExchangeRateSyncTarget, targetWeekStart string, rows []*ExchangeRateSyncRow) (int, string, string, error) {
 	if organizationID == uuid.Nil || actorID == uuid.Nil {
 		return 0, "", "", ErrExchangeRateInvalidArgument
 	}
 	from, to, valid := ExchangeRateSyncWeekWindow(target, uc.now())
-	if !valid {
+	previewMonday, dateErr := time.ParseInLocation(time.DateOnly, targetWeekStart, exchangeRateBusinessLocation)
+	if !valid || dateErr != nil || previewMonday.Weekday() != time.Monday {
 		return 0, "", "", ErrExchangeRateSyncTargetInvalid
+	}
+	if !from.Equal(previewMonday) {
+		return 0, "", "", ErrExchangeRateSyncWeekChanged
 	}
 	if len(rows) == 0 {
 		return 0, "", "", ErrExchangeRateSyncRowsEmpty
@@ -504,9 +534,9 @@ func (uc *ExchangeRateUsecase) SyncExchangeRates(ctx context.Context, organizati
 		enabledSet[code] = struct{}{}
 	}
 	inputs := make([]*ExchangeRateSetting, 0, len(rows))
-	for _, row := range rows {
+	for index, row := range rows {
 		if row == nil || !currencyPattern.MatchString(strings.ToUpper(strings.TrimSpace(row.FromCurrency))) {
-			return 0, "", "", ErrExchangeRateSyncRowsInvalid
+			return 0, "", "", ExchangeRateSyncRowError(index+1, "fromCurrency", "原币格式不合法")
 		}
 		code := strings.ToUpper(strings.TrimSpace(row.FromCurrency))
 		if code == rateContext.BaseCurrency {
@@ -515,13 +545,18 @@ func (uc *ExchangeRateUsecase) SyncExchangeRates(ctx context.Context, organizati
 		if _, enabledOK := enabledSet[code]; !enabledOK {
 			return 0, "", "", ErrExchangeRateCurrencyInvalid
 		}
-		if !validExchangeRate(row.ARRate) || !validExchangeRate(row.APRate) {
-			return 0, "", "", ErrExchangeRateSyncRowsInvalid
+		if !validExchangeRate(row.ARRate) {
+			return 0, "", "", ExchangeRateSyncRowError(index+1, "arRate", "应收汇率必须大于 0，且最多 4 位小数")
 		}
-		// 基准价缺省按应收/应付中间价记录（与手工维护口径一致）。
-		rate := row.Rate
-		if !validExchangeRate(rate) {
-			rate = row.ARRate.Add(row.APRate).Div(decimal.NewFromInt(2)).RoundBank(4)
+		if !validExchangeRate(row.APRate) {
+			return 0, "", "", ExchangeRateSyncRowError(index+1, "apRate", "应付汇率必须大于 0，且最多 4 位小数")
+		}
+		rate := exchangeRateMidpoint(row.ARRate, row.APRate)
+		if row.Rate != nil {
+			if !validExchangeRate(*row.Rate) || row.Rate.Exponent() < -4 {
+				return 0, "", "", ExchangeRateSyncRowError(index+1, "rate", "基准汇率必须大于 0，且最多 4 位小数")
+			}
+			rate = *row.Rate
 		}
 		inputs = append(inputs, &ExchangeRateSetting{
 			ID: uuid.Must(uuid.NewV7()), OrganizationID: &rateContext.OwnerOrganizationID,
@@ -535,6 +570,31 @@ func (uc *ExchangeRateUsecase) SyncExchangeRates(ctx context.Context, organizati
 		return 0, "", "", err
 	}
 	return len(saved), from.Format(time.RFC3339), to.Format(time.RFC3339), nil
+}
+
+// ExchangeRateSyncRowError 保留同步的业务错误码，并指出出错行和字段。
+func ExchangeRateSyncRowError(row int, field, message string) error {
+	return errors.BadRequest(ErrExchangeRateSyncRowsInvalid.Reason, fmt.Sprintf("第 %d 行：%s", row, message)).
+		WithMetadata(map[string]string{"row": fmt.Sprint(row), "field": field})
+}
+
+// ParseExchangeRateBaseline 区分未填基准价和显式输入，保留对原始小数位数的校验。
+func ParseExchangeRateBaseline(text string) (*decimal.Decimal, error) {
+	text = strings.TrimSpace(text)
+	if text == "" {
+		return nil, nil
+	}
+	if exchangeRateValuePattern.MatchString(text) {
+		rate, err := decimal.NewFromString(text)
+		if err == nil && rate.IsPositive() {
+			return &rate, nil
+		}
+	}
+	return nil, errors.BadRequest(ErrExchangeRateInvalidArgument.Reason, "基准汇率必须大于 0，且最多 4 位小数")
+}
+
+func exchangeRateMidpoint(arRate, apRate decimal.Decimal) decimal.Decimal {
+	return arRate.Add(apRate).Div(decimal.NewFromInt(2)).RoundBank(4)
 }
 
 func normalizeExchangeRateSetting(input *ExchangeRateSetting) (*ExchangeRateSetting, error) {
@@ -561,8 +621,10 @@ func normalizeExchangeRateSetting(input *ExchangeRateSetting) (*ExchangeRateSett
 	}
 	rate := input.Rate
 	// 基准价缺省按应收/应付中间价记录（中行折算价口径的工程近似，用于审计基线）。
-	if !validExchangeRate(rate) {
-		rate = input.ARRate.Add(*input.APRate).Div(decimal.NewFromInt(2)).RoundBank(4)
+	if rate.IsZero() {
+		rate = exchangeRateMidpoint(*input.ARRate, *input.APRate)
+	} else if !validExchangeRate(rate) {
+		return nil, ErrExchangeRateInvalidArgument
 	}
 	output := *input
 	output.FromCurrency = fromCurrency

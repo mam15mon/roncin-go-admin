@@ -41,6 +41,7 @@ service OrderFeeService {
     option (google.api.http) = {post: "/api/v1/orders/{order_id}/fee-correction-requests/{id}/withdraw" body: "*"};
   }
 
+  // GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。
   rpc GetOrderFeeReview(GetOrderFeeReviewRequest) returns (GetOrderFeeReviewResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
     option (google.api.http) = {get: "/api/v1/orders/{order_id}/fee-review"};

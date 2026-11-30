@@ -10,6 +10,7 @@ it('只有部分或全额对冲的费用按 API 付款状态展示，金额仍�
       id: 'partial-netting',
       feeName: '部分对冲费用',
       masterNo: 'MBL12345',
+      houseNo: 'HBL12345',
       totalAmount: '300.00000000',
       verifiedAmount: '0.00000000',
       nettedAmount: '200.00000000',
@@ -32,6 +33,7 @@ it('只有部分或全额对冲的费用按 API 付款状态展示，金额仍�
   const keys = [
     'feeName',
     'masterNo',
+    'houseNo',
     'financialProgress',
     'verifiedAmount',
     'nettedAmount',
@@ -59,6 +61,8 @@ it('只有部分或全额对冲的费用按 API 付款状态展示，金额仍�
     expect(within(row).getByText('200.00', { exact: true })).toBeVisible();
   }
   expect(within(partial).getByText('MBL12345')).toBeVisible();
+  expect(within(partial).getByText('HBL12345')).toBeVisible();
+  expect(within(full).getByText('-', { exact: true })).toBeVisible();
   expect(within(full).getByText('78112345675')).toBeVisible();
   expect(within(partial).getByText('100.00', { exact: true })).toBeVisible();
   expect(within(full).getAllByText('0.00', { exact: true })).toHaveLength(2);

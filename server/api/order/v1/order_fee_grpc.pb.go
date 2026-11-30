@@ -55,6 +55,7 @@ type OrderFeeServiceClient interface {
 	ApproveOrderFeeCorrection(ctx context.Context, in *ApproveOrderFeeCorrectionRequest, opts ...grpc.CallOption) (*ApproveOrderFeeCorrectionResponse, error)
 	RejectOrderFeeCorrection(ctx context.Context, in *RejectOrderFeeCorrectionRequest, opts ...grpc.CallOption) (*RejectOrderFeeCorrectionResponse, error)
 	WithdrawOrderFeeCorrection(ctx context.Context, in *WithdrawOrderFeeCorrectionRequest, opts ...grpc.CallOption) (*WithdrawOrderFeeCorrectionResponse, error)
+	// GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。
 	GetOrderFeeReview(ctx context.Context, in *GetOrderFeeReviewRequest, opts ...grpc.CallOption) (*GetOrderFeeReviewResponse, error)
 	// ListFeeOptions 获取费用录入所需的费用设置、计费单位、结算单位和币种候选项。
 	ListFeeOptions(ctx context.Context, in *ListFeeOptionsRequest, opts ...grpc.CallOption) (*ListFeeOptionsResponse, error)
@@ -317,6 +318,7 @@ type OrderFeeServiceServer interface {
 	ApproveOrderFeeCorrection(context.Context, *ApproveOrderFeeCorrectionRequest) (*ApproveOrderFeeCorrectionResponse, error)
 	RejectOrderFeeCorrection(context.Context, *RejectOrderFeeCorrectionRequest) (*RejectOrderFeeCorrectionResponse, error)
 	WithdrawOrderFeeCorrection(context.Context, *WithdrawOrderFeeCorrectionRequest) (*WithdrawOrderFeeCorrectionResponse, error)
+	// GetOrderFeeReview 只读当前启用公司内具备费用读取或订单锁定权限的订单审核详情。
 	GetOrderFeeReview(context.Context, *GetOrderFeeReviewRequest) (*GetOrderFeeReviewResponse, error)
 	// ListFeeOptions 获取费用录入所需的费用设置、计费单位、结算单位和币种候选项。
 	ListFeeOptions(context.Context, *ListFeeOptionsRequest) (*ListFeeOptionsResponse, error)

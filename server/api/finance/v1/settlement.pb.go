@@ -813,8 +813,10 @@ type FeeLedgerItem struct {
 	MasterNo string `protobuf:"bytes,48,opt,name=master_no,json=masterNo,proto3" json:"master_no,omitempty"`
 	// 只读计算字段：本币不含税金额，口径同 OrderFee.base_currency_net_amount。
 	BaseCurrencyNetAmount string `protobuf:"bytes,49,opt,name=base_currency_net_amount,json=baseCurrencyNetAmount,proto3" json:"base_currency_net_amount,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// 海运 HBL / 空运 HAWB；直单无分单号。
+	HouseNo       *string `protobuf:"bytes,50,opt,name=house_no,json=houseNo,proto3,oneof" json:"house_no,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *FeeLedgerItem) Reset() {
@@ -1137,6 +1139,13 @@ func (x *FeeLedgerItem) GetMasterNo() string {
 func (x *FeeLedgerItem) GetBaseCurrencyNetAmount() string {
 	if x != nil {
 		return x.BaseCurrencyNetAmount
+	}
+	return ""
+}
+
+func (x *FeeLedgerItem) GetHouseNo() string {
+	if x != nil && x.HouseNo != nil {
+		return *x.HouseNo
 	}
 	return ""
 }
@@ -16601,7 +16610,7 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\n" +
 	"_voyage_noJ\x04\b\x06\x10\aJ\x04\b\t\x10\n" +
 	"J\x04\b\n" +
-	"\x10\vJ\x04\b\x0e\x10\x0fJ\x04\b\x0f\x10\x10J\x04\b\x11\x10\x12R\x06statusR\x11expense_date_fromR\x0fexpense_date_toR\x0efinance_lockedR\atag_idsR\x11fee_review_status\"\xca\r\n" +
+	"\x10\vJ\x04\b\x0e\x10\x0fJ\x04\b\x0f\x10\x10J\x04\b\x11\x10\x12R\x06statusR\x11expense_date_fromR\x0fexpense_date_toR\x0efinance_lockedR\atag_idsR\x11fee_review_status\"\xf7\r\n" +
 	"\rFeeLedgerItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\tR\aorderId\x12\x19\n" +
@@ -16651,12 +16660,14 @@ const file_finance_v1_settlement_proto_rawDesc = "" +
 	"\x11unverified_amount\x18. \x01(\tR\x10unverifiedAmount\x12#\n" +
 	"\rnetted_amount\x18/ \x01(\tR\fnettedAmount\x12\x1b\n" +
 	"\tmaster_no\x180 \x01(\tR\bmasterNo\x127\n" +
-	"\x18base_currency_net_amount\x181 \x01(\tR\x15baseCurrencyNetAmountB\a\n" +
+	"\x18base_currency_net_amount\x181 \x01(\tR\x15baseCurrencyNetAmount\x12\x1e\n" +
+	"\bhouse_no\x182 \x01(\tH\x04R\ahouseNo\x88\x01\x01B\a\n" +
 	"\x05_noteB\v\n" +
 	"\t_tax_rateB\n" +
 	"\n" +
 	"\b_bill_noB\x18\n" +
-	"\x16_correction_request_idJ\x04\b\x06\x10\aJ\x04\b\x1f\x10 J\x04\b\"\x10#J\x04\b%\x10&J\x04\b \x10\"R\x06statusR\x0efinance_lockedR\x04tagsR\x11fee_review_status\"\x8d\x02\n" +
+	"\x16_correction_request_idB\v\n" +
+	"\t_house_noJ\x04\b\x06\x10\aJ\x04\b\x1f\x10 J\x04\b\"\x10#J\x04\b%\x10&J\x04\b \x10\"R\x06statusR\x0efinance_lockedR\x04tagsR\x11fee_review_status\"\x8d\x02\n" +
 	"\x1aFinanceLedgerMatchedAmount\x12\x1c\n" +
 	"\tdirection\x18\x01 \x01(\tR\tdirection\x12\x1a\n" +
 	"\bcurrency\x18\x02 \x01(\tR\bcurrency\x12\x16\n" +

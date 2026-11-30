@@ -3,9 +3,11 @@ package biz
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 	"time"
 
+	kratoserrors "github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
@@ -103,6 +105,47 @@ func TestFetchExchangeRatesFallsBackToBOCCrossQuotes(t *testing.T) {
 	}
 }
 
+func TestFetchExchangeRatesIncludesCNYInCrossQuotes(t *testing.T) {
+	for _, tc := range []struct {
+		base, bid, ask, rate             string
+		reverseBid, reverseAsk, reversed string
+	}{
+		{"USD", "6.70", "6.75", "6.725", "0.1481", "0.1493", "0.1487"},
+		{"HKD", "0.85", "0.87", "0.86", "1.1494", "1.1765", "1.1628"},
+	} {
+		t.Run(tc.base, func(t *testing.T) {
+			provider := &quoteProviderStub{
+				directErr: errors.New("直盘不可用"),
+				cnySet: &ExchangeRateQuoteSet{Quotes: map[string]ExchangeRateQuote{
+					tc.base: {
+						ARRate: decimal.RequireFromString(tc.bid), APRate: decimal.RequireFromString(tc.ask),
+						Rate: decimal.RequireFromString(tc.rate),
+					},
+				}},
+			}
+			uc, repo := newSyncUsecaseForTest(provider, time.Now())
+			repo.rateContext.BaseCurrency = tc.base
+			ctx := principalContext(companyPrincipal("system.finance.exchange_rate.create"))
+			preview, err := uc.FetchExchangeRates(ctx, repo.rateContext.OwnerOrganizationID, ExchangeRateSyncTargetCurrentWeek)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(preview.Rows) != 1 || preview.Rows[0].FromCurrency != "CNY" {
+				t.Fatalf("人民币应通过恒等腿获得报价，实际 %+v", preview)
+			}
+			row := preview.Rows[0]
+			if row.ARRate.String() != tc.reverseBid || row.APRate.String() != tc.reverseAsk || row.Rate.String() != tc.reversed {
+				t.Fatalf("人民币反向报价应按 1/Ask、1/Bid、1/Rate，实际 %+v", row)
+			}
+			missing := []string{"USD", "EUR", "HKD", "CAD"}
+			missing = slices.DeleteFunc(missing, func(code string) bool { return code == tc.base })
+			if !slices.Equal(preview.MissingCurrencies, missing) {
+				t.Fatalf("必须明确展示外源未覆盖币种，实际 %v，预期 %v", preview.MissingCurrencies, missing)
+			}
+		})
+	}
+}
+
 func TestFetchExchangeRatesFailsClosedWhenAllSourcesUnavailable(t *testing.T) {
 	now := time.Date(2026, 9, 16, 9, 0, 0, 0, ExchangeRateBusinessLocation())
 	provider := &quoteProviderStub{directErr: errors.New("down"), cnyErr: errors.New("down")}
@@ -119,10 +162,10 @@ func TestSyncExchangeRatesValidatesAndUpserts(t *testing.T) {
 	orgID, actorID := uuid.Must(uuid.NewV7()), uuid.Must(uuid.NewV7())
 	rows := []*ExchangeRateSyncRow{
 		{FromCurrency: "USD", ARRate: decimal.RequireFromString("6.7000"), APRate: decimal.RequireFromString("6.7500")},
-		{FromCurrency: "eur", ARRate: decimal.RequireFromString("7.8000"), APRate: decimal.RequireFromString("7.9000"), Rate: decimal.RequireFromString("7.85")},
+		{FromCurrency: "eur", ARRate: decimal.RequireFromString("7.8000"), APRate: decimal.RequireFromString("7.9000"), Rate: decimalPtr(decimal.RequireFromString("7.85"))},
 	}
 	ctx := principalContext(companyPrincipal("system.finance.exchange_rate.create"))
-	count, from, to, err := uc.SyncExchangeRates(ctx, orgID, actorID, ExchangeRateSyncTargetCurrentWeek, rows)
+	count, from, to, err := uc.SyncExchangeRates(ctx, orgID, actorID, ExchangeRateSyncTargetCurrentWeek, "2026-09-14", rows)
 	if err != nil {
 		t.Fatalf("同步发布失败: %v", err)
 	}
@@ -134,6 +177,9 @@ func TestSyncExchangeRatesValidatesAndUpserts(t *testing.T) {
 	}
 	if len(repo.savedSettings) != 2 {
 		t.Fatalf("应批量写入 2 行，实际 %d", len(repo.savedSettings))
+	}
+	if repo.savedSettings[0].Rate.String() != "6.725" || repo.savedSettings[1].Rate.String() != "7.85" {
+		t.Fatalf("空基准价取中间价，显式基准价保留，实际 %+v", repo.savedSettings)
 	}
 	for _, input := range repo.savedSettings {
 		if input.ToCurrency != "CNY" || input.EffectiveFrom != "2026-09-14T00:00:00+08:00" {
@@ -156,7 +202,7 @@ func TestSyncExchangeRatesWritesOrganizationRowForBranch(t *testing.T) {
 		{FromCurrency: "USD", ARRate: decimal.RequireFromString("7.8222"), APRate: decimal.RequireFromString("7.8226")},
 	}
 	ctx := principalContext(companyPrincipal("system.finance.exchange_rate.create"))
-	count, _, _, err := uc.SyncExchangeRates(ctx, branchOrg, actorID, ExchangeRateSyncTargetCurrentWeek, rows)
+	count, _, _, err := uc.SyncExchangeRates(ctx, branchOrg, actorID, ExchangeRateSyncTargetCurrentWeek, "2026-09-14", rows)
 	if err != nil || count != 1 {
 		t.Fatalf("分公司同步发布失败: count=%d err=%v", count, err)
 	}
@@ -165,7 +211,7 @@ func TestSyncExchangeRatesWritesOrganizationRowForBranch(t *testing.T) {
 	}
 	// 无权限主体（未持汇率维护权限码）应被拒绝，不产生任何写入。
 	repo.savedSettings = nil
-	denied, _, _, err := uc.SyncExchangeRates(principalContext(companyPrincipal()), branchOrg, actorID, ExchangeRateSyncTargetCurrentWeek, rows)
+	denied, _, _, err := uc.SyncExchangeRates(principalContext(companyPrincipal()), branchOrg, actorID, ExchangeRateSyncTargetCurrentWeek, "2026-09-14", rows)
 	if denied != 0 || err != ErrExchangeRatePermissionDenied || len(repo.savedSettings) != 0 {
 		t.Fatalf("无权限同步应 403 且不写入: count=%d err=%v saved=%d", denied, err, len(repo.savedSettings))
 	}
@@ -182,19 +228,81 @@ func TestSyncExchangeRatesRejectsInvalidRows(t *testing.T) {
 		"非法目标周": nil,
 	}
 	uc, _ := newSyncUsecaseForTest(&quoteProviderStub{}, now)
-	if _, _, _, err := uc.SyncExchangeRates(context.Background(), orgID, actorID, "BOGUS", nil); !errors.Is(err, ErrExchangeRateSyncTargetInvalid) {
+	if _, _, _, err := uc.SyncExchangeRates(context.Background(), orgID, actorID, "BOGUS", "2026-09-14", nil); !errors.Is(err, ErrExchangeRateSyncTargetInvalid) {
 		t.Fatalf("非法目标周应被拒绝，实际 %v", err)
 	}
-	if _, _, _, err := uc.SyncExchangeRates(context.Background(), orgID, actorID, ExchangeRateSyncTargetCurrentWeek, nil); !errors.Is(err, ErrExchangeRateSyncRowsEmpty) {
+	for _, invalid := range []string{"", "2026-09-15", "2026-09-14T00:00:00+08:00"} {
+		if _, _, _, err := uc.SyncExchangeRates(context.Background(), orgID, actorID, ExchangeRateSyncTargetCurrentWeek, invalid, nil); !errors.Is(err, ErrExchangeRateSyncTargetInvalid) {
+			t.Fatalf("生效周必须显式提供业务周一日期，输入 %q，实际 %v", invalid, err)
+		}
+	}
+	if _, _, _, err := uc.SyncExchangeRates(context.Background(), orgID, actorID, ExchangeRateSyncTargetCurrentWeek, "2026-09-14", nil); !errors.Is(err, ErrExchangeRateSyncRowsEmpty) {
 		t.Fatalf("空数据应被拒绝，实际 %v", err)
 	}
 	for name, rows := range cases {
 		if name == "非法目标周" {
 			continue
 		}
-		if _, _, _, err := uc.SyncExchangeRates(context.Background(), orgID, actorID, ExchangeRateSyncTargetCurrentWeek, rows); err == nil {
+		if _, _, _, err := uc.SyncExchangeRates(principalContext(companyPrincipal("system.finance.exchange_rate.create")), orgID, actorID, ExchangeRateSyncTargetCurrentWeek, "2026-09-14", rows); err == nil {
 			t.Fatalf("%s 应被拒绝", name)
 		}
+	}
+}
+
+func TestSyncExchangeRatesRejectsPreviewAfterShanghaiWeekChanges(t *testing.T) {
+	for _, target := range []ExchangeRateSyncTarget{ExchangeRateSyncTargetCurrentWeek, ExchangeRateSyncTargetNextWeek} {
+		t.Run(string(target), func(t *testing.T) {
+			// UTC 周日 16:00 对应上海周一 00:00。
+			beforeMidnight := time.Date(2026, 9, 20, 15, 59, 59, 0, time.UTC)
+			provider := &quoteProviderStub{cnySet: &ExchangeRateQuoteSet{Quotes: map[string]ExchangeRateQuote{
+				"USD": {ARRate: decimal.RequireFromString("6.70"), APRate: decimal.RequireFromString("6.75"), Rate: decimal.RequireFromString("6.725")},
+			}}}
+			uc, repo := newSyncUsecaseForTest(provider, beforeMidnight)
+			ctx := principalContext(companyPrincipal("system.finance.exchange_rate.create"))
+			org, actor := repo.rateContext.OwnerOrganizationID, uuid.New()
+			preview, err := uc.FetchExchangeRates(ctx, org, target)
+			if err != nil {
+				t.Fatal(err)
+			}
+			from, err := time.Parse(time.RFC3339, preview.EffectiveFrom)
+			if err != nil {
+				t.Fatal(err)
+			}
+			rows := []*ExchangeRateSyncRow{{FromCurrency: "USD", ARRate: preview.Rows[0].ARRate, APRate: preview.Rows[0].APRate}}
+			uc.now = func() time.Time { return beforeMidnight.Add(time.Second) }
+			if _, _, _, err := uc.SyncExchangeRates(ctx, org, actor, target, from.Format(time.DateOnly), rows); !errors.Is(err, ErrExchangeRateSyncWeekChanged) {
+				t.Fatalf("跨过上海自然周应要求重新抓取，实际 %v", err)
+			}
+			if len(repo.savedSettings) != 0 {
+				t.Fatal("过期预览不得写入")
+			}
+			if _, gotFrom, _, err := uc.SyncExchangeRates(ctx, org, actor, target, from.AddDate(0, 0, 7).Format(time.DateOnly), rows); err != nil || gotFrom != from.AddDate(0, 0, 7).Format(time.RFC3339) {
+				t.Fatalf("刷新后的合法周应成功写入，实际 %q %v", gotFrom, err)
+			}
+		})
+	}
+}
+
+func TestSyncExchangeRatesRejectsExplicitInvalidBaseline(t *testing.T) {
+	now := time.Date(2026, 9, 18, 9, 0, 0, 0, ExchangeRateBusinessLocation())
+	uc, repo := newSyncUsecaseForTest(&quoteProviderStub{}, now)
+	ctx := principalContext(companyPrincipal("system.finance.exchange_rate.create"))
+	rows := []*ExchangeRateSyncRow{
+		{FromCurrency: "USD", ARRate: decimal.NewFromInt(6), APRate: decimal.NewFromInt(7)},
+		{FromCurrency: "EUR", ARRate: decimal.NewFromInt(7), APRate: decimal.NewFromInt(8)},
+	}
+	for _, value := range []string{"0", "-1", "7.12345", "7.12340"} {
+		t.Run(value, func(t *testing.T) {
+			rows[1].Rate = decimalPtr(decimal.RequireFromString(value))
+			_, _, _, err := uc.SyncExchangeRates(ctx, repo.rateContext.OwnerOrganizationID, uuid.New(), ExchangeRateSyncTargetCurrentWeek, "2026-09-14", rows)
+			value := kratoserrors.FromError(err)
+			if value == nil || value.Reason != ErrExchangeRateSyncRowsInvalid.Reason || value.Metadata["row"] != "2" || value.Metadata["field"] != "rate" {
+				t.Fatalf("显式非法基准汇率应指出行和字段，实际 %v", err)
+			}
+		})
+	}
+	if len(repo.savedSettings) != 0 {
+		t.Fatal("任何一行非法时整批不得写入")
 	}
 }
 

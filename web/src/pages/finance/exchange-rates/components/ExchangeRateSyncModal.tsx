@@ -21,20 +21,40 @@ import {
   Tooltip,
   Typography,
 } from 'antd';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useInitialState } from '@/app/AppProvider';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
 import { ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
-import { ExchangeRateSyncTarget } from '@/enums.generated';
+import {
+  AuthOrganizationKind,
+  ExchangeRateSyncTarget,
+} from '@/enums.generated';
 import {
   exchangeRateServiceFetchExchangeRates,
   exchangeRateServiceSyncExchangeRates,
 } from '@/services/roncin/exchangeRateService';
 import { isWriteResponse } from '@/utils/api';
+import { exchangeRatePattern, isPositiveExactDecimal } from '@/utils/decimal';
 import { getErrorMessage } from '@/utils/errorMessage';
 import { trimDecimal } from '@/utils/format';
+import type { RequestError } from '@/utils/requestClient';
+import {
+  exchangeRateBusinessDate,
+  exchangeRateWeekRange,
+} from './exchangeRateBusinessDate';
 
 const { Text } = Typography;
+
+export function exchangeRatePublishErrorMessage(error: unknown): string {
+  const requestError = error as RequestError | undefined;
+  const envelope = requestError?.response?.data ?? requestError?.data;
+  const reason = envelope?.reason;
+  if (reason === 'EXCHANGE_RATE_SYNC_WEEK_CHANGED') {
+    return '目标生效周已变化，请重新抓取牌价后发布';
+  }
+  return envelope?.message || getErrorMessage(error, '周汇率发布失败');
+}
 
 export type ExchangeRateSyncTargetValue = 'CURRENT_WEEK' | 'NEXT_WEEK';
 export type ExchangeRatePrecision = '4' | '3' | '2' | 'raw';
@@ -70,11 +90,26 @@ export const DEFAULT_COMPANY_MARKUPS: ExchangeRateMarkupMap = {
   THB: { apOffset: 0.0005 },
 };
 
-const MARKUP_STORAGE_KEY = 'roncin_exchange_rate_last_markups';
+export interface ExchangeRateMarkupScope {
+  userId?: string;
+  organizationId?: string;
+  baseCurrency: string;
+}
 
-export const loadLastMarkups = (): ExchangeRateMarkupMap => {
+export const markupStorageKey = (
+  scope: ExchangeRateMarkupScope,
+): string | undefined =>
+  scope.userId && scope.organizationId && scope.baseCurrency
+    ? `roncin:exchange-rate-markups:v1:${encodeURIComponent(scope.userId)}:${encodeURIComponent(scope.organizationId)}:${encodeURIComponent(scope.baseCurrency)}`
+    : undefined;
+
+export const loadLastMarkups = (
+  scope: ExchangeRateMarkupScope,
+): ExchangeRateMarkupMap => {
+  const key = markupStorageKey(scope);
+  if (!key) return {};
   try {
-    const raw = localStorage.getItem(MARKUP_STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
@@ -87,9 +122,14 @@ export const loadLastMarkups = (): ExchangeRateMarkupMap => {
   return DEFAULT_COMPANY_MARKUPS;
 };
 
-export const saveLastMarkups = (markups: ExchangeRateMarkupMap) => {
+export const saveLastMarkups = (
+  scope: ExchangeRateMarkupScope,
+  markups: ExchangeRateMarkupMap,
+) => {
+  const key = markupStorageKey(scope);
+  if (!key) return;
   try {
-    localStorage.setItem(MARKUP_STORAGE_KEY, JSON.stringify(markups));
+    localStorage.setItem(key, JSON.stringify(markups));
   } catch {
     // 忽略异常
   }
@@ -103,6 +143,7 @@ interface ExchangeRateSyncPreviewData {
   source?: string;
   fallbackUsed?: boolean;
   rows?: API.ExchangeRateSyncPreviewRow[];
+  missingCurrencies?: string[];
 }
 
 const CURRENCY_CN_NAMES: Record<string, string> = {
@@ -138,20 +179,10 @@ const CURRENCY_CN_NAMES: Record<string, string> = {
   EGP: '埃及镑',
 };
 
-const formatWeekRange = (from?: string, to?: string) => {
-  if (!from || !to) return '';
-  const parse = (value: string) => new Date(value);
-  const format = (date: Date) =>
-    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
-      date.getDate(),
-    ).padStart(2, '0')}`;
-  return `${format(parse(from))} ~ ${format(parse(to))}`;
-};
-
 const formatRateValue = (val: string, prec: ExchangeRatePrecision): string => {
   if (!val) return '';
   if (prec === 'raw') {
-    return trimDecimal(val);
+    return trimDecimal(Number(val).toFixed(4));
   }
   const num = Number(val);
   if (!Number.isFinite(num)) return val;
@@ -180,9 +211,22 @@ export function ExchangeRateSyncModal({
   onClose,
   onSuccess,
 }: ExchangeRateSyncModalProps) {
+  const { initialState } = useInitialState();
+  const user = initialState?.currentUser;
+  const company = user?.currentOrganization;
+  const markupScope: ExchangeRateMarkupScope = {
+    userId: user?.id,
+    organizationId:
+      company?.kind === AuthOrganizationKind.ORGANIZATION_KIND_COMPANY
+        ? company.id
+        : undefined,
+    baseCurrency,
+  };
+  const workspaceReady = Boolean(markupStorageKey(markupScope));
+  const editedCells = useRef(new Set<string>());
   const { markDirty, resetDirty } = useUnsavedChangesGuard({
     enabled: open,
-    identity: baseCurrency,
+    identity: markupStorageKey(markupScope),
   });
   const { message } = App.useApp();
   const [target, setTarget] =
@@ -205,6 +249,7 @@ export function ExchangeRateSyncModal({
   const fetching = fetchRates.isPending;
   const resetFetch = fetchRates.reset;
   const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState<string>();
   const [preview, setPreview] = useState<
     ExchangeRateSyncPreviewData | undefined
   >();
@@ -219,8 +264,10 @@ export function ExchangeRateSyncModal({
       setTarget('CURRENT_WEEK');
       setPrecision('4');
       setPreview(undefined);
+      setPublishError(undefined);
       setRawRows([]);
       setDraftRows([]);
+      editedCells.current.clear();
       resetFetch();
     }
   }, [open, resetFetch]);
@@ -229,6 +276,8 @@ export function ExchangeRateSyncModal({
     data: ExchangeRateSyncPreviewData,
     currentPrecision: ExchangeRatePrecision = precision,
   ) => {
+    editedCells.current.clear();
+    setPublishError(undefined);
     setPreview(data);
     const raw: ExchangeRateSyncDraftRow[] = (data.rows ?? []).map((row) => ({
       fromCurrency: row.fromCurrency ?? '',
@@ -259,16 +308,22 @@ export function ExchangeRateSyncModal({
         const baseRate = raw?.rate || draft.rate;
         return {
           ...draft,
-          arRate: formatRateValue(baseAR, nextPrec),
-          apRate: formatRateValue(baseAP, nextPrec),
-          rate: formatRateValue(baseRate, nextPrec),
+          arRate: editedCells.current.has(`${draft.fromCurrency}:arRate`)
+            ? draft.arRate
+            : formatRateValue(baseAR, nextPrec),
+          apRate: editedCells.current.has(`${draft.fromCurrency}:apRate`)
+            ? draft.apRate
+            : formatRateValue(baseAP, nextPrec),
+          rate: editedCells.current.has(`${draft.fromCurrency}:rate`)
+            ? draft.rate
+            : formatRateValue(baseRate, nextPrec),
         };
       }),
     );
   };
 
   const handleFetch = (nextTarget?: ExchangeRateSyncTargetValue) => {
-    if (publishing) return;
+    if (publishing || !workspaceReady) return;
     const effectiveTarget = nextTarget ?? target;
     if (nextTarget) setTarget(nextTarget);
     fetchRates.mutate(effectiveTarget, {
@@ -286,6 +341,7 @@ export function ExchangeRateSyncModal({
     field: keyof ExchangeRateSyncDraftRow,
     value: string,
   ) => {
+    editedCells.current.add(`${fromCurrency}:${field}`);
     markDirty();
     setDraftRows((rows) =>
       rows.map((row) =>
@@ -297,7 +353,7 @@ export function ExchangeRateSyncModal({
   // 一键套用上次记住的微调加点（如 USD +0.02、EUR +0.02 等）
   const handleApplyLastMarkups = () => {
     if (draftRows.length) markDirty();
-    const markups = loadLastMarkups();
+    const markups = loadLastMarkups(markupScope);
     let appliedCount = 0;
     setDraftRows((rows) =>
       rows.map((row) => {
@@ -320,6 +376,9 @@ export function ExchangeRateSyncModal({
         }
 
         appliedCount += 1;
+        for (const field of ['arRate', 'apRate', 'rate']) {
+          editedCells.current.add(`${row.fromCurrency}:${field}`);
+        }
         return {
           ...row,
           arRate: formatRateValue(String(nextAR), precision),
@@ -335,6 +394,7 @@ export function ExchangeRateSyncModal({
 
   // 一键还原为中行抓取的原始牌价
   const handleRestoreRaw = () => {
+    editedCells.current.clear();
     if (draftRows.length) markDirty();
     setDraftRows(
       rawRows.map((row) => ({
@@ -348,21 +408,51 @@ export function ExchangeRateSyncModal({
   };
 
   const handlePublish = async (): Promise<false | undefined> => {
-    if (draftRows.length === 0 || publishing || fetching) return false;
+    if (draftRows.length === 0 || publishing || fetching || !workspaceReady)
+      return false;
+    const targetWeekStart = exchangeRateBusinessDate(preview?.effectiveFrom);
+    if (!targetWeekStart) {
+      setPublishError('预览生效周缺失，请重新抓取牌价');
+      return false;
+    }
+    const fields = {
+      arRate: '应收汇率',
+      apRate: '应付汇率',
+      rate: '基准汇率',
+    } as const;
+    for (const row of draftRows) {
+      for (const field of ['arRate', 'apRate', 'rate'] as const) {
+        if (field === 'rate' && !row.rate.trim()) continue;
+        if (
+          !isPositiveExactDecimal(row[field], exchangeRatePattern) ||
+          Number(row[field]) <= 0
+        ) {
+          setPublishError(
+            `${row.fromCurrency} ${fields[field]}必须大于 0，最多 10 位整数、4 位小数`,
+          );
+          return false;
+        }
+      }
+    }
+    setPublishError(undefined);
     setPublishing(true);
     try {
-      const writeResponse1 = await exchangeRateServiceSyncExchangeRates({
-        target:
-          target === 'NEXT_WEEK'
-            ? ExchangeRateSyncTarget.EXCHANGE_RATE_SYNC_TARGET_NEXT_WEEK
-            : ExchangeRateSyncTarget.EXCHANGE_RATE_SYNC_TARGET_CURRENT_WEEK,
-        rows: draftRows.map((row) => ({
-          fromCurrency: row.fromCurrency,
-          arRate: row.arRate,
-          apRate: row.apRate,
-          rate: row.rate,
-        })),
-      });
+      const writeResponse1 = await exchangeRateServiceSyncExchangeRates(
+        {
+          target:
+            target === 'NEXT_WEEK'
+              ? ExchangeRateSyncTarget.EXCHANGE_RATE_SYNC_TARGET_NEXT_WEEK
+              : ExchangeRateSyncTarget.EXCHANGE_RATE_SYNC_TARGET_CURRENT_WEEK,
+          targetWeekStart,
+          rows: draftRows.map((row) => ({
+            fromCurrency: row.fromCurrency,
+            arRate: row.arRate,
+            apRate: row.apRate,
+            rate: row.rate,
+          })),
+        },
+        { skipErrorHandler: true },
+      );
       if (!isWriteResponse(writeResponse1)) return false;
 
       // 自动保存本次的微调加点量（对比 rawRows 计算差值），方便下次一键继承
@@ -372,7 +462,9 @@ export function ExchangeRateSyncModal({
         if (!raw) continue;
         const arDiff = Number(draft.arRate) - Number(raw.arRate);
         const apDiff = Number(draft.apRate) - Number(raw.apRate);
-        const rateDiff = Number(draft.rate) - Number(raw.rate);
+        const rateDiff = draft.rate.trim()
+          ? Number(draft.rate) - Number(raw.rate)
+          : 0;
 
         const hasAR = Math.abs(arDiff) >= 0.0001;
         const hasAP = Math.abs(apDiff) >= 0.0001;
@@ -387,7 +479,7 @@ export function ExchangeRateSyncModal({
         }
       }
       if (Object.keys(currentMarkups).length > 0) {
-        saveLastMarkups(currentMarkups);
+        saveLastMarkups(markupScope, currentMarkups);
       }
 
       resetDirty();
@@ -395,7 +487,7 @@ export function ExchangeRateSyncModal({
       onSuccess();
       onClose();
     } catch (error) {
-      message.error(getErrorMessage(error, '周汇率发布失败'));
+      setPublishError(exchangeRatePublishErrorMessage(error));
     } finally {
       setPublishing(false);
     }
@@ -403,7 +495,7 @@ export function ExchangeRateSyncModal({
     return undefined;
   };
 
-  const weekRange = formatWeekRange(
+  const weekRange = exchangeRateWeekRange(
     preview?.effectiveFrom,
     preview?.effectiveTo,
   );
@@ -726,7 +818,9 @@ export function ExchangeRateSyncModal({
           key="publish"
           type="primary"
           loading={publishing}
-          disabled={draftRows.length === 0 || fetching || publishing}
+          disabled={
+            draftRows.length === 0 || fetching || publishing || !workspaceReady
+          }
           onClick={handlePublish}
         >
           确认发布
@@ -749,6 +843,7 @@ export function ExchangeRateSyncModal({
                 ghost
                 icon={<SyncOutlined />}
                 loading={fetching}
+                disabled={publishing || !workspaceReady}
                 onClick={() => handleFetch()}
               >
                 抓取牌价
@@ -767,7 +862,7 @@ export function ExchangeRateSyncModal({
                     { label: '4 位（中行标准）', value: '4' },
                     { label: '3 位', value: '3' },
                     { label: '2 位（对账简化）', value: '2' },
-                    { label: '原始抓取', value: 'raw' },
+                    { label: '原始抓取（发布保留 4 位）', value: 'raw' },
                   ]}
                 />
                 <Button
@@ -796,9 +891,18 @@ export function ExchangeRateSyncModal({
               description={`${fetchError}。请检查网络后重试，或使用「新建汇率」手工录入本周汇率，单据不会因此受阻。`}
             />
           )}
+          {publishError && <Alert type="error" showIcon title={publishError} />}
 
           {preview && (
             <>
+              {Boolean(preview.missingCurrencies?.length) && (
+                <Alert
+                  type="warning"
+                  showIcon
+                  title={`外部来源缺少币种：${preview.missingCurrencies?.join('、')}`}
+                  description="这些币种未进入发布草稿，请另行手工维护对应周汇率。"
+                />
+              )}
               <Alert
                 type={preview.fallbackUsed ? 'warning' : 'info'}
                 showIcon={preview.fallbackUsed}

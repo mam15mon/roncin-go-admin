@@ -2,14 +2,13 @@ package service
 
 import (
 	"context"
-	"strings"
 	"time"
 
+	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
 	v1 "github.com/roncin/roncin-go-admin/server/api/finance/v1"
 	"github.com/roncin/roncin-go-admin/server/internal/access"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
-	"github.com/shopspring/decimal"
 )
 
 type ExchangeRateService struct {
@@ -169,13 +168,14 @@ func (s *ExchangeRateService) FetchExchangeRates(ctx context.Context, request *v
 		})
 	}
 	return ok(ctx, &v1.FetchExchangeRatesResponse{Data: &v1.ExchangeRateSyncPreview{
-		Target:        exchangeRateSyncTargetToAPI(preview.Target),
-		BaseCurrency:  preview.BaseCurrency,
-		EffectiveFrom: preview.EffectiveFrom,
-		EffectiveTo:   preview.EffectiveTo,
-		Source:        preview.Source,
-		FallbackUsed:  preview.FallbackUsed,
-		Rows:          rows,
+		Target:            exchangeRateSyncTargetToAPI(preview.Target),
+		BaseCurrency:      preview.BaseCurrency,
+		EffectiveFrom:     preview.EffectiveFrom,
+		EffectiveTo:       preview.EffectiveTo,
+		Source:            preview.Source,
+		FallbackUsed:      preview.FallbackUsed,
+		Rows:              rows,
+		MissingCurrencies: preview.MissingCurrencies,
 	}}), nil
 }
 
@@ -190,22 +190,22 @@ func (s *ExchangeRateService) SyncExchangeRates(ctx context.Context, request *v1
 		return nil, err
 	}
 	rows := make([]*biz.ExchangeRateSyncRow, 0, len(request.GetRows()))
-	for _, row := range request.GetRows() {
+	for index, row := range request.GetRows() {
 		arRate, arErr := parsePlainDecimal(row.GetArRate())
-		apRate, apErr := parsePlainDecimal(row.GetApRate())
-		rate := decimal.Decimal{}
-		if rateText := strings.TrimSpace(row.GetRate()); rateText != "" {
-			rate, err = parsePlainDecimal(rateText)
-			if err != nil {
-				return nil, biz.ErrExchangeRateSyncRowsInvalid
-			}
+		if arErr != nil {
+			return nil, biz.ExchangeRateSyncRowError(index+1, "arRate", "应收汇率必须大于 0，且最多 4 位小数")
 		}
-		if arErr != nil || apErr != nil {
-			return nil, biz.ErrExchangeRateSyncRowsInvalid
+		apRate, apErr := parsePlainDecimal(row.GetApRate())
+		if apErr != nil {
+			return nil, biz.ExchangeRateSyncRowError(index+1, "apRate", "应付汇率必须大于 0，且最多 4 位小数")
+		}
+		rate, rateErr := biz.ParseExchangeRateBaseline(row.GetRate())
+		if rateErr != nil {
+			return nil, biz.ExchangeRateSyncRowError(index+1, "rate", errors.FromError(rateErr).Message)
 		}
 		rows = append(rows, &biz.ExchangeRateSyncRow{FromCurrency: row.GetFromCurrency(), ARRate: arRate, APRate: apRate, Rate: rate})
 	}
-	syncedCount, effectiveFrom, effectiveTo, err := s.usecase.SyncExchangeRates(ctx, principal.Organization.ID, principal.UserID, target, rows)
+	syncedCount, effectiveFrom, effectiveTo, err := s.usecase.SyncExchangeRates(ctx, principal.Organization.ID, principal.UserID, target, request.GetTargetWeekStart(), rows)
 	if err != nil {
 		return nil, err
 	}
@@ -243,12 +243,12 @@ func exchangeRateInputFromAPI(fromCurrency, toCurrency, effectiveFrom string, ar
 		return nil, biz.ErrExchangeRateInvalidArgument
 	}
 	input := &biz.ExchangeRateSetting{FromCurrency: fromCurrency, ToCurrency: toCurrency, EffectiveFrom: effectiveFrom, ARRate: &arRate, APRate: &apRate}
-	if rateText = strings.TrimSpace(rateText); rateText != "" {
-		rate, rateErr := parsePlainDecimal(rateText)
-		if rateErr != nil {
-			return nil, biz.ErrExchangeRateInvalidArgument
-		}
-		input.Rate = rate
+	rate, err := biz.ParseExchangeRateBaseline(rateText)
+	if err != nil {
+		return nil, err
+	}
+	if rate != nil {
+		input.Rate = *rate
 	}
 	return input, nil
 }
