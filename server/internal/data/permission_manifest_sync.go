@@ -79,6 +79,7 @@ func SyncPermissionManifest(ctx context.Context, database transactionStarter) (*
 			summary.Created++
 		}
 
+		// 正式迁移定义的外键会级联删除 role_permissions 中的关联。
 		removed, err := client.Permission.Delete().Where(permission.KeyNotIn(manifestKeys...)).Exec(ctx)
 		if err != nil {
 			return fmt.Errorf("remove permissions outside manifest: %w", err)

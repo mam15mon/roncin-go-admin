@@ -17,7 +17,11 @@ func TestResolvePrincipalBuildsRoleGrantOnlyForEnabledRoles(t *testing.T) {
 		Code:    "operator",
 		Enabled: true,
 		Edges: ent.RoleEdges{
-			Permissions: []*ent.Permission{{Key: "business.order.se.read"}},
+			Permissions: []*ent.Permission{
+				{Key: "business.order.se.read"},
+				{Key: "business.order.land.read"},
+				{Key: "business.order.rail.read"},
+			},
 		},
 	}
 
@@ -28,8 +32,8 @@ func TestResolvePrincipalBuildsRoleGrantOnlyForEnabledRoles(t *testing.T) {
 	if grant.RoleID != roleID || grant.RoleCode != "operator" || grant.DataScope != biz.DataScopeOrganization {
 		t.Fatalf("角色来源信息 = %#v", grant)
 	}
-	if _, ok := grant.Permissions["business.order.se.read"]; !ok {
-		t.Fatalf("角色权限未保留: %#v", grant.Permissions)
+	if _, ok := grant.Permissions["business.order.se.read"]; !ok || len(grant.Permissions) != 1 {
+		t.Fatalf("会话授权应仅保留清单中的角色权限: %#v", grant.Permissions)
 	}
 
 	role.Enabled = false

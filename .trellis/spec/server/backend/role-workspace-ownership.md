@@ -39,6 +39,9 @@ isWorkspaceKindValue(kind?: number): boolean  // 取自 @/enums.generated，禁�
   不自建角色库。公司之间不共享（既有隔离设计）。
 - **读路径**：`ListRoles` / `GetRole` / `rolesPrivilegeProfiles` / `actorRolesPrivilegeProfiles`
   一律先把入参组织解析为工作台锚点再查；解析不出工作台即显式报错。
+- **权限清单**：权限字典直接投影 `access.Manifest()`。角色、提权画像和会话权限只暴露
+  清单中的已绑定权限。角色写入拒绝显式提交的清单外权限。迁移同步删除清单外权限，
+  `role_permissions` 通过外键级联清理。
 - **写路径**：`CreateRole` / `UpdateRole` / `DeleteRole` 在事务内先校验锚点，**非工作台锚点
   一律拒绝**，不做静默归一（把部门上下文的写入悄悄改挂到公司，只是另一种纠错掩盖）。
   行过滤使用解析后的锚点，与读路径对称。

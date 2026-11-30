@@ -406,49 +406,23 @@ func (r *adminRepo) UpdateRole(ctx context.Context, organizationID, id uuid.UUID
 	return roleToBiz(updated), nil
 }
 
-func (r *adminRepo) ListPermissions(ctx context.Context) ([]*biz.AdminPermission, error) {
-	client, err := r.data.client(ctx)
-	if err != nil {
-		return nil, err
-	}
-	items, err := client.Permission.Query().All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	manifestItems := access.Manifest()
-	requiresByKey := make(map[string][]string, len(manifestItems))
-	sequence := make(map[string]int, len(manifestItems))
+func (r *adminRepo) ListPermissions(_ context.Context) ([]*biz.AdminPermission, error) {
+	definitions := access.Manifest()
+	result := make([]*biz.AdminPermission, 0, len(definitions))
 	groupRank := make(map[string]int)
-	for index, definition := range manifestItems {
-		requiresByKey[definition.Key] = definition.Requires
-		sequence[definition.Key] = index
+	for _, definition := range definitions {
 		if _, ok := groupRank[definition.Group]; !ok {
 			groupRank[definition.Group] = len(groupRank)
 		}
+		result = append(result, &biz.AdminPermission{
+			Key: definition.Key, Name: definition.Name, Group: definition.Group,
+			Description: definition.Description, Requires: definition.Requires,
+		})
 	}
-	// 分组与组内条目均按 Manifest 声明顺序展示，组内不再按权限码字母序打乱；
-	// 清单外的历史权限统一排在末尾。
-	sort.SliceStable(items, func(i, j int) bool {
-		indexI, knownI := sequence[items[i].Key]
-		indexJ, knownJ := sequence[items[j].Key]
-		if knownI != knownJ {
-			return knownJ
-		}
-		if !knownI {
-			if items[i].Group != items[j].Group {
-				return items[i].Group < items[j].Group
-			}
-			return items[i].Key < items[j].Key
-		}
-		if groupRank[manifestItems[indexI].Group] != groupRank[manifestItems[indexJ].Group] {
-			return groupRank[manifestItems[indexI].Group] < groupRank[manifestItems[indexJ].Group]
-		}
-		return indexI < indexJ
+	// 分组按首次声明的顺序展示，同组条目保留清单顺序。
+	sort.SliceStable(result, func(i, j int) bool {
+		return groupRank[result[i].Group] < groupRank[result[j].Group]
 	})
-	result := make([]*biz.AdminPermission, 0, len(items))
-	for _, item := range items {
-		result = append(result, &biz.AdminPermission{Key: item.Key, Name: item.Name, Group: item.Group, Description: item.Description, Requires: requiresByKey[item.Key]})
-	}
 	return result, nil
 }
 func rolesForOrganization(ctx context.Context, client *ent.Client, organizationID uuid.UUID, roleIDs []uuid.UUID) ([]*ent.Role, error) {
@@ -490,6 +464,11 @@ func permissionsByKeys(ctx context.Context, query *ent.PermissionQuery, keys []s
 	if len(keys) == 0 {
 		return nil, nil
 	}
+	for _, key := range keys {
+		if !access.IsManifestPermission(key) {
+			return nil, biz.ErrAdminPermissionInvalid
+		}
+	}
 	items, err := query.Where(permission.KeyIn(keys...)).All(ctx)
 	if err != nil {
 		return nil, err
@@ -513,18 +492,21 @@ func uniqueUUIDs(values []uuid.UUID) []uuid.UUID {
 	return result
 }
 func roleToBiz(item *ent.Role) *biz.AdminRole {
-	result := &biz.AdminRole{ID: item.ID, OrganizationID: item.OrganizationID, Code: item.Code, Name: item.Name, Enabled: item.Enabled, CreatedAt: item.CreatedAt, UpdatedAt: item.UpdatedAt}
-	for _, permissionItem := range item.Edges.Permissions {
-		result.PermissionKeys = append(result.PermissionKeys, permissionItem.Key)
-	}
+	result := &biz.AdminRole{ID: item.ID, OrganizationID: item.OrganizationID, Code: item.Code, Name: item.Name, Enabled: item.Enabled, CreatedAt: item.CreatedAt, UpdatedAt: item.UpdatedAt, PermissionKeys: rolePermissionKeys(item)}
 	sort.Strings(result.PermissionKeys)
 	return result
 }
 
 func roleProfileToBiz(item *ent.Role, scope biz.DataScope) *biz.AdminRoleProfile {
-	result := &biz.AdminRoleProfile{ID: item.ID, Code: item.Code, DataScope: scope}
+	return &biz.AdminRoleProfile{ID: item.ID, Code: item.Code, DataScope: scope, PermissionKeys: rolePermissionKeys(item)}
+}
+
+func rolePermissionKeys(item *ent.Role) []string {
+	var keys []string
 	for _, permissionItem := range item.Edges.Permissions {
-		result.PermissionKeys = append(result.PermissionKeys, permissionItem.Key)
+		if access.IsManifestPermission(permissionItem.Key) {
+			keys = append(keys, permissionItem.Key)
+		}
 	}
-	return result
+	return keys
 }

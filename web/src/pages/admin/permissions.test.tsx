@@ -54,6 +54,31 @@ describe('权限字典查找', () => {
     });
   });
 
+  it('订单权限字典只展示海空运的四条业务线', async () => {
+    const orderLines = [
+      ['se', '海运出口（SE）'],
+      ['si', '海运进口（SI）'],
+      ['ae', '空运出口（AE）'],
+      ['ai', '空运进口（AI）'],
+    ];
+    vi.mocked(adminServiceListPermissions).mockResolvedValue({
+      data: orderLines.map(([code, label]) => ({
+        key: `business.order.${code}.read`,
+        name: `${label} 查看订单`,
+        group: `订单管理 · ${label} · 订单`,
+      })),
+    });
+    renderWithApp(<PermissionsPanel />, { motion: false });
+    for (const [, label] of orderLines) {
+      expect(await screen.findByText(`${label} 查看订单`)).toBeInTheDocument();
+      expect(
+        screen.getByText(`订单管理 → ${label} → 订单`),
+      ).toBeInTheDocument();
+    }
+    expect(screen.getAllByRole('row')).toHaveLength(5);
+    expect(screen.queryByText(/陆运|铁运|铁路|\bland\b|\brail\b/i)).toBeNull();
+  });
+
   it('按模块与关键词组合查询，保留完整候选并可重置、恢复空结果', async () => {
     renderWithApp(<PermissionsPanel />);
     expect(await screen.findByText('查看订单')).toBeInTheDocument();

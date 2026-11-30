@@ -1,5 +1,5 @@
 import { renderWithApp } from '@root/tests/renderWithApp';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { hasUnrecoverableTabChanges } from '@/components/layout/tabCloseGuard';
 import { history } from '@/router/history';
@@ -77,6 +77,64 @@ describe('角色工作台提交与授权边界', () => {
     expect(adminServiceCreateRole).not.toHaveBeenCalled();
     await waitFor(() =>
       expect(history.replace).toHaveBeenCalledWith('/admin?tab=roles'),
+    );
+  });
+
+  it('清单裁剪后的角色可继续保存，模板只显示四条业务线', async () => {
+    const permissionKeys = [
+      'business.order.se.read',
+      'business.order.si.read',
+      'business.order.ae.read',
+      'business.order.ai.read',
+    ];
+    const permissionCatalog = [
+      ...catalog,
+      ...[
+        ['si', '海运进口'],
+        ['ai', '空运进口'],
+      ].map(([code, label]) => ({
+        key: `business.order.${code}.read`,
+        name: `${label} 查看订单`,
+        group: `订单管理 · ${label} · 订单`,
+      })),
+    ];
+    vi.mocked(adminServiceListPermissions).mockResolvedValue({
+      data: permissionCatalog,
+    });
+    vi.mocked(adminServiceListRoles).mockResolvedValue({
+      data: [{ ...workspaceRole, permissionKeys }],
+    });
+    renderWithApp(
+      <RoleWorkspace route={{ mode: 'edit', id: 'role-existing' }} />,
+      { user: makeAdmin([], 'company', permissionCatalog), motion: false },
+    );
+    const name = await ready();
+    const lines = within(screen.getByRole('group', { name: '目标业务线' }));
+    const orders = within(screen.getByRole('region', { name: '订单管理' }));
+    expect(lines.getAllByRole('checkbox')).toHaveLength(4);
+    for (const label of ['海出 SE', '海进 SI', '空出 AE', '空进 AI']) {
+      expect(lines.getByRole('checkbox', { name: label })).toBeChecked();
+    }
+    for (const label of ['海运出口', '海运进口', '空运出口', '空运进口']) {
+      expect(
+        orders.getByRole('checkbox', { name: `${label} 查看订单` }),
+      ).toBeChecked();
+    }
+    expect(screen.queryByText(/陆运|铁运|铁路|\bland\b|\brail\b/i)).toBeNull();
+    expect(screen.queryByText(/当前不可授予的权限/)).toBeNull();
+
+    fireEvent.change(name, { target: { value: '海空运操作' } });
+    saveRole();
+    await waitFor(() =>
+      expect(adminServiceUpdateRole).toHaveBeenCalledWith(
+        { id: 'role-existing' },
+        {
+          id: 'role-existing',
+          name: '海空运操作',
+          enabled: true,
+          permissionKeys,
+        },
+      ),
     );
   });
 

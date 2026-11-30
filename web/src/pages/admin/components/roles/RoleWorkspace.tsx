@@ -219,7 +219,9 @@ function RoleWorkspaceForm({
     return grantable([basePermission]);
   });
   const [template, setTemplate] = useState<RoleTemplateKey>('sales');
-  const [lines, setLines] = useState<BusinessLine[]>(['SE', 'SI', 'AE', 'AI']);
+  const [lines, setLines] = useState<BusinessLine[]>(() =>
+    businessLines.map(({ code }) => code),
+  );
   const [copyId, setCopyId] = useState<string>();
   const [omittedCount, setOmittedCount] = useState(() =>
     mode === 'copy'

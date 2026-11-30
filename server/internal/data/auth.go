@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/roncin/roncin-go-admin/server/internal/access"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/loginratelimitbucket"
@@ -466,7 +467,9 @@ func roleGrantFromEntRole(role *ent.Role, scope biz.DataScope) (biz.RoleGrant, b
 		Permissions: make(map[string]struct{}, len(role.Edges.Permissions)),
 	}
 	for _, permission := range role.Edges.Permissions {
-		grant.Permissions[permission.Key] = struct{}{}
+		if access.IsManifestPermission(permission.Key) {
+			grant.Permissions[permission.Key] = struct{}{}
+		}
 	}
 	return grant, true
 }

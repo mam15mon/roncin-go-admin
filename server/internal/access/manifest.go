@@ -453,13 +453,23 @@ func orderPermissionRequires(businessType OrderBusinessType, operation OrderOper
 
 func Manifest() []Permission { return append([]Permission(nil), manifest...) }
 
+var manifestByKey = func() map[string]Permission {
+	definitions := make(map[string]Permission, len(manifest))
+	for _, definition := range manifest {
+		definitions[definition.Key] = definition
+	}
+	return definitions
+}()
+
+// IsManifestPermission 报告权限码是否仍由当前清单定义。
+func IsManifestPermission(key string) bool {
+	_, ok := manifestByKey[key]
+	return ok
+}
+
 // ResolveDependencies 返回 granted 连同其全部传递依赖的闭包：新增依赖按深度
 // 优先追加在原键之后并去重，不在 Manifest 中的键原样保留，维持调用方语义。
 func ResolveDependencies(granted []string) []string {
-	requiresOf := make(map[string][]string, len(manifest))
-	for _, definition := range manifest {
-		requiresOf[definition.Key] = definition.Requires
-	}
 	seen := make(map[string]struct{}, len(granted))
 	result := make([]string, 0, len(granted))
 	var visit func(key string)
@@ -469,7 +479,7 @@ func ResolveDependencies(granted []string) []string {
 		}
 		seen[key] = struct{}{}
 		result = append(result, key)
-		for _, required := range requiresOf[key] {
+		for _, required := range manifestByKey[key].Requires {
 			visit(required)
 		}
 	}

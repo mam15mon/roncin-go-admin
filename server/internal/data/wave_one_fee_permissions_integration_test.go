@@ -14,6 +14,7 @@ import (
 	khttp "github.com/go-kratos/kratos/v3/transport/http"
 	"github.com/google/uuid"
 	adminv1 "github.com/roncin/roncin-go-admin/server/api/admin/v1"
+	authv1 "github.com/roncin/roncin-go-admin/server/api/auth/v1"
 	orderv1 "github.com/roncin/roncin-go-admin/server/api/order/v1"
 	"github.com/roncin/roncin-go-admin/server/internal/access"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
@@ -36,6 +37,7 @@ func waveOneHTTP(t *testing.T, f *feeSupplementPostgresFixture) http.Handler {
 	orders := biz.NewOrderUsecase(NewOrderRepo(f.data), nil, nil, nil, f.data)
 	fees := normalFeeUsecaseForRollback(f)
 	srv := khttp.NewServer(khttp.Middleware(server.Authorization(auth, policy, orders, nil, nil), server.RequiredFieldsValidator()))
+	authv1.RegisterAuthServiceHTTPServer(srv, service.NewAuthService(auth, policy, nil))
 	orderv1.RegisterOrderFeeServiceHTTPServer(srv, service.NewOrderFeeService(fees, nil,
 		biz.NewOrderFeeReviewUsecase(NewOrderFeeReviewRepo(f.data)),
 		biz.NewOrderFeeCorrectionUsecase(NewOrderFeeCorrectionRepo(f.data), fees, f.data)))
