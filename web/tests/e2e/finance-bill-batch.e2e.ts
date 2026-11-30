@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import {
   expect as baseExpect,
   type Locator,
@@ -36,6 +36,8 @@ async function selectOption(
 
 async function inspectFinanceReports(
   page: Page,
+  businessDate: string,
+  orderNo: string,
   attach: (name: string, body: Buffer) => Promise<void>,
 ) {
   const reports = [
@@ -47,6 +49,22 @@ async function inspectFinanceReports(
   for (const [route, summary] of reports) {
     await page.setViewportSize({ width: 1440, height: 960 });
     await page.goto(`/finance/reports/${route}`);
+    if (route === 'profit') {
+      const monthStart = `${businessDate.slice(0, 8)}01`;
+      const start = page.getByPlaceholder('开始日期');
+      const end = page.getByPlaceholder('结束日期');
+      await start.fill(monthStart);
+      await start.press('Tab');
+      await end.fill(businessDate);
+      await end.press('Tab');
+      await expect(start).toHaveValue(monthStart);
+      await expect(end).toHaveValue(businessDate);
+      await page.getByPlaceholder('订单号或客户').fill(orderNo);
+      await page.getByRole('button', { name: /查\s*询/ }).click();
+      await expect(
+        page.getByRole('cell', { name: orderNo, exact: true }),
+      ).toBeVisible();
+    }
     await expect(page.getByText(summary, { exact: true })).toBeVisible();
     await expect(page.getByText(/^生成于 /)).toBeVisible();
     await expect(
@@ -58,6 +76,7 @@ async function inspectFinanceReports(
       const download = await downloading;
       expect(download.suggestedFilename()).toMatch(/\.csv$/);
       expect(await download.failure()).toBeNull();
+      expect(await readFile(await download.path(), 'utf8')).toContain(orderNo);
     }
     await attach(
       `report-${route}-desktop`,
@@ -164,6 +183,8 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
     month: '2-digit',
     day: '2-digit',
   }).format(new Date());
+  const businessEtd = new Date(`${today}T12:00:00+08:00`);
+  const businessEta = new Date(businessEtd.getTime() + 172_800_000);
   const me = (await api('/api/v1/auth/me')).data;
   expect(me.currentOrganization.kind).toBe(2);
   const organizationId = me.currentOrganization.id;
@@ -283,8 +304,8 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
           originAirportId: origin.id,
           destinationAirportId: destination.id,
           flightNo: 'MU583',
-          etd: new Date(Date.now() + 86_400_000).toISOString(),
-          eta: new Date(Date.now() + 172_800_000).toISOString(),
+          etd: businessEtd.toISOString(),
+          eta: businessEta.toISOString(),
         },
         house: { houseNo: `UI-AE-${stamp}` },
       },
@@ -298,8 +319,8 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
       seaMasterBill: { masterNo: `UIMB${stamp}` },
       seaDocument: { documentStructure: 2 },
       shipmentType: 2,
-      etd: new Date(Date.now() + 86_400_000).toISOString(),
-      eta: new Date(Date.now() + 172_800_000).toISOString(),
+      etd: businessEtd.toISOString(),
+      eta: businessEta.toISOString(),
     };
   }
   const order = (
@@ -712,12 +733,14 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
     const lockState = (
       await api(`/api/v1/orders/${payableOrder.id}/lock-state`)
     ).data;
+    expect(lockState.airDocumentFingerprint).toBeTruthy();
     const locked = (
       await api(`/api/v1/orders/${payableOrder.id}/lock`, {
         orderId: payableOrder.id,
         expectedOrderVersion: lockState.orderVersion,
         expectedFeeContentVersion: lockState.feeContentVersion,
         feeContentFingerprint: lockState.feeContentFingerprint,
+        airDocumentFingerprint: lockState.airDocumentFingerprint,
         comment: '隔离验收仅录应付以验证亏损核对及空运应付链路',
         idempotencyKey: `ui-ae-pay-lock-${stamp}`,
       })
@@ -823,11 +846,16 @@ test(`${isAirExport ? '空运' : '海运'}订单完成录费、建账、收款�
     0,
   );
 
-  await inspectFinanceReports(page, async (name, body) => {
-    const path = testInfo.outputPath(`${name}.png`);
-    await writeFile(path, body);
-    await testInfo.attach(name, { path, contentType: 'image/png' });
-  });
+  await inspectFinanceReports(
+    page,
+    today,
+    order.orderNo,
+    async (name, body) => {
+      const path = testInfo.outputPath(`${name}.png`);
+      await writeFile(path, body);
+      await testInfo.attach(name, { path, contentType: 'image/png' });
+    },
+  );
   expect(errors).toEqual([]);
   const evidence = {
     orderId: order.id,
