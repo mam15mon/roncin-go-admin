@@ -592,12 +592,16 @@ export function OrderListTemplate({
             <Dropdown
               menu={{
                 items: [
-                  {
-                    key: 'fees',
-                    icon: <DollarOutlined />,
-                    label: '费用核算',
-                    onClick: () => onOpenFees?.(record),
-                  },
+                  ...(onOpenFees
+                    ? [
+                        {
+                          key: 'fees',
+                          icon: <DollarOutlined />,
+                          label: '费用核算',
+                          onClick: () => onOpenFees(record),
+                        },
+                      ]
+                    : []),
                   {
                     key: 'documents',
                     icon: <FileDoneOutlined />,

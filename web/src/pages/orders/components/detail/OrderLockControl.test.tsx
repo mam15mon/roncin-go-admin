@@ -127,6 +127,59 @@ describe('OrderLockControl', () => {
     await waitFor(() => expect(onSynchronize).toHaveBeenCalledTimes(1));
   });
 
+  it('只有审核锁权的财务能按服务端能力直接解锁', async () => {
+    requestUnlock.mockResolvedValue({
+      success: true,
+      data: {
+        request: { id: 'unlock-1', route: 'ROLE_DIRECT', status: 'APPROVED' },
+      },
+    });
+    const onSynchronize = vi.fn().mockResolvedValue(undefined);
+    renderWithApp(
+      <App>
+        <OrderLockControl
+          orderId="order-ai"
+          state={{
+            isLocked: true,
+            canRoleDirectUnlock: true,
+            orderVersion: '19',
+          }}
+          loading={false}
+          error={null}
+          onRetry={vi.fn()}
+          onSynchronize={onSynchronize}
+        />
+      </App>,
+      {
+        user: {
+          id: 'finance-user',
+          currentOrganization: { id: 'company', kind: 2 },
+          permissionCapabilities: [
+            'business.order.ai.lock',
+            'business.order.ai.read',
+            'business.order.ai.fee.read',
+          ].map((key) => ({ key, dataScope: 'organization' })),
+        },
+      },
+    );
+    expect(
+      screen.queryByRole('button', { name: '申请解锁' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /解锁$/ }));
+    fireEvent.click(await screen.findByRole('button', { name: '确认解锁' }));
+    await waitFor(() =>
+      expect(requestUnlock).toHaveBeenCalledWith(
+        { orderId: 'order-ai' },
+        {
+          orderId: 'order-ai',
+          expectedOrderVersion: '19',
+          idempotencyKey: expect.any(String),
+        },
+      ),
+    );
+    await waitFor(() => expect(onSynchronize).toHaveBeenCalledOnce());
+  });
+
   it('只呈现服务端允许的审批解锁动作，版本缺失时禁用', () => {
     renderWithApp(
       <App>

@@ -4,6 +4,7 @@ import { App } from 'antd';
 import dayjs from 'dayjs';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import buildAccess from '@/access';
 import {
   ListQueryStateProvider,
   useListQueryState,
@@ -32,13 +33,25 @@ type FilterProps = {
 };
 const state = vi.hoisted(() => ({
   company: true,
+  grants: [] as string[],
   organizationId: 'workspace-org' as string | undefined,
   ledger: undefined as LedgerProps | undefined,
   search: undefined as FilterProps | undefined,
   reload: vi.fn(),
 }));
 vi.mock('@/app/access', () => ({
-  useAccess: () => ({ canOperateOrganization: () => state.company }),
+  useAccess: () => ({
+    ...buildAccess({
+      currentUser: {
+        currentOrganization: { id: state.organizationId, kind: 2 },
+        permissionCapabilities: state.grants.map((key) => ({
+          key,
+          dataScope: 'organization',
+        })),
+      },
+    }),
+    canOperateOrganization: () => state.company,
+  }),
 }));
 vi.mock('@/app/AppProvider', () => ({
   useInitialState: () => ({
@@ -100,6 +113,7 @@ function Seed() {
 beforeEach(() => {
   vi.clearAllMocks();
   state.company = true;
+  state.grants = [];
   state.organizationId = 'workspace-org';
 });
 describe('费用查询恢复消费', () => {
@@ -284,5 +298,30 @@ describe('费用查询恢复消费', () => {
       state.ledger?.request({ current: 1, pageSize: 20 }),
     ).resolves.toMatchObject({ success: false });
     expect(settlementServiceListFeeLedger).not.toHaveBeenCalled();
+  });
+});
+
+describe('费用台账对冲入口', () => {
+  it.each([
+    [true, false],
+    [false, true],
+    [true, true],
+  ])('对冲新增 %s 且账单新增 %s 时才提供对冲批量操作', (canNet, canBill) => {
+    state.grants = [
+      ...(canNet ? ['system.finance.netting.create'] : []),
+      ...(canBill ? ['system.finance.bill.create'] : []),
+    ];
+    renderWithClient(
+      <ListQueryStateProvider enabled>
+        <App>
+          <FinanceFeeLedgerPage />
+        </App>
+      </ListQueryStateProvider>,
+    );
+    expect(
+      state.ledger?.batchActions.some(
+        (action) => action.key === 'create-netting-bill',
+      ),
+    ).toBe(canNet && canBill);
   });
 });

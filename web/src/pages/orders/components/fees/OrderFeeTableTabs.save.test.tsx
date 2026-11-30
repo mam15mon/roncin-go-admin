@@ -279,17 +279,26 @@ describe('OrderFeeTableTabs 整表保存', () => {
     expect(saveFees.mock.calls[3][1].requestKey).not.toBe(keyAfterEdit);
   });
 
-  it('新增行缺少必填项时不发请求；补齐后以 client_row_id 提交且不带 feeId', async () => {
+  it('仅有新增权限时只提交新增行，已有费用不可编辑或删除', async () => {
     saveFees.mockResolvedValue({ success: true, data: [] } as never);
     listFees.mockResolvedValue({ data: [wireFee('r1', RECEIVABLE)] } as never);
     const { props } = makeProps('order-1');
     // 新增行默认带入客户为结算单位。
     await renderTabs({
       ...props,
+      canUpdateFees: false,
+      selectedReceivableFeeIds: ['r1'],
       order: { id: 'order-1', customerId: 'party-old' } as API.Order,
       customerName: '原结算单位',
     });
     await waitFor(() => expect(rowOf('r1')).not.toBeNull());
+    expect(
+      within(rowOf('r1')).queryByPlaceholderText('备注（可选）'),
+    ).toBeNull();
+    expect(
+      screen.getAllByRole('button', { name: /^删\s*除$/ })[0],
+    ).toBeDisabled();
+    expect(screen.getByText('新增应收费用').closest('button')).toBeEnabled();
     await act(async () => {
       fireEvent.click(screen.getByText('新增应收费用'));
     });
@@ -346,18 +355,5 @@ describe('OrderFeeTableTabs 整表保存', () => {
     expect(saveFees.mock.calls[0][1].rows.map((r) => r.clientRowId)).toEqual([
       'r1',
     ]);
-  });
-
-  it('仅有新增权限（无修改权限）时整表只读：不可新增也不可保存', async () => {
-    listFees.mockResolvedValue({ data: [wireFee('r1', RECEIVABLE)] } as never);
-    const { props } = makeProps('order-1');
-    props.canUpdateFees = false;
-    await renderTabs(props);
-    await waitFor(() => expect(rowOf('r1')).not.toBeNull());
-    expect(
-      within(rowOf('r1')).queryByPlaceholderText('备注（可选）'),
-    ).toBeNull();
-    expect(screen.getByText('保存应收费用').closest('button')).toBeDisabled();
-    expect(screen.getByText('新增应收费用').closest('button')).toBeDisabled();
   });
 });

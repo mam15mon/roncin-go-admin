@@ -77,6 +77,7 @@ describe('OrderListTemplate', () => {
     const { container } = render(
       <ConfigProvider theme={{ token: { motion: false } }}>
         <OrderListTemplate
+          onOpenFees={vi.fn()}
           title="海运出口订单"
           subTitle="海运整箱与拼箱出口业务调度"
           queryOrders={mockQuery}
@@ -187,7 +188,8 @@ describe('OrderListTemplate', () => {
     render(<OrderListTemplate queryOrders={queryOrders} />);
     await screen.findByText('SE-READABLE');
     fireEvent.mouseEnter(screen.getByRole('button', { name: /更多/ }));
-    await screen.findByText('费用核算');
+    await screen.findByText('集装箱管理');
+    expect(screen.queryByText('费用核算')).not.toBeInTheDocument();
     expect(screen.queryByText('异常情况')).not.toBeInTheDocument();
   });
 });

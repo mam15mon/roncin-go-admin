@@ -12,6 +12,7 @@ import type React from 'react';
 import { expect, vi } from 'vitest';
 import { AuthOrganizationKind } from '@/enums.generated';
 import {
+  orderFeeServiceAdjustOrderFeeFinanceTerms,
   orderFeeServiceBulkRemoveOrderFees,
   orderFeeServiceBulkUpdateOrderFees,
   orderFeeServiceListFees,
@@ -23,6 +24,7 @@ import OrderFeeTableTabs from './OrderFeeTableTabs';
 
 vi.mock('@/services/roncin/orderFeeService', () => ({
   orderFeeServiceSaveOrderFees: vi.fn(),
+  orderFeeServiceAdjustOrderFeeFinanceTerms: vi.fn(),
   orderFeeServiceListFees: vi.fn(),
   orderFeeServiceResolveFeeExchangeRate: vi.fn(),
   orderFeeServiceBulkUpdateOrderFees: vi.fn(),
@@ -31,6 +33,9 @@ vi.mock('@/services/roncin/orderFeeService', () => ({
 
 export const listFees = vi.mocked(orderFeeServiceListFees);
 export const resolveRate = vi.mocked(orderFeeServiceResolveFeeExchangeRate);
+export const adjustFinanceTerms = vi.mocked(
+  orderFeeServiceAdjustOrderFeeFinanceTerms,
+);
 export const saveFees = vi.mocked(orderFeeServiceSaveOrderFees);
 export const bulkUpdate = vi.mocked(orderFeeServiceBulkUpdateOrderFees);
 export const bulkRemove = vi.mocked(orderFeeServiceBulkRemoveOrderFees);

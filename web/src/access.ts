@@ -365,6 +365,14 @@ export default function access(
     canRequeueTasks: has(permissions.taskRequeue),
   };
 
+  const canReadOrderFeeWorkbench = (businessType: number | string) =>
+    canOrder(businessType, 'read') &&
+    (canOrder(businessType, 'fee.read') ||
+      (result.canReadFinanceFees &&
+        (result.canOverrideFeeExchangeRate || result.canEditFeeTaxRate)));
+  const canAccessOrderFees = (businessType: number | string) =>
+    canReadOrderFeeWorkbench(businessType) || canOrder(businessType, 'lock');
+
   return {
     ...result,
     canReadMasterData: hasAny(
@@ -403,11 +411,11 @@ export default function access(
     canCreateAnyOrders: [1, 2, 3, 4].some((businessType) =>
       canOrder(businessType, 'create'),
     ),
-    // 费用页承载录入与订单锁定，具体操作资格仍由服务端实时复核。
-    canAccessAnyOrderFees: [1, 2, 3, 4].some(
-      (businessType) =>
-        canOrder(businessType, 'fee.read') || canOrder(businessType, 'lock'),
-    ),
+    canReadOrderFeeWorkbench,
+    canAccessOrderFees,
+    canAccessAnyOrderFees: [1, 2, 3, 4].some(canAccessOrderFees),
+    canCreateNettingBills:
+      result.canCreateFinanceNettings && result.canCreateFinanceBills,
     canReadSEOrders: canOrder(1, 'read'),
     canSplitSEOrders: canOrder(1, 'split'),
     canReadSIOrders: canOrder(2, 'read'),

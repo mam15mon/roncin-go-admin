@@ -9,5 +9,6 @@ export type FeeFormValues = {
   quantitySource?: API.FeeQuantitySelection;
   billingUnitId: string;
   exchangeRateOverride?: string;
+  taxRateOverride?: string;
   note?: string;
 };

@@ -1,6 +1,7 @@
 import { ProFormDependency, ProFormTextArea } from '@ant-design/pro-components';
 import { App, Button } from 'antd';
 import { useState } from 'react';
+import { useAccess } from '@/app/access';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
 import { GuardedModalForm, ProFormSearchableSelect } from '@/components/ui';
 import { defaultSelectFilterOption } from '@/components/ui/searchable-select/utils';
@@ -37,6 +38,7 @@ export default function FeeCorrectionCreate({
   onCreated: () => void;
 }) {
   const { message } = App.useApp();
+  const { canEditFeeTaxRate } = useAccess();
   const [session, setSession] = useState<Session>();
   const [selectionOpen, setSelectionOpen] = useState(false);
   const [selectionKey, setSelectionKey] = useState(generateUUID);
@@ -85,8 +87,8 @@ export default function FeeCorrectionCreate({
                   ? source.feeName
                   : undefined,
               taxRateOverride:
-                source?.feeSettingId === values.feeSettingId
-                  ? source.taxRate
+                canEditFeeTaxRate && values.taxRateOverride?.trim()
+                  ? normalizeDecimalInput(values.taxRateOverride)
                   : undefined,
             }
           : undefined,
@@ -212,6 +214,7 @@ export default function FeeCorrectionCreate({
                   unitPrice: source.unitPrice,
                   currency: source.currency,
                   note: source.note,
+                  taxRate: source.taxRate,
                   exchangeRate: source.exchangeRate,
                   exchangeRateSource: source.exchangeRateSource,
                 }
