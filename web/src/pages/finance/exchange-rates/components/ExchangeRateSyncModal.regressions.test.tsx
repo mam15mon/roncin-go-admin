@@ -67,8 +67,10 @@ it('原始五位报价仅供比对，原始选项发布合法四位草稿并锁�
   renderModal();
   fireEvent.click(screen.getByRole('button', { name: /抓取牌价/ }));
   await screen.findByDisplayValue('7.1235');
-  expect(screen.getByText('原价: 7.12345')).toBeVisible();
-  expect(screen.getByText(/2026-11-30 ~ 2026-12-06/)).toBeVisible();
+  await waitFor(() => {
+    expect(screen.getByText('原价: 7.12345')).toBeVisible();
+    expect(screen.getByText(/2026-11-30 ~ 2026-12-06/)).toBeVisible();
+  });
   fireEvent.click(screen.getByRole('radio', { name: /原始抓取/ }));
   fireEvent.click(screen.getByRole('button', { name: /确认发布/ }));
   await waitFor(() =>
