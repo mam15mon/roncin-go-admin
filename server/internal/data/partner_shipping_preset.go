@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"strconv"
 
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
@@ -28,9 +29,7 @@ func (r *partnerShippingPresetRepo) List(ctx context.Context, organizationID, pa
 	query := client.EnterpriseResource.Query().Where(
 		resourceent.OrganizationIDEQ(organizationID),
 		resourceent.HasPartnerLinksWith(linkent.PartnerIDEQ(partnerID)),
-	).WithParty().WithShippingText().WithPartnerLinks(func(query *ent.EnterpriseResourcePartnerQuery) {
-		query.Where(linkent.PartnerIDEQ(partnerID))
-	})
+	).WithParty().WithShippingText().WithPartnerLinks()
 	if options.PresetType != "" {
 		query.Where(resourceent.ResourceTypeEQ(resourceent.ResourceType(options.PresetType)))
 	} else {
@@ -87,19 +86,17 @@ func (r *partnerShippingPresetRepo) Create(ctx context.Context, organizationID, 
 	return r.getShippingPreset(ctx, organizationID, partnerID, resource.ID)
 }
 
-func (r *partnerShippingPresetRepo) Update(ctx context.Context, organizationID, partnerID, id uuid.UUID, input *biz.PartnerShippingPreset, audit *biz.AuditEvent) (*biz.PartnerShippingPreset, error) {
+func (r *partnerShippingPresetRepo) Update(ctx context.Context, organizationID, partnerID, id uuid.UUID, input *biz.PartnerShippingPreset, canEditShared bool, audit *biz.AuditEvent) (*biz.PartnerShippingPreset, error) {
 	err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		existing, queryErr := tx.EnterpriseResource.Query().Where(resourceent.IDEQ(id), resourceent.OrganizationIDEQ(organizationID), resourceent.HasPartnerLinksWith(linkent.PartnerIDEQ(partnerID))).ForUpdate().Only(ctx)
+		existing, link, queryErr := lockPartnerShippingPreset(ctx, tx, organizationID, partnerID, id)
 		if queryErr != nil {
-			return mapEntError(queryErr, biz.ErrPartnerShippingPresetNotFound, nil)
+			return queryErr
 		}
 		if biz.PartnerShippingPresetType(existing.ResourceType) != input.PresetType {
 			return biz.ErrPartnerShippingPresetInvalidArgument
 		}
-		if input.IsDefault {
-			if defaultErr := lockAndClearResourceDefault(ctx, tx, partnerID, input.PresetType, id); defaultErr != nil {
-				return defaultErr
-			}
+		if len(existing.Edges.PartnerLinks) > 1 && !canEditShared {
+			return biz.ErrPartnerShippingPresetSharedEdit
 		}
 		update := existing.Update().SetShortName(input.Title).SetEnabled(input.Enabled).SetSortOrder(input.SortOrder)
 		if audit.UserID != nil {
@@ -111,8 +108,12 @@ func (r *partnerShippingPresetRepo) Update(ctx context.Context, organizationID, 
 		if detailErr := updateShippingPresetDetail(ctx, tx, id, input); detailErr != nil {
 			return detailErr
 		}
-		if _, linkErr := tx.EnterpriseResourcePartner.Update().Where(linkent.ResourceIDEQ(id), linkent.PartnerIDEQ(partnerID)).SetIsDefault(input.IsDefault && input.Enabled).Save(ctx); linkErr != nil {
-			return linkErr
+		if !input.Enabled {
+			if err := clearEnterpriseResourceDefaults(ctx, tx, id); err != nil {
+				return err
+			}
+		} else if err := setPartnerResourceDefault(ctx, tx, link, input.IsDefault); err != nil {
+			return err
 		}
 		return writeAudit(ctx, tx.AuditLog, audit)
 	})
@@ -122,12 +123,101 @@ func (r *partnerShippingPresetRepo) Update(ctx context.Context, organizationID, 
 	return r.getShippingPreset(ctx, organizationID, partnerID, id)
 }
 
+func (r *partnerShippingPresetRepo) UpdateDefault(ctx context.Context, organizationID, partnerID, id uuid.UUID, isDefault bool, audit *biz.AuditEvent) (*biz.PartnerShippingPreset, error) {
+	err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
+		resource, link, err := lockPartnerShippingPreset(ctx, tx, organizationID, partnerID, id)
+		if err != nil {
+			return err
+		}
+		if isDefault && !resource.Enabled {
+			return biz.ErrPartnerShippingPresetDisabledDefault
+		}
+		if err := setPartnerResourceDefault(ctx, tx, link, isDefault); err != nil {
+			return err
+		}
+		audit.Details["is_default"] = strconv.FormatBool(isDefault)
+		return writeAudit(ctx, tx.AuditLog, audit)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return r.getShippingPreset(ctx, organizationID, partnerID, id)
+}
+
+func (r *partnerShippingPresetRepo) SetEnabled(ctx context.Context, organizationID, partnerID, id uuid.UUID, enabled, canEditShared bool, audit *biz.AuditEvent) (*biz.PartnerShippingPreset, error) {
+	err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
+		resource, _, err := lockPartnerShippingPreset(ctx, tx, organizationID, partnerID, id)
+		if err != nil {
+			return err
+		}
+		if len(resource.Edges.PartnerLinks) > 1 && !canEditShared {
+			return biz.ErrPartnerShippingPresetSharedEdit
+		}
+		if _, err := resource.Update().SetEnabled(enabled).SetNillableUpdatedBy(audit.UserID).Save(ctx); err != nil {
+			return err
+		}
+		if !enabled {
+			if err := clearEnterpriseResourceDefaults(ctx, tx, id); err != nil {
+				return err
+			}
+		}
+		audit.Details["enabled"] = strconv.FormatBool(enabled)
+		return writeAudit(ctx, tx.AuditLog, audit)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return r.getShippingPreset(ctx, organizationID, partnerID, id)
+}
+
+func (r *partnerShippingPresetRepo) Unlink(ctx context.Context, organizationID, partnerID, id uuid.UUID, audit *biz.AuditEvent) error {
+	return r.data.WithTx(ctx, func(tx *ent.Tx) error {
+		_, link, err := lockPartnerShippingPreset(ctx, tx, organizationID, partnerID, id)
+		if err != nil {
+			return err
+		}
+		if err := tx.EnterpriseResourcePartner.DeleteOneID(link.ID).Exec(ctx); err != nil {
+			return err
+		}
+		return writeAudit(ctx, tx.AuditLog, audit)
+	})
+}
+
+func lockPartnerShippingPreset(ctx context.Context, tx *ent.Tx, organizationID, partnerID, id uuid.UUID) (*ent.EnterpriseResource, *ent.EnterpriseResourcePartner, error) {
+	resource, err := tx.EnterpriseResource.Query().Where(resourceent.IDEQ(id), resourceent.OrganizationIDEQ(organizationID)).ForUpdate().WithPartnerLinks().Only(ctx)
+	if err != nil {
+		return nil, nil, mapEntError(err, biz.ErrPartnerShippingPresetNotFound, nil)
+	}
+	if !biz.PartnerShippingPresetType(resource.ResourceType).Valid() {
+		return nil, nil, biz.ErrPartnerShippingPresetNotFound
+	}
+	if err := ensurePartnerInOrganization(ctx, tx, organizationID, partnerID); err != nil {
+		return nil, nil, err
+	}
+	for _, link := range resource.Edges.PartnerLinks {
+		if link.PartnerID == partnerID && link.ResourceType == linkent.ResourceType(resource.ResourceType) {
+			return resource, link, nil
+		}
+	}
+	return nil, nil, biz.ErrPartnerShippingPresetNotFound
+}
+
+func setPartnerResourceDefault(ctx context.Context, tx *ent.Tx, link *ent.EnterpriseResourcePartner, isDefault bool) error {
+	if isDefault {
+		if err := lockAndClearResourceDefault(ctx, tx, link.PartnerID, biz.PartnerShippingPresetType(link.ResourceType), link.ResourceID); err != nil {
+			return err
+		}
+	}
+	_, err := link.Update().SetIsDefault(isDefault).Save(ctx)
+	return err
+}
+
 func (r *partnerShippingPresetRepo) getShippingPreset(ctx context.Context, organizationID, partnerID, id uuid.UUID) (*biz.PartnerShippingPreset, error) {
 	client, err := r.data.client(ctx)
 	if err != nil {
 		return nil, err
 	}
-	item, err := client.EnterpriseResource.Query().Where(resourceent.IDEQ(id), resourceent.OrganizationIDEQ(organizationID), resourceent.HasPartnerLinksWith(linkent.PartnerIDEQ(partnerID))).WithParty().WithShippingText().WithPartnerLinks(func(query *ent.EnterpriseResourcePartnerQuery) { query.Where(linkent.PartnerIDEQ(partnerID)) }).Only(ctx)
+	item, err := client.EnterpriseResource.Query().Where(resourceent.IDEQ(id), resourceent.OrganizationIDEQ(organizationID), resourceent.HasPartnerLinksWith(linkent.PartnerIDEQ(partnerID))).WithParty().WithShippingText().WithPartnerLinks().Only(ctx)
 	if err != nil {
 		return nil, mapEntError(err, biz.ErrPartnerShippingPresetNotFound, nil)
 	}
@@ -189,7 +279,7 @@ func updateShippingPresetDetail(ctx context.Context, tx *ent.Tx, id uuid.UUID, i
 }
 
 func enterpriseResourceToShippingPreset(item *ent.EnterpriseResource, partnerID uuid.UUID) *biz.PartnerShippingPreset {
-	result := &biz.PartnerShippingPreset{ID: item.ID, PartnerID: partnerID, PresetType: biz.PartnerShippingPresetType(item.ResourceType), Title: item.ShortName, SortOrder: item.SortOrder, Enabled: item.Enabled, CreatedAt: item.CreatedAt, UpdatedAt: item.UpdatedAt}
+	result := &biz.PartnerShippingPreset{ID: item.ID, PartnerID: partnerID, PresetType: biz.PartnerShippingPresetType(item.ResourceType), Title: item.ShortName, SortOrder: item.SortOrder, Enabled: item.Enabled, Shared: len(item.Edges.PartnerLinks) > 1, CreatedAt: item.CreatedAt, UpdatedAt: item.UpdatedAt}
 	for _, link := range item.Edges.PartnerLinks {
 		if link.PartnerID == partnerID {
 			result.IsDefault = link.IsDefault

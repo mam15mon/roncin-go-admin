@@ -280,6 +280,28 @@ export async function partnerServiceUpdatePartnerContract(
   );
 }
 
+/** 此处后端没有提供注释 PUT /api/v1/partners/${param0}/enabled */
+export async function partnerServiceSetPartnerEnabled(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.PartnerServiceSetPartnerEnabledParams,
+  body: API.SetPartnerEnabledRequest,
+  options?: { [key: string]: any }
+) {
+  const { partnerId: param0, ...queryParams } = params;
+  return request<API.SetPartnerEnabledResponse>(
+    `/api/v1/partners/${param0}/enabled`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      params: { ...queryParams },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
 /** 此处后端没有提供注释 GET /api/v1/partners/${param0}/invoice-profiles */
 export async function partnerServiceListPartnerInvoiceProfiles(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
@@ -509,6 +531,23 @@ export async function partnerServiceUpdatePartnerShippingPreset(
       },
       params: { ...queryParams },
       data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+/** 此处后端没有提供注释 DELETE /api/v1/partners/${param0}/shipping-presets/${param1} */
+export async function partnerServiceUnlinkPartnerShippingPreset(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.PartnerServiceUnlinkPartnerShippingPresetParams,
+  options?: { [key: string]: any }
+) {
+  const { partnerId: param0, id: param1, ...queryParams } = params;
+  return request<API.UnlinkPartnerShippingPresetResponse>(
+    `/api/v1/partners/${param0}/shipping-presets/${param1}`,
+    {
+      method: "DELETE",
+      params: { ...queryParams },
       ...(options || {}),
     }
   );

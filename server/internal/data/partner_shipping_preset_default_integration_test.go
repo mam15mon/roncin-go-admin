@@ -41,7 +41,7 @@ func TestPartnerShippingPresetDefaultValidationPostgres(t *testing.T) {
 	}
 	update := func(t *testing.T, partnerID uuid.UUID, id string, value *v1.PartnerShippingPresetInput) *v1.PartnerShippingPreset {
 		t.Helper()
-		response, err := svc.UpdatePartnerShippingPreset(ctx, &v1.UpdatePartnerShippingPresetRequest{PartnerId: partnerID.String(), Id: id, Preset: value})
+		response, err := svc.UpdatePartnerShippingPreset(ctx, &v1.UpdatePartnerShippingPresetRequest{PartnerId: partnerID.String(), Id: id, Change: &v1.UpdatePartnerShippingPresetRequest_Preset{Preset: value}})
 		if err != nil || response == nil || !response.Success || response.Data == nil {
 			t.Fatalf("合法更新失败: %+v %v", response, err)
 		}
@@ -82,7 +82,7 @@ func TestPartnerShippingPresetDefaultValidationPostgres(t *testing.T) {
 				if b == nil {
 					_, err = svc.CreatePartnerShippingPreset(ctx, &v1.CreatePartnerShippingPresetRequest{PartnerId: partnerID.String(), Preset: input("非法新默认B", false, true)})
 				} else {
-					_, err = svc.UpdatePartnerShippingPreset(ctx, &v1.UpdatePartnerShippingPresetRequest{PartnerId: partnerID.String(), Id: b.Id, Preset: input("非法改名B", false, true)})
+					_, err = svc.UpdatePartnerShippingPreset(ctx, &v1.UpdatePartnerShippingPresetRequest{PartnerId: partnerID.String(), Id: b.Id, Change: &v1.UpdatePartnerShippingPresetRequest_Preset{Preset: input("非法改名B", false, true)}})
 				}
 				if !errors.Is(err, biz.ErrPartnerShippingPresetInvalidArgument) || errors.Code(err) != 400 {
 					t.Fatalf("矛盾组合应返回已有400参数错误: %v", err)

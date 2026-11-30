@@ -8,6 +8,7 @@ import (
 )
 
 type partnerShippingPresetRepoStub struct {
+	PartnerShippingPresetRepo
 	created *PartnerShippingPreset
 	updated *PartnerShippingPreset
 	audit   *AuditEvent
@@ -25,7 +26,7 @@ func (stub *partnerShippingPresetRepoStub) Create(_ context.Context, _ uuid.UUID
 	return input, nil
 }
 
-func (stub *partnerShippingPresetRepoStub) Update(_ context.Context, _ uuid.UUID, partnerID, id uuid.UUID, input *PartnerShippingPreset, audit *AuditEvent) (*PartnerShippingPreset, error) {
+func (stub *partnerShippingPresetRepoStub) Update(_ context.Context, _ uuid.UUID, partnerID, id uuid.UUID, input *PartnerShippingPreset, _ bool, audit *AuditEvent) (*PartnerShippingPreset, error) {
 	stub.updated = input
 	input.ID = id
 	input.PartnerID = partnerID
@@ -102,7 +103,7 @@ func TestPartnerShippingPresetRejectsDisabledDefaultBeforeWriting(t *testing.T) 
 				if action == "create" {
 					_, err = uc.Create(t.Context(), uuid.New(), uuid.New(), uuid.New(), input)
 				} else {
-					_, err = uc.Update(t.Context(), uuid.New(), uuid.New(), uuid.New(), uuid.New(), input)
+					_, err = uc.Update(t.Context(), uuid.New(), uuid.New(), uuid.New(), uuid.New(), input, false)
 				}
 				if err != ErrPartnerShippingPresetInvalidArgument {
 					t.Fatalf("禁用默认应被拒绝: %v", err)

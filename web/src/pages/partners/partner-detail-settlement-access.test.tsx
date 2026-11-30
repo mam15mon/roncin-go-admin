@@ -182,12 +182,9 @@ describe('主档收款约定独立权限', () => {
     await save();
     await waitFor(() => expect(partnerServiceUpdatePartner).toHaveBeenCalled());
     expect(
-      vi
-        .mocked(partnerServiceUpdatePartner)
-        .mock.calls[0][1].roles?.every(
-          (role) => role.settlementRule === undefined,
-        ),
-    ).toBe(true);
+      vi.mocked(partnerServiceUpdatePartner).mock.calls[0][1]
+        .customerSettlementRule,
+    ).toBeUndefined();
   });
   it('只有主档管理权限时不请求规则且普通保存不携带规则', async () => {
     vi.mocked(partnerServiceUpdatePartner).mockResolvedValue({
@@ -206,9 +203,7 @@ describe('主档收款约定独立权限', () => {
     await waitFor(() => expect(partnerServiceUpdatePartner).toHaveBeenCalled());
     const payload = vi.mocked(partnerServiceUpdatePartner).mock.calls[0][1];
     expect(payload.legalName).toBe('只改普通名称');
-    expect(
-      payload.roles?.every((role) => role.settlementRule === undefined),
-    ).toBe(true);
+    expect(payload.customerSettlementRule).toBeUndefined();
   });
 
   it('规则只读时分节禁用，异常额度不阻断普通保存', async () => {
@@ -232,12 +227,9 @@ describe('主档收款约定独立权限', () => {
     await save();
     await waitFor(() => expect(partnerServiceUpdatePartner).toHaveBeenCalled());
     expect(
-      vi
-        .mocked(partnerServiceUpdatePartner)
-        .mock.calls[0][1].roles?.every(
-          (role) => role.settlementRule === undefined,
-        ),
-    ).toBe(true);
+      vi.mocked(partnerServiceUpdatePartner).mock.calls[0][1]
+        .customerSettlementRule,
+    ).toBeUndefined();
   });
 
   it.each([false, true])(
@@ -267,8 +259,8 @@ describe('主档收款约定独立权限', () => {
       );
       expect(
         Boolean(
-          vi.mocked(partnerServiceUpdatePartner).mock.calls[0][1].roles?.[0]
-            ?.settlementRule,
+          vi.mocked(partnerServiceUpdatePartner).mock.calls[0][1]
+            .customerSettlementRule,
         ),
       ).toBe(!hasRule);
     },
@@ -295,11 +287,8 @@ it.each(['suppliers', 'foreign-agents'])(
     fireEvent.click(screen.getAllByRole('button', { name: /保存.*档案/ })[0]);
     await waitFor(() => expect(partnerServiceUpdatePartner).toHaveBeenCalled());
     expect(
-      vi
-        .mocked(partnerServiceUpdatePartner)
-        .mock.calls[0][1].roles?.every(
-          (role) => role.settlementRule === undefined,
-        ),
-    ).toBe(true);
+      vi.mocked(partnerServiceUpdatePartner).mock.calls[0][1]
+        .customerSettlementRule,
+    ).toBeUndefined();
   },
 );

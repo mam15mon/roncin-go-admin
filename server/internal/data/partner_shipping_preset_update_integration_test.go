@@ -36,7 +36,7 @@ func TestPartnerShippingPresetOptionalUpdatePostgres(t *testing.T) {
 			} else {
 				input.Text = &biz.PartnerShippingTextPayload{Content: "新内容", Code: "654321"}
 			}
-			updated, err := uc.Update(t.Context(), f.organizationID, user.ID, partnerID, created.ID, input)
+			updated, err := uc.Update(t.Context(), f.organizationID, user.ID, partnerID, created.ID, input, false)
 			if err != nil {
 				t.Fatalf("非空更新失败: %v", err)
 			}
@@ -57,7 +57,7 @@ func TestPartnerShippingPresetOptionalUpdatePostgres(t *testing.T) {
 			} else {
 				input.Text.Code = ""
 			}
-			updated, err = uc.Update(t.Context(), f.organizationID, user.ID, partnerID, created.ID, input)
+			updated, err = uc.Update(t.Context(), f.organizationID, user.ID, partnerID, created.ID, input, false)
 			if err != nil {
 				t.Fatalf("清空可选字段失败: %v", err)
 			}

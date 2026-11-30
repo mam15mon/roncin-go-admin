@@ -45,6 +45,11 @@ service PartnerService {
     };
   }
 
+  rpc SetPartnerEnabled(SetPartnerEnabledRequest) returns (SetPartnerEnabledResponse) {
+    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.partner.update" scope: DATA_SCOPE_ORGANIZATION};
+    option (google.api.http) = {put: "/api/v1/partners/{partner_id}/enabled" body: "*"};
+  }
+
   rpc UpdatePartnerRoles(UpdatePartnerRolesRequest) returns (UpdatePartnerRolesResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.partner.update" scope: DATA_SCOPE_ORGANIZATION};
     option (google.api.http) = {
@@ -189,6 +194,11 @@ service PartnerService {
       put: "/api/v1/partners/{partner_id}/shipping-presets/{id}"
       body: "*"
     };
+  }
+
+  rpc UnlinkPartnerShippingPreset(UnlinkPartnerShippingPresetRequest) returns (UnlinkPartnerShippingPresetResponse) {
+    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.partner.shipping_preset.update" scope: DATA_SCOPE_ORGANIZATION};
+    option (google.api.http) = {delete: "/api/v1/partners/{partner_id}/shipping-presets/{id}"};
   }
 }
 
@@ -410,19 +420,54 @@ message UpdatePartnerRolesResponse {
 }
 
 message UpdatePartnerRequest {
+  reserved 5, 6;
+  reserved "enabled", "roles";
   string id = 1 [(google.api.field_behavior) = REQUIRED];
   string legal_name = 2 [(google.api.field_behavior) = REQUIRED];
-  string unified_social_credit_code = 3;
-  string registered_address = 4;
-  bool enabled = 5;
-  repeated PartnerRoleInput roles = 6;
+  // 缺省保留，空串清空。
+  optional string unified_social_credit_code = 3;
+  optional string registered_address = 4;
   repeated PartnerContactInput contacts = 7;
   repeated PartnerAliasInput aliases = 8;
-  PartnerProfile profile = 9;
+  PartnerProfileUpdate profile = 9;
   repeated PartnerAssignmentInput assignments = 10;
   optional bool is_casual = 11;
   // 单位编码：全量覆盖语义，空串表示清空；组织内唯一
   string code = 12;
+  PartnerSettlementRuleInput customer_settlement_rule = 13;
+}
+
+message PartnerProfileUpdate {
+  optional string name_en = 1;
+  string address_en = 2;
+  PartnerDomesticAddress domestic_address = 3;
+  string development_method = 4;
+  PartnerCustomerTypes customer_types = 5;
+  repeated PartnerBusinessType business_types = 6;
+  string remark = 7;
+}
+
+message PartnerDomesticAddress {
+  string province_code = 1;
+  string city_code = 2;
+  string district_code = 3;
+  string address_detail = 4;
+}
+
+message PartnerCustomerTypes { repeated PartnerCustomerType values = 1; }
+
+message SetPartnerEnabledRequest {
+  string partner_id = 1 [(google.api.field_behavior) = REQUIRED];
+  // 必须显式传入，false 表示停用。
+  optional bool enabled = 2;
+}
+
+message SetPartnerEnabledResponse {
+  bool success = 1;
+  int32 code = 2;
+  string message = 3;
+  Partner data = 4;
+  string trace_id = 5;
 }
 
 enum PartnerImportMode {
@@ -447,6 +492,8 @@ message ImportPartnersRequest {
   string source = 1 [(google.api.field_behavior) = REQUIRED];
   PartnerImportMode mode = 2 [(google.api.field_behavior) = REQUIRED];
   repeated PartnerImportItemInput items = 3 [(google.api.field_behavior) = REQUIRED];
+  // 仅为未填写角色的新档案补充业务身份。
+  PartnerRoleType default_role = 4;
 }
 
 message ImportPartnersResponse {
@@ -527,6 +574,8 @@ message PartnerShippingPreset {
   bool enabled = 10;
   string created_at = 11;
   string updated_at = 12;
+  // 资源同时关联其他往来单位。
+  bool shared = 13;
 }
 
 message PartnerShippingPresetInput {
@@ -556,7 +605,26 @@ message CreatePartnerShippingPresetRequest {
 message UpdatePartnerShippingPresetRequest {
   string partner_id = 1 [(google.api.field_behavior) = REQUIRED];
   string id = 2 [(google.api.field_behavior) = REQUIRED];
-  PartnerShippingPresetInput preset = 3 [(google.api.field_behavior) = REQUIRED];
+  oneof change {
+    // 整体编辑，共享资源另需企业资源编辑权限。
+    PartnerShippingPresetInput preset = 3;
+    // 仅修改当前往来单位的默认标记。
+    bool is_default = 4;
+    // 仅修改全局启停状态，共享资源另需企业资源编辑权限。
+    bool enabled = 5;
+  }
+}
+
+message UnlinkPartnerShippingPresetRequest {
+  string partner_id = 1 [(google.api.field_behavior) = REQUIRED];
+  string id = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+message UnlinkPartnerShippingPresetResponse {
+  bool success = 1;
+  int32 code = 2;
+  string message = 3;
+  string trace_id = 4;
 }
 
 message CreatePartnerShippingPresetResponse {

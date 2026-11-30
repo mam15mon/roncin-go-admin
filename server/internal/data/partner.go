@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"slices"
 	"strconv"
 
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
@@ -278,33 +279,32 @@ func (r *partnerRepo) Create(ctx context.Context, organizationID uuid.UUID, inpu
 	return r.Get(ctx, organizationID, created.ID)
 }
 
-func (r *partnerRepo) Update(ctx context.Context, organizationID, id uuid.UUID, input *biz.Partner, ruleAccess biz.PartnerSettlementRuleWriteAccess, audit *biz.AuditEvent) (*biz.PartnerUpdateResult, error) {
-	var previousRoles []*biz.PartnerRole
+func (r *partnerRepo) Update(ctx context.Context, organizationID, id uuid.UUID, input biz.PartnerUpdateInput, ruleAccess biz.PartnerSettlementRuleWriteAccess, audit *biz.AuditEvent) (*biz.PartnerUpdateResult, error) {
 	err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
 		existing, queryErr := tx.Partner.Query().
 			Where(partnerent.IDEQ(id), partnerent.OrganizationIDEQ(organizationID)).
-			WithRoles(func(query *ent.PartnerRoleQuery) { query.Order(partnerroleent.ByRoleType()) }).
+			WithProfile().
 			ForUpdate().
 			Only(ctx)
 		if queryErr != nil {
 			return mapEntError(queryErr, biz.ErrPartnerNotFound, nil)
 		}
-		previousRoles = partnerRolesToBiz(existing.Edges.Roles)
 		update := existing.Update().
 			SetLegalName(input.LegalName).
-			SetNormalizedName(input.NormalizedName).
-			SetRegisteredAddress(input.RegisteredAddress).
-			SetEnabled(input.Enabled).
-			SetIsCasual(input.IsCasual)
+			SetNormalizedName(input.NormalizedName)
+		if input.WriteRegisteredAddress {
+			update.SetRegisteredAddress(input.RegisteredAddress)
+		}
+		if input.WriteIsCasual {
+			update.SetIsCasual(input.IsCasual)
+		}
 		if input.Code == "" {
 			update.ClearCode()
 		} else {
 			update.SetCode(input.Code)
 		}
-		if input.UnifiedSocialCreditCode == "" {
-			update.ClearUnifiedSocialCreditCode()
-		} else {
-			update.SetUnifiedSocialCreditCode(input.UnifiedSocialCreditCode)
+		if input.WriteUSCC {
+			setOptionalString(update.SetUnifiedSocialCreditCode, update.ClearUnifiedSocialCreditCode, optionalString(input.UnifiedSocialCreditCode))
 		}
 		if _, updateErr := update.Save(ctx); updateErr != nil {
 			return mapEntConstraints(updateErr,
@@ -313,11 +313,8 @@ func (r *partnerRepo) Update(ctx context.Context, organizationID, id uuid.UUID, 
 				entConstraintMapping{name: "partner_org_uscc_key", domainErr: biz.ErrPartnerUSCCExists},
 			)
 		}
-		if replaceErr := replacePartnerRoles(ctx, tx, id, existing.Edges.Roles, input.Roles); replaceErr != nil {
-			return replaceErr
-		}
-		if saveErr := savePartnerRoleSettlementRules(ctx, tx, organizationID, id, input.Roles, ruleAccess); saveErr != nil {
-			return saveErr
+		if err := savePartnerRoleSettlementRules(ctx, tx, organizationID, id, input.Roles, ruleAccess); err != nil {
+			return err
 		}
 		if _, deleteErr := tx.PartnerContact.Delete().Where(partnercontactent.PartnerIDEQ(id)).Exec(ctx); deleteErr != nil {
 			return deleteErr
@@ -331,13 +328,33 @@ func (r *partnerRepo) Update(ctx context.Context, organizationID, id uuid.UUID, 
 		if createErr := createPartnerAliases(ctx, tx, id, input.Aliases); createErr != nil {
 			return createErr
 		}
-		if replaceErr := replacePartnerProfile(ctx, tx, id, input.Profile); replaceErr != nil {
-			return replaceErr
+		if input.Profile != nil {
+			profile := *input.Profile
+			if original := existing.Edges.Profile; original != nil {
+				profile.Nature = original.Nature
+				if !input.WriteNameEN {
+					profile.NameEN = original.NameEn
+				}
+				if !input.WriteDomesticAddress {
+					profile.ProvinceCode = original.ProvinceCode
+					profile.CityCode = original.CityCode
+					profile.DistrictCode = original.DistrictCode
+					profile.AddressDetail = original.AddressDetail
+				}
+				if !input.WriteDomesticAddress || profile.ProvinceCode == "" {
+					profile.CountryCode = original.CountryCode
+				}
+				if !input.WriteCustomerTypes {
+					profile.CustomerTypes = partnerCustomerTypesToBiz(original.CustomerTypes)
+				}
+			}
+			if err := replacePartnerProfile(ctx, tx, id, &profile); err != nil {
+				return err
+			}
 		}
 		if replaceErr := replacePartnerAssignments(ctx, tx, organizationID, id, input.Assignments); replaceErr != nil {
 			return replaceErr
 		}
-		audit.Details["from_roles"] = biz.FormatPartnerRolesAuditValue(previousRoles)
 		return writeAudit(ctx, tx.AuditLog, audit)
 	})
 	if err != nil {
@@ -347,7 +364,37 @@ func (r *partnerRepo) Update(ctx context.Context, organizationID, id uuid.UUID, 
 	if err != nil {
 		return nil, err
 	}
-	return &biz.PartnerUpdateResult{Partner: updated, PreviousRoles: previousRoles}, nil
+	return &biz.PartnerUpdateResult{Partner: updated}, nil
+}
+
+func (r *partnerRepo) SetEnabled(ctx context.Context, organizationID, id uuid.UUID, enabled bool, audit *biz.AuditEvent) (*biz.Partner, error) {
+	err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
+		existing, err := tx.Partner.Query().Where(partnerent.IDEQ(id), partnerent.OrganizationIDEQ(organizationID)).ForUpdate().Only(ctx)
+		if err != nil {
+			return mapEntError(err, biz.ErrPartnerNotFound, nil)
+		}
+		if existing.Enabled == enabled {
+			return nil
+		}
+		if enabled {
+			hasRole, err := tx.PartnerRole.Query().Where(partnerroleent.PartnerIDEQ(id), partnerroleent.EnabledEQ(true)).Exist(ctx)
+			if err != nil {
+				return err
+			}
+			if !hasRole {
+				return biz.ErrPartnerRoleRequired
+			}
+		}
+		if _, err := existing.Update().SetEnabled(enabled).Save(ctx); err != nil {
+			return err
+		}
+		audit.Details["previous_enabled"] = strconv.FormatBool(existing.Enabled)
+		return writeAudit(ctx, tx.AuditLog, audit)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return r.Get(ctx, organizationID, id)
 }
 
 func (r *partnerRepo) UpdateRoles(ctx context.Context, organizationID, id uuid.UUID, roles []*biz.PartnerRole, audit *biz.AuditEvent) (*biz.PartnerUpdateResult, error) {
@@ -417,28 +464,43 @@ func (r *partnerRepo) SetPartnerRoleBlacklist(ctx context.Context, organizationI
 	return &biz.PartnerBlacklistResult{Partner: updated, PreviouslyBlacklisted: previouslyBlacklisted}, nil
 }
 
-func (r *partnerRepo) Import(ctx context.Context, organizationID uuid.UUID, mode biz.PartnerImportMode, inputs []*biz.Partner, ruleAccess biz.PartnerSettlementRuleWriteAccess, audit *biz.AuditEvent) (*biz.PartnerImportResult, error) {
+func (r *partnerRepo) Import(ctx context.Context, organizationID uuid.UUID, batch biz.PartnerImportInput, ruleAccess biz.PartnerSettlementRuleWriteAccess, audit *biz.AuditEvent) (*biz.PartnerImportResult, error) {
 	result := &biz.PartnerImportResult{}
 	err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
 		if companyErr := ensureOperatingCompany(ctx, tx, organizationID); companyErr != nil {
 			return companyErr
 		}
-		for _, input := range inputs {
-			existing, queryErr := tx.Partner.Query().
-				Where(partnerent.OrganizationIDEQ(organizationID), partnerent.CodeEQ(input.Code)).
-				WithRoles(func(query *ent.PartnerRoleQuery) { query.Order(partnerroleent.ByRoleType()) }).
-				WithContacts(func(query *ent.PartnerContactQuery) {
-					query.Order(partnercontactent.ByIsPrimary(entsql.OrderDesc()), partnercontactent.ByName())
-				}).
-				WithAliases(func(query *ent.PartnerAliasQuery) {
-					query.Order(partneraliasent.BySortOrder(), partneraliasent.ByAliasName())
-				}).
-				ForUpdate().
-				Only(ctx)
-			if queryErr != nil && !ent.IsNotFound(queryErr) {
-				return queryErr
-			}
-			if ent.IsNotFound(queryErr) {
+		codes := make([]string, 0, len(batch.Items))
+		for _, item := range batch.Items {
+			codes = append(codes, item.Code)
+		}
+		existing, err := tx.Partner.Query().Where(partnerent.OrganizationIDEQ(organizationID), partnerent.CodeIn(codes...)).
+			Order(partnerent.ByID()).ForUpdate().WithRoles().
+			WithContacts(func(query *ent.PartnerContactQuery) { query.Where(partnercontactent.IsPrimaryEQ(true)) }).All(ctx)
+		if err != nil {
+			return err
+		}
+		if batch.Mode == biz.PartnerImportCreateOnly && len(existing) > 0 {
+			return biz.ErrPartnerCodeExists
+		}
+		byCode := make(map[string]*ent.Partner, len(existing))
+		for _, item := range existing {
+			byCode[partnerCodeValue(item.Code)] = item
+		}
+		for _, input := range batch.Items {
+			if item := byCode[input.Code]; item != nil {
+				if err := overwriteImportedPartner(ctx, tx, organizationID, item, input, ruleAccess); err != nil {
+					return err
+				}
+				result.UpdatedCount++
+			} else {
+				values := *input
+				if len(values.Roles) == 0 && batch.DefaultRole.Valid() {
+					values.Roles = []*biz.PartnerRole{{Type: batch.DefaultRole, Enabled: true}}
+				}
+				if !slices.ContainsFunc(values.Roles, func(role *biz.PartnerRole) bool { return role.Enabled }) {
+					return biz.ErrPartnerRoleRequired
+				}
 				create := tx.Partner.Create().
 					SetOrganizationID(organizationID).
 					SetLegalName(input.LegalName).
@@ -460,19 +522,11 @@ func (r *partnerRepo) Import(ctx context.Context, organizationID uuid.UUID, mode
 						entConstraintMapping{name: "partner_org_uscc_key", domainErr: biz.ErrPartnerUSCCExists},
 					)
 				}
-				if childErr := createPartnerChildren(ctx, tx, organizationID, created.ID, input, ruleAccess); childErr != nil {
+				if childErr := createPartnerChildren(ctx, tx, organizationID, created.ID, &values, ruleAccess); childErr != nil {
 					return childErr
 				}
 				result.CreatedCount++
-				continue
 			}
-			if mode == biz.PartnerImportCreateOnly {
-				return biz.ErrPartnerCodeExists
-			}
-			if updateErr := updatePartnerInTx(ctx, tx, organizationID, existing, input, ruleAccess); updateErr != nil {
-				return updateErr
-			}
-			result.UpdatedCount++
 		}
 		audit.Details["created_count"] = strconv.Itoa(result.CreatedCount)
 		audit.Details["updated_count"] = strconv.Itoa(result.UpdatedCount)
@@ -484,15 +538,14 @@ func (r *partnerRepo) Import(ctx context.Context, organizationID uuid.UUID, mode
 	return result, nil
 }
 
-func updatePartnerInTx(ctx context.Context, tx *ent.Tx, organizationID uuid.UUID, existing *ent.Partner, input *biz.Partner, ruleAccess biz.PartnerSettlementRuleWriteAccess) error {
+func overwriteImportedPartner(ctx context.Context, tx *ent.Tx, organizationID uuid.UUID, existing *ent.Partner, input *biz.Partner, ruleAccess biz.PartnerSettlementRuleWriteAccess) error {
 	update := existing.Update().
 		SetLegalName(input.LegalName).
-		SetNormalizedName(input.NormalizedName).
-		SetRegisteredAddress(input.RegisteredAddress).
-		SetEnabled(true)
-	if input.UnifiedSocialCreditCode == "" {
-		update.ClearUnifiedSocialCreditCode()
-	} else {
+		SetNormalizedName(input.NormalizedName)
+	if input.RegisteredAddress != "" {
+		update.SetRegisteredAddress(input.RegisteredAddress)
+	}
+	if input.UnifiedSocialCreditCode != "" {
 		update.SetUnifiedSocialCreditCode(input.UnifiedSocialCreditCode)
 	}
 	if _, err := update.Save(ctx); err != nil {
@@ -501,38 +554,41 @@ func updatePartnerInTx(ctx context.Context, tx *ent.Tx, organizationID uuid.UUID
 			entConstraintMapping{name: "partner_org_uscc_key", domainErr: biz.ErrPartnerUSCCExists},
 		)
 	}
-	if err := replacePartnerRoles(ctx, tx, existing.ID, existing.Edges.Roles, input.Roles); err != nil {
-		return err
+	originalRoles := make(map[biz.PartnerRoleType]bool, len(existing.Edges.Roles))
+	for _, role := range existing.Edges.Roles {
+		originalRoles[biz.PartnerRoleType(role.RoleType)] = true
+	}
+	for _, role := range input.Roles {
+		if !originalRoles[role.Type] {
+			if _, err := tx.PartnerRole.Create().SetPartnerID(existing.ID).SetRoleType(partnerroleent.RoleType(role.Type)).SetEnabled(role.Enabled).Save(ctx); err != nil {
+				return mapEntConstraint(err, "partner_role_type_key", biz.ErrPartnerInvalidRole)
+			}
+		}
 	}
 	if err := savePartnerRoleSettlementRules(ctx, tx, organizationID, existing.ID, input.Roles, ruleAccess); err != nil {
 		return err
 	}
-	if _, err := tx.PartnerContact.Delete().Where(partnercontactent.PartnerIDEQ(existing.ID)).Exec(ctx); err != nil {
-		return err
-	}
-	if _, err := tx.PartnerAlias.Delete().Where(partneraliasent.PartnerIDEQ(existing.ID)).Exec(ctx); err != nil {
-		return err
-	}
-	if err := createPartnerContacts(ctx, tx, existing.ID, input.Contacts); err != nil {
-		return err
-	}
-	if err := createPartnerAliases(ctx, tx, existing.ID, input.Aliases); err != nil {
-		return err
-	}
-	if err := replacePartnerProfile(ctx, tx, existing.ID, input.Profile); err != nil {
-		return err
-	}
-	return replacePartnerAssignments(ctx, tx, organizationID, existing.ID, editablePartnerAssignments(input.Assignments))
-}
-
-func editablePartnerAssignments(assignments []*biz.PartnerAssignment) []*biz.PartnerAssignment {
-	result := make([]*biz.PartnerAssignment, 0, len(assignments))
-	for _, assignment := range assignments {
-		if assignment.Role != biz.PartnerAssignmentCreator {
-			result = append(result, assignment)
+	for _, contact := range input.Contacts {
+		if !contact.IsPrimary {
+			continue
 		}
+		if len(existing.Edges.Contacts) == 0 {
+			return createPartnerContacts(ctx, tx, existing.ID, []*biz.PartnerContact{contact})
+		}
+		update := existing.Edges.Contacts[0].Update()
+		if contact.Name != "" {
+			update.SetName(contact.Name)
+		}
+		if contact.Phone != "" {
+			update.SetPhone(contact.Phone)
+		}
+		if contact.Email != "" {
+			update.SetEmail(contact.Email)
+		}
+		_, err := update.Save(ctx)
+		return err
 	}
-	return result
+	return nil
 }
 
 func withPartnerEdges(query *ent.PartnerQuery) *ent.PartnerQuery {
@@ -697,6 +753,9 @@ func replacePartnerAssignments(ctx context.Context, tx *ent.Tx, rootOrganization
 
 func createPartnerContacts(ctx context.Context, tx *ent.Tx, partnerID uuid.UUID, contacts []*biz.PartnerContact) error {
 	for _, contact := range contacts {
+		if contact.Name == "" {
+			return biz.ErrPartnerInvalidArgument
+		}
 		if _, err := tx.PartnerContact.Create().
 			SetPartnerID(partnerID).
 			SetName(contact.Name).
@@ -771,7 +830,7 @@ func savePartnerRoleSettlementRules(ctx context.Context, tx *ent.Tx, organizatio
 			partnerroleent.RoleTypeEQ(partnerroleent.RoleType(role.Type)),
 		).Only(ctx)
 		if err != nil {
-			return err
+			return mapEntError(err, biz.ErrPartnerRoleRequired, nil)
 		}
 		existingRules, err := tx.PartnerSettlementRule.Query().Where(
 			partnersettlementruleent.PartnerRoleIDEQ(partnerRole.ID),

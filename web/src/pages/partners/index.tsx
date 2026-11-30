@@ -6,6 +6,7 @@ import {
   FolderOpenOutlined,
   ImportOutlined,
   PlusOutlined,
+  PoweroffOutlined,
   ReloadOutlined,
   StopOutlined,
   SwapOutlined,
@@ -38,6 +39,7 @@ import { history } from '@/router/history';
 import {
   partnerServiceExportPartners,
   partnerServiceListPartners,
+  partnerServiceSetPartnerEnabled,
   partnerServiceSetPartnerRoleBlacklist,
 } from '@/services/roncin/partnerService';
 import { isWriteResponse, toTableRequest, unwrapList } from '@/utils/api';
@@ -118,7 +120,7 @@ type PartnerSearchParams = {
 };
 
 function PartnersContent() {
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const location = useLocation();
   const access = useAccess();
   const actionRef = useRef<ActionType>(null);
@@ -250,6 +252,38 @@ function PartnersContent() {
 
   const openEdit = (partner: API.Partner) => {
     history.push(`${location.pathname}/${partner.id}`);
+  };
+
+  const confirmPartnerEnabled = (partner: API.Partner) => {
+    const partnerId = partner.id;
+    if (!partnerId) return;
+    const enabled = partner.enabled !== true;
+    const action = enabled ? '启用' : '停用';
+    modal.confirm({
+      title: `${action}往来单位主档？`,
+      content: enabled
+        ? `「${partner.legalName}」所有已启用的业务身份将恢复使用，黑名单限制继续生效。`
+        : `「${partner.legalName}」的所有业务身份将从新业务候选中停用，已有单据保留原关联。`,
+      okText: action,
+      okButtonProps: { danger: !enabled },
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          const response = await partnerServiceSetPartnerEnabled(
+            { partnerId },
+            { partnerId, enabled },
+            { skipErrorHandler: true },
+          );
+          if (!isWriteResponse(response, true))
+            throw new Error(`主档${action}失败`);
+          message.success(`主档已${action}`);
+          actionRef.current?.reload();
+        } catch (error) {
+          message.error(getErrorMessage(error, `主档${action}失败`));
+          throw error;
+        }
+      },
+    });
   };
 
   const setBlacklist = async (partner: API.Partner, blacklisted: boolean) => {
@@ -434,15 +468,19 @@ function PartnersContent() {
           onClick: () => setSecondaryPartner(record),
         });
 
-        if (
-          canOperate &&
-          (access.canManagePartners || access.canUpdatePartners)
-        ) {
+        if (canOperate && access.canUpdatePartners) {
           moreItems.push({
             key: 'role-switch',
             icon: <SwapOutlined />,
             label: '业务身份',
             onClick: () => setRoleSwitchPartner(record),
+          });
+          moreItems.push({
+            key: 'partner-enabled',
+            icon: <PoweroffOutlined />,
+            label: record.enabled ? '停用主档' : '启用主档',
+            danger: record.enabled === true,
+            onClick: () => confirmPartnerEnabled(record),
           });
         }
 
@@ -466,18 +504,17 @@ function PartnersContent() {
 
         return (
           <Space size={8}>
-            {canOperate &&
-              (access.canManagePartners || access.canUpdatePartners) && (
-                <Button
-                  type="link"
-                  size="small"
-                  icon={<EditOutlined />}
-                  style={{ padding: 0 }}
-                  onClick={() => openEdit(record)}
-                >
-                  编辑
-                </Button>
-              )}
+            {canOperate && access.canUpdatePartners && (
+              <Button
+                type="link"
+                size="small"
+                icon={<EditOutlined />}
+                style={{ padding: 0 }}
+                onClick={() => openEdit(record)}
+              >
+                编辑
+              </Button>
+            )}
             {moreItems.length > 0 && (
               <Dropdown menu={{ items: moreItems }} trigger={['click']}>
                 <Button
@@ -560,7 +597,7 @@ function PartnersContent() {
                 导出 Excel
               </Button>
             )}
-            {(access.canManagePartners || access.canImportPartners) && (
+            {access.canImportPartners && (
               <Button
                 key="import"
                 icon={<ImportOutlined />}
@@ -643,6 +680,7 @@ function PartnersContent() {
         onSuccess={() => actionRef.current?.reload()}
         currentRoleType={currentView.roleType}
         currentRoleLabel={currentView.title}
+        canOverwrite={access.canUpdatePartners}
       />
 
       <RoleSwitchModal

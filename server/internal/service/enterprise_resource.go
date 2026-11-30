@@ -376,15 +376,16 @@ func enterpriseResourceFromAPI(value *v1.EnterpriseResourceInput) (*biz.Enterpri
 		result.PartnerIDs = ids
 	}
 	if value.AssigneeIds != nil {
-		ids, err := parseUUIDValues(value.GetAssigneeIds(), biz.ErrEnterpriseResourceInvalidArgument)
+		ids, err := parseUUIDValues(value.GetAssigneeIds().GetValues(), biz.ErrEnterpriseResourceInvalidArgument)
 		if err != nil {
 			return nil, err
 		}
 		result.AssigneeIDs = ids
 	}
 	if value.AddressTypes != nil {
-		result.AddressTypes = make([]biz.EnterpriseAddressType, len(value.GetAddressTypes()))
-		for i, item := range value.GetAddressTypes() {
+		values := value.GetAddressTypes().GetValues()
+		result.AddressTypes = make([]biz.EnterpriseAddressType, len(values))
+		for i, item := range values {
 			result.AddressTypes[i] = enterpriseAddressTypeFromAPI(item)
 		}
 	}

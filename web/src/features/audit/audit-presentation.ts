@@ -358,6 +358,12 @@ const actionPresentations: Record<string, AuditActionPresentation> = {
     color: 'green',
     objectType: '往来单位',
   },
+  'partner.enabled.set': {
+    title: '切换往来单位主档启停',
+    category: '往来单位',
+    color: 'orange',
+    objectType: '往来单位',
+  },
   'partner.roles.update': {
     title: '修改客商业务身份',
     category: '往来单位',
@@ -434,6 +440,24 @@ const actionPresentations: Record<string, AuditActionPresentation> = {
     title: '修改运输预设',
     category: '往来单位',
     color: 'green',
+    objectType: '往来单位',
+  },
+  'partner.shipping_preset.default.set': {
+    title: '设置本单位默认单证预设',
+    category: '往来单位',
+    color: 'green',
+    objectType: '往来单位',
+  },
+  'partner.shipping_preset.enabled.set': {
+    title: '切换单证预设启停',
+    category: '往来单位',
+    color: 'orange',
+    objectType: '往来单位',
+  },
+  'partner.shipping_preset.unlink': {
+    title: '解除本单位单证预设关联',
+    category: '往来单位',
+    color: 'orange',
     objectType: '往来单位',
   },
   'partner.supplier_blacklist.set': {
@@ -805,6 +829,7 @@ const detailLabels: Record<string, string> = {
   status: '状态',
   reason: '原因说明',
   enabled: '启用状态',
+  previous_enabled: '原启用状态',
   sort_order: '排序',
   mode: '模式',
   file_name: '文件名',

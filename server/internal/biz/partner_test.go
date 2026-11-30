@@ -11,6 +11,7 @@ import (
 )
 
 type partnerRepoStub struct {
+	PartnerRepo
 	created         *Partner
 	updated         *Partner
 	updatedRoles    []*PartnerRole
@@ -54,15 +55,15 @@ func (s *partnerRepoStub) Create(_ context.Context, organizationID uuid.UUID, in
 	return input, nil
 }
 
-func (s *partnerRepoStub) Update(_ context.Context, organizationID, id uuid.UUID, input *Partner, ruleAccess PartnerSettlementRuleWriteAccess, audit *AuditEvent) (*PartnerUpdateResult, error) {
-	s.updated = input
+func (s *partnerRepoStub) Update(_ context.Context, organizationID, id uuid.UUID, input PartnerUpdateInput, ruleAccess PartnerSettlementRuleWriteAccess, audit *AuditEvent) (*PartnerUpdateResult, error) {
+	s.updated = input.Partner
 	s.auditEvent = audit
 	if s.updateResult != nil {
 		return s.updateResult, nil
 	}
 	input.ID = id
 	input.OrganizationID = organizationID
-	return &PartnerUpdateResult{Partner: input}, nil
+	return &PartnerUpdateResult{Partner: input.Partner}, nil
 }
 
 func (s *partnerRepoStub) UpdateRoles(_ context.Context, organizationID, id uuid.UUID, roles []*PartnerRole, audit *AuditEvent) (*PartnerUpdateResult, error) {
@@ -83,11 +84,11 @@ func (s *partnerRepoStub) SetPartnerRoleBlacklist(_ context.Context, organizatio
 	return &PartnerBlacklistResult{Partner: &Partner{ID: id, OrganizationID: organizationID}}, nil
 }
 
-func (s *partnerRepoStub) Import(_ context.Context, _ uuid.UUID, mode PartnerImportMode, items []*Partner, ruleAccess PartnerSettlementRuleWriteAccess, audit *AuditEvent) (*PartnerImportResult, error) {
-	s.importedMode = mode
-	s.importedItems = items
+func (s *partnerRepoStub) Import(_ context.Context, _ uuid.UUID, batch PartnerImportInput, ruleAccess PartnerSettlementRuleWriteAccess, audit *AuditEvent) (*PartnerImportResult, error) {
+	s.importedMode = batch.Mode
+	s.importedItems = batch.Items
 	s.auditEvent = audit
-	return &PartnerImportResult{CreatedCount: len(items)}, nil
+	return &PartnerImportResult{CreatedCount: len(batch.Items)}, nil
 }
 
 func TestPartnerCreateNormalizesAggregateAndAudits(t *testing.T) {
@@ -532,14 +533,14 @@ func TestPartnerCreateAndUpdatePreservesIsCasual(t *testing.T) {
 	}
 
 	// 2. 更新为正式伙伴（转正）
-	updated, err := usecase.Update(context.Background(), organizationID, actorID, created.ID, &Partner{
+	updated, err := usecase.Update(context.Background(), organizationID, actorID, created.ID, PartnerUpdateInput{WriteIsCasual: true, Partner: &Partner{
 		ID:                      created.ID,
 		Code:                    "CASUAL01",
 		LegalName:               "散客测试公司（已转正）",
 		UnifiedSocialCreditCode: "91310000MA1FL7A21Q",
 		IsCasual:                false,
 		Roles:                   []*PartnerRole{{Type: PartnerRoleCustomer, Enabled: true}},
-	}, PartnerSettlementRuleWriteAccess{Create: true, Update: true})
+	}}, PartnerSettlementRuleWriteAccess{Create: true, Update: true})
 	if err != nil {
 		t.Fatalf("Update() partner error = %v", err)
 	}

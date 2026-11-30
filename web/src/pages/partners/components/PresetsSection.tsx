@@ -9,6 +9,7 @@ type PresetsSectionProps = {
   roleLabel: string;
   canCreate: boolean | undefined;
   canUpdate: boolean | undefined;
+  canEditShared: boolean | undefined;
 };
 
 /** 常用信息分节：依赖已保存档案与读权限，新建模式不展示 */
@@ -19,6 +20,7 @@ export default function PresetsSection({
   roleLabel,
   canCreate,
   canUpdate,
+  canEditShared,
 }: PresetsSectionProps) {
   return (
     <SectionCard
@@ -35,6 +37,7 @@ export default function PresetsSection({
         roleLabel={roleLabel}
         canCreate={canCreate}
         canUpdate={canUpdate}
+        canEditShared={canEditShared}
       />
     </SectionCard>
   );

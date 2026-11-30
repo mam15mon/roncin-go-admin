@@ -5,6 +5,7 @@ import (
 	"time"
 
 	v1 "github.com/roncin/roncin-go-admin/server/api/partner/v1"
+	"github.com/roncin/roncin-go-admin/server/internal/access"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 
 	"github.com/google/uuid"
@@ -64,11 +65,39 @@ func (s *PartnerService) UpdatePartnerShippingPreset(ctx context.Context, reques
 	if partnerErr != nil || idErr != nil {
 		return nil, biz.ErrPartnerShippingPresetInvalidArgument
 	}
-	updated, err := s.shippingPresetUsecase.Update(ctx, principal.Organization.ID, principal.UserID, partnerID, id, partnerShippingPresetFromAPI(request.GetPreset()))
+	var updated *biz.PartnerShippingPreset
+	var err error
+	canEditShared := principal.CanAccessOrganizationForPermission(access.EnterpriseResourceUpdate, principal.Organization.ID, true)
+	switch change := request.GetChange().(type) {
+	case *v1.UpdatePartnerShippingPresetRequest_Preset:
+		updated, err = s.shippingPresetUsecase.Update(ctx, principal.Organization.ID, principal.UserID, partnerID, id, partnerShippingPresetFromAPI(change.Preset), canEditShared)
+	case *v1.UpdatePartnerShippingPresetRequest_IsDefault:
+		updated, err = s.shippingPresetUsecase.UpdateDefault(ctx, principal.Organization.ID, principal.UserID, partnerID, id, change.IsDefault)
+	case *v1.UpdatePartnerShippingPresetRequest_Enabled:
+		updated, err = s.shippingPresetUsecase.SetEnabled(ctx, principal.Organization.ID, principal.UserID, partnerID, id, change.Enabled, canEditShared)
+	default:
+		return nil, biz.ErrPartnerShippingPresetInvalidArgument
+	}
 	if err != nil {
 		return nil, err
 	}
 	return ok(ctx, &v1.UpdatePartnerShippingPresetResponse{Data: partnerShippingPresetToAPI(updated)}), nil
+}
+
+func (s *PartnerService) UnlinkPartnerShippingPreset(ctx context.Context, request *v1.UnlinkPartnerShippingPresetRequest) (*v1.UnlinkPartnerShippingPresetResponse, error) {
+	principal, err := biz.RequirePrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	partnerID, partnerErr := uuid.Parse(request.GetPartnerId())
+	id, idErr := uuid.Parse(request.GetId())
+	if partnerErr != nil || idErr != nil {
+		return nil, biz.ErrPartnerShippingPresetInvalidArgument
+	}
+	if err := s.shippingPresetUsecase.Unlink(ctx, principal.Organization.ID, principal.UserID, partnerID, id); err != nil {
+		return nil, err
+	}
+	return ok(ctx, &v1.UnlinkPartnerShippingPresetResponse{}), nil
 }
 
 func partnerShippingPresetTypeFromAPI(value v1.PartnerShippingPresetType) biz.PartnerShippingPresetType {
@@ -132,7 +161,7 @@ func partnerShippingPresetFromAPI(value *v1.PartnerShippingPresetInput) *biz.Par
 func partnerShippingPresetToAPI(value *biz.PartnerShippingPreset) *v1.PartnerShippingPreset {
 	result := &v1.PartnerShippingPreset{
 		Id: value.ID.String(), PartnerId: value.PartnerID.String(), PresetType: partnerShippingPresetTypeToAPI(value.PresetType),
-		Title: value.Title, IsDefault: value.IsDefault, SortOrder: int32(value.SortOrder), Remark: value.Remark, Enabled: value.Enabled,
+		Title: value.Title, IsDefault: value.IsDefault, SortOrder: int32(value.SortOrder), Remark: value.Remark, Enabled: value.Enabled, Shared: value.Shared,
 		CreatedAt: value.CreatedAt.Format(time.RFC3339), UpdatedAt: value.UpdatedAt.Format(time.RFC3339),
 	}
 	if value.Party != nil {

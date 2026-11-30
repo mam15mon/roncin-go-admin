@@ -213,8 +213,10 @@ message EnterpriseResourceInput {
   bool enabled = 3;
   int32 sort_order = 4;
   optional PartnerAssociations partner_associations = 5;
-  repeated EnterpriseAddressType address_types = 6;
-  repeated string assignee_ids = 7;
+  // 缺省保留原值，消息存在且列表为空时清空。
+  AddressTypes address_types = 6;
+  // 缺省保留原值，消息存在且列表为空时清空。
+  AssigneeIds assignee_ids = 7;
   oneof detail {
     EnterpriseResourceAddress address = 8;
     EnterpriseResourceRemark remark = 9;
@@ -224,6 +226,8 @@ message EnterpriseResourceInput {
 }
 
 message PartnerAssociations { repeated string partner_ids = 1; }
+message AddressTypes { repeated EnterpriseAddressType values = 1; }
+message AssigneeIds { repeated string values = 1; }
 message ListEnterpriseResourcesRequest {
   EnterpriseResourceType resource_type = 1 [(google.api.field_behavior) = REQUIRED];
   optional string partner_id = 2;

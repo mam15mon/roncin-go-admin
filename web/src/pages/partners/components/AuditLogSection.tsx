@@ -79,7 +79,7 @@ function renderDetailValue(key: string, value: unknown): React.ReactNode {
   }
 
   // 启用状态
-  if (key === 'enabled') {
+  if (key === 'enabled' || key === 'previous_enabled') {
     const isEnabled = String(value) === 'true';
     return (
       <Tag

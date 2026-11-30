@@ -21,12 +21,14 @@
 
 ## 3. 契约
 
-- `PartnerRoleInput.settlement_rule` 只允许客户角色填写。缺省表示跳过约定写入。
+- Create/Import 的 `PartnerRoleInput.settlement_rule` 只允许客户角色填写。
+  主档 Update 使用 `customer_settlement_rule`，业务身份与主档启停有独立入口。
+  缺省表示跳过约定写入。
   每个客户角色最多一条约定，由 `partner_settlement_rule_role_key` 唯一索引保证。
   提交内嵌约定时在现有事务及锁内判定写入动作，零条需 create，已有一条需 update。
   `optional payment_terms_days` 缺省表示未约定，0 表示现结，1–3650 表示建账后天数。
 - 主档、角色、规则及审计保持事务原子性，越权不得留下主档修改或部分导入结果。
-- Get/List/Create/Update/UpdateRoles/SetPartnerRoleBlacklist/Export 七个响应入口统一裁剪；
+- Get/List/Create/Update/UpdateRoles/SetPartnerEnabled/SetPartnerRoleBlacklist/Export 的主档响应统一裁剪；
   无规则读权限不返回嵌套规则，不能只隐藏前端分节。Import 只返回数量。
 - 前端规则读/建/改权限分别使用现有 access 结果，不用通用 `canManagePartners` 放行。
   已有档案依据成功加载后的规则存在性选 create/update；查询失败、尚未完成不能视为空规则。
@@ -36,6 +38,9 @@
 - 常用单证预设的 `enabled=false,isDefault=true` 属矛盾请求，在共用 Biz 入口明确拒绝，
   不进入仓储事务、不清除旧默认，不静默把默认标记改成 false。禁用非默认项及启用默认项合法；
   不为修复自动清理旧数据。
+- 客商入口的默认标记与解除关联仅写当前客商的关联行。共用预设的内容或全局启停
+  同时要求企业资源编辑权限，仓储在资源锁内按实际关联校验。客商和配置入口停用
+  同一资源时均清理全体关联的默认标记。
 
 ## 4. 校验与错误矩阵
 
@@ -60,7 +65,7 @@ update 权写信用额度。默认抬头变化只影响后续新建发票的预�
 
 ## 6. 必需验证
 
-七个聚合响应有/无规则读权限及公司范围；Create/Update/Import 真实动作权限及整事务回滚；
+聚合响应有/无规则读权限及公司范围；Create/Update/Import 真实动作权限及整事务回滚；
 零条或一条约定的动作判定、重复创建拒绝、非客户零写入、三种期限的读写往返；
 普通资料保存省略约定，约定查询失败保留输入并可重试。
 真实 PostgreSQL 覆盖新建默认与编辑切默认、旧表单冲突、未受影响行版本和失败零部分写入。

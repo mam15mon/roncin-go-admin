@@ -140,17 +140,57 @@ func (s *PartnerService) UpdatePartner(ctx context.Context, request *v1.UpdatePa
 	if err != nil {
 		return nil, biz.ErrPartnerNotFound
 	}
-	updated, err := s.usecase.Update(ctx, principal.Organization.ID, principal.UserID, partnerID, &biz.Partner{
-		Code: request.GetCode(), LegalName: request.GetLegalName(), UnifiedSocialCreditCode: request.GetUnifiedSocialCreditCode(),
-		RegisteredAddress: request.GetRegisteredAddress(), Enabled: request.GetEnabled(),
-		IsCasual: request.GetIsCasual(),
-		Roles:    partnerRolesFromAPI(request.GetRoles()), Contacts: partnerContactsFromAPI(request.GetContacts()), Aliases: partnerAliasesFromAPI(request.GetAliases()),
-		Profile: partnerProfileFromAPI(request.GetProfile()), Assignments: partnerAssignmentsFromAPI(request.GetAssignments()),
-	}, partnerSettlementRuleWriteAccess(principal, principal.Organization.ID))
+	profile := request.GetProfile()
+	address := profile.GetDomesticAddress()
+	input := biz.PartnerUpdateInput{
+		Partner: &biz.Partner{
+			Code: request.GetCode(), LegalName: request.GetLegalName(), UnifiedSocialCreditCode: request.GetUnifiedSocialCreditCode(),
+			RegisteredAddress: request.GetRegisteredAddress(), IsCasual: request.GetIsCasual(),
+			Contacts: partnerContactsFromAPI(request.GetContacts()), Aliases: partnerAliasesFromAPI(request.GetAliases()),
+			Assignments: partnerAssignmentsFromAPI(request.GetAssignments()),
+		},
+		WriteUSCC: request.UnifiedSocialCreditCode != nil, WriteRegisteredAddress: request.RegisteredAddress != nil,
+		WriteIsCasual: request.IsCasual != nil,
+	}
+	if rule := partnerSettlementRuleFromAPI(request.GetCustomerSettlementRule()); rule != nil {
+		input.Roles = []*biz.PartnerRole{{Type: biz.PartnerRoleCustomer, SettlementRule: rule}}
+	}
+	if profile != nil {
+		input.WriteNameEN = profile.NameEn != nil
+		input.WriteDomesticAddress = address != nil
+		input.WriteCustomerTypes = profile.CustomerTypes != nil
+		input.Profile = partnerProfileFromAPI(&v1.PartnerProfile{
+			NameEn: profile.GetNameEn(), AddressEn: profile.GetAddressEn(),
+			ProvinceCode: address.GetProvinceCode(), CityCode: address.GetCityCode(),
+			DistrictCode: address.GetDistrictCode(), AddressDetail: address.GetAddressDetail(),
+			DevelopmentMethod: profile.GetDevelopmentMethod(), CustomerTypes: profile.GetCustomerTypes().GetValues(),
+			BusinessTypes: profile.GetBusinessTypes(), Remark: profile.GetRemark(),
+		})
+	}
+	updated, err := s.usecase.Update(ctx, principal.Organization.ID, principal.UserID, partnerID, input, partnerSettlementRuleWriteAccess(principal, principal.Organization.ID))
 	if err != nil {
 		return nil, err
 	}
 	return ok(ctx, &v1.UpdatePartnerResponse{Data: partnerToAPI(updated, principal.CanAccessOrganizationForPermission(access.PartnerSettlementRuleRead, updated.OrganizationID, false))}), nil
+}
+
+func (s *PartnerService) SetPartnerEnabled(ctx context.Context, request *v1.SetPartnerEnabledRequest) (*v1.SetPartnerEnabledResponse, error) {
+	principal, err := biz.RequirePrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	partnerID, err := uuid.Parse(request.GetPartnerId())
+	if err != nil {
+		return nil, biz.ErrPartnerNotFound
+	}
+	if request.Enabled == nil {
+		return nil, biz.ErrPartnerInvalidArgument
+	}
+	updated, err := s.usecase.SetEnabled(ctx, principal.Organization.ID, principal.UserID, partnerID, request.GetEnabled())
+	if err != nil {
+		return nil, err
+	}
+	return ok(ctx, &v1.SetPartnerEnabledResponse{Data: partnerToAPI(updated, principal.CanAccessOrganizationForPermission(access.PartnerSettlementRuleRead, updated.OrganizationID, false))}), nil
 }
 
 func (s *PartnerService) UpdatePartnerRoles(ctx context.Context, request *v1.UpdatePartnerRolesRequest) (*v1.UpdatePartnerRolesResponse, error) {
@@ -197,6 +237,14 @@ func (s *PartnerService) ImportPartners(ctx context.Context, request *v1.ImportP
 	if err := biz.RequireOperatingCompany(ctx); err != nil {
 		return nil, err
 	}
+	mode := partnerImportModeFromAPI(request.GetMode())
+	if mode == biz.PartnerImportUpsert && !principal.CanAccessOrganizationForPermission(access.PartnerUpdate, principal.Organization.ID, true) {
+		return nil, biz.ErrPermissionDenied
+	}
+	defaultRole := partnerRoleTypeFromAPI(request.GetDefaultRole())
+	if request.GetDefaultRole() != v1.PartnerRoleType_PARTNER_ROLE_TYPE_UNSPECIFIED && !defaultRole.Valid() {
+		return nil, biz.ErrPartnerInvalidRole
+	}
 	items := make([]*biz.Partner, 0, len(request.GetItems()))
 	for _, item := range request.GetItems() {
 		if item == nil {
@@ -210,7 +258,7 @@ func (s *PartnerService) ImportPartners(ctx context.Context, request *v1.ImportP
 		})
 	}
 	result, err := s.usecase.Import(ctx, principal.Organization.ID, principal.UserID, biz.PartnerImportInput{
-		Source: request.GetSource(), Mode: partnerImportModeFromAPI(request.GetMode()), Items: items,
+		Source: request.GetSource(), Mode: mode, DefaultRole: defaultRole, Items: items,
 	}, partnerSettlementRuleWriteAccess(principal, principal.Organization.ID))
 	if err != nil {
 		return nil, err

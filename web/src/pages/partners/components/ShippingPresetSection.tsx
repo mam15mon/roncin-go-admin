@@ -1,6 +1,5 @@
 import {
   ContainerOutlined,
-  DeleteOutlined,
   EditOutlined,
   FileTextOutlined,
   NumberOutlined,
@@ -42,6 +41,7 @@ import { PartnerShippingPresetType } from '@/enums.generated';
 import {
   partnerServiceCreatePartnerShippingPreset,
   partnerServiceListPartnerShippingPresets,
+  partnerServiceUnlinkPartnerShippingPreset,
   partnerServiceUpdatePartnerShippingPreset,
 } from '@/services/roncin/partnerService';
 import { ensureListResponse, isWriteResponse, unwrapList } from '@/utils/api';
@@ -121,13 +121,15 @@ interface ShippingPresetSectionProps {
   roleLabel?: string;
   canCreate?: boolean;
   canUpdate?: boolean;
+  canEditShared?: boolean;
 }
 
 export default function ShippingPresetSection({
   partnerId,
   roleLabel,
-  canCreate = true,
-  canUpdate = true,
+  canCreate = false,
+  canUpdate = false,
+  canEditShared = false,
 }: ShippingPresetSectionProps) {
   const { message } = App.useApp();
   const queryClient = useQueryClient();
@@ -208,36 +210,48 @@ export default function ShippingPresetSection({
     setModalOpen(true);
   };
 
-  const handleDelete = async (
+  const handleChange = async (
     preset: API.PartnerShippingPreset,
+    change: { isDefault: boolean } | { enabled: boolean },
   ): Promise<false | undefined> => {
     if (!partnerId || !preset.id) return false;
     try {
-      const writeResponse1 = await partnerServiceUpdatePartnerShippingPreset(
+      const response = await partnerServiceUpdatePartnerShippingPreset(
         { partnerId, id: preset.id },
-        {
-          partnerId,
-          id: preset.id,
-          preset: {
-            presetType: preset.presetType || 1,
-            title: preset.title || '',
-            party: preset.party,
-            text: preset.text,
-            isDefault: false,
-            sortOrder: preset.sortOrder,
-            remark: preset.remark,
-            enabled: false, // 软删除停用
-          },
-        },
+        { partnerId, id: preset.id, ...change },
       );
-      if (!isWriteResponse(writeResponse1, true)) return false;
-      message.success('预设信息已停用并移出列表');
-      void refreshPresets();
-    } catch {
-      message.error('操作失败');
+      if (!isWriteResponse(response, true)) return false;
+      message.success(
+        'isDefault' in change
+          ? change.isDefault
+            ? '已设为本单位默认'
+            : '已取消本单位默认'
+          : change.enabled
+            ? '已启用单证预设'
+            : '已停用单证预设',
+      );
+      await refreshPresets();
+    } catch (err) {
+      message.error(getErrorMessage(err, '操作失败'));
       return false;
     }
+    return undefined;
+  };
 
+  const handleUnlink = async (preset: API.PartnerShippingPreset) => {
+    if (!partnerId || !preset.id) return false;
+    try {
+      const response = await partnerServiceUnlinkPartnerShippingPreset({
+        partnerId,
+        id: preset.id,
+      });
+      if (!isWriteResponse(response)) return false;
+      message.success('已解除本单位关联');
+      await refreshPresets();
+    } catch (err) {
+      message.error(getErrorMessage(err, '解除关联失败'));
+      return false;
+    }
     return undefined;
   };
 
@@ -302,16 +316,11 @@ export default function ShippingPresetSection({
     }
   };
 
-  const activePresets = useMemo(
-    () => presets.filter((p) => p.enabled === true),
-    [presets],
-  );
-
   const filteredPresets = useMemo(() => {
-    if (activeTab === 'all') return activePresets;
+    if (activeTab === 'all') return presets;
     const typeNum = Number(activeTab);
-    return activePresets.filter((p) => p.presetType === typeNum);
-  }, [activePresets, activeTab]);
+    return presets.filter((p) => p.presetType === typeNum);
+  }, [presets, activeTab]);
 
   const isPartyForm =
     currentType <=
@@ -371,10 +380,10 @@ export default function ShippingPresetSection({
           size="small"
           tabBarExtraContent={tabExtraAction}
           items={[
-            { key: 'all', label: `全部预设 (${activePresets.length})` },
+            { key: 'all', label: `全部预设 (${presets.length})` },
             ...PRESET_TYPES.map((t) => ({
               key: String(t.key),
-              label: `${t.short} (${activePresets.filter((p) => p.presetType === t.key).length})`,
+              label: `${t.short} (${presets.filter((p) => p.presetType === t.key).length})`,
             })),
           ]}
         />
@@ -392,6 +401,8 @@ export default function ShippingPresetSection({
                 preset.presetType ||
                 PartnerShippingPresetType.PARTNER_SHIPPING_PRESET_TYPE_SHIPPER;
               const meta = PRESET_TYPE_MAP.get(presetType);
+              const canEdit = canUpdate && (!preset.shared || canEditShared);
+              const enabled = preset.enabled === true;
               const isParty =
                 presetType <=
                 PartnerShippingPresetType.PARTNER_SHIPPING_PRESET_TYPE_NOTIFY_PARTY;
@@ -425,6 +436,7 @@ export default function ShippingPresetSection({
                       <Space
                         size={6}
                         align="start"
+                        wrap
                         style={{ flex: 1, paddingRight: 8 }}
                       >
                         <Tag
@@ -443,34 +455,72 @@ export default function ShippingPresetSection({
                         >
                           {preset.title}
                         </Text>
+                        {preset.shared && <Tag>共用</Tag>}
+                        {!enabled && <Tag>已停用</Tag>}
                       </Space>
-                      {canUpdate && (
-                        <Space size={4}>
-                          <Button
-                            type="text"
-                            size="small"
-                            icon={<EditOutlined style={{ color: '#1677ff' }} />}
-                            onClick={() => handleOpenEdit(preset)}
-                            style={{ padding: '0 4px', height: 22 }}
-                          />
-                          <AsyncPopconfirm
-                            title="确定要停用此预设吗？"
-                            onConfirm={() => handleDelete(preset)}
-                            okText="确定"
-                            cancelText="取消"
-                          >
+                    </div>
+                    {canUpdate && (
+                      <Space size={4} wrap style={{ marginTop: 8 }}>
+                        {canEdit && (
+                          <>
                             <Button
                               type="text"
                               size="small"
-                              icon={
-                                <DeleteOutlined style={{ color: '#ff4d4f' }} />
+                              icon={<EditOutlined />}
+                              onClick={() => handleOpenEdit(preset)}
+                            >
+                              编辑
+                            </Button>
+                            <AsyncPopconfirm
+                              title={
+                                enabled ? '停用单证预设？' : '启用单证预设？'
                               }
-                              style={{ padding: '0 4px', height: 22 }}
-                            />
-                          </AsyncPopconfirm>
-                        </Space>
-                      )}
-                    </div>
+                              description={
+                                enabled
+                                  ? '停用后，所有关联单位的默认标记将被清除。'
+                                  : '启用后，关联单位可重新设置默认标记。'
+                              }
+                              onConfirm={() =>
+                                handleChange(preset, { enabled: !enabled })
+                              }
+                            >
+                              <Button type="text" size="small">
+                                {enabled ? '停用' : '启用'}
+                              </Button>
+                            </AsyncPopconfirm>
+                          </>
+                        )}
+                        {(enabled || preset.isDefault) && (
+                          <Button
+                            type="text"
+                            size="small"
+                            onClick={() =>
+                              void handleChange(preset, {
+                                isDefault: !preset.isDefault,
+                              })
+                            }
+                          >
+                            {preset.isDefault
+                              ? '取消本单位默认'
+                              : '设为本单位默认'}
+                          </Button>
+                        )}
+                        <AsyncPopconfirm
+                          title="解除本单位关联？"
+                          description="当前单位将移除此预设及其默认标记，其他关联单位可继续使用。"
+                          onConfirm={() => handleUnlink(preset)}
+                        >
+                          <Button type="text" size="small">
+                            解除本单位关联
+                          </Button>
+                        </AsyncPopconfirm>
+                        {preset.shared && !canEditShared && (
+                          <Text type="secondary">
+                            编辑共用内容或启停需具备编辑资源备忘权限。
+                          </Text>
+                        )}
+                      </Space>
+                    )}
 
                     {/* Content */}
                     <div style={{ color: '#595959' }}>
@@ -567,7 +617,7 @@ export default function ShippingPresetSection({
         guardIdentity={editingPreset?.id}
         title={
           editingPreset
-            ? `编辑常用${currentPresetMeta?.short || ''}`
+            ? `编辑${editingPreset.shared ? '共用' : '常用'}${currentPresetMeta?.short || ''}`
             : `添加常用${currentPresetMeta?.short || ''}`
         }
         open={modalOpen}
@@ -585,6 +635,15 @@ export default function ShippingPresetSection({
         wrapperCol={{ flex: 'auto' }}
         grid
       >
+        {editingPreset?.shared && (
+          <Col span={24}>
+            <Alert
+              type="warning"
+              showIcon
+              title="保存内容会影响所有关联单位。"
+            />
+          </Col>
+        )}
         <Col span={24}>
           <ProFormText
             name="title"
@@ -681,7 +740,10 @@ export default function ShippingPresetSection({
           <ProFormSwitch
             name="isDefault"
             label="设为默认带出"
-            extra="在该业务类型制单时自动作为优先带出项"
+            extra="仅设置当前往来单位的默认标记"
+            fieldProps={{
+              disabled: Boolean(editingPreset && !editingPreset.enabled),
+            }}
           />
         </Col>
         <Col span={12}>

@@ -37,7 +37,9 @@ const OperationPartnerServiceListPartnerShippingPresets = "/partner.v1.PartnerSe
 const OperationPartnerServiceListPartners = "/partner.v1.PartnerService/ListPartners"
 const OperationPartnerServiceRegisterPartnerAttachment = "/partner.v1.PartnerService/RegisterPartnerAttachment"
 const OperationPartnerServiceSearchPartnerAssignmentOptions = "/partner.v1.PartnerService/SearchPartnerAssignmentOptions"
+const OperationPartnerServiceSetPartnerEnabled = "/partner.v1.PartnerService/SetPartnerEnabled"
 const OperationPartnerServiceSetPartnerRoleBlacklist = "/partner.v1.PartnerService/SetPartnerRoleBlacklist"
+const OperationPartnerServiceUnlinkPartnerShippingPreset = "/partner.v1.PartnerService/UnlinkPartnerShippingPreset"
 const OperationPartnerServiceUpdatePartner = "/partner.v1.PartnerService/UpdatePartner"
 const OperationPartnerServiceUpdatePartnerAccount = "/partner.v1.PartnerService/UpdatePartnerAccount"
 const OperationPartnerServiceUpdatePartnerContract = "/partner.v1.PartnerService/UpdatePartnerContract"
@@ -67,7 +69,9 @@ type PartnerServiceHTTPServer interface {
 	ListPartners(context.Context, *ListPartnersRequest) (*ListPartnersResponse, error)
 	RegisterPartnerAttachment(context.Context, *RegisterPartnerAttachmentRequest) (*RegisterPartnerAttachmentResponse, error)
 	SearchPartnerAssignmentOptions(context.Context, *SearchPartnerAssignmentOptionsRequest) (*SearchPartnerAssignmentOptionsResponse, error)
+	SetPartnerEnabled(context.Context, *SetPartnerEnabledRequest) (*SetPartnerEnabledResponse, error)
 	SetPartnerRoleBlacklist(context.Context, *SetPartnerRoleBlacklistRequest) (*SetPartnerRoleBlacklistResponse, error)
+	UnlinkPartnerShippingPreset(context.Context, *UnlinkPartnerShippingPresetRequest) (*UnlinkPartnerShippingPresetResponse, error)
 	UpdatePartner(context.Context, *UpdatePartnerRequest) (*UpdatePartnerResponse, error)
 	UpdatePartnerAccount(context.Context, *UpdatePartnerAccountRequest) (*UpdatePartnerAccountResponse, error)
 	UpdatePartnerContract(context.Context, *UpdatePartnerContractRequest) (*UpdatePartnerContractResponse, error)
@@ -85,6 +89,7 @@ func RegisterPartnerServiceHTTPServer(s *http.Server, srv PartnerServiceHTTPServ
 	r.Handle("GET", "/api/v1/partner-assignment-options/search", _PartnerService_SearchPartnerAssignmentOptions0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/partners", _PartnerService_CreatePartner0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/partners/{id}", _PartnerService_UpdatePartner0_HTTP_Handler(srv))
+	r.Handle("PUT", "/api/v1/partners/{partner_id}/enabled", _PartnerService_SetPartnerEnabled0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/partners/{partner_id}/roles", _PartnerService_UpdatePartnerRoles0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/partners/{partner_id}/invoice-profiles", _PartnerService_ListPartnerInvoiceProfiles0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/partners/{partner_id}/invoice-profiles", _PartnerService_CreatePartnerInvoiceProfile0_HTTP_Handler(srv))
@@ -107,6 +112,7 @@ func RegisterPartnerServiceHTTPServer(s *http.Server, srv PartnerServiceHTTPServ
 	r.Handle("GET", "/api/v1/partners/{partner_id}/audit-logs", _PartnerService_ListPartnerAuditLogs0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/partners/{partner_id}/shipping-presets", _PartnerService_CreatePartnerShippingPreset0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/partners/{partner_id}/shipping-presets/{id}", _PartnerService_UpdatePartnerShippingPreset0_HTTP_Handler(srv))
+	r.Handle("DELETE", "/api/v1/partners/{partner_id}/shipping-presets/{id}", _PartnerService_UnlinkPartnerShippingPreset0_HTTP_Handler(srv))
 }
 
 func _PartnerService_GetPartner0_HTTP_Handler(srv PartnerServiceHTTPServer) func(ctx http.Context) error {
@@ -225,6 +231,28 @@ func _PartnerService_UpdatePartner0_HTTP_Handler(srv PartnerServiceHTTPServer) f
 			return err
 		}
 		reply := out.(*UpdatePartnerResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PartnerService_SetPartnerEnabled0_HTTP_Handler(srv PartnerServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in SetPartnerEnabledRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPartnerServiceSetPartnerEnabled)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.SetPartnerEnabled(ctx, req.(*SetPartnerEnabledRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*SetPartnerEnabledResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -707,6 +735,28 @@ func _PartnerService_UpdatePartnerShippingPreset0_HTTP_Handler(srv PartnerServic
 	}
 }
 
+func _PartnerService_UnlinkPartnerShippingPreset0_HTTP_Handler(srv PartnerServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UnlinkPartnerShippingPresetRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPartnerServiceUnlinkPartnerShippingPreset)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UnlinkPartnerShippingPreset(ctx, req.(*UnlinkPartnerShippingPresetRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UnlinkPartnerShippingPresetResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 type PartnerServiceHTTPClient interface {
 	CreatePartner(ctx context.Context, req *CreatePartnerRequest, opts ...http.CallOption) (rsp *CreatePartnerResponse, err error)
 	CreatePartnerAccount(ctx context.Context, req *CreatePartnerAccountRequest, opts ...http.CallOption) (rsp *CreatePartnerAccountResponse, err error)
@@ -728,7 +778,9 @@ type PartnerServiceHTTPClient interface {
 	ListPartners(ctx context.Context, req *ListPartnersRequest, opts ...http.CallOption) (rsp *ListPartnersResponse, err error)
 	RegisterPartnerAttachment(ctx context.Context, req *RegisterPartnerAttachmentRequest, opts ...http.CallOption) (rsp *RegisterPartnerAttachmentResponse, err error)
 	SearchPartnerAssignmentOptions(ctx context.Context, req *SearchPartnerAssignmentOptionsRequest, opts ...http.CallOption) (rsp *SearchPartnerAssignmentOptionsResponse, err error)
+	SetPartnerEnabled(ctx context.Context, req *SetPartnerEnabledRequest, opts ...http.CallOption) (rsp *SetPartnerEnabledResponse, err error)
 	SetPartnerRoleBlacklist(ctx context.Context, req *SetPartnerRoleBlacklistRequest, opts ...http.CallOption) (rsp *SetPartnerRoleBlacklistResponse, err error)
+	UnlinkPartnerShippingPreset(ctx context.Context, req *UnlinkPartnerShippingPresetRequest, opts ...http.CallOption) (rsp *UnlinkPartnerShippingPresetResponse, err error)
 	UpdatePartner(ctx context.Context, req *UpdatePartnerRequest, opts ...http.CallOption) (rsp *UpdatePartnerResponse, err error)
 	UpdatePartnerAccount(ctx context.Context, req *UpdatePartnerAccountRequest, opts ...http.CallOption) (rsp *UpdatePartnerAccountResponse, err error)
 	UpdatePartnerContract(ctx context.Context, req *UpdatePartnerContractRequest, opts ...http.CallOption) (rsp *UpdatePartnerContractResponse, err error)
@@ -1074,6 +1126,23 @@ func (c *PartnerServiceHTTPClientImpl) SearchPartnerAssignmentOptions(ctx contex
 	return &out, nil
 }
 
+func (c *PartnerServiceHTTPClientImpl) SetPartnerEnabled(ctx context.Context, in *SetPartnerEnabledRequest, opts ...http.CallOption) (*SetPartnerEnabledResponse, error) {
+	var out SetPartnerEnabledResponse
+	pattern := "/api/v1/partners/{partner_id}/enabled"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationPartnerServiceSetPartnerEnabled),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *PartnerServiceHTTPClientImpl) SetPartnerRoleBlacklist(ctx context.Context, in *SetPartnerRoleBlacklistRequest, opts ...http.CallOption) (*SetPartnerRoleBlacklistResponse, error) {
 	var out SetPartnerRoleBlacklistResponse
 	pattern := "/api/v1/partners/{id}/role-blacklist"
@@ -1085,6 +1154,22 @@ func (c *PartnerServiceHTTPClientImpl) SetPartnerRoleBlacklist(ctx context.Conte
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *PartnerServiceHTTPClientImpl) UnlinkPartnerShippingPreset(ctx context.Context, in *UnlinkPartnerShippingPresetRequest, opts ...http.CallOption) (*UnlinkPartnerShippingPresetResponse, error) {
+	var out UnlinkPartnerShippingPresetResponse
+	pattern := "/api/v1/partners/{partner_id}/shipping-presets/{id}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationPartnerServiceUnlinkPartnerShippingPreset),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

@@ -56,7 +56,7 @@ func TestPartnerAggregateSettlementWriteAccessPostgres(t *testing.T) {
 		changed.NormalizedName = changed.LegalName
 		changed.Roles = []*biz.PartnerRole{{Type: biz.PartnerRoleCustomer, Enabled: true, SettlementRule: rule()}}
 		changed.Roles[0].SettlementRule.PaymentTermsDays = new(90)
-		if _, err := repo.Update(ctx, f.organizationID, created.ID, &changed, access, audit()); !errors.Is(err, biz.ErrPermissionDenied) {
+		if _, err := repo.Update(ctx, f.organizationID, created.ID, biz.PartnerUpdateInput{Partner: &changed}, access, audit()); !errors.Is(err, biz.ErrPermissionDenied) {
 			t.Fatalf("无更新规则权限必须拒绝: %v", err)
 		}
 		stored, err := repo.Get(ctx, f.organizationID, created.ID)
@@ -68,7 +68,7 @@ func TestPartnerAggregateSettlementWriteAccessPostgres(t *testing.T) {
 	ordinary.LegalName = "普通主档修改"
 	ordinary.NormalizedName = ordinary.LegalName
 	ordinary.Roles = []*biz.PartnerRole{{Type: biz.PartnerRoleCustomer, Enabled: true}}
-	if _, err := repo.Update(ctx, f.organizationID, created.ID, &ordinary, noAccess, audit()); err != nil {
+	if _, err := repo.Update(ctx, f.organizationID, created.ID, biz.PartnerUpdateInput{Partner: &ordinary}, noAccess, audit()); err != nil {
 		t.Fatalf("普通主档修改不要求规则权限: %v", err)
 	}
 	storedRule, err := data.db.PartnerSettlementRule.Get(ctx, originalRuleID)
@@ -78,7 +78,7 @@ func TestPartnerAggregateSettlementWriteAccessPostgres(t *testing.T) {
 	changed := *created
 	changed.Roles = []*biz.PartnerRole{{Type: biz.PartnerRoleCustomer, Enabled: true, SettlementRule: rule()}}
 	changed.Roles[0].SettlementRule.PaymentTermsDays = new(60)
-	if _, err := repo.Update(ctx, f.organizationID, created.ID, &changed, updateOnly, audit()); err != nil {
+	if _, err := repo.Update(ctx, f.organizationID, created.ID, biz.PartnerUpdateInput{Partner: &changed}, updateOnly, audit()); err != nil {
 		t.Fatalf("更新权限可改已有规则: %v", err)
 	}
 	// 现有档案没有规则时，聚合 Update 依实际新增动作要求 Create。
@@ -89,10 +89,10 @@ func TestPartnerAggregateSettlementWriteAccessPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	emptyCreated.Roles[0].SettlementRule = rule()
-	if _, err := repo.Update(ctx, f.organizationID, emptyCreated.ID, emptyCreated, updateOnly, audit()); !errors.Is(err, biz.ErrPermissionDenied) {
+	if _, err := repo.Update(ctx, f.organizationID, emptyCreated.ID, biz.PartnerUpdateInput{Partner: emptyCreated}, updateOnly, audit()); !errors.Is(err, biz.ErrPermissionDenied) {
 		t.Fatalf("Update-only 不得新增规则: %v", err)
 	}
-	if _, err := repo.Update(ctx, f.organizationID, emptyCreated.ID, emptyCreated, createOnly, audit()); err != nil {
+	if _, err := repo.Update(ctx, f.organizationID, emptyCreated.ID, biz.PartnerUpdateInput{Partner: emptyCreated}, createOnly, audit()); err != nil {
 		t.Fatalf("Create-only 可为已有档案补建规则: %v", err)
 	}
 	// 批量先创建普通档案，再命中无权更新的已有规则，必须整批回滚。
@@ -102,7 +102,7 @@ func TestPartnerAggregateSettlementWriteAccessPostgres(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := repo.Import(ctx, f.organizationID, biz.PartnerImportUpsert, []*biz.Partner{newItem, &changed}, createOnly, audit()); !errors.Is(err, biz.ErrPermissionDenied) {
+	if _, err := repo.Import(ctx, f.organizationID, biz.PartnerImportInput{Mode: biz.PartnerImportUpsert, Items: []*biz.Partner{newItem, &changed}}, createOnly, audit()); !errors.Is(err, biz.ErrPermissionDenied) {
 		t.Fatalf("导入更新规则必须按真实动作鉴权: %v", err)
 	}
 	if count, err := data.db.Partner.Query().Where(partnerent.CodeEQ("IMPORT-NEW")).Count(ctx); err != nil || count != 0 {
@@ -111,7 +111,7 @@ func TestPartnerAggregateSettlementWriteAccessPostgres(t *testing.T) {
 	if count, err := data.db.AuditLog.Query().Count(ctx); err != nil || count != priorAudit {
 		t.Fatalf("失败导入不得写成功审计: %d %v", count, err)
 	}
-	if _, err := repo.Import(ctx, f.organizationID, biz.PartnerImportUpsert, []*biz.Partner{input("IMPORT-DENIED")}, noAccess, audit()); !errors.Is(err, biz.ErrPermissionDenied) {
+	if _, err := repo.Import(ctx, f.organizationID, biz.PartnerImportInput{Mode: biz.PartnerImportUpsert, Items: []*biz.Partner{input("IMPORT-DENIED")}}, noAccess, audit()); !errors.Is(err, biz.ErrPermissionDenied) {
 		t.Fatalf("导入新建规则必须鉴权: %v", err)
 	}
 	// 数据库兜底同一客户角色只能有一条约定。

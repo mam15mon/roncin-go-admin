@@ -34,6 +34,7 @@ interface PartnerExcelImportModalProps {
   onSuccess: () => void;
   currentRoleType: PartnerRoleType;
   currentRoleLabel: string;
+  canOverwrite: boolean;
 }
 
 const ROLE_NAME_TO_TYPE: Record<string, number> = {
@@ -48,6 +49,7 @@ export default function PartnerExcelImportModal({
   onSuccess,
   currentRoleType,
   currentRoleLabel,
+  canOverwrite,
 }: PartnerExcelImportModalProps) {
   const { markDirty, resetDirty } = useUnsavedChangesGuard({
     enabled: open,
@@ -57,8 +59,10 @@ export default function PartnerExcelImportModal({
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [importing, setImporting] = useState(false);
   const [importMode, setImportMode] = useState<PartnerImportMode>(
-    PartnerImportMode.PARTNER_IMPORT_MODE_UPSERT,
+    PartnerImportMode.PARTNER_IMPORT_MODE_CREATE_ONLY,
   );
+  const overwrite =
+    canOverwrite && importMode === PartnerImportMode.PARTNER_IMPORT_MODE_UPSERT;
   const [parsedItems, setParsedItems] = useState<API.PartnerImportItemInput[]>(
     [],
   );
@@ -70,7 +74,7 @@ export default function PartnerExcelImportModal({
     setParsedItems([]);
     setParseErrors([]);
     setImporting(false);
-    setImportMode(PartnerImportMode.PARTNER_IMPORT_MODE_UPSERT);
+    setImportMode(PartnerImportMode.PARTNER_IMPORT_MODE_CREATE_ONLY);
   };
 
   const handleClose = () => {
@@ -83,7 +87,7 @@ export default function PartnerExcelImportModal({
       '单位编码*',
       '企业名称*',
       '统一社会信用代码',
-      '业务角色(如: 客户;供应商)*',
+      '业务角色(如: 客户;供应商)',
       '注册地址',
       '主要联系人',
       '联系电话',
@@ -209,18 +213,18 @@ export default function PartnerExcelImportModal({
           });
         }
 
-        // 如果用户未填角色或无法识别，默认赋予当前视图角色
-        if (parsedRoles.length === 0) {
-          parsedRoles.push({ type: currentRoleType, enabled: true });
+        if (rolesStr && parsedRoles.length === 0) {
+          errors.push(`第 ${rowNum} 行: 未识别到有效业务角色`);
+          return;
         }
 
         // 联系人
         const contacts: API.PartnerContactInput[] = [];
         if (contactName || phone || email) {
           contacts.push({
-            name: contactName || '主要联系人',
-            phone,
-            email,
+            name: contactName || undefined,
+            phone: phone || undefined,
+            email: email || undefined,
             isPrimary: true,
           });
         }
@@ -267,12 +271,13 @@ export default function PartnerExcelImportModal({
 
     setImporting(true);
     try {
-      const modeNumber =
-        importMode === PartnerImportMode.PARTNER_IMPORT_MODE_UPSERT ? 2 : 1;
       const res = await partnerServiceImportPartners(
         {
           source: 'EXCEL',
-          mode: modeNumber,
+          mode: overwrite
+            ? PartnerImportMode.PARTNER_IMPORT_MODE_UPSERT
+            : PartnerImportMode.PARTNER_IMPORT_MODE_CREATE_ONLY,
+          defaultRole: currentRoleType,
           items: parsedItems,
         },
         longRequestOptions,
@@ -396,7 +401,7 @@ export default function PartnerExcelImportModal({
             <Text strong>导入格式说明：</Text>
             <div style={{ fontSize: 12, color: '#8c8c8c', marginTop: 4 }}>
               支持 .xlsx 格式，单次最多导入 500
-              条数据。未填写的业务角色将默认归入「{currentRoleLabel}」。
+              条数据。新建档案未填写角色时，默认归入「{currentRoleLabel}」。
             </div>
           </div>
           <Button icon={<DownloadOutlined />} onClick={handleDownloadTemplate}>
@@ -409,19 +414,42 @@ export default function PartnerExcelImportModal({
             <span>导入模式：</span>
           </div>
           <Radio.Group
-            value={importMode}
+            value={
+              overwrite
+                ? PartnerImportMode.PARTNER_IMPORT_MODE_UPSERT
+                : PartnerImportMode.PARTNER_IMPORT_MODE_CREATE_ONLY
+            }
+            disabled={importing}
             onChange={(e) => {
               markDirty();
               setImportMode(e.target.value);
             }}
           >
-            <Radio value={PartnerImportMode.PARTNER_IMPORT_MODE_UPSERT}>
-              存在则更新 (按单位编码匹配，已存在则覆盖更新)
-            </Radio>
             <Radio value={PartnerImportMode.PARTNER_IMPORT_MODE_CREATE_ONLY}>
-              仅新增 (若已存在则忽略跳过)
+              仅新建（不覆盖）
+            </Radio>
+            <Radio
+              value={PartnerImportMode.PARTNER_IMPORT_MODE_UPSERT}
+              disabled={!canOverwrite}
+            >
+              按单位编码更新或新建
             </Radio>
           </Radio.Group>
+          {overwrite ? (
+            <Alert
+              type="warning"
+              showIcon
+              title="请确认覆盖范围"
+              description="已有档案只更新企业名称及填写的信用代码、注册地址和主联系人字段。填写的角色只补充缺少的身份。空白选填项及启停、扩展档案、别名、其他联系人、责任人员均保留。"
+            />
+          ) : (
+            <div>
+              <Text type="secondary">
+                编码已存在时整批不导入。
+                {!canOverwrite && '按编码更新需具备编辑往来单位权限。'}
+              </Text>
+            </div>
+          )}
         </div>
 
         <Upload.Dragger

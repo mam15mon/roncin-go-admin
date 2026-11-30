@@ -312,8 +312,8 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
         addressDetail: values.addressDetail,
         remark: values.addressRemark,
       };
-      input.addressTypes = values.addressTypes ?? [];
-      input.assigneeIds = values.assigneeIds ?? [];
+      input.addressTypes = { values: values.addressTypes ?? [] };
+      input.assigneeIds = { values: values.assigneeIds ?? [] };
     } else if (active.type === 2) {
       input.remark = { remarkType: values.remarkType, content: values.content };
     } else if (partyTypes.has(active.type)) {

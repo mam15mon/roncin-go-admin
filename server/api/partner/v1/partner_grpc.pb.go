@@ -25,6 +25,7 @@ const (
 	PartnerService_SearchPartnerAssignmentOptions_FullMethodName = "/partner.v1.PartnerService/SearchPartnerAssignmentOptions"
 	PartnerService_CreatePartner_FullMethodName                  = "/partner.v1.PartnerService/CreatePartner"
 	PartnerService_UpdatePartner_FullMethodName                  = "/partner.v1.PartnerService/UpdatePartner"
+	PartnerService_SetPartnerEnabled_FullMethodName              = "/partner.v1.PartnerService/SetPartnerEnabled"
 	PartnerService_UpdatePartnerRoles_FullMethodName             = "/partner.v1.PartnerService/UpdatePartnerRoles"
 	PartnerService_ListPartnerInvoiceProfiles_FullMethodName     = "/partner.v1.PartnerService/ListPartnerInvoiceProfiles"
 	PartnerService_CreatePartnerInvoiceProfile_FullMethodName    = "/partner.v1.PartnerService/CreatePartnerInvoiceProfile"
@@ -47,6 +48,7 @@ const (
 	PartnerService_ListPartnerAuditLogs_FullMethodName           = "/partner.v1.PartnerService/ListPartnerAuditLogs"
 	PartnerService_CreatePartnerShippingPreset_FullMethodName    = "/partner.v1.PartnerService/CreatePartnerShippingPreset"
 	PartnerService_UpdatePartnerShippingPreset_FullMethodName    = "/partner.v1.PartnerService/UpdatePartnerShippingPreset"
+	PartnerService_UnlinkPartnerShippingPreset_FullMethodName    = "/partner.v1.PartnerService/UnlinkPartnerShippingPreset"
 )
 
 // PartnerServiceClient is the client API for PartnerService service.
@@ -59,6 +61,7 @@ type PartnerServiceClient interface {
 	SearchPartnerAssignmentOptions(ctx context.Context, in *SearchPartnerAssignmentOptionsRequest, opts ...grpc.CallOption) (*SearchPartnerAssignmentOptionsResponse, error)
 	CreatePartner(ctx context.Context, in *CreatePartnerRequest, opts ...grpc.CallOption) (*CreatePartnerResponse, error)
 	UpdatePartner(ctx context.Context, in *UpdatePartnerRequest, opts ...grpc.CallOption) (*UpdatePartnerResponse, error)
+	SetPartnerEnabled(ctx context.Context, in *SetPartnerEnabledRequest, opts ...grpc.CallOption) (*SetPartnerEnabledResponse, error)
 	UpdatePartnerRoles(ctx context.Context, in *UpdatePartnerRolesRequest, opts ...grpc.CallOption) (*UpdatePartnerRolesResponse, error)
 	ListPartnerInvoiceProfiles(ctx context.Context, in *ListPartnerInvoiceProfilesRequest, opts ...grpc.CallOption) (*ListPartnerInvoiceProfilesResponse, error)
 	CreatePartnerInvoiceProfile(ctx context.Context, in *CreatePartnerInvoiceProfileRequest, opts ...grpc.CallOption) (*CreatePartnerInvoiceProfileResponse, error)
@@ -81,6 +84,7 @@ type PartnerServiceClient interface {
 	ListPartnerAuditLogs(ctx context.Context, in *ListPartnerAuditLogsRequest, opts ...grpc.CallOption) (*ListPartnerAuditLogsResponse, error)
 	CreatePartnerShippingPreset(ctx context.Context, in *CreatePartnerShippingPresetRequest, opts ...grpc.CallOption) (*CreatePartnerShippingPresetResponse, error)
 	UpdatePartnerShippingPreset(ctx context.Context, in *UpdatePartnerShippingPresetRequest, opts ...grpc.CallOption) (*UpdatePartnerShippingPresetResponse, error)
+	UnlinkPartnerShippingPreset(ctx context.Context, in *UnlinkPartnerShippingPresetRequest, opts ...grpc.CallOption) (*UnlinkPartnerShippingPresetResponse, error)
 }
 
 type partnerServiceClient struct {
@@ -145,6 +149,16 @@ func (c *partnerServiceClient) UpdatePartner(ctx context.Context, in *UpdatePart
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UpdatePartnerResponse)
 	err := c.cc.Invoke(ctx, PartnerService_UpdatePartner_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *partnerServiceClient) SetPartnerEnabled(ctx context.Context, in *SetPartnerEnabledRequest, opts ...grpc.CallOption) (*SetPartnerEnabledResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetPartnerEnabledResponse)
+	err := c.cc.Invoke(ctx, PartnerService_SetPartnerEnabled_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -371,6 +385,16 @@ func (c *partnerServiceClient) UpdatePartnerShippingPreset(ctx context.Context, 
 	return out, nil
 }
 
+func (c *partnerServiceClient) UnlinkPartnerShippingPreset(ctx context.Context, in *UnlinkPartnerShippingPresetRequest, opts ...grpc.CallOption) (*UnlinkPartnerShippingPresetResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UnlinkPartnerShippingPresetResponse)
+	err := c.cc.Invoke(ctx, PartnerService_UnlinkPartnerShippingPreset_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PartnerServiceServer is the server API for PartnerService service.
 // All implementations must embed UnimplementedPartnerServiceServer
 // for forward compatibility.
@@ -381,6 +405,7 @@ type PartnerServiceServer interface {
 	SearchPartnerAssignmentOptions(context.Context, *SearchPartnerAssignmentOptionsRequest) (*SearchPartnerAssignmentOptionsResponse, error)
 	CreatePartner(context.Context, *CreatePartnerRequest) (*CreatePartnerResponse, error)
 	UpdatePartner(context.Context, *UpdatePartnerRequest) (*UpdatePartnerResponse, error)
+	SetPartnerEnabled(context.Context, *SetPartnerEnabledRequest) (*SetPartnerEnabledResponse, error)
 	UpdatePartnerRoles(context.Context, *UpdatePartnerRolesRequest) (*UpdatePartnerRolesResponse, error)
 	ListPartnerInvoiceProfiles(context.Context, *ListPartnerInvoiceProfilesRequest) (*ListPartnerInvoiceProfilesResponse, error)
 	CreatePartnerInvoiceProfile(context.Context, *CreatePartnerInvoiceProfileRequest) (*CreatePartnerInvoiceProfileResponse, error)
@@ -403,6 +428,7 @@ type PartnerServiceServer interface {
 	ListPartnerAuditLogs(context.Context, *ListPartnerAuditLogsRequest) (*ListPartnerAuditLogsResponse, error)
 	CreatePartnerShippingPreset(context.Context, *CreatePartnerShippingPresetRequest) (*CreatePartnerShippingPresetResponse, error)
 	UpdatePartnerShippingPreset(context.Context, *UpdatePartnerShippingPresetRequest) (*UpdatePartnerShippingPresetResponse, error)
+	UnlinkPartnerShippingPreset(context.Context, *UnlinkPartnerShippingPresetRequest) (*UnlinkPartnerShippingPresetResponse, error)
 	mustEmbedUnimplementedPartnerServiceServer()
 }
 
@@ -430,6 +456,9 @@ func (UnimplementedPartnerServiceServer) CreatePartner(context.Context, *CreateP
 }
 func (UnimplementedPartnerServiceServer) UpdatePartner(context.Context, *UpdatePartnerRequest) (*UpdatePartnerResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdatePartner not implemented")
+}
+func (UnimplementedPartnerServiceServer) SetPartnerEnabled(context.Context, *SetPartnerEnabledRequest) (*SetPartnerEnabledResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetPartnerEnabled not implemented")
 }
 func (UnimplementedPartnerServiceServer) UpdatePartnerRoles(context.Context, *UpdatePartnerRolesRequest) (*UpdatePartnerRolesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdatePartnerRoles not implemented")
@@ -496,6 +525,9 @@ func (UnimplementedPartnerServiceServer) CreatePartnerShippingPreset(context.Con
 }
 func (UnimplementedPartnerServiceServer) UpdatePartnerShippingPreset(context.Context, *UpdatePartnerShippingPresetRequest) (*UpdatePartnerShippingPresetResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdatePartnerShippingPreset not implemented")
+}
+func (UnimplementedPartnerServiceServer) UnlinkPartnerShippingPreset(context.Context, *UnlinkPartnerShippingPresetRequest) (*UnlinkPartnerShippingPresetResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UnlinkPartnerShippingPreset not implemented")
 }
 func (UnimplementedPartnerServiceServer) mustEmbedUnimplementedPartnerServiceServer() {}
 func (UnimplementedPartnerServiceServer) testEmbeddedByValue()                        {}
@@ -622,6 +654,24 @@ func _PartnerService_UpdatePartner_Handler(srv interface{}, ctx context.Context,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(PartnerServiceServer).UpdatePartner(ctx, req.(*UpdatePartnerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PartnerService_SetPartnerEnabled_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetPartnerEnabledRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PartnerServiceServer).SetPartnerEnabled(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PartnerService_SetPartnerEnabled_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PartnerServiceServer).SetPartnerEnabled(ctx, req.(*SetPartnerEnabledRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1022,6 +1072,24 @@ func _PartnerService_UpdatePartnerShippingPreset_Handler(srv interface{}, ctx co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PartnerService_UnlinkPartnerShippingPreset_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnlinkPartnerShippingPresetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PartnerServiceServer).UnlinkPartnerShippingPreset(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PartnerService_UnlinkPartnerShippingPreset_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PartnerServiceServer).UnlinkPartnerShippingPreset(ctx, req.(*UnlinkPartnerShippingPresetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PartnerService_ServiceDesc is the grpc.ServiceDesc for PartnerService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1052,6 +1120,10 @@ var PartnerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdatePartner",
 			Handler:    _PartnerService_UpdatePartner_Handler,
+		},
+		{
+			MethodName: "SetPartnerEnabled",
+			Handler:    _PartnerService_SetPartnerEnabled_Handler,
 		},
 		{
 			MethodName: "UpdatePartnerRoles",
@@ -1140,6 +1212,10 @@ var PartnerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdatePartnerShippingPreset",
 			Handler:    _PartnerService_UpdatePartnerShippingPreset_Handler,
+		},
+		{
+			MethodName: "UnlinkPartnerShippingPreset",
+			Handler:    _PartnerService_UnlinkPartnerShippingPreset_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

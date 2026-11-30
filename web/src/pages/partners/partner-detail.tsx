@@ -168,7 +168,6 @@ export default function PartnerDetailPage() {
         contacts: ContactItem[];
         aliases: string[];
         newAliasInput: string;
-        enabled?: boolean;
       }>(draftKey),
     [draftKey],
   );
@@ -208,9 +207,7 @@ export default function PartnerDetailPage() {
   const canReadContracts = Boolean(
     access.canReadPartnerContracts || access.canManagePartners,
   );
-  const canReadShippingPresets = Boolean(
-    access.canReadPartnerShippingPresets || access.canManagePartners,
-  );
+  const canReadShippingPresets = Boolean(access.canReadPartnerShippingPresets);
   const canReadAudit = Boolean(
     access.canReadPartnerAudit || access.canManagePartners,
   );
@@ -311,8 +308,8 @@ export default function PartnerDetailPage() {
   const canSave =
     canOperate &&
     (isCreate
-      ? Boolean(access.canCreatePartners || access.canManagePartners)
-      : Boolean(access.canUpdatePartners || access.canManagePartners));
+      ? Boolean(access.canCreatePartners)
+      : Boolean(access.canUpdatePartners));
 
   const canWriteSettlementRules =
     isCustomer &&
@@ -358,7 +355,6 @@ export default function PartnerDetailPage() {
     setAliases([]);
     formRef.current?.resetFields();
     formRef.current?.setFieldsValue({
-      enabled: true,
       isCasual: false,
       nature: roleLabel,
       roleTypes: [roleType],
@@ -427,8 +423,7 @@ export default function PartnerDetailPage() {
       unifiedSocialCreditCode: isForeign
         ? undefined
         : p.unifiedSocialCreditCode,
-      enabled: p.enabled ?? false,
-      isCasual: isForeign ? false : (p.isCasual ?? false),
+      isCasual: p.isCasual ?? false,
       regionCodes: regionCodes.length > 0 ? regionCodes : undefined,
       addressDetail: profile.addressDetail || p.registeredAddress,
       nameEn: profile.nameEn || (isForeign ? p.legalName : undefined),
@@ -517,7 +512,6 @@ export default function PartnerDetailPage() {
         contacts,
         aliases,
         newAliasInput,
-        enabled: restoredDraft?.enabled ?? partner?.enabled,
       },
       draftSession,
     );
@@ -686,6 +680,25 @@ export default function PartnerDetailPage() {
       );
 
       if (partnerId) {
+        const profileUpdate: API.PartnerProfileUpdate = {
+          nameEn: isForeign ? undefined : (profile.nameEn ?? ''),
+          addressEn: profile.addressEn,
+          domesticAddress: isForeign
+            ? undefined
+            : {
+                provinceCode,
+                cityCode,
+                districtCode,
+                addressDetail: effectiveAddress,
+              },
+          customerTypes:
+            isForeign || isSupplier
+              ? undefined
+              : { values: profile.customerTypes },
+          developmentMethod: profile.developmentMethod,
+          businessTypes: profile.businessTypes,
+          remark: profile.remark,
+        };
         const updateRes = await partnerServiceUpdatePartner(
           { id: partnerId },
           {
@@ -694,12 +707,12 @@ export default function PartnerDetailPage() {
             legalName: values.legalName.trim(),
             unifiedSocialCreditCode: isForeign
               ? undefined
-              : values.unifiedSocialCreditCode?.trim(),
-            registeredAddress: effectiveAddress,
-            enabled: restoredDraft?.enabled ?? partner?.enabled ?? false,
-            isCasual: isForeign ? false : Boolean(values.isCasual),
-            roles: roleInputs,
-            profile,
+              : (values.unifiedSocialCreditCode?.trim() ?? ''),
+            registeredAddress: isForeign ? undefined : (effectiveAddress ?? ''),
+            isCasual:
+              isForeign || isSupplier ? undefined : Boolean(values.isCasual),
+            customerSettlementRule: settlementRuleInput,
+            profile: profileUpdate,
             assignments,
             contacts: contactInputs,
             aliases: aliasInputs,
@@ -1042,16 +1055,9 @@ export default function PartnerDetailPage() {
               }
               partnerId={partnerId}
               roleLabel={roleLabel}
-              canCreate={
-                canOperate &&
-                (access.canCreatePartnerShippingPresets ||
-                  access.canManagePartners)
-              }
-              canUpdate={
-                canOperate &&
-                (access.canUpdatePartnerShippingPresets ||
-                  access.canManagePartners)
-              }
+              canCreate={canOperate && access.canCreatePartnerShippingPresets}
+              canUpdate={canOperate && access.canUpdatePartnerShippingPresets}
+              canEditShared={canOperate && access.canUpdateEnterpriseResources}
             />
           )}
 

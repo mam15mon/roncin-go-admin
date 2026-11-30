@@ -276,7 +276,7 @@ func (r *enterpriseResourceRepo) Update(ctx context.Context, organizationID, act
 			}
 		}
 		if !input.Enabled {
-			if _, err := tx.EnterpriseResourcePartner.Update().Where(partnerlinkent.ResourceIDEQ(id)).SetIsDefault(false).Save(ctx); err != nil {
+			if err := clearEnterpriseResourceDefaults(ctx, tx, id); err != nil {
 				return err
 			}
 		}
@@ -285,6 +285,11 @@ func (r *enterpriseResourceRepo) Update(ctx context.Context, organizationID, act
 		return nil, err
 	}
 	return r.Get(ctx, organizationID, id)
+}
+
+func clearEnterpriseResourceDefaults(ctx context.Context, tx *ent.Tx, id uuid.UUID) error {
+	_, err := tx.EnterpriseResourcePartner.Update().Where(partnerlinkent.ResourceIDEQ(id), partnerlinkent.IsDefaultEQ(true)).SetIsDefault(false).Save(ctx)
+	return err
 }
 
 func (r *enterpriseResourceRepo) Delete(ctx context.Context, organizationID, id uuid.UUID, audit *biz.AuditEvent) error {
@@ -347,7 +352,8 @@ func (r *enterpriseResourceRepo) Delete(ctx context.Context, organizationID, id 
 func (r *enterpriseResourceRepo) BatchPartners(ctx context.Context, organizationID uuid.UUID, resourceIDs, partnerIDs []uuid.UUID, create bool, audit *biz.AuditEvent) (int, error) {
 	affected := 0
 	if err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		resources, err := tx.EnterpriseResource.Query().Where(resourceent.OrganizationIDEQ(organizationID), resourceent.IDIn(resourceIDs...)).All(ctx)
+		resources, err := tx.EnterpriseResource.Query().Where(resourceent.OrganizationIDEQ(organizationID), resourceent.IDIn(resourceIDs...)).
+			Order(resourceent.ByID()).ForUpdate().All(ctx)
 		if err != nil || len(resources) != len(uniqueEnterpriseUUIDs(resourceIDs)) {
 			if err != nil {
 				return err

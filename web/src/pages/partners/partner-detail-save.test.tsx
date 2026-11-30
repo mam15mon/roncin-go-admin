@@ -353,14 +353,10 @@ it.each(['CNY', 'USD'])('主档普通保存保留%s本币额度', async (baseCur
     expect(partnerServiceUpdatePartner).toHaveBeenCalledWith(
       { id: ID },
       expect.objectContaining({
-        roles: [
-          expect.objectContaining({
-            settlementRule: expect.objectContaining({
-              creditLimitMinor: '100001',
-              creditCurrency: baseCurrency,
-            }),
-          }),
-        ],
+        customerSettlementRule: expect.objectContaining({
+          creditLimitMinor: '100001',
+          creditCurrency: baseCurrency,
+        }),
       }),
     ),
   );
@@ -425,14 +421,10 @@ it('规则首次失败和后台失败均阻止嵌套保存，重试成功回填�
       { id: ID },
       expect.objectContaining({
         legalName: '只改名称的未保存输入',
-        roles: [
-          expect.objectContaining({
-            settlementRule: expect.objectContaining({
-              creditLimitMinor: '100001',
-              creditCurrency: 'CNY',
-            }),
-          }),
-        ],
+        customerSettlementRule: expect.objectContaining({
+          creditLimitMinor: '100001',
+          creditCurrency: 'CNY',
+        }),
       }),
     ),
   );

@@ -121,7 +121,7 @@ func TestPartnerPaymentTermsRejectNonCustomerAtomicallyPostgres(t *testing.T) {
 					return err
 				},
 				func() error {
-					_, err := aggregateUC.Update(t.Context(), f.organizationID, actorID, partnerID, invalid, access)
+					_, err := aggregateUC.Update(t.Context(), f.organizationID, actorID, partnerID, biz.PartnerUpdateInput{Partner: invalid}, access)
 					return err
 				},
 				func() error {
@@ -133,11 +133,11 @@ func TestPartnerPaymentTermsRejectNonCustomerAtomicallyPostgres(t *testing.T) {
 					return err
 				},
 				func() error {
-					_, err := repo.Update(t.Context(), f.organizationID, partnerID, invalid, access, audit())
+					_, err := repo.Update(t.Context(), f.organizationID, partnerID, biz.PartnerUpdateInput{Partner: invalid}, access, audit())
 					return err
 				},
 				func() error {
-					_, err := repo.Import(t.Context(), f.organizationID, biz.PartnerImportUpsert, []*biz.Partner{invalid}, access, audit())
+					_, err := repo.Import(t.Context(), f.organizationID, biz.PartnerImportInput{Mode: biz.PartnerImportUpsert, Items: []*biz.Partner{invalid}}, access, audit())
 					return err
 				},
 			} {

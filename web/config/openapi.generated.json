@@ -12941,6 +12941,46 @@
         }
       }
     },
+    "/api/v1/partners/{partnerId}/enabled": {
+      "put": {
+        "tags": [
+          "PartnerService"
+        ],
+        "operationId": "PartnerService_SetPartnerEnabled",
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/partner.v1.SetPartnerEnabledRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/partner.v1.SetPartnerEnabledResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/partners/{partnerId}/invoice-profiles": {
       "get": {
         "tags": [
@@ -13364,6 +13404,42 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/partner.v1.UpdatePartnerShippingPresetResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "PartnerService"
+        ],
+        "operationId": "PartnerService_UnlinkPartnerShippingPreset",
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/partner.v1.UnlinkPartnerShippingPresetResponse"
                 }
               }
             }
@@ -16156,6 +16232,29 @@
           }
         }
       },
+      "enterprise_resource.v1.AddressTypes": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "enum"
+            }
+          }
+        }
+      },
+      "enterprise_resource.v1.AssigneeIds": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "enterprise_resource.v1.BatchAssignAddressTypesRequest": {
         "required": [
           "resourceIds",
@@ -16734,17 +16833,20 @@
             "$ref": "#/components/schemas/enterprise_resource.v1.PartnerAssociations"
           },
           "addressTypes": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "enum"
-            }
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/enterprise_resource.v1.AddressTypes"
+              }
+            ],
+            "description": "缺省保留原值，消息存在且列表为空时清空。"
           },
           "assigneeIds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/enterprise_resource.v1.AssigneeIds"
+              }
+            ],
+            "description": "缺省保留原值，消息存在且列表为空时清空。"
           },
           "address": {
             "$ref": "#/components/schemas/enterprise_resource.v1.EnterpriseResourceAddress"
@@ -35583,6 +35685,11 @@
             "items": {
               "$ref": "#/components/schemas/partner.v1.PartnerImportItemInput"
             }
+          },
+          "defaultRole": {
+            "type": "integer",
+            "description": "仅为未填写角色的新档案补充业务身份。",
+            "format": "enum"
           }
         }
       },
@@ -36290,6 +36397,35 @@
           }
         }
       },
+      "partner.v1.PartnerCustomerTypes": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "enum"
+            }
+          }
+        }
+      },
+      "partner.v1.PartnerDomesticAddress": {
+        "type": "object",
+        "properties": {
+          "provinceCode": {
+            "type": "string"
+          },
+          "cityCode": {
+            "type": "string"
+          },
+          "districtCode": {
+            "type": "string"
+          },
+          "addressDetail": {
+            "type": "string"
+          }
+        }
+      },
       "partner.v1.PartnerExportItem": {
         "type": "object",
         "properties": {
@@ -36470,6 +36606,36 @@
           }
         }
       },
+      "partner.v1.PartnerProfileUpdate": {
+        "type": "object",
+        "properties": {
+          "nameEn": {
+            "type": "string"
+          },
+          "addressEn": {
+            "type": "string"
+          },
+          "domesticAddress": {
+            "$ref": "#/components/schemas/partner.v1.PartnerDomesticAddress"
+          },
+          "developmentMethod": {
+            "type": "string"
+          },
+          "customerTypes": {
+            "$ref": "#/components/schemas/partner.v1.PartnerCustomerTypes"
+          },
+          "businessTypes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "enum"
+            }
+          },
+          "remark": {
+            "type": "string"
+          }
+        }
+      },
       "partner.v1.PartnerRole": {
         "type": "object",
         "properties": {
@@ -36624,6 +36790,10 @@
           },
           "updatedAt": {
             "type": "string"
+          },
+          "shared": {
+            "type": "boolean",
+            "description": "资源同时关联其他往来单位。"
           }
         }
       },
@@ -36764,6 +36934,42 @@
           }
         }
       },
+      "partner.v1.SetPartnerEnabledRequest": {
+        "required": [
+          "partnerId"
+        ],
+        "type": "object",
+        "properties": {
+          "partnerId": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "必须显式传入，false 表示停用。"
+          }
+        }
+      },
+      "partner.v1.SetPartnerEnabledResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/partner.v1.Partner"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
       "partner.v1.SetPartnerRoleBlacklistRequest": {
         "required": [
           "id",
@@ -36802,6 +37008,24 @@
           },
           "data": {
             "$ref": "#/components/schemas/partner.v1.Partner"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "partner.v1.UnlinkPartnerShippingPresetResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
           },
           "traceId": {
             "type": "string"
@@ -37006,19 +37230,11 @@
             "type": "string"
           },
           "unifiedSocialCreditCode": {
-            "type": "string"
+            "type": "string",
+            "description": "缺省保留，空串清空。"
           },
           "registeredAddress": {
             "type": "string"
-          },
-          "enabled": {
-            "type": "boolean"
-          },
-          "roles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/partner.v1.PartnerRoleInput"
-            }
           },
           "contacts": {
             "type": "array",
@@ -37033,7 +37249,7 @@
             }
           },
           "profile": {
-            "$ref": "#/components/schemas/partner.v1.PartnerProfile"
+            "$ref": "#/components/schemas/partner.v1.PartnerProfileUpdate"
           },
           "assignments": {
             "type": "array",
@@ -37047,6 +37263,9 @@
           "code": {
             "type": "string",
             "description": "单位编码：全量覆盖语义，空串表示清空；组织内唯一"
+          },
+          "customerSettlementRule": {
+            "$ref": "#/components/schemas/partner.v1.PartnerSettlementRuleInput"
           }
         }
       },
@@ -37160,8 +37379,7 @@
       "partner.v1.UpdatePartnerShippingPresetRequest": {
         "required": [
           "partnerId",
-          "id",
-          "preset"
+          "id"
         ],
         "type": "object",
         "properties": {
@@ -37172,7 +37390,20 @@
             "type": "string"
           },
           "preset": {
-            "$ref": "#/components/schemas/partner.v1.PartnerShippingPresetInput"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/partner.v1.PartnerShippingPresetInput"
+              }
+            ],
+            "description": "整体编辑，共享资源另需企业资源编辑权限。"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "仅修改当前往来单位的默认标记。"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "仅修改全局启停状态，共享资源另需企业资源编辑权限。"
           }
         }
       },

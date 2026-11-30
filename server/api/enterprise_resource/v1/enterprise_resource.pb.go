@@ -1925,14 +1925,16 @@ func (*EnterpriseResource_Party) isEnterpriseResource_Detail() {}
 func (*EnterpriseResource_Image) isEnterpriseResource_Detail() {}
 
 type EnterpriseResourceInput struct {
-	state               protoimpl.MessageState  `protogen:"open.v1"`
-	ResourceType        EnterpriseResourceType  `protobuf:"varint,1,opt,name=resource_type,json=resourceType,proto3,enum=enterprise_resource.v1.EnterpriseResourceType" json:"resource_type,omitempty"`
-	ShortName           string                  `protobuf:"bytes,2,opt,name=short_name,json=shortName,proto3" json:"short_name,omitempty"`
-	Enabled             bool                    `protobuf:"varint,3,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	SortOrder           int32                   `protobuf:"varint,4,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
-	PartnerAssociations *PartnerAssociations    `protobuf:"bytes,5,opt,name=partner_associations,json=partnerAssociations,proto3,oneof" json:"partner_associations,omitempty"`
-	AddressTypes        []EnterpriseAddressType `protobuf:"varint,6,rep,packed,name=address_types,json=addressTypes,proto3,enum=enterprise_resource.v1.EnterpriseAddressType" json:"address_types,omitempty"`
-	AssigneeIds         []string                `protobuf:"bytes,7,rep,name=assignee_ids,json=assigneeIds,proto3" json:"assignee_ids,omitempty"`
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	ResourceType        EnterpriseResourceType `protobuf:"varint,1,opt,name=resource_type,json=resourceType,proto3,enum=enterprise_resource.v1.EnterpriseResourceType" json:"resource_type,omitempty"`
+	ShortName           string                 `protobuf:"bytes,2,opt,name=short_name,json=shortName,proto3" json:"short_name,omitempty"`
+	Enabled             bool                   `protobuf:"varint,3,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	SortOrder           int32                  `protobuf:"varint,4,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
+	PartnerAssociations *PartnerAssociations   `protobuf:"bytes,5,opt,name=partner_associations,json=partnerAssociations,proto3,oneof" json:"partner_associations,omitempty"`
+	// 缺省保留原值，消息存在且列表为空时清空。
+	AddressTypes *AddressTypes `protobuf:"bytes,6,opt,name=address_types,json=addressTypes,proto3" json:"address_types,omitempty"`
+	// 缺省保留原值，消息存在且列表为空时清空。
+	AssigneeIds *AssigneeIds `protobuf:"bytes,7,opt,name=assignee_ids,json=assigneeIds,proto3" json:"assignee_ids,omitempty"`
 	// Types that are valid to be assigned to Detail:
 	//
 	//	*EnterpriseResourceInput_Address
@@ -2009,14 +2011,14 @@ func (x *EnterpriseResourceInput) GetPartnerAssociations() *PartnerAssociations 
 	return nil
 }
 
-func (x *EnterpriseResourceInput) GetAddressTypes() []EnterpriseAddressType {
+func (x *EnterpriseResourceInput) GetAddressTypes() *AddressTypes {
 	if x != nil {
 		return x.AddressTypes
 	}
 	return nil
 }
 
-func (x *EnterpriseResourceInput) GetAssigneeIds() []string {
+func (x *EnterpriseResourceInput) GetAssigneeIds() *AssigneeIds {
 	if x != nil {
 		return x.AssigneeIds
 	}
@@ -2138,6 +2140,94 @@ func (x *PartnerAssociations) GetPartnerIds() []string {
 	return nil
 }
 
+type AddressTypes struct {
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	Values        []EnterpriseAddressType `protobuf:"varint,1,rep,packed,name=values,proto3,enum=enterprise_resource.v1.EnterpriseAddressType" json:"values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddressTypes) Reset() {
+	*x = AddressTypes{}
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddressTypes) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddressTypes) ProtoMessage() {}
+
+func (x *AddressTypes) ProtoReflect() protoreflect.Message {
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddressTypes.ProtoReflect.Descriptor instead.
+func (*AddressTypes) Descriptor() ([]byte, []int) {
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *AddressTypes) GetValues() []EnterpriseAddressType {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
+type AssigneeIds struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Values        []string               `protobuf:"bytes,1,rep,name=values,proto3" json:"values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AssigneeIds) Reset() {
+	*x = AssigneeIds{}
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssigneeIds) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssigneeIds) ProtoMessage() {}
+
+func (x *AssigneeIds) ProtoReflect() protoreflect.Message {
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssigneeIds.ProtoReflect.Descriptor instead.
+func (*AssigneeIds) Descriptor() ([]byte, []int) {
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *AssigneeIds) GetValues() []string {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
 type ListEnterpriseResourcesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ResourceType  EnterpriseResourceType `protobuf:"varint,1,opt,name=resource_type,json=resourceType,proto3,enum=enterprise_resource.v1.EnterpriseResourceType" json:"resource_type,omitempty"`
@@ -2157,7 +2247,7 @@ type ListEnterpriseResourcesRequest struct {
 
 func (x *ListEnterpriseResourcesRequest) Reset() {
 	*x = ListEnterpriseResourcesRequest{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[22]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2169,7 +2259,7 @@ func (x *ListEnterpriseResourcesRequest) String() string {
 func (*ListEnterpriseResourcesRequest) ProtoMessage() {}
 
 func (x *ListEnterpriseResourcesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[22]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2182,7 +2272,7 @@ func (x *ListEnterpriseResourcesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEnterpriseResourcesRequest.ProtoReflect.Descriptor instead.
 func (*ListEnterpriseResourcesRequest) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{22}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListEnterpriseResourcesRequest) GetResourceType() EnterpriseResourceType {
@@ -2271,7 +2361,7 @@ type GetEnterpriseResourceRequest struct {
 
 func (x *GetEnterpriseResourceRequest) Reset() {
 	*x = GetEnterpriseResourceRequest{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[23]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2283,7 +2373,7 @@ func (x *GetEnterpriseResourceRequest) String() string {
 func (*GetEnterpriseResourceRequest) ProtoMessage() {}
 
 func (x *GetEnterpriseResourceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[23]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2296,7 +2386,7 @@ func (x *GetEnterpriseResourceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetEnterpriseResourceRequest.ProtoReflect.Descriptor instead.
 func (*GetEnterpriseResourceRequest) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{23}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *GetEnterpriseResourceRequest) GetId() string {
@@ -2315,7 +2405,7 @@ type CreateEnterpriseResourceRequest struct {
 
 func (x *CreateEnterpriseResourceRequest) Reset() {
 	*x = CreateEnterpriseResourceRequest{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[24]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2327,7 +2417,7 @@ func (x *CreateEnterpriseResourceRequest) String() string {
 func (*CreateEnterpriseResourceRequest) ProtoMessage() {}
 
 func (x *CreateEnterpriseResourceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[24]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2340,7 +2430,7 @@ func (x *CreateEnterpriseResourceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateEnterpriseResourceRequest.ProtoReflect.Descriptor instead.
 func (*CreateEnterpriseResourceRequest) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{24}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CreateEnterpriseResourceRequest) GetResource() *EnterpriseResourceInput {
@@ -2360,7 +2450,7 @@ type UpdateEnterpriseResourceRequest struct {
 
 func (x *UpdateEnterpriseResourceRequest) Reset() {
 	*x = UpdateEnterpriseResourceRequest{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[25]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2372,7 +2462,7 @@ func (x *UpdateEnterpriseResourceRequest) String() string {
 func (*UpdateEnterpriseResourceRequest) ProtoMessage() {}
 
 func (x *UpdateEnterpriseResourceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[25]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2385,7 +2475,7 @@ func (x *UpdateEnterpriseResourceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateEnterpriseResourceRequest.ProtoReflect.Descriptor instead.
 func (*UpdateEnterpriseResourceRequest) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{25}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *UpdateEnterpriseResourceRequest) GetId() string {
@@ -2411,7 +2501,7 @@ type DeleteEnterpriseResourceRequest struct {
 
 func (x *DeleteEnterpriseResourceRequest) Reset() {
 	*x = DeleteEnterpriseResourceRequest{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[26]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2423,7 +2513,7 @@ func (x *DeleteEnterpriseResourceRequest) String() string {
 func (*DeleteEnterpriseResourceRequest) ProtoMessage() {}
 
 func (x *DeleteEnterpriseResourceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[26]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2436,7 +2526,7 @@ func (x *DeleteEnterpriseResourceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteEnterpriseResourceRequest.ProtoReflect.Descriptor instead.
 func (*DeleteEnterpriseResourceRequest) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{26}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *DeleteEnterpriseResourceRequest) GetId() string {
@@ -2459,7 +2549,7 @@ type GetEnterpriseResourceResponse struct {
 
 func (x *GetEnterpriseResourceResponse) Reset() {
 	*x = GetEnterpriseResourceResponse{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[27]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2471,7 +2561,7 @@ func (x *GetEnterpriseResourceResponse) String() string {
 func (*GetEnterpriseResourceResponse) ProtoMessage() {}
 
 func (x *GetEnterpriseResourceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[27]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2484,7 +2574,7 @@ func (x *GetEnterpriseResourceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetEnterpriseResourceResponse.ProtoReflect.Descriptor instead.
 func (*GetEnterpriseResourceResponse) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{27}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *GetEnterpriseResourceResponse) GetSuccess() bool {
@@ -2535,7 +2625,7 @@ type CreateEnterpriseResourceResponse struct {
 
 func (x *CreateEnterpriseResourceResponse) Reset() {
 	*x = CreateEnterpriseResourceResponse{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[28]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2547,7 +2637,7 @@ func (x *CreateEnterpriseResourceResponse) String() string {
 func (*CreateEnterpriseResourceResponse) ProtoMessage() {}
 
 func (x *CreateEnterpriseResourceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[28]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2560,7 +2650,7 @@ func (x *CreateEnterpriseResourceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateEnterpriseResourceResponse.ProtoReflect.Descriptor instead.
 func (*CreateEnterpriseResourceResponse) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{28}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *CreateEnterpriseResourceResponse) GetSuccess() bool {
@@ -2611,7 +2701,7 @@ type UpdateEnterpriseResourceResponse struct {
 
 func (x *UpdateEnterpriseResourceResponse) Reset() {
 	*x = UpdateEnterpriseResourceResponse{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[29]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2623,7 +2713,7 @@ func (x *UpdateEnterpriseResourceResponse) String() string {
 func (*UpdateEnterpriseResourceResponse) ProtoMessage() {}
 
 func (x *UpdateEnterpriseResourceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[29]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2636,7 +2726,7 @@ func (x *UpdateEnterpriseResourceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateEnterpriseResourceResponse.ProtoReflect.Descriptor instead.
 func (*UpdateEnterpriseResourceResponse) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{29}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *UpdateEnterpriseResourceResponse) GetSuccess() bool {
@@ -2690,7 +2780,7 @@ type ListEnterpriseResourcesResponse struct {
 
 func (x *ListEnterpriseResourcesResponse) Reset() {
 	*x = ListEnterpriseResourcesResponse{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[30]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2702,7 +2792,7 @@ func (x *ListEnterpriseResourcesResponse) String() string {
 func (*ListEnterpriseResourcesResponse) ProtoMessage() {}
 
 func (x *ListEnterpriseResourcesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[30]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2715,7 +2805,7 @@ func (x *ListEnterpriseResourcesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEnterpriseResourcesResponse.ProtoReflect.Descriptor instead.
 func (*ListEnterpriseResourcesResponse) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{30}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ListEnterpriseResourcesResponse) GetSuccess() bool {
@@ -2786,7 +2876,7 @@ type DeleteEnterpriseResourceResponse struct {
 
 func (x *DeleteEnterpriseResourceResponse) Reset() {
 	*x = DeleteEnterpriseResourceResponse{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[31]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2798,7 +2888,7 @@ func (x *DeleteEnterpriseResourceResponse) String() string {
 func (*DeleteEnterpriseResourceResponse) ProtoMessage() {}
 
 func (x *DeleteEnterpriseResourceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[31]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2811,7 +2901,7 @@ func (x *DeleteEnterpriseResourceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteEnterpriseResourceResponse.ProtoReflect.Descriptor instead.
 func (*DeleteEnterpriseResourceResponse) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{31}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *DeleteEnterpriseResourceResponse) GetSuccess() bool {
@@ -2852,7 +2942,7 @@ type BatchCreateAssociationsRequest struct {
 
 func (x *BatchCreateAssociationsRequest) Reset() {
 	*x = BatchCreateAssociationsRequest{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[32]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2864,7 +2954,7 @@ func (x *BatchCreateAssociationsRequest) String() string {
 func (*BatchCreateAssociationsRequest) ProtoMessage() {}
 
 func (x *BatchCreateAssociationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[32]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2877,7 +2967,7 @@ func (x *BatchCreateAssociationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchCreateAssociationsRequest.ProtoReflect.Descriptor instead.
 func (*BatchCreateAssociationsRequest) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{32}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *BatchCreateAssociationsRequest) GetResourceIds() []string {
@@ -2907,7 +2997,7 @@ type BatchCreateAssociationsResponse struct {
 
 func (x *BatchCreateAssociationsResponse) Reset() {
 	*x = BatchCreateAssociationsResponse{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[33]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2919,7 +3009,7 @@ func (x *BatchCreateAssociationsResponse) String() string {
 func (*BatchCreateAssociationsResponse) ProtoMessage() {}
 
 func (x *BatchCreateAssociationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[33]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2932,7 +3022,7 @@ func (x *BatchCreateAssociationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchCreateAssociationsResponse.ProtoReflect.Descriptor instead.
 func (*BatchCreateAssociationsResponse) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{33}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *BatchCreateAssociationsResponse) GetSuccess() bool {
@@ -2980,7 +3070,7 @@ type BatchDeleteAssociationsRequest struct {
 
 func (x *BatchDeleteAssociationsRequest) Reset() {
 	*x = BatchDeleteAssociationsRequest{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[34]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2992,7 +3082,7 @@ func (x *BatchDeleteAssociationsRequest) String() string {
 func (*BatchDeleteAssociationsRequest) ProtoMessage() {}
 
 func (x *BatchDeleteAssociationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[34]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3005,7 +3095,7 @@ func (x *BatchDeleteAssociationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchDeleteAssociationsRequest.ProtoReflect.Descriptor instead.
 func (*BatchDeleteAssociationsRequest) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{34}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *BatchDeleteAssociationsRequest) GetResourceIds() []string {
@@ -3035,7 +3125,7 @@ type BatchDeleteAssociationsResponse struct {
 
 func (x *BatchDeleteAssociationsResponse) Reset() {
 	*x = BatchDeleteAssociationsResponse{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[35]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3047,7 +3137,7 @@ func (x *BatchDeleteAssociationsResponse) String() string {
 func (*BatchDeleteAssociationsResponse) ProtoMessage() {}
 
 func (x *BatchDeleteAssociationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[35]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3060,7 +3150,7 @@ func (x *BatchDeleteAssociationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchDeleteAssociationsResponse.ProtoReflect.Descriptor instead.
 func (*BatchDeleteAssociationsResponse) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{35}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *BatchDeleteAssociationsResponse) GetSuccess() bool {
@@ -3108,7 +3198,7 @@ type BatchAssignAddressTypesRequest struct {
 
 func (x *BatchAssignAddressTypesRequest) Reset() {
 	*x = BatchAssignAddressTypesRequest{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[36]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3120,7 +3210,7 @@ func (x *BatchAssignAddressTypesRequest) String() string {
 func (*BatchAssignAddressTypesRequest) ProtoMessage() {}
 
 func (x *BatchAssignAddressTypesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[36]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3133,7 +3223,7 @@ func (x *BatchAssignAddressTypesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchAssignAddressTypesRequest.ProtoReflect.Descriptor instead.
 func (*BatchAssignAddressTypesRequest) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{36}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *BatchAssignAddressTypesRequest) GetResourceIds() []string {
@@ -3163,7 +3253,7 @@ type BatchAssignAddressTypesResponse struct {
 
 func (x *BatchAssignAddressTypesResponse) Reset() {
 	*x = BatchAssignAddressTypesResponse{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[37]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3175,7 +3265,7 @@ func (x *BatchAssignAddressTypesResponse) String() string {
 func (*BatchAssignAddressTypesResponse) ProtoMessage() {}
 
 func (x *BatchAssignAddressTypesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[37]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3188,7 +3278,7 @@ func (x *BatchAssignAddressTypesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchAssignAddressTypesResponse.ProtoReflect.Descriptor instead.
 func (*BatchAssignAddressTypesResponse) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{37}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *BatchAssignAddressTypesResponse) GetSuccess() bool {
@@ -3236,7 +3326,7 @@ type BatchRemoveAddressTypesRequest struct {
 
 func (x *BatchRemoveAddressTypesRequest) Reset() {
 	*x = BatchRemoveAddressTypesRequest{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[38]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3248,7 +3338,7 @@ func (x *BatchRemoveAddressTypesRequest) String() string {
 func (*BatchRemoveAddressTypesRequest) ProtoMessage() {}
 
 func (x *BatchRemoveAddressTypesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[38]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3261,7 +3351,7 @@ func (x *BatchRemoveAddressTypesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchRemoveAddressTypesRequest.ProtoReflect.Descriptor instead.
 func (*BatchRemoveAddressTypesRequest) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{38}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *BatchRemoveAddressTypesRequest) GetResourceIds() []string {
@@ -3291,7 +3381,7 @@ type BatchRemoveAddressTypesResponse struct {
 
 func (x *BatchRemoveAddressTypesResponse) Reset() {
 	*x = BatchRemoveAddressTypesResponse{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[39]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3303,7 +3393,7 @@ func (x *BatchRemoveAddressTypesResponse) String() string {
 func (*BatchRemoveAddressTypesResponse) ProtoMessage() {}
 
 func (x *BatchRemoveAddressTypesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[39]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3316,7 +3406,7 @@ func (x *BatchRemoveAddressTypesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchRemoveAddressTypesResponse.ProtoReflect.Descriptor instead.
 func (*BatchRemoveAddressTypesResponse) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{39}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *BatchRemoveAddressTypesResponse) GetSuccess() bool {
@@ -3364,7 +3454,7 @@ type BatchAssignAssigneesRequest struct {
 
 func (x *BatchAssignAssigneesRequest) Reset() {
 	*x = BatchAssignAssigneesRequest{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[40]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3376,7 +3466,7 @@ func (x *BatchAssignAssigneesRequest) String() string {
 func (*BatchAssignAssigneesRequest) ProtoMessage() {}
 
 func (x *BatchAssignAssigneesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[40]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3389,7 +3479,7 @@ func (x *BatchAssignAssigneesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchAssignAssigneesRequest.ProtoReflect.Descriptor instead.
 func (*BatchAssignAssigneesRequest) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{40}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *BatchAssignAssigneesRequest) GetResourceIds() []string {
@@ -3419,7 +3509,7 @@ type BatchAssignAssigneesResponse struct {
 
 func (x *BatchAssignAssigneesResponse) Reset() {
 	*x = BatchAssignAssigneesResponse{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[41]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3431,7 +3521,7 @@ func (x *BatchAssignAssigneesResponse) String() string {
 func (*BatchAssignAssigneesResponse) ProtoMessage() {}
 
 func (x *BatchAssignAssigneesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[41]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3444,7 +3534,7 @@ func (x *BatchAssignAssigneesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchAssignAssigneesResponse.ProtoReflect.Descriptor instead.
 func (*BatchAssignAssigneesResponse) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{41}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *BatchAssignAssigneesResponse) GetSuccess() bool {
@@ -3492,7 +3582,7 @@ type BatchRemoveAssigneesRequest struct {
 
 func (x *BatchRemoveAssigneesRequest) Reset() {
 	*x = BatchRemoveAssigneesRequest{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[42]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3504,7 +3594,7 @@ func (x *BatchRemoveAssigneesRequest) String() string {
 func (*BatchRemoveAssigneesRequest) ProtoMessage() {}
 
 func (x *BatchRemoveAssigneesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[42]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3517,7 +3607,7 @@ func (x *BatchRemoveAssigneesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchRemoveAssigneesRequest.ProtoReflect.Descriptor instead.
 func (*BatchRemoveAssigneesRequest) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{42}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *BatchRemoveAssigneesRequest) GetResourceIds() []string {
@@ -3547,7 +3637,7 @@ type BatchRemoveAssigneesResponse struct {
 
 func (x *BatchRemoveAssigneesResponse) Reset() {
 	*x = BatchRemoveAssigneesResponse{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[43]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3559,7 +3649,7 @@ func (x *BatchRemoveAssigneesResponse) String() string {
 func (*BatchRemoveAssigneesResponse) ProtoMessage() {}
 
 func (x *BatchRemoveAssigneesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[43]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3572,7 +3662,7 @@ func (x *BatchRemoveAssigneesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchRemoveAssigneesResponse.ProtoReflect.Descriptor instead.
 func (*BatchRemoveAssigneesResponse) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{43}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *BatchRemoveAssigneesResponse) GetSuccess() bool {
@@ -3621,7 +3711,7 @@ type EnterpriseResourceImportConflict struct {
 
 func (x *EnterpriseResourceImportConflict) Reset() {
 	*x = EnterpriseResourceImportConflict{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[44]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3633,7 +3723,7 @@ func (x *EnterpriseResourceImportConflict) String() string {
 func (*EnterpriseResourceImportConflict) ProtoMessage() {}
 
 func (x *EnterpriseResourceImportConflict) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[44]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3646,7 +3736,7 @@ func (x *EnterpriseResourceImportConflict) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnterpriseResourceImportConflict.ProtoReflect.Descriptor instead.
 func (*EnterpriseResourceImportConflict) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{44}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *EnterpriseResourceImportConflict) GetExistingResourceId() string {
@@ -3682,7 +3772,7 @@ type EnterpriseResourceImportRow struct {
 
 func (x *EnterpriseResourceImportRow) Reset() {
 	*x = EnterpriseResourceImportRow{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[45]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3694,7 +3784,7 @@ func (x *EnterpriseResourceImportRow) String() string {
 func (*EnterpriseResourceImportRow) ProtoMessage() {}
 
 func (x *EnterpriseResourceImportRow) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[45]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3707,7 +3797,7 @@ func (x *EnterpriseResourceImportRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnterpriseResourceImportRow.ProtoReflect.Descriptor instead.
 func (*EnterpriseResourceImportRow) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{45}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *EnterpriseResourceImportRow) GetRowNumber() int32 {
@@ -3748,7 +3838,7 @@ type PreviewEnterpriseResourceImportRequest struct {
 
 func (x *PreviewEnterpriseResourceImportRequest) Reset() {
 	*x = PreviewEnterpriseResourceImportRequest{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[46]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3760,7 +3850,7 @@ func (x *PreviewEnterpriseResourceImportRequest) String() string {
 func (*PreviewEnterpriseResourceImportRequest) ProtoMessage() {}
 
 func (x *PreviewEnterpriseResourceImportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[46]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3773,7 +3863,7 @@ func (x *PreviewEnterpriseResourceImportRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use PreviewEnterpriseResourceImportRequest.ProtoReflect.Descriptor instead.
 func (*PreviewEnterpriseResourceImportRequest) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{46}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *PreviewEnterpriseResourceImportRequest) GetResourceType() EnterpriseResourceType {
@@ -3801,7 +3891,7 @@ type CommitEnterpriseResourceImportRequest struct {
 
 func (x *CommitEnterpriseResourceImportRequest) Reset() {
 	*x = CommitEnterpriseResourceImportRequest{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[47]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3813,7 +3903,7 @@ func (x *CommitEnterpriseResourceImportRequest) String() string {
 func (*CommitEnterpriseResourceImportRequest) ProtoMessage() {}
 
 func (x *CommitEnterpriseResourceImportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[47]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3826,7 +3916,7 @@ func (x *CommitEnterpriseResourceImportRequest) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use CommitEnterpriseResourceImportRequest.ProtoReflect.Descriptor instead.
 func (*CommitEnterpriseResourceImportRequest) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{47}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *CommitEnterpriseResourceImportRequest) GetResourceType() EnterpriseResourceType {
@@ -3868,7 +3958,7 @@ type PreviewEnterpriseResourceImportResponse struct {
 
 func (x *PreviewEnterpriseResourceImportResponse) Reset() {
 	*x = PreviewEnterpriseResourceImportResponse{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[48]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3880,7 +3970,7 @@ func (x *PreviewEnterpriseResourceImportResponse) String() string {
 func (*PreviewEnterpriseResourceImportResponse) ProtoMessage() {}
 
 func (x *PreviewEnterpriseResourceImportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[48]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3893,7 +3983,7 @@ func (x *PreviewEnterpriseResourceImportResponse) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use PreviewEnterpriseResourceImportResponse.ProtoReflect.Descriptor instead.
 func (*PreviewEnterpriseResourceImportResponse) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{48}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *PreviewEnterpriseResourceImportResponse) GetSuccess() bool {
@@ -3984,7 +4074,7 @@ type CommitEnterpriseResourceImportResponse struct {
 
 func (x *CommitEnterpriseResourceImportResponse) Reset() {
 	*x = CommitEnterpriseResourceImportResponse{}
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[49]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3996,7 +4086,7 @@ func (x *CommitEnterpriseResourceImportResponse) String() string {
 func (*CommitEnterpriseResourceImportResponse) ProtoMessage() {}
 
 func (x *CommitEnterpriseResourceImportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[49]
+	mi := &file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4009,7 +4099,7 @@ func (x *CommitEnterpriseResourceImportResponse) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use CommitEnterpriseResourceImportResponse.ProtoReflect.Descriptor instead.
 func (*CommitEnterpriseResourceImportResponse) Descriptor() ([]byte, []int) {
-	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{49}
+	return file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *CommitEnterpriseResourceImportResponse) GetSuccess() bool {
@@ -4246,7 +4336,7 @@ const file_enterprise_resource_v1_enterprise_resource_proto_rawDesc = "" +
 	"created_at\x18\x10 \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
 	"updated_at\x18\x11 \x01(\tR\tupdatedAtB\b\n" +
-	"\x06detailJ\x04\b\r\x10\x0eR\x03tag\"\x87\x06\n" +
+	"\x06detailJ\x04\b\r\x10\x0eR\x03tag\"\xa3\x06\n" +
 	"\x17EnterpriseResourceInput\x12X\n" +
 	"\rresource_type\x18\x01 \x01(\x0e2..enterprise_resource.v1.EnterpriseResourceTypeB\x03\xe0A\x02R\fresourceType\x12\"\n" +
 	"\n" +
@@ -4254,9 +4344,9 @@ const file_enterprise_resource_v1_enterprise_resource_proto_rawDesc = "" +
 	"\aenabled\x18\x03 \x01(\bR\aenabled\x12\x1d\n" +
 	"\n" +
 	"sort_order\x18\x04 \x01(\x05R\tsortOrder\x12c\n" +
-	"\x14partner_associations\x18\x05 \x01(\v2+.enterprise_resource.v1.PartnerAssociationsH\x01R\x13partnerAssociations\x88\x01\x01\x12R\n" +
-	"\raddress_types\x18\x06 \x03(\x0e2-.enterprise_resource.v1.EnterpriseAddressTypeR\faddressTypes\x12!\n" +
-	"\fassignee_ids\x18\a \x03(\tR\vassigneeIds\x12M\n" +
+	"\x14partner_associations\x18\x05 \x01(\v2+.enterprise_resource.v1.PartnerAssociationsH\x01R\x13partnerAssociations\x88\x01\x01\x12I\n" +
+	"\raddress_types\x18\x06 \x01(\v2$.enterprise_resource.v1.AddressTypesR\faddressTypes\x12F\n" +
+	"\fassignee_ids\x18\a \x01(\v2#.enterprise_resource.v1.AssigneeIdsR\vassigneeIds\x12M\n" +
 	"\aaddress\x18\b \x01(\v21.enterprise_resource.v1.EnterpriseResourceAddressH\x00R\aaddress\x12J\n" +
 	"\x06remark\x18\t \x01(\v20.enterprise_resource.v1.EnterpriseResourceRemarkH\x00R\x06remark\x12G\n" +
 	"\x05party\x18\n" +
@@ -4266,7 +4356,11 @@ const file_enterprise_resource_v1_enterprise_resource_proto_rawDesc = "" +
 	"\x15_partner_associationsJ\x04\b\f\x10\rR\x03tag\"6\n" +
 	"\x13PartnerAssociations\x12\x1f\n" +
 	"\vpartner_ids\x18\x01 \x03(\tR\n" +
-	"partnerIds\"\xa1\x04\n" +
+	"partnerIds\"U\n" +
+	"\fAddressTypes\x12E\n" +
+	"\x06values\x18\x01 \x03(\x0e2-.enterprise_resource.v1.EnterpriseAddressTypeR\x06values\"%\n" +
+	"\vAssigneeIds\x12\x16\n" +
+	"\x06values\x18\x01 \x03(\tR\x06values\"\xa1\x04\n" +
 	"\x1eListEnterpriseResourcesRequest\x12X\n" +
 	"\rresource_type\x18\x01 \x01(\x0e2..enterprise_resource.v1.EnterpriseResourceTypeB\x03\xe0A\x02R\fresourceType\x12\"\n" +
 	"\n" +
@@ -4497,7 +4591,7 @@ func file_enterprise_resource_v1_enterprise_resource_proto_rawDescGZIP() []byte 
 }
 
 var file_enterprise_resource_v1_enterprise_resource_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_enterprise_resource_v1_enterprise_resource_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
+var file_enterprise_resource_v1_enterprise_resource_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
 var file_enterprise_resource_v1_enterprise_resource_proto_goTypes = []any{
 	(EnterpriseResourceType)(0),                             // 0: enterprise_resource.v1.EnterpriseResourceType
 	(EnterpriseRemarkType)(0),                               // 1: enterprise_resource.v1.EnterpriseRemarkType
@@ -4524,42 +4618,44 @@ var file_enterprise_resource_v1_enterprise_resource_proto_goTypes = []any{
 	(*EnterpriseResource)(nil),                              // 22: enterprise_resource.v1.EnterpriseResource
 	(*EnterpriseResourceInput)(nil),                         // 23: enterprise_resource.v1.EnterpriseResourceInput
 	(*PartnerAssociations)(nil),                             // 24: enterprise_resource.v1.PartnerAssociations
-	(*ListEnterpriseResourcesRequest)(nil),                  // 25: enterprise_resource.v1.ListEnterpriseResourcesRequest
-	(*GetEnterpriseResourceRequest)(nil),                    // 26: enterprise_resource.v1.GetEnterpriseResourceRequest
-	(*CreateEnterpriseResourceRequest)(nil),                 // 27: enterprise_resource.v1.CreateEnterpriseResourceRequest
-	(*UpdateEnterpriseResourceRequest)(nil),                 // 28: enterprise_resource.v1.UpdateEnterpriseResourceRequest
-	(*DeleteEnterpriseResourceRequest)(nil),                 // 29: enterprise_resource.v1.DeleteEnterpriseResourceRequest
-	(*GetEnterpriseResourceResponse)(nil),                   // 30: enterprise_resource.v1.GetEnterpriseResourceResponse
-	(*CreateEnterpriseResourceResponse)(nil),                // 31: enterprise_resource.v1.CreateEnterpriseResourceResponse
-	(*UpdateEnterpriseResourceResponse)(nil),                // 32: enterprise_resource.v1.UpdateEnterpriseResourceResponse
-	(*ListEnterpriseResourcesResponse)(nil),                 // 33: enterprise_resource.v1.ListEnterpriseResourcesResponse
-	(*DeleteEnterpriseResourceResponse)(nil),                // 34: enterprise_resource.v1.DeleteEnterpriseResourceResponse
-	(*BatchCreateAssociationsRequest)(nil),                  // 35: enterprise_resource.v1.BatchCreateAssociationsRequest
-	(*BatchCreateAssociationsResponse)(nil),                 // 36: enterprise_resource.v1.BatchCreateAssociationsResponse
-	(*BatchDeleteAssociationsRequest)(nil),                  // 37: enterprise_resource.v1.BatchDeleteAssociationsRequest
-	(*BatchDeleteAssociationsResponse)(nil),                 // 38: enterprise_resource.v1.BatchDeleteAssociationsResponse
-	(*BatchAssignAddressTypesRequest)(nil),                  // 39: enterprise_resource.v1.BatchAssignAddressTypesRequest
-	(*BatchAssignAddressTypesResponse)(nil),                 // 40: enterprise_resource.v1.BatchAssignAddressTypesResponse
-	(*BatchRemoveAddressTypesRequest)(nil),                  // 41: enterprise_resource.v1.BatchRemoveAddressTypesRequest
-	(*BatchRemoveAddressTypesResponse)(nil),                 // 42: enterprise_resource.v1.BatchRemoveAddressTypesResponse
-	(*BatchAssignAssigneesRequest)(nil),                     // 43: enterprise_resource.v1.BatchAssignAssigneesRequest
-	(*BatchAssignAssigneesResponse)(nil),                    // 44: enterprise_resource.v1.BatchAssignAssigneesResponse
-	(*BatchRemoveAssigneesRequest)(nil),                     // 45: enterprise_resource.v1.BatchRemoveAssigneesRequest
-	(*BatchRemoveAssigneesResponse)(nil),                    // 46: enterprise_resource.v1.BatchRemoveAssigneesResponse
-	(*EnterpriseResourceImportConflict)(nil),                // 47: enterprise_resource.v1.EnterpriseResourceImportConflict
-	(*EnterpriseResourceImportRow)(nil),                     // 48: enterprise_resource.v1.EnterpriseResourceImportRow
-	(*PreviewEnterpriseResourceImportRequest)(nil),          // 49: enterprise_resource.v1.PreviewEnterpriseResourceImportRequest
-	(*CommitEnterpriseResourceImportRequest)(nil),           // 50: enterprise_resource.v1.CommitEnterpriseResourceImportRequest
-	(*PreviewEnterpriseResourceImportResponse)(nil),         // 51: enterprise_resource.v1.PreviewEnterpriseResourceImportResponse
-	(*CommitEnterpriseResourceImportResponse)(nil),          // 52: enterprise_resource.v1.CommitEnterpriseResourceImportResponse
-	nil, // 53: enterprise_resource.v1.PrepareEnterpriseResourceImageUploadResponse.HeadersEntry
+	(*AddressTypes)(nil),                                    // 25: enterprise_resource.v1.AddressTypes
+	(*AssigneeIds)(nil),                                     // 26: enterprise_resource.v1.AssigneeIds
+	(*ListEnterpriseResourcesRequest)(nil),                  // 27: enterprise_resource.v1.ListEnterpriseResourcesRequest
+	(*GetEnterpriseResourceRequest)(nil),                    // 28: enterprise_resource.v1.GetEnterpriseResourceRequest
+	(*CreateEnterpriseResourceRequest)(nil),                 // 29: enterprise_resource.v1.CreateEnterpriseResourceRequest
+	(*UpdateEnterpriseResourceRequest)(nil),                 // 30: enterprise_resource.v1.UpdateEnterpriseResourceRequest
+	(*DeleteEnterpriseResourceRequest)(nil),                 // 31: enterprise_resource.v1.DeleteEnterpriseResourceRequest
+	(*GetEnterpriseResourceResponse)(nil),                   // 32: enterprise_resource.v1.GetEnterpriseResourceResponse
+	(*CreateEnterpriseResourceResponse)(nil),                // 33: enterprise_resource.v1.CreateEnterpriseResourceResponse
+	(*UpdateEnterpriseResourceResponse)(nil),                // 34: enterprise_resource.v1.UpdateEnterpriseResourceResponse
+	(*ListEnterpriseResourcesResponse)(nil),                 // 35: enterprise_resource.v1.ListEnterpriseResourcesResponse
+	(*DeleteEnterpriseResourceResponse)(nil),                // 36: enterprise_resource.v1.DeleteEnterpriseResourceResponse
+	(*BatchCreateAssociationsRequest)(nil),                  // 37: enterprise_resource.v1.BatchCreateAssociationsRequest
+	(*BatchCreateAssociationsResponse)(nil),                 // 38: enterprise_resource.v1.BatchCreateAssociationsResponse
+	(*BatchDeleteAssociationsRequest)(nil),                  // 39: enterprise_resource.v1.BatchDeleteAssociationsRequest
+	(*BatchDeleteAssociationsResponse)(nil),                 // 40: enterprise_resource.v1.BatchDeleteAssociationsResponse
+	(*BatchAssignAddressTypesRequest)(nil),                  // 41: enterprise_resource.v1.BatchAssignAddressTypesRequest
+	(*BatchAssignAddressTypesResponse)(nil),                 // 42: enterprise_resource.v1.BatchAssignAddressTypesResponse
+	(*BatchRemoveAddressTypesRequest)(nil),                  // 43: enterprise_resource.v1.BatchRemoveAddressTypesRequest
+	(*BatchRemoveAddressTypesResponse)(nil),                 // 44: enterprise_resource.v1.BatchRemoveAddressTypesResponse
+	(*BatchAssignAssigneesRequest)(nil),                     // 45: enterprise_resource.v1.BatchAssignAssigneesRequest
+	(*BatchAssignAssigneesResponse)(nil),                    // 46: enterprise_resource.v1.BatchAssignAssigneesResponse
+	(*BatchRemoveAssigneesRequest)(nil),                     // 47: enterprise_resource.v1.BatchRemoveAssigneesRequest
+	(*BatchRemoveAssigneesResponse)(nil),                    // 48: enterprise_resource.v1.BatchRemoveAssigneesResponse
+	(*EnterpriseResourceImportConflict)(nil),                // 49: enterprise_resource.v1.EnterpriseResourceImportConflict
+	(*EnterpriseResourceImportRow)(nil),                     // 50: enterprise_resource.v1.EnterpriseResourceImportRow
+	(*PreviewEnterpriseResourceImportRequest)(nil),          // 51: enterprise_resource.v1.PreviewEnterpriseResourceImportRequest
+	(*CommitEnterpriseResourceImportRequest)(nil),           // 52: enterprise_resource.v1.CommitEnterpriseResourceImportRequest
+	(*PreviewEnterpriseResourceImportResponse)(nil),         // 53: enterprise_resource.v1.PreviewEnterpriseResourceImportResponse
+	(*CommitEnterpriseResourceImportResponse)(nil),          // 54: enterprise_resource.v1.CommitEnterpriseResourceImportResponse
+	nil, // 55: enterprise_resource.v1.PrepareEnterpriseResourceImageUploadResponse.HeadersEntry
 }
 var file_enterprise_resource_v1_enterprise_resource_proto_depIdxs = []int32{
 	3,  // 0: enterprise_resource.v1.SearchEnterpriseResourcePartnerOptionsResponse.data:type_name -> enterprise_resource.v1.EnterpriseResourcePartnerOption
 	4,  // 1: enterprise_resource.v1.SearchEnterpriseResourceAssigneeOptionsResponse.data:type_name -> enterprise_resource.v1.EnterpriseResourceAssigneeOption
 	5,  // 2: enterprise_resource.v1.ListEnterpriseResourceRegionOptionsResponse.data:type_name -> enterprise_resource.v1.EnterpriseResourceRegionOption
 	1,  // 3: enterprise_resource.v1.EnterpriseResourceRemark.remark_type:type_name -> enterprise_resource.v1.EnterpriseRemarkType
-	53, // 4: enterprise_resource.v1.PrepareEnterpriseResourceImageUploadResponse.headers:type_name -> enterprise_resource.v1.PrepareEnterpriseResourceImageUploadResponse.HeadersEntry
+	55, // 4: enterprise_resource.v1.PrepareEnterpriseResourceImageUploadResponse.headers:type_name -> enterprise_resource.v1.PrepareEnterpriseResourceImageUploadResponse.HeadersEntry
 	0,  // 5: enterprise_resource.v1.EnterpriseResource.resource_type:type_name -> enterprise_resource.v1.EnterpriseResourceType
 	2,  // 6: enterprise_resource.v1.EnterpriseResource.address_types:type_name -> enterprise_resource.v1.EnterpriseAddressType
 	12, // 7: enterprise_resource.v1.EnterpriseResource.address:type_name -> enterprise_resource.v1.EnterpriseResourceAddress
@@ -4568,72 +4664,74 @@ var file_enterprise_resource_v1_enterprise_resource_proto_depIdxs = []int32{
 	15, // 10: enterprise_resource.v1.EnterpriseResource.image:type_name -> enterprise_resource.v1.EnterpriseResourceImage
 	0,  // 11: enterprise_resource.v1.EnterpriseResourceInput.resource_type:type_name -> enterprise_resource.v1.EnterpriseResourceType
 	24, // 12: enterprise_resource.v1.EnterpriseResourceInput.partner_associations:type_name -> enterprise_resource.v1.PartnerAssociations
-	2,  // 13: enterprise_resource.v1.EnterpriseResourceInput.address_types:type_name -> enterprise_resource.v1.EnterpriseAddressType
-	12, // 14: enterprise_resource.v1.EnterpriseResourceInput.address:type_name -> enterprise_resource.v1.EnterpriseResourceAddress
-	13, // 15: enterprise_resource.v1.EnterpriseResourceInput.remark:type_name -> enterprise_resource.v1.EnterpriseResourceRemark
-	14, // 16: enterprise_resource.v1.EnterpriseResourceInput.party:type_name -> enterprise_resource.v1.EnterpriseResourceParty
-	15, // 17: enterprise_resource.v1.EnterpriseResourceInput.image:type_name -> enterprise_resource.v1.EnterpriseResourceImage
-	0,  // 18: enterprise_resource.v1.ListEnterpriseResourcesRequest.resource_type:type_name -> enterprise_resource.v1.EnterpriseResourceType
-	2,  // 19: enterprise_resource.v1.ListEnterpriseResourcesRequest.address_type:type_name -> enterprise_resource.v1.EnterpriseAddressType
-	23, // 20: enterprise_resource.v1.CreateEnterpriseResourceRequest.resource:type_name -> enterprise_resource.v1.EnterpriseResourceInput
-	23, // 21: enterprise_resource.v1.UpdateEnterpriseResourceRequest.resource:type_name -> enterprise_resource.v1.EnterpriseResourceInput
-	22, // 22: enterprise_resource.v1.GetEnterpriseResourceResponse.data:type_name -> enterprise_resource.v1.EnterpriseResource
-	22, // 23: enterprise_resource.v1.CreateEnterpriseResourceResponse.data:type_name -> enterprise_resource.v1.EnterpriseResource
-	22, // 24: enterprise_resource.v1.UpdateEnterpriseResourceResponse.data:type_name -> enterprise_resource.v1.EnterpriseResource
-	22, // 25: enterprise_resource.v1.ListEnterpriseResourcesResponse.data:type_name -> enterprise_resource.v1.EnterpriseResource
-	2,  // 26: enterprise_resource.v1.BatchAssignAddressTypesRequest.address_types:type_name -> enterprise_resource.v1.EnterpriseAddressType
-	2,  // 27: enterprise_resource.v1.BatchRemoveAddressTypesRequest.address_types:type_name -> enterprise_resource.v1.EnterpriseAddressType
-	23, // 28: enterprise_resource.v1.EnterpriseResourceImportRow.resource:type_name -> enterprise_resource.v1.EnterpriseResourceInput
-	47, // 29: enterprise_resource.v1.EnterpriseResourceImportRow.conflicts:type_name -> enterprise_resource.v1.EnterpriseResourceImportConflict
-	0,  // 30: enterprise_resource.v1.PreviewEnterpriseResourceImportRequest.resource_type:type_name -> enterprise_resource.v1.EnterpriseResourceType
-	23, // 31: enterprise_resource.v1.PreviewEnterpriseResourceImportRequest.rows:type_name -> enterprise_resource.v1.EnterpriseResourceInput
-	0,  // 32: enterprise_resource.v1.CommitEnterpriseResourceImportRequest.resource_type:type_name -> enterprise_resource.v1.EnterpriseResourceType
-	23, // 33: enterprise_resource.v1.CommitEnterpriseResourceImportRequest.rows:type_name -> enterprise_resource.v1.EnterpriseResourceInput
-	48, // 34: enterprise_resource.v1.PreviewEnterpriseResourceImportResponse.rows:type_name -> enterprise_resource.v1.EnterpriseResourceImportRow
-	48, // 35: enterprise_resource.v1.CommitEnterpriseResourceImportResponse.rows:type_name -> enterprise_resource.v1.EnterpriseResourceImportRow
-	6,  // 36: enterprise_resource.v1.EnterpriseResourceService.SearchEnterpriseResourcePartnerOptions:input_type -> enterprise_resource.v1.SearchEnterpriseResourcePartnerOptionsRequest
-	8,  // 37: enterprise_resource.v1.EnterpriseResourceService.SearchEnterpriseResourceAssigneeOptions:input_type -> enterprise_resource.v1.SearchEnterpriseResourceAssigneeOptionsRequest
-	10, // 38: enterprise_resource.v1.EnterpriseResourceService.ListEnterpriseResourceRegionOptions:input_type -> enterprise_resource.v1.ListEnterpriseResourceRegionOptionsRequest
-	16, // 39: enterprise_resource.v1.EnterpriseResourceService.GetEnterpriseResourceCapabilities:input_type -> enterprise_resource.v1.GetEnterpriseResourceCapabilitiesRequest
-	18, // 40: enterprise_resource.v1.EnterpriseResourceService.PrepareEnterpriseResourceImageUpload:input_type -> enterprise_resource.v1.PrepareEnterpriseResourceImageUploadRequest
-	20, // 41: enterprise_resource.v1.EnterpriseResourceService.GetEnterpriseResourceImageAccess:input_type -> enterprise_resource.v1.GetEnterpriseResourceImageAccessRequest
-	25, // 42: enterprise_resource.v1.EnterpriseResourceService.ListEnterpriseResources:input_type -> enterprise_resource.v1.ListEnterpriseResourcesRequest
-	26, // 43: enterprise_resource.v1.EnterpriseResourceService.GetEnterpriseResource:input_type -> enterprise_resource.v1.GetEnterpriseResourceRequest
-	27, // 44: enterprise_resource.v1.EnterpriseResourceService.CreateEnterpriseResource:input_type -> enterprise_resource.v1.CreateEnterpriseResourceRequest
-	28, // 45: enterprise_resource.v1.EnterpriseResourceService.UpdateEnterpriseResource:input_type -> enterprise_resource.v1.UpdateEnterpriseResourceRequest
-	29, // 46: enterprise_resource.v1.EnterpriseResourceService.DeleteEnterpriseResource:input_type -> enterprise_resource.v1.DeleteEnterpriseResourceRequest
-	35, // 47: enterprise_resource.v1.EnterpriseResourceService.BatchCreateAssociations:input_type -> enterprise_resource.v1.BatchCreateAssociationsRequest
-	37, // 48: enterprise_resource.v1.EnterpriseResourceService.BatchDeleteAssociations:input_type -> enterprise_resource.v1.BatchDeleteAssociationsRequest
-	39, // 49: enterprise_resource.v1.EnterpriseResourceService.BatchAssignAddressTypes:input_type -> enterprise_resource.v1.BatchAssignAddressTypesRequest
-	41, // 50: enterprise_resource.v1.EnterpriseResourceService.BatchRemoveAddressTypes:input_type -> enterprise_resource.v1.BatchRemoveAddressTypesRequest
-	43, // 51: enterprise_resource.v1.EnterpriseResourceService.BatchAssignAssignees:input_type -> enterprise_resource.v1.BatchAssignAssigneesRequest
-	45, // 52: enterprise_resource.v1.EnterpriseResourceService.BatchRemoveAssignees:input_type -> enterprise_resource.v1.BatchRemoveAssigneesRequest
-	49, // 53: enterprise_resource.v1.EnterpriseResourceService.PreviewEnterpriseResourceImport:input_type -> enterprise_resource.v1.PreviewEnterpriseResourceImportRequest
-	50, // 54: enterprise_resource.v1.EnterpriseResourceService.CommitEnterpriseResourceImport:input_type -> enterprise_resource.v1.CommitEnterpriseResourceImportRequest
-	7,  // 55: enterprise_resource.v1.EnterpriseResourceService.SearchEnterpriseResourcePartnerOptions:output_type -> enterprise_resource.v1.SearchEnterpriseResourcePartnerOptionsResponse
-	9,  // 56: enterprise_resource.v1.EnterpriseResourceService.SearchEnterpriseResourceAssigneeOptions:output_type -> enterprise_resource.v1.SearchEnterpriseResourceAssigneeOptionsResponse
-	11, // 57: enterprise_resource.v1.EnterpriseResourceService.ListEnterpriseResourceRegionOptions:output_type -> enterprise_resource.v1.ListEnterpriseResourceRegionOptionsResponse
-	17, // 58: enterprise_resource.v1.EnterpriseResourceService.GetEnterpriseResourceCapabilities:output_type -> enterprise_resource.v1.GetEnterpriseResourceCapabilitiesResponse
-	19, // 59: enterprise_resource.v1.EnterpriseResourceService.PrepareEnterpriseResourceImageUpload:output_type -> enterprise_resource.v1.PrepareEnterpriseResourceImageUploadResponse
-	21, // 60: enterprise_resource.v1.EnterpriseResourceService.GetEnterpriseResourceImageAccess:output_type -> enterprise_resource.v1.GetEnterpriseResourceImageAccessResponse
-	33, // 61: enterprise_resource.v1.EnterpriseResourceService.ListEnterpriseResources:output_type -> enterprise_resource.v1.ListEnterpriseResourcesResponse
-	30, // 62: enterprise_resource.v1.EnterpriseResourceService.GetEnterpriseResource:output_type -> enterprise_resource.v1.GetEnterpriseResourceResponse
-	31, // 63: enterprise_resource.v1.EnterpriseResourceService.CreateEnterpriseResource:output_type -> enterprise_resource.v1.CreateEnterpriseResourceResponse
-	32, // 64: enterprise_resource.v1.EnterpriseResourceService.UpdateEnterpriseResource:output_type -> enterprise_resource.v1.UpdateEnterpriseResourceResponse
-	34, // 65: enterprise_resource.v1.EnterpriseResourceService.DeleteEnterpriseResource:output_type -> enterprise_resource.v1.DeleteEnterpriseResourceResponse
-	36, // 66: enterprise_resource.v1.EnterpriseResourceService.BatchCreateAssociations:output_type -> enterprise_resource.v1.BatchCreateAssociationsResponse
-	38, // 67: enterprise_resource.v1.EnterpriseResourceService.BatchDeleteAssociations:output_type -> enterprise_resource.v1.BatchDeleteAssociationsResponse
-	40, // 68: enterprise_resource.v1.EnterpriseResourceService.BatchAssignAddressTypes:output_type -> enterprise_resource.v1.BatchAssignAddressTypesResponse
-	42, // 69: enterprise_resource.v1.EnterpriseResourceService.BatchRemoveAddressTypes:output_type -> enterprise_resource.v1.BatchRemoveAddressTypesResponse
-	44, // 70: enterprise_resource.v1.EnterpriseResourceService.BatchAssignAssignees:output_type -> enterprise_resource.v1.BatchAssignAssigneesResponse
-	46, // 71: enterprise_resource.v1.EnterpriseResourceService.BatchRemoveAssignees:output_type -> enterprise_resource.v1.BatchRemoveAssigneesResponse
-	51, // 72: enterprise_resource.v1.EnterpriseResourceService.PreviewEnterpriseResourceImport:output_type -> enterprise_resource.v1.PreviewEnterpriseResourceImportResponse
-	52, // 73: enterprise_resource.v1.EnterpriseResourceService.CommitEnterpriseResourceImport:output_type -> enterprise_resource.v1.CommitEnterpriseResourceImportResponse
-	55, // [55:74] is the sub-list for method output_type
-	36, // [36:55] is the sub-list for method input_type
-	36, // [36:36] is the sub-list for extension type_name
-	36, // [36:36] is the sub-list for extension extendee
-	0,  // [0:36] is the sub-list for field type_name
+	25, // 13: enterprise_resource.v1.EnterpriseResourceInput.address_types:type_name -> enterprise_resource.v1.AddressTypes
+	26, // 14: enterprise_resource.v1.EnterpriseResourceInput.assignee_ids:type_name -> enterprise_resource.v1.AssigneeIds
+	12, // 15: enterprise_resource.v1.EnterpriseResourceInput.address:type_name -> enterprise_resource.v1.EnterpriseResourceAddress
+	13, // 16: enterprise_resource.v1.EnterpriseResourceInput.remark:type_name -> enterprise_resource.v1.EnterpriseResourceRemark
+	14, // 17: enterprise_resource.v1.EnterpriseResourceInput.party:type_name -> enterprise_resource.v1.EnterpriseResourceParty
+	15, // 18: enterprise_resource.v1.EnterpriseResourceInput.image:type_name -> enterprise_resource.v1.EnterpriseResourceImage
+	2,  // 19: enterprise_resource.v1.AddressTypes.values:type_name -> enterprise_resource.v1.EnterpriseAddressType
+	0,  // 20: enterprise_resource.v1.ListEnterpriseResourcesRequest.resource_type:type_name -> enterprise_resource.v1.EnterpriseResourceType
+	2,  // 21: enterprise_resource.v1.ListEnterpriseResourcesRequest.address_type:type_name -> enterprise_resource.v1.EnterpriseAddressType
+	23, // 22: enterprise_resource.v1.CreateEnterpriseResourceRequest.resource:type_name -> enterprise_resource.v1.EnterpriseResourceInput
+	23, // 23: enterprise_resource.v1.UpdateEnterpriseResourceRequest.resource:type_name -> enterprise_resource.v1.EnterpriseResourceInput
+	22, // 24: enterprise_resource.v1.GetEnterpriseResourceResponse.data:type_name -> enterprise_resource.v1.EnterpriseResource
+	22, // 25: enterprise_resource.v1.CreateEnterpriseResourceResponse.data:type_name -> enterprise_resource.v1.EnterpriseResource
+	22, // 26: enterprise_resource.v1.UpdateEnterpriseResourceResponse.data:type_name -> enterprise_resource.v1.EnterpriseResource
+	22, // 27: enterprise_resource.v1.ListEnterpriseResourcesResponse.data:type_name -> enterprise_resource.v1.EnterpriseResource
+	2,  // 28: enterprise_resource.v1.BatchAssignAddressTypesRequest.address_types:type_name -> enterprise_resource.v1.EnterpriseAddressType
+	2,  // 29: enterprise_resource.v1.BatchRemoveAddressTypesRequest.address_types:type_name -> enterprise_resource.v1.EnterpriseAddressType
+	23, // 30: enterprise_resource.v1.EnterpriseResourceImportRow.resource:type_name -> enterprise_resource.v1.EnterpriseResourceInput
+	49, // 31: enterprise_resource.v1.EnterpriseResourceImportRow.conflicts:type_name -> enterprise_resource.v1.EnterpriseResourceImportConflict
+	0,  // 32: enterprise_resource.v1.PreviewEnterpriseResourceImportRequest.resource_type:type_name -> enterprise_resource.v1.EnterpriseResourceType
+	23, // 33: enterprise_resource.v1.PreviewEnterpriseResourceImportRequest.rows:type_name -> enterprise_resource.v1.EnterpriseResourceInput
+	0,  // 34: enterprise_resource.v1.CommitEnterpriseResourceImportRequest.resource_type:type_name -> enterprise_resource.v1.EnterpriseResourceType
+	23, // 35: enterprise_resource.v1.CommitEnterpriseResourceImportRequest.rows:type_name -> enterprise_resource.v1.EnterpriseResourceInput
+	50, // 36: enterprise_resource.v1.PreviewEnterpriseResourceImportResponse.rows:type_name -> enterprise_resource.v1.EnterpriseResourceImportRow
+	50, // 37: enterprise_resource.v1.CommitEnterpriseResourceImportResponse.rows:type_name -> enterprise_resource.v1.EnterpriseResourceImportRow
+	6,  // 38: enterprise_resource.v1.EnterpriseResourceService.SearchEnterpriseResourcePartnerOptions:input_type -> enterprise_resource.v1.SearchEnterpriseResourcePartnerOptionsRequest
+	8,  // 39: enterprise_resource.v1.EnterpriseResourceService.SearchEnterpriseResourceAssigneeOptions:input_type -> enterprise_resource.v1.SearchEnterpriseResourceAssigneeOptionsRequest
+	10, // 40: enterprise_resource.v1.EnterpriseResourceService.ListEnterpriseResourceRegionOptions:input_type -> enterprise_resource.v1.ListEnterpriseResourceRegionOptionsRequest
+	16, // 41: enterprise_resource.v1.EnterpriseResourceService.GetEnterpriseResourceCapabilities:input_type -> enterprise_resource.v1.GetEnterpriseResourceCapabilitiesRequest
+	18, // 42: enterprise_resource.v1.EnterpriseResourceService.PrepareEnterpriseResourceImageUpload:input_type -> enterprise_resource.v1.PrepareEnterpriseResourceImageUploadRequest
+	20, // 43: enterprise_resource.v1.EnterpriseResourceService.GetEnterpriseResourceImageAccess:input_type -> enterprise_resource.v1.GetEnterpriseResourceImageAccessRequest
+	27, // 44: enterprise_resource.v1.EnterpriseResourceService.ListEnterpriseResources:input_type -> enterprise_resource.v1.ListEnterpriseResourcesRequest
+	28, // 45: enterprise_resource.v1.EnterpriseResourceService.GetEnterpriseResource:input_type -> enterprise_resource.v1.GetEnterpriseResourceRequest
+	29, // 46: enterprise_resource.v1.EnterpriseResourceService.CreateEnterpriseResource:input_type -> enterprise_resource.v1.CreateEnterpriseResourceRequest
+	30, // 47: enterprise_resource.v1.EnterpriseResourceService.UpdateEnterpriseResource:input_type -> enterprise_resource.v1.UpdateEnterpriseResourceRequest
+	31, // 48: enterprise_resource.v1.EnterpriseResourceService.DeleteEnterpriseResource:input_type -> enterprise_resource.v1.DeleteEnterpriseResourceRequest
+	37, // 49: enterprise_resource.v1.EnterpriseResourceService.BatchCreateAssociations:input_type -> enterprise_resource.v1.BatchCreateAssociationsRequest
+	39, // 50: enterprise_resource.v1.EnterpriseResourceService.BatchDeleteAssociations:input_type -> enterprise_resource.v1.BatchDeleteAssociationsRequest
+	41, // 51: enterprise_resource.v1.EnterpriseResourceService.BatchAssignAddressTypes:input_type -> enterprise_resource.v1.BatchAssignAddressTypesRequest
+	43, // 52: enterprise_resource.v1.EnterpriseResourceService.BatchRemoveAddressTypes:input_type -> enterprise_resource.v1.BatchRemoveAddressTypesRequest
+	45, // 53: enterprise_resource.v1.EnterpriseResourceService.BatchAssignAssignees:input_type -> enterprise_resource.v1.BatchAssignAssigneesRequest
+	47, // 54: enterprise_resource.v1.EnterpriseResourceService.BatchRemoveAssignees:input_type -> enterprise_resource.v1.BatchRemoveAssigneesRequest
+	51, // 55: enterprise_resource.v1.EnterpriseResourceService.PreviewEnterpriseResourceImport:input_type -> enterprise_resource.v1.PreviewEnterpriseResourceImportRequest
+	52, // 56: enterprise_resource.v1.EnterpriseResourceService.CommitEnterpriseResourceImport:input_type -> enterprise_resource.v1.CommitEnterpriseResourceImportRequest
+	7,  // 57: enterprise_resource.v1.EnterpriseResourceService.SearchEnterpriseResourcePartnerOptions:output_type -> enterprise_resource.v1.SearchEnterpriseResourcePartnerOptionsResponse
+	9,  // 58: enterprise_resource.v1.EnterpriseResourceService.SearchEnterpriseResourceAssigneeOptions:output_type -> enterprise_resource.v1.SearchEnterpriseResourceAssigneeOptionsResponse
+	11, // 59: enterprise_resource.v1.EnterpriseResourceService.ListEnterpriseResourceRegionOptions:output_type -> enterprise_resource.v1.ListEnterpriseResourceRegionOptionsResponse
+	17, // 60: enterprise_resource.v1.EnterpriseResourceService.GetEnterpriseResourceCapabilities:output_type -> enterprise_resource.v1.GetEnterpriseResourceCapabilitiesResponse
+	19, // 61: enterprise_resource.v1.EnterpriseResourceService.PrepareEnterpriseResourceImageUpload:output_type -> enterprise_resource.v1.PrepareEnterpriseResourceImageUploadResponse
+	21, // 62: enterprise_resource.v1.EnterpriseResourceService.GetEnterpriseResourceImageAccess:output_type -> enterprise_resource.v1.GetEnterpriseResourceImageAccessResponse
+	35, // 63: enterprise_resource.v1.EnterpriseResourceService.ListEnterpriseResources:output_type -> enterprise_resource.v1.ListEnterpriseResourcesResponse
+	32, // 64: enterprise_resource.v1.EnterpriseResourceService.GetEnterpriseResource:output_type -> enterprise_resource.v1.GetEnterpriseResourceResponse
+	33, // 65: enterprise_resource.v1.EnterpriseResourceService.CreateEnterpriseResource:output_type -> enterprise_resource.v1.CreateEnterpriseResourceResponse
+	34, // 66: enterprise_resource.v1.EnterpriseResourceService.UpdateEnterpriseResource:output_type -> enterprise_resource.v1.UpdateEnterpriseResourceResponse
+	36, // 67: enterprise_resource.v1.EnterpriseResourceService.DeleteEnterpriseResource:output_type -> enterprise_resource.v1.DeleteEnterpriseResourceResponse
+	38, // 68: enterprise_resource.v1.EnterpriseResourceService.BatchCreateAssociations:output_type -> enterprise_resource.v1.BatchCreateAssociationsResponse
+	40, // 69: enterprise_resource.v1.EnterpriseResourceService.BatchDeleteAssociations:output_type -> enterprise_resource.v1.BatchDeleteAssociationsResponse
+	42, // 70: enterprise_resource.v1.EnterpriseResourceService.BatchAssignAddressTypes:output_type -> enterprise_resource.v1.BatchAssignAddressTypesResponse
+	44, // 71: enterprise_resource.v1.EnterpriseResourceService.BatchRemoveAddressTypes:output_type -> enterprise_resource.v1.BatchRemoveAddressTypesResponse
+	46, // 72: enterprise_resource.v1.EnterpriseResourceService.BatchAssignAssignees:output_type -> enterprise_resource.v1.BatchAssignAssigneesResponse
+	48, // 73: enterprise_resource.v1.EnterpriseResourceService.BatchRemoveAssignees:output_type -> enterprise_resource.v1.BatchRemoveAssigneesResponse
+	53, // 74: enterprise_resource.v1.EnterpriseResourceService.PreviewEnterpriseResourceImport:output_type -> enterprise_resource.v1.PreviewEnterpriseResourceImportResponse
+	54, // 75: enterprise_resource.v1.EnterpriseResourceService.CommitEnterpriseResourceImport:output_type -> enterprise_resource.v1.CommitEnterpriseResourceImportResponse
+	57, // [57:76] is the sub-list for method output_type
+	38, // [38:57] is the sub-list for method input_type
+	38, // [38:38] is the sub-list for extension type_name
+	38, // [38:38] is the sub-list for extension extendee
+	0,  // [0:38] is the sub-list for field type_name
 }
 
 func init() { file_enterprise_resource_v1_enterprise_resource_proto_init() }
@@ -4655,14 +4753,14 @@ func file_enterprise_resource_v1_enterprise_resource_proto_init() {
 		(*EnterpriseResourceInput_Party)(nil),
 		(*EnterpriseResourceInput_Image)(nil),
 	}
-	file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[22].OneofWrappers = []any{}
+	file_enterprise_resource_v1_enterprise_resource_proto_msgTypes[24].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_enterprise_resource_v1_enterprise_resource_proto_rawDesc), len(file_enterprise_resource_v1_enterprise_resource_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   51,
+			NumMessages:   53,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

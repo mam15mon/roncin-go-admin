@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { App } from 'antd';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,12 +13,14 @@ import { history } from '@/router/history';
 import {
   partnerServiceExportPartners,
   partnerServiceListPartners,
+  partnerServiceSetPartnerEnabled,
   partnerServiceSetPartnerRoleBlacklist,
 } from '@/services/roncin/partnerService';
 import Partners from './index';
 
 const routeState = vi.hoisted(() => ({
   pathname: '/partners/customers',
+  canUpdate: true,
 }));
 
 const xlsxMock = vi.hoisted(() => ({
@@ -40,6 +48,8 @@ vi.mock('@/app/access', () => ({
     canOperateOrganization: () => true,
     canOperateBusiness: true,
     canManagePartners: true,
+    canImportPartners: true,
+    canUpdatePartners: routeState.canUpdate,
   }),
 }));
 
@@ -55,6 +65,7 @@ vi.mock('@/services/roncin/partnerService', () => ({
   partnerServiceListPartners: vi.fn(),
   partnerServiceExportPartners: vi.fn(),
   partnerServiceImportPartners: vi.fn(),
+  partnerServiceSetPartnerEnabled: vi.fn(),
   partnerServiceSetPartnerRoleBlacklist: vi.fn(),
 }));
 
@@ -62,6 +73,79 @@ describe('Partners 列表页', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     routeState.pathname = '/partners/customers';
+    routeState.canUpdate = true;
+  });
+
+  it.each([true, false])(
+    '主档 enabled=%s 确认后从列表切换状态',
+    async (enabled) => {
+      const record = {
+        id: 'partner-status',
+        legalName: '多身份档案',
+        enabled,
+        roles: [
+          { type: 1, enabled: true },
+          { type: 3, enabled: true },
+        ],
+      };
+      vi.mocked(partnerServiceListPartners).mockResolvedValue({
+        data: [record],
+        total: 1,
+      });
+      vi.mocked(partnerServiceSetPartnerEnabled).mockResolvedValue({
+        data: { ...record, enabled: !enabled },
+      });
+      render(
+        <App>
+          <Partners />
+        </App>,
+      );
+      await screen.findByText('多身份档案');
+      fireEvent.click(screen.getByRole('button', { name: /更多/ }));
+      const action = enabled ? '停用' : '启用';
+      fireEvent.click(await screen.findByText(`${action}主档`));
+      const dialog = await screen.findByRole('dialog');
+      expect(
+        within(dialog).getAllByText(`${action}往来单位主档？`).length,
+      ).toBeGreaterThan(0);
+      expect(within(dialog).getByText(/所有.*业务身份/)).toBeInTheDocument();
+      expect(partnerServiceSetPartnerEnabled).not.toHaveBeenCalled();
+      fireEvent.click(
+        within(dialog).getByRole('button', {
+          name: new RegExp(action.split('').join('\\s*')),
+        }),
+      );
+      await waitFor(() =>
+        expect(partnerServiceSetPartnerEnabled).toHaveBeenCalledWith(
+          { partnerId: record.id },
+          { partnerId: record.id, enabled: !enabled },
+          { skipErrorHandler: true },
+        ),
+      );
+      await waitFor(() =>
+        expect(partnerServiceListPartners).toHaveBeenCalledTimes(2),
+      );
+    },
+  );
+
+  it('仅导入权限时隐藏主档启停操作', async () => {
+    routeState.canUpdate = false;
+    vi.mocked(partnerServiceListPartners).mockResolvedValue({
+      data: [{ id: 'readonly', legalName: '只读档案', enabled: true }],
+      total: 1,
+    });
+    render(
+      <App>
+        <Partners />
+      </App>,
+    );
+    await screen.findByText('只读档案');
+    expect(
+      screen.getByRole('button', { name: /导入 Excel/ }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /更多/ }));
+    expect(await screen.findByText('账户/合同')).toBeInTheDocument();
+    expect(screen.queryByText('停用主档')).not.toBeInTheDocument();
   });
 
   it('正式客户与散客分开查询，保留合作类型列并移除重复筛选', async () => {

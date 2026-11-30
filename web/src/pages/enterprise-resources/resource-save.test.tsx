@@ -5,11 +5,17 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import EnterpriseResourcesPage from './index';
 
-const state = vi.hoisted(() => ({ create: vi.fn(), reload: vi.fn() }));
+const state = vi.hoisted(() => ({
+  create: vi.fn(),
+  update: vi.fn(),
+  reload: vi.fn(),
+  record: undefined as API.EnterpriseResource | undefined,
+}));
 
 vi.mock('@/app/access', () => ({
   useAccess: () => ({
     canCreateEnterpriseResources: true,
+    canUpdateEnterpriseResources: true,
     canOperateOrganization: (organizationId?: string) =>
       organizationId === 'company',
   }),
@@ -18,10 +24,22 @@ vi.mock('@/components/ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/components/ui')>()),
   ResponsiveProTable: (props: {
     actionRef: { current: unknown };
+    columns: {
+      title: string;
+      render?: (text: unknown, record: API.EnterpriseResource) => ReactNode;
+    }[];
     toolBarRender: () => ReactNode;
   }) => {
     props.actionRef.current = { reload: state.reload };
-    return <div>{props.toolBarRender()}</div>;
+    return (
+      <div>
+        {props.toolBarRender()}
+        {state.record &&
+          props.columns
+            .find((column) => column.title === '操作')
+            ?.render?.(null, state.record)}
+      </div>
+    );
   },
 }));
 vi.mock('./useRegionOptions', () => ({
@@ -41,11 +59,22 @@ vi.mock(
       .fn()
       .mockResolvedValue({}),
     enterpriseResourceServiceCreateEnterpriseResource: state.create,
+    enterpriseResourceServiceUpdateEnterpriseResource: state.update,
+    enterpriseResourceServiceSearchEnterpriseResourcePartnerOptions: vi
+      .fn()
+      .mockResolvedValue({ data: [], success: true }),
+    enterpriseResourceServiceSearchEnterpriseResourceAssigneeOptions: vi
+      .fn()
+      .mockResolvedValue({
+        data: [{ id: 'actor', displayName: '关联人员甲' }],
+        success: true,
+      }),
   }),
 );
 
 beforeEach(() => {
   vi.clearAllMocks();
+  state.record = undefined;
   state.create.mockResolvedValue({ success: true, data: { id: 'resource-1' } });
 });
 
@@ -179,5 +208,67 @@ describe('企业资源表单提交', () => {
     );
     expect(state.reload).not.toHaveBeenCalled();
     expect(screen.queryByText('资源已创建')).not.toBeInTheDocument();
+  });
+
+  it('编辑时清空最后一个类型和关联人员，提交空列表并重开验证', async () => {
+    state.record = {
+      id: 'resource-1',
+      resourceType: 1,
+      shortName: '提货仓',
+      enabled: true,
+      address: { countryCode: 'US', addressDetail: '100 Main St' },
+      addressTypes: [2],
+      assigneeIds: ['actor'],
+    };
+    state.update.mockImplementation(async (_params, { resource }) => {
+      state.record = {
+        ...state.record,
+        addressTypes: resource.addressTypes.values,
+        assigneeIds: resource.assigneeIds.values,
+      };
+      return { success: true, data: state.record };
+    });
+    renderWithApp(
+      <ConfigProvider theme={{ token: { motion: false } }}>
+        <EnterpriseResourcesPage />
+      </ConfigProvider>,
+      {
+        routerProps: {
+          initialEntries: ['/enterprise-resources/config?tab=addresses'],
+        },
+      },
+    );
+    fireEvent.click(screen.getByRole('button', { name: /编\s*辑/ }));
+    const dialog = await screen.findByRole('dialog');
+    const pickup = within(dialog).getByRole('checkbox', { name: '提货地址' });
+    expect(pickup).toBeChecked();
+    fireEvent.click(pickup);
+    const assignees = within(dialog).getByRole('combobox', {
+      name: '关联人员',
+    });
+    expect(within(dialog).getByText('actor')).toBeInTheDocument();
+    fireEvent.keyDown(assignees, { key: 'Backspace', code: 'Backspace' });
+    fireEvent.click(within(dialog).getByRole('button', { name: /确.*定/ }));
+    await waitFor(() =>
+      expect(state.update).toHaveBeenCalledWith(
+        { id: 'resource-1' },
+        expect.objectContaining({
+          id: 'resource-1',
+          resource: expect.objectContaining({
+            addressTypes: { values: [] },
+            assigneeIds: { values: [] },
+          }),
+        }),
+      ),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: /编\s*辑/ }));
+    const reopened = await screen.findByRole('dialog');
+    expect(
+      within(reopened).getByRole('checkbox', { name: '提货地址' }),
+    ).not.toBeChecked();
+    expect(within(reopened).queryByText('actor')).not.toBeInTheDocument();
   });
 });

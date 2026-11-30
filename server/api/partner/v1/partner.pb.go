@@ -2121,22 +2121,22 @@ func (x *UpdatePartnerRolesResponse) GetTraceId() string {
 }
 
 type UpdatePartnerRequest struct {
-	state                   protoimpl.MessageState    `protogen:"open.v1"`
-	Id                      string                    `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	LegalName               string                    `protobuf:"bytes,2,opt,name=legal_name,json=legalName,proto3" json:"legal_name,omitempty"`
-	UnifiedSocialCreditCode string                    `protobuf:"bytes,3,opt,name=unified_social_credit_code,json=unifiedSocialCreditCode,proto3" json:"unified_social_credit_code,omitempty"`
-	RegisteredAddress       string                    `protobuf:"bytes,4,opt,name=registered_address,json=registeredAddress,proto3" json:"registered_address,omitempty"`
-	Enabled                 bool                      `protobuf:"varint,5,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	Roles                   []*PartnerRoleInput       `protobuf:"bytes,6,rep,name=roles,proto3" json:"roles,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	LegalName string                 `protobuf:"bytes,2,opt,name=legal_name,json=legalName,proto3" json:"legal_name,omitempty"`
+	// 缺省保留，空串清空。
+	UnifiedSocialCreditCode *string                   `protobuf:"bytes,3,opt,name=unified_social_credit_code,json=unifiedSocialCreditCode,proto3,oneof" json:"unified_social_credit_code,omitempty"`
+	RegisteredAddress       *string                   `protobuf:"bytes,4,opt,name=registered_address,json=registeredAddress,proto3,oneof" json:"registered_address,omitempty"`
 	Contacts                []*PartnerContactInput    `protobuf:"bytes,7,rep,name=contacts,proto3" json:"contacts,omitempty"`
 	Aliases                 []*PartnerAliasInput      `protobuf:"bytes,8,rep,name=aliases,proto3" json:"aliases,omitempty"`
-	Profile                 *PartnerProfile           `protobuf:"bytes,9,opt,name=profile,proto3" json:"profile,omitempty"`
+	Profile                 *PartnerProfileUpdate     `protobuf:"bytes,9,opt,name=profile,proto3" json:"profile,omitempty"`
 	Assignments             []*PartnerAssignmentInput `protobuf:"bytes,10,rep,name=assignments,proto3" json:"assignments,omitempty"`
 	IsCasual                *bool                     `protobuf:"varint,11,opt,name=is_casual,json=isCasual,proto3,oneof" json:"is_casual,omitempty"`
 	// 单位编码：全量覆盖语义，空串表示清空；组织内唯一
-	Code          string `protobuf:"bytes,12,opt,name=code,proto3" json:"code,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Code                   string                      `protobuf:"bytes,12,opt,name=code,proto3" json:"code,omitempty"`
+	CustomerSettlementRule *PartnerSettlementRuleInput `protobuf:"bytes,13,opt,name=customer_settlement_rule,json=customerSettlementRule,proto3" json:"customer_settlement_rule,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *UpdatePartnerRequest) Reset() {
@@ -2184,31 +2184,17 @@ func (x *UpdatePartnerRequest) GetLegalName() string {
 }
 
 func (x *UpdatePartnerRequest) GetUnifiedSocialCreditCode() string {
-	if x != nil {
-		return x.UnifiedSocialCreditCode
+	if x != nil && x.UnifiedSocialCreditCode != nil {
+		return *x.UnifiedSocialCreditCode
 	}
 	return ""
 }
 
 func (x *UpdatePartnerRequest) GetRegisteredAddress() string {
-	if x != nil {
-		return x.RegisteredAddress
+	if x != nil && x.RegisteredAddress != nil {
+		return *x.RegisteredAddress
 	}
 	return ""
-}
-
-func (x *UpdatePartnerRequest) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *UpdatePartnerRequest) GetRoles() []*PartnerRoleInput {
-	if x != nil {
-		return x.Roles
-	}
-	return nil
 }
 
 func (x *UpdatePartnerRequest) GetContacts() []*PartnerContactInput {
@@ -2225,7 +2211,7 @@ func (x *UpdatePartnerRequest) GetAliases() []*PartnerAliasInput {
 	return nil
 }
 
-func (x *UpdatePartnerRequest) GetProfile() *PartnerProfile {
+func (x *UpdatePartnerRequest) GetProfile() *PartnerProfileUpdate {
 	if x != nil {
 		return x.Profile
 	}
@@ -2253,6 +2239,346 @@ func (x *UpdatePartnerRequest) GetCode() string {
 	return ""
 }
 
+func (x *UpdatePartnerRequest) GetCustomerSettlementRule() *PartnerSettlementRuleInput {
+	if x != nil {
+		return x.CustomerSettlementRule
+	}
+	return nil
+}
+
+type PartnerProfileUpdate struct {
+	state             protoimpl.MessageState  `protogen:"open.v1"`
+	NameEn            *string                 `protobuf:"bytes,1,opt,name=name_en,json=nameEn,proto3,oneof" json:"name_en,omitempty"`
+	AddressEn         string                  `protobuf:"bytes,2,opt,name=address_en,json=addressEn,proto3" json:"address_en,omitempty"`
+	DomesticAddress   *PartnerDomesticAddress `protobuf:"bytes,3,opt,name=domestic_address,json=domesticAddress,proto3" json:"domestic_address,omitempty"`
+	DevelopmentMethod string                  `protobuf:"bytes,4,opt,name=development_method,json=developmentMethod,proto3" json:"development_method,omitempty"`
+	CustomerTypes     *PartnerCustomerTypes   `protobuf:"bytes,5,opt,name=customer_types,json=customerTypes,proto3" json:"customer_types,omitempty"`
+	BusinessTypes     []PartnerBusinessType   `protobuf:"varint,6,rep,packed,name=business_types,json=businessTypes,proto3,enum=partner.v1.PartnerBusinessType" json:"business_types,omitempty"`
+	Remark            string                  `protobuf:"bytes,7,opt,name=remark,proto3" json:"remark,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *PartnerProfileUpdate) Reset() {
+	*x = PartnerProfileUpdate{}
+	mi := &file_partner_v1_partner_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PartnerProfileUpdate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PartnerProfileUpdate) ProtoMessage() {}
+
+func (x *PartnerProfileUpdate) ProtoReflect() protoreflect.Message {
+	mi := &file_partner_v1_partner_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PartnerProfileUpdate.ProtoReflect.Descriptor instead.
+func (*PartnerProfileUpdate) Descriptor() ([]byte, []int) {
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *PartnerProfileUpdate) GetNameEn() string {
+	if x != nil && x.NameEn != nil {
+		return *x.NameEn
+	}
+	return ""
+}
+
+func (x *PartnerProfileUpdate) GetAddressEn() string {
+	if x != nil {
+		return x.AddressEn
+	}
+	return ""
+}
+
+func (x *PartnerProfileUpdate) GetDomesticAddress() *PartnerDomesticAddress {
+	if x != nil {
+		return x.DomesticAddress
+	}
+	return nil
+}
+
+func (x *PartnerProfileUpdate) GetDevelopmentMethod() string {
+	if x != nil {
+		return x.DevelopmentMethod
+	}
+	return ""
+}
+
+func (x *PartnerProfileUpdate) GetCustomerTypes() *PartnerCustomerTypes {
+	if x != nil {
+		return x.CustomerTypes
+	}
+	return nil
+}
+
+func (x *PartnerProfileUpdate) GetBusinessTypes() []PartnerBusinessType {
+	if x != nil {
+		return x.BusinessTypes
+	}
+	return nil
+}
+
+func (x *PartnerProfileUpdate) GetRemark() string {
+	if x != nil {
+		return x.Remark
+	}
+	return ""
+}
+
+type PartnerDomesticAddress struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProvinceCode  string                 `protobuf:"bytes,1,opt,name=province_code,json=provinceCode,proto3" json:"province_code,omitempty"`
+	CityCode      string                 `protobuf:"bytes,2,opt,name=city_code,json=cityCode,proto3" json:"city_code,omitempty"`
+	DistrictCode  string                 `protobuf:"bytes,3,opt,name=district_code,json=districtCode,proto3" json:"district_code,omitempty"`
+	AddressDetail string                 `protobuf:"bytes,4,opt,name=address_detail,json=addressDetail,proto3" json:"address_detail,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PartnerDomesticAddress) Reset() {
+	*x = PartnerDomesticAddress{}
+	mi := &file_partner_v1_partner_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PartnerDomesticAddress) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PartnerDomesticAddress) ProtoMessage() {}
+
+func (x *PartnerDomesticAddress) ProtoReflect() protoreflect.Message {
+	mi := &file_partner_v1_partner_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PartnerDomesticAddress.ProtoReflect.Descriptor instead.
+func (*PartnerDomesticAddress) Descriptor() ([]byte, []int) {
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *PartnerDomesticAddress) GetProvinceCode() string {
+	if x != nil {
+		return x.ProvinceCode
+	}
+	return ""
+}
+
+func (x *PartnerDomesticAddress) GetCityCode() string {
+	if x != nil {
+		return x.CityCode
+	}
+	return ""
+}
+
+func (x *PartnerDomesticAddress) GetDistrictCode() string {
+	if x != nil {
+		return x.DistrictCode
+	}
+	return ""
+}
+
+func (x *PartnerDomesticAddress) GetAddressDetail() string {
+	if x != nil {
+		return x.AddressDetail
+	}
+	return ""
+}
+
+type PartnerCustomerTypes struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Values        []PartnerCustomerType  `protobuf:"varint,1,rep,packed,name=values,proto3,enum=partner.v1.PartnerCustomerType" json:"values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PartnerCustomerTypes) Reset() {
+	*x = PartnerCustomerTypes{}
+	mi := &file_partner_v1_partner_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PartnerCustomerTypes) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PartnerCustomerTypes) ProtoMessage() {}
+
+func (x *PartnerCustomerTypes) ProtoReflect() protoreflect.Message {
+	mi := &file_partner_v1_partner_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PartnerCustomerTypes.ProtoReflect.Descriptor instead.
+func (*PartnerCustomerTypes) Descriptor() ([]byte, []int) {
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *PartnerCustomerTypes) GetValues() []PartnerCustomerType {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
+type SetPartnerEnabledRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	PartnerId string                 `protobuf:"bytes,1,opt,name=partner_id,json=partnerId,proto3" json:"partner_id,omitempty"`
+	// 必须显式传入，false 表示停用。
+	Enabled       *bool `protobuf:"varint,2,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetPartnerEnabledRequest) Reset() {
+	*x = SetPartnerEnabledRequest{}
+	mi := &file_partner_v1_partner_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetPartnerEnabledRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetPartnerEnabledRequest) ProtoMessage() {}
+
+func (x *SetPartnerEnabledRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_partner_v1_partner_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetPartnerEnabledRequest.ProtoReflect.Descriptor instead.
+func (*SetPartnerEnabledRequest) Descriptor() ([]byte, []int) {
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *SetPartnerEnabledRequest) GetPartnerId() string {
+	if x != nil {
+		return x.PartnerId
+	}
+	return ""
+}
+
+func (x *SetPartnerEnabledRequest) GetEnabled() bool {
+	if x != nil && x.Enabled != nil {
+		return *x.Enabled
+	}
+	return false
+}
+
+type SetPartnerEnabledResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	Code          int32                  `protobuf:"varint,2,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
+	Data          *Partner               `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	TraceId       string                 `protobuf:"bytes,5,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetPartnerEnabledResponse) Reset() {
+	*x = SetPartnerEnabledResponse{}
+	mi := &file_partner_v1_partner_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetPartnerEnabledResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetPartnerEnabledResponse) ProtoMessage() {}
+
+func (x *SetPartnerEnabledResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_partner_v1_partner_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetPartnerEnabledResponse.ProtoReflect.Descriptor instead.
+func (*SetPartnerEnabledResponse) Descriptor() ([]byte, []int) {
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *SetPartnerEnabledResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *SetPartnerEnabledResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *SetPartnerEnabledResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *SetPartnerEnabledResponse) GetData() *Partner {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *SetPartnerEnabledResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
 type PartnerImportItemInput struct {
 	state                   protoimpl.MessageState    `protogen:"open.v1"`
 	Code                    string                    `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
@@ -2270,7 +2596,7 @@ type PartnerImportItemInput struct {
 
 func (x *PartnerImportItemInput) Reset() {
 	*x = PartnerImportItemInput{}
-	mi := &file_partner_v1_partner_proto_msgTypes[21]
+	mi := &file_partner_v1_partner_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2282,7 +2608,7 @@ func (x *PartnerImportItemInput) String() string {
 func (*PartnerImportItemInput) ProtoMessage() {}
 
 func (x *PartnerImportItemInput) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[21]
+	mi := &file_partner_v1_partner_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2295,7 +2621,7 @@ func (x *PartnerImportItemInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerImportItemInput.ProtoReflect.Descriptor instead.
 func (*PartnerImportItemInput) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{21}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *PartnerImportItemInput) GetCode() string {
@@ -2362,17 +2688,19 @@ func (x *PartnerImportItemInput) GetAssignments() []*PartnerAssignmentInput {
 }
 
 type ImportPartnersRequest struct {
-	state         protoimpl.MessageState    `protogen:"open.v1"`
-	Source        string                    `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
-	Mode          PartnerImportMode         `protobuf:"varint,2,opt,name=mode,proto3,enum=partner.v1.PartnerImportMode" json:"mode,omitempty"`
-	Items         []*PartnerImportItemInput `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`
+	state  protoimpl.MessageState    `protogen:"open.v1"`
+	Source string                    `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
+	Mode   PartnerImportMode         `protobuf:"varint,2,opt,name=mode,proto3,enum=partner.v1.PartnerImportMode" json:"mode,omitempty"`
+	Items  []*PartnerImportItemInput `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`
+	// 仅为未填写角色的新档案补充业务身份。
+	DefaultRole   PartnerRoleType `protobuf:"varint,4,opt,name=default_role,json=defaultRole,proto3,enum=partner.v1.PartnerRoleType" json:"default_role,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ImportPartnersRequest) Reset() {
 	*x = ImportPartnersRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[22]
+	mi := &file_partner_v1_partner_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2384,7 +2712,7 @@ func (x *ImportPartnersRequest) String() string {
 func (*ImportPartnersRequest) ProtoMessage() {}
 
 func (x *ImportPartnersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[22]
+	mi := &file_partner_v1_partner_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2397,7 +2725,7 @@ func (x *ImportPartnersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportPartnersRequest.ProtoReflect.Descriptor instead.
 func (*ImportPartnersRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{22}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ImportPartnersRequest) GetSource() string {
@@ -2421,6 +2749,13 @@ func (x *ImportPartnersRequest) GetItems() []*PartnerImportItemInput {
 	return nil
 }
 
+func (x *ImportPartnersRequest) GetDefaultRole() PartnerRoleType {
+	if x != nil {
+		return x.DefaultRole
+	}
+	return PartnerRoleType_PARTNER_ROLE_TYPE_UNSPECIFIED
+}
+
 type ImportPartnersResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
@@ -2435,7 +2770,7 @@ type ImportPartnersResponse struct {
 
 func (x *ImportPartnersResponse) Reset() {
 	*x = ImportPartnersResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[23]
+	mi := &file_partner_v1_partner_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2447,7 +2782,7 @@ func (x *ImportPartnersResponse) String() string {
 func (*ImportPartnersResponse) ProtoMessage() {}
 
 func (x *ImportPartnersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[23]
+	mi := &file_partner_v1_partner_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2460,7 +2795,7 @@ func (x *ImportPartnersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportPartnersResponse.ProtoReflect.Descriptor instead.
 func (*ImportPartnersResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{23}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ImportPartnersResponse) GetSuccess() bool {
@@ -2520,7 +2855,7 @@ type ExportPartnersRequest struct {
 
 func (x *ExportPartnersRequest) Reset() {
 	*x = ExportPartnersRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[24]
+	mi := &file_partner_v1_partner_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2532,7 +2867,7 @@ func (x *ExportPartnersRequest) String() string {
 func (*ExportPartnersRequest) ProtoMessage() {}
 
 func (x *ExportPartnersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[24]
+	mi := &file_partner_v1_partner_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2545,7 +2880,7 @@ func (x *ExportPartnersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportPartnersRequest.ProtoReflect.Descriptor instead.
 func (*ExportPartnersRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{24}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ExportPartnersRequest) GetKeyword() string {
@@ -2599,7 +2934,7 @@ type PartnerExportItem struct {
 
 func (x *PartnerExportItem) Reset() {
 	*x = PartnerExportItem{}
-	mi := &file_partner_v1_partner_proto_msgTypes[25]
+	mi := &file_partner_v1_partner_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2611,7 +2946,7 @@ func (x *PartnerExportItem) String() string {
 func (*PartnerExportItem) ProtoMessage() {}
 
 func (x *PartnerExportItem) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[25]
+	mi := &file_partner_v1_partner_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2624,7 +2959,7 @@ func (x *PartnerExportItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerExportItem.ProtoReflect.Descriptor instead.
 func (*PartnerExportItem) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{25}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *PartnerExportItem) GetCode() string {
@@ -2696,7 +3031,7 @@ type ExportPartnersResponse struct {
 
 func (x *ExportPartnersResponse) Reset() {
 	*x = ExportPartnersResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[26]
+	mi := &file_partner_v1_partner_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2708,7 +3043,7 @@ func (x *ExportPartnersResponse) String() string {
 func (*ExportPartnersResponse) ProtoMessage() {}
 
 func (x *ExportPartnersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[26]
+	mi := &file_partner_v1_partner_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2721,7 +3056,7 @@ func (x *ExportPartnersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportPartnersResponse.ProtoReflect.Descriptor instead.
 func (*ExportPartnersResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{26}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ExportPartnersResponse) GetSuccess() bool {
@@ -2774,7 +3109,7 @@ type PartnerShippingPartyPayload struct {
 
 func (x *PartnerShippingPartyPayload) Reset() {
 	*x = PartnerShippingPartyPayload{}
-	mi := &file_partner_v1_partner_proto_msgTypes[27]
+	mi := &file_partner_v1_partner_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2786,7 +3121,7 @@ func (x *PartnerShippingPartyPayload) String() string {
 func (*PartnerShippingPartyPayload) ProtoMessage() {}
 
 func (x *PartnerShippingPartyPayload) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[27]
+	mi := &file_partner_v1_partner_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2799,7 +3134,7 @@ func (x *PartnerShippingPartyPayload) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerShippingPartyPayload.ProtoReflect.Descriptor instead.
 func (*PartnerShippingPartyPayload) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{27}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *PartnerShippingPartyPayload) GetCompanyName() string {
@@ -2861,7 +3196,7 @@ type PartnerShippingTextPayload struct {
 
 func (x *PartnerShippingTextPayload) Reset() {
 	*x = PartnerShippingTextPayload{}
-	mi := &file_partner_v1_partner_proto_msgTypes[28]
+	mi := &file_partner_v1_partner_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2873,7 +3208,7 @@ func (x *PartnerShippingTextPayload) String() string {
 func (*PartnerShippingTextPayload) ProtoMessage() {}
 
 func (x *PartnerShippingTextPayload) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[28]
+	mi := &file_partner_v1_partner_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2886,7 +3221,7 @@ func (x *PartnerShippingTextPayload) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerShippingTextPayload.ProtoReflect.Descriptor instead.
 func (*PartnerShippingTextPayload) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{28}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *PartnerShippingTextPayload) GetContent() string {
@@ -2913,20 +3248,22 @@ type PartnerShippingPreset struct {
 	//
 	//	*PartnerShippingPreset_Party
 	//	*PartnerShippingPreset_Text
-	Payload       isPartnerShippingPreset_Payload `protobuf_oneof:"payload"`
-	IsDefault     bool                            `protobuf:"varint,7,opt,name=is_default,json=isDefault,proto3" json:"is_default,omitempty"`
-	SortOrder     int32                           `protobuf:"varint,8,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
-	Remark        string                          `protobuf:"bytes,9,opt,name=remark,proto3" json:"remark,omitempty"`
-	Enabled       bool                            `protobuf:"varint,10,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	CreatedAt     string                          `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     string                          `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Payload   isPartnerShippingPreset_Payload `protobuf_oneof:"payload"`
+	IsDefault bool                            `protobuf:"varint,7,opt,name=is_default,json=isDefault,proto3" json:"is_default,omitempty"`
+	SortOrder int32                           `protobuf:"varint,8,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
+	Remark    string                          `protobuf:"bytes,9,opt,name=remark,proto3" json:"remark,omitempty"`
+	Enabled   bool                            `protobuf:"varint,10,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	CreatedAt string                          `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt string                          `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// 资源同时关联其他往来单位。
+	Shared        bool `protobuf:"varint,13,opt,name=shared,proto3" json:"shared,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PartnerShippingPreset) Reset() {
 	*x = PartnerShippingPreset{}
-	mi := &file_partner_v1_partner_proto_msgTypes[29]
+	mi := &file_partner_v1_partner_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2938,7 +3275,7 @@ func (x *PartnerShippingPreset) String() string {
 func (*PartnerShippingPreset) ProtoMessage() {}
 
 func (x *PartnerShippingPreset) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[29]
+	mi := &file_partner_v1_partner_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2951,7 +3288,7 @@ func (x *PartnerShippingPreset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerShippingPreset.ProtoReflect.Descriptor instead.
 func (*PartnerShippingPreset) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{29}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *PartnerShippingPreset) GetId() string {
@@ -3049,6 +3386,13 @@ func (x *PartnerShippingPreset) GetUpdatedAt() string {
 	return ""
 }
 
+func (x *PartnerShippingPreset) GetShared() bool {
+	if x != nil {
+		return x.Shared
+	}
+	return false
+}
+
 type isPartnerShippingPreset_Payload interface {
 	isPartnerShippingPreset_Payload()
 }
@@ -3084,7 +3428,7 @@ type PartnerShippingPresetInput struct {
 
 func (x *PartnerShippingPresetInput) Reset() {
 	*x = PartnerShippingPresetInput{}
-	mi := &file_partner_v1_partner_proto_msgTypes[30]
+	mi := &file_partner_v1_partner_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3096,7 +3440,7 @@ func (x *PartnerShippingPresetInput) String() string {
 func (*PartnerShippingPresetInput) ProtoMessage() {}
 
 func (x *PartnerShippingPresetInput) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[30]
+	mi := &file_partner_v1_partner_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3109,7 +3453,7 @@ func (x *PartnerShippingPresetInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerShippingPresetInput.ProtoReflect.Descriptor instead.
 func (*PartnerShippingPresetInput) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{30}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *PartnerShippingPresetInput) GetPresetType() PartnerShippingPresetType {
@@ -3206,7 +3550,7 @@ type ListPartnerShippingPresetsRequest struct {
 
 func (x *ListPartnerShippingPresetsRequest) Reset() {
 	*x = ListPartnerShippingPresetsRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[31]
+	mi := &file_partner_v1_partner_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3218,7 +3562,7 @@ func (x *ListPartnerShippingPresetsRequest) String() string {
 func (*ListPartnerShippingPresetsRequest) ProtoMessage() {}
 
 func (x *ListPartnerShippingPresetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[31]
+	mi := &file_partner_v1_partner_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3231,7 +3575,7 @@ func (x *ListPartnerShippingPresetsRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ListPartnerShippingPresetsRequest.ProtoReflect.Descriptor instead.
 func (*ListPartnerShippingPresetsRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{31}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ListPartnerShippingPresetsRequest) GetPartnerId() string {
@@ -3265,7 +3609,7 @@ type CreatePartnerShippingPresetRequest struct {
 
 func (x *CreatePartnerShippingPresetRequest) Reset() {
 	*x = CreatePartnerShippingPresetRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[32]
+	mi := &file_partner_v1_partner_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3277,7 +3621,7 @@ func (x *CreatePartnerShippingPresetRequest) String() string {
 func (*CreatePartnerShippingPresetRequest) ProtoMessage() {}
 
 func (x *CreatePartnerShippingPresetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[32]
+	mi := &file_partner_v1_partner_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3290,7 +3634,7 @@ func (x *CreatePartnerShippingPresetRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use CreatePartnerShippingPresetRequest.ProtoReflect.Descriptor instead.
 func (*CreatePartnerShippingPresetRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{32}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *CreatePartnerShippingPresetRequest) GetPartnerId() string {
@@ -3308,17 +3652,22 @@ func (x *CreatePartnerShippingPresetRequest) GetPreset() *PartnerShippingPresetI
 }
 
 type UpdatePartnerShippingPresetRequest struct {
-	state         protoimpl.MessageState      `protogen:"open.v1"`
-	PartnerId     string                      `protobuf:"bytes,1,opt,name=partner_id,json=partnerId,proto3" json:"partner_id,omitempty"`
-	Id            string                      `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
-	Preset        *PartnerShippingPresetInput `protobuf:"bytes,3,opt,name=preset,proto3" json:"preset,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	PartnerId string                 `protobuf:"bytes,1,opt,name=partner_id,json=partnerId,proto3" json:"partner_id,omitempty"`
+	Id        string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	// Types that are valid to be assigned to Change:
+	//
+	//	*UpdatePartnerShippingPresetRequest_Preset
+	//	*UpdatePartnerShippingPresetRequest_IsDefault
+	//	*UpdatePartnerShippingPresetRequest_Enabled
+	Change        isUpdatePartnerShippingPresetRequest_Change `protobuf_oneof:"change"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdatePartnerShippingPresetRequest) Reset() {
 	*x = UpdatePartnerShippingPresetRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[33]
+	mi := &file_partner_v1_partner_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3330,7 +3679,7 @@ func (x *UpdatePartnerShippingPresetRequest) String() string {
 func (*UpdatePartnerShippingPresetRequest) ProtoMessage() {}
 
 func (x *UpdatePartnerShippingPresetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[33]
+	mi := &file_partner_v1_partner_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3343,7 +3692,7 @@ func (x *UpdatePartnerShippingPresetRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use UpdatePartnerShippingPresetRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerShippingPresetRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{33}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *UpdatePartnerShippingPresetRequest) GetPartnerId() string {
@@ -3360,11 +3709,183 @@ func (x *UpdatePartnerShippingPresetRequest) GetId() string {
 	return ""
 }
 
-func (x *UpdatePartnerShippingPresetRequest) GetPreset() *PartnerShippingPresetInput {
+func (x *UpdatePartnerShippingPresetRequest) GetChange() isUpdatePartnerShippingPresetRequest_Change {
 	if x != nil {
-		return x.Preset
+		return x.Change
 	}
 	return nil
+}
+
+func (x *UpdatePartnerShippingPresetRequest) GetPreset() *PartnerShippingPresetInput {
+	if x != nil {
+		if x, ok := x.Change.(*UpdatePartnerShippingPresetRequest_Preset); ok {
+			return x.Preset
+		}
+	}
+	return nil
+}
+
+func (x *UpdatePartnerShippingPresetRequest) GetIsDefault() bool {
+	if x != nil {
+		if x, ok := x.Change.(*UpdatePartnerShippingPresetRequest_IsDefault); ok {
+			return x.IsDefault
+		}
+	}
+	return false
+}
+
+func (x *UpdatePartnerShippingPresetRequest) GetEnabled() bool {
+	if x != nil {
+		if x, ok := x.Change.(*UpdatePartnerShippingPresetRequest_Enabled); ok {
+			return x.Enabled
+		}
+	}
+	return false
+}
+
+type isUpdatePartnerShippingPresetRequest_Change interface {
+	isUpdatePartnerShippingPresetRequest_Change()
+}
+
+type UpdatePartnerShippingPresetRequest_Preset struct {
+	// 整体编辑，共享资源另需企业资源编辑权限。
+	Preset *PartnerShippingPresetInput `protobuf:"bytes,3,opt,name=preset,proto3,oneof"`
+}
+
+type UpdatePartnerShippingPresetRequest_IsDefault struct {
+	// 仅修改当前往来单位的默认标记。
+	IsDefault bool `protobuf:"varint,4,opt,name=is_default,json=isDefault,proto3,oneof"`
+}
+
+type UpdatePartnerShippingPresetRequest_Enabled struct {
+	// 仅修改全局启停状态，共享资源另需企业资源编辑权限。
+	Enabled bool `protobuf:"varint,5,opt,name=enabled,proto3,oneof"`
+}
+
+func (*UpdatePartnerShippingPresetRequest_Preset) isUpdatePartnerShippingPresetRequest_Change() {}
+
+func (*UpdatePartnerShippingPresetRequest_IsDefault) isUpdatePartnerShippingPresetRequest_Change() {}
+
+func (*UpdatePartnerShippingPresetRequest_Enabled) isUpdatePartnerShippingPresetRequest_Change() {}
+
+type UnlinkPartnerShippingPresetRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PartnerId     string                 `protobuf:"bytes,1,opt,name=partner_id,json=partnerId,proto3" json:"partner_id,omitempty"`
+	Id            string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnlinkPartnerShippingPresetRequest) Reset() {
+	*x = UnlinkPartnerShippingPresetRequest{}
+	mi := &file_partner_v1_partner_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnlinkPartnerShippingPresetRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnlinkPartnerShippingPresetRequest) ProtoMessage() {}
+
+func (x *UnlinkPartnerShippingPresetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_partner_v1_partner_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnlinkPartnerShippingPresetRequest.ProtoReflect.Descriptor instead.
+func (*UnlinkPartnerShippingPresetRequest) Descriptor() ([]byte, []int) {
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *UnlinkPartnerShippingPresetRequest) GetPartnerId() string {
+	if x != nil {
+		return x.PartnerId
+	}
+	return ""
+}
+
+func (x *UnlinkPartnerShippingPresetRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type UnlinkPartnerShippingPresetResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	Code          int32                  `protobuf:"varint,2,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
+	TraceId       string                 `protobuf:"bytes,4,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnlinkPartnerShippingPresetResponse) Reset() {
+	*x = UnlinkPartnerShippingPresetResponse{}
+	mi := &file_partner_v1_partner_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnlinkPartnerShippingPresetResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnlinkPartnerShippingPresetResponse) ProtoMessage() {}
+
+func (x *UnlinkPartnerShippingPresetResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_partner_v1_partner_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnlinkPartnerShippingPresetResponse.ProtoReflect.Descriptor instead.
+func (*UnlinkPartnerShippingPresetResponse) Descriptor() ([]byte, []int) {
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *UnlinkPartnerShippingPresetResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *UnlinkPartnerShippingPresetResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *UnlinkPartnerShippingPresetResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *UnlinkPartnerShippingPresetResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
 }
 
 type CreatePartnerShippingPresetResponse struct {
@@ -3380,7 +3901,7 @@ type CreatePartnerShippingPresetResponse struct {
 
 func (x *CreatePartnerShippingPresetResponse) Reset() {
 	*x = CreatePartnerShippingPresetResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[34]
+	mi := &file_partner_v1_partner_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3392,7 +3913,7 @@ func (x *CreatePartnerShippingPresetResponse) String() string {
 func (*CreatePartnerShippingPresetResponse) ProtoMessage() {}
 
 func (x *CreatePartnerShippingPresetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[34]
+	mi := &file_partner_v1_partner_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3405,7 +3926,7 @@ func (x *CreatePartnerShippingPresetResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CreatePartnerShippingPresetResponse.ProtoReflect.Descriptor instead.
 func (*CreatePartnerShippingPresetResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{34}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *CreatePartnerShippingPresetResponse) GetSuccess() bool {
@@ -3456,7 +3977,7 @@ type UpdatePartnerShippingPresetResponse struct {
 
 func (x *UpdatePartnerShippingPresetResponse) Reset() {
 	*x = UpdatePartnerShippingPresetResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[35]
+	mi := &file_partner_v1_partner_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3468,7 +3989,7 @@ func (x *UpdatePartnerShippingPresetResponse) String() string {
 func (*UpdatePartnerShippingPresetResponse) ProtoMessage() {}
 
 func (x *UpdatePartnerShippingPresetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[35]
+	mi := &file_partner_v1_partner_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3481,7 +4002,7 @@ func (x *UpdatePartnerShippingPresetResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use UpdatePartnerShippingPresetResponse.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerShippingPresetResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{35}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *UpdatePartnerShippingPresetResponse) GetSuccess() bool {
@@ -3532,7 +4053,7 @@ type ListPartnerShippingPresetsResponse struct {
 
 func (x *ListPartnerShippingPresetsResponse) Reset() {
 	*x = ListPartnerShippingPresetsResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[36]
+	mi := &file_partner_v1_partner_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3544,7 +4065,7 @@ func (x *ListPartnerShippingPresetsResponse) String() string {
 func (*ListPartnerShippingPresetsResponse) ProtoMessage() {}
 
 func (x *ListPartnerShippingPresetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[36]
+	mi := &file_partner_v1_partner_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3557,7 +4078,7 @@ func (x *ListPartnerShippingPresetsResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ListPartnerShippingPresetsResponse.ProtoReflect.Descriptor instead.
 func (*ListPartnerShippingPresetsResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{36}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ListPartnerShippingPresetsResponse) GetSuccess() bool {
@@ -3611,7 +4132,7 @@ type PartnerAuditLog struct {
 
 func (x *PartnerAuditLog) Reset() {
 	*x = PartnerAuditLog{}
-	mi := &file_partner_v1_partner_proto_msgTypes[37]
+	mi := &file_partner_v1_partner_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3623,7 +4144,7 @@ func (x *PartnerAuditLog) String() string {
 func (*PartnerAuditLog) ProtoMessage() {}
 
 func (x *PartnerAuditLog) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[37]
+	mi := &file_partner_v1_partner_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3636,7 +4157,7 @@ func (x *PartnerAuditLog) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerAuditLog.ProtoReflect.Descriptor instead.
 func (*PartnerAuditLog) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{37}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *PartnerAuditLog) GetId() string {
@@ -3706,7 +4227,7 @@ type ListPartnerAuditLogsRequest struct {
 
 func (x *ListPartnerAuditLogsRequest) Reset() {
 	*x = ListPartnerAuditLogsRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[38]
+	mi := &file_partner_v1_partner_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3718,7 +4239,7 @@ func (x *ListPartnerAuditLogsRequest) String() string {
 func (*ListPartnerAuditLogsRequest) ProtoMessage() {}
 
 func (x *ListPartnerAuditLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[38]
+	mi := &file_partner_v1_partner_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3731,7 +4252,7 @@ func (x *ListPartnerAuditLogsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPartnerAuditLogsRequest.ProtoReflect.Descriptor instead.
 func (*ListPartnerAuditLogsRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{38}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ListPartnerAuditLogsRequest) GetPartnerId() string {
@@ -3771,7 +4292,7 @@ type ListPartnerAuditLogsResponse struct {
 
 func (x *ListPartnerAuditLogsResponse) Reset() {
 	*x = ListPartnerAuditLogsResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[39]
+	mi := &file_partner_v1_partner_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3783,7 +4304,7 @@ func (x *ListPartnerAuditLogsResponse) String() string {
 func (*ListPartnerAuditLogsResponse) ProtoMessage() {}
 
 func (x *ListPartnerAuditLogsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[39]
+	mi := &file_partner_v1_partner_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3796,7 +4317,7 @@ func (x *ListPartnerAuditLogsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPartnerAuditLogsResponse.ProtoReflect.Descriptor instead.
 func (*ListPartnerAuditLogsResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{39}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ListPartnerAuditLogsResponse) GetSuccess() bool {
@@ -3868,7 +4389,7 @@ type SetPartnerRoleBlacklistRequest struct {
 
 func (x *SetPartnerRoleBlacklistRequest) Reset() {
 	*x = SetPartnerRoleBlacklistRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[40]
+	mi := &file_partner_v1_partner_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3880,7 +4401,7 @@ func (x *SetPartnerRoleBlacklistRequest) String() string {
 func (*SetPartnerRoleBlacklistRequest) ProtoMessage() {}
 
 func (x *SetPartnerRoleBlacklistRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[40]
+	mi := &file_partner_v1_partner_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3893,7 +4414,7 @@ func (x *SetPartnerRoleBlacklistRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetPartnerRoleBlacklistRequest.ProtoReflect.Descriptor instead.
 func (*SetPartnerRoleBlacklistRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{40}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *SetPartnerRoleBlacklistRequest) GetId() string {
@@ -3947,7 +4468,7 @@ type PartnerAccount struct {
 
 func (x *PartnerAccount) Reset() {
 	*x = PartnerAccount{}
-	mi := &file_partner_v1_partner_proto_msgTypes[41]
+	mi := &file_partner_v1_partner_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3959,7 +4480,7 @@ func (x *PartnerAccount) String() string {
 func (*PartnerAccount) ProtoMessage() {}
 
 func (x *PartnerAccount) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[41]
+	mi := &file_partner_v1_partner_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3972,7 +4493,7 @@ func (x *PartnerAccount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerAccount.ProtoReflect.Descriptor instead.
 func (*PartnerAccount) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{41}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *PartnerAccount) GetId() string {
@@ -4099,7 +4620,7 @@ type PartnerAccountInput struct {
 
 func (x *PartnerAccountInput) Reset() {
 	*x = PartnerAccountInput{}
-	mi := &file_partner_v1_partner_proto_msgTypes[42]
+	mi := &file_partner_v1_partner_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4111,7 +4632,7 @@ func (x *PartnerAccountInput) String() string {
 func (*PartnerAccountInput) ProtoMessage() {}
 
 func (x *PartnerAccountInput) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[42]
+	mi := &file_partner_v1_partner_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4124,7 +4645,7 @@ func (x *PartnerAccountInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerAccountInput.ProtoReflect.Descriptor instead.
 func (*PartnerAccountInput) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{42}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *PartnerAccountInput) GetName() string {
@@ -4216,7 +4737,7 @@ type ListPartnerAccountsRequest struct {
 
 func (x *ListPartnerAccountsRequest) Reset() {
 	*x = ListPartnerAccountsRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[43]
+	mi := &file_partner_v1_partner_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4228,7 +4749,7 @@ func (x *ListPartnerAccountsRequest) String() string {
 func (*ListPartnerAccountsRequest) ProtoMessage() {}
 
 func (x *ListPartnerAccountsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[43]
+	mi := &file_partner_v1_partner_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4241,7 +4762,7 @@ func (x *ListPartnerAccountsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPartnerAccountsRequest.ProtoReflect.Descriptor instead.
 func (*ListPartnerAccountsRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{43}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *ListPartnerAccountsRequest) GetPartnerId() string {
@@ -4282,7 +4803,7 @@ type CreatePartnerAccountRequest struct {
 
 func (x *CreatePartnerAccountRequest) Reset() {
 	*x = CreatePartnerAccountRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[44]
+	mi := &file_partner_v1_partner_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4294,7 +4815,7 @@ func (x *CreatePartnerAccountRequest) String() string {
 func (*CreatePartnerAccountRequest) ProtoMessage() {}
 
 func (x *CreatePartnerAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[44]
+	mi := &file_partner_v1_partner_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4307,7 +4828,7 @@ func (x *CreatePartnerAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePartnerAccountRequest.ProtoReflect.Descriptor instead.
 func (*CreatePartnerAccountRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{44}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *CreatePartnerAccountRequest) GetPartnerId() string {
@@ -4335,7 +4856,7 @@ type UpdatePartnerAccountRequest struct {
 
 func (x *UpdatePartnerAccountRequest) Reset() {
 	*x = UpdatePartnerAccountRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[45]
+	mi := &file_partner_v1_partner_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4347,7 +4868,7 @@ func (x *UpdatePartnerAccountRequest) String() string {
 func (*UpdatePartnerAccountRequest) ProtoMessage() {}
 
 func (x *UpdatePartnerAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[45]
+	mi := &file_partner_v1_partner_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4360,7 +4881,7 @@ func (x *UpdatePartnerAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePartnerAccountRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerAccountRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{45}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *UpdatePartnerAccountRequest) GetPartnerId() string {
@@ -4397,7 +4918,7 @@ type CreatePartnerAccountResponse struct {
 
 func (x *CreatePartnerAccountResponse) Reset() {
 	*x = CreatePartnerAccountResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[46]
+	mi := &file_partner_v1_partner_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4409,7 +4930,7 @@ func (x *CreatePartnerAccountResponse) String() string {
 func (*CreatePartnerAccountResponse) ProtoMessage() {}
 
 func (x *CreatePartnerAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[46]
+	mi := &file_partner_v1_partner_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4422,7 +4943,7 @@ func (x *CreatePartnerAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePartnerAccountResponse.ProtoReflect.Descriptor instead.
 func (*CreatePartnerAccountResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{46}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *CreatePartnerAccountResponse) GetSuccess() bool {
@@ -4473,7 +4994,7 @@ type UpdatePartnerAccountResponse struct {
 
 func (x *UpdatePartnerAccountResponse) Reset() {
 	*x = UpdatePartnerAccountResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[47]
+	mi := &file_partner_v1_partner_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4485,7 +5006,7 @@ func (x *UpdatePartnerAccountResponse) String() string {
 func (*UpdatePartnerAccountResponse) ProtoMessage() {}
 
 func (x *UpdatePartnerAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[47]
+	mi := &file_partner_v1_partner_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4498,7 +5019,7 @@ func (x *UpdatePartnerAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePartnerAccountResponse.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerAccountResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{47}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *UpdatePartnerAccountResponse) GetSuccess() bool {
@@ -4549,7 +5070,7 @@ type ListPartnerAccountsResponse struct {
 
 func (x *ListPartnerAccountsResponse) Reset() {
 	*x = ListPartnerAccountsResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[48]
+	mi := &file_partner_v1_partner_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4561,7 +5082,7 @@ func (x *ListPartnerAccountsResponse) String() string {
 func (*ListPartnerAccountsResponse) ProtoMessage() {}
 
 func (x *ListPartnerAccountsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[48]
+	mi := &file_partner_v1_partner_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4574,7 +5095,7 @@ func (x *ListPartnerAccountsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPartnerAccountsResponse.ProtoReflect.Descriptor instead.
 func (*ListPartnerAccountsResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{48}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *ListPartnerAccountsResponse) GetSuccess() bool {
@@ -4633,7 +5154,7 @@ type PartnerContract struct {
 
 func (x *PartnerContract) Reset() {
 	*x = PartnerContract{}
-	mi := &file_partner_v1_partner_proto_msgTypes[49]
+	mi := &file_partner_v1_partner_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4645,7 +5166,7 @@ func (x *PartnerContract) String() string {
 func (*PartnerContract) ProtoMessage() {}
 
 func (x *PartnerContract) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[49]
+	mi := &file_partner_v1_partner_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4658,7 +5179,7 @@ func (x *PartnerContract) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerContract.ProtoReflect.Descriptor instead.
 func (*PartnerContract) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{49}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *PartnerContract) GetId() string {
@@ -4767,7 +5288,7 @@ type CreatePartnerContractInput struct {
 
 func (x *CreatePartnerContractInput) Reset() {
 	*x = CreatePartnerContractInput{}
-	mi := &file_partner_v1_partner_proto_msgTypes[50]
+	mi := &file_partner_v1_partner_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4779,7 +5300,7 @@ func (x *CreatePartnerContractInput) String() string {
 func (*CreatePartnerContractInput) ProtoMessage() {}
 
 func (x *CreatePartnerContractInput) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[50]
+	mi := &file_partner_v1_partner_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4792,7 +5313,7 @@ func (x *CreatePartnerContractInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePartnerContractInput.ProtoReflect.Descriptor instead.
 func (*CreatePartnerContractInput) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{50}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *CreatePartnerContractInput) GetName() string {
@@ -4859,7 +5380,7 @@ type UpdatePartnerContractInput struct {
 
 func (x *UpdatePartnerContractInput) Reset() {
 	*x = UpdatePartnerContractInput{}
-	mi := &file_partner_v1_partner_proto_msgTypes[51]
+	mi := &file_partner_v1_partner_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4871,7 +5392,7 @@ func (x *UpdatePartnerContractInput) String() string {
 func (*UpdatePartnerContractInput) ProtoMessage() {}
 
 func (x *UpdatePartnerContractInput) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[51]
+	mi := &file_partner_v1_partner_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4884,7 +5405,7 @@ func (x *UpdatePartnerContractInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePartnerContractInput.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerContractInput) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{51}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *UpdatePartnerContractInput) GetName() string {
@@ -4946,7 +5467,7 @@ type ListPartnerContractsRequest struct {
 
 func (x *ListPartnerContractsRequest) Reset() {
 	*x = ListPartnerContractsRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[52]
+	mi := &file_partner_v1_partner_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4958,7 +5479,7 @@ func (x *ListPartnerContractsRequest) String() string {
 func (*ListPartnerContractsRequest) ProtoMessage() {}
 
 func (x *ListPartnerContractsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[52]
+	mi := &file_partner_v1_partner_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4971,7 +5492,7 @@ func (x *ListPartnerContractsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPartnerContractsRequest.ProtoReflect.Descriptor instead.
 func (*ListPartnerContractsRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{52}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *ListPartnerContractsRequest) GetPartnerId() string {
@@ -4998,7 +5519,7 @@ type CreatePartnerContractRequest struct {
 
 func (x *CreatePartnerContractRequest) Reset() {
 	*x = CreatePartnerContractRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[53]
+	mi := &file_partner_v1_partner_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5010,7 +5531,7 @@ func (x *CreatePartnerContractRequest) String() string {
 func (*CreatePartnerContractRequest) ProtoMessage() {}
 
 func (x *CreatePartnerContractRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[53]
+	mi := &file_partner_v1_partner_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5023,7 +5544,7 @@ func (x *CreatePartnerContractRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePartnerContractRequest.ProtoReflect.Descriptor instead.
 func (*CreatePartnerContractRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{53}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *CreatePartnerContractRequest) GetPartnerId() string {
@@ -5051,7 +5572,7 @@ type UpdatePartnerContractRequest struct {
 
 func (x *UpdatePartnerContractRequest) Reset() {
 	*x = UpdatePartnerContractRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[54]
+	mi := &file_partner_v1_partner_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5063,7 +5584,7 @@ func (x *UpdatePartnerContractRequest) String() string {
 func (*UpdatePartnerContractRequest) ProtoMessage() {}
 
 func (x *UpdatePartnerContractRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[54]
+	mi := &file_partner_v1_partner_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5076,7 +5597,7 @@ func (x *UpdatePartnerContractRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePartnerContractRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerContractRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{54}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *UpdatePartnerContractRequest) GetPartnerId() string {
@@ -5113,7 +5634,7 @@ type CreatePartnerContractResponse struct {
 
 func (x *CreatePartnerContractResponse) Reset() {
 	*x = CreatePartnerContractResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[55]
+	mi := &file_partner_v1_partner_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5125,7 +5646,7 @@ func (x *CreatePartnerContractResponse) String() string {
 func (*CreatePartnerContractResponse) ProtoMessage() {}
 
 func (x *CreatePartnerContractResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[55]
+	mi := &file_partner_v1_partner_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5138,7 +5659,7 @@ func (x *CreatePartnerContractResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePartnerContractResponse.ProtoReflect.Descriptor instead.
 func (*CreatePartnerContractResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{55}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *CreatePartnerContractResponse) GetSuccess() bool {
@@ -5189,7 +5710,7 @@ type UpdatePartnerContractResponse struct {
 
 func (x *UpdatePartnerContractResponse) Reset() {
 	*x = UpdatePartnerContractResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[56]
+	mi := &file_partner_v1_partner_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5201,7 +5722,7 @@ func (x *UpdatePartnerContractResponse) String() string {
 func (*UpdatePartnerContractResponse) ProtoMessage() {}
 
 func (x *UpdatePartnerContractResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[56]
+	mi := &file_partner_v1_partner_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5214,7 +5735,7 @@ func (x *UpdatePartnerContractResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePartnerContractResponse.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerContractResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{56}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *UpdatePartnerContractResponse) GetSuccess() bool {
@@ -5265,7 +5786,7 @@ type ListPartnerContractsResponse struct {
 
 func (x *ListPartnerContractsResponse) Reset() {
 	*x = ListPartnerContractsResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[57]
+	mi := &file_partner_v1_partner_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5277,7 +5798,7 @@ func (x *ListPartnerContractsResponse) String() string {
 func (*ListPartnerContractsResponse) ProtoMessage() {}
 
 func (x *ListPartnerContractsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[57]
+	mi := &file_partner_v1_partner_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5290,7 +5811,7 @@ func (x *ListPartnerContractsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPartnerContractsResponse.ProtoReflect.Descriptor instead.
 func (*ListPartnerContractsResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{57}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *ListPartnerContractsResponse) GetSuccess() bool {
@@ -5343,7 +5864,7 @@ type PartnerSettlementRule struct {
 
 func (x *PartnerSettlementRule) Reset() {
 	*x = PartnerSettlementRule{}
-	mi := &file_partner_v1_partner_proto_msgTypes[58]
+	mi := &file_partner_v1_partner_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5355,7 +5876,7 @@ func (x *PartnerSettlementRule) String() string {
 func (*PartnerSettlementRule) ProtoMessage() {}
 
 func (x *PartnerSettlementRule) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[58]
+	mi := &file_partner_v1_partner_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5368,7 +5889,7 @@ func (x *PartnerSettlementRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerSettlementRule.ProtoReflect.Descriptor instead.
 func (*PartnerSettlementRule) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{58}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *PartnerSettlementRule) GetId() string {
@@ -5431,7 +5952,7 @@ type PartnerSettlementRuleInput struct {
 
 func (x *PartnerSettlementRuleInput) Reset() {
 	*x = PartnerSettlementRuleInput{}
-	mi := &file_partner_v1_partner_proto_msgTypes[59]
+	mi := &file_partner_v1_partner_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5443,7 +5964,7 @@ func (x *PartnerSettlementRuleInput) String() string {
 func (*PartnerSettlementRuleInput) ProtoMessage() {}
 
 func (x *PartnerSettlementRuleInput) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[59]
+	mi := &file_partner_v1_partner_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5456,7 +5977,7 @@ func (x *PartnerSettlementRuleInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerSettlementRuleInput.ProtoReflect.Descriptor instead.
 func (*PartnerSettlementRuleInput) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{59}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *PartnerSettlementRuleInput) GetCreditLimitMinor() int64 {
@@ -5490,7 +6011,7 @@ type ListPartnerSettlementRulesRequest struct {
 
 func (x *ListPartnerSettlementRulesRequest) Reset() {
 	*x = ListPartnerSettlementRulesRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[60]
+	mi := &file_partner_v1_partner_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5502,7 +6023,7 @@ func (x *ListPartnerSettlementRulesRequest) String() string {
 func (*ListPartnerSettlementRulesRequest) ProtoMessage() {}
 
 func (x *ListPartnerSettlementRulesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[60]
+	mi := &file_partner_v1_partner_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5515,7 +6036,7 @@ func (x *ListPartnerSettlementRulesRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ListPartnerSettlementRulesRequest.ProtoReflect.Descriptor instead.
 func (*ListPartnerSettlementRulesRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{60}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *ListPartnerSettlementRulesRequest) GetPartnerId() string {
@@ -5543,7 +6064,7 @@ type CreatePartnerSettlementRuleRequest struct {
 
 func (x *CreatePartnerSettlementRuleRequest) Reset() {
 	*x = CreatePartnerSettlementRuleRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[61]
+	mi := &file_partner_v1_partner_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5555,7 +6076,7 @@ func (x *CreatePartnerSettlementRuleRequest) String() string {
 func (*CreatePartnerSettlementRuleRequest) ProtoMessage() {}
 
 func (x *CreatePartnerSettlementRuleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[61]
+	mi := &file_partner_v1_partner_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5568,7 +6089,7 @@ func (x *CreatePartnerSettlementRuleRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use CreatePartnerSettlementRuleRequest.ProtoReflect.Descriptor instead.
 func (*CreatePartnerSettlementRuleRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{61}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *CreatePartnerSettlementRuleRequest) GetPartnerId() string {
@@ -5604,7 +6125,7 @@ type UpdatePartnerSettlementRuleRequest struct {
 
 func (x *UpdatePartnerSettlementRuleRequest) Reset() {
 	*x = UpdatePartnerSettlementRuleRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[62]
+	mi := &file_partner_v1_partner_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5616,7 +6137,7 @@ func (x *UpdatePartnerSettlementRuleRequest) String() string {
 func (*UpdatePartnerSettlementRuleRequest) ProtoMessage() {}
 
 func (x *UpdatePartnerSettlementRuleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[62]
+	mi := &file_partner_v1_partner_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5629,7 +6150,7 @@ func (x *UpdatePartnerSettlementRuleRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use UpdatePartnerSettlementRuleRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerSettlementRuleRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{62}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *UpdatePartnerSettlementRuleRequest) GetPartnerId() string {
@@ -5673,7 +6194,7 @@ type CreatePartnerSettlementRuleResponse struct {
 
 func (x *CreatePartnerSettlementRuleResponse) Reset() {
 	*x = CreatePartnerSettlementRuleResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[63]
+	mi := &file_partner_v1_partner_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5685,7 +6206,7 @@ func (x *CreatePartnerSettlementRuleResponse) String() string {
 func (*CreatePartnerSettlementRuleResponse) ProtoMessage() {}
 
 func (x *CreatePartnerSettlementRuleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[63]
+	mi := &file_partner_v1_partner_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5698,7 +6219,7 @@ func (x *CreatePartnerSettlementRuleResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CreatePartnerSettlementRuleResponse.ProtoReflect.Descriptor instead.
 func (*CreatePartnerSettlementRuleResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{63}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *CreatePartnerSettlementRuleResponse) GetSuccess() bool {
@@ -5749,7 +6270,7 @@ type UpdatePartnerSettlementRuleResponse struct {
 
 func (x *UpdatePartnerSettlementRuleResponse) Reset() {
 	*x = UpdatePartnerSettlementRuleResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[64]
+	mi := &file_partner_v1_partner_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5761,7 +6282,7 @@ func (x *UpdatePartnerSettlementRuleResponse) String() string {
 func (*UpdatePartnerSettlementRuleResponse) ProtoMessage() {}
 
 func (x *UpdatePartnerSettlementRuleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[64]
+	mi := &file_partner_v1_partner_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5774,7 +6295,7 @@ func (x *UpdatePartnerSettlementRuleResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use UpdatePartnerSettlementRuleResponse.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerSettlementRuleResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{64}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *UpdatePartnerSettlementRuleResponse) GetSuccess() bool {
@@ -5825,7 +6346,7 @@ type ListPartnerSettlementRulesResponse struct {
 
 func (x *ListPartnerSettlementRulesResponse) Reset() {
 	*x = ListPartnerSettlementRulesResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[65]
+	mi := &file_partner_v1_partner_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5837,7 +6358,7 @@ func (x *ListPartnerSettlementRulesResponse) String() string {
 func (*ListPartnerSettlementRulesResponse) ProtoMessage() {}
 
 func (x *ListPartnerSettlementRulesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[65]
+	mi := &file_partner_v1_partner_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5850,7 +6371,7 @@ func (x *ListPartnerSettlementRulesResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ListPartnerSettlementRulesResponse.ProtoReflect.Descriptor instead.
 func (*ListPartnerSettlementRulesResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{65}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *ListPartnerSettlementRulesResponse) GetSuccess() bool {
@@ -5907,7 +6428,7 @@ type PartnerAttachment struct {
 
 func (x *PartnerAttachment) Reset() {
 	*x = PartnerAttachment{}
-	mi := &file_partner_v1_partner_proto_msgTypes[66]
+	mi := &file_partner_v1_partner_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5919,7 +6440,7 @@ func (x *PartnerAttachment) String() string {
 func (*PartnerAttachment) ProtoMessage() {}
 
 func (x *PartnerAttachment) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[66]
+	mi := &file_partner_v1_partner_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5932,7 +6453,7 @@ func (x *PartnerAttachment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerAttachment.ProtoReflect.Descriptor instead.
 func (*PartnerAttachment) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{66}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *PartnerAttachment) GetId() string {
@@ -6027,7 +6548,7 @@ type RegisterPartnerAttachmentRequest struct {
 
 func (x *RegisterPartnerAttachmentRequest) Reset() {
 	*x = RegisterPartnerAttachmentRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[67]
+	mi := &file_partner_v1_partner_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6039,7 +6560,7 @@ func (x *RegisterPartnerAttachmentRequest) String() string {
 func (*RegisterPartnerAttachmentRequest) ProtoMessage() {}
 
 func (x *RegisterPartnerAttachmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[67]
+	mi := &file_partner_v1_partner_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6052,7 +6573,7 @@ func (x *RegisterPartnerAttachmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterPartnerAttachmentRequest.ProtoReflect.Descriptor instead.
 func (*RegisterPartnerAttachmentRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{67}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *RegisterPartnerAttachmentRequest) GetPartnerId() string {
@@ -6113,7 +6634,7 @@ type ListPartnerAttachmentsRequest struct {
 
 func (x *ListPartnerAttachmentsRequest) Reset() {
 	*x = ListPartnerAttachmentsRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[68]
+	mi := &file_partner_v1_partner_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6125,7 +6646,7 @@ func (x *ListPartnerAttachmentsRequest) String() string {
 func (*ListPartnerAttachmentsRequest) ProtoMessage() {}
 
 func (x *ListPartnerAttachmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[68]
+	mi := &file_partner_v1_partner_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6138,7 +6659,7 @@ func (x *ListPartnerAttachmentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPartnerAttachmentsRequest.ProtoReflect.Descriptor instead.
 func (*ListPartnerAttachmentsRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{68}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *ListPartnerAttachmentsRequest) GetPartnerId() string {
@@ -6161,7 +6682,7 @@ type RegisterPartnerAttachmentResponse struct {
 
 func (x *RegisterPartnerAttachmentResponse) Reset() {
 	*x = RegisterPartnerAttachmentResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[69]
+	mi := &file_partner_v1_partner_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6173,7 +6694,7 @@ func (x *RegisterPartnerAttachmentResponse) String() string {
 func (*RegisterPartnerAttachmentResponse) ProtoMessage() {}
 
 func (x *RegisterPartnerAttachmentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[69]
+	mi := &file_partner_v1_partner_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6186,7 +6707,7 @@ func (x *RegisterPartnerAttachmentResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use RegisterPartnerAttachmentResponse.ProtoReflect.Descriptor instead.
 func (*RegisterPartnerAttachmentResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{69}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *RegisterPartnerAttachmentResponse) GetSuccess() bool {
@@ -6237,7 +6758,7 @@ type ListPartnerAttachmentsResponse struct {
 
 func (x *ListPartnerAttachmentsResponse) Reset() {
 	*x = ListPartnerAttachmentsResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[70]
+	mi := &file_partner_v1_partner_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6249,7 +6770,7 @@ func (x *ListPartnerAttachmentsResponse) String() string {
 func (*ListPartnerAttachmentsResponse) ProtoMessage() {}
 
 func (x *ListPartnerAttachmentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[70]
+	mi := &file_partner_v1_partner_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6262,7 +6783,7 @@ func (x *ListPartnerAttachmentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPartnerAttachmentsResponse.ProtoReflect.Descriptor instead.
 func (*ListPartnerAttachmentsResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{70}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *ListPartnerAttachmentsResponse) GetSuccess() bool {
@@ -6313,7 +6834,7 @@ type GetPartnerResponse struct {
 
 func (x *GetPartnerResponse) Reset() {
 	*x = GetPartnerResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[71]
+	mi := &file_partner_v1_partner_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6325,7 +6846,7 @@ func (x *GetPartnerResponse) String() string {
 func (*GetPartnerResponse) ProtoMessage() {}
 
 func (x *GetPartnerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[71]
+	mi := &file_partner_v1_partner_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6338,7 +6859,7 @@ func (x *GetPartnerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPartnerResponse.ProtoReflect.Descriptor instead.
 func (*GetPartnerResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{71}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *GetPartnerResponse) GetSuccess() bool {
@@ -6389,7 +6910,7 @@ type CreatePartnerResponse struct {
 
 func (x *CreatePartnerResponse) Reset() {
 	*x = CreatePartnerResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[72]
+	mi := &file_partner_v1_partner_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6401,7 +6922,7 @@ func (x *CreatePartnerResponse) String() string {
 func (*CreatePartnerResponse) ProtoMessage() {}
 
 func (x *CreatePartnerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[72]
+	mi := &file_partner_v1_partner_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6414,7 +6935,7 @@ func (x *CreatePartnerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePartnerResponse.ProtoReflect.Descriptor instead.
 func (*CreatePartnerResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{72}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *CreatePartnerResponse) GetSuccess() bool {
@@ -6465,7 +6986,7 @@ type UpdatePartnerResponse struct {
 
 func (x *UpdatePartnerResponse) Reset() {
 	*x = UpdatePartnerResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[73]
+	mi := &file_partner_v1_partner_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6477,7 +6998,7 @@ func (x *UpdatePartnerResponse) String() string {
 func (*UpdatePartnerResponse) ProtoMessage() {}
 
 func (x *UpdatePartnerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[73]
+	mi := &file_partner_v1_partner_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6490,7 +7011,7 @@ func (x *UpdatePartnerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePartnerResponse.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{73}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *UpdatePartnerResponse) GetSuccess() bool {
@@ -6541,7 +7062,7 @@ type SetPartnerRoleBlacklistResponse struct {
 
 func (x *SetPartnerRoleBlacklistResponse) Reset() {
 	*x = SetPartnerRoleBlacklistResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[74]
+	mi := &file_partner_v1_partner_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6553,7 +7074,7 @@ func (x *SetPartnerRoleBlacklistResponse) String() string {
 func (*SetPartnerRoleBlacklistResponse) ProtoMessage() {}
 
 func (x *SetPartnerRoleBlacklistResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[74]
+	mi := &file_partner_v1_partner_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6566,7 +7087,7 @@ func (x *SetPartnerRoleBlacklistResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetPartnerRoleBlacklistResponse.ProtoReflect.Descriptor instead.
 func (*SetPartnerRoleBlacklistResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{74}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *SetPartnerRoleBlacklistResponse) GetSuccess() bool {
@@ -6620,7 +7141,7 @@ type ListPartnersResponse struct {
 
 func (x *ListPartnersResponse) Reset() {
 	*x = ListPartnersResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[75]
+	mi := &file_partner_v1_partner_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6632,7 +7153,7 @@ func (x *ListPartnersResponse) String() string {
 func (*ListPartnersResponse) ProtoMessage() {}
 
 func (x *ListPartnersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[75]
+	mi := &file_partner_v1_partner_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6645,7 +7166,7 @@ func (x *ListPartnersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPartnersResponse.ProtoReflect.Descriptor instead.
 func (*ListPartnersResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{75}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *ListPartnersResponse) GetSuccess() bool {
@@ -6727,7 +7248,7 @@ type PartnerInvoiceProfile struct {
 
 func (x *PartnerInvoiceProfile) Reset() {
 	*x = PartnerInvoiceProfile{}
-	mi := &file_partner_v1_partner_proto_msgTypes[76]
+	mi := &file_partner_v1_partner_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6739,7 +7260,7 @@ func (x *PartnerInvoiceProfile) String() string {
 func (*PartnerInvoiceProfile) ProtoMessage() {}
 
 func (x *PartnerInvoiceProfile) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[76]
+	mi := &file_partner_v1_partner_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6752,7 +7273,7 @@ func (x *PartnerInvoiceProfile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartnerInvoiceProfile.ProtoReflect.Descriptor instead.
 func (*PartnerInvoiceProfile) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{76}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *PartnerInvoiceProfile) GetId() string {
@@ -6862,7 +7383,7 @@ type ListPartnerInvoiceProfilesRequest struct {
 
 func (x *ListPartnerInvoiceProfilesRequest) Reset() {
 	*x = ListPartnerInvoiceProfilesRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[77]
+	mi := &file_partner_v1_partner_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6874,7 +7395,7 @@ func (x *ListPartnerInvoiceProfilesRequest) String() string {
 func (*ListPartnerInvoiceProfilesRequest) ProtoMessage() {}
 
 func (x *ListPartnerInvoiceProfilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[77]
+	mi := &file_partner_v1_partner_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6887,7 +7408,7 @@ func (x *ListPartnerInvoiceProfilesRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ListPartnerInvoiceProfilesRequest.ProtoReflect.Descriptor instead.
 func (*ListPartnerInvoiceProfilesRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{77}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *ListPartnerInvoiceProfilesRequest) GetPartnerId() string {
@@ -6915,7 +7436,7 @@ type CreatePartnerInvoiceProfileRequest struct {
 
 func (x *CreatePartnerInvoiceProfileRequest) Reset() {
 	*x = CreatePartnerInvoiceProfileRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[78]
+	mi := &file_partner_v1_partner_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6927,7 +7448,7 @@ func (x *CreatePartnerInvoiceProfileRequest) String() string {
 func (*CreatePartnerInvoiceProfileRequest) ProtoMessage() {}
 
 func (x *CreatePartnerInvoiceProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[78]
+	mi := &file_partner_v1_partner_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6940,7 +7461,7 @@ func (x *CreatePartnerInvoiceProfileRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use CreatePartnerInvoiceProfileRequest.ProtoReflect.Descriptor instead.
 func (*CreatePartnerInvoiceProfileRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{78}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *CreatePartnerInvoiceProfileRequest) GetPartnerId() string {
@@ -7027,7 +7548,7 @@ type UpdatePartnerInvoiceProfileRequest struct {
 
 func (x *UpdatePartnerInvoiceProfileRequest) Reset() {
 	*x = UpdatePartnerInvoiceProfileRequest{}
-	mi := &file_partner_v1_partner_proto_msgTypes[79]
+	mi := &file_partner_v1_partner_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7039,7 +7560,7 @@ func (x *UpdatePartnerInvoiceProfileRequest) String() string {
 func (*UpdatePartnerInvoiceProfileRequest) ProtoMessage() {}
 
 func (x *UpdatePartnerInvoiceProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[79]
+	mi := &file_partner_v1_partner_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7052,7 +7573,7 @@ func (x *UpdatePartnerInvoiceProfileRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use UpdatePartnerInvoiceProfileRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerInvoiceProfileRequest) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{79}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *UpdatePartnerInvoiceProfileRequest) GetPartnerId() string {
@@ -7152,7 +7673,7 @@ type ListPartnerInvoiceProfilesResponse struct {
 
 func (x *ListPartnerInvoiceProfilesResponse) Reset() {
 	*x = ListPartnerInvoiceProfilesResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[80]
+	mi := &file_partner_v1_partner_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7164,7 +7685,7 @@ func (x *ListPartnerInvoiceProfilesResponse) String() string {
 func (*ListPartnerInvoiceProfilesResponse) ProtoMessage() {}
 
 func (x *ListPartnerInvoiceProfilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[80]
+	mi := &file_partner_v1_partner_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7177,7 +7698,7 @@ func (x *ListPartnerInvoiceProfilesResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ListPartnerInvoiceProfilesResponse.ProtoReflect.Descriptor instead.
 func (*ListPartnerInvoiceProfilesResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{80}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *ListPartnerInvoiceProfilesResponse) GetSuccess() bool {
@@ -7228,7 +7749,7 @@ type CreatePartnerInvoiceProfileResponse struct {
 
 func (x *CreatePartnerInvoiceProfileResponse) Reset() {
 	*x = CreatePartnerInvoiceProfileResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[81]
+	mi := &file_partner_v1_partner_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7240,7 +7761,7 @@ func (x *CreatePartnerInvoiceProfileResponse) String() string {
 func (*CreatePartnerInvoiceProfileResponse) ProtoMessage() {}
 
 func (x *CreatePartnerInvoiceProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[81]
+	mi := &file_partner_v1_partner_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7253,7 +7774,7 @@ func (x *CreatePartnerInvoiceProfileResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CreatePartnerInvoiceProfileResponse.ProtoReflect.Descriptor instead.
 func (*CreatePartnerInvoiceProfileResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{81}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *CreatePartnerInvoiceProfileResponse) GetSuccess() bool {
@@ -7304,7 +7825,7 @@ type UpdatePartnerInvoiceProfileResponse struct {
 
 func (x *UpdatePartnerInvoiceProfileResponse) Reset() {
 	*x = UpdatePartnerInvoiceProfileResponse{}
-	mi := &file_partner_v1_partner_proto_msgTypes[82]
+	mi := &file_partner_v1_partner_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7316,7 +7837,7 @@ func (x *UpdatePartnerInvoiceProfileResponse) String() string {
 func (*UpdatePartnerInvoiceProfileResponse) ProtoMessage() {}
 
 func (x *UpdatePartnerInvoiceProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_partner_v1_partner_proto_msgTypes[82]
+	mi := &file_partner_v1_partner_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7329,7 +7850,7 @@ func (x *UpdatePartnerInvoiceProfileResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use UpdatePartnerInvoiceProfileResponse.ProtoReflect.Descriptor instead.
 func (*UpdatePartnerInvoiceProfileResponse) Descriptor() ([]byte, []int) {
-	return file_partner_v1_partner_proto_rawDescGZIP(), []int{82}
+	return file_partner_v1_partner_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *UpdatePartnerInvoiceProfileResponse) GetSuccess() bool {
@@ -7539,24 +8060,55 @@ const file_partner_v1_partner_proto_rawDesc = "" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x12'\n" +
 	"\x04data\x18\x04 \x01(\v2\x13.partner.v1.PartnerR\x04data\x12\x19\n" +
-	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\xbf\x04\n" +
+	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\xb5\x05\n" +
 	"\x14UpdatePartnerRequest\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x02R\x02id\x12\"\n" +
 	"\n" +
-	"legal_name\x18\x02 \x01(\tB\x03\xe0A\x02R\tlegalName\x12;\n" +
-	"\x1aunified_social_credit_code\x18\x03 \x01(\tR\x17unifiedSocialCreditCode\x12-\n" +
-	"\x12registered_address\x18\x04 \x01(\tR\x11registeredAddress\x12\x18\n" +
-	"\aenabled\x18\x05 \x01(\bR\aenabled\x122\n" +
-	"\x05roles\x18\x06 \x03(\v2\x1c.partner.v1.PartnerRoleInputR\x05roles\x12;\n" +
+	"legal_name\x18\x02 \x01(\tB\x03\xe0A\x02R\tlegalName\x12@\n" +
+	"\x1aunified_social_credit_code\x18\x03 \x01(\tH\x00R\x17unifiedSocialCreditCode\x88\x01\x01\x122\n" +
+	"\x12registered_address\x18\x04 \x01(\tH\x01R\x11registeredAddress\x88\x01\x01\x12;\n" +
 	"\bcontacts\x18\a \x03(\v2\x1f.partner.v1.PartnerContactInputR\bcontacts\x127\n" +
-	"\aaliases\x18\b \x03(\v2\x1d.partner.v1.PartnerAliasInputR\aaliases\x124\n" +
-	"\aprofile\x18\t \x01(\v2\x1a.partner.v1.PartnerProfileR\aprofile\x12D\n" +
+	"\aaliases\x18\b \x03(\v2\x1d.partner.v1.PartnerAliasInputR\aaliases\x12:\n" +
+	"\aprofile\x18\t \x01(\v2 .partner.v1.PartnerProfileUpdateR\aprofile\x12D\n" +
 	"\vassignments\x18\n" +
 	" \x03(\v2\".partner.v1.PartnerAssignmentInputR\vassignments\x12 \n" +
-	"\tis_casual\x18\v \x01(\bH\x00R\bisCasual\x88\x01\x01\x12\x12\n" +
-	"\x04code\x18\f \x01(\tR\x04codeB\f\n" +
+	"\tis_casual\x18\v \x01(\bH\x02R\bisCasual\x88\x01\x01\x12\x12\n" +
+	"\x04code\x18\f \x01(\tR\x04code\x12`\n" +
+	"\x18customer_settlement_rule\x18\r \x01(\v2&.partner.v1.PartnerSettlementRuleInputR\x16customerSettlementRuleB\x1d\n" +
+	"\x1b_unified_social_credit_codeB\x15\n" +
+	"\x13_registered_addressB\f\n" +
 	"\n" +
-	"_is_casual\"\xe7\x03\n" +
+	"_is_casualJ\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\aenabledR\x05roles\"\x86\x03\n" +
+	"\x14PartnerProfileUpdate\x12\x1c\n" +
+	"\aname_en\x18\x01 \x01(\tH\x00R\x06nameEn\x88\x01\x01\x12\x1d\n" +
+	"\n" +
+	"address_en\x18\x02 \x01(\tR\taddressEn\x12M\n" +
+	"\x10domestic_address\x18\x03 \x01(\v2\".partner.v1.PartnerDomesticAddressR\x0fdomesticAddress\x12-\n" +
+	"\x12development_method\x18\x04 \x01(\tR\x11developmentMethod\x12G\n" +
+	"\x0ecustomer_types\x18\x05 \x01(\v2 .partner.v1.PartnerCustomerTypesR\rcustomerTypes\x12F\n" +
+	"\x0ebusiness_types\x18\x06 \x03(\x0e2\x1f.partner.v1.PartnerBusinessTypeR\rbusinessTypes\x12\x16\n" +
+	"\x06remark\x18\a \x01(\tR\x06remarkB\n" +
+	"\n" +
+	"\b_name_en\"\xa6\x01\n" +
+	"\x16PartnerDomesticAddress\x12#\n" +
+	"\rprovince_code\x18\x01 \x01(\tR\fprovinceCode\x12\x1b\n" +
+	"\tcity_code\x18\x02 \x01(\tR\bcityCode\x12#\n" +
+	"\rdistrict_code\x18\x03 \x01(\tR\fdistrictCode\x12%\n" +
+	"\x0eaddress_detail\x18\x04 \x01(\tR\raddressDetail\"O\n" +
+	"\x14PartnerCustomerTypes\x127\n" +
+	"\x06values\x18\x01 \x03(\x0e2\x1f.partner.v1.PartnerCustomerTypeR\x06values\"i\n" +
+	"\x18SetPartnerEnabledRequest\x12\"\n" +
+	"\n" +
+	"partner_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tpartnerId\x12\x1d\n" +
+	"\aenabled\x18\x02 \x01(\bH\x00R\aenabled\x88\x01\x01B\n" +
+	"\n" +
+	"\b_enabled\"\xa7\x01\n" +
+	"\x19SetPartnerEnabledResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\x12'\n" +
+	"\x04data\x18\x04 \x01(\v2\x13.partner.v1.PartnerR\x04data\x12\x19\n" +
+	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\xe7\x03\n" +
 	"\x16PartnerImportItemInput\x12\x17\n" +
 	"\x04code\x18\x01 \x01(\tB\x03\xe0A\x02R\x04code\x12\"\n" +
 	"\n" +
@@ -7567,11 +8119,12 @@ const file_partner_v1_partner_proto_rawDesc = "" +
 	"\bcontacts\x18\x06 \x03(\v2\x1f.partner.v1.PartnerContactInputR\bcontacts\x127\n" +
 	"\aaliases\x18\a \x03(\v2\x1d.partner.v1.PartnerAliasInputR\aaliases\x124\n" +
 	"\aprofile\x18\b \x01(\v2\x1a.partner.v1.PartnerProfileR\aprofile\x12D\n" +
-	"\vassignments\x18\t \x03(\v2\".partner.v1.PartnerAssignmentInputR\vassignments\"\xab\x01\n" +
+	"\vassignments\x18\t \x03(\v2\".partner.v1.PartnerAssignmentInputR\vassignments\"\xeb\x01\n" +
 	"\x15ImportPartnersRequest\x12\x1b\n" +
 	"\x06source\x18\x01 \x01(\tB\x03\xe0A\x02R\x06source\x126\n" +
 	"\x04mode\x18\x02 \x01(\x0e2\x1d.partner.v1.PartnerImportModeB\x03\xe0A\x02R\x04mode\x12=\n" +
-	"\x05items\x18\x03 \x03(\v2\".partner.v1.PartnerImportItemInputB\x03\xe0A\x02R\x05items\"\xc5\x01\n" +
+	"\x05items\x18\x03 \x03(\v2\".partner.v1.PartnerImportItemInputB\x03\xe0A\x02R\x05items\x12>\n" +
+	"\fdefault_role\x18\x04 \x01(\x0e2\x1b.partner.v1.PartnerRoleTypeR\vdefaultRole\"\xc5\x01\n" +
 	"\x16ImportPartnersResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
@@ -7617,7 +8170,7 @@ const file_partner_v1_partner_proto_rawDesc = "" +
 	"\x0etax_identifier\x18\a \x01(\tR\rtaxIdentifier\"J\n" +
 	"\x1aPartnerShippingTextPayload\x12\x18\n" +
 	"\acontent\x18\x01 \x01(\tR\acontent\x12\x12\n" +
-	"\x04code\x18\x02 \x01(\tR\x04code\"\xdc\x03\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\"\xf4\x03\n" +
 	"\x15PartnerShippingPreset\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -7637,7 +8190,8 @@ const file_partner_v1_partner_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\v \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\f \x01(\tR\tupdatedAtB\t\n" +
+	"updated_at\x18\f \x01(\tR\tupdatedAt\x12\x16\n" +
+	"\x06shared\x18\r \x01(\bR\x06sharedB\t\n" +
 	"\apayload\"\xfe\x02\n" +
 	"\x1aPartnerShippingPresetInput\x12K\n" +
 	"\vpreset_type\x18\x01 \x01(\x0e2%.partner.v1.PartnerShippingPresetTypeB\x03\xe0A\x02R\n" +
@@ -7664,12 +8218,25 @@ const file_partner_v1_partner_proto_rawDesc = "" +
 	"\"CreatePartnerShippingPresetRequest\x12\"\n" +
 	"\n" +
 	"partner_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tpartnerId\x12C\n" +
-	"\x06preset\x18\x02 \x01(\v2&.partner.v1.PartnerShippingPresetInputB\x03\xe0A\x02R\x06preset\"\xa2\x01\n" +
+	"\x06preset\x18\x02 \x01(\v2&.partner.v1.PartnerShippingPresetInputB\x03\xe0A\x02R\x06preset\"\xe6\x01\n" +
 	"\"UpdatePartnerShippingPresetRequest\x12\"\n" +
 	"\n" +
 	"partner_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tpartnerId\x12\x13\n" +
-	"\x02id\x18\x02 \x01(\tB\x03\xe0A\x02R\x02id\x12C\n" +
-	"\x06preset\x18\x03 \x01(\v2&.partner.v1.PartnerShippingPresetInputB\x03\xe0A\x02R\x06preset\"\xbf\x01\n" +
+	"\x02id\x18\x02 \x01(\tB\x03\xe0A\x02R\x02id\x12@\n" +
+	"\x06preset\x18\x03 \x01(\v2&.partner.v1.PartnerShippingPresetInputH\x00R\x06preset\x12\x1f\n" +
+	"\n" +
+	"is_default\x18\x04 \x01(\bH\x00R\tisDefault\x12\x1a\n" +
+	"\aenabled\x18\x05 \x01(\bH\x00R\aenabledB\b\n" +
+	"\x06change\"]\n" +
+	"\"UnlinkPartnerShippingPresetRequest\x12\"\n" +
+	"\n" +
+	"partner_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tpartnerId\x12\x13\n" +
+	"\x02id\x18\x02 \x01(\tB\x03\xe0A\x02R\x02id\"\x88\x01\n" +
+	"#UnlinkPartnerShippingPresetResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\x12\x19\n" +
+	"\btrace_id\x18\x04 \x01(\tR\atraceId\"\xbf\x01\n" +
 	"#CreatePartnerShippingPresetResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +
@@ -8121,7 +8688,7 @@ const file_partner_v1_partner_proto_rawDesc = "" +
 	"\x1fPARTNER_CONTRACT_STATUS_PENDING\x10\x01\x12\"\n" +
 	"\x1ePARTNER_CONTRACT_STATUS_ACTIVE\x10\x02\x12#\n" +
 	"\x1fPARTNER_CONTRACT_STATUS_EXPIRED\x10\x03\x12&\n" +
-	"\"PARTNER_CONTRACT_STATUS_TERMINATED\x10\x042\xe0,\n" +
+	"\"PARTNER_CONTRACT_STATUS_TERMINATED\x10\x042\x850\n" +
 	"\x0ePartnerService\x12\x89\x01\n" +
 	"\n" +
 	"GetPartner\x12\x1d.partner.v1.GetPartnerRequest\x1a\x1e.partner.v1.GetPartnerResponse\"<\x82\xb5\x18\x1b\b\x03\x12\x15business.partner.read \x02\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/partners/{id}\x12\x8a\x01\n" +
@@ -8129,7 +8696,8 @@ const file_partner_v1_partner_proto_rawDesc = "" +
 	"\x1cListPartnerAssignmentOptions\x12/.partner.v1.ListPartnerAssignmentOptionsRequest\x1a0.partner.v1.ListPartnerAssignmentOptionsResponse\"[\x82\xb5\x18-\b\x03\x12'business.partner.assignment_option.read \x02\x82\xd3\xe4\x93\x02$\x12\"/api/v1/partner-assignment-options\x12\xeb\x01\n" +
 	"\x1eSearchPartnerAssignmentOptions\x121.partner.v1.SearchPartnerAssignmentOptionsRequest\x1a2.partner.v1.SearchPartnerAssignmentOptionsResponse\"b\x82\xb5\x18-\b\x03\x12'business.partner.assignment_option.read \x02\x82\xd3\xe4\x93\x02+\x12)/api/v1/partner-assignment-options/search\x12\x92\x01\n" +
 	"\rCreatePartner\x12 .partner.v1.CreatePartnerRequest\x1a!.partner.v1.CreatePartnerResponse\"<\x82\xb5\x18\x1d\b\x03\x12\x17business.partner.create \x02\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/api/v1/partners\x12\x97\x01\n" +
-	"\rUpdatePartner\x12 .partner.v1.UpdatePartnerRequest\x1a!.partner.v1.UpdatePartnerResponse\"A\x82\xb5\x18\x1d\b\x03\x12\x17business.partner.update \x02\x82\xd3\xe4\x93\x02\x1a:\x01*\x1a\x15/api/v1/partners/{id}\x12\xb4\x01\n" +
+	"\rUpdatePartner\x12 .partner.v1.UpdatePartnerRequest\x1a!.partner.v1.UpdatePartnerResponse\"A\x82\xb5\x18\x1d\b\x03\x12\x17business.partner.update \x02\x82\xd3\xe4\x93\x02\x1a:\x01*\x1a\x15/api/v1/partners/{id}\x12\xb3\x01\n" +
+	"\x11SetPartnerEnabled\x12$.partner.v1.SetPartnerEnabledRequest\x1a%.partner.v1.SetPartnerEnabledResponse\"Q\x82\xb5\x18\x1d\b\x03\x12\x17business.partner.update \x02\x82\xd3\xe4\x93\x02*:\x01*\x1a%/api/v1/partners/{partner_id}/enabled\x12\xb4\x01\n" +
 	"\x12UpdatePartnerRoles\x12%.partner.v1.UpdatePartnerRolesRequest\x1a&.partner.v1.UpdatePartnerRolesResponse\"O\x82\xb5\x18\x1d\b\x03\x12\x17business.partner.update \x02\x82\xd3\xe4\x93\x02(:\x01*\x1a#/api/v1/partners/{partner_id}/roles\x12\xd2\x01\n" +
 	"\x1aListPartnerInvoiceProfiles\x12-.partner.v1.ListPartnerInvoiceProfilesRequest\x1a..partner.v1.ListPartnerInvoiceProfilesResponse\"U\x82\xb5\x18\x1b\b\x03\x12\x15business.partner.read \x02\x82\xd3\xe4\x93\x020\x12./api/v1/partners/{partner_id}/invoice-profiles\x12\xda\x01\n" +
 	"\x1bCreatePartnerInvoiceProfile\x12..partner.v1.CreatePartnerInvoiceProfileRequest\x1a/.partner.v1.CreatePartnerInvoiceProfileResponse\"Z\x82\xb5\x18\x1d\b\x03\x12\x17business.partner.update \x02\x82\xd3\xe4\x93\x023:\x01*\"./api/v1/partners/{partner_id}/invoice-profiles\x12\xdf\x01\n" +
@@ -8151,7 +8719,8 @@ const file_partner_v1_partner_proto_rawDesc = "" +
 	"\x1aListPartnerShippingPresets\x12-.partner.v1.ListPartnerShippingPresetsRequest\x1a..partner.v1.ListPartnerShippingPresetsResponse\"e\x82\xb5\x18+\b\x03\x12%business.partner.shipping_preset.read \x02\x82\xd3\xe4\x93\x020\x12./api/v1/partners/{partner_id}/shipping-presets\x12\xc0\x01\n" +
 	"\x14ListPartnerAuditLogs\x12'.partner.v1.ListPartnerAuditLogsRequest\x1a(.partner.v1.ListPartnerAuditLogsResponse\"U\x82\xb5\x18!\b\x03\x12\x1bbusiness.partner.audit.read \x02\x82\xd3\xe4\x93\x02*\x12(/api/v1/partners/{partner_id}/audit-logs\x12\xea\x01\n" +
 	"\x1bCreatePartnerShippingPreset\x12..partner.v1.CreatePartnerShippingPresetRequest\x1a/.partner.v1.CreatePartnerShippingPresetResponse\"j\x82\xb5\x18-\b\x03\x12'business.partner.shipping_preset.create \x02\x82\xd3\xe4\x93\x023:\x01*\"./api/v1/partners/{partner_id}/shipping-presets\x12\xef\x01\n" +
-	"\x1bUpdatePartnerShippingPreset\x12..partner.v1.UpdatePartnerShippingPresetRequest\x1a/.partner.v1.UpdatePartnerShippingPresetResponse\"o\x82\xb5\x18-\b\x03\x12'business.partner.shipping_preset.update \x02\x82\xd3\xe4\x93\x028:\x01*\x1a3/api/v1/partners/{partner_id}/shipping-presets/{id}B<Z:github.com/roncin/roncin-go-admin/server/api/partner/v1;v1b\x06proto3"
+	"\x1bUpdatePartnerShippingPreset\x12..partner.v1.UpdatePartnerShippingPresetRequest\x1a/.partner.v1.UpdatePartnerShippingPresetResponse\"o\x82\xb5\x18-\b\x03\x12'business.partner.shipping_preset.update \x02\x82\xd3\xe4\x93\x028:\x01*\x1a3/api/v1/partners/{partner_id}/shipping-presets/{id}\x12\xec\x01\n" +
+	"\x1bUnlinkPartnerShippingPreset\x12..partner.v1.UnlinkPartnerShippingPresetRequest\x1a/.partner.v1.UnlinkPartnerShippingPresetResponse\"l\x82\xb5\x18-\b\x03\x12'business.partner.shipping_preset.update \x02\x82\xd3\xe4\x93\x025*3/api/v1/partners/{partner_id}/shipping-presets/{id}B<Z:github.com/roncin/roncin-go-admin/server/api/partner/v1;v1b\x06proto3"
 
 var (
 	file_partner_v1_partner_proto_rawDescOnce sync.Once
@@ -8166,7 +8735,7 @@ func file_partner_v1_partner_proto_rawDescGZIP() []byte {
 }
 
 var file_partner_v1_partner_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_partner_v1_partner_proto_msgTypes = make([]protoimpl.MessageInfo, 84)
+var file_partner_v1_partner_proto_msgTypes = make([]protoimpl.MessageInfo, 91)
 var file_partner_v1_partner_proto_goTypes = []any{
 	(PartnerRoleType)(0),                           // 0: partner.v1.PartnerRoleType
 	(PartnerCustomerType)(0),                       // 1: partner.v1.PartnerCustomerType
@@ -8197,73 +8766,80 @@ var file_partner_v1_partner_proto_goTypes = []any{
 	(*UpdatePartnerRolesRequest)(nil),              // 26: partner.v1.UpdatePartnerRolesRequest
 	(*UpdatePartnerRolesResponse)(nil),             // 27: partner.v1.UpdatePartnerRolesResponse
 	(*UpdatePartnerRequest)(nil),                   // 28: partner.v1.UpdatePartnerRequest
-	(*PartnerImportItemInput)(nil),                 // 29: partner.v1.PartnerImportItemInput
-	(*ImportPartnersRequest)(nil),                  // 30: partner.v1.ImportPartnersRequest
-	(*ImportPartnersResponse)(nil),                 // 31: partner.v1.ImportPartnersResponse
-	(*ExportPartnersRequest)(nil),                  // 32: partner.v1.ExportPartnersRequest
-	(*PartnerExportItem)(nil),                      // 33: partner.v1.PartnerExportItem
-	(*ExportPartnersResponse)(nil),                 // 34: partner.v1.ExportPartnersResponse
-	(*PartnerShippingPartyPayload)(nil),            // 35: partner.v1.PartnerShippingPartyPayload
-	(*PartnerShippingTextPayload)(nil),             // 36: partner.v1.PartnerShippingTextPayload
-	(*PartnerShippingPreset)(nil),                  // 37: partner.v1.PartnerShippingPreset
-	(*PartnerShippingPresetInput)(nil),             // 38: partner.v1.PartnerShippingPresetInput
-	(*ListPartnerShippingPresetsRequest)(nil),      // 39: partner.v1.ListPartnerShippingPresetsRequest
-	(*CreatePartnerShippingPresetRequest)(nil),     // 40: partner.v1.CreatePartnerShippingPresetRequest
-	(*UpdatePartnerShippingPresetRequest)(nil),     // 41: partner.v1.UpdatePartnerShippingPresetRequest
-	(*CreatePartnerShippingPresetResponse)(nil),    // 42: partner.v1.CreatePartnerShippingPresetResponse
-	(*UpdatePartnerShippingPresetResponse)(nil),    // 43: partner.v1.UpdatePartnerShippingPresetResponse
-	(*ListPartnerShippingPresetsResponse)(nil),     // 44: partner.v1.ListPartnerShippingPresetsResponse
-	(*PartnerAuditLog)(nil),                        // 45: partner.v1.PartnerAuditLog
-	(*ListPartnerAuditLogsRequest)(nil),            // 46: partner.v1.ListPartnerAuditLogsRequest
-	(*ListPartnerAuditLogsResponse)(nil),           // 47: partner.v1.ListPartnerAuditLogsResponse
-	(*SetPartnerRoleBlacklistRequest)(nil),         // 48: partner.v1.SetPartnerRoleBlacklistRequest
-	(*PartnerAccount)(nil),                         // 49: partner.v1.PartnerAccount
-	(*PartnerAccountInput)(nil),                    // 50: partner.v1.PartnerAccountInput
-	(*ListPartnerAccountsRequest)(nil),             // 51: partner.v1.ListPartnerAccountsRequest
-	(*CreatePartnerAccountRequest)(nil),            // 52: partner.v1.CreatePartnerAccountRequest
-	(*UpdatePartnerAccountRequest)(nil),            // 53: partner.v1.UpdatePartnerAccountRequest
-	(*CreatePartnerAccountResponse)(nil),           // 54: partner.v1.CreatePartnerAccountResponse
-	(*UpdatePartnerAccountResponse)(nil),           // 55: partner.v1.UpdatePartnerAccountResponse
-	(*ListPartnerAccountsResponse)(nil),            // 56: partner.v1.ListPartnerAccountsResponse
-	(*PartnerContract)(nil),                        // 57: partner.v1.PartnerContract
-	(*CreatePartnerContractInput)(nil),             // 58: partner.v1.CreatePartnerContractInput
-	(*UpdatePartnerContractInput)(nil),             // 59: partner.v1.UpdatePartnerContractInput
-	(*ListPartnerContractsRequest)(nil),            // 60: partner.v1.ListPartnerContractsRequest
-	(*CreatePartnerContractRequest)(nil),           // 61: partner.v1.CreatePartnerContractRequest
-	(*UpdatePartnerContractRequest)(nil),           // 62: partner.v1.UpdatePartnerContractRequest
-	(*CreatePartnerContractResponse)(nil),          // 63: partner.v1.CreatePartnerContractResponse
-	(*UpdatePartnerContractResponse)(nil),          // 64: partner.v1.UpdatePartnerContractResponse
-	(*ListPartnerContractsResponse)(nil),           // 65: partner.v1.ListPartnerContractsResponse
-	(*PartnerSettlementRule)(nil),                  // 66: partner.v1.PartnerSettlementRule
-	(*PartnerSettlementRuleInput)(nil),             // 67: partner.v1.PartnerSettlementRuleInput
-	(*ListPartnerSettlementRulesRequest)(nil),      // 68: partner.v1.ListPartnerSettlementRulesRequest
-	(*CreatePartnerSettlementRuleRequest)(nil),     // 69: partner.v1.CreatePartnerSettlementRuleRequest
-	(*UpdatePartnerSettlementRuleRequest)(nil),     // 70: partner.v1.UpdatePartnerSettlementRuleRequest
-	(*CreatePartnerSettlementRuleResponse)(nil),    // 71: partner.v1.CreatePartnerSettlementRuleResponse
-	(*UpdatePartnerSettlementRuleResponse)(nil),    // 72: partner.v1.UpdatePartnerSettlementRuleResponse
-	(*ListPartnerSettlementRulesResponse)(nil),     // 73: partner.v1.ListPartnerSettlementRulesResponse
-	(*PartnerAttachment)(nil),                      // 74: partner.v1.PartnerAttachment
-	(*RegisterPartnerAttachmentRequest)(nil),       // 75: partner.v1.RegisterPartnerAttachmentRequest
-	(*ListPartnerAttachmentsRequest)(nil),          // 76: partner.v1.ListPartnerAttachmentsRequest
-	(*RegisterPartnerAttachmentResponse)(nil),      // 77: partner.v1.RegisterPartnerAttachmentResponse
-	(*ListPartnerAttachmentsResponse)(nil),         // 78: partner.v1.ListPartnerAttachmentsResponse
-	(*GetPartnerResponse)(nil),                     // 79: partner.v1.GetPartnerResponse
-	(*CreatePartnerResponse)(nil),                  // 80: partner.v1.CreatePartnerResponse
-	(*UpdatePartnerResponse)(nil),                  // 81: partner.v1.UpdatePartnerResponse
-	(*SetPartnerRoleBlacklistResponse)(nil),        // 82: partner.v1.SetPartnerRoleBlacklistResponse
-	(*ListPartnersResponse)(nil),                   // 83: partner.v1.ListPartnersResponse
-	(*PartnerInvoiceProfile)(nil),                  // 84: partner.v1.PartnerInvoiceProfile
-	(*ListPartnerInvoiceProfilesRequest)(nil),      // 85: partner.v1.ListPartnerInvoiceProfilesRequest
-	(*CreatePartnerInvoiceProfileRequest)(nil),     // 86: partner.v1.CreatePartnerInvoiceProfileRequest
-	(*UpdatePartnerInvoiceProfileRequest)(nil),     // 87: partner.v1.UpdatePartnerInvoiceProfileRequest
-	(*ListPartnerInvoiceProfilesResponse)(nil),     // 88: partner.v1.ListPartnerInvoiceProfilesResponse
-	(*CreatePartnerInvoiceProfileResponse)(nil),    // 89: partner.v1.CreatePartnerInvoiceProfileResponse
-	(*UpdatePartnerInvoiceProfileResponse)(nil),    // 90: partner.v1.UpdatePartnerInvoiceProfileResponse
-	nil, // 91: partner.v1.PartnerAuditLog.DetailsEntry
+	(*PartnerProfileUpdate)(nil),                   // 29: partner.v1.PartnerProfileUpdate
+	(*PartnerDomesticAddress)(nil),                 // 30: partner.v1.PartnerDomesticAddress
+	(*PartnerCustomerTypes)(nil),                   // 31: partner.v1.PartnerCustomerTypes
+	(*SetPartnerEnabledRequest)(nil),               // 32: partner.v1.SetPartnerEnabledRequest
+	(*SetPartnerEnabledResponse)(nil),              // 33: partner.v1.SetPartnerEnabledResponse
+	(*PartnerImportItemInput)(nil),                 // 34: partner.v1.PartnerImportItemInput
+	(*ImportPartnersRequest)(nil),                  // 35: partner.v1.ImportPartnersRequest
+	(*ImportPartnersResponse)(nil),                 // 36: partner.v1.ImportPartnersResponse
+	(*ExportPartnersRequest)(nil),                  // 37: partner.v1.ExportPartnersRequest
+	(*PartnerExportItem)(nil),                      // 38: partner.v1.PartnerExportItem
+	(*ExportPartnersResponse)(nil),                 // 39: partner.v1.ExportPartnersResponse
+	(*PartnerShippingPartyPayload)(nil),            // 40: partner.v1.PartnerShippingPartyPayload
+	(*PartnerShippingTextPayload)(nil),             // 41: partner.v1.PartnerShippingTextPayload
+	(*PartnerShippingPreset)(nil),                  // 42: partner.v1.PartnerShippingPreset
+	(*PartnerShippingPresetInput)(nil),             // 43: partner.v1.PartnerShippingPresetInput
+	(*ListPartnerShippingPresetsRequest)(nil),      // 44: partner.v1.ListPartnerShippingPresetsRequest
+	(*CreatePartnerShippingPresetRequest)(nil),     // 45: partner.v1.CreatePartnerShippingPresetRequest
+	(*UpdatePartnerShippingPresetRequest)(nil),     // 46: partner.v1.UpdatePartnerShippingPresetRequest
+	(*UnlinkPartnerShippingPresetRequest)(nil),     // 47: partner.v1.UnlinkPartnerShippingPresetRequest
+	(*UnlinkPartnerShippingPresetResponse)(nil),    // 48: partner.v1.UnlinkPartnerShippingPresetResponse
+	(*CreatePartnerShippingPresetResponse)(nil),    // 49: partner.v1.CreatePartnerShippingPresetResponse
+	(*UpdatePartnerShippingPresetResponse)(nil),    // 50: partner.v1.UpdatePartnerShippingPresetResponse
+	(*ListPartnerShippingPresetsResponse)(nil),     // 51: partner.v1.ListPartnerShippingPresetsResponse
+	(*PartnerAuditLog)(nil),                        // 52: partner.v1.PartnerAuditLog
+	(*ListPartnerAuditLogsRequest)(nil),            // 53: partner.v1.ListPartnerAuditLogsRequest
+	(*ListPartnerAuditLogsResponse)(nil),           // 54: partner.v1.ListPartnerAuditLogsResponse
+	(*SetPartnerRoleBlacklistRequest)(nil),         // 55: partner.v1.SetPartnerRoleBlacklistRequest
+	(*PartnerAccount)(nil),                         // 56: partner.v1.PartnerAccount
+	(*PartnerAccountInput)(nil),                    // 57: partner.v1.PartnerAccountInput
+	(*ListPartnerAccountsRequest)(nil),             // 58: partner.v1.ListPartnerAccountsRequest
+	(*CreatePartnerAccountRequest)(nil),            // 59: partner.v1.CreatePartnerAccountRequest
+	(*UpdatePartnerAccountRequest)(nil),            // 60: partner.v1.UpdatePartnerAccountRequest
+	(*CreatePartnerAccountResponse)(nil),           // 61: partner.v1.CreatePartnerAccountResponse
+	(*UpdatePartnerAccountResponse)(nil),           // 62: partner.v1.UpdatePartnerAccountResponse
+	(*ListPartnerAccountsResponse)(nil),            // 63: partner.v1.ListPartnerAccountsResponse
+	(*PartnerContract)(nil),                        // 64: partner.v1.PartnerContract
+	(*CreatePartnerContractInput)(nil),             // 65: partner.v1.CreatePartnerContractInput
+	(*UpdatePartnerContractInput)(nil),             // 66: partner.v1.UpdatePartnerContractInput
+	(*ListPartnerContractsRequest)(nil),            // 67: partner.v1.ListPartnerContractsRequest
+	(*CreatePartnerContractRequest)(nil),           // 68: partner.v1.CreatePartnerContractRequest
+	(*UpdatePartnerContractRequest)(nil),           // 69: partner.v1.UpdatePartnerContractRequest
+	(*CreatePartnerContractResponse)(nil),          // 70: partner.v1.CreatePartnerContractResponse
+	(*UpdatePartnerContractResponse)(nil),          // 71: partner.v1.UpdatePartnerContractResponse
+	(*ListPartnerContractsResponse)(nil),           // 72: partner.v1.ListPartnerContractsResponse
+	(*PartnerSettlementRule)(nil),                  // 73: partner.v1.PartnerSettlementRule
+	(*PartnerSettlementRuleInput)(nil),             // 74: partner.v1.PartnerSettlementRuleInput
+	(*ListPartnerSettlementRulesRequest)(nil),      // 75: partner.v1.ListPartnerSettlementRulesRequest
+	(*CreatePartnerSettlementRuleRequest)(nil),     // 76: partner.v1.CreatePartnerSettlementRuleRequest
+	(*UpdatePartnerSettlementRuleRequest)(nil),     // 77: partner.v1.UpdatePartnerSettlementRuleRequest
+	(*CreatePartnerSettlementRuleResponse)(nil),    // 78: partner.v1.CreatePartnerSettlementRuleResponse
+	(*UpdatePartnerSettlementRuleResponse)(nil),    // 79: partner.v1.UpdatePartnerSettlementRuleResponse
+	(*ListPartnerSettlementRulesResponse)(nil),     // 80: partner.v1.ListPartnerSettlementRulesResponse
+	(*PartnerAttachment)(nil),                      // 81: partner.v1.PartnerAttachment
+	(*RegisterPartnerAttachmentRequest)(nil),       // 82: partner.v1.RegisterPartnerAttachmentRequest
+	(*ListPartnerAttachmentsRequest)(nil),          // 83: partner.v1.ListPartnerAttachmentsRequest
+	(*RegisterPartnerAttachmentResponse)(nil),      // 84: partner.v1.RegisterPartnerAttachmentResponse
+	(*ListPartnerAttachmentsResponse)(nil),         // 85: partner.v1.ListPartnerAttachmentsResponse
+	(*GetPartnerResponse)(nil),                     // 86: partner.v1.GetPartnerResponse
+	(*CreatePartnerResponse)(nil),                  // 87: partner.v1.CreatePartnerResponse
+	(*UpdatePartnerResponse)(nil),                  // 88: partner.v1.UpdatePartnerResponse
+	(*SetPartnerRoleBlacklistResponse)(nil),        // 89: partner.v1.SetPartnerRoleBlacklistResponse
+	(*ListPartnersResponse)(nil),                   // 90: partner.v1.ListPartnersResponse
+	(*PartnerInvoiceProfile)(nil),                  // 91: partner.v1.PartnerInvoiceProfile
+	(*ListPartnerInvoiceProfilesRequest)(nil),      // 92: partner.v1.ListPartnerInvoiceProfilesRequest
+	(*CreatePartnerInvoiceProfileRequest)(nil),     // 93: partner.v1.CreatePartnerInvoiceProfileRequest
+	(*UpdatePartnerInvoiceProfileRequest)(nil),     // 94: partner.v1.UpdatePartnerInvoiceProfileRequest
+	(*ListPartnerInvoiceProfilesResponse)(nil),     // 95: partner.v1.ListPartnerInvoiceProfilesResponse
+	(*CreatePartnerInvoiceProfileResponse)(nil),    // 96: partner.v1.CreatePartnerInvoiceProfileResponse
+	(*UpdatePartnerInvoiceProfileResponse)(nil),    // 97: partner.v1.UpdatePartnerInvoiceProfileResponse
+	nil, // 98: partner.v1.PartnerAuditLog.DetailsEntry
 }
 var file_partner_v1_partner_proto_depIdxs = []int32{
 	0,   // 0: partner.v1.PartnerRole.type:type_name -> partner.v1.PartnerRoleType
-	66,  // 1: partner.v1.PartnerRole.settlement_rule:type_name -> partner.v1.PartnerSettlementRule
+	73,  // 1: partner.v1.PartnerRole.settlement_rule:type_name -> partner.v1.PartnerSettlementRule
 	1,   // 2: partner.v1.PartnerProfile.customer_types:type_name -> partner.v1.PartnerCustomerType
 	2,   // 3: partner.v1.PartnerProfile.business_types:type_name -> partner.v1.PartnerBusinessType
 	3,   // 4: partner.v1.PartnerAssignment.role:type_name -> partner.v1.PartnerAssignmentRole
@@ -8276,7 +8852,7 @@ var file_partner_v1_partner_proto_depIdxs = []int32{
 	11,  // 11: partner.v1.Partner.profile:type_name -> partner.v1.PartnerProfile
 	12,  // 12: partner.v1.Partner.assignments:type_name -> partner.v1.PartnerAssignment
 	0,   // 13: partner.v1.PartnerRoleInput.type:type_name -> partner.v1.PartnerRoleType
-	67,  // 14: partner.v1.PartnerRoleInput.settlement_rule:type_name -> partner.v1.PartnerSettlementRuleInput
+	74,  // 14: partner.v1.PartnerRoleInput.settlement_rule:type_name -> partner.v1.PartnerSettlementRuleInput
 	0,   // 15: partner.v1.ListPartnersRequest.role:type_name -> partner.v1.PartnerRoleType
 	20,  // 16: partner.v1.CreatePartnerRequest.roles:type_name -> partner.v1.PartnerRoleInput
 	21,  // 17: partner.v1.CreatePartnerRequest.contacts:type_name -> partner.v1.PartnerContactInput
@@ -8285,134 +8861,144 @@ var file_partner_v1_partner_proto_depIdxs = []int32{
 	13,  // 20: partner.v1.CreatePartnerRequest.assignments:type_name -> partner.v1.PartnerAssignmentInput
 	0,   // 21: partner.v1.UpdatePartnerRolesRequest.role_types:type_name -> partner.v1.PartnerRoleType
 	19,  // 22: partner.v1.UpdatePartnerRolesResponse.data:type_name -> partner.v1.Partner
-	20,  // 23: partner.v1.UpdatePartnerRequest.roles:type_name -> partner.v1.PartnerRoleInput
-	21,  // 24: partner.v1.UpdatePartnerRequest.contacts:type_name -> partner.v1.PartnerContactInput
-	22,  // 25: partner.v1.UpdatePartnerRequest.aliases:type_name -> partner.v1.PartnerAliasInput
-	11,  // 26: partner.v1.UpdatePartnerRequest.profile:type_name -> partner.v1.PartnerProfile
-	13,  // 27: partner.v1.UpdatePartnerRequest.assignments:type_name -> partner.v1.PartnerAssignmentInput
-	20,  // 28: partner.v1.PartnerImportItemInput.roles:type_name -> partner.v1.PartnerRoleInput
-	21,  // 29: partner.v1.PartnerImportItemInput.contacts:type_name -> partner.v1.PartnerContactInput
-	22,  // 30: partner.v1.PartnerImportItemInput.aliases:type_name -> partner.v1.PartnerAliasInput
-	11,  // 31: partner.v1.PartnerImportItemInput.profile:type_name -> partner.v1.PartnerProfile
-	13,  // 32: partner.v1.PartnerImportItemInput.assignments:type_name -> partner.v1.PartnerAssignmentInput
-	4,   // 33: partner.v1.ImportPartnersRequest.mode:type_name -> partner.v1.PartnerImportMode
-	29,  // 34: partner.v1.ImportPartnersRequest.items:type_name -> partner.v1.PartnerImportItemInput
-	0,   // 35: partner.v1.ExportPartnersRequest.role:type_name -> partner.v1.PartnerRoleType
-	8,   // 36: partner.v1.PartnerExportItem.roles:type_name -> partner.v1.PartnerRole
-	9,   // 37: partner.v1.PartnerExportItem.contacts:type_name -> partner.v1.PartnerContact
-	33,  // 38: partner.v1.ExportPartnersResponse.data:type_name -> partner.v1.PartnerExportItem
-	5,   // 39: partner.v1.PartnerShippingPreset.preset_type:type_name -> partner.v1.PartnerShippingPresetType
-	35,  // 40: partner.v1.PartnerShippingPreset.party:type_name -> partner.v1.PartnerShippingPartyPayload
-	36,  // 41: partner.v1.PartnerShippingPreset.text:type_name -> partner.v1.PartnerShippingTextPayload
-	5,   // 42: partner.v1.PartnerShippingPresetInput.preset_type:type_name -> partner.v1.PartnerShippingPresetType
-	35,  // 43: partner.v1.PartnerShippingPresetInput.party:type_name -> partner.v1.PartnerShippingPartyPayload
-	36,  // 44: partner.v1.PartnerShippingPresetInput.text:type_name -> partner.v1.PartnerShippingTextPayload
-	5,   // 45: partner.v1.ListPartnerShippingPresetsRequest.preset_type:type_name -> partner.v1.PartnerShippingPresetType
-	38,  // 46: partner.v1.CreatePartnerShippingPresetRequest.preset:type_name -> partner.v1.PartnerShippingPresetInput
-	38,  // 47: partner.v1.UpdatePartnerShippingPresetRequest.preset:type_name -> partner.v1.PartnerShippingPresetInput
-	37,  // 48: partner.v1.CreatePartnerShippingPresetResponse.data:type_name -> partner.v1.PartnerShippingPreset
-	37,  // 49: partner.v1.UpdatePartnerShippingPresetResponse.data:type_name -> partner.v1.PartnerShippingPreset
-	37,  // 50: partner.v1.ListPartnerShippingPresetsResponse.data:type_name -> partner.v1.PartnerShippingPreset
-	91,  // 51: partner.v1.PartnerAuditLog.details:type_name -> partner.v1.PartnerAuditLog.DetailsEntry
-	45,  // 52: partner.v1.ListPartnerAuditLogsResponse.data:type_name -> partner.v1.PartnerAuditLog
-	0,   // 53: partner.v1.SetPartnerRoleBlacklistRequest.role_type:type_name -> partner.v1.PartnerRoleType
-	6,   // 54: partner.v1.PartnerAccount.usage:type_name -> partner.v1.PartnerAccountUsage
-	6,   // 55: partner.v1.PartnerAccountInput.usage:type_name -> partner.v1.PartnerAccountUsage
-	6,   // 56: partner.v1.ListPartnerAccountsRequest.usage:type_name -> partner.v1.PartnerAccountUsage
-	50,  // 57: partner.v1.CreatePartnerAccountRequest.account:type_name -> partner.v1.PartnerAccountInput
-	50,  // 58: partner.v1.UpdatePartnerAccountRequest.account:type_name -> partner.v1.PartnerAccountInput
-	49,  // 59: partner.v1.CreatePartnerAccountResponse.data:type_name -> partner.v1.PartnerAccount
-	49,  // 60: partner.v1.UpdatePartnerAccountResponse.data:type_name -> partner.v1.PartnerAccount
-	49,  // 61: partner.v1.ListPartnerAccountsResponse.data:type_name -> partner.v1.PartnerAccount
-	7,   // 62: partner.v1.PartnerContract.status:type_name -> partner.v1.PartnerContractStatus
-	7,   // 63: partner.v1.PartnerContract.allowed_statuses:type_name -> partner.v1.PartnerContractStatus
-	7,   // 64: partner.v1.CreatePartnerContractInput.status:type_name -> partner.v1.PartnerContractStatus
-	7,   // 65: partner.v1.UpdatePartnerContractInput.status:type_name -> partner.v1.PartnerContractStatus
-	7,   // 66: partner.v1.ListPartnerContractsRequest.status:type_name -> partner.v1.PartnerContractStatus
-	58,  // 67: partner.v1.CreatePartnerContractRequest.contract:type_name -> partner.v1.CreatePartnerContractInput
-	59,  // 68: partner.v1.UpdatePartnerContractRequest.contract:type_name -> partner.v1.UpdatePartnerContractInput
-	57,  // 69: partner.v1.CreatePartnerContractResponse.data:type_name -> partner.v1.PartnerContract
-	57,  // 70: partner.v1.UpdatePartnerContractResponse.data:type_name -> partner.v1.PartnerContract
-	57,  // 71: partner.v1.ListPartnerContractsResponse.data:type_name -> partner.v1.PartnerContract
-	0,   // 72: partner.v1.ListPartnerSettlementRulesRequest.role_type:type_name -> partner.v1.PartnerRoleType
-	0,   // 73: partner.v1.CreatePartnerSettlementRuleRequest.role_type:type_name -> partner.v1.PartnerRoleType
-	67,  // 74: partner.v1.CreatePartnerSettlementRuleRequest.rule:type_name -> partner.v1.PartnerSettlementRuleInput
-	0,   // 75: partner.v1.UpdatePartnerSettlementRuleRequest.role_type:type_name -> partner.v1.PartnerRoleType
-	67,  // 76: partner.v1.UpdatePartnerSettlementRuleRequest.rule:type_name -> partner.v1.PartnerSettlementRuleInput
-	66,  // 77: partner.v1.CreatePartnerSettlementRuleResponse.data:type_name -> partner.v1.PartnerSettlementRule
-	66,  // 78: partner.v1.UpdatePartnerSettlementRuleResponse.data:type_name -> partner.v1.PartnerSettlementRule
-	66,  // 79: partner.v1.ListPartnerSettlementRulesResponse.data:type_name -> partner.v1.PartnerSettlementRule
-	74,  // 80: partner.v1.RegisterPartnerAttachmentResponse.data:type_name -> partner.v1.PartnerAttachment
-	74,  // 81: partner.v1.ListPartnerAttachmentsResponse.data:type_name -> partner.v1.PartnerAttachment
-	19,  // 82: partner.v1.GetPartnerResponse.data:type_name -> partner.v1.Partner
-	19,  // 83: partner.v1.CreatePartnerResponse.data:type_name -> partner.v1.Partner
-	19,  // 84: partner.v1.UpdatePartnerResponse.data:type_name -> partner.v1.Partner
-	19,  // 85: partner.v1.SetPartnerRoleBlacklistResponse.data:type_name -> partner.v1.Partner
-	19,  // 86: partner.v1.ListPartnersResponse.data:type_name -> partner.v1.Partner
-	84,  // 87: partner.v1.ListPartnerInvoiceProfilesResponse.data:type_name -> partner.v1.PartnerInvoiceProfile
-	84,  // 88: partner.v1.CreatePartnerInvoiceProfileResponse.data:type_name -> partner.v1.PartnerInvoiceProfile
-	84,  // 89: partner.v1.UpdatePartnerInvoiceProfileResponse.data:type_name -> partner.v1.PartnerInvoiceProfile
-	23,  // 90: partner.v1.PartnerService.GetPartner:input_type -> partner.v1.GetPartnerRequest
-	24,  // 91: partner.v1.PartnerService.ListPartners:input_type -> partner.v1.ListPartnersRequest
-	15,  // 92: partner.v1.PartnerService.ListPartnerAssignmentOptions:input_type -> partner.v1.ListPartnerAssignmentOptionsRequest
-	16,  // 93: partner.v1.PartnerService.SearchPartnerAssignmentOptions:input_type -> partner.v1.SearchPartnerAssignmentOptionsRequest
-	25,  // 94: partner.v1.PartnerService.CreatePartner:input_type -> partner.v1.CreatePartnerRequest
-	28,  // 95: partner.v1.PartnerService.UpdatePartner:input_type -> partner.v1.UpdatePartnerRequest
-	26,  // 96: partner.v1.PartnerService.UpdatePartnerRoles:input_type -> partner.v1.UpdatePartnerRolesRequest
-	85,  // 97: partner.v1.PartnerService.ListPartnerInvoiceProfiles:input_type -> partner.v1.ListPartnerInvoiceProfilesRequest
-	86,  // 98: partner.v1.PartnerService.CreatePartnerInvoiceProfile:input_type -> partner.v1.CreatePartnerInvoiceProfileRequest
-	87,  // 99: partner.v1.PartnerService.UpdatePartnerInvoiceProfile:input_type -> partner.v1.UpdatePartnerInvoiceProfileRequest
-	48,  // 100: partner.v1.PartnerService.SetPartnerRoleBlacklist:input_type -> partner.v1.SetPartnerRoleBlacklistRequest
-	51,  // 101: partner.v1.PartnerService.ListPartnerAccounts:input_type -> partner.v1.ListPartnerAccountsRequest
-	52,  // 102: partner.v1.PartnerService.CreatePartnerAccount:input_type -> partner.v1.CreatePartnerAccountRequest
-	53,  // 103: partner.v1.PartnerService.UpdatePartnerAccount:input_type -> partner.v1.UpdatePartnerAccountRequest
-	60,  // 104: partner.v1.PartnerService.ListPartnerContracts:input_type -> partner.v1.ListPartnerContractsRequest
-	61,  // 105: partner.v1.PartnerService.CreatePartnerContract:input_type -> partner.v1.CreatePartnerContractRequest
-	62,  // 106: partner.v1.PartnerService.UpdatePartnerContract:input_type -> partner.v1.UpdatePartnerContractRequest
-	68,  // 107: partner.v1.PartnerService.ListPartnerSettlementRules:input_type -> partner.v1.ListPartnerSettlementRulesRequest
-	69,  // 108: partner.v1.PartnerService.CreatePartnerSettlementRule:input_type -> partner.v1.CreatePartnerSettlementRuleRequest
-	70,  // 109: partner.v1.PartnerService.UpdatePartnerSettlementRule:input_type -> partner.v1.UpdatePartnerSettlementRuleRequest
-	76,  // 110: partner.v1.PartnerService.ListPartnerAttachments:input_type -> partner.v1.ListPartnerAttachmentsRequest
-	75,  // 111: partner.v1.PartnerService.RegisterPartnerAttachment:input_type -> partner.v1.RegisterPartnerAttachmentRequest
-	30,  // 112: partner.v1.PartnerService.ImportPartners:input_type -> partner.v1.ImportPartnersRequest
-	32,  // 113: partner.v1.PartnerService.ExportPartners:input_type -> partner.v1.ExportPartnersRequest
-	39,  // 114: partner.v1.PartnerService.ListPartnerShippingPresets:input_type -> partner.v1.ListPartnerShippingPresetsRequest
-	46,  // 115: partner.v1.PartnerService.ListPartnerAuditLogs:input_type -> partner.v1.ListPartnerAuditLogsRequest
-	40,  // 116: partner.v1.PartnerService.CreatePartnerShippingPreset:input_type -> partner.v1.CreatePartnerShippingPresetRequest
-	41,  // 117: partner.v1.PartnerService.UpdatePartnerShippingPreset:input_type -> partner.v1.UpdatePartnerShippingPresetRequest
-	79,  // 118: partner.v1.PartnerService.GetPartner:output_type -> partner.v1.GetPartnerResponse
-	83,  // 119: partner.v1.PartnerService.ListPartners:output_type -> partner.v1.ListPartnersResponse
-	17,  // 120: partner.v1.PartnerService.ListPartnerAssignmentOptions:output_type -> partner.v1.ListPartnerAssignmentOptionsResponse
-	18,  // 121: partner.v1.PartnerService.SearchPartnerAssignmentOptions:output_type -> partner.v1.SearchPartnerAssignmentOptionsResponse
-	80,  // 122: partner.v1.PartnerService.CreatePartner:output_type -> partner.v1.CreatePartnerResponse
-	81,  // 123: partner.v1.PartnerService.UpdatePartner:output_type -> partner.v1.UpdatePartnerResponse
-	27,  // 124: partner.v1.PartnerService.UpdatePartnerRoles:output_type -> partner.v1.UpdatePartnerRolesResponse
-	88,  // 125: partner.v1.PartnerService.ListPartnerInvoiceProfiles:output_type -> partner.v1.ListPartnerInvoiceProfilesResponse
-	89,  // 126: partner.v1.PartnerService.CreatePartnerInvoiceProfile:output_type -> partner.v1.CreatePartnerInvoiceProfileResponse
-	90,  // 127: partner.v1.PartnerService.UpdatePartnerInvoiceProfile:output_type -> partner.v1.UpdatePartnerInvoiceProfileResponse
-	82,  // 128: partner.v1.PartnerService.SetPartnerRoleBlacklist:output_type -> partner.v1.SetPartnerRoleBlacklistResponse
-	56,  // 129: partner.v1.PartnerService.ListPartnerAccounts:output_type -> partner.v1.ListPartnerAccountsResponse
-	54,  // 130: partner.v1.PartnerService.CreatePartnerAccount:output_type -> partner.v1.CreatePartnerAccountResponse
-	55,  // 131: partner.v1.PartnerService.UpdatePartnerAccount:output_type -> partner.v1.UpdatePartnerAccountResponse
-	65,  // 132: partner.v1.PartnerService.ListPartnerContracts:output_type -> partner.v1.ListPartnerContractsResponse
-	63,  // 133: partner.v1.PartnerService.CreatePartnerContract:output_type -> partner.v1.CreatePartnerContractResponse
-	64,  // 134: partner.v1.PartnerService.UpdatePartnerContract:output_type -> partner.v1.UpdatePartnerContractResponse
-	73,  // 135: partner.v1.PartnerService.ListPartnerSettlementRules:output_type -> partner.v1.ListPartnerSettlementRulesResponse
-	71,  // 136: partner.v1.PartnerService.CreatePartnerSettlementRule:output_type -> partner.v1.CreatePartnerSettlementRuleResponse
-	72,  // 137: partner.v1.PartnerService.UpdatePartnerSettlementRule:output_type -> partner.v1.UpdatePartnerSettlementRuleResponse
-	78,  // 138: partner.v1.PartnerService.ListPartnerAttachments:output_type -> partner.v1.ListPartnerAttachmentsResponse
-	77,  // 139: partner.v1.PartnerService.RegisterPartnerAttachment:output_type -> partner.v1.RegisterPartnerAttachmentResponse
-	31,  // 140: partner.v1.PartnerService.ImportPartners:output_type -> partner.v1.ImportPartnersResponse
-	34,  // 141: partner.v1.PartnerService.ExportPartners:output_type -> partner.v1.ExportPartnersResponse
-	44,  // 142: partner.v1.PartnerService.ListPartnerShippingPresets:output_type -> partner.v1.ListPartnerShippingPresetsResponse
-	47,  // 143: partner.v1.PartnerService.ListPartnerAuditLogs:output_type -> partner.v1.ListPartnerAuditLogsResponse
-	42,  // 144: partner.v1.PartnerService.CreatePartnerShippingPreset:output_type -> partner.v1.CreatePartnerShippingPresetResponse
-	43,  // 145: partner.v1.PartnerService.UpdatePartnerShippingPreset:output_type -> partner.v1.UpdatePartnerShippingPresetResponse
-	118, // [118:146] is the sub-list for method output_type
-	90,  // [90:118] is the sub-list for method input_type
-	90,  // [90:90] is the sub-list for extension type_name
-	90,  // [90:90] is the sub-list for extension extendee
-	0,   // [0:90] is the sub-list for field type_name
+	21,  // 23: partner.v1.UpdatePartnerRequest.contacts:type_name -> partner.v1.PartnerContactInput
+	22,  // 24: partner.v1.UpdatePartnerRequest.aliases:type_name -> partner.v1.PartnerAliasInput
+	29,  // 25: partner.v1.UpdatePartnerRequest.profile:type_name -> partner.v1.PartnerProfileUpdate
+	13,  // 26: partner.v1.UpdatePartnerRequest.assignments:type_name -> partner.v1.PartnerAssignmentInput
+	74,  // 27: partner.v1.UpdatePartnerRequest.customer_settlement_rule:type_name -> partner.v1.PartnerSettlementRuleInput
+	30,  // 28: partner.v1.PartnerProfileUpdate.domestic_address:type_name -> partner.v1.PartnerDomesticAddress
+	31,  // 29: partner.v1.PartnerProfileUpdate.customer_types:type_name -> partner.v1.PartnerCustomerTypes
+	2,   // 30: partner.v1.PartnerProfileUpdate.business_types:type_name -> partner.v1.PartnerBusinessType
+	1,   // 31: partner.v1.PartnerCustomerTypes.values:type_name -> partner.v1.PartnerCustomerType
+	19,  // 32: partner.v1.SetPartnerEnabledResponse.data:type_name -> partner.v1.Partner
+	20,  // 33: partner.v1.PartnerImportItemInput.roles:type_name -> partner.v1.PartnerRoleInput
+	21,  // 34: partner.v1.PartnerImportItemInput.contacts:type_name -> partner.v1.PartnerContactInput
+	22,  // 35: partner.v1.PartnerImportItemInput.aliases:type_name -> partner.v1.PartnerAliasInput
+	11,  // 36: partner.v1.PartnerImportItemInput.profile:type_name -> partner.v1.PartnerProfile
+	13,  // 37: partner.v1.PartnerImportItemInput.assignments:type_name -> partner.v1.PartnerAssignmentInput
+	4,   // 38: partner.v1.ImportPartnersRequest.mode:type_name -> partner.v1.PartnerImportMode
+	34,  // 39: partner.v1.ImportPartnersRequest.items:type_name -> partner.v1.PartnerImportItemInput
+	0,   // 40: partner.v1.ImportPartnersRequest.default_role:type_name -> partner.v1.PartnerRoleType
+	0,   // 41: partner.v1.ExportPartnersRequest.role:type_name -> partner.v1.PartnerRoleType
+	8,   // 42: partner.v1.PartnerExportItem.roles:type_name -> partner.v1.PartnerRole
+	9,   // 43: partner.v1.PartnerExportItem.contacts:type_name -> partner.v1.PartnerContact
+	38,  // 44: partner.v1.ExportPartnersResponse.data:type_name -> partner.v1.PartnerExportItem
+	5,   // 45: partner.v1.PartnerShippingPreset.preset_type:type_name -> partner.v1.PartnerShippingPresetType
+	40,  // 46: partner.v1.PartnerShippingPreset.party:type_name -> partner.v1.PartnerShippingPartyPayload
+	41,  // 47: partner.v1.PartnerShippingPreset.text:type_name -> partner.v1.PartnerShippingTextPayload
+	5,   // 48: partner.v1.PartnerShippingPresetInput.preset_type:type_name -> partner.v1.PartnerShippingPresetType
+	40,  // 49: partner.v1.PartnerShippingPresetInput.party:type_name -> partner.v1.PartnerShippingPartyPayload
+	41,  // 50: partner.v1.PartnerShippingPresetInput.text:type_name -> partner.v1.PartnerShippingTextPayload
+	5,   // 51: partner.v1.ListPartnerShippingPresetsRequest.preset_type:type_name -> partner.v1.PartnerShippingPresetType
+	43,  // 52: partner.v1.CreatePartnerShippingPresetRequest.preset:type_name -> partner.v1.PartnerShippingPresetInput
+	43,  // 53: partner.v1.UpdatePartnerShippingPresetRequest.preset:type_name -> partner.v1.PartnerShippingPresetInput
+	42,  // 54: partner.v1.CreatePartnerShippingPresetResponse.data:type_name -> partner.v1.PartnerShippingPreset
+	42,  // 55: partner.v1.UpdatePartnerShippingPresetResponse.data:type_name -> partner.v1.PartnerShippingPreset
+	42,  // 56: partner.v1.ListPartnerShippingPresetsResponse.data:type_name -> partner.v1.PartnerShippingPreset
+	98,  // 57: partner.v1.PartnerAuditLog.details:type_name -> partner.v1.PartnerAuditLog.DetailsEntry
+	52,  // 58: partner.v1.ListPartnerAuditLogsResponse.data:type_name -> partner.v1.PartnerAuditLog
+	0,   // 59: partner.v1.SetPartnerRoleBlacklistRequest.role_type:type_name -> partner.v1.PartnerRoleType
+	6,   // 60: partner.v1.PartnerAccount.usage:type_name -> partner.v1.PartnerAccountUsage
+	6,   // 61: partner.v1.PartnerAccountInput.usage:type_name -> partner.v1.PartnerAccountUsage
+	6,   // 62: partner.v1.ListPartnerAccountsRequest.usage:type_name -> partner.v1.PartnerAccountUsage
+	57,  // 63: partner.v1.CreatePartnerAccountRequest.account:type_name -> partner.v1.PartnerAccountInput
+	57,  // 64: partner.v1.UpdatePartnerAccountRequest.account:type_name -> partner.v1.PartnerAccountInput
+	56,  // 65: partner.v1.CreatePartnerAccountResponse.data:type_name -> partner.v1.PartnerAccount
+	56,  // 66: partner.v1.UpdatePartnerAccountResponse.data:type_name -> partner.v1.PartnerAccount
+	56,  // 67: partner.v1.ListPartnerAccountsResponse.data:type_name -> partner.v1.PartnerAccount
+	7,   // 68: partner.v1.PartnerContract.status:type_name -> partner.v1.PartnerContractStatus
+	7,   // 69: partner.v1.PartnerContract.allowed_statuses:type_name -> partner.v1.PartnerContractStatus
+	7,   // 70: partner.v1.CreatePartnerContractInput.status:type_name -> partner.v1.PartnerContractStatus
+	7,   // 71: partner.v1.UpdatePartnerContractInput.status:type_name -> partner.v1.PartnerContractStatus
+	7,   // 72: partner.v1.ListPartnerContractsRequest.status:type_name -> partner.v1.PartnerContractStatus
+	65,  // 73: partner.v1.CreatePartnerContractRequest.contract:type_name -> partner.v1.CreatePartnerContractInput
+	66,  // 74: partner.v1.UpdatePartnerContractRequest.contract:type_name -> partner.v1.UpdatePartnerContractInput
+	64,  // 75: partner.v1.CreatePartnerContractResponse.data:type_name -> partner.v1.PartnerContract
+	64,  // 76: partner.v1.UpdatePartnerContractResponse.data:type_name -> partner.v1.PartnerContract
+	64,  // 77: partner.v1.ListPartnerContractsResponse.data:type_name -> partner.v1.PartnerContract
+	0,   // 78: partner.v1.ListPartnerSettlementRulesRequest.role_type:type_name -> partner.v1.PartnerRoleType
+	0,   // 79: partner.v1.CreatePartnerSettlementRuleRequest.role_type:type_name -> partner.v1.PartnerRoleType
+	74,  // 80: partner.v1.CreatePartnerSettlementRuleRequest.rule:type_name -> partner.v1.PartnerSettlementRuleInput
+	0,   // 81: partner.v1.UpdatePartnerSettlementRuleRequest.role_type:type_name -> partner.v1.PartnerRoleType
+	74,  // 82: partner.v1.UpdatePartnerSettlementRuleRequest.rule:type_name -> partner.v1.PartnerSettlementRuleInput
+	73,  // 83: partner.v1.CreatePartnerSettlementRuleResponse.data:type_name -> partner.v1.PartnerSettlementRule
+	73,  // 84: partner.v1.UpdatePartnerSettlementRuleResponse.data:type_name -> partner.v1.PartnerSettlementRule
+	73,  // 85: partner.v1.ListPartnerSettlementRulesResponse.data:type_name -> partner.v1.PartnerSettlementRule
+	81,  // 86: partner.v1.RegisterPartnerAttachmentResponse.data:type_name -> partner.v1.PartnerAttachment
+	81,  // 87: partner.v1.ListPartnerAttachmentsResponse.data:type_name -> partner.v1.PartnerAttachment
+	19,  // 88: partner.v1.GetPartnerResponse.data:type_name -> partner.v1.Partner
+	19,  // 89: partner.v1.CreatePartnerResponse.data:type_name -> partner.v1.Partner
+	19,  // 90: partner.v1.UpdatePartnerResponse.data:type_name -> partner.v1.Partner
+	19,  // 91: partner.v1.SetPartnerRoleBlacklistResponse.data:type_name -> partner.v1.Partner
+	19,  // 92: partner.v1.ListPartnersResponse.data:type_name -> partner.v1.Partner
+	91,  // 93: partner.v1.ListPartnerInvoiceProfilesResponse.data:type_name -> partner.v1.PartnerInvoiceProfile
+	91,  // 94: partner.v1.CreatePartnerInvoiceProfileResponse.data:type_name -> partner.v1.PartnerInvoiceProfile
+	91,  // 95: partner.v1.UpdatePartnerInvoiceProfileResponse.data:type_name -> partner.v1.PartnerInvoiceProfile
+	23,  // 96: partner.v1.PartnerService.GetPartner:input_type -> partner.v1.GetPartnerRequest
+	24,  // 97: partner.v1.PartnerService.ListPartners:input_type -> partner.v1.ListPartnersRequest
+	15,  // 98: partner.v1.PartnerService.ListPartnerAssignmentOptions:input_type -> partner.v1.ListPartnerAssignmentOptionsRequest
+	16,  // 99: partner.v1.PartnerService.SearchPartnerAssignmentOptions:input_type -> partner.v1.SearchPartnerAssignmentOptionsRequest
+	25,  // 100: partner.v1.PartnerService.CreatePartner:input_type -> partner.v1.CreatePartnerRequest
+	28,  // 101: partner.v1.PartnerService.UpdatePartner:input_type -> partner.v1.UpdatePartnerRequest
+	32,  // 102: partner.v1.PartnerService.SetPartnerEnabled:input_type -> partner.v1.SetPartnerEnabledRequest
+	26,  // 103: partner.v1.PartnerService.UpdatePartnerRoles:input_type -> partner.v1.UpdatePartnerRolesRequest
+	92,  // 104: partner.v1.PartnerService.ListPartnerInvoiceProfiles:input_type -> partner.v1.ListPartnerInvoiceProfilesRequest
+	93,  // 105: partner.v1.PartnerService.CreatePartnerInvoiceProfile:input_type -> partner.v1.CreatePartnerInvoiceProfileRequest
+	94,  // 106: partner.v1.PartnerService.UpdatePartnerInvoiceProfile:input_type -> partner.v1.UpdatePartnerInvoiceProfileRequest
+	55,  // 107: partner.v1.PartnerService.SetPartnerRoleBlacklist:input_type -> partner.v1.SetPartnerRoleBlacklistRequest
+	58,  // 108: partner.v1.PartnerService.ListPartnerAccounts:input_type -> partner.v1.ListPartnerAccountsRequest
+	59,  // 109: partner.v1.PartnerService.CreatePartnerAccount:input_type -> partner.v1.CreatePartnerAccountRequest
+	60,  // 110: partner.v1.PartnerService.UpdatePartnerAccount:input_type -> partner.v1.UpdatePartnerAccountRequest
+	67,  // 111: partner.v1.PartnerService.ListPartnerContracts:input_type -> partner.v1.ListPartnerContractsRequest
+	68,  // 112: partner.v1.PartnerService.CreatePartnerContract:input_type -> partner.v1.CreatePartnerContractRequest
+	69,  // 113: partner.v1.PartnerService.UpdatePartnerContract:input_type -> partner.v1.UpdatePartnerContractRequest
+	75,  // 114: partner.v1.PartnerService.ListPartnerSettlementRules:input_type -> partner.v1.ListPartnerSettlementRulesRequest
+	76,  // 115: partner.v1.PartnerService.CreatePartnerSettlementRule:input_type -> partner.v1.CreatePartnerSettlementRuleRequest
+	77,  // 116: partner.v1.PartnerService.UpdatePartnerSettlementRule:input_type -> partner.v1.UpdatePartnerSettlementRuleRequest
+	83,  // 117: partner.v1.PartnerService.ListPartnerAttachments:input_type -> partner.v1.ListPartnerAttachmentsRequest
+	82,  // 118: partner.v1.PartnerService.RegisterPartnerAttachment:input_type -> partner.v1.RegisterPartnerAttachmentRequest
+	35,  // 119: partner.v1.PartnerService.ImportPartners:input_type -> partner.v1.ImportPartnersRequest
+	37,  // 120: partner.v1.PartnerService.ExportPartners:input_type -> partner.v1.ExportPartnersRequest
+	44,  // 121: partner.v1.PartnerService.ListPartnerShippingPresets:input_type -> partner.v1.ListPartnerShippingPresetsRequest
+	53,  // 122: partner.v1.PartnerService.ListPartnerAuditLogs:input_type -> partner.v1.ListPartnerAuditLogsRequest
+	45,  // 123: partner.v1.PartnerService.CreatePartnerShippingPreset:input_type -> partner.v1.CreatePartnerShippingPresetRequest
+	46,  // 124: partner.v1.PartnerService.UpdatePartnerShippingPreset:input_type -> partner.v1.UpdatePartnerShippingPresetRequest
+	47,  // 125: partner.v1.PartnerService.UnlinkPartnerShippingPreset:input_type -> partner.v1.UnlinkPartnerShippingPresetRequest
+	86,  // 126: partner.v1.PartnerService.GetPartner:output_type -> partner.v1.GetPartnerResponse
+	90,  // 127: partner.v1.PartnerService.ListPartners:output_type -> partner.v1.ListPartnersResponse
+	17,  // 128: partner.v1.PartnerService.ListPartnerAssignmentOptions:output_type -> partner.v1.ListPartnerAssignmentOptionsResponse
+	18,  // 129: partner.v1.PartnerService.SearchPartnerAssignmentOptions:output_type -> partner.v1.SearchPartnerAssignmentOptionsResponse
+	87,  // 130: partner.v1.PartnerService.CreatePartner:output_type -> partner.v1.CreatePartnerResponse
+	88,  // 131: partner.v1.PartnerService.UpdatePartner:output_type -> partner.v1.UpdatePartnerResponse
+	33,  // 132: partner.v1.PartnerService.SetPartnerEnabled:output_type -> partner.v1.SetPartnerEnabledResponse
+	27,  // 133: partner.v1.PartnerService.UpdatePartnerRoles:output_type -> partner.v1.UpdatePartnerRolesResponse
+	95,  // 134: partner.v1.PartnerService.ListPartnerInvoiceProfiles:output_type -> partner.v1.ListPartnerInvoiceProfilesResponse
+	96,  // 135: partner.v1.PartnerService.CreatePartnerInvoiceProfile:output_type -> partner.v1.CreatePartnerInvoiceProfileResponse
+	97,  // 136: partner.v1.PartnerService.UpdatePartnerInvoiceProfile:output_type -> partner.v1.UpdatePartnerInvoiceProfileResponse
+	89,  // 137: partner.v1.PartnerService.SetPartnerRoleBlacklist:output_type -> partner.v1.SetPartnerRoleBlacklistResponse
+	63,  // 138: partner.v1.PartnerService.ListPartnerAccounts:output_type -> partner.v1.ListPartnerAccountsResponse
+	61,  // 139: partner.v1.PartnerService.CreatePartnerAccount:output_type -> partner.v1.CreatePartnerAccountResponse
+	62,  // 140: partner.v1.PartnerService.UpdatePartnerAccount:output_type -> partner.v1.UpdatePartnerAccountResponse
+	72,  // 141: partner.v1.PartnerService.ListPartnerContracts:output_type -> partner.v1.ListPartnerContractsResponse
+	70,  // 142: partner.v1.PartnerService.CreatePartnerContract:output_type -> partner.v1.CreatePartnerContractResponse
+	71,  // 143: partner.v1.PartnerService.UpdatePartnerContract:output_type -> partner.v1.UpdatePartnerContractResponse
+	80,  // 144: partner.v1.PartnerService.ListPartnerSettlementRules:output_type -> partner.v1.ListPartnerSettlementRulesResponse
+	78,  // 145: partner.v1.PartnerService.CreatePartnerSettlementRule:output_type -> partner.v1.CreatePartnerSettlementRuleResponse
+	79,  // 146: partner.v1.PartnerService.UpdatePartnerSettlementRule:output_type -> partner.v1.UpdatePartnerSettlementRuleResponse
+	85,  // 147: partner.v1.PartnerService.ListPartnerAttachments:output_type -> partner.v1.ListPartnerAttachmentsResponse
+	84,  // 148: partner.v1.PartnerService.RegisterPartnerAttachment:output_type -> partner.v1.RegisterPartnerAttachmentResponse
+	36,  // 149: partner.v1.PartnerService.ImportPartners:output_type -> partner.v1.ImportPartnersResponse
+	39,  // 150: partner.v1.PartnerService.ExportPartners:output_type -> partner.v1.ExportPartnersResponse
+	51,  // 151: partner.v1.PartnerService.ListPartnerShippingPresets:output_type -> partner.v1.ListPartnerShippingPresetsResponse
+	54,  // 152: partner.v1.PartnerService.ListPartnerAuditLogs:output_type -> partner.v1.ListPartnerAuditLogsResponse
+	49,  // 153: partner.v1.PartnerService.CreatePartnerShippingPreset:output_type -> partner.v1.CreatePartnerShippingPresetResponse
+	50,  // 154: partner.v1.PartnerService.UpdatePartnerShippingPreset:output_type -> partner.v1.UpdatePartnerShippingPresetResponse
+	48,  // 155: partner.v1.PartnerService.UnlinkPartnerShippingPreset:output_type -> partner.v1.UnlinkPartnerShippingPresetResponse
+	126, // [126:156] is the sub-list for method output_type
+	96,  // [96:126] is the sub-list for method input_type
+	96,  // [96:96] is the sub-list for extension type_name
+	96,  // [96:96] is the sub-list for extension extendee
+	0,   // [0:96] is the sub-list for field type_name
 }
 
 func init() { file_partner_v1_partner_proto_init() }
@@ -8423,29 +9009,36 @@ func file_partner_v1_partner_proto_init() {
 	file_partner_v1_partner_proto_msgTypes[16].OneofWrappers = []any{}
 	file_partner_v1_partner_proto_msgTypes[17].OneofWrappers = []any{}
 	file_partner_v1_partner_proto_msgTypes[20].OneofWrappers = []any{}
+	file_partner_v1_partner_proto_msgTypes[21].OneofWrappers = []any{}
 	file_partner_v1_partner_proto_msgTypes[24].OneofWrappers = []any{}
-	file_partner_v1_partner_proto_msgTypes[29].OneofWrappers = []any{
+	file_partner_v1_partner_proto_msgTypes[29].OneofWrappers = []any{}
+	file_partner_v1_partner_proto_msgTypes[34].OneofWrappers = []any{
 		(*PartnerShippingPreset_Party)(nil),
 		(*PartnerShippingPreset_Text)(nil),
 	}
-	file_partner_v1_partner_proto_msgTypes[30].OneofWrappers = []any{
+	file_partner_v1_partner_proto_msgTypes[35].OneofWrappers = []any{
 		(*PartnerShippingPresetInput_Party)(nil),
 		(*PartnerShippingPresetInput_Text)(nil),
 	}
-	file_partner_v1_partner_proto_msgTypes[31].OneofWrappers = []any{}
-	file_partner_v1_partner_proto_msgTypes[37].OneofWrappers = []any{}
-	file_partner_v1_partner_proto_msgTypes[42].OneofWrappers = []any{}
-	file_partner_v1_partner_proto_msgTypes[43].OneofWrappers = []any{}
-	file_partner_v1_partner_proto_msgTypes[52].OneofWrappers = []any{}
-	file_partner_v1_partner_proto_msgTypes[58].OneofWrappers = []any{}
+	file_partner_v1_partner_proto_msgTypes[36].OneofWrappers = []any{}
+	file_partner_v1_partner_proto_msgTypes[38].OneofWrappers = []any{
+		(*UpdatePartnerShippingPresetRequest_Preset)(nil),
+		(*UpdatePartnerShippingPresetRequest_IsDefault)(nil),
+		(*UpdatePartnerShippingPresetRequest_Enabled)(nil),
+	}
+	file_partner_v1_partner_proto_msgTypes[44].OneofWrappers = []any{}
+	file_partner_v1_partner_proto_msgTypes[49].OneofWrappers = []any{}
+	file_partner_v1_partner_proto_msgTypes[50].OneofWrappers = []any{}
 	file_partner_v1_partner_proto_msgTypes[59].OneofWrappers = []any{}
+	file_partner_v1_partner_proto_msgTypes[65].OneofWrappers = []any{}
+	file_partner_v1_partner_proto_msgTypes[66].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_partner_v1_partner_proto_rawDesc), len(file_partner_v1_partner_proto_rawDesc)),
 			NumEnums:      8,
-			NumMessages:   84,
+			NumMessages:   91,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

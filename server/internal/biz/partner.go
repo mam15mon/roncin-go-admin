@@ -210,9 +210,10 @@ func (mode PartnerImportMode) Valid() bool {
 }
 
 type PartnerImportInput struct {
-	Source string
-	Mode   PartnerImportMode
-	Items  []*Partner
+	Source      string
+	Mode        PartnerImportMode
+	DefaultRole PartnerRoleType
+	Items       []*Partner
 }
 
 type PartnerImportResult struct {
@@ -223,6 +224,16 @@ type PartnerImportResult struct {
 type PartnerUpdateResult struct {
 	Partner       *Partner
 	PreviousRoles []*PartnerRole
+}
+
+type PartnerUpdateInput struct {
+	*Partner
+	WriteUSCC              bool
+	WriteRegisteredAddress bool
+	WriteIsCasual          bool
+	WriteNameEN            bool
+	WriteDomesticAddress   bool
+	WriteCustomerTypes     bool
 }
 
 type PartnerBlacklistUpdate struct {
@@ -251,10 +262,11 @@ type PartnerRepo interface {
 	ListAssignmentOptions(context.Context, uuid.UUID, SelectorListOptions) (*PagedList[*PartnerAssignmentOption], error)
 	ListAuditLogs(context.Context, uuid.UUID, uuid.UUID, int, int) (*PartnerAuditLogList, error)
 	Create(context.Context, uuid.UUID, *Partner, PartnerSettlementRuleWriteAccess, *AuditEvent) (*Partner, error)
-	Update(context.Context, uuid.UUID, uuid.UUID, *Partner, PartnerSettlementRuleWriteAccess, *AuditEvent) (*PartnerUpdateResult, error)
+	Update(context.Context, uuid.UUID, uuid.UUID, PartnerUpdateInput, PartnerSettlementRuleWriteAccess, *AuditEvent) (*PartnerUpdateResult, error)
+	SetEnabled(context.Context, uuid.UUID, uuid.UUID, bool, *AuditEvent) (*Partner, error)
 	UpdateRoles(context.Context, uuid.UUID, uuid.UUID, []*PartnerRole, *AuditEvent) (*PartnerUpdateResult, error)
 	SetPartnerRoleBlacklist(context.Context, uuid.UUID, uuid.UUID, PartnerBlacklistUpdate, *AuditEvent) (*PartnerBlacklistResult, error)
-	Import(context.Context, uuid.UUID, PartnerImportMode, []*Partner, PartnerSettlementRuleWriteAccess, *AuditEvent) (*PartnerImportResult, error)
+	Import(context.Context, uuid.UUID, PartnerImportInput, PartnerSettlementRuleWriteAccess, *AuditEvent) (*PartnerImportResult, error)
 }
 
 type PartnerUsecase struct {
@@ -324,16 +336,25 @@ func (uc *PartnerUsecase) ListAuditLogs(ctx context.Context, organizationID, par
 }
 
 func (uc *PartnerUsecase) Import(ctx context.Context, organizationID, userID uuid.UUID, input PartnerImportInput, ruleAccess PartnerSettlementRuleWriteAccess) (*PartnerImportResult, error) {
-	if organizationID == uuid.Nil || userID == uuid.Nil || strings.TrimSpace(input.Source) == "" || !input.Mode.Valid() || len(input.Items) == 0 || len(input.Items) > 500 {
+	if organizationID == uuid.Nil || userID == uuid.Nil || strings.TrimSpace(input.Source) == "" || !input.Mode.Valid() ||
+		(input.DefaultRole != "" && !input.DefaultRole.Valid()) || len(input.Items) == 0 || len(input.Items) > 500 {
 		return nil, ErrPartnerImportInvalidArgument
 	}
 	normalized := make([]*Partner, 0, len(input.Items))
 	seenCodes := make(map[string]struct{}, len(input.Items))
 	for _, item := range input.Items {
-		if item != nil {
-			item.IsCasual = false
+		if item == nil || strings.TrimSpace(item.Code) == "" {
+			return nil, ErrPartnerImportInvalidArgument
 		}
-		value, err := normalizePartner(item, true)
+		candidate := *item
+		candidate.IsCasual = false
+		candidate.Enabled = true
+		candidate.Contacts = nil
+		value, err := normalizePartner(&candidate, false)
+		if err != nil {
+			return nil, err
+		}
+		value.Contacts, err = normalizePartnerContacts(item.Contacts, true)
 		if err != nil {
 			return nil, err
 		}
@@ -344,7 +365,8 @@ func (uc *PartnerUsecase) Import(ctx context.Context, organizationID, userID uui
 		value.Assignments = append(value.Assignments, &PartnerAssignment{Role: PartnerAssignmentCreator, UserID: userID, OrganizationID: organizationID})
 		normalized = append(normalized, value)
 	}
-	return uc.repo.Import(ctx, organizationID, input.Mode, normalized, ruleAccess, &AuditEvent{
+	input.Items = normalized
+	return uc.repo.Import(ctx, organizationID, input, ruleAccess, &AuditEvent{
 		OrganizationID: &organizationID,
 		UserID:         &userID,
 		Action:         "partner.import",
@@ -379,15 +401,16 @@ func (uc *PartnerUsecase) Create(ctx context.Context, organizationID, userID uui
 	return uc.repo.Create(ctx, organizationID, normalized, ruleAccess, audit)
 }
 
-func (uc *PartnerUsecase) Update(ctx context.Context, organizationID, userID, id uuid.UUID, input *Partner, ruleAccess PartnerSettlementRuleWriteAccess) (*Partner, error) {
+func (uc *PartnerUsecase) Update(ctx context.Context, organizationID, userID, id uuid.UUID, input PartnerUpdateInput, ruleAccess PartnerSettlementRuleWriteAccess) (*Partner, error) {
 	if id == uuid.Nil {
 		return nil, ErrPartnerNotFound
 	}
-	normalized, err := normalizePartner(input, false)
+	normalized, err := normalizePartner(input.Partner, false)
 	if err != nil {
 		return nil, err
 	}
-	result, err := uc.repo.Update(ctx, organizationID, id, normalized, ruleAccess, &AuditEvent{
+	input.Partner = normalized
+	result, err := uc.repo.Update(ctx, organizationID, id, input, ruleAccess, &AuditEvent{
 		OrganizationID: &organizationID,
 		UserID:         &userID,
 		Action:         "partner.update",
@@ -396,13 +419,27 @@ func (uc *PartnerUsecase) Update(ctx context.Context, organizationID, userID, id
 		Result:         "success",
 		Details: map[string]string{
 			"partner.id": id.String(),
-			"to_roles":   FormatPartnerRolesAuditValue(normalized.Roles),
 		},
 	})
 	if err != nil {
 		return nil, err
 	}
 	return result.Partner, nil
+}
+
+func (uc *PartnerUsecase) SetEnabled(ctx context.Context, organizationID, userID, id uuid.UUID, enabled bool) (*Partner, error) {
+	if organizationID == uuid.Nil || userID == uuid.Nil || id == uuid.Nil {
+		return nil, ErrPartnerNotFound
+	}
+	return uc.repo.SetEnabled(ctx, organizationID, id, enabled, &AuditEvent{
+		OrganizationID: &organizationID,
+		UserID:         &userID,
+		Action:         "partner.enabled.set",
+		ResourceType:   "partner",
+		ResourceID:     id.String(),
+		Result:         "success",
+		Details:        map[string]string{"partner.id": id.String(), "enabled": fmt.Sprintf("%t", enabled)},
+	})
 }
 
 // UpdateRoles 仅维护最终启用身份集合，其他档案资料不属于本次写集。
@@ -493,11 +530,14 @@ func normalizePartner(input *Partner, creating bool) (*Partner, error) {
 		return nil, ErrPartnerInvalidArgument
 	}
 
-	roles, err := normalizePartnerRoles(output.Roles, output.Enabled)
-	if err != nil {
-		return nil, err
+	if creating || len(output.Roles) > 0 {
+		roles, err := normalizePartnerRoles(output.Roles, creating)
+		if err != nil {
+			return nil, err
+		}
+		output.Roles = roles
 	}
-	contacts, err := normalizePartnerContacts(output.Contacts)
+	contacts, err := normalizePartnerContacts(output.Contacts, false)
 	if err != nil {
 		return nil, err
 	}
@@ -505,7 +545,6 @@ func normalizePartner(input *Partner, creating bool) (*Partner, error) {
 	if err != nil {
 		return nil, err
 	}
-	output.Roles = roles
 	output.Contacts = contacts
 	output.Aliases = aliases
 	profile, err := normalizePartnerProfile(output.Profile)
@@ -652,7 +691,7 @@ func normalizePartnerRoles(input []*PartnerRole, partnerEnabled bool) ([]*Partne
 	return roles, nil
 }
 
-func normalizePartnerContacts(input []*PartnerContact) ([]*PartnerContact, error) {
+func normalizePartnerContacts(input []*PartnerContact, allowPartialPrimary bool) ([]*PartnerContact, error) {
 	contacts := make([]*PartnerContact, 0, len(input))
 	primaryCount := 0
 	for _, item := range input {
@@ -664,7 +703,8 @@ func normalizePartnerContacts(input []*PartnerContact) ([]*PartnerContact, error
 		contact.Phone = strings.TrimSpace(contact.Phone)
 		contact.Email = strings.TrimSpace(contact.Email)
 		contact.Note = strings.TrimSpace(contact.Note)
-		if contact.Name == "" || utf8.RuneCountInString(contact.Name) > 100 || utf8.RuneCountInString(contact.Phone) > 64 || utf8.RuneCountInString(contact.Email) > 254 || utf8.RuneCountInString(contact.Note) > 500 {
+		partialPrimary := allowPartialPrimary && contact.IsPrimary && (contact.Phone != "" || contact.Email != "")
+		if (contact.Name == "" && !partialPrimary) || utf8.RuneCountInString(contact.Name) > 100 || utf8.RuneCountInString(contact.Phone) > 64 || utf8.RuneCountInString(contact.Email) > 254 || utf8.RuneCountInString(contact.Note) > 500 {
 			return nil, ErrPartnerInvalidArgument
 		}
 		if contact.Email != "" {

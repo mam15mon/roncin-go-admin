@@ -95,10 +95,10 @@ vi.mock('./components/PartnerAnchorNav', () => ({ default: () => null }));
 vi.mock('./components/PresetsSection', () => ({ default: () => null }));
 vi.mock('./components/RemarkSection', () => ({ default: () => null }));
 
-function renderPage(edit = false) {
+function renderPage(edit = false, view = 'customers') {
   if (edit) {
     state.id = ID;
-    state.pathname = `/partners/customers/${ID}`;
+    state.pathname = `/partners/${view}/${ID}`;
   }
   return renderWithClient(
     <App>
@@ -153,9 +153,64 @@ it.each([undefined, false, true])(
         { id: ID },
         expect.objectContaining({
           legalName: '只修改名称',
-          enabled: enabled === true,
         }),
       ),
     );
+    expect(
+      vi.mocked(partnerServiceUpdatePartner).mock.calls[0][1],
+    ).not.toHaveProperty('enabled');
   },
 );
+
+it('国外代理编辑多角色客商时省略未展示的共享资料', async () => {
+  vi.mocked(partnerServiceGetPartner).mockResolvedValue({
+    data: {
+      id: ID,
+      code: 'MULTI',
+      organizationId: 'org',
+      legalName: '原公司抬头',
+      isCasual: true,
+      unifiedSocialCreditCode: '91310000MA1FL7A21Q',
+      registeredAddress: '国内注册地址',
+      roles: [
+        { type: 1, enabled: true },
+        { type: 2, enabled: true },
+        { type: 3, enabled: true },
+      ],
+      profile: {
+        nameEn: 'Original',
+        addressEn: 'Original address',
+        customerTypes: [2],
+      },
+    },
+  });
+  vi.mocked(partnerServiceUpdatePartner).mockResolvedValue({
+    data: { id: ID },
+  });
+  renderPage(true, 'foreign-agents');
+  const name = await screen.findByLabelText('公司抬头');
+  await waitFor(() => expect(name).toHaveValue('原公司抬头'));
+  fireEvent.change(name, { target: { value: 'Updated' } });
+  fireEvent.click(
+    screen.getAllByRole('button', { name: /保存国外代理档案/ })[0],
+  );
+  await waitFor(() =>
+    expect(partnerServiceUpdatePartner).toHaveBeenCalledOnce(),
+  );
+  const payload = JSON.parse(
+    JSON.stringify(vi.mocked(partnerServiceUpdatePartner).mock.calls[0][1]),
+  );
+  expect(payload).toMatchObject({ legalName: 'Updated' });
+  for (const field of [
+    'isCasual',
+    'unifiedSocialCreditCode',
+    'registeredAddress',
+    'enabled',
+    'roles',
+  ]) {
+    expect(payload).not.toHaveProperty(field);
+  }
+  for (const field of ['nameEn', 'domesticAddress', 'customerTypes']) {
+    expect(payload.profile).not.toHaveProperty(field);
+  }
+});

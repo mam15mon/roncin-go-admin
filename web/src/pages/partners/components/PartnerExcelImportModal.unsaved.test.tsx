@@ -37,6 +37,7 @@ it('Excel实际载入后保护，提交失败保留，取消清理', async () =>
         onSuccess={vi.fn()}
         currentRoleType={PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER}
         currentRoleLabel="客户"
+        canOverwrite
       />
     </App>,
   );
@@ -53,7 +54,16 @@ it('Excel实际载入后保护，提交失败保留，取消清理', async () =>
   await screen.findByText('测试客商');
   expect(getAnyDirtyTabKey()).toBe('/partners/customers');
   fireEvent.click(screen.getByRole('button', { name: /确认导入/ }));
-  await waitFor(() => expect(mocks.importPartners).toHaveBeenCalledOnce());
+  await waitFor(() =>
+    expect(mocks.importPartners).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: 1,
+        defaultRole: 1,
+        items: [expect.objectContaining({ roles: [] })],
+      }),
+      expect.anything(),
+    ),
+  );
   expect(getAnyDirtyTabKey()).toBe('/partners/customers');
   expect(onClose).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: /取\s*消/ }));
@@ -68,11 +78,14 @@ it('用户修改导入模式属于待提交配置，关闭后清理', () => {
         onSuccess={vi.fn()}
         currentRoleType={PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER}
         currentRoleLabel="客户"
+        canOverwrite
       />
     </App>,
   );
   expect(getAnyDirtyTabKey()).toBeUndefined();
-  fireEvent.click(screen.getByRole('radio', { name: /仅新增/ }));
+  expect(screen.getByRole('radio', { name: /仅新建/ })).toBeChecked();
+  fireEvent.click(screen.getByRole('radio', { name: /按单位编码更新或新建/ }));
+  expect(screen.getByText('请确认覆盖范围')).toBeInTheDocument();
   expect(getAnyDirtyTabKey()).toBe('/partners/customers');
   view.unmount();
   expect(getAnyDirtyTabKey()).toBeUndefined();
@@ -88,6 +101,7 @@ it('文件解析无有效行时不误提示，导入模式删除文件时一起�
         onSuccess={vi.fn()}
         currentRoleType={PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER}
         currentRoleLabel="客户"
+        canOverwrite
       />
     </App>,
   );
@@ -102,9 +116,33 @@ it('文件解析无有效行时不误提示，导入模式删除文件时一起�
   });
   await screen.findByText('未在 Excel 中解析到任何有效数据行');
   expect(getAnyDirtyTabKey()).toBeUndefined();
-  fireEvent.click(screen.getByRole('radio', { name: /仅新增/ }));
+  expect(screen.getByRole('radio', { name: /仅新建/ })).toBeChecked();
+  fireEvent.click(screen.getByRole('radio', { name: /按单位编码更新或新建/ }));
+  expect(screen.getByText('请确认覆盖范围')).toBeInTheDocument();
   expect(getAnyDirtyTabKey()).toBe('/partners/customers');
   fireEvent.click(screen.getByRole('button', { name: 'Remove file' }));
   expect(getAnyDirtyTabKey()).toBeUndefined();
-  expect(screen.getByRole('radio', { name: /存在则更新/ })).toBeChecked();
+  expect(screen.getByRole('radio', { name: /仅新建/ })).toBeChecked();
+});
+
+it('仅导入权时锁定仅新建模式', () => {
+  render(
+    <App>
+      <PartnerExcelImportModal
+        open
+        onClose={vi.fn()}
+        onSuccess={vi.fn()}
+        currentRoleType={PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER}
+        currentRoleLabel="客户"
+        canOverwrite={false}
+      />
+    </App>,
+  );
+  expect(screen.getByRole('radio', { name: /仅新建/ })).toBeChecked();
+  expect(
+    screen.getByRole('radio', { name: /按单位编码更新或新建/ }),
+  ).toBeDisabled();
+  expect(
+    screen.getByText(/按编码更新需具备编辑往来单位权限/),
+  ).toBeInTheDocument();
 });

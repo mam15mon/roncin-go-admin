@@ -15,6 +15,8 @@ import (
 var (
 	ErrPartnerShippingPresetNotFound        = errors.NotFound("PARTNER_SHIPPING_PRESET_NOT_FOUND", "常用单证预设不存在")
 	ErrPartnerShippingPresetInvalidArgument = errors.BadRequest("PARTNER_SHIPPING_PRESET_INVALID_ARGUMENT", "常用单证预设字段不合法")
+	ErrPartnerShippingPresetSharedEdit      = errors.Forbidden("PARTNER_SHIPPING_PRESET_SHARED_EDIT", "修改共用单证预设的内容或启停状态需要编辑资源备忘权限")
+	ErrPartnerShippingPresetDisabledDefault = errors.BadRequest("PARTNER_SHIPPING_PRESET_DISABLED_DEFAULT", "已停用的单证预设不能设为默认")
 )
 
 var partnerHSCodePattern = regexp.MustCompile(`^[0-9]{6,10}$`)
@@ -69,6 +71,7 @@ type PartnerShippingPreset struct {
 	SortOrder  int
 	Remark     string
 	Enabled    bool
+	Shared     bool
 	CreatedAt  time.Time
 	UpdatedAt  time.Time
 }
@@ -81,7 +84,10 @@ type PartnerShippingPresetListOptions struct {
 type PartnerShippingPresetRepo interface {
 	List(context.Context, uuid.UUID, uuid.UUID, PartnerShippingPresetListOptions) ([]*PartnerShippingPreset, error)
 	Create(context.Context, uuid.UUID, uuid.UUID, *PartnerShippingPreset, *AuditEvent) (*PartnerShippingPreset, error)
-	Update(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, *PartnerShippingPreset, *AuditEvent) (*PartnerShippingPreset, error)
+	Update(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, *PartnerShippingPreset, bool, *AuditEvent) (*PartnerShippingPreset, error)
+	UpdateDefault(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, bool, *AuditEvent) (*PartnerShippingPreset, error)
+	SetEnabled(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, bool, bool, *AuditEvent) (*PartnerShippingPreset, error)
+	Unlink(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, *AuditEvent) error
 }
 
 type PartnerShippingPresetUsecase struct {
@@ -107,7 +113,7 @@ func (uc *PartnerShippingPresetUsecase) Create(ctx context.Context, organization
 	return uc.repo.Create(ctx, organizationID, partnerID, normalized, &AuditEvent{OrganizationID: &organizationID, UserID: &actorID, Action: "partner.shipping_preset.create", ResourceType: "partner", ResourceID: partnerID.String(), Result: "success", Details: map[string]string{"partner.id": partnerID.String(), "preset.type": string(normalized.PresetType)}})
 }
 
-func (uc *PartnerShippingPresetUsecase) Update(ctx context.Context, organizationID, actorID, partnerID, id uuid.UUID, input *PartnerShippingPreset) (*PartnerShippingPreset, error) {
+func (uc *PartnerShippingPresetUsecase) Update(ctx context.Context, organizationID, actorID, partnerID, id uuid.UUID, input *PartnerShippingPreset, canEditShared bool) (*PartnerShippingPreset, error) {
 	if id == uuid.Nil {
 		return nil, ErrPartnerShippingPresetNotFound
 	}
@@ -115,7 +121,27 @@ func (uc *PartnerShippingPresetUsecase) Update(ctx context.Context, organization
 	if err != nil {
 		return nil, err
 	}
-	return uc.repo.Update(ctx, organizationID, partnerID, id, normalized, &AuditEvent{OrganizationID: &organizationID, UserID: &actorID, Action: "partner.shipping_preset.update", ResourceType: "partner", ResourceID: partnerID.String(), Result: "success", Details: map[string]string{"partner.id": partnerID.String(), "preset.id": id.String(), "preset.type": string(normalized.PresetType)}})
+	audit := shippingPresetAudit(organizationID, actorID, partnerID, id, "partner.shipping_preset.update")
+	audit.Details["preset.type"] = string(normalized.PresetType)
+	return uc.repo.Update(ctx, organizationID, partnerID, id, normalized, canEditShared, audit)
+}
+
+func (uc *PartnerShippingPresetUsecase) UpdateDefault(ctx context.Context, organizationID, actorID, partnerID, id uuid.UUID, isDefault bool) (*PartnerShippingPreset, error) {
+	audit := shippingPresetAudit(organizationID, actorID, partnerID, id, "partner.shipping_preset.default.set")
+	return uc.repo.UpdateDefault(ctx, organizationID, partnerID, id, isDefault, audit)
+}
+
+func (uc *PartnerShippingPresetUsecase) SetEnabled(ctx context.Context, organizationID, actorID, partnerID, id uuid.UUID, enabled, canEditShared bool) (*PartnerShippingPreset, error) {
+	audit := shippingPresetAudit(organizationID, actorID, partnerID, id, "partner.shipping_preset.enabled.set")
+	return uc.repo.SetEnabled(ctx, organizationID, partnerID, id, enabled, canEditShared, audit)
+}
+
+func (uc *PartnerShippingPresetUsecase) Unlink(ctx context.Context, organizationID, actorID, partnerID, id uuid.UUID) error {
+	return uc.repo.Unlink(ctx, organizationID, partnerID, id, shippingPresetAudit(organizationID, actorID, partnerID, id, "partner.shipping_preset.unlink"))
+}
+
+func shippingPresetAudit(organizationID, actorID, partnerID, id uuid.UUID, action string) *AuditEvent {
+	return &AuditEvent{OrganizationID: &organizationID, UserID: &actorID, Action: action, ResourceType: "partner", ResourceID: partnerID.String(), Result: "success", Details: map[string]string{"partner.id": partnerID.String(), "preset.id": id.String()}}
 }
 
 func normalizePartnerShippingPreset(input *PartnerShippingPreset) (*PartnerShippingPreset, error) {

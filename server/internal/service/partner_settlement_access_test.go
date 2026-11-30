@@ -26,7 +26,7 @@ func (r *partnerSettlementAccessRepo) Create(_ context.Context, _ uuid.UUID, _ *
 	r.ruleAccess = ruleAccess
 	return r.item, nil
 }
-func (r *partnerSettlementAccessRepo) Update(_ context.Context, _ uuid.UUID, _ uuid.UUID, _ *biz.Partner, ruleAccess biz.PartnerSettlementRuleWriteAccess, _ *biz.AuditEvent) (*biz.PartnerUpdateResult, error) {
+func (r *partnerSettlementAccessRepo) Update(_ context.Context, _ uuid.UUID, _ uuid.UUID, _ biz.PartnerUpdateInput, ruleAccess biz.PartnerSettlementRuleWriteAccess, _ *biz.AuditEvent) (*biz.PartnerUpdateResult, error) {
 	r.ruleAccess = ruleAccess
 	return &biz.PartnerUpdateResult{Partner: r.item}, nil
 }
@@ -36,7 +36,7 @@ func (r *partnerSettlementAccessRepo) UpdateRoles(context.Context, uuid.UUID, uu
 func (r *partnerSettlementAccessRepo) SetPartnerRoleBlacklist(context.Context, uuid.UUID, uuid.UUID, biz.PartnerBlacklistUpdate, *biz.AuditEvent) (*biz.PartnerBlacklistResult, error) {
 	return &biz.PartnerBlacklistResult{Partner: r.item}, nil
 }
-func (r *partnerSettlementAccessRepo) Import(_ context.Context, _ uuid.UUID, _ biz.PartnerImportMode, _ []*biz.Partner, ruleAccess biz.PartnerSettlementRuleWriteAccess, _ *biz.AuditEvent) (*biz.PartnerImportResult, error) {
+func (r *partnerSettlementAccessRepo) Import(_ context.Context, _ uuid.UUID, _ biz.PartnerImportInput, ruleAccess biz.PartnerSettlementRuleWriteAccess, _ *biz.AuditEvent) (*biz.PartnerImportResult, error) {
 	r.ruleAccess = ruleAccess
 	return &biz.PartnerImportResult{CreatedCount: 1}, nil
 }
@@ -90,7 +90,7 @@ func TestPartnerAggregateSettlementReadAccess(t *testing.T) {
 					return r.Data.Roles, nil
 				},
 				"Update": func() ([]*v1.PartnerRole, error) {
-					r, e := service.UpdatePartner(ctx, &v1.UpdatePartnerRequest{Id: item.ID.String(), LegalName: "测试客户", Enabled: true, Roles: roles})
+					r, e := service.UpdatePartner(ctx, &v1.UpdatePartnerRequest{Id: item.ID.String(), LegalName: "测试客户"})
 					if e != nil {
 						return nil, e
 					}
@@ -151,11 +151,11 @@ func TestPartnerAggregateSettlementWriteAccessPassed(t *testing.T) {
 				return e
 			},
 			"Update": func() error {
-				_, e := service.UpdatePartner(ctx, &v1.UpdatePartnerRequest{Id: item.ID.String(), LegalName: "测试", Enabled: true, Roles: roles})
+				_, e := service.UpdatePartner(ctx, &v1.UpdatePartnerRequest{Id: item.ID.String(), LegalName: "测试"})
 				return e
 			},
 			"Import": func() error {
-				_, e := service.ImportPartners(ctx, &v1.ImportPartnersRequest{Source: "权限验证", Mode: v1.PartnerImportMode_PARTNER_IMPORT_MODE_CREATE_ONLY, Items: []*v1.PartnerImportItemInput{{LegalName: "测试", Roles: roles}}})
+				_, e := service.ImportPartners(ctx, &v1.ImportPartnersRequest{Source: "权限验证", Mode: v1.PartnerImportMode_PARTNER_IMPORT_MODE_CREATE_ONLY, Items: []*v1.PartnerImportItemInput{{Code: "TEST", LegalName: "测试", Roles: roles}}})
 				return e
 			},
 		}

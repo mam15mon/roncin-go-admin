@@ -80,6 +80,10 @@ declare namespace API {
     traceId?: string;
   };
 
+  type AddressTypes = {
+    values?: number[];
+  };
+
   type AddShippingDocumentRequest = {
     orderId: string;
     houseNo: string;
@@ -733,6 +737,10 @@ declare namespace API {
     message?: string;
     data?: FinanceCommissionRule;
     traceId?: string;
+  };
+
+  type AssigneeIds = {
+    values?: string[];
   };
 
   type AttachmentAccess = {
@@ -2132,8 +2140,10 @@ declare namespace API {
     enabled?: boolean;
     sortOrder?: number;
     partnerAssociations?: PartnerAssociations;
-    addressTypes?: number[];
-    assigneeIds?: string[];
+    /** 缺省保留原值，消息存在且列表为空时清空。 */
+    addressTypes?: AddressTypes;
+    /** 缺省保留原值，消息存在且列表为空时清空。 */
+    assigneeIds?: AssigneeIds;
     address?: EnterpriseResourceAddress;
     remark?: EnterpriseResourceRemark;
     party?: EnterpriseResourceParty;
@@ -3723,6 +3733,8 @@ declare namespace API {
     source: string;
     mode: number;
     items: PartnerImportItemInput[];
+    /** 仅为未填写角色的新档案补充业务身份。 */
+    defaultRole?: number;
   };
 
   type ImportPartnersResponse = {
@@ -6201,6 +6213,17 @@ declare namespace API {
     allowedStatuses?: number[];
   };
 
+  type PartnerCustomerTypes = {
+    values?: number[];
+  };
+
+  type PartnerDomesticAddress = {
+    provinceCode?: string;
+    cityCode?: string;
+    districtCode?: string;
+    addressDetail?: string;
+  };
+
   type PartnerExportItem = {
     code?: string;
     legalName?: string;
@@ -6253,6 +6276,16 @@ declare namespace API {
     nature?: string;
     developmentMethod?: string;
     customerTypes?: number[];
+    businessTypes?: number[];
+    remark?: string;
+  };
+
+  type PartnerProfileUpdate = {
+    nameEn?: string;
+    addressEn?: string;
+    domesticAddress?: PartnerDomesticAddress;
+    developmentMethod?: string;
+    customerTypes?: PartnerCustomerTypes;
     businessTypes?: number[];
     remark?: string;
   };
@@ -6373,7 +6406,16 @@ declare namespace API {
     pageSize?: number;
   };
 
+  type PartnerServiceSetPartnerEnabledParams = {
+    partnerId: string;
+  };
+
   type PartnerServiceSetPartnerRoleBlacklistParams = {
+    id: string;
+  };
+
+  type PartnerServiceUnlinkPartnerShippingPresetParams = {
+    partnerId: string;
     id: string;
   };
 
@@ -6450,6 +6492,8 @@ declare namespace API {
     enabled?: boolean;
     createdAt?: string;
     updatedAt?: string;
+    /** 资源同时关联其他往来单位。 */
+    shared?: boolean;
   };
 
   type PartnerShippingPresetInput = {
@@ -8212,6 +8256,20 @@ declare namespace API {
     traceId?: string;
   };
 
+  type SetPartnerEnabledRequest = {
+    partnerId: string;
+    /** 必须显式传入，false 表示停用。 */
+    enabled?: boolean;
+  };
+
+  type SetPartnerEnabledResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    data?: Partner;
+    traceId?: string;
+  };
+
   type SetPartnerRoleBlacklistRequest = {
     id: string;
     roleType: number;
@@ -8712,6 +8770,13 @@ declare namespace API {
     traceId?: string;
   };
 
+  type UnlinkPartnerShippingPresetResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    traceId?: string;
+  };
+
   type UpdateAirlineRequest = {
     id: string;
     icaoCode?: string;
@@ -9189,17 +9254,17 @@ declare namespace API {
   type UpdatePartnerRequest = {
     id: string;
     legalName: string;
+    /** 缺省保留，空串清空。 */
     unifiedSocialCreditCode?: string;
     registeredAddress?: string;
-    enabled?: boolean;
-    roles?: PartnerRoleInput[];
     contacts?: PartnerContactInput[];
     aliases?: PartnerAliasInput[];
-    profile?: PartnerProfile;
+    profile?: PartnerProfileUpdate;
     assignments?: PartnerAssignmentInput[];
     isCasual?: boolean;
     /** 单位编码：全量覆盖语义，空串表示清空；组织内唯一 */
     code?: string;
+    customerSettlementRule?: PartnerSettlementRuleInput;
   };
 
   type UpdatePartnerResponse = {
@@ -9241,7 +9306,12 @@ declare namespace API {
   type UpdatePartnerShippingPresetRequest = {
     partnerId: string;
     id: string;
-    preset: PartnerShippingPresetInput;
+    /** 整体编辑，共享资源另需企业资源编辑权限。 */
+    preset?: PartnerShippingPresetInput;
+    /** 仅修改当前往来单位的默认标记。 */
+    isDefault?: boolean;
+    /** 仅修改全局启停状态，共享资源另需企业资源编辑权限。 */
+    enabled?: boolean;
   };
 
   type UpdatePartnerShippingPresetResponse = {
