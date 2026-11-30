@@ -170,7 +170,7 @@ func TestCalculateVerificationAllocationAmountsRecognizesExchangeGainLoss(t *tes
 	}
 }
 
-func TestCalculateVerificationAllocationAmountsWithResidualAbsorbsRoundingTail(t *testing.T) {
+func TestCalculateVerificationAllocationAmountsWithUsageAbsorbsRoundingTail(t *testing.T) {
 	billTotal := decimal.RequireFromString("30")
 	billBaseTotal := decimal.RequireFromString("100")
 	cashflowTotal := decimal.RequireFromString("30")
@@ -178,16 +178,12 @@ func TestCalculateVerificationAllocationAmountsWithResidualAbsorbsRoundingTail(t
 	step := decimal.RequireFromString("10")
 
 	var billSum, cashSum, gainLossSum decimal.Decimal
+	used := decimal.Zero
 	for i := 0; i < 3; i++ {
-		var billRem, cashRem *decimal.Decimal
-		if i == 2 {
-			rBill := billBaseTotal.Sub(billSum)
-			rCash := cashflowBaseTotal.Sub(cashSum)
-			billRem, cashRem = &rBill, &rCash
-		}
-		billBase, cashBase, gainLoss, err := CalculateVerificationAllocationAmountsWithResidual(
-			OrderFeeReceivable, step, billTotal, billBaseTotal, cashflowTotal, cashflowBaseTotal, billRem, cashRem,
+		billBase, cashBase, gainLoss, err := CalculateVerificationAllocationAmountsWithUsage(
+			OrderFeeReceivable, step, billTotal, billBaseTotal, cashflowTotal, cashflowBaseTotal, used, billSum, used, cashSum,
 		)
+		used = used.Add(step)
 		if err != nil {
 			t.Fatalf("第 %d 笔分摊计算失败: %v", i+1, err)
 		}
@@ -315,5 +311,25 @@ func TestVerificationCandidatePaginationBoundaries(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestFinanceAllocationBoundedByRemainingBase(t *testing.T) {
+	d := decimal.RequireFromString
+	step, total, base := d("0.00000001"), d("0.00000003"), d("0.00000002")
+	var used, usedBase decimal.Decimal
+	for _, want := range []string{"0.00000001", "0", "0.00000001"} {
+		amount, ok := allocateFinanceBase(step, total, base, used, usedBase)
+		if !ok || !amount.Equal(d(want)) {
+			t.Fatalf("原币已用 %s，本位币分摊 = %s，期望 %s", used, amount, want)
+		}
+		used, usedBase = used.Add(step), usedBase.Add(amount)
+	}
+	if !usedBase.Equal(base) {
+		t.Fatalf("本位币累计 = %s，期望 %s", usedBase, base)
+	}
+	// 旧分摊已用尽本位币时，余额仍能以零本位币结清。
+	if amount, ok := allocateFinanceBase(step, total, base, step.Mul(d("2")), base); !ok || !amount.IsZero() {
+		t.Fatalf("末笔剩余本位币为零时应允许结清，实际 %s %t", amount, ok)
 	}
 }

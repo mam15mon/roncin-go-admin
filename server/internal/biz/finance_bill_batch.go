@@ -563,15 +563,15 @@ func (uc *FinanceBillUsecase) createNettingFinanceBillBatch(ctx context.Context,
 			nettingAudits = append(nettingAudits, financeNettingAudit(organizationID, actorID, netting.ID, "finance.netting.create"))
 		}
 		batch := &FinanceBillBatch{ID: batchID, OrganizationID: organizationID, CreatedBy: actorID, IdempotencyKey: input.IdempotencyKey, RequestHash: requestHash, GroupingPolicy: input.GroupingPolicy}
-		if err := uc.repo.CreateBatchBills(txCtx, FinanceBillBatchWrite{
+		if err := lockFinanceBillBatchCashflows(txCtx, organizationID, input.Groups, operations); err != nil {
+			return err
+		}
+		if err := uc.repo.CreateBatchBills(withFinanceBillBatchOperationNumberRules(txCtx, input.Groups), FinanceBillBatchWrite{
 			Batch: batch, ActorID: actorID, CreateHead: true, HeadAudit: financeBillBatchAudit(organizationID, actorID, batchID, "finance.bill_batch.create"),
 			Bills: bills, BillAudits: financeBillBatchBillAudits(organizationID, actorID, batchID, bills),
 			Nettings: nettings, NettingAudits: nettingAudits,
 		}); err != nil {
-			return financeBillBatchStepError(err, "", "BILL", 0)
-		}
-		if err := lockFinanceBillBatchCashflows(txCtx, organizationID, input.Groups, operations); err != nil {
-			return err
+			return financeBillBatchWriteError(err, "", input.Groups)
 		}
 		for index, group := range input.Groups {
 			if err := executeFinanceBillBatchOperations(txCtx, organizationID, actorID, input.IdempotencyKey, group, bills[index], operations); err != nil {
@@ -689,11 +689,12 @@ func (uc *FinanceBillUsecase) createFinanceBillBatchGroup(ctx context.Context, o
 		if prepareErr != nil {
 			return financeBillBatchStepError(prepareErr, group.GroupKey, "BILL", 0)
 		}
-		if err := uc.repo.CreateBatchBills(txCtx, FinanceBillBatchWrite{Batch: head, ActorID: actorID, Bills: bills, BillAudits: financeBillBatchBillAudits(organizationID, actorID, head.ID, bills)}); err != nil {
-			return financeBillBatchStepError(err, group.GroupKey, "BILL", 0)
-		}
-		if err := lockFinanceBillBatchCashflows(txCtx, organizationID, []CreateFinanceBillBatchGroupInput{group}, operations); err != nil {
+		groups := []CreateFinanceBillBatchGroupInput{group}
+		if err := lockFinanceBillBatchCashflows(txCtx, organizationID, groups, operations); err != nil {
 			return err
+		}
+		if err := uc.repo.CreateBatchBills(withFinanceBillBatchOperationNumberRules(txCtx, groups), FinanceBillBatchWrite{Batch: head, ActorID: actorID, Bills: bills, BillAudits: financeBillBatchBillAudits(organizationID, actorID, head.ID, bills)}); err != nil {
+			return financeBillBatchWriteError(err, group.GroupKey, groups)
 		}
 		return executeFinanceBillBatchOperations(txCtx, organizationID, actorID, input.IdempotencyKey, group, bills[0], operations)
 	})

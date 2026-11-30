@@ -27,6 +27,19 @@ type financeNettingSummaryRow struct {
 }
 
 func (r *financeNettingRepo) List(ctx context.Context, organizationIDs []uuid.UUID, filter biz.FinanceNettingFilter) (*biz.FinanceNettingListResult, error) {
+	var result *biz.FinanceNettingListResult
+	err := r.data.withReadSnapshot(ctx, func(readCtx context.Context) error {
+		var err error
+		result, err = r.listSnapshot(readCtx, organizationIDs, filter)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+func (r *financeNettingRepo) listSnapshot(ctx context.Context, organizationIDs []uuid.UUID, filter biz.FinanceNettingFilter) (*biz.FinanceNettingListResult, error) {
 	client, err := r.data.client(ctx)
 	if err != nil {
 		return nil, err
@@ -305,6 +318,9 @@ func (r *financeNettingRepo) Delete(ctx context.Context, orgs []uuid.UUID, actor
 			return biz.ErrFinanceNettingVersionConflict
 		}
 		if err := client.FinanceNetting.DeleteOneID(id).Exec(txCtx); err != nil {
+			return err
+		}
+		if err := advanceSettlementBillVersions(txCtx, client, item.OrganizationID, bills); err != nil {
 			return err
 		}
 		numbers := make([]string, 0, len(item.Allocations))

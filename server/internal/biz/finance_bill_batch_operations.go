@@ -162,6 +162,54 @@ func validateFinanceBillBatchOperationPermissions(group CreateFinanceBillBatchGr
 	return nil
 }
 
+type financeBillBatchNumberRulesKey struct{}
+
+// FinanceBillBatchOperationNumberRules 把组合附带操作的规则交给同一事务内的建账仓储统一预锁。
+func FinanceBillBatchOperationNumberRules(ctx context.Context) []DocumentType {
+	rules, _ := ctx.Value(financeBillBatchNumberRulesKey{}).([]DocumentType)
+	return rules
+}
+
+func withFinanceBillBatchOperationNumberRules(ctx context.Context, groups []CreateFinanceBillBatchGroupInput) context.Context {
+	var rules []DocumentType
+	for _, group := range groups {
+		if len(group.Invoices) > 0 {
+			rules = append(rules, DocumentTypeInvoice)
+		}
+		if len(group.Verifications) > 0 {
+			rules = append(rules, DocumentTypeWriteOff)
+		}
+		for _, item := range group.Verifications {
+			if item.ShortfallCashflow != nil {
+				rules = append(rules, DocumentTypeReceiptPayment)
+				break
+			}
+		}
+	}
+	return context.WithValue(ctx, financeBillBatchNumberRulesKey{}, rules)
+}
+
+func financeBillBatchWriteError(err error, groupKey string, groups []CreateFinanceBillBatchGroupInput) error {
+	kind := DocumentType(errors.FromError(err).Metadata["document_type"])
+	switch kind {
+	case DocumentTypeInvoice:
+		for _, group := range groups {
+			if len(group.Invoices) > 0 {
+				return financeBillBatchStepError(err, group.GroupKey, "INVOICE", 1)
+			}
+		}
+	case DocumentTypeReceiptPayment, DocumentTypeWriteOff:
+		for _, group := range groups {
+			for index, item := range group.Verifications {
+				if kind == DocumentTypeWriteOff || item.ShortfallCashflow != nil {
+					return financeBillBatchStepError(err, group.GroupKey, "VERIFICATION", index+1)
+				}
+			}
+		}
+	}
+	return financeBillBatchStepError(err, groupKey, "BILL", 0)
+}
+
 func lockFinanceBillBatchCashflows(ctx context.Context, org uuid.UUID, groups []CreateFinanceBillBatchGroupInput, operations FinanceBillBatchOperations) error {
 	var ids []uuid.UUID
 	for _, group := range groups {
@@ -198,7 +246,7 @@ func executeFinanceBillBatchOperations(ctx context.Context, org, actor uuid.UUID
 		records := make([]FinanceInvoiceRegistrationInput, 0, len(group.Invoices))
 		for _, item := range group.Invoices {
 			records = append(records, FinanceInvoiceRegistrationInput{InvoiceProfileID: item.InvoiceProfileID, InvoiceType: item.InvoiceType, TaxInvoiceNo: item.TaxInvoiceNo, InvoiceDate: item.InvoiceDate, TotalAmount: item.TotalAmount, Note: item.Note,
-				Allocations: []FinanceInvoiceAllocationInput{{BillID: bill.ID, ExpectedVersion: 1, Amount: item.TotalAmount, Fees: item.Fees}}})
+				Allocations: []FinanceInvoiceAllocationInput{{BillID: bill.ID, ExpectedVersion: bill.Version, Amount: item.TotalAmount, Fees: item.Fees}}})
 		}
 		_, err := operations.Invoices.RegisterWithinTransaction(ctx, []uuid.UUID{org}, actor, RegisterFinanceInvoicesInput{IdempotencyKey: financeBillBatchStepKey(batchKey, group.GroupKey, "INVOICE", 0), Records: records})
 		if err != nil {

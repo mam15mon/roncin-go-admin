@@ -90,6 +90,7 @@ type VerificationRepo interface {
 	LoadCashflowContextScoped(context.Context, []uuid.UUID, uuid.UUID) (*FinanceCashflow, error)
 	LockBillOrders(context.Context, uuid.UUID, []uuid.UUID) error
 	LockCashflows(context.Context, uuid.UUID, []uuid.UUID) error
+	LockNumberRules(context.Context, uuid.UUID, ...DocumentType) error
 	ListCashflowCandidates(context.Context, uuid.UUID, VerificationCreationCandidateFilter) (*FinanceCashflowListResult, error)
 	ListBillCandidates(context.Context, uuid.UUID, VerificationCreationCandidateFilter) (*FinanceBillListResult, error)
 	Create(context.Context, uuid.UUID, uuid.UUID, *FinanceVerification, *AuditEvent) (*FinanceVerification, error)
@@ -190,7 +191,7 @@ func (u *VerificationUsecase) create(ctx context.Context, org, actor uuid.UUID, 
 	v := &FinanceVerification{ID: id, OrganizationID: org, IdempotencyKey: in.IdempotencyKey, VerificationDate: in.VerificationDate, Note: in.Note, Version: 1, Allocations: in.Allocations}
 	seen := make(map[string]struct{}, len(v.Allocations))
 	for _, a := range v.Allocations {
-		if a == nil || a.CashflowID == uuid.Nil || a.BillID == uuid.Nil || !validVerificationAmount(a.Amount) {
+		if a == nil || a.CashflowID == uuid.Nil || a.BillID == uuid.Nil || !validFinanceSettlementAmount(a.Amount) {
 			return nil, ErrVerificationInvalid
 		}
 		pair := a.CashflowID.String() + ":" + a.BillID.String()
@@ -202,7 +203,7 @@ func (u *VerificationUsecase) create(ctx context.Context, org, actor uuid.UUID, 
 		a.VerificationID = id
 		v.Amount = v.Amount.Add(a.Amount)
 	}
-	if !validVerificationAmount(v.Amount) {
+	if !validFinanceSettlementAmount(v.Amount) {
 		return nil, ErrVerificationInvalid
 	}
 	if u.exchangeRate == nil {
@@ -255,50 +256,61 @@ func (u *VerificationUsecase) create(ctx context.Context, org, actor uuid.UUID, 
 	return nil, err
 }
 
-// 核销金额与 numeric(28,8) 的持久化精度一致，禁止写入时静默舍入。
-func validVerificationAmount(amount decimal.Decimal) bool {
+// 流水和核销金额与 numeric(28,8) 的持久化精度一致，禁止写入时静默舍入。
+func validFinanceSettlementAmount(amount decimal.Decimal) bool {
 	return amount.IsPositive() && amount.Exponent() >= -8 && amount.Exponent() <= 20 && amount.LessThan(decimal.New(1, 20))
 }
 
-// CalculateVerificationAllocationAmounts 计算单笔分摊的账单侧与流水侧本位币金额及汇兑损益；
-// 核销不再携带汇率，金额只由账单/流水各自已固化的本位币快照按分摊比例折算。
+// CalculateVerificationAllocationAmounts 计算无既有分摊时的核销本位币和汇兑损益。
 func CalculateVerificationAllocationAmounts(direction OrderFeeDirection, amount, billTotal, billBaseTotal, cashflowTotal, cashflowBaseTotal decimal.Decimal) (billBase, cashflowBase, gainLoss decimal.Decimal, err error) {
-	return CalculateVerificationAllocationAmountsWithResidual(direction, amount, billTotal, billBaseTotal, cashflowTotal, cashflowBaseTotal, nil, nil)
+	return CalculateVerificationAllocationAmountsWithUsage(direction, amount, billTotal, billBaseTotal, cashflowTotal, cashflowBaseTotal, decimal.Zero, decimal.Zero, decimal.Zero, decimal.Zero)
 }
 
-// CalculateVerificationAllocationAmountsWithResidual 计算单笔核销分摊的账单侧与流水侧本位币及汇兑损益；
-// 当该笔分摊恰好结清账单或流水的原币余额时，直接吸收该侧剩余本位币，避免多次非整除分批核销产生 1e-8 级尾差。
-func CalculateVerificationAllocationAmountsWithResidual(
+// CalculateVerificationAllocationAmountsWithUsage 使用锁内读到的既有分摊计算本次金额。
+func CalculateVerificationAllocationAmountsWithUsage(
 	direction OrderFeeDirection,
 	amount, billTotal, billBaseTotal, cashflowTotal, cashflowBaseTotal decimal.Decimal,
-	billRemainingBase, cashflowRemainingBase *decimal.Decimal,
+	billUsed, billBaseUsed, cashflowUsed, cashflowBaseUsed decimal.Decimal,
 ) (billBase, cashflowBase, gainLoss decimal.Decimal, err error) {
-	if (direction != OrderFeeReceivable && direction != OrderFeePayable) || !amount.IsPositive() || !billTotal.IsPositive() || !billBaseTotal.IsPositive() || !cashflowTotal.IsPositive() || !cashflowBaseTotal.IsPositive() {
+	if direction != OrderFeeReceivable && direction != OrderFeePayable {
 		return decimal.Zero, decimal.Zero, decimal.Zero, ErrVerificationInvalid
 	}
-	if billRemainingBase != nil {
-		billBase = billRemainingBase.RoundBank(8)
-		if !billBase.IsPositive() {
-			return decimal.Zero, decimal.Zero, decimal.Zero, ErrVerificationInvalid
-		}
-	} else {
-		billBase = billBaseTotal.Mul(amount).Div(billTotal).RoundBank(8)
+	billBase, ok := allocateFinanceBase(amount, billTotal, billBaseTotal, billUsed, billBaseUsed)
+	if !ok {
+		return decimal.Zero, decimal.Zero, decimal.Zero, ErrVerificationBalance
 	}
-	if cashflowRemainingBase != nil {
-		cashflowBase = cashflowRemainingBase.RoundBank(8)
-		if !cashflowBase.IsPositive() {
-			return decimal.Zero, decimal.Zero, decimal.Zero, ErrVerificationInvalid
-		}
-	} else {
-		cashflowBase = cashflowBaseTotal.Mul(amount).Div(cashflowTotal).RoundBank(8)
+	cashflowBase, ok = allocateFinanceBase(amount, cashflowTotal, cashflowBaseTotal, cashflowUsed, cashflowBaseUsed)
+	if !ok {
+		return decimal.Zero, decimal.Zero, decimal.Zero, ErrVerificationBalance
 	}
-	if direction == OrderFeeReceivable {
-		gainLoss = cashflowBase.Sub(billBase).RoundBank(8)
-	} else {
-		gainLoss = billBase.Sub(cashflowBase).RoundBank(8)
+	gainLoss = cashflowBase.Sub(billBase)
+	if direction == OrderFeePayable {
+		gainLoss = gainLoss.Neg()
 	}
 	return billBase, cashflowBase, gainLoss, nil
 }
+
+// allocateFinanceBase 用累计原币计算本位币目标，再扣掉已经分摊的本位币。
+// 不同结算来源或已释放的发票可能偏离累计目标，单次分摊仍须落在零与本位币余量之间。
+func allocateFinanceBase(amount, total, baseTotal, used, baseUsed decimal.Decimal) (decimal.Decimal, bool) {
+	cumulative := used.Add(amount)
+	remaining := baseTotal.Sub(baseUsed)
+	if !amount.IsPositive() || used.IsNegative() || baseUsed.IsNegative() || cumulative.GreaterThan(total) || remaining.IsNegative() {
+		return decimal.Zero, false
+	}
+	if cumulative.Equal(total) {
+		return remaining, true
+	}
+	// 直接比较除法余数，在第八位做银行家舍入，避免先舍入商再判定中点。
+	quotient, remainder := baseTotal.Mul(cumulative).QuoRem(total, 8)
+	unit := decimal.New(1, -8)
+	cmp := remainder.Add(remainder).Cmp(total.Mul(unit))
+	if cmp > 0 || (cmp == 0 && quotient.Coefficient().Bit(0) == 1) {
+		quotient = quotient.Add(unit)
+	}
+	return decimal.Max(decimal.Zero, decimal.Min(remaining, quotient.Sub(baseUsed))), true
+}
+
 func sameVerificationIntent(old *FinanceVerification, in CreateVerificationInput) bool {
 	if old == nil || old.VerificationDate != in.VerificationDate || !stringPointersEqual(old.Note, in.Note) || len(old.Allocations) != len(in.Allocations) {
 		return false

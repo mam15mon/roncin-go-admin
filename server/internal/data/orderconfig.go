@@ -104,6 +104,33 @@ func (r *orderConfigRepo) AllocateNumber(ctx context.Context, organizationID uui
 	return rule, sequence, nil
 }
 
+// lockFinanceNumberRules 在分配第一个号码前按规则键排序加锁，跨财务组合共享同一顺序。
+func lockFinanceNumberRules(ctx context.Context, client *ent.Client, organizationID uuid.UUID, types []biz.DocumentType) error {
+	required := make(map[numberrule.DocumentType]bool, len(types))
+	keys := make([]numberrule.DocumentType, 0, len(types))
+	for _, documentType := range types {
+		key := numberrule.DocumentType(documentType)
+		if !required[key] {
+			required[key] = true
+			keys = append(keys, key)
+		}
+	}
+	rules, err := client.NumberRule.Query().Where(numberrule.OrganizationIDEQ(organizationID),
+		numberrule.DocumentTypeIn(keys...)).Order(numberrule.ByDocumentType()).ForUpdate().All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, rule := range rules {
+		delete(required, rule.DocumentType)
+	}
+	for _, key := range keys {
+		if required[key] {
+			return biz.ErrNumberRuleNotFound.WithMetadata(map[string]string{"document_type": string(key)})
+		}
+	}
+	return nil
+}
+
 func allocateNumberInTx(ctx context.Context, tx *ent.Tx, organizationID uuid.UUID, documentType biz.DocumentType, at time.Time) (*biz.NumberRule, int64, error) {
 	lockedRule, err := tx.NumberRule.Query().Where(numberrule.OrganizationIDEQ(organizationID), numberrule.DocumentTypeEQ(numberrule.DocumentType(documentType)), numberrule.EnabledEQ(true)).ForUpdate().Only(ctx)
 	if err != nil {

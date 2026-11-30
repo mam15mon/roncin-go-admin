@@ -27,6 +27,10 @@ func (shortfallPermVerificationRepoStub) LockCashflows(context.Context, uuid.UUI
 	return nil
 }
 
+func (shortfallPermVerificationRepoStub) LockNumberRules(context.Context, uuid.UUID, ...biz.DocumentType) error {
+	return nil
+}
+
 func (shortfallPermVerificationRepoStub) GetByKey(context.Context, uuid.UUID, string) (*biz.FinanceVerification, error) {
 	return nil, nil
 }

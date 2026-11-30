@@ -328,3 +328,21 @@ func TestFinanceCashflow_CasualSupplierAccountConstraint(t *testing.T) {
 		}
 	})
 }
+
+func TestCreateFinanceCashflowRejectsUnstorableAmountBeforeIdempotency(t *testing.T) {
+	for _, raw := range []string{"1.000000001", "100000000000000000000", "0", "-0.01"} {
+		t.Run(raw, func(t *testing.T) {
+			// 任何仓储调用都会触发空接口；非法金额应在此之前返回。
+			repo := struct{ FinanceCashflowRepo }{}
+			uc := NewFinanceCashflowUsecase(repo, NewExchangeRateUsecase(nil, nil))
+			_, err := uc.Create(t.Context(), uuid.New(), uuid.New(), CreateFinanceCashflowInput{
+				Direction: OrderFeeReceivable, SettlementPartyID: uuid.New(), Currency: "USD",
+				Amount: decimal.RequireFromString(raw), TransactionDate: "2026-08-27",
+				OurAccount: "基本户", PaymentMethod: "银行转账", IdempotencyKey: "cashflow-precision",
+			}, false)
+			if !errors.Is(err, ErrFinanceCashflowInvalidArgument) {
+				t.Fatalf("不可存储的金额应在读取幂等记录前拒绝，实际 %v", err)
+			}
+		})
+	}
+}
