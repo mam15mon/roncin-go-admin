@@ -47,6 +47,10 @@ import {
 
 import { feeExportColumns } from './ledgerExport';
 
+const filterFieldsWithoutPartners = feeLedgerFilterFields.filter(
+  ({ name }) => name !== 'customerId' && name !== 'settlementPartyId',
+);
+
 export function resolveSingleBillCreationOrganization(
   rows: API.FeeLedgerItem[],
   currentOrganizationId?: string,
@@ -76,6 +80,7 @@ export default function FinanceFeeLedgerPage() {
   const { message } = App.useApp();
   const actionRef = useRef<ActionType | undefined>(undefined);
   const { initialState } = useInitialState();
+  const access = useAccess();
   const currentUser = initialState?.currentUser;
   const organizationId = currentUser?.currentOrganization?.id;
   const rowColorScope = useMemo(
@@ -101,9 +106,12 @@ export default function FinanceFeeLedgerPage() {
   const [selectedFeeIds, setSelectedFeeIds] = useState<string[]>([]);
   const [selectedBillOrganizationId, setSelectedBillOrganizationId] =
     useState<string>();
+  const filterFields = access.canReadPartners
+    ? feeLedgerFilterFields
+    : filterFieldsWithoutPartners;
   const filterSettings = useFilterSettings({
     pageKey: 'finance:fees',
-    fields: feeLedgerFilterFields,
+    fields: filterFields,
   });
   const queryState = useListQueryState<{
     search: FeeLedgerFilterParams;
@@ -187,7 +195,6 @@ export default function FinanceFeeLedgerPage() {
     },
   ];
 
-  const access = useAccess();
   const hasCompanyScope = Boolean(
     currentUser?.id &&
       organizationId &&
@@ -242,7 +249,7 @@ export default function FinanceFeeLedgerPage() {
         metricCards={metricCards}
         customSearch={
           <FeeLedgerSearchFilter
-            enabled={hasCompanyScope}
+            enabled={hasCompanyScope && access.canReadPartners}
             initialValues={queryState.initial.filters.search}
             initialLabels={queryState.initial.labels}
             onCommit={(values, labels) =>
@@ -256,7 +263,7 @@ export default function FinanceFeeLedgerPage() {
             visibleNames={filterSettings.visibleNames}
             extraRight={
               <FilterSettingsEntry
-                fields={feeLedgerFilterFields}
+                fields={filterFields}
                 visibleNames={filterSettings.visibleNames}
                 onChange={filterSettings.setVisible}
                 onReset={filterSettings.reset}

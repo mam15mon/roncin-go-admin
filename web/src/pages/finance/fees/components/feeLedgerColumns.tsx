@@ -9,7 +9,6 @@ import {
 import { FeeLedgerFinancialProgress } from '@/enums.generated';
 import { feeLedgerProgressLabels } from '@/features/finance/fee-progress';
 import { FeeReviewStatus } from '@/features/orders/fee-review';
-import { searchPartnerOptions } from '@/features/partners';
 import { history } from '@/router/history';
 import { formatAmount, formatDate, trimDecimal } from '@/utils/format';
 
@@ -112,14 +111,6 @@ export function getBaseFeeLedgerColumns(): ProColumns<API.FeeLedgerItem>[] {
       title: '委托单位',
       dataIndex: 'customerId',
       width: 180,
-      valueType: 'select',
-      order: 75,
-      request: ({ keyWords }) => searchPartnerOptions(keyWords, { role: 1 }),
-      fieldProps: {
-        showSearch: true,
-        filterOption: false,
-        placeholder: '输入名称/全拼/首字母搜索',
-      },
       render: (_, row) => row.customerName || '-',
     },
     {
@@ -127,14 +118,6 @@ export function getBaseFeeLedgerColumns(): ProColumns<API.FeeLedgerItem>[] {
       dataIndex: 'settlementPartyId',
       width: 180,
       ellipsis: true,
-      valueType: 'select',
-      order: 80,
-      request: ({ keyWords }) => searchPartnerOptions(keyWords),
-      fieldProps: {
-        showSearch: true,
-        filterOption: false,
-        placeholder: '输入名称/全拼/首字母搜索',
-      },
       render: (_, row) => row.settlementPartyName || '-',
     },
     {

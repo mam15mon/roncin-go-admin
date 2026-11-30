@@ -27,7 +27,9 @@ type LedgerProps = {
   request: (params: { current: number; pageSize: number }) => Promise<unknown>;
 };
 type FilterProps = {
+  enabled: boolean;
   initialLabels: Record<string, string>;
+  visibleNames: string[];
   onSearch: (v: Record<string, unknown>) => void;
   onReset: () => void;
 };
@@ -191,6 +193,7 @@ describe('费用查询恢复消费', () => {
   });
 
   it('独立透传各业务筛选条件，互不覆盖，日期/公司/分页恢复与重置正确且无空壳导入', async () => {
+    state.grants = ['business.partner.read'];
     const { rerender } = renderWithClient(
       <ListQueryStateProvider enabled>
         <Seed />
@@ -282,6 +285,37 @@ describe('费用查询恢复消费', () => {
         orderNo: undefined,
         feeName: undefined,
         organizationId: 'workspace-org',
+      }),
+      { skipErrorHandler: true },
+    );
+  });
+  it('只有调率与台账权限时不恢复客商筛选，也不加载客商候选', async () => {
+    state.grants = [
+      'system.finance.fee.read',
+      'system.finance.order_fee.exchange_rate.override',
+      'system.finance.order_fee.tax_rate.edit',
+    ];
+    const { rerender } = renderWithClient(
+      <ListQueryStateProvider enabled>
+        <Seed />
+      </ListQueryStateProvider>,
+    );
+    rerender(
+      <ListQueryStateProvider enabled>
+        <App>
+          <FinanceFeeLedgerPage />
+        </App>
+      </ListQueryStateProvider>,
+    );
+    expect(state.search?.enabled).toBe(false);
+    expect(state.search?.visibleNames).not.toContain('customerId');
+    expect(state.search?.visibleNames).not.toContain('settlementPartyId');
+    await state.ledger?.request({ current: 4, pageSize: 50 });
+    expect(settlementServiceListFeeLedger).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        settlementPartyId: undefined,
+        customerId: undefined,
+        orderNo: '订单条件',
       }),
       { skipErrorHandler: true },
     );
