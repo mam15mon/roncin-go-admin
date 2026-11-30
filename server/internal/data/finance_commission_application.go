@@ -54,32 +54,41 @@ func (r *financeCommissionApplicationRepo) ListMyApplications(ctx context.Contex
 // GetMyApplication 返回本人单张申请详情：查询同时限定组织与本人，他人或跨组织
 // 申请按不存在处理，不泄露记录事实。
 func (r *financeCommissionApplicationRepo) GetMyApplication(ctx context.Context, scope biz.WorkbenchScope, id uuid.UUID) (*biz.FinanceCommissionApplicationDetail, error) {
-	client, err := r.data.client(ctx)
-	if err != nil {
-		return nil, err
-	}
-	header, err := client.FinanceCommissionApplication.Query().Where(
-		applicationent.IDEQ(id),
-		applicationent.OrganizationIDEQ(scope.OrganizationID),
-		applicationent.EmployeeIDEQ(scope.UserID),
-	).Only(ctx)
-	if err != nil {
-		return nil, mapEntError(err, biz.ErrCommissionApplicationNotFound, nil)
-	}
-	lines, err := client.FinanceCommissionApplicationLine.Query().
-		Where(applicationline.ApplicationIDEQ(id)).
-		Order(applicationline.ByID()).
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	detail := &biz.FinanceCommissionApplicationDetail{Application: financeCommissionApplicationToBiz(header), Lines: make([]*biz.FinanceCommissionApplicationLine, 0, len(lines))}
-	for _, line := range lines {
-		item, convertErr := financeCommissionApplicationLineToBiz(line)
-		if convertErr != nil {
-			return nil, convertErr
+	return r.getApplicationDetail(ctx, id,
+		applicationent.OrganizationIDEQ(scope.OrganizationID), applicationent.EmployeeIDEQ(scope.UserID))
+}
+
+// getApplicationDetail 在同一快照内读取申请头和明细，以免重提时混读两个版本。
+func (r *financeCommissionApplicationRepo) getApplicationDetail(ctx context.Context, id uuid.UUID, scope ...predicate.FinanceCommissionApplication) (*biz.FinanceCommissionApplicationDetail, error) {
+	var detail *biz.FinanceCommissionApplicationDetail
+	err := r.data.withReadSnapshot(ctx, func(readCtx context.Context) error {
+		client, err := r.data.client(readCtx)
+		if err != nil {
+			return err
 		}
-		detail.Lines = append(detail.Lines, item)
+		header, err := client.FinanceCommissionApplication.Query().
+			Where(applicationent.IDEQ(id)).Where(scope...).
+			WithLines(func(query *ent.FinanceCommissionApplicationLineQuery) {
+				query.Order(applicationline.ByID())
+			}).Only(readCtx)
+		if err != nil {
+			return mapEntError(err, biz.ErrCommissionApplicationNotFound, nil)
+		}
+		detail = &biz.FinanceCommissionApplicationDetail{
+			Application: financeCommissionApplicationToBiz(header),
+			Lines:       make([]*biz.FinanceCommissionApplicationLine, 0, len(header.Edges.Lines)),
+		}
+		for _, row := range header.Edges.Lines {
+			item, err := financeCommissionApplicationLineToBiz(row)
+			if err != nil {
+				return err
+			}
+			detail.Lines = append(detail.Lines, item)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
 	}
 	return detail, nil
 }
@@ -226,31 +235,13 @@ func (r *financeCommissionApplicationRepo) Export(ctx context.Context, organizat
 // GetForOrganization 财务申请详情包含申请头审计字段与明细快照；
 // 查询同时限定组织范围，跨组织申请按不存在处理，不泄露记录事实。
 func (r *financeCommissionApplicationRepo) GetForOrganization(ctx context.Context, organizationIDs []uuid.UUID, id uuid.UUID) (*biz.FinanceCommissionApplicationDetail, error) {
+	detail, err := r.getApplicationDetail(ctx, id, applicationent.OrganizationIDIn(organizationIDs...))
+	if err != nil {
+		return nil, err
+	}
 	client, err := r.data.client(ctx)
 	if err != nil {
 		return nil, err
-	}
-	header, err := client.FinanceCommissionApplication.Query().Where(
-		applicationent.IDEQ(id),
-		applicationent.OrganizationIDIn(organizationIDs...),
-	).Only(ctx)
-	if err != nil {
-		return nil, mapEntError(err, biz.ErrCommissionApplicationNotFound, nil)
-	}
-	lines, err := client.FinanceCommissionApplicationLine.Query().
-		Where(applicationline.ApplicationIDEQ(id)).
-		Order(applicationline.ByID()).
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	detail := &biz.FinanceCommissionApplicationDetail{Application: financeCommissionApplicationToBiz(header), Lines: make([]*biz.FinanceCommissionApplicationLine, 0, len(lines))}
-	for _, line := range lines {
-		item, convertErr := financeCommissionApplicationLineToBiz(line)
-		if convertErr != nil {
-			return nil, convertErr
-		}
-		detail.Lines = append(detail.Lines, item)
 	}
 	if err := fillApplicationDisplayNames(ctx, client, []*biz.FinanceCommissionApplication{detail.Application}); err != nil {
 		return nil, err

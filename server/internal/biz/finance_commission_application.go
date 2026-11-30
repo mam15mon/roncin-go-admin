@@ -186,7 +186,7 @@ func (u *FinanceCommissionApplicationUsecase) Submit(ctx context.Context, scope 
 }
 
 // Resubmit 显式重提本人被驳回的月度申请：application_id + expected_version
-// 定位原申请，主体与组织取自会话。原申请与重算结果在同一事务中替换。
+// 定位原申请，主体与组织取自会话。原申请保留 ID，在同一事务内重算并递增版本。
 func (u *FinanceCommissionApplicationUsecase) Resubmit(ctx context.Context, scope WorkbenchScope, id uuid.UUID, expectedVersion uint64) (*FinanceCommissionApplication, error) {
 	if !validWorkbenchScope(scope) || id == uuid.Nil || expectedVersion == 0 {
 		return nil, ErrCommissionApplicationInvalid

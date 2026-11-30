@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"slices"
 	"sort"
 	"time"
 
@@ -87,61 +88,31 @@ func commissionRuleQueryWithAssignments(q *ent.FinanceCommissionRuleQuery) *ent.
 	})
 }
 
-// lockCommissionRuleMemberships 按员工 ID 升序锁定当前组织对应的 Membership
-// 父行并确认成员与账号有效。方案与名单的所有写入口共用「Membership → Rule」
-// 固定锁序：同一员工的并发名单变更被成员行锁串行化，首次分配也不存在
-// 「没有关系行可锁」的竞态。
-func lockCommissionRuleMemberships(ctx context.Context, tx *ent.Tx, organizationID uuid.UUID, employeeIDs []uuid.UUID) ([]uuid.UUID, error) {
-	ids, rows, err := lockCommissionRuleMembershipRows(ctx, tx, organizationID, employeeIDs)
+func lockCommissionRuleEmployees(ctx context.Context, tx *ent.Tx, organizationID uuid.UUID, employeeIDs []uuid.UUID) ([]uuid.UUID, error) {
+	ids := uniqueSortedUUIDs(employeeIDs)
+	eligible, err := lockCommissionEmployees(ctx, tx.Client(), organizationID, ids)
 	if err != nil {
 		return nil, err
 	}
-	if err := ensureCommissionRuleMembersEnabled(ctx, tx, ids, rows); err != nil {
-		return nil, err
+	if len(ids) == 0 || len(eligible) != len(ids) {
+		return nil, biz.ErrCommissionRuleEmployeeInvalid
 	}
 	return ids, nil
 }
 
-// lockCommissionRuleMembershipRows 只取得现存成员父行锁。历史方案元数据维护
-// 不新增员工资格，不应被已离职或停用员工阻断；资格写入仍另行校验有效性。
-func lockCommissionRuleMembershipRows(ctx context.Context, tx *ent.Tx, organizationID uuid.UUID, employeeIDs []uuid.UUID) ([]uuid.UUID, []*ent.Membership, error) {
-	sorted := uniqueSortedUUIDs(employeeIDs)
-	if len(sorted) == 0 {
-		return nil, nil, biz.ErrCommissionRuleEmployeeInvalid
-	}
-	rows, err := tx.Membership.Query().
-		Where(membership.OrganizationIDEQ(organizationID), membership.UserIDIn(sorted...)).
-		Order(membership.ByUserID(), membership.ByID()).
-		ForUpdate().
-		All(ctx)
+// commissionRuleEmployeeIDs 预读需要锁定的员工。方案加锁后复核名单，防止漏锁并发新增的员工。
+func commissionRuleEmployeeIDs(ctx context.Context, tx *ent.Tx, organizationID, ruleID uuid.UUID) ([]uuid.UUID, error) {
+	rows, err := tx.FinanceCommissionRuleAssignment.Query().
+		Where(assignment.RuleIDEQ(ruleID), assignment.OrganizationIDEQ(organizationID), assignment.CancelledAtIsNil()).
+		Select(assignment.FieldEmployeeID).All(ctx)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	if len(rows) != len(sorted) {
-		return nil, nil, biz.ErrCommissionRuleEmployeeInvalid
-	}
-	return sorted, rows, nil
-}
-
-// ensureCommissionRuleMembersEnabled 消费已经锁定的成员行；不再取得新行锁，
-// 避免方案锁后补锁成员。新增、启用或修改资格参数均须保留此校验。
-func ensureCommissionRuleMembersEnabled(ctx context.Context, tx *ent.Tx, employeeIDs []uuid.UUID, rows []*ent.Membership) error {
+	ids := make([]uuid.UUID, 0, len(rows))
 	for _, row := range rows {
-		if !row.Enabled {
-			return biz.ErrCommissionRuleEmployeeInvalid
-		}
+		ids = append(ids, row.EmployeeID)
 	}
-	validUsers, err := tx.User.Query().
-		Where(user.IDIn(employeeIDs...), user.EnabledEQ(true)).
-		Order(ent.Asc(user.FieldID)).
-		All(ctx)
-	if err != nil {
-		return err
-	}
-	if len(validUsers) != len(employeeIDs) {
-		return biz.ErrCommissionRuleEmployeeInvalid
-	}
-	return nil
+	return ids, nil
 }
 
 // ensureCommissionRuleIntervalFree 在锁内校验员工在当前组织同身份的已启用方案
@@ -230,8 +201,8 @@ func (r *commissionRepo) CreateRule(ctx context.Context, org, actor uuid.UUID, i
 	}
 	var x *ent.FinanceCommissionRule
 	if err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		// 固定锁序：先锁员工成员关系（含成员与账号有效性校验），再创建方案。
-		employees, lockErr := lockCommissionRuleMemberships(ctx, tx, org, commissionRuleEmployees(item.Assignments))
+		// 先锁员工及其成员关系并校验资格，再创建方案。
+		employees, lockErr := lockCommissionRuleEmployees(ctx, tx, org, commissionRuleEmployees(item.Assignments))
 		if lockErr != nil {
 			return lockErr
 		}
@@ -278,25 +249,14 @@ func ensureCommissionRuleParamsLocked(x *ent.FinanceCommissionRule, in biz.Updat
 func (r *commissionRepo) UpdateRule(ctx context.Context, org uuid.UUID, in biz.UpdateCommissionRuleInput, audit *biz.AuditEvent) (*biz.FinanceCommissionRule, error) {
 	var updated *ent.FinanceCommissionRule
 	if err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		// 先按当前分配段预读需要锁定成员关系的员工集合，再按 Membership → Rule
-		// 固定锁序锁定成员行与方案行；方案行的权威状态以锁定后重读为准。
-		preAssignments, err := tx.FinanceCommissionRuleAssignment.Query().
-			Where(assignment.RuleIDEQ(in.ID), assignment.OrganizationIDEQ(org), assignment.CancelledAtIsNil()).All(ctx)
+		preEmployeeIDs, err := commissionRuleEmployeeIDs(ctx, tx, org, in.ID)
 		if err != nil {
 			return err
 		}
-		var lockedEmployeeIDs []uuid.UUID
-		var lockedMemberships []*ent.Membership
-		if len(preAssignments) > 0 {
-			employeeIDs := make([]uuid.UUID, 0, len(preAssignments))
-			for _, item := range preAssignments {
-				employeeIDs = append(employeeIDs, item.EmployeeID)
-			}
-			var lockErr error
-			lockedEmployeeIDs, lockedMemberships, lockErr = lockCommissionRuleMembershipRows(ctx, tx, org, employeeIDs)
-			if lockErr != nil {
-				return lockErr
-			}
+		lockedEmployeeIDs := uniqueSortedUUIDs(preEmployeeIDs)
+		eligible, err := lockCommissionEmployees(ctx, tx.Client(), org, lockedEmployeeIDs)
+		if err != nil {
+			return err
 		}
 		x, err := tx.FinanceCommissionRule.Query().Where(rule.IDEQ(in.ID), rule.OrganizationIDEQ(org)).ForUpdate().Only(ctx)
 		if err != nil {
@@ -313,11 +273,7 @@ func (r *commissionRepo) UpdateRule(ctx context.Context, org uuid.UUID, in biz.U
 		if err != nil {
 			return err
 		}
-		preEmployeeIDs := make([]uuid.UUID, 0, len(preAssignments))
 		employeeIDs := make([]uuid.UUID, 0, len(segments))
-		for _, segment := range preAssignments {
-			preEmployeeIDs = append(preEmployeeIDs, segment.EmployeeID)
-		}
 		for _, segment := range segments {
 			employeeIDs = append(employeeIDs, segment.EmployeeID)
 		}
@@ -350,10 +306,8 @@ func (r *commissionRepo) UpdateRule(ctx context.Context, org uuid.UUID, in biz.U
 			x.CalculationBasis == rule.CalculationBasis(in.CalculationBasis) && existingRate.Equal(in.RatePercent) &&
 			optionalStringValue(x.EffectiveFrom) == optionalStringValue(in.EffectiveFrom) &&
 			optionalStringValue(x.EffectiveTo) == optionalStringValue(in.EffectiveTo)
-		if !qualificationUnchanged && len(lockedEmployeeIDs) > 0 {
-			if activeErr := ensureCommissionRuleMembersEnabled(ctx, tx, lockedEmployeeIDs, lockedMemberships); activeErr != nil {
-				return activeErr
-			}
+		if !qualificationUnchanged && len(eligible) != len(lockedEmployeeIDs) {
+			return biz.ErrCommissionRuleEmployeeInvalid
 		}
 		if in.Enabled {
 			if !x.Enabled && len(segments) == 0 {
@@ -404,7 +358,7 @@ func commissionRuleReachedEffectiveness(x *ent.FinanceCommissionRule, today stri
 
 func (r *commissionRepo) AssignRuleEmployees(ctx context.Context, org, actor uuid.UUID, change biz.CommissionRuleEmployeeChange, audit *biz.AuditEvent) (*biz.FinanceCommissionRule, error) {
 	if err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		employees, lockErr := lockCommissionRuleMemberships(ctx, tx, org, change.EmployeeIDs)
+		employees, lockErr := lockCommissionRuleEmployees(ctx, tx, org, change.EmployeeIDs)
 		if lockErr != nil {
 			return lockErr
 		}
@@ -463,7 +417,7 @@ func (r *commissionRepo) AssignRuleEmployees(ctx context.Context, org, actor uui
 
 func (r *commissionRepo) RemoveRuleEmployees(ctx context.Context, org, actor uuid.UUID, change biz.CommissionRuleEmployeeChange, audit *biz.AuditEvent) (*biz.FinanceCommissionRule, error) {
 	if err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		employees, lockErr := lockCommissionRuleMemberships(ctx, tx, org, change.EmployeeIDs)
+		employees, lockErr := lockCommissionRuleEmployees(ctx, tx, org, change.EmployeeIDs)
 		if lockErr != nil {
 			return lockErr
 		}
@@ -541,9 +495,19 @@ func (r *commissionRepo) CopyRule(ctx context.Context, org, actor uuid.UUID, in 
 	}
 	var x *ent.FinanceCommissionRule
 	if err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
-		employees, lockErr := lockCommissionRuleMemberships(ctx, tx, org, commissionRuleEmployees(plan.Assignments))
-		if lockErr != nil {
-			return lockErr
+		employees := uniqueSortedUUIDs(commissionRuleEmployees(plan.Assignments))
+		sourceEmployees, err := commissionRuleEmployeeIDs(ctx, tx, org, in.SourceRuleID)
+		if err != nil {
+			return err
+		}
+		eligible, err := lockCommissionEmployees(ctx, tx.Client(), org, append(sourceEmployees, employees...))
+		if err != nil {
+			return err
+		}
+		for _, employeeID := range employees {
+			if eligible[employeeID] == nil {
+				return biz.ErrCommissionRuleEmployeeInvalid
+			}
 		}
 		source, loadErr := tx.FinanceCommissionRule.Query().
 			Where(rule.IDEQ(in.SourceRuleID), rule.OrganizationIDEQ(org)).ForUpdate().Only(ctx)
@@ -557,6 +521,13 @@ func (r *commissionRepo) CopyRule(ctx context.Context, org, actor uuid.UUID, in 
 		endsWithHandover := source.EffectiveFrom != nil && prevDay >= *source.EffectiveFrom &&
 			(source.EffectiveTo == nil || *source.EffectiveTo >= in.EffectiveFrom)
 		if endsWithHandover {
+			currentEmployees, err := commissionRuleEmployeeIDs(ctx, tx, org, source.ID)
+			if err != nil {
+				return err
+			}
+			if !sameUUIDSet(sourceEmployees, currentEmployees) {
+				return biz.ErrCommissionRuleConflict
+			}
 			if _, updateErr := tx.FinanceCommissionRule.UpdateOneID(source.ID).
 				SetEffectiveTo(prevDay).SetVersion(source.Version + 1).Save(ctx); updateErr != nil {
 				return updateErr
@@ -612,13 +583,28 @@ func commissionRuleAssignmentToBiz(x *ent.FinanceCommissionRuleAssignment) *biz.
 	return result
 }
 
-// activeCommissionAssignmentRuleNames 返回员工在组织内当前或未来仍有效的方案
-// 分配所属方案名（已启用方案、未取消分配、实际区间未结束），供成员停用路径
-// 阻断并提示需先以当天或未来离开日期处理的方案。
+// activeCommissionAssignmentRuleNames 在停用成员会使员工失去公司资格时，返回仍需终止的方案。
 func activeCommissionAssignmentRuleNames(ctx context.Context, tx *ent.Tx, organizationID, userID uuid.UUID, today string) ([]string, error) {
+	organizations, err := loadOrganizationTree(ctx, tx.Client())
+	if err != nil {
+		return nil, err
+	}
+	companyID := workspaceAncestorID(authOrganizationNodes(organizations), organizationID)
+	scope := personnelOrganizationIDs(organizations, companyID)
+	if !slices.Contains(scope, organizationID) {
+		return nil, nil
+	}
+	// 管理写入已持有员工行锁，其他成员关系变动同样先取得该锁。
+	hasOtherMembership, err := tx.Membership.Query().Where(
+		membership.UserIDEQ(userID), membership.OrganizationIDIn(scope...),
+		membership.OrganizationIDNEQ(organizationID), membership.EnabledEQ(true),
+	).Exist(ctx)
+	if err != nil || hasOtherMembership {
+		return nil, err
+	}
 	rows, err := tx.FinanceCommissionRuleAssignment.Query().
 		Where(
-			assignment.OrganizationIDEQ(organizationID),
+			assignment.OrganizationIDEQ(companyID),
 			assignment.EmployeeIDEQ(userID),
 			assignment.CancelledAtIsNil(),
 			assignment.HasRuleWith(rule.EnabledEQ(true)),
