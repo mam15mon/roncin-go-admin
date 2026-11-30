@@ -96,6 +96,9 @@ func (r *financeInvoiceRepo) RedFlush(ctx context.Context, org, id, actor uuid.U
 		if err != nil {
 			return err
 		}
+		if err := biz.ValidateFinanceInvoiceRedReference(item.TaxInvoiceNo, item.InvoiceDate, number, date); err != nil {
+			return err
+		}
 		if err := releaseInvoiceLinks(ctx, tx.Client(), id, bills); err != nil {
 			return err
 		}

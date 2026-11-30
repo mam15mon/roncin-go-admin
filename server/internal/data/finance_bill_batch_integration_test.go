@@ -661,8 +661,8 @@ func TestFinanceBillBatchNettingCreatePostgres(t *testing.T) {
 		directions := map[biz.OrderFeeDirection]uuid.UUID{}
 		for _, bill := range batch.Bills {
 			// 批量创建记录当前实际建账人。
-			if bill.CreatedBy != fixture.actorUserID {
-				t.Fatalf("批量创建的账单应记录实际建账人: %#v", bill)
+			if bill.CreatedBy != fixture.actorUserID || bill.Version != 2 {
+				t.Fatalf("批量创建的账单应记录实际建账人并随对冲推进版本: %#v", bill)
 			}
 			directions[bill.Direction] = bill.ID
 		}
@@ -695,7 +695,8 @@ func TestFinanceBillBatchNettingCreatePostgres(t *testing.T) {
 		if err != nil {
 			t.Fatalf("重读应付账单失败: %v", err)
 		}
-		if !restoredReceivable.NettedAmount.IsZero() || !restoredReceivable.UnverifiedAmount.Equal(decimal.RequireFromString("100")) ||
+		if restoredReceivable.Version != receivableBill.Version+1 || restoredPayable.Version != payableBill.Version+1 ||
+			!restoredReceivable.NettedAmount.IsZero() || !restoredReceivable.UnverifiedAmount.Equal(decimal.RequireFromString("100")) ||
 			!restoredPayable.NettedAmount.IsZero() || !restoredPayable.UnverifiedAmount.Equal(decimal.RequireFromString("40")) {
 			t.Fatalf("删除后余额未恢复: receivable=%#v payable=%#v", restoredReceivable, restoredPayable)
 		}

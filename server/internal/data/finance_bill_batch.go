@@ -136,6 +136,17 @@ func (r *financeBillRepo) CreateBatchBills(ctx context.Context, write biz.Financ
 		if err := hydrateFinanceBillSettlementAccounts(ctx, tx, write.Bills); err != nil {
 			return err
 		}
+		ruleTypes := []biz.DocumentType{biz.DocumentTypeBill}
+		if write.CreateHead {
+			ruleTypes = append(ruleTypes, biz.DocumentTypeBillBatch)
+		}
+		if len(write.Nettings) > 0 {
+			ruleTypes = append(ruleTypes, biz.DocumentTypeNetting)
+		}
+		ruleTypes = append(ruleTypes, biz.FinanceBillBatchOperationNumberRules(ctx)...)
+		if err := lockFinanceNumberRules(ctx, tx.Client(), batch.OrganizationID, ruleTypes); err != nil {
+			return err
+		}
 		now := time.Now().UTC()
 		if write.CreateHead {
 			if err := createFinanceBillBatchHead(ctx, tx, batch, now, write.HeadAudit); err != nil {
@@ -175,9 +186,9 @@ func (r *financeBillRepo) CreateBatchBills(ctx context.Context, write biz.Financ
 		if affected != len(feeIDs) {
 			return biz.ErrFinanceBillFeeInvalid
 		}
-		billNos := make(map[uuid.UUID]string, len(write.Bills))
+		billsByID := make(map[uuid.UUID]*biz.FinanceBill, len(write.Bills))
 		for _, bill := range write.Bills {
-			billNos[bill.ID] = bill.BillNo
+			billsByID[bill.ID] = bill
 		}
 		nettingRepo := &financeNettingRepo{data: r.data}
 		for index, netting := range write.Nettings {
@@ -212,7 +223,7 @@ func (r *financeBillRepo) CreateBatchBills(ctx context.Context, write biz.Financ
 			allocationBuilders := make([]*ent.FinanceNettingAllocationCreate, 0, len(netting.Allocations))
 			for _, allocation := range netting.Allocations {
 				// 账单编号在仓储事务内分配；分摊快照在此固化同事务内的最终编号。
-				allocation.BillNo = billNos[allocation.BillID]
+				allocation.BillNo = billsByID[allocation.BillID].BillNo
 				allocationBuilders = append(allocationBuilders, tx.FinanceNettingAllocation.Create().
 					SetID(allocation.ID).SetNettingID(netting.ID).SetBillID(allocation.BillID).SetBillNo(allocation.BillNo).
 					SetDirection(financenettingallocationent.Direction(allocation.Direction)).
@@ -220,6 +231,12 @@ func (r *financeBillRepo) CreateBatchBills(ctx context.Context, write biz.Financ
 			}
 			if _, nettingErr = tx.FinanceNettingAllocation.CreateBulk(allocationBuilders...).Save(ctx); nettingErr != nil {
 				return mapEntConstraint(nettingErr, "netting_allocation_pair_unique", biz.ErrFinanceNettingInvalid)
+			}
+			if err := advanceSettlementBillVersions(ctx, tx.Client(), batch.OrganizationID, billIDs); err != nil {
+				return err
+			}
+			for _, id := range billIDs {
+				billsByID[id].Version++
 			}
 			if index < len(write.NettingAudits) {
 				if auditErr := writeAudit(ctx, tx.AuditLog, write.NettingAudits[index]); auditErr != nil {

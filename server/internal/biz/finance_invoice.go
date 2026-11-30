@@ -23,6 +23,8 @@ var (
 	ErrFinanceInvoiceProfileRequired     = errors.Conflict(reasonFromProto(financev1.ErrorReason_ERROR_REASON_FINANCE_INVOICE_PROFILE_REQUIRED), "请选择该结算单位下启用且完整的开票抬头")
 	ErrFinanceInvoiceTaxNoExists         = errors.Conflict("FINANCE_INVOICE_TAX_NO_EXISTS", "税控发票号码已被其他开票记录使用")
 	ErrFinanceInvoiceRedNoExists         = errors.Conflict("FINANCE_INVOICE_RED_NO_EXISTS", "红字发票号码已被其他开票记录使用")
+	ErrFinanceInvoiceRedNoSame           = errors.BadRequest("FINANCE_INVOICE_RED_NO_SAME", "红字发票号码不能与原发票号码相同")
+	ErrFinanceInvoiceRedDateBefore       = errors.BadRequest("FINANCE_INVOICE_RED_DATE_BEFORE", "红字发票日期不能早于原发票开票日期")
 )
 
 type FinanceInvoiceStatus string
@@ -155,7 +157,7 @@ type FinanceInvoiceRepo interface {
 	ListProfilesForParty(context.Context, []uuid.UUID, uuid.UUID) (*FinanceInvoiceProfilesForBill, error)
 	BeginRegistrationCommand(context.Context, uuid.UUID, uuid.UUID, string, string, string) (*FinanceInvoiceCommand, error)
 	CompleteRegistrationCommand(context.Context, uuid.UUID, []uuid.UUID) error
-	LockRegistrationBills(context.Context, []uuid.UUID, []FinanceInvoiceBillVersion, []uuid.UUID, bool) ([]*FinanceBill, error)
+	LockRegistrationBills(context.Context, []uuid.UUID, []FinanceInvoiceBillVersion, []uuid.UUID, bool) (*FinanceInvoiceRegistrationBalances, error)
 	LoadRevisionInvoices(context.Context, []uuid.UUID, []FinanceInvoiceRevisionEntry) ([]*FinanceInvoice, error)
 	SaveRegistrations(context.Context, uuid.UUID, uuid.UUID, []*FinanceInvoice, []*FinanceInvoice, string, uuid.UUID) ([]uuid.UUID, error)
 	GetRevisionImpact(context.Context, []uuid.UUID, uuid.UUID) (*FinanceInvoiceRevisionImpact, error)
@@ -215,6 +217,20 @@ func (uc *FinanceInvoiceUsecase) ListProfilesForBill(ctx context.Context, organi
 		return nil, ErrFinanceInvoiceInvalidArgument
 	}
 	return uc.repo.ListProfilesForBill(ctx, organizationIDs, billID)
+}
+
+// ValidateFinanceInvoiceRedReference 使用锁内取得的原票号码与日期校验红字发票。
+func ValidateFinanceInvoiceRedReference(originalNo, originalDate *string, number, date string) error {
+	if originalNo == nil || originalDate == nil {
+		return ErrFinanceInvoiceInvalidTransition
+	}
+	if number == *originalNo {
+		return ErrFinanceInvoiceRedNoSame
+	}
+	if date < *originalDate {
+		return ErrFinanceInvoiceRedDateBefore
+	}
+	return nil
 }
 
 func (uc *FinanceInvoiceUsecase) RedFlush(ctx context.Context, organizationID, actorID, id uuid.UUID, expectedVersion uint64, redInvoiceNo, redInvoiceDate, reason string) (*FinanceInvoice, error) {

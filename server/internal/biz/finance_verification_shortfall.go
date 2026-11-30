@@ -33,21 +33,21 @@ func (u *VerificationUsecase) createWithCashflow(ctx context.Context, org, actor
 	}
 	allocated := decimal.Zero
 	for _, allocation := range in.Allocations {
-		if allocation == nil || allocation.BillID == uuid.Nil || !validVerificationAmount(allocation.Amount) {
+		if allocation == nil || allocation.BillID == uuid.Nil || !validFinanceSettlementAmount(allocation.Amount) {
 			return nil, ErrVerificationInvalid
 		}
 		if allocation.CashflowID == uuid.Nil {
 			allocated = allocated.Add(allocation.Amount)
 		}
 	}
-	if !validVerificationAmount(allocated) || !validVerificationAmount(cashflowInput.Amount) || !allocated.Equal(cashflowInput.Amount) {
+	if !validFinanceSettlementAmount(allocated) || !validFinanceSettlementAmount(cashflowInput.Amount) || !allocated.Equal(cashflowInput.Amount) {
 		return nil, ErrVerificationBalance
 	}
 	fingerprint := sha256.Sum256([]byte("verification-shortfall:" + in.IdempotencyKey))
 	cashflowInput.IdempotencyKey = "verification-shortfall:" + hex.EncodeToString(fingerprint[:])
 	var result *FinanceVerification
 	err := u.transactor.WithinTransaction(ctx, func(txCtx context.Context) error {
-		// 与建账组合保持订单闭包→既有资金→流水编号的顺序，不能先发号再等订单或既有资金。
+		// 与建账组合保持订单闭包→既有资金→编号规则的顺序，不能先发号再等订单或既有资金。
 		billSet, cashflowSet := map[uuid.UUID]bool{}, map[uuid.UUID]bool{}
 		for _, allocation := range in.Allocations {
 			billSet[allocation.BillID] = true
@@ -66,6 +66,9 @@ func (u *VerificationUsecase) createWithCashflow(ctx context.Context, org, actor
 			return err
 		}
 		if err := u.repo.LockCashflows(txCtx, org, cashflowIDs); err != nil {
+			return err
+		}
+		if err := u.repo.LockNumberRules(txCtx, org, DocumentTypeReceiptPayment, DocumentTypeWriteOff); err != nil {
 			return err
 		}
 		// Create 优先按意图重放原流水，不依赖当下汇率配置。已有成功核销重试沿用原流水。

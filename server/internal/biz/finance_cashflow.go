@@ -109,7 +109,7 @@ func (uc *FinanceCashflowUsecase) GetScoped(ctx context.Context, organizationIDs
 
 func (uc *FinanceCashflowUsecase) Create(ctx context.Context, org, actor uuid.UUID, in CreateFinanceCashflowInput, canOverrideExchangeRate bool) (*FinanceCashflow, error) {
 	in = normalizeCreateFinanceCashflowInput(in)
-	if org == uuid.Nil || actor == uuid.Nil || in.SettlementPartyID == uuid.Nil || (in.Direction != OrderFeeReceivable && in.Direction != OrderFeePayable) || !financeBillCurrencyPattern.MatchString(in.Currency) || !in.Amount.IsPositive() || !validFinanceDate(in.TransactionDate) || in.OurAccount == "" || in.PaymentMethod == "" || in.IdempotencyKey == "" || utf8.RuneCountInString(in.IdempotencyKey) > 128 {
+	if org == uuid.Nil || actor == uuid.Nil || in.SettlementPartyID == uuid.Nil || (in.Direction != OrderFeeReceivable && in.Direction != OrderFeePayable) || !financeBillCurrencyPattern.MatchString(in.Currency) || !validFinanceSettlementAmount(in.Amount) || !validFinanceDate(in.TransactionDate) || in.OurAccount == "" || in.PaymentMethod == "" || in.IdempotencyKey == "" || utf8.RuneCountInString(in.IdempotencyKey) > 128 {
 		return nil, ErrFinanceCashflowInvalidArgument
 	}
 	if uc.exchangeRate == nil {

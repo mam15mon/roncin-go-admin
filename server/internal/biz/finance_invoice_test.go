@@ -114,3 +114,19 @@ func TestFinanceInvoiceListAcceptsOnlyCurrentStatuses(t *testing.T) {
 		}
 	}
 }
+
+func TestValidateFinanceInvoiceRedReference(t *testing.T) {
+	number, date := "ORIGINAL", "2026-08-27"
+	for _, tc := range []struct {
+		number, date string
+		want         error
+	}{
+		{number, date, ErrFinanceInvoiceRedNoSame},
+		{"RED", "2026-08-26", ErrFinanceInvoiceRedDateBefore},
+		{"RED", date, nil},
+	} {
+		if err := ValidateFinanceInvoiceRedReference(&number, &date, tc.number, tc.date); !errors.Is(err, tc.want) {
+			t.Errorf("号码 %s、日期 %s，实际 %v，期望 %v", tc.number, tc.date, err, tc.want)
+		}
+	}
+}

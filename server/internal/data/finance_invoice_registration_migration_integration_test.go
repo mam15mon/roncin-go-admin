@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financebillline"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicebill"
 	allocation "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoicefeeallocation"
 	"github.com/roncin/roncin-go-admin/server/internal/platform/migration"
 )
@@ -100,5 +101,42 @@ func TestFinanceInvoiceRegistrationMigrationPostgres(t *testing.T) {
 				t.Fatalf("失败迁移应回滚新结构: %v %v", exists, err)
 			}
 		})
+	}
+}
+
+func TestFinanceInvoiceFeeBaseAllocationMigrationPostgres(t *testing.T) {
+	d, cleanup := getIntegrationDataBeforeMigration(t, "20261130101000")
+	t.Cleanup(cleanup)
+	ctx := context.Background()
+	f := newFinanceInvoicePostgresFixture(t, d)
+	bill := f.createConfirmedBill("base-backfill")
+	line := d.db.FinanceBillLine.Query().Where(financebillline.BillIDEQ(bill.ID)).OnlyX(ctx)
+	d.db.FinanceBillLine.UpdateOneID(line.ID).SetTotalAmount("0.00000003").SetNetAmount("0.00000003").
+		SetExchangeRate("0.6667").SetBaseCurrencyAmount("0.00000002").ExecX(ctx)
+	bill = d.db.FinanceBill.UpdateOneID(bill.ID).SetTotalAmount("0.00000003").SetNetAmount("0.00000003").
+		SetExchangeRate("0.6667").SetBaseCurrencyAmount("0.00000002").SaveX(ctx)
+	for range 3 {
+		invoice := addTestBillInvoice(t, d, bill, "0.00000001", f.actorID)
+		link := d.db.FinanceInvoiceBill.Query().Where(financeinvoicebill.InvoiceIDEQ(invoice.ID)).OnlyX(ctx)
+		a := d.db.FinanceInvoiceFeeAllocation.Create().SetInvoiceID(invoice.ID).SetInvoiceBillID(link.ID).
+			SetBillLineID(line.ID).SetOrderFeeID(line.OrderFeeID).SetFeeCode(line.FeeCode).SetFeeName(line.FeeName).
+			SetCurrency(line.Currency).SetAmount("0.00000001").SetNetAmount("0.00000001").SetTaxAmount("0").SaveX(ctx)
+		t.Cleanup(func() {
+			if err := d.db.FinanceInvoiceFeeAllocation.DeleteOneID(a.ID).Exec(ctx); err != nil {
+				t.Error(err)
+			}
+		})
+	}
+	if err := migration.Apply(ctx, d.sqlDB, filepath.Join("..", "..", "migrations")); err != nil {
+		t.Fatal(err)
+	}
+	var count int
+	var native, allocated, headers string
+	err := d.sqlDB.QueryRowContext(ctx, `
+		SELECT count(*), sum(a.amount), sum(a.base_currency_amount), sum(i.base_currency_amount)
+		FROM finance_invoice_fee_allocations a JOIN finance_invoices i ON i.id = a.invoice_id
+		WHERE a.bill_line_id = $1`, line.ID).Scan(&count, &native, &allocated, &headers)
+	if err != nil || count != 3 || native != "0.00000003" || allocated != "0.00000002" || headers != allocated {
+		t.Fatalf("迁移后既有发票和逐费分摊应守恒: count=%d amount=%s allocated=%s headers=%s err=%v", count, native, allocated, headers, err)
 	}
 }

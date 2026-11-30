@@ -71,7 +71,7 @@ func TestInvoiceRegistrationInheritsBillLineRatesAndSupportsMultiRateDerived(t *
 						Fees: []FinanceInvoiceFeeInput{{OrderFeeID: feeID, Amount: decimal.NewFromInt(40), TaxAmount: decimal.NewFromInt(3)}},
 					}},
 				}
-				invoices, err := uc.buildRegistrationInvoices(context.Background(), org, []FinanceInvoiceRegistrationInput{input}, []*FinanceBill{bill}, nil)
+				invoices, err := uc.buildRegistrationInvoices(context.Background(), org, []FinanceInvoiceRegistrationInput{input}, &FinanceInvoiceRegistrationBalances{Bills: []*FinanceBill{bill}}, nil)
 				if err != nil {
 					t.Fatalf("应直接继承账单行汇率而不依赖开票周汇率: %v", err)
 				}
@@ -118,7 +118,7 @@ func TestInvoiceRegistrationInheritsBillLineRatesAndSupportsMultiRateDerived(t *
 				{BillID: bill2.ID, ExpectedVersion: 1, Amount: decimal.NewFromInt(50), Fees: []FinanceInvoiceFeeInput{{OrderFeeID: fee2, Amount: decimal.NewFromInt(50), TaxAmount: decimal.Zero}}},
 			},
 		}
-		invoices, err := uc.buildRegistrationInvoices(context.Background(), org, []FinanceInvoiceRegistrationInput{input}, []*FinanceBill{bill1, bill2}, nil)
+		invoices, err := uc.buildRegistrationInvoices(context.Background(), org, []FinanceInvoiceRegistrationInput{input}, &FinanceInvoiceRegistrationBalances{Bills: []*FinanceBill{bill1, bill2}}, nil)
 		if err != nil {
 			t.Fatalf("多汇率合开失败: %v", err)
 		}
@@ -159,7 +159,7 @@ func TestInvoiceRevisionUsesEachOriginalProfileSnapshot(t *testing.T) {
 	rates := &invoiceForbiddenRateRepoStub{exchangeRateRepoStub: exchangeRateRepoStub{rateContext: &ExchangeRateContext{OwnerOrganizationID: org, BaseCurrency: "CNY"}}}
 	uc := NewFinanceInvoiceUsecase(repo, NewOrderConfigUsecase(orderConfigNumberStub{}), NewExchangeRateUsecase(rates, nil), nil)
 	records := []FinanceInvoiceRegistrationInput{makeRecord(first, "N1"), makeRecord(second, "N2"), makeRecord(third, "N3")}
-	invoices, err := uc.buildRegistrationInvoices(context.Background(), org, records, []*FinanceBill{first, second, third}, []*FinanceInvoice{old1, old2, nil})
+	invoices, err := uc.buildRegistrationInvoices(context.Background(), org, records, &FinanceInvoiceRegistrationBalances{Bills: []*FinanceBill{first, second, third}}, []*FinanceInvoice{old1, old2, nil})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -170,17 +170,17 @@ func TestInvoiceRevisionUsesEachOriginalProfileSnapshot(t *testing.T) {
 		t.Fatal("来源未设与显式零税率应分别保留")
 	}
 	records[0].InvoiceType = FinanceInvoiceDigitalSpecial
-	if _, err = uc.buildRegistrationInvoices(context.Background(), org, records, []*FinanceBill{first, second, third}, []*FinanceInvoice{old1, old2, nil}); !errors.Is(err, ErrFinanceInvoiceProfileRequired) {
+	if _, err = uc.buildRegistrationInvoices(context.Background(), org, records, &FinanceInvoiceRegistrationBalances{Bills: []*FinanceBill{first, second, third}}, []*FinanceInvoice{old1, old2, nil}); !errors.Is(err, ErrFinanceInvoiceProfileRequired) {
 		t.Fatalf("普通改专票须按该票原快照检查完整性，不得使用另一票快照: %v", err)
 	}
 	for _, special := range []FinanceInvoiceType{FinanceInvoicePaperSpecial, FinanceInvoiceElectronicSpecial} {
 		records[0].InvoiceType = special
-		if _, err = uc.buildRegistrationInvoices(context.Background(), org, records, []*FinanceBill{first, second, third}, []*FinanceInvoice{old1, old2, nil}); !errors.Is(err, ErrFinanceInvoiceProfileRequired) {
+		if _, err = uc.buildRegistrationInvoices(context.Background(), org, records, &FinanceInvoiceRegistrationBalances{Bills: []*FinanceBill{first, second, third}}, []*FinanceInvoice{old1, old2, nil}); !errors.Is(err, ErrFinanceInvoiceProfileRequired) {
 			t.Fatalf("%s 属专票类，须要求抬头开户资料齐全: %v", special, err)
 		}
 	}
 	records[0].InvoiceType = FinanceInvoicePaperNormal
-	if _, err = uc.buildRegistrationInvoices(context.Background(), org, records, []*FinanceBill{first, second, third}, []*FinanceInvoice{old1, old2, nil}); err != nil {
+	if _, err = uc.buildRegistrationInvoices(context.Background(), org, records, &FinanceInvoiceRegistrationBalances{Bills: []*FinanceBill{first, second, third}}, []*FinanceInvoice{old1, old2, nil}); err != nil {
 		t.Fatalf("纸质普票不要求开户资料: %v", err)
 	}
 }

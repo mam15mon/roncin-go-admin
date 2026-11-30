@@ -284,6 +284,7 @@ func TestVerificationListUsesFilteredDatabaseSummary(t *testing.T) {
 	data, mock := setupFinanceSummaryData(t)
 	repo := &verificationRepo{data: data}
 
+	mock.ExpectBegin()
 	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_verifications".*"organization_id".*"direction"`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 2, "0", "0", 0))
 	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_verifications".*"organization_id".*"direction".*GROUP BY`).
@@ -292,6 +293,8 @@ func TestVerificationListUsesFilteredDatabaseSummary(t *testing.T) {
 			AddRow("PAYABLE", "CNY", "10"))
 	mock.ExpectQuery(`SELECT "finance_verifications"\..*FROM "finance_verifications".*"organization_id".*"direction".*ORDER BY.*LIMIT 20`).
 		WillReturnRows(sqlmock.NewRows(financeverificationent.Columns))
+
+	mock.ExpectCommit()
 
 	result, err := repo.List(context.Background(), uuid.New(), biz.VerificationFilter{Page: 1, PageSize: 20, Direction: biz.OrderFeeReceivable})
 	if err != nil {
@@ -311,6 +314,7 @@ func TestFinanceNettingListUsesFilteredDatabaseSummary(t *testing.T) {
 	repo := NewFinanceNettingRepo(data)
 	orgID := uuid.New()
 
+	mock.ExpectBegin()
 	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_nettings".*"organization_id".*("netting_no" ILIKE|"settlement_party_name" ILIKE)`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 1, "0", "0", 0))
 
@@ -319,6 +323,8 @@ func TestFinanceNettingListUsesFilteredDatabaseSummary(t *testing.T) {
 
 	mock.ExpectQuery(`SELECT "finance_nettings"\..*FROM "finance_nettings".*"organization_id".*("netting_no" ILIKE|"settlement_party_name" ILIKE).*ORDER BY.*LIMIT 20`).
 		WillReturnRows(sqlmock.NewRows(financenettingent.Columns))
+
+	mock.ExpectCommit()
 
 	result, err := repo.List(context.Background(), []uuid.UUID{orgID}, biz.FinanceNettingFilter{Page: 1, PageSize: 20, Keyword: "NT-001"})
 	if err != nil {
@@ -464,6 +470,7 @@ func TestFinanceSummaryExcludesInvalidStatuses(t *testing.T) {
 
 	// 4. 核销汇总使用当前全部记录
 	verRepo := &verificationRepo{data: data}
+	mock.ExpectBegin()
 	mock.ExpectQuery(`SELECT .*"record_count".*FROM "finance_verifications"`).
 		WillReturnRows(sqlmock.NewRows([]string{"direction", "currency", "base_currency", "record_count", "amount", "base_amount", "unconverted_count"}).AddRow("RECEIVABLE", "CNY", "CNY", 1, "0", "0", 0))
 	mock.ExpectQuery(`SELECT .*"base_amount".*FROM "finance_verifications".*GROUP BY`).
@@ -471,6 +478,8 @@ func TestFinanceSummaryExcludesInvalidStatuses(t *testing.T) {
 			AddRow("RECEIVABLE", "CNY", "100"))
 	mock.ExpectQuery(`SELECT "finance_verifications"\..*FROM "finance_verifications".*ORDER BY.*LIMIT 20`).
 		WillReturnRows(sqlmock.NewRows(financeverificationent.Columns))
+
+	mock.ExpectCommit()
 
 	_, err = verRepo.List(context.Background(), orgID, biz.VerificationFilter{Page: 1, PageSize: 20})
 	if err != nil {
