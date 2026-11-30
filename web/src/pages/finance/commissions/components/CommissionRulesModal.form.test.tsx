@@ -43,6 +43,7 @@ vi.mock('@/app/access', () => ({
 const state = vi.hoisted(() => ({
   formRef: undefined as RefObject<ProFormInstance | undefined> | undefined,
   reload: vi.fn(),
+  realTable: false,
 }));
 vi.mock('./CommissionRuleFormModal', async (importOriginal) => {
   const { default: Actual } =
@@ -59,6 +60,7 @@ vi.mock('@/components/ui', async (importOriginal) => {
   return {
     ...actual,
     ResponsiveProTable: (props: any) => {
+      if (state.realTable) return <actual.ResponsiveProTable {...props} />;
       props.actionRef.current = { reload: state.reload };
       return <div>{props.toolBarRender?.()}</div>;
     },
@@ -78,6 +80,7 @@ beforeEach(() => {
   workspace.organizationId = 'org-a';
   workspace.userId = 'user-1';
   workspace.canOperate = true;
+  state.realTable = false;
   vi.clearAllMocks();
   vi.mocked(
     services.settlementServiceListCommissionEmployees,
@@ -86,6 +89,74 @@ beforeEach(() => {
     data: { id: 'rule-1' },
   });
 });
+
+it.each([
+  ['省略', {}, false],
+  ['显式停用', { enabled: false }, false],
+  ['显式启用', { enabled: true }, true],
+] as const)(
+  '编辑 %s 启用字段的方案只改说明时保留启用状态',
+  async (_case, wire, enabled) => {
+    state.realTable = true;
+    vi.mocked(services.settlementServiceListCommissionRules).mockResolvedValue({
+      data: [
+        {
+          id: 'rule-1',
+          organizationId: 'org-a',
+          version: '3',
+          name: '已有方案',
+          personnelRole: 'SALES',
+          calculationBasis: 'REALIZED_PROFIT',
+          ratePercent: '10',
+          ...wire,
+        },
+      ],
+      total: '1',
+    });
+    vi.mocked(services.settlementServiceUpdateCommissionRule).mockResolvedValue(
+      {
+        data: { id: 'rule-1' },
+      },
+    );
+    renderWithApp(<CommissionRulesModal open onClose={vi.fn()} canManage />);
+    fireEvent.click(await screen.findByText('编辑', { exact: true }));
+    const title = await screen.findByText('编辑提成方案');
+    const dialog = title.closest('[role="dialog"]') as HTMLElement;
+    const editorName = within(dialog).getByLabelText('方案名称');
+    const editorRole = within(dialog).getByLabelText('提成人员身份');
+    for (const [control, field] of [
+      [editorName, 'name'],
+      [editorRole, 'personnelRole'],
+    ] as const) {
+      expect(control.id).not.toBe(field);
+      expect(document.getElementById(field)).toBeInTheDocument();
+      expect(document.querySelectorAll(`[id="${control.id}"]`)).toHaveLength(1);
+      expect(
+        dialog.querySelector(`label[for="${control.id}"]`),
+      ).toBeInTheDocument();
+    }
+    expect(within(dialog).getByRole('switch')).toHaveAttribute(
+      'aria-checked',
+      String(enabled),
+    );
+    fireEvent.change(within(dialog).getByLabelText('方案说明'), {
+      target: { value: '只更改说明' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: /确\s*定/ }));
+    await waitFor(() =>
+      expect(
+        services.settlementServiceUpdateCommissionRule,
+      ).toHaveBeenCalledWith(
+        { id: 'rule-1' },
+        {
+          id: 'rule-1',
+          expectedVersion: '3',
+          rule: expect.objectContaining({ enabled, note: '只更改说明' }),
+        },
+      ),
+    );
+  },
+);
 
 async function openForm() {
   renderWithApp(

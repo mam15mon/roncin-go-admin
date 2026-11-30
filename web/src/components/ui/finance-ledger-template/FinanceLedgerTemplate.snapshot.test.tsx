@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { App } from 'antd';
 import { useState } from 'react';
@@ -42,15 +43,27 @@ function setup(request: () => Promise<Result>) {
   const accepted = vi.fn();
   const download = vi
     .spyOn(URL, 'createObjectURL')
-    .mockReturnValue('blob:ledger');
+    .mockReturnValue('blob:ledger')
+    .mockClear();
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
   function Harness() {
     const [metric, setMetric] = useState('初始未加载');
+    const [scope, setScope] = useState('A');
     return (
       <App>
+        <button
+          type="button"
+          onClick={() => {
+            setScope('B');
+            void actionRef.current?.reload(true);
+          }}
+        >
+          提交新筛选
+        </button>
         <FinanceLedgerTemplate<Row, Record<string, unknown>, { metric: string }>
           actionRef={actionRef}
+          selectionScope={scope}
           columns={[{ title: '名称', dataIndex: 'name' }]}
           exportColumns={[{ header: '名称', value: (row) => row.name }]}
           request={request}
@@ -70,6 +83,46 @@ function setup(request: () => Promise<Result>) {
 }
 
 describe('财务台账官方采纳快照', () => {
+  it('筛选 A 成功、筛选 B 等待及失败时，保留 A 的数据和合计并标明 CSV 范围', async () => {
+    let failB!: (error: Error) => void;
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce(page('筛选A的数据', '300'))
+      .mockReturnValueOnce(
+        new Promise<Result>((_, reject) => {
+          failB = reject;
+        }),
+      );
+    const { accepted, download } = setup(request);
+    const record = await screen.findByText('筛选A的数据');
+    const row = record.closest('tr') as HTMLTableRowElement;
+    const checkbox = within(row).getByRole('checkbox');
+    const summary = screen.getByRole('status', { name: '金额合计' });
+    fireEvent.click(checkbox);
+    expect(summary).toHaveTextContent('已选 1 条');
+    fireEvent.click(screen.getByRole('button', { name: '提交新筛选' }));
+    const scopeNotice = await screen.findByText(/仍对应上一次成功的筛选/);
+    expect(checkbox).not.toBeChecked();
+    expect(checkbox).toBeDisabled();
+    expect(summary).toHaveTextContent('300.00 USD');
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    await act(async () => failB(new Error('请求失败')));
+    expect(
+      await screen.findByText('财务列表加载失败，请稍后重试'),
+    ).toBeVisible();
+    expect(scopeNotice).toBeVisible();
+    expect(record).toBeVisible();
+    expect(screen.getByText('筛选A的数据-300')).toBeVisible();
+    expect(summary).toHaveTextContent('筛选结果共 20 条');
+    expect(summary).toHaveTextContent('300.00 USD');
+    expect(accepted).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: /导出上次筛选当前页/ }));
+    expect(await (download.mock.calls[0][0] as Blob).text()).toContain(
+      '筛选A的数据',
+    );
+    vi.restoreAllMocks();
+  });
+
   it('首次请求失败使用中文提示，不显示成功零汇总或程序异常文本', async () => {
     const request = vi
       .fn()

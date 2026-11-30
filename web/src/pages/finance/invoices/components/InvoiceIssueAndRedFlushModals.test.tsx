@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { Form } from 'antd';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { FinanceInvoiceStatus } from '@/enums.generated';
@@ -40,26 +39,20 @@ describe('发票方向感知文案（AC3）', () => {
   });
 
   it('红冲弹窗标题保持方向中性', () => {
-    function RedFlushModalHarness() {
-      const [form] = Form.useForm();
-      return (
-        <InvoiceRedFlushModal
-          open
-          submitting={false}
-          redFlushTarget={{
-            id: 'inv-2',
-            version: '1',
-            direction: 'PAYABLE',
-            organizationName: '验收组织',
-            taxInvoiceNo: 'T-001',
-          }}
-          redFlushForm={form}
-          onCancel={vi.fn()}
-          onOk={vi.fn()}
-        />
-      );
-    }
-    render(<RedFlushModalHarness />);
+    render(
+      <InvoiceRedFlushModal
+        submitting={false}
+        redFlushTarget={{
+          id: 'inv-2',
+          version: '1',
+          direction: 'PAYABLE',
+          organizationName: '验收组织',
+          taxInvoiceNo: 'T-001',
+        }}
+        onCancel={vi.fn()}
+        onFinish={vi.fn()}
+      />,
+    );
     expect(screen.getByText('红冲发票 T-001')).toBeInTheDocument();
     expect(screen.getByText('红冲日期')).toBeInTheDocument();
   });

@@ -91,7 +91,10 @@ describe('报表导出迟到响应', () => {
         });
     });
     expect(download).not.toHaveBeenCalled();
-    expect(screen.queryByText('完整筛选合计')).not.toBeInTheDocument();
+    expect(screen.getByText('完整筛选合计')).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: /导出全部筛选结果/ }),
+    ).toBeDisabled();
     download.mockRestore();
   });
 });

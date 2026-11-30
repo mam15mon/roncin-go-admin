@@ -14,7 +14,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import BillEditModal from './BillEditModal';
 import type { BillFormValues } from './billConstants';
 
-const api = vi.hoisted(() => ({ getBill: vi.fn(), refresh: vi.fn() }));
+const api = vi.hoisted(() => ({
+  getBill: vi.fn(),
+  refresh: vi.fn(),
+  save: vi.fn(),
+}));
 vi.mock('@/app/access', () => ({
   useAccess: () => ({
     canCreatePartnerAccounts: false,
@@ -46,7 +50,14 @@ function Harness() {
         form={form}
         submitting={submitting}
         onCancel={vi.fn()}
-        onOk={async () => {}}
+        onOk={async () => {
+          setSubmitting(true);
+          try {
+            await api.save();
+          } finally {
+            setSubmitting(false);
+          }
+        }}
         onRefresh={async () => {
           const accepted = await api.refresh();
           if (accepted) {
@@ -105,6 +116,40 @@ beforeEach(() => {
     data: { id: 'bill-1', version: '3' },
   });
   api.refresh.mockResolvedValue(true);
+  api.save.mockResolvedValue(false);
+});
+
+it('保存慢请求期间锁住输入，失败后保留原输入并恢复编辑', async () => {
+  let finish!: (saved: boolean) => void;
+  api.save.mockReturnValueOnce(
+    new Promise<boolean>((resolve) => {
+      finish = resolve;
+    }),
+  );
+  mount();
+  const title = screen.getByLabelText('对账抬头');
+  fireEvent.change(title, { target: { value: '准备提交的抬头' } });
+  fireEvent.click(screen.getByRole('button', { name: '调整到期日' }));
+  fireEvent.click(screen.getByRole('button', { name: '展开' }));
+  const fields = [
+    title,
+    screen.getByLabelText('账期（天）'),
+    screen.getByLabelText('结算账户'),
+    screen.getByLabelText('预计开票币种'),
+    screen.getByLabelText('预计开票汇率'),
+    screen.getByLabelText('备注'),
+  ];
+  for (const field of fields) expect(field).toBeEnabled();
+  const save = screen.getByRole('button', { name: /^保\s*存$/ });
+  fireEvent.click(save);
+  expect(api.save).toHaveBeenCalledOnce();
+  for (const field of fields) expect(field).toBeDisabled();
+  expect(screen.getByRole('button', { name: /Cancel|取\s*消/ })).toBeDisabled();
+  fireEvent.click(save);
+  expect(api.save).toHaveBeenCalledOnce();
+  await act(async () => finish(false));
+  for (const field of fields) expect(field).toBeEnabled();
+  expect(title).toHaveValue('准备提交的抬头');
 });
 afterEach(() => {
   cleanup();

@@ -45,6 +45,33 @@ function amountInput(value?: string): string {
   return value ? trimDecimal(value) : '';
 }
 
+function settlementDependencyKey(impact: API.FinanceInvoiceRevisionImpact) {
+  return JSON.stringify(
+    (impact.dependencies ?? [])
+      .map(({ kind, id, billId, currency, amount }) =>
+        JSON.stringify([kind, id, billId, currency, amount]),
+      )
+      .sort(),
+  );
+}
+
+function hasRevisionImpactChanged(
+  baseline: API.FinanceInvoiceRevisionImpact,
+  latest: API.FinanceInvoiceRevisionImpact,
+) {
+  return (
+    latest.invoice?.version !== baseline.invoice?.version ||
+    latest.invoice?.status !== baseline.invoice?.status ||
+    Boolean(latest.canRevise) !== Boolean(baseline.canRevise) ||
+    settlementDependencyKey(latest) !== settlementDependencyKey(baseline) ||
+    (latest.bills?.length ?? 0) !== (baseline.bills?.length ?? 0) ||
+    (baseline.bills ?? []).some((bill) => {
+      const current = latest.bills?.find((item) => item.id === bill.id);
+      return !current || current.version !== bill.version;
+    })
+  );
+}
+
 export default function InvoiceRegistrationModal(props: Props) {
   const { initialState } = useInitialState();
   const org = initialState?.currentUser?.currentOrganization?.id;
@@ -91,6 +118,26 @@ function RegistrationSession({
   const validBills = bills.every(
     (bill) => bill.organizationId === organizationId,
   );
+  const loadRevisionImpact = async ({ signal }: { signal: AbortSignal }) => {
+    const response = await settlementServiceGetInvoiceRevisionImpact(
+      { id: reviseInvoice?.id ?? '' },
+      { signal, skipErrorHandler: true },
+    );
+    const invoice = response?.data?.invoice;
+    if (
+      !response?.data ||
+      !invoice?.id ||
+      !invoice.version ||
+      invoice.id !== reviseInvoice?.id ||
+      invoice.organizationId !== organizationId ||
+      response.success === false ||
+      response.data.bills?.some(
+        (bill) => bill.organizationId !== organizationId,
+      )
+    )
+      throw new Error('发票影响范围不正确');
+    return response.data;
+  };
   const impact = useQuery({
     queryKey: [
       'finance',
@@ -102,22 +149,7 @@ function RegistrationSession({
     staleTime: 0,
     gcTime: 0,
     meta: { errorMessage: '加载全部发票分配与结算影响失败' },
-    queryFn: async ({ signal }) => {
-      const response = await settlementServiceGetInvoiceRevisionImpact(
-        { id: reviseInvoice?.id ?? '' },
-        { signal, skipErrorHandler: true },
-      );
-      if (
-        !response?.data?.invoice?.id ||
-        response.success === false ||
-        response.data.invoice.organizationId !== organizationId ||
-        response.data.bills?.some(
-          (bill) => bill.organizationId !== organizationId,
-        )
-      )
-        throw new Error('发票影响范围不正确');
-      return response.data;
-    },
+    queryFn: loadRevisionImpact,
   });
   useEffect(() => {
     if (!impact.data || baseline) return;
@@ -195,20 +227,15 @@ function RegistrationSession({
     ],
     enabled: authorized && foreground && Boolean(baseline?.invoice?.id),
     refetchInterval: foreground ? 15_000 : false,
+    refetchIntervalInBackground: false,
+    gcTime: 0,
     meta: { silent: true },
-    queryFn: async ({ signal }) => {
-      const response = await settlementServiceGetInvoiceRevisionImpact(
-        { id: reviseInvoice?.id ?? '' },
-        { signal, skipErrorHandler: true },
-      );
-      if (!response?.data?.invoice?.version || response.success === false)
-        throw new Error('发票变动检查失败');
-      return response.data;
-    },
+    queryFn: loadRevisionImpact,
   });
   resume.current = () => {
+    if (!authorized || !validBills) return;
     if (!reviseInvoice) for (const probe of probes) void probe.refetch();
-    if (baseline) void revisionProbe.refetch();
+    if (baseline) void revisionProbe.refetch({ cancelRefetch: false });
   };
   const detected =
     probes.some(
@@ -218,13 +245,9 @@ function RegistrationSession({
         (probe.data === 'unavailable' ||
           BigInt(probe.data) > BigInt(bills[index].version ?? '0')),
     ) ||
-    (revisionProbe.data !== undefined &&
-      (revisionProbe.data.invoice?.version !== baseline?.invoice?.version ||
-        bills.some(
-          (bill) =>
-            revisionProbe.data?.bills?.find((latest) => latest.id === bill.id)
-              ?.version !== bill.version,
-        )));
+    (baseline !== undefined &&
+      revisionProbe.data !== undefined &&
+      hasRevisionImpactChanged(baseline, revisionProbe.data));
   useEffect(() => {
     if (detected) setChanged(true);
   }, [detected]);

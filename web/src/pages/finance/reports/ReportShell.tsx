@@ -166,6 +166,10 @@ export default function ReportShell<
   const organizationRef = useRef(org?.id);
   organizationRef.current = org?.id;
   const current = accepted?.key === identity ? accepted : undefined;
+  const displayed =
+    enabled && accepted?.query.organizationId === org?.id
+      ? accepted
+      : undefined;
   const commit = (
     values: ReportSearchValues,
     labels?: Record<string, string>,
@@ -316,8 +320,8 @@ export default function ReportShell<
       headerExtra={
         <Space>
           <Text type="secondary">
-            {current
-              ? `生成于 ${formatDate(current.payload.generatedAt, 'minute')}`
+            {displayed
+              ? `生成于 ${formatDate(displayed.payload.generatedAt, 'minute')}`
               : '等待报表查询'}
           </Text>
         </Space>
@@ -347,7 +351,7 @@ export default function ReportShell<
               actionRef.current?.reload(true);
             }}
           />
-          {current ? renderSummary(current.payload) : null}
+          {displayed ? renderSummary(displayed.payload) : null}
         </>
       }
       extraToolBarActions={[

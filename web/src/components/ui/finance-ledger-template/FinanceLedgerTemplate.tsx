@@ -10,7 +10,7 @@ import {
   type ProColumns,
 } from '@ant-design/pro-components';
 import { paginationSizeChanger } from '@root/config/pagination';
-import { App, Button, Card, Dropdown, Tooltip } from 'antd';
+import { Alert, App, Button, Card, Dropdown, Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getRequestErrorMessage } from '@/requestErrorConfig';
@@ -82,7 +82,6 @@ export function FinanceLedgerTemplate<
   const internalActionRef = useRef<ActionType | undefined>(undefined);
   const actionRef = externalActionRef || internalActionRef;
 
-  const [currentData, setCurrentData] = useState<T[]>([]);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [selectedRows, setSelectedRows] = useState<T[]>([]);
   const [submittedScope, setSubmittedScope] = useState('');
@@ -92,6 +91,9 @@ export function FinanceLedgerTemplate<
   const [accepted, setAccepted] = useState<
     FinanceLedgerAcceptedSnapshot<T, TSummary> & { scope: string }
   >();
+  const showingPreviousScope = Boolean(
+    accepted && accepted.scope !== activeScope,
+  );
   const loadedSnapshots = useRef(
     new WeakMap<
       T[],
@@ -139,7 +141,8 @@ export function FinanceLedgerTemplate<
   // 默认导出 CSV 处理
   const handleDefaultExport = () => {
     if (!exportColumns) return;
-    const list = selectedRows.length > 0 ? selectedRows : currentData;
+    const exportingSelected = selectedRows.length > 0;
+    const list = exportingSelected ? selectedRows : (accepted?.rows ?? []);
     if (list.length === 0) {
       message.warning('当前无数据可导出');
       return;
@@ -147,9 +150,12 @@ export function FinanceLedgerTemplate<
     const content = serializeCsv(list, exportColumns);
     if (!content) return;
     downloadCsv(content, exportFileName);
-    message.success(
-      `已导出${selectedRows.length > 0 ? '选中' : '当前页'} ${list.length} 条数据`,
-    );
+    const scopeLabel = exportingSelected
+      ? '选中'
+      : showingPreviousScope
+        ? '上次筛选当前页'
+        : '当前页';
+    message.success(`已导出${scopeLabel} ${list.length} 条数据`);
   };
 
   return (
@@ -190,6 +196,14 @@ export function FinanceLedgerTemplate<
           </Card>
         )}
 
+        {showingPreviousScope && (
+          <Alert
+            type="warning"
+            showIcon
+            title={`当前筛选尚未成功加载，${exportColumns ? '表格数据、合计和当前页导出' : '表格数据和合计'}仍对应上一次成功的筛选。`}
+            style={{ marginBottom: 'var(--roncin-page-section-gap)' }}
+          />
+        )}
         {/* 1. 顶部宏观统计指标卡 */}
         {metricCards && metricCards.length > 0 && (
           <StatCardGrid items={metricCards} pending={!accepted} />
@@ -322,7 +336,9 @@ export function FinanceLedgerTemplate<
                 >
                   {selectedRows.length > 0
                     ? `导出选中 (${selectedRows.length})`
-                    : '导出当前页'}
+                    : showingPreviousScope
+                      ? '导出上次筛选当前页'
+                      : '导出当前页'}
                 </Button>
               ) : (
                 exportButton && (
@@ -370,7 +386,15 @@ export function FinanceLedgerTemplate<
                   ...(typeof rowSelection === 'object' ? rowSelection : {}),
                   selectedRowKeys,
                   preserveSelectedRowKeys: true,
+                  getCheckboxProps: (row) => {
+                    const props = rowSelection?.getCheckboxProps?.(row);
+                    return {
+                      ...props,
+                      disabled: showingPreviousScope || props?.disabled,
+                    };
+                  },
                   onChange: (keys, rows, info) => {
+                    if (showingPreviousScope) return;
                     setSelectedRowKeys(keys);
                     setSelectedRows(rows);
                     if (typeof rowSelection === 'object')
@@ -384,6 +408,7 @@ export function FinanceLedgerTemplate<
             const res = await request(
               params as TFilter & FinanceLedgerRequestParams,
             );
+            if (res.success === false) return toTableRequest(res);
             const page = unwrapPage(res);
             loadedSnapshots.current.set(page.data, {
               rows: page.data,
@@ -405,38 +430,30 @@ export function FinanceLedgerTemplate<
           onLoad={(data) => {
             // 官方 request 引擎采纳数据后再同步快照，迟到或失败请求不影响导出。
             const snapshot = loadedSnapshots.current.get(data);
-            if (snapshot && snapshot.scope !== scopeRef.current) return;
-            setCurrentData(data);
-            if (snapshot) {
-              setAccepted(snapshot);
-              const loaded = new Map(
-                data.map((row) => [
-                  String((row as Record<string, unknown>)[rowKey]),
-                  row,
-                ]),
-              );
-              setSelectedRows((current) =>
-                current.map(
-                  (row) =>
-                    loaded.get(
-                      String((row as Record<string, unknown>)[rowKey]),
-                    ) ?? row,
-                ),
-              );
-              onAcceptedSnapshot?.(snapshot);
-            }
+            if (!snapshot || snapshot.scope !== scopeRef.current) return;
+            setAccepted(snapshot);
+            const loaded = new Map(
+              data.map((row) => [
+                String((row as Record<string, unknown>)[rowKey]),
+                row,
+              ]),
+            );
+            setSelectedRows((current) =>
+              current.map(
+                (row) =>
+                  loaded.get(
+                    String((row as Record<string, unknown>)[rowKey]),
+                  ) ?? row,
+              ),
+            );
+            onAcceptedSnapshot?.(snapshot);
           }}
         />
 
         {/* 3. 勾选优先；未勾选使用服务端完整筛选汇总，禁止用本页代替。 */}
         {showSummaryBoard && summaryConfig && (
           <FinanceSummaryBoard
-            summary={
-              selectedSummary ??
-              (accepted?.scope === activeScope
-                ? accepted.matchedSummary
-                : undefined)
-            }
+            summary={selectedSummary ?? accepted?.matchedSummary}
             selected={selectedRows.length > 0}
             config={summaryConfig}
           />

@@ -1,4 +1,4 @@
-import { trimDecimal } from './format';
+import { roundAmount, trimDecimal } from './format';
 
 export type CsvValue = string | number | null | undefined;
 
@@ -10,9 +10,7 @@ export interface CsvColumn<T> {
 }
 
 export function csvAmount(value: CsvValue): string {
-  if (value === undefined || value === null || value === '') return '';
-  const number = Number(value);
-  return Number.isFinite(number) ? number.toFixed(2) : '';
+  return roundAmount(value) ?? '';
 }
 
 export function csvDecimal(value: CsvValue): string {

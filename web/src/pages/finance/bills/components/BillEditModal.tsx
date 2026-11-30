@@ -247,6 +247,7 @@ export default function BillEditModal({
     }
   }, [canQuickCreateAccount]);
   const accountsLoading = accountsQuery.isFetching;
+  const formDisabled = submitting || refresh.isPending;
   useEffect(() => {
     initializedAccount.current = undefined;
     dirtyRef.current = false;
@@ -298,15 +299,15 @@ export default function BillEditModal({
       okText="保存"
       onCancel={onCancel}
       onOk={() => void onOk()}
-      okButtonProps={{ disabled: changed || refresh.isPending }}
-      closable={!submitting && !refresh.isPending}
-      mask={{ closable: !submitting && !refresh.isPending }}
-      keyboard={!submitting && !refresh.isPending}
-      cancelButtonProps={{ disabled: submitting || refresh.isPending }}
+      okButtonProps={{ disabled: changed || formDisabled }}
+      closable={!formDisabled}
+      mask={{ closable: !formDisabled }}
+      keyboard={!formDisabled}
+      cancelButtonProps={{ disabled: formDisabled }}
     >
       <Form
         form={form}
-        disabled={refresh.isPending}
+        disabled={formDisabled}
         layout="vertical"
         onValuesChange={() => {
           dirtyRef.current = true;
@@ -381,7 +382,7 @@ export default function BillEditModal({
             >
               <Select
                 allowClear
-                disabled={fieldsProtected}
+                disabled={fieldsProtected || formDisabled}
                 open={accountSelectOpen}
                 onOpenChange={setAccountSelectOpen}
                 loading={accountsLoading}
@@ -456,7 +457,7 @@ export default function BillEditModal({
             <Form.Item name="estimatedInvoiceCurrency" label="预计开票币种">
               <Select
                 allowClear
-                disabled={fieldsProtected}
+                disabled={fieldsProtected || formDisabled}
                 placeholder="默认使用账单币种"
                 options={currencyOptions}
               />
@@ -506,13 +507,17 @@ export default function BillEditModal({
                 }),
               ]}
             >
-              <Input disabled={fieldsProtected} placeholder="预计汇率" />
+              <Input
+                disabled={fieldsProtected || formDisabled}
+                placeholder="预计汇率"
+              />
             </Form.Item>
           </Col>
           <Col xs={24}>
             <CollapsibleNotesField
               name="note"
               label="备注"
+              disabled={formDisabled}
               placeholder="请输入备注"
               maxLength={500}
             />

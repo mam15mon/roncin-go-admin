@@ -1,6 +1,6 @@
 import { renderWithApp } from '@root/tests/renderWithApp';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FinanceInvoiceStatus } from '@/enums.generated';
 import InvoiceRegistrationModal from './InvoiceRegistrationModal';
 import {
@@ -60,7 +60,84 @@ beforeEach(() => {
     data: [{ ...invoice, version: '2' }],
   });
 });
+afterEach(() => vi.restoreAllMocks());
+
+const baselineImpact = { invoice, bills: [invoiceBill], canRevise: true };
+const settlementDependency = {
+  id: 'verification',
+  billId: 'bill',
+  kind: 'VERIFICATION',
+};
 describe('发票修订与影响', () => {
+  it.each([
+    {
+      change: '可修订字段省略',
+      before: baselineImpact,
+      after: { invoice, bills: [invoiceBill] },
+    },
+    {
+      change: '账单版本变化',
+      before: baselineImpact,
+      after: { ...baselineImpact, bills: [{ ...invoiceBill, version: '3' }] },
+    },
+    {
+      change: '依赖单据替换',
+      before: {
+        ...baselineImpact,
+        canRevise: false,
+        dependencies: [settlementDependency],
+      },
+      after: {
+        ...baselineImpact,
+        canRevise: false,
+        dependencies: [
+          { ...settlementDependency, id: 'offset', kind: 'NETTING' },
+        ],
+      },
+    },
+  ])(
+    '前台恢复检查发现$change，持续提示并保留用户输入',
+    async ({ before, after }) => {
+      vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+      vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+      mocks.impact.mockResolvedValue({ success: true, data: before });
+      renderWithApp(
+        <NoMotion>
+          <InvoiceRegistrationModal
+            open
+            reviseInvoice={invoice}
+            onOpenChange={vi.fn()}
+            onSuccess={vi.fn()}
+          />
+        </NoMotion>,
+        { user: invoiceUser },
+      );
+      await waitFor(() => expect(mocks.impact).toHaveBeenCalledTimes(2));
+      const number = screen.getByLabelText('已有发票号码');
+      const reason = screen.getByLabelText('修订原因');
+      fireEvent.change(number, { target: { value: '手工修订号码' } });
+      fireEvent.change(reason, { target: { value: '手工修订原因' } });
+      mocks.impact.mockResolvedValue({ success: true, data: after });
+      fireEvent.blur(window);
+      fireEvent.focus(window);
+      const notice = await screen.findByText(
+        '这个账单或发票已经发生变动，请重新刷新。',
+      );
+      expect(screen.getByRole('button', { name: '保存登记' })).toBeDisabled();
+      expect(number).toHaveValue('手工修订号码');
+      expect(reason).toHaveValue('手工修订原因');
+      mocks.impact.mockResolvedValue({ success: true, data: before });
+      await act(async () => {
+        fireEvent.blur(window);
+        fireEvent.focus(window);
+      });
+      expect(mocks.impact).toHaveBeenCalledTimes(4);
+      expect(notice).toBeVisible();
+      expect(number).toHaveValue('手工修订号码');
+      expect(reason).toHaveValue('手工修订原因');
+      expect(mocks.revise).not.toHaveBeenCalled();
+    },
+  );
   it('只有更新权限可修原票且保留原抬头，不能新增；提交包含全部账单与原票基线', async () => {
     const user = {
       ...invoiceUser,

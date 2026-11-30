@@ -260,7 +260,7 @@ export default function CommissionRulesModal({
         ratePercent: String(values.ratePercent),
         effectiveFrom: values.effectiveRange?.[0]?.format('YYYY-MM-DD'),
         effectiveTo: values.effectiveRange?.[1]?.format('YYYY-MM-DD'),
-        enabled: values.enabled,
+        enabled: Boolean(values.enabled),
         note: values.note,
       };
       if (editingRule?.id && editingRule.version) {

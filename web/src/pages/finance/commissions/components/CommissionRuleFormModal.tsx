@@ -46,6 +46,7 @@ export default function CommissionRuleFormModal({
 
   return (
     <GuardedModalForm<RuleValues>
+      name="commissionRuleEditor"
       formRef={formRef}
       dateFormatter={false}
       key={editingRule?.id || 'new-rule'}
@@ -81,7 +82,7 @@ export default function CommissionRuleFormModal({
                 editingRule.effectiveTo ? dayjs(editingRule.effectiveTo) : null,
               ]
             : undefined,
-        enabled: editingRule?.enabled ?? true,
+        enabled: editingRule ? Boolean(editingRule.enabled) : true,
         note: editingRule?.note,
       }}
       onFinish={onFinish}

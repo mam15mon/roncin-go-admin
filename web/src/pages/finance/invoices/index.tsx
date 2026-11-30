@@ -8,7 +8,6 @@ import {
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
 import { App, Dropdown, Form, Space, Tag, Tooltip } from 'antd';
-import dayjs, { type Dayjs } from 'dayjs';
 import React, { useRef, useState } from 'react';
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
@@ -108,11 +107,6 @@ const invoiceFilterItems: SearchFilterFieldItem[] = [
   },
 ];
 
-type RedFlushValues = {
-  redInvoiceNo: string;
-  redInvoiceDate: Dayjs;
-  reason: string;
-};
 type CancelValues = { reason: string };
 
 export default function FinanceInvoicesPage() {
@@ -147,11 +141,12 @@ export default function FinanceInvoicesPage() {
   );
   const { message } = App.useApp();
   const actionRef = useRef<ActionType | undefined>(undefined);
-  const [redFlushForm] = Form.useForm<RedFlushValues>();
   const [cancelForm] = Form.useForm<CancelValues>();
   const [createOpen, setCreateOpen] = useState(false);
   const [reviseTarget, setReviseTarget] = useState<API.FinanceInvoice>();
   const [redFlushTarget, setRedFlushTarget] = useState<API.FinanceInvoice>();
+  const redFlushSession = useRef<API.FinanceInvoice | undefined>(undefined);
+  const redFlushPending = useRef(false);
   const [cancelTarget, setCancelTarget] = useState<API.FinanceInvoice>();
   const [submitting, setSubmitting] = useState(false);
   const [detailId, setDetailId] = useState<string>();
@@ -186,6 +181,11 @@ export default function FinanceInvoicesPage() {
       )
       .join(' / ') || '-';
   const reload = () => actionRef.current?.reload();
+  const openRedFlush = (invoice: API.FinanceInvoice) => {
+    const target = { ...invoice };
+    redFlushSession.current = target;
+    setRedFlushTarget(target);
+  };
 
   const showDetail = (row: API.FinanceInvoice) => {
     if (!row.id || !hasCompanyScope) return;
@@ -223,15 +223,20 @@ export default function FinanceInvoicesPage() {
     return undefined;
   };
 
-  const redFlushInvoice = async (): Promise<false | undefined> => {
+  const redFlushInvoice: React.ComponentProps<
+    typeof InvoiceRedFlushModal
+  >['onFinish'] = async (values) => {
     if (
+      submitting ||
+      redFlushPending.current ||
+      redFlushTarget !== redFlushSession.current ||
       !redFlushTarget?.id ||
       !redFlushTarget.version ||
       redFlushTarget.status !==
         FinanceInvoiceStatus.FINANCE_INVOICE_STATUS_ISSUED
     )
-      return;
-    const values = await redFlushForm.validateFields();
+      return false;
+    redFlushPending.current = true;
     setSubmitting(true);
     try {
       const writeResponse4 = await settlementServiceRedFlushInvoice(
@@ -246,15 +251,15 @@ export default function FinanceInvoicesPage() {
       );
       if (!isWriteResponse(writeResponse4, true)) return false;
       message.success('发票已红冲，原账单开票占用已释放');
-      setRedFlushTarget(undefined);
       reload();
+      return true;
     } catch (error) {
       message.error(getErrorMessage(error, '发票红冲失败'));
+      return false;
     } finally {
+      redFlushPending.current = false;
       setSubmitting(false);
     }
-
-    return undefined;
   };
 
   const columns: ProColumns<API.FinanceInvoice>[] = [
@@ -482,13 +487,13 @@ export default function FinanceInvoicesPage() {
                   },
                 ],
                 onClick: ({ key }) => {
-                  if (reverseBlocked) return;
+                  if (reverseBlocked || submitting || redFlushPending.current)
+                    return;
                   if (key === 'cancel') {
                     cancelForm.resetFields();
                     setCancelTarget(r);
                   } else {
-                    setRedFlushTarget(r);
-                    redFlushForm.setFieldsValue({ redInvoiceDate: dayjs() });
+                    openRedFlush(r);
                   }
                 },
               }}
@@ -631,14 +636,23 @@ export default function FinanceInvoicesPage() {
         onSuccess={() => void actionRef.current?.reload()}
       />
 
-      <InvoiceRedFlushModal
-        open={Boolean(redFlushTarget)}
-        submitting={submitting}
-        redFlushTarget={redFlushTarget}
-        redFlushForm={redFlushForm}
-        onCancel={() => setRedFlushTarget(undefined)}
-        onOk={redFlushInvoice}
-      />
+      {redFlushTarget && (
+        <InvoiceRedFlushModal
+          key={redFlushTarget.id}
+          submitting={submitting}
+          redFlushTarget={redFlushTarget}
+          onCancel={() => {
+            if (
+              redFlushPending.current ||
+              redFlushTarget !== redFlushSession.current
+            )
+              return;
+            redFlushSession.current = undefined;
+            setRedFlushTarget(undefined);
+          }}
+          onFinish={redFlushInvoice}
+        />
+      )}
 
       <InvoiceCancelModal
         open={Boolean(cancelTarget)}

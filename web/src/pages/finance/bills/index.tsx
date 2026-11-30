@@ -160,9 +160,9 @@ export default function FinanceBillsPage() {
   const editSession = useRef(0);
   const queryClient = useQueryClient();
   const [detailId, setDetailId] = useState<string>();
-  const [batchInvoiceBills, setBatchInvoiceBills] = useState<
-    API.FinanceBill[]
-  >([]);
+  const [batchInvoiceBills, setBatchInvoiceBills] = useState<API.FinanceBill[]>(
+    [],
+  );
   const [batchInvoiceOpen, setBatchInvoiceOpen] = useState(false);
   const [verifyContext, setVerifyContext] =
     useState<VerificationWorkbenchInitialContext>();
@@ -396,12 +396,12 @@ export default function FinanceBillsPage() {
     }
   };
   const submitBill = async (): Promise<false | undefined> => {
-    if (!editing?.id || !editing.version) return false;
+    if (submitting || !editing?.id || !editing.version) return false;
     const session = editSession.current;
-    const values = await form.validateFields();
-    if (session !== editSession.current) return false;
     setSubmitting(true);
     try {
+      const values = await form.validateFields().catch(() => undefined);
+      if (!values || session !== editSession.current) return false;
       const response = await settlementServiceUpdateBill(
         { id: editing.id },
         {

@@ -136,13 +136,14 @@ describe('财务台账跨页勾选', () => {
     select('明细1');
     expect(board()).toHaveTextContent('已选 1 条');
     request.mockRejectedValueOnce(new Error('筛选失败'));
-    rerender(viewFor('公司B/新筛选'));
+    rerender(viewFor('新筛选B'));
     expect(board()).not.toHaveTextContent('已选');
     await act(async () => {
       await actionRef.current?.reload();
     });
     expect(board()).not.toHaveTextContent('已选');
-    expect(board()).toHaveTextContent('汇总尚未加载');
+    expect(board()).toHaveTextContent('筛选结果共 5 条');
+    expect(board()).toHaveTextContent('15.00 USD');
     expect(
       screen
         .getAllByRole('checkbox')

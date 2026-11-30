@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { csvAmount, csvDecimal, downloadCsv, serializeCsv } from './csv';
+import { formatAmount } from './format';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -7,6 +8,24 @@ afterEach(() => {
 });
 
 describe('CSV 序列化', () => {
+  it.each([
+    ['1.005', '1.01', '1.01'],
+    ['-1.005', '-1.01', '-1.01'],
+    ['2.675', '2.68', '2.68'],
+    ['-2.675', '-2.68', '-2.68'],
+    ['9007199254740993.995', '9007199254740994.00', '9,007,199,254,740,994.00'],
+    [
+      '-9007199254740993.005',
+      '-9007199254740993.01',
+      '-9,007,199,254,740,993.01',
+    ],
+    ['1.00499999', '1.00', '1.00'],
+    [1e-7, '0.00', '0.00'],
+  ])('金额 %s 的页面与 CSV 保留同一十进制结果', (value, csv, display) => {
+    expect(csvAmount(value)).toBe(csv);
+    expect(formatAmount(value)).toBe(display);
+  });
+
   it('保留中文 BOM、CRLF、列顺序及引号逗号换行，文本公式包含前导空白也被保护', () => {
     const values = [
       '中文,"备注"\n第二行',
