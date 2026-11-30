@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-4.md`
-- **Total Sessions**: 228
+- **Total Sessions**: 229
 - **Last Active**: 2026-11-30
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-4.md` | ~357 | Active |
+| `journal-4.md` | ~404 | Active |
 | `journal-3.md` | ~1999 | Archived |
 | `journal-2.md` | ~2003 | Archived |
 | `journal-1.md` | ~1979 | Archived |
@@ -32,6 +32,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 229 | 2026-11-30 | 费用与财务线全面审计及修复验收 | `845096c4`, `655e1922`, `e1f876e6`, `f2543c5a`, `90588c88`, `82c95fad`, `0abdbf0f`, `81d96f36`, `0ba2d284` | `main` |
 | 228 | 2026-11-30 | 按用户要求关闭并归档剩余历史任务 | `64f0a74f`, `8f31f16b`, `0075518a` | `main` |
 | 227 | 2026-11-30 | 合流并归档账单分页与汇率快照修复 | `8f31f16b`, `0075518a`, `11d087c1` | `main` |
 | 226 | 2026-11-30 | 复核财务隔离验收并归档前置任务 | `34e30ad5`, `abf5cb3b`, `16f8734a`, `9d365a25`, `6e01e435`, `c89cbf41`, `89a1dc46`, `64f0a74f` | `main` |
