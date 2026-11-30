@@ -1,5 +1,5 @@
 import { renderWithApp } from '@root/tests/renderWithApp';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminServiceListPermissions } from '@/services/roncin/adminService';
 import PermissionsPanel from './permissions';
@@ -10,13 +10,13 @@ vi.mock('@/services/roncin/adminService', () => ({
 
 const permissions: API.AdminPermission[] = [
   {
-    key: 'finance.bill.read',
+    key: 'system.finance.bill.read',
     name: '查看账单',
     group: '费用管理 · 账单',
     description: '核对往来余额',
   },
   {
-    key: 'order.se.read',
+    key: 'business.order.se.read',
     name: '查看订单',
     group: '订单管理 · 海运出口 · 订单',
   },
@@ -58,7 +58,7 @@ describe('权限字典查找', () => {
     renderWithApp(<PermissionsPanel />);
     expect(await screen.findByText('查看订单')).toBeInTheDocument();
 
-    fireEvent.mouseDown(screen.getByRole('combobox'));
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: '业务模块' }));
     fireEvent.click(
       await screen.findByText('费用管理', {
         selector: '.ant-select-item-option-content',
@@ -71,17 +71,19 @@ describe('权限字典查找', () => {
     expect(screen.getByText('查看账单')).toBeInTheDocument();
     expect(screen.queryByText('查看订单')).not.toBeInTheDocument();
 
-    fireEvent.mouseDown(screen.getByRole('combobox'));
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: '业务模块' }));
     expect(
       await screen.findByText('新增业务', {
         selector: '.ant-select-item-option-content',
       }),
     ).toBeInTheDocument();
-    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' });
+    fireEvent.keyDown(screen.getByRole('combobox', { name: '业务模块' }), {
+      key: 'Escape',
+    });
 
     await search('不存在的功能');
     expect(
-      await screen.findByText('未找到匹配的权限，请调整关键词或业务模块'),
+      await screen.findByText('未找到匹配的权限，请调整筛选条件'),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /重\s*置/ }));
@@ -94,7 +96,7 @@ describe('权限字典查找', () => {
     await screen.findByText('查看订单');
 
     for (const keyword of [
-      ' FINANCE.BILL.READ ',
+      ' SYSTEM.FINANCE.BILL.READ ',
       '往来余额',
       '费用管理 → 账单',
     ]) {
@@ -116,7 +118,7 @@ describe('权限字典查找', () => {
     await waitFor(() =>
       expect(adminServiceListPermissions).toHaveBeenCalledTimes(5),
     );
-    fireEvent.mouseDown(screen.getByRole('combobox'));
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: '业务模块' }));
     expect(
       await screen.findByText('仓储管理', {
         selector: '.ant-select-item-option-content',
@@ -141,11 +143,73 @@ describe('权限字典查找', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /刷新/ }));
     expect(await screen.findByText('查看账单')).toBeInTheDocument();
-    fireEvent.mouseDown(screen.getByRole('combobox'));
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: '业务模块' }));
     expect(
       await screen.findByText('新增业务', {
         selector: '.ant-select-item-option-content',
       }),
     ).toBeInTheDocument();
   });
+});
+
+it('从完整目录显示前置依赖和反向依赖，支持组合风险和工作区筛选', async () => {
+  vi.mocked(adminServiceListPermissions).mockResolvedValue({
+    data: [
+      ...permissions,
+      {
+        key: 'system.finance.bill.update',
+        name: '维护应收应付账单',
+        group: '费用管理 · 账单',
+        requires: ['system.finance.bill.read'],
+      },
+      {
+        key: 'system.user.reset_password',
+        name: '重置用户密码',
+        group: '系统管理 · 用户',
+      },
+      {
+        key: 'system.role.update',
+        name: '维护角色与授权',
+        group: '系统管理 · 角色与权限',
+      },
+    ],
+  });
+  renderWithApp(<PermissionsPanel />, { motion: false });
+  const prerequisite = await screen.findByRole('row', {
+    name: /查看账单.*维护应收应付账单/,
+  });
+  const dependent = screen.getByRole('row', {
+    name: /维护应收应付账单.*查看账单/,
+  });
+  expect(
+    within(prerequisite).getByText('维护应收应付账单'),
+  ).toBeInTheDocument();
+  expect(within(dependent).getByText('查看账单')).toBeInTheDocument();
+  expect(within(dependent).getByText('高危')).toBeInTheDocument();
+  expect(within(prerequisite).getByText('常规')).toBeInTheDocument();
+  expect(
+    within(screen.getByRole('row', { name: /重置用户密码/ })).getByText('系统'),
+  ).toBeInTheDocument();
+  expect(
+    within(screen.getByRole('row', { name: /维护角色与授权/ })).getByText(
+      '共用',
+    ),
+  ).toBeInTheDocument();
+
+  for (const [label, value] of [
+    ['风险等级', '高危'],
+    ['适用工作区', '公司'],
+  ]) {
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: label }));
+    fireEvent.click(
+      await screen.findByText(value, {
+        selector: '.ant-select-item-option-content',
+      }),
+    );
+  }
+  await search('');
+  await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(2));
+  expect(screen.getByText('维护应收应付账单')).toBeInTheDocument();
+  expect(screen.getByText('查看账单')).toBeInTheDocument();
+  expect(screen.queryByText('重置用户密码')).toBeNull();
 });

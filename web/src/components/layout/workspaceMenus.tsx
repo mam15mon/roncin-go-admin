@@ -1,4 +1,5 @@
 import {
+  AlertOutlined,
   ApartmentOutlined,
   ClockCircleOutlined,
   ContactsOutlined,
@@ -6,6 +7,7 @@ import {
   FormOutlined,
   GlobalOutlined,
   HistoryOutlined,
+  KeyOutlined,
   NotificationOutlined,
   NumberOutlined,
   SafetyCertificateOutlined,
@@ -18,6 +20,7 @@ import type { MenuDataItem } from '@ant-design/pro-components';
 import { financeSettingRoutes } from '@root/config/routes';
 import type { ReactNode } from 'react';
 import type { AccessState } from '@/router/routeTypes';
+import { isWorkspaceTabVisible } from '@/router/workspaceTabs';
 
 export type WorkspaceMenuItem = { key: string; label: string; icon: ReactNode };
 export type WorkspaceMenus = {
@@ -48,59 +51,33 @@ export function buildWorkspaceMenus(access: AccessState): WorkspaceMenus {
     });
   }
 
-  if (access?.canManageOrganizations || access?.canAccessPlatform) {
-    settingsItems.push({
-      key: '/admin?tab=organizations',
-      icon: <ApartmentOutlined />,
-      label: '组织架构',
-    });
+  const adminItems = [
+    { tab: 'organizations', icon: <ApartmentOutlined />, label: '组织架构' },
+    { tab: 'users', icon: <UserOutlined />, label: '用户管理' },
+    { tab: 'roles', icon: <SafetyCertificateOutlined />, label: '角色权限' },
+    { tab: 'number-rules', icon: <NumberOutlined />, label: '单据规则' },
+    { tab: 'abnormal-cases', icon: <AlertOutlined />, label: '业务异常' },
+    { tab: 'audit', icon: <HistoryOutlined />, label: '审计日志' },
+    {
+      tab: 'background-tasks',
+      icon: <ClockCircleOutlined />,
+      label: '后台任务',
+    },
+    { tab: 'permissions', icon: <KeyOutlined />, label: '权限字典' },
+  ];
+  if (access.canAccessPlatform) {
+    for (const { tab, icon, label } of adminItems) {
+      if (isWorkspaceTabVisible('/admin', tab, access)) {
+        settingsItems.push({ key: `/admin?tab=${tab}`, icon, label });
+      }
+    }
   }
 
-  if (access?.canManageUsers || access?.canAccessPlatform) {
-    settingsItems.push({
-      key: '/admin?tab=users',
-      icon: <UserOutlined />,
-      label: '用户人员',
-    });
-  }
-
-  if (access?.canManageRoles || access?.canAccessPlatform) {
-    settingsItems.push({
-      key: '/admin?tab=roles',
-      icon: <SafetyCertificateOutlined />,
-      label: '角色权限',
-    });
-  }
-
-  if (access?.canReadMasterDataNumberRules || access?.canAccessPlatform) {
-    settingsItems.push({
-      key: '/admin?tab=number-rules',
-      icon: <NumberOutlined />,
-      label: '单据规则',
-    });
-  }
-
-  if (access?.canReadMasterData) {
+  if (access.canReadMasterData) {
     settingsItems.push({
       key: '/master-data',
       icon: <DatabaseOutlined />,
       label: '主数据',
-    });
-  }
-
-  if (access?.canReadAudit) {
-    settingsItems.push({
-      key: '/admin?tab=audit',
-      icon: <HistoryOutlined />,
-      label: '审计日志',
-    });
-  }
-
-  if (access?.canReadTasks) {
-    settingsItems.push({
-      key: '/admin?tab=background-tasks',
-      icon: <ClockCircleOutlined />,
-      label: '后台任务',
     });
   }
 

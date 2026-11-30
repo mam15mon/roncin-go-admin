@@ -55,7 +55,29 @@ describe('工作区共享导航菜单', () => {
     }
   });
   it('系统工作区权限与query高亮同一来源，不选另一个设置tab', () => {
-    const menus = menusFor(['system.platform.access'], true);
+    const menus = menusFor(
+      ['system.platform.access', 'system.user.read'],
+      true,
+    );
+    expect(menus.settingsItems.map(({ key }) => key)).toEqual([
+      '/admin?tab=users',
+    ]);
+    expect(menusFor(['system.platform.access'], true).settingsItems).toEqual(
+      [],
+    );
+    expect(
+      menusFor(['system.platform.access', 'system.user.update'], true)
+        .settingsItems,
+    ).toEqual([]);
+    expect(menusFor(['system.permission.read'], true).settingsItems).toEqual(
+      [],
+    );
+    expect(
+      menusFor([
+        'system.platform.access',
+        'system.permission.read',
+      ]).settingsItems.map(({ key }) => key),
+    ).toEqual(['/admin?tab=permissions']);
     expect(resolveWorkspaceMenuKey('/admin', '?tab=users&extra=1', menus)).toBe(
       '/admin?tab=users',
     );

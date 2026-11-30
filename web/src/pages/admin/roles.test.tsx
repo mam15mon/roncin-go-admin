@@ -1,235 +1,130 @@
-import { renderWithClient as render } from '@root/tests/queryClientTestUtils';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
-import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { adminServiceListPermissions } from '@/services/roncin/adminService';
-
-const accessState = vi.hoisted(() => ({
-  value: {
-    canCreateRoles: false,
-    canUpdateRoles: false,
-    canDeleteRoles: false,
-    canReadPermissions: false,
-    canReadOrganizations: false,
-  },
-}));
-
-// 操作列渲染的目标角色由用例注入，用于断言删除入口的角色规则。
-const operationRow = vi.hoisted(() => ({
-  value: {} as API.AdminRole,
-}));
-
-// 表单弹窗 props 由用例捕获，用于断言权限树初始勾选。
-const formModalProps = vi.hoisted(() => ({
-  value: {} as Record<string, unknown>,
-}));
-
-const listProps = vi.hoisted(() => ({
-  columns: [] as Array<Record<string, unknown>>,
-  filters: [] as Array<Record<string, unknown>>,
-}));
-
-vi.mock('@/app/access', () => ({
-  useAccess: () => accessState.value,
-}));
-
-vi.mock('@/app/AppProvider', () => ({
-  useInitialState: () => ({
-    initialState: {
-      currentUser: {
-        permissionCapabilities: [
-          { key: 'system.platform.access', dataScope: 'organization' },
-        ],
-      },
-    },
-  }),
-}));
-
-vi.mock('@ant-design/pro-components', () => ({
-  ProTable: ({ columns }: { columns: Array<Record<string, unknown>> }) => {
-    listProps.columns = columns;
-    const operation = columns.find((column) => column.title === '操作');
-    return (
-      <div>
-        {(
-          operation?.render as
-            | ((_: unknown, role: API.AdminRole) => React.ReactNode)
-            | undefined
-        )?.(null, operationRow.value)}
-      </div>
-    );
-  },
-}));
-
-vi.mock('@/components/ui', async () => ({
-  HintTip: (await import('@/components/ui/hint-tip')).HintTip,
-  ReasonButton: (await import('@/components/ui/hint-tip')).ReasonButton,
-  GuardedModalForm: (await import('@/components/ui/GuardedModalForm'))
-    .GuardedModalForm,
-  AsyncPopconfirm: (await import('@/components/ui/async-popconfirm'))
-    .AsyncPopconfirm,
-  ResponsiveProTable: (await import('@ant-design/pro-components')).ProTable,
-  SearchFilterTemplate: ({
-    extraRight,
-    quickFilters = [],
-  }: {
-    extraRight: React.ReactNode;
-    quickFilters?: Array<Record<string, unknown>>;
-  }) => {
-    listProps.filters = quickFilters;
-    return <div>{extraRight}</div>;
-  },
-}));
-
-vi.mock('antd', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('antd')>();
-  return {
-    ...actual,
-    App: { useApp: () => ({ message: { error: vi.fn(), success: vi.fn() } }) },
-    Button: ({
-      children,
-      disabled,
-      onClick,
-    }: {
-      children?: React.ReactNode;
-      disabled?: boolean;
-      onClick?: React.MouseEventHandler<HTMLButtonElement>;
-    }) => (
-      <button type="button" disabled={disabled} onClick={onClick}>
-        {children}
-      </button>
-    ),
-    Popconfirm: ({ children }: { children: React.ReactNode }) => (
-      <>{children}</>
-    ),
-    Space: ({ children }: { children: React.ReactNode }) => (
-      <div>{children}</div>
-    ),
-    Tag: ({ children }: { children: React.ReactNode }) => (
-      <span>{children}</span>
-    ),
-    Tooltip: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  };
-});
+import { renderWithApp } from '@root/tests/renderWithApp';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  adminServiceListPermissions,
+  adminServiceListRoles,
+  adminServiceListUsers,
+} from '@/services/roncin/adminService';
+import {
+  catalog,
+  makeAdmin,
+  workspaceRole,
+} from './components/roles/RoleWorkspace.fixtures';
+import RolesPanel from './roles';
 
 vi.mock('@/services/roncin/adminService', () => ({
   adminServiceDeleteRole: vi.fn(),
-  adminServiceListOrganizations: vi.fn(),
-  adminServiceListPermissions: vi.fn().mockResolvedValue({ data: [] }),
+  adminServiceListPermissions: vi.fn(),
   adminServiceListRoles: vi.fn(),
+  adminServiceListUsers: vi.fn(),
 }));
 
-vi.mock('./components/roles/RoleFormModal', () => ({
-  default: (props: Record<string, unknown>) => {
-    formModalProps.value = props;
-    return null;
-  },
-}));
+const assigned: API.AdminRole = {
+  ...workspaceRole,
+  id: 'role-assigned',
+  name: '财务审核',
+  assignmentsCount: 4,
+  assignedUsersCount: 2,
+  permissionKeys: [
+    'business.order.se.lock',
+    'system.finance.order_fee.exchange_rate.override',
+  ],
+};
 
-import RolesPanel from './roles';
+function user(canReadUsers = true): API.CurrentUser {
+  const admin = makeAdmin();
+  return {
+    ...admin,
+    permissionCapabilities: [
+      ...(admin.permissionCapabilities ?? []),
+      { key: 'system.role.delete', dataScope: 'organization' },
+      ...(canReadUsers
+        ? [{ key: 'system.user.read', dataScope: 'organization' }]
+        : []),
+    ],
+  };
+}
 
-describe('RolesPanel 角色配置权限', () => {
-  it('列表与筛选不再提供角色数据范围', () => {
-    render(<RolesPanel />);
-    expect(listProps.columns.map((column) => column.dataIndex)).not.toContain(
-      'dataScope',
+describe('角色列表和成员反查', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.mocked(adminServiceListPermissions).mockResolvedValue({ data: catalog });
+    vi.mocked(adminServiceListRoles).mockResolvedValue({
+      data: [
+        assigned,
+        { ...workspaceRole, id: 'role-empty', name: '空角色' },
+        {
+          ...workspaceRole,
+          id: 'role-protected',
+          code: 'administrator',
+          name: '系统管理员',
+        },
+      ],
+    });
+    vi.mocked(adminServiceListUsers).mockResolvedValue({
+      total: 1,
+      data: [
+        {
+          id: 'person-1',
+          displayName: '张晓',
+          status: 1,
+          organizations: [
+            { organizationId: 'team', organizationName: '财务部' },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('使用去重人数、中文能力和高危标记，打开成员并以角色 ID 精确查询', async () => {
+    renderWithApp(<RolesPanel />, { user: user(), motion: false });
+    const row = within(await screen.findByRole('row', { name: /财务审核/ }));
+    expect(row.getByText('订单·海出')).toBeInTheDocument();
+    expect(row.getByText('财务·调汇率')).toBeInTheDocument();
+    expect(row.getByText('共 2 项')).toBeInTheDocument();
+    expect(row.getByText('2 项', { exact: true })).toBeInTheDocument();
+    expect(row.getByRole('link', { name: '编辑权限' })).toHaveAttribute(
+      'href',
+      '/admin?tab=roles&roleAction=edit&roleId=role-assigned',
     );
-    expect(listProps.filters.map((filter) => filter.name)).not.toContain(
-      'dataScope',
+    expect(row.getByRole('link', { name: '复制角色' })).toHaveAttribute(
+      'href',
+      '/admin?tab=roles&roleAction=copy&roleId=role-assigned',
     );
-  });
+    expect(row.getByRole('button', { name: '删除' })).toBeDisabled();
 
-  it('缺少角色和字典读取权限时不暴露新增或编辑入口', () => {
-    render(<RolesPanel />);
-
-    expect(
-      screen.queryByRole('button', { name: '新增角色' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: '编辑' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('administrator 角色不显示删除入口', async () => {
-    accessState.value = {
-      ...accessState.value,
-      canDeleteRoles: true,
-      canReadPermissions: true,
-      canReadOrganizations: true,
-    };
-    operationRow.value = {
-      id: 'role-1',
-      code: 'administrator',
-      name: '系统管理员',
-    };
-    render(<RolesPanel />);
-
-    expect(
-      screen.queryByRole('button', { name: '删除' }),
-    ).not.toBeInTheDocument();
-
-    // 等待权限字典加载的异步落地，避免用例结束后状态更新迟到触发 act 警告
-    await waitFor(() => {
-      expect(adminServiceListPermissions).toHaveBeenCalled();
-    });
-  });
-
-  it('已分配成员的角色删除入口禁用', async () => {
-    operationRow.value = {
-      id: 'role-2',
-      code: 'operator',
-      name: '操作员',
-      assignmentsCount: 2,
-    };
-    render(<RolesPanel />);
-
-    expect(screen.getByRole('button', { name: '删除' })).toBeDisabled();
-
-    // 等待权限字典加载的异步落地，避免用例结束后状态更新迟到触发 act 警告
-    await waitFor(() => {
-      expect(adminServiceListPermissions).toHaveBeenCalled();
-    });
-  });
-
-  it('未分配成员的角色显示可用删除入口', async () => {
-    operationRow.value = {
-      id: 'role-3',
-      code: 'operator',
-      name: '操作员',
-      assignmentsCount: 0,
-    };
-    render(<RolesPanel />);
-
-    expect(screen.getByRole('button', { name: '删除' })).toBeEnabled();
-
-    // 等待权限字典加载的异步落地，避免用例结束后状态更新迟到触发 act 警告
-    await waitFor(() => {
-      expect(adminServiceListPermissions).toHaveBeenCalled();
-    });
-  });
-
-  it('新建角色默认勾选访问工作台基础权限', async () => {
-    accessState.value = {
-      ...accessState.value,
-      canCreateRoles: true,
-      canReadPermissions: true,
-      canReadOrganizations: true,
-    };
-    vi.mocked(adminServiceListPermissions).mockResolvedValueOnce({
-      data: [{ key: 'system.platform.access' }],
-    });
-    render(<RolesPanel />);
-
+    fireEvent.click(
+      row.getByRole('button', { name: '查看财务审核成员，已分配 2 人' }),
+    );
+    const drawer = within(
+      await screen.findByRole('dialog', { name: '角色成员 · 财务审核' }),
+    );
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: '新增角色' })).toBeEnabled(),
+      expect(adminServiceListUsers).toHaveBeenCalledWith({
+        roleId: 'role-assigned',
+        page: 1,
+        pageSize: 20,
+      }),
     );
+    expect(await drawer.findByText('张晓')).toBeInTheDocument();
+    expect(drawer.getByText('财务部')).toBeInTheDocument();
+    expect(drawer.getByText('已开通')).toBeInTheDocument();
+    expect(
+      drawer.getByRole('link', { name: '在用户管理中筛选查看' }),
+    ).toHaveAttribute('href', '/admin?tab=users&roleId=role-assigned');
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: '新增角色' }));
-
-    await waitFor(() => {
-      expect(formModalProps.value.selectedPermissionKeys).toEqual([
-        'system.platform.access',
-      ]);
-    });
+  it('省略人数时显示零，成员仍受用户读取权限限制，保护管理员角色', async () => {
+    renderWithApp(<RolesPanel />, { user: user(false), motion: false });
+    const empty = within(await screen.findByRole('row', { name: /空角色/ }));
+    expect(empty.getByText('0 人')).toBeInTheDocument();
+    expect(empty.getByRole('button', { name: '删除' })).toBeEnabled();
+    expect(empty.queryByRole('button', { name: '查看成员' })).toBeNull();
+    const protectedRole = within(
+      screen.getByRole('row', { name: /系统管理员/ }),
+    );
+    expect(protectedRole.queryByRole('button', { name: '删除' })).toBeNull();
+    expect(adminServiceListUsers).not.toHaveBeenCalled();
   });
 });

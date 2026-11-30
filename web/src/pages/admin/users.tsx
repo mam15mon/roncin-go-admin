@@ -6,8 +6,9 @@ import type {
 } from '@ant-design/pro-components';
 import { paginationSizeChanger } from '@root/config/pagination';
 import { useQuery } from '@tanstack/react-query';
-import { App, Button, Card, Space, Tabs } from 'antd';
+import { App, Button, Card, Select, Space, Tabs } from 'antd';
 import React, { useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import {
@@ -16,9 +17,10 @@ import {
 } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { AdminUserStatus } from '@/enums.generated';
+import { history } from '@/router/history';
 import {
+  adminServiceListOrganizationRoles,
   adminServiceListOrganizations,
-  adminServiceListRoles,
   adminServiceListUsers,
   adminServiceTerminateUser,
 } from '@/services/roncin/adminService';
@@ -28,16 +30,42 @@ import {
   toTableRequest,
   unwrapList,
 } from '@/utils/api';
+import { roleListQuery } from './components/roles/roleData';
 import DingTalkAssignmentModal from './components/users/DingTalkAssignmentModal';
 import DingTalkDirectorySyncPanel from './components/users/DingTalkDirectorySyncPanel';
 import ResetPasswordModal from './components/users/ResetPasswordModal';
 import UserFormModal from './components/users/UserFormModal';
 import { buildUserColumns } from './components/users/userColumns';
 
-type UserListTab = 'pending' | 'active' | 'departed';
+type UserListTab = 'pending' | 'active' | 'departed' | 'all';
 type UserSearchParams = { keyword?: string };
 
 export default function UsersPanel() {
+  const { search } = useLocation();
+  const roleId = new URLSearchParams(search).get('roleId') || undefined;
+  const [searchParams, setSearchParams] = useState<UserSearchParams>({});
+  return (
+    <UsersTable
+      key={roleId ?? ''}
+      roleId={roleId}
+      search={search}
+      searchParams={searchParams}
+      setSearchParams={setSearchParams}
+    />
+  );
+}
+
+function UsersTable({
+  roleId,
+  search,
+  searchParams,
+  setSearchParams,
+}: {
+  roleId?: string;
+  search: string;
+  searchParams: UserSearchParams;
+  setSearchParams: (value: UserSearchParams) => void;
+}) {
   const actionRef = useRef<ActionType | undefined>(undefined);
   const formRef = useRef<ProFormInstance | undefined>(undefined);
   const { message } = App.useApp();
@@ -48,18 +76,43 @@ export default function UsersPanel() {
   const [resetting, setResetting] = useState<API.AdminUser>();
   const [selected, setSelected] = useState<API.AdminUser[]>([]);
   const [assigning, setAssigning] = useState<API.AdminUser[]>([]);
-  const [searchParams, setSearchParams] = useState<UserSearchParams>({});
   const [listTab, setListTab] = useState<UserListTab>(
-    access.isSystemWorkspace ? 'pending' : 'active',
+    roleId ? 'all' : access.isSystemWorkspace ? 'pending' : 'active',
   );
+  const workspaceId = initialState?.currentUser?.currentOrganization?.id;
   const rolesQuery = useQuery({
-    queryKey: ['admin-users', 'roles'],
-    enabled: Boolean(access.canReadRoles),
-    queryFn: async () =>
-      unwrapList(
-        ensureListResponse(await adminServiceListRoles(), '读取角色失败'),
-      ),
+    ...roleListQuery,
+    enabled: access.canReadRoles,
   });
+  const organizationRolesQuery = useQuery({
+    queryKey: ['admin-users', 'organization-roles', workspaceId],
+    enabled:
+      !access.canReadRoles &&
+      Boolean(workspaceId) &&
+      (access.canCreateUsers || access.canManageUserMemberships),
+    queryFn: async () => {
+      if (!workspaceId) return [];
+      return unwrapList(
+        ensureListResponse(
+          await adminServiceListOrganizationRoles({
+            organizationId: workspaceId,
+          }),
+          '读取组织角色失败',
+        ),
+      );
+    },
+  });
+  const roleOptionsQuery = access.canReadRoles
+    ? rolesQuery
+    : organizationRolesQuery;
+  const roleOptions = (roleOptionsQuery.data ?? []).flatMap(
+    ({ id, name, code }) =>
+      id ? [{ value: id, label: name || code || id }] : [],
+  );
+  if (roleId && !roleOptions.some(({ value }) => value === roleId)) {
+    roleOptions.push({ value: roleId, label: '当前筛选角色' });
+  }
+
   const organizationsQuery = useQuery({
     queryKey: ['admin-users', 'organizations'],
     enabled: Boolean(access.canReadOrganizations),
@@ -73,6 +126,13 @@ export default function UsersPanel() {
   });
   const roles = rolesQuery.data ?? [];
   const organizations = organizationsQuery.data ?? [];
+  const selectRole = (id?: string) => {
+    const query = new URLSearchParams(search);
+    query.set('tab', 'users');
+    if (id) query.set('roleId', id);
+    else query.delete('roleId');
+    history.replace(`/admin?${query}`);
+  };
   const switchListTab = (tab: string) => {
     setListTab(tab as UserListTab);
     setSelected([]);
@@ -120,6 +180,7 @@ export default function UsersPanel() {
       <SearchFilterTemplate<UserSearchParams>
         layout="bar"
         keywordPlaceholder="搜索姓名、用户名、拼音或邮箱..."
+        initialValues={searchParams}
         onSearch={(values) => {
           setSelected([]);
           setSearchParams(values);
@@ -128,10 +189,27 @@ export default function UsersPanel() {
         onReset={() => {
           setSelected([]);
           setSearchParams({});
+          if (roleId) selectRole();
           actionRef.current?.setPageInfo?.({ current: 1 });
         }}
         extraRight={
-          <Space size={8}>
+          <Space size={8} wrap>
+            {(roleId ||
+              access.canReadRoles ||
+              access.canCreateUsers ||
+              access.canManageUserMemberships) && (
+              <Select<string>
+                aria-label="筛选角色"
+                placeholder="全部角色"
+                allowClear
+                showSearch={{ optionFilterProp: 'label' }}
+                style={{ minWidth: 150 }}
+                loading={roleOptionsQuery.isFetching}
+                options={roleOptions}
+                value={roleId}
+                onChange={selectRole}
+              />
+            )}
             <Button
               icon={<ReloadOutlined />}
               onClick={() => actionRef.current?.reload()}
@@ -176,9 +254,11 @@ export default function UsersPanel() {
           onChange={switchListTab}
           tabBarStyle={{ marginBottom: 0 }}
           items={[
-            ...(access.isSystemWorkspace
-              ? [{ key: 'pending', label: '待分配' }]
-              : []),
+            ...(roleId
+              ? [{ key: 'all', label: '全部角色成员' }]
+              : access.isSystemWorkspace
+                ? [{ key: 'pending', label: '待分配' }]
+                : []),
             { key: 'active', label: '已开通' },
             { key: 'departed', label: '离职 / 停用' },
           ]}
@@ -200,15 +280,21 @@ export default function UsersPanel() {
           showSizeChanger: paginationSizeChanger,
           showQuickJumper: true,
         }}
-        params={{ listTab, keyword: searchParams.keyword }}
+        params={{ listTab, keyword: searchParams.keyword, roleId }}
         request={async (params) => {
           const response = await adminServiceListUsers({
             page: params.current,
             pageSize: params.pageSize,
             keyword: params.keyword,
-            ...(params.listTab === 'pending'
-              ? { status: AdminUserStatus.ADMIN_USER_STATUS_PENDING_ASSIGNMENT }
-              : { enabled: params.listTab === 'active' }),
+            ...(params.roleId ? { roleId: params.roleId } : {}),
+            ...(params.listTab === 'all'
+              ? {}
+              : params.listTab === 'pending'
+                ? {
+                    status:
+                      AdminUserStatus.ADMIN_USER_STATUS_PENDING_ASSIGNMENT,
+                  }
+                : { enabled: params.listTab === 'active' }),
           });
           if (!response) throw new Error('读取人员名单失败');
           return toTableRequest(response);

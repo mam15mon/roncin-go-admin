@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyPermissionLinkage,
-  mergeVisiblePermissionSelection,
+  closeGrantableSelection,
 } from './permissionLinkage';
 
 const requiresByPermission: Record<string, string[]> = {
@@ -96,32 +96,20 @@ describe('applyPermissionLinkage', () => {
   });
 });
 
-describe('mergeVisiblePermissionSelection', () => {
-  it('搜索过滤后勾选可见权限时保留隐藏权限', () => {
-    const previous = [
-      'business.partner.read',
-      'business.order.se.read',
-      'business.order.se.cargo_item.read',
-    ];
-    const merged = mergeVisiblePermissionSelection(
-      previous,
-      ['business.partner.read', 'business.partner.update'],
-      ['business.partner.read', 'business.partner.update'],
-    );
-    expect(merged).toEqual([
-      'business.order.se.read',
-      'business.order.se.cargo_item.read',
+describe('closeGrantableSelection', () => {
+  it('拒绝依赖链越界的权限，保留可完整授予的链', () => {
+    const available = new Set([
       'business.partner.read',
       'business.partner.update',
+      'business.order.se.read',
+      'business.order.se.cargo_item.create',
     ]);
-  });
-
-  it('取消可见权限时只移除当前过滤树中的权限', () => {
-    const merged = mergeVisiblePermissionSelection(
-      ['business.partner.read', 'business.order.se.read'],
-      ['business.partner.read'],
-      [],
-    );
-    expect(merged).toEqual(['business.order.se.read']);
+    expect(
+      closeGrantableSelection(
+        ['business.partner.update', 'business.order.se.cargo_item.create'],
+        available,
+        requiresByPermission,
+      ),
+    ).toEqual(['business.partner.update', 'business.partner.read']);
   });
 });

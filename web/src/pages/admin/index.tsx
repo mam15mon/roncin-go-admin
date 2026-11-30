@@ -8,7 +8,9 @@ import {
   SafetyCertificateOutlined,
   UserOutlined,
 } from '@ant-design/icons';
+import { PageContainer } from '@ant-design/pro-components';
 import React, { useMemo } from 'react';
+import { useLocation } from 'react-router';
 import { useAccess } from '@/app/access';
 import {
   type MultiTabCenterTabItem,
@@ -19,6 +21,8 @@ import AuditPanel from './audit';
 import BackgroundTasksPanel from './background-tasks';
 import AbnormalCasesPanel from './components/AbnormalCasesPanel';
 import NumberRulesPanel from './components/NumberRulesPanel';
+import RoleWorkspace from './components/roles/RoleWorkspace';
+import { getRoleWorkspaceRoute } from './components/roles/roleData';
 import OrganizationsPanel from './organizations';
 import PermissionsPanel from './permissions';
 import RolesPanel from './roles';
@@ -26,6 +30,7 @@ import UsersPanel from './users';
 
 export default function Admin() {
   const access = useAccess();
+  const roleWorkspace = getRoleWorkspaceRoute(useLocation().search);
   const tabItems: MultiTabCenterTabItem[] = useMemo(
     () => [
       {
@@ -95,6 +100,18 @@ export default function Admin() {
     ],
     [access],
   );
+
+  if (roleWorkspace && isWorkspaceTabVisible('/admin', 'roles', access)) {
+    return (
+      <PageContainer
+        title={false}
+        breadcrumbRender={false}
+        style={{ background: '#f5f7fa' }}
+      >
+        <RoleWorkspace route={roleWorkspace} />
+      </PageContainer>
+    );
+  }
 
   return (
     <MultiTabCenterTemplate

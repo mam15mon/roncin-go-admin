@@ -15,7 +15,8 @@ const state = vi.hoisted(() => ({
   permissions: [
     'business.partner.read',
     'business.enterprise_resource.read',
-    'system.user.update',
+    'system.platform.access',
+    'system.user.read',
   ],
 }));
 const closeDrawer = vi.fn();
@@ -129,7 +130,8 @@ afterEach(() => {
   state.permissions = [
     'business.partner.read',
     'business.enterprise_resource.read',
-    'system.user.update',
+    'system.platform.access',
+    'system.user.read',
   ];
 });
 it('移动Drawer共享权限入口保留query并调用官方关闭回调；设置query精准高亮', () => {
@@ -146,7 +148,7 @@ it('移动Drawer共享权限入口保留query并调用官方关闭回调；设�
     'href',
     '/partners/foreign-agents',
   );
-  const users = screen.getByRole('link', { name: '用户人员' });
+  const users = screen.getByRole('link', { name: '用户管理' });
   expect(users).toHaveAttribute('href', '/admin?tab=users');
   expect(captured.menuProps?.selectedKeys).toEqual(['/admin?tab=users']);
   fireEvent.click(users);

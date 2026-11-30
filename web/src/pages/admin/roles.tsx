@@ -1,20 +1,13 @@
 import {
-  DeleteOutlined,
-  EditOutlined,
   PlusOutlined,
   ReloadOutlined,
   SafetyCertificateOutlined,
 } from '@ant-design/icons';
-import type {
-  ActionType,
-  ProColumns,
-  ProFormInstance,
-} from '@ant-design/pro-components';
-import { useQuery } from '@tanstack/react-query';
-import { App, Button, Space, Tag, Tooltip } from 'antd';
-import React, { useMemo, useRef, useState } from 'react';
-import { createPermissionCapabilityChecker } from '@/access';
-import { useInitialState } from '@/app/AppProvider';
+import type { ActionType, ProColumns } from '@ant-design/pro-components';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { App, Button, Space, Tag, Tooltip, Typography } from 'antd';
+import { useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { useAccess } from '@/app/access';
 import {
   AsyncPopconfirm,
@@ -22,116 +15,52 @@ import {
   SearchFilterTemplate,
 } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
-import {
-  adminServiceDeleteRole,
-  adminServiceListPermissions,
-  adminServiceListRoles,
-} from '@/services/roncin/adminService';
-import {
-  ensureListResponse,
-  isWriteResponse,
-  toTableRequest,
-  unwrapList,
-} from '@/utils/api';
+import { history } from '@/router/history';
+import { adminServiceDeleteRole } from '@/services/roncin/adminService';
+import { isWriteResponse } from '@/utils/api';
 import { matchesSearch } from '@/utils/search';
+import { isSensitivePermission } from './components/permissionGrouping';
+import RoleMembersDrawer from './components/roles/RoleMembersDrawer';
 import {
-  buildPermissionTree,
-  filterPermissionTree,
-} from './components/roles/permissionTree';
-import RoleFormModal from './components/roles/RoleFormModal';
-import { ROLE_BASE_PERMISSION_KEY } from './components/roles/roleConstants';
+  permissionCatalogQuery,
+  roleListQuery,
+  roleWorkspaceUrl,
+} from './components/roles/roleData';
+import { getPermissionSummary } from './components/roles/roleTemplates';
 
-/** 快捷搜索栏提交并暂存于页面状态的角色查询参数 */
-type RoleSearchParams = {
-  keyword?: string;
-};
+type RoleSearchParams = { keyword?: string };
 
 export default function RolesPanel() {
   const access = useAccess();
-  const { initialState } = useInitialState();
-  const currentUser = initialState?.currentUser;
   const { message } = App.useApp();
+  const queryClient = useQueryClient();
   const actionRef = useRef<ActionType | undefined>(undefined);
-  const formRef = useRef<ProFormInstance | undefined>(undefined);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<API.AdminRole>();
-
-  // Permission tree state inside modal
-  const [selectedPermissionKeys, setSelectedPermissionKeys] = useState<
-    string[]
-  >([]);
-  const [permissionKeyword, setPermissionKeyword] = useState('');
-  const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
-  const [autoExpandParent, setAutoExpandParent] = useState(true);
+  const [memberRole, setMemberRole] = useState<
+    API.AdminRole & { id: string }
+  >();
+  const [searchParams, setSearchParams] = useState<RoleSearchParams>({});
   const canConfigureRoles =
     access.canReadPermissions && access.canReadOrganizations;
-  const [searchParams, setSearchParams] = useState<RoleSearchParams>({});
-
   const permissionQuery = useQuery({
-    queryKey: ['admin', 'permissions'],
-    queryFn: async () => {
-      const response = await adminServiceListPermissions();
-      return unwrapList(ensureListResponse(response, '加载权限字典失败'));
-    },
+    ...permissionCatalogQuery,
     enabled: access.canReadPermissions,
-    meta: { errorMessage: '加载权限字典失败' },
   });
+  const names = useMemo(
+    () => new Map(permissionQuery.data?.map(({ key, name }) => [key, name])),
+    [permissionQuery.data],
+  );
   const reloadPermissions = () => {
     if (access.canReadPermissions) void permissionQuery.refetch();
   };
 
-  // 字典保留完整事实；角色候选只取当前工作台 auth/me 的有效能力。
-  const permissions = useMemo(() => {
-    const has = createPermissionCapabilityChecker(currentUser);
-    return (permissionQuery.data ?? []).filter(
-      (permission) => permission.key && has(permission.key),
-    );
-  }, [currentUser, permissionQuery.data]);
-
-  const permissionTree = useMemo(
-    () => buildPermissionTree(permissions),
-    [permissions],
-  );
-
-  const filteredTreeData = useMemo(
-    () => filterPermissionTree(permissionTree.treeData, permissionKeyword),
-    [permissionKeyword, permissionTree.treeData],
-  );
-
-  const openCreate = () => {
-    setEditing(undefined);
-    // 默认勾选基础权限，避免漏勾后该角色用户登录无任何可进页面。
-    setSelectedPermissionKeys(
-      permissionTree.allLeafKeys.includes(ROLE_BASE_PERMISSION_KEY)
-        ? [ROLE_BASE_PERMISSION_KEY]
-        : [],
-    );
-    setPermissionKeyword('');
-    setExpandedKeys(permissionTree.initialExpandedKeys);
-    setAutoExpandParent(false);
-    setModalOpen(true);
-  };
-
-  const openEdit = (role: API.AdminRole) => {
-    setEditing(role);
-    setSelectedPermissionKeys(role.permissionKeys ?? []);
-    setPermissionKeyword('');
-    setExpandedKeys(permissionTree.initialExpandedKeys);
-    setAutoExpandParent(false);
-    setModalOpen(true);
-  };
-
-  // 删除失败时由全局错误处理器展示后端中文原因（如角色已分配成员），
-  // 这里只处理成功分支并刷新列表。
   const handleDeleteRole = async (
     role: API.AdminRole,
   ): Promise<false | undefined> => {
     if (!role.id) return false;
-    const writeResponse1 = await adminServiceDeleteRole({ id: role.id });
-    if (!isWriteResponse(writeResponse1)) return false;
+    const response = await adminServiceDeleteRole({ id: role.id });
+    if (!isWriteResponse(response)) return false;
     message.success(`角色「${role.name || role.code}」已删除`);
     actionRef.current?.reload();
-
     return undefined;
   };
 
@@ -139,116 +68,121 @@ export default function RolesPanel() {
     {
       title: '角色名称',
       dataIndex: 'name',
-      width: 200,
-      render: (dom, r) => (
-        <Space size={6}>
-          <span style={{ fontWeight: 600, color: '#0f172a' }}>{dom}</span>
-          {!r.enabled && (
-            <Tag
-              color="error"
-              variant="filled"
-              style={{ fontSize: 11, lineHeight: '18px' }}
-            >
-              已禁用
-            </Tag>
-          )}
-        </Space>
+      width: 180,
+      render: (_, role) => (
+        <Typography.Text strong>{role.name || role.code}</Typography.Text>
       ),
     },
     {
-      title: '功能权限集',
+      title: '能力模块',
       dataIndex: 'permissionKeys',
-      render: (_, r) => {
-        const keys = r.permissionKeys ?? [];
-        if (keys.length === 0) {
-          return (
-            <span style={{ color: '#94a3b8', fontSize: 12 }}>暂无分配权限</span>
-          );
-        }
+      render: (_, role) => {
+        const keys = role.permissionKeys ?? [];
+        const summary = getPermissionSummary(keys, permissionQuery.data ?? []);
         return (
-          <Space size={4} wrap>
-            <Tag color="geekblue" variant="filled" style={{ fontWeight: 600 }}>
+          <Space size={[4, 4]} wrap>
+            <Tag color="blue" variant="filled">
               共 {keys.length} 项
             </Tag>
-            {keys.slice(0, 4).map((k) => (
-              <Tag
-                key={k}
-                style={{
-                  margin: 0,
-                  fontSize: 11,
-                  fontFamily: 'monospace',
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  color: '#475569',
-                }}
-              >
-                {k}
+            {summary.map((module) => (
+              <Tag key={module} variant="filled">
+                {module}
               </Tag>
             ))}
-            {keys.length > 4 && (
-              <Tooltip
-                title={
-                  <div
-                    style={{ maxHeight: 200, overflowY: 'auto', padding: 4 }}
-                  >
-                    {keys.map((k) => (
-                      <div
-                        key={k}
-                        style={{ fontFamily: 'monospace', fontSize: 11 }}
-                      >
-                        {k}
-                      </div>
-                    ))}
-                  </div>
-                }
-              >
-                <Tag style={{ margin: 0, fontSize: 11, cursor: 'pointer' }}>
-                  +{keys.length - 4}...
-                </Tag>
-              </Tooltip>
-            )}
           </Space>
+        );
+      },
+    },
+    {
+      title: '高危权限',
+      key: 'sensitiveCount',
+      width: 96,
+      render: (_, role) => {
+        const count = (role.permissionKeys ?? []).filter((key) =>
+          isSensitivePermission(key, names.get(key)),
+        ).length;
+        return (
+          <Tag color={count ? 'error' : 'default'} variant="filled">
+            {count} 项
+          </Tag>
+        );
+      },
+    },
+    {
+      title: '已分配人数',
+      dataIndex: 'assignedUsersCount',
+      width: 112,
+      render: (_, role) => {
+        const count = role.assignedUsersCount ?? 0;
+        const id = role.id;
+        return access.canReadUsers && id ? (
+          <Button
+            type="link"
+            size="small"
+            aria-label={`查看${role.name || role.code}成员，已分配 ${count} 人`}
+            onClick={() => setMemberRole({ ...role, id })}
+          >
+            {count} 人
+          </Button>
+        ) : (
+          <span>{count} 人</span>
         );
       },
     },
     {
       title: '状态',
       dataIndex: 'enabled',
-      width: 100,
-      render: (_, r) =>
-        r.enabled ? (
-          <Tag color="success" variant="filled">
-            正常
-          </Tag>
-        ) : (
-          <Tag color="error" variant="filled">
-            禁用
-          </Tag>
-        ),
+      width: 80,
+      render: (_, role) => (
+        <Tag color={role.enabled ? 'success' : 'default'} variant="filled">
+          {role.enabled ? '启用' : '停用'}
+        </Tag>
+      ),
     },
     {
       title: '操作',
       valueType: 'option',
-      width: 170,
+      width: 280,
+      align: 'right',
       render: (_, role) => {
-        const assignedCount = role.assignmentsCount ?? 0;
+        const id = role.id;
+        if (!id) return null;
         const canDelete =
           access.canDeleteRoles &&
           canConfigureRoles &&
           role.code !== 'administrator';
+        const assigned = (role.assignmentsCount ?? 0) > 0;
+        const deleteButton = (
+          <Button type="link" size="small" danger disabled={assigned}>
+            删除
+          </Button>
+        );
         return [
           access.canUpdateRoles && canConfigureRoles ? (
+            <Link key="edit" to={roleWorkspaceUrl({ mode: 'edit', id })}>
+              编辑权限
+            </Link>
+          ) : null,
+          access.canCreateRoles && canConfigureRoles ? (
+            <Link key="copy" to={roleWorkspaceUrl({ mode: 'copy', id })}>
+              复制角色
+            </Link>
+          ) : null,
+          access.canReadUsers ? (
             <Button
-              key="edit"
+              key="members"
               type="link"
               size="small"
-              icon={<EditOutlined />}
-              onClick={() => openEdit(role)}
+              onClick={() => setMemberRole({ ...role, id })}
             >
-              编辑
+              查看成员
             </Button>
           ) : null,
-          canDelete ? (
+          canDelete && assigned ? (
+            <Tooltip key="delete" title="该角色已分配成员，请先移除后重试">
+              <span>{deleteButton}</span>
+            </Tooltip>
+          ) : canDelete ? (
             <AsyncPopconfirm
               key="delete"
               title="删除角色"
@@ -258,30 +192,7 @@ export default function RolesPanel() {
               okButtonProps={{ danger: true }}
               onConfirm={() => handleDeleteRole(role)}
             >
-              {assignedCount > 0 ? (
-                <Tooltip title="该角色已分配成员，请先移除后重试">
-                  <span>
-                    <Button
-                      type="link"
-                      size="small"
-                      danger
-                      disabled
-                      icon={<DeleteOutlined />}
-                    >
-                      删除
-                    </Button>
-                  </span>
-                </Tooltip>
-              ) : (
-                <Button
-                  type="link"
-                  size="small"
-                  danger
-                  icon={<DeleteOutlined />}
-                >
-                  删除
-                </Button>
-              )}
+              {deleteButton}
             </AsyncPopconfirm>
           ) : null,
         ];
@@ -293,25 +204,17 @@ export default function RolesPanel() {
     tableKey: 'admin:roles',
     columns,
   });
-
   return (
     <>
       <SearchFilterTemplate<RoleSearchParams>
         layout="bar"
         keywordPlaceholder="搜索角色名称或角色编码..."
-        onSearch={(values) => {
-          setSearchParams(values);
-          actionRef.current?.reload();
-        }}
-        onReset={() => {
-          setSearchParams({});
-          actionRef.current?.reload();
-        }}
+        onSearch={setSearchParams}
+        onReset={() => setSearchParams({})}
         extraRight={
           <Space size={8}>
             <Button
-              key="refresh"
-              icon={<ReloadOutlined />}
+              icon={<ReloadOutlined aria-hidden="true" />}
               onClick={() => {
                 actionRef.current?.reload();
                 reloadPermissions();
@@ -321,24 +224,23 @@ export default function RolesPanel() {
             </Button>
             {access.canCreateRoles && canConfigureRoles && (
               <Button
-                key="create"
                 type="primary"
-                icon={<PlusOutlined />}
-                onClick={openCreate}
-                disabled={!permissionQuery.isSuccess}
+                icon={<PlusOutlined aria-hidden="true" />}
+                onClick={() =>
+                  history.push(roleWorkspaceUrl({ mode: 'create' }))
+                }
               >
-                新增角色
+                新建角色
               </Button>
             )}
           </Space>
         }
       />
-
-      <ProTable<API.AdminRole>
+      <ProTable<API.AdminRole, RoleSearchParams>
         headerTitle={
           <Space size={8}>
             <SafetyCertificateOutlined style={{ color: '#1677ff' }} />
-            <span>角色与权限方案列表</span>
+            角色与权限方案列表
           </Space>
         }
         rowKey="id"
@@ -347,46 +249,24 @@ export default function RolesPanel() {
         bordered
         search={false}
         pagination={false}
-        request={async () => {
-          const response = await adminServiceListRoles();
-          let list = unwrapList(response);
-          if (searchParams.keyword) {
-            const kw = searchParams.keyword.toLowerCase().trim();
-            list = list.filter((r) => matchesSearch(kw, r.name, r.code));
-          }
-          return toTableRequest({ ...response, data: list });
+        params={searchParams}
+        request={async ({ keyword }) => {
+          const roles = await queryClient.fetchQuery(roleListQuery);
+          const data = roles.filter(({ name, code }) =>
+            matchesSearch(keyword ?? '', name, code),
+          );
+          return { data, total: data.length, success: true };
         }}
-        options={{ reload: true, density: true, setting: false }}
+        options={{ reload: false, density: true, setting: false }}
         toolBarRender={() => [columnSettings.entry]}
       />
-
-      {/* Role Create/Edit Modal */}
-      <RoleFormModal
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        editing={editing}
-        formRef={formRef}
-        permissions={permissions}
-        permissionsLoading={
-          permissionQuery.isPending || permissionQuery.isFetching
-        }
-        permissionsError={permissionQuery.isError}
-        onReloadPermissions={reloadPermissions}
-        allLeafKeys={permissionTree.allLeafKeys}
-        allGroupKeys={permissionTree.allBranchKeys}
-        filteredTreeData={filteredTreeData}
-        requiresByPermission={permissionTree.requiresByPermission}
-        permissionNameByKey={permissionTree.permissionNameByKey}
-        selectedPermissionKeys={selectedPermissionKeys}
-        setSelectedPermissionKeys={setSelectedPermissionKeys}
-        expandedKeys={expandedKeys}
-        setExpandedKeys={setExpandedKeys}
-        autoExpandParent={autoExpandParent}
-        setAutoExpandParent={setAutoExpandParent}
-        permissionKeyword={permissionKeyword}
-        setPermissionKeyword={setPermissionKeyword}
-        onSuccess={() => actionRef.current?.reload()}
-      />
+      {access.canReadUsers && memberRole && (
+        <RoleMembersDrawer
+          key={memberRole.id}
+          role={memberRole}
+          onClose={() => setMemberRole(undefined)}
+        />
+      )}
     </>
   );
 }

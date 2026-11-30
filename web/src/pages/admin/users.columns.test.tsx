@@ -3,6 +3,7 @@ import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { App, Table } from 'antd';
 import React from 'react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const accessState = vi.hoisted(() => ({
@@ -68,9 +69,11 @@ import UsersPanel from './users';
 
 function renderPanel() {
   return renderWithClient(
-    <App>
-      <UsersPanel />
-    </App>,
+    <MemoryRouter>
+      <App>
+        <UsersPanel />
+      </App>
+    </MemoryRouter>,
   );
 }
 function columnTitles() {

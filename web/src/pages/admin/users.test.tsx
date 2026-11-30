@@ -24,9 +24,12 @@ const initialStateState = vi.hoisted(() => ({
 const serviceMocks = vi.hoisted(() => ({
   listRoles: vi.fn(),
   listOrganizations: vi.fn(),
+  listOrganizationRoles: vi.fn(),
   listUsers: vi.fn(),
   terminateUser: vi.fn(),
 }));
+
+const locationState = vi.hoisted(() => ({ search: '' }));
 
 const buildUserColumnsState = vi.hoisted(() => ({ calls: [] as any[] }));
 
@@ -57,7 +60,7 @@ vi.mock('react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router')>();
   return {
     ...actual,
-    useLocation: () => ({ pathname: '/admin', search: '' }),
+    useLocation: () => ({ pathname: '/admin', search: locationState.search }),
   };
 });
 
@@ -135,6 +138,7 @@ vi.mock('antd', async (importOriginal) => {
 vi.mock('@/services/roncin/adminService', () => ({
   adminServiceListRoles: serviceMocks.listRoles,
   adminServiceListOrganizations: serviceMocks.listOrganizations,
+  adminServiceListOrganizationRoles: serviceMocks.listOrganizationRoles,
   adminServiceListUsers: serviceMocks.listUsers,
   adminServiceTerminateUser: serviceMocks.terminateUser,
 }));
@@ -161,6 +165,7 @@ import UsersPanel from './users';
 
 describe('UsersPanel 角色与组织数据源按权限分流', () => {
   beforeEach(() => {
+    locationState.search = '';
     serviceMocks.listRoles.mockReset();
     serviceMocks.listOrganizations.mockReset();
     serviceMocks.listUsers.mockReset();
@@ -204,6 +209,7 @@ describe('UsersPanel 角色与组织数据源按权限分流', () => {
 
 describe('UsersPanel 在职/离职页签数据视图', () => {
   beforeEach(() => {
+    locationState.search = '';
     serviceMocks.listRoles.mockReset();
     serviceMocks.listOrganizations.mockReset();
     serviceMocks.listUsers.mockReset();
@@ -360,5 +366,48 @@ describe('UsersPanel 待分配人员范围', () => {
       fireEvent.click(screen.getByRole('button', { name: '待分配' }));
     });
     expect(proTableState.props.rowSelection.selectedRowKeys).toEqual([]);
+  });
+});
+
+describe('按角色查看用户', () => {
+  it('从 URL 进入时查询全部角色成员，再按人员状态缩小范围', async () => {
+    locationState.search = '?tab=users&roleId=role-1';
+    accessState.value = { canReadRoles: true, isSystemWorkspace: true };
+    serviceMocks.listRoles.mockResolvedValue({
+      data: [{ id: 'role-1', name: '财务审核' }],
+    });
+    serviceMocks.listUsers.mockClear();
+    serviceMocks.listUsers.mockResolvedValue({ data: [], total: 0 });
+    renderWithClient(<UsersPanel />);
+    expect(
+      screen.getByRole('button', { name: '全部角色成员' }),
+    ).toHaveAttribute('data-active', 'true');
+    expect(serviceMocks.listUsers).toHaveBeenCalledWith({
+      roleId: 'role-1',
+      page: 1,
+      pageSize: 20,
+      keyword: undefined,
+    });
+    expect(screen.queryByRole('button', { name: '待分配' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '离职 / 停用' }));
+    expect(serviceMocks.listUsers).toHaveBeenLastCalledWith({
+      roleId: 'role-1',
+      page: 1,
+      pageSize: 20,
+      keyword: undefined,
+      enabled: false,
+    });
+    await act(async () => {});
+  });
+
+  it('有用户写权限时可通过当前组织角色接口获得筛选候选', async () => {
+    locationState.search = '';
+    accessState.value = { canReadRoles: false, canCreateUsers: true };
+    serviceMocks.listOrganizationRoles.mockResolvedValue({ data: [] });
+    renderWithClient(<UsersPanel />);
+    await act(async () => {});
+    expect(serviceMocks.listOrganizationRoles).toHaveBeenCalledWith({
+      organizationId: 'org-1',
+    });
   });
 });
