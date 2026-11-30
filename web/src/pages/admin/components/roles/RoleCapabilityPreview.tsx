@@ -13,6 +13,21 @@ import { businessLines } from './roleTemplates';
 
 const { Text } = Typography;
 
+const orderCapabilityRows = [
+  {
+    title: '订单锁单与补审',
+    action: '订单锁单与补审',
+    status: 'canLock',
+    label: 'code',
+  },
+  {
+    title: '订单录改费',
+    action: '录改费',
+    status: 'canEditFees',
+    label: 'label',
+  },
+] as const;
+
 function CapabilityStatus({ active }: { active: boolean }) {
   return (
     <span
@@ -72,15 +87,26 @@ export default function RoleCapabilityPreview({
     const canReadFee =
       access.canReadFinanceFees ||
       businessLines.some(({ code }) => access.canOrder(code, 'fee.read'));
+    const canMaintainEnterpriseResources =
+      access.canCreateEnterpriseResources ||
+      access.canUpdateEnterpriseResources ||
+      access.canDeleteEnterpriseResources;
+    const enterpriseResources = access.canReadEnterpriseResources
+      ? canMaintainEnterpriseResources
+        ? { label: '可维护', color: 'success' }
+        : { label: '仅查看', color: 'blue' }
+      : { label: '无权限', color: 'default' };
     return {
       showPersonalCommission:
         access.canAccessPlatform && access.canOperateBusiness,
       menus: [...mainMenu, ...workspaceMenu],
-      orderEntry: businessLines.map((line) => ({
+      enterpriseResources,
+      orderCapabilities: businessLines.map((line) => ({
         ...line,
-        active:
+        canEditFees:
           access.canOrder(line.code, 'fee.create') &&
           access.canOrder(line.code, 'fee.update'),
+        canLock: access.canOrder(line.code, 'lock'),
       })),
       capabilities: [
         {
@@ -88,12 +114,6 @@ export default function RoleCapabilityPreview({
           active: canReadFee && access.canOverrideFeeExchangeRate,
         },
         { label: '单票调税率', active: canReadFee && access.canEditFeeTaxRate },
-        {
-          label: '锁单审核与补审',
-          active: businessLines.some(({ code }) =>
-            access.canOrder(code, 'lock'),
-          ),
-        },
         { label: '费用总台账', active: access.canReadFinanceFees },
         {
           label: '建账 · 开票 · 红冲',
@@ -156,23 +176,45 @@ export default function RoleCapabilityPreview({
         </dl>
         <div className="role-preview-section">
           <h3>高频能力自检</h3>
-          <div className="role-capability-row role-capability-order">
-            <span>订单录改费</span>
-            <div>
-              {preview.orderEntry.map(({ code, label, name, active }) => (
-                <Tag
-                  key={code}
-                  className="role-capability-tag"
-                  color={active ? 'success' : 'default'}
-                  variant="filled"
-                  aria-label={`${name}录改费：${active ? '具备' : '未具备'}`}
-                >
-                  {active ? <CheckCircleFilled aria-hidden="true" /> : null}{' '}
-                  {label}
-                </Tag>
-              ))}
-            </div>
+          <div className="role-capability-row">
+            <span>企业资源</span>
+            <Tag
+              className="role-capability-tag"
+              color={preview.enterpriseResources.color}
+              variant="filled"
+            >
+              {preview.enterpriseResources.label}
+            </Tag>
           </div>
+          {orderCapabilityRows.map(({ title, action, status, label }) => (
+            <div
+              key={title}
+              className="role-capability-row role-capability-order"
+            >
+              <span>{title}</span>
+              <div>
+                {preview.orderCapabilities.map((line) => {
+                  const active = line[status];
+                  return (
+                    <Tag
+                      key={line.code}
+                      className="role-capability-tag"
+                      color={active ? 'success' : 'default'}
+                      variant="filled"
+                      icon={
+                        active ? (
+                          <CheckCircleFilled aria-hidden="true" />
+                        ) : undefined
+                      }
+                      aria-label={`${line.name}${action}：${active ? '具备' : '未具备'}`}
+                    >
+                      {line[label]}
+                    </Tag>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
           {preview.capabilities.map(({ label, active }) => (
             <div key={label} className="role-capability-row">
               <span>{label}</span>

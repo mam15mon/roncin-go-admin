@@ -474,7 +474,10 @@ function RoleWorkspaceForm({
       </SectionCard>
       <SectionCard title="岗位起始模板" bodyStyle={{ padding: '10px 14px' }}>
         <div className="role-template-controls">
-          <fieldset className="role-template-group" aria-label="岗位模板">
+          <fieldset
+            className="role-template-group role-template-options"
+            aria-label="岗位模板"
+          >
             {templateOptions.map((key) => (
               <Button
                 key={key}

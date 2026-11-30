@@ -57,6 +57,12 @@ const operations = [
   'release_pod.transition',
 ] satisfies OrderPermissionOperation[];
 
+const partnerProfile = [
+  'business.partner.read',
+  'business.partner.create',
+  'business.partner.update',
+] as const;
+
 const financialReview = [feeLedgerRead, feeRateOverride, feeTaxEdit] as const;
 const accounts = [
   feeLedgerRead,
@@ -88,11 +94,7 @@ export const roleTemplates = {
     label: '业务员',
     description: '订单与费用录改、往来单位维护',
     orderOperations: orderEntry,
-    keys: [
-      'business.partner.read',
-      'business.partner.create',
-      'business.partner.update',
-    ],
+    keys: partnerProfile,
   },
   sea: {
     label: '海运操作',
@@ -107,6 +109,33 @@ export const roleTemplates = {
     orderOperations: operations,
     lines: ['AE', 'AI'],
     keys: [],
+  },
+  companyManagement: {
+    label: '公司管理',
+    description:
+      '维护企业资源与客商资料，按业务线锁单和补审，查看公司台账与报表',
+    orderOperations: ['read', 'fee.read', 'lock'],
+    keys: [
+      'business.enterprise_resource.read',
+      'business.enterprise_resource.create',
+      'business.enterprise_resource.update',
+      'business.enterprise_resource.delete',
+      ...partnerProfile,
+      'business.partner.assignment_option.read',
+      'system.master_data.currency.read',
+      'system.master_data.administrative_region.read',
+      'system.master_data.option.read',
+      'system.master_data.item.read',
+      'system.master_data.port.read',
+      'system.master_data.airport.read',
+      'system.master_data.airline.read',
+      'system.master_data.shipping_line.read',
+      'system.master_data.number_rule.read',
+      'system.master_data.number_rule.create',
+      'system.master_data.number_rule.update',
+      feeLedgerRead,
+      'system.finance.report.read',
+    ],
   },
   review: {
     label: '财务审核',

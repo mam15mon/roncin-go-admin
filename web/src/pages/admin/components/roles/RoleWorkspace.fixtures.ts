@@ -2,7 +2,10 @@ import { AuthOrganizationKind } from '@/enums.generated';
 
 type FixtureItem = [string, string, string, string[]?];
 
-const orders = (line: 'se' | 'ae', label: string): FixtureItem[] => {
+const orders = (
+  line: 'se' | 'si' | 'ae' | 'ai',
+  label: string,
+): FixtureItem[] => {
   const key = (op: string) => `business.order.${line}.${op}`;
   const orderGroup = `订单管理 · ${label} · 订单`;
   const feeGroup = `订单管理 · ${label} · 费用`;
@@ -85,6 +88,69 @@ const business: FixtureItem[] = [
   ],
 ];
 
+const companyManagementPermissions: FixtureItem[] = [
+  ...orders('si', '海运进口'),
+  ...orders('ai', '空运进口'),
+  [
+    'business.enterprise_resource.read',
+    '查看资源备忘',
+    '业务资料 · 企业资源 · 资源备忘',
+  ],
+  [
+    'business.enterprise_resource.create',
+    '新建资源备忘',
+    '业务资料 · 企业资源 · 资源备忘',
+    ['business.enterprise_resource.read'],
+  ],
+  [
+    'business.enterprise_resource.update',
+    '编辑资源备忘',
+    '业务资料 · 企业资源 · 资源备忘',
+    ['business.enterprise_resource.read'],
+  ],
+  [
+    'business.enterprise_resource.delete',
+    '删除资源备忘',
+    '业务资料 · 企业资源 · 资源备忘',
+    ['business.enterprise_resource.read'],
+  ],
+  [
+    'business.partner.assignment_option.read',
+    '查看责任人选项',
+    '业务资料 · 往来单位 · 责任人',
+  ],
+  [
+    'system.finance.report.read',
+    '查看和导出公司财务报表',
+    '费用管理 · 财务报表',
+  ],
+  ['system.master_data.currency.read', '查看币种', '主数据 · 公共字典'],
+  [
+    'system.master_data.administrative_region.read',
+    '查看行政区划',
+    '主数据 · 公共字典',
+  ],
+  ['system.master_data.option.read', '查看订单选项', '主数据 · 公共字典'],
+  ['system.master_data.item.read', '查看目录项', '主数据 · 基础目录'],
+  ['system.master_data.port.read', '查看港口', '主数据 · 港口'],
+  ['system.master_data.airport.read', '查看机场', '主数据 · 机场'],
+  ['system.master_data.airline.read', '查看航空公司', '主数据 · 航空公司'],
+  ['system.master_data.shipping_line.read', '查看船公司', '主数据 · 船公司'],
+  ['system.master_data.number_rule.read', '查看编号规则', '主数据 · 编号规则'],
+  [
+    'system.master_data.number_rule.create',
+    '新建编号规则',
+    '主数据 · 编号规则',
+    ['system.master_data.number_rule.read'],
+  ],
+  [
+    'system.master_data.number_rule.update',
+    '编辑编号规则',
+    '主数据 · 编号规则',
+    ['system.master_data.number_rule.read'],
+  ],
+];
+
 const governance: FixtureItem[] = [
   ['system.platform.access', '访问工作台', '系统管理 · 工作台'],
   ['system.organization.read', '查看组织', '系统管理 · 组织'],
@@ -112,6 +178,15 @@ const governance: FixtureItem[] = [
 export const catalog: API.AdminPermission[] = [...governance, ...business].map(
   ([key, name, group, requires]) => ({ key, name, group, requires }),
 );
+export const companyManagementCatalog: API.AdminPermission[] = [
+  ...catalog,
+  ...companyManagementPermissions.map(([key, name, group, requires]) => ({
+    key,
+    name,
+    group,
+    requires,
+  })),
+];
 export const workspaceRole: API.AdminRole = {
   id: 'role-existing',
   name: '公司财务',
@@ -123,6 +198,7 @@ export const workspaceRole: API.AdminRole = {
 export function makeAdmin(
   excluded: string[] = [],
   workspace: 'company' | 'system' = 'company',
+  permissionCatalog = catalog,
 ): API.CurrentUser {
   return {
     id: 'user-1',
@@ -135,11 +211,13 @@ export function makeAdmin(
           ? AuthOrganizationKind.ORGANIZATION_KIND_SYSTEM
           : AuthOrganizationKind.ORGANIZATION_KIND_COMPANY,
     },
-    permissionCapabilities: catalog.flatMap(({ key }) =>
+    permissionCapabilities: permissionCatalog.flatMap(({ key }) =>
       key &&
       !excluded.includes(key) &&
       (workspace === 'company' ||
-        (!key.startsWith('business.') && !key.startsWith('system.finance.')))
+        (!key.startsWith('business.') &&
+          !key.startsWith('system.finance.') &&
+          !key.startsWith('system.master_data.number_rule.')))
         ? [{ key, dataScope: workspace === 'system' ? 'all' : 'organization' }]
         : [],
     ),

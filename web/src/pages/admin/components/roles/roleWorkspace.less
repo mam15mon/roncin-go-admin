@@ -59,6 +59,14 @@
     }
   }
 
+  .role-template-options {
+    gap: 6px 8px;
+
+    > button {
+      white-space: nowrap;
+    }
+  }
+
   .role-template-copy {
     border-top: 1px solid var(--role-border);
     padding-top: 8px;
@@ -279,9 +287,14 @@
   .role-capability-order {
     flex-wrap: wrap;
 
-    .role-capability-tag {
-      margin: 0;
+    > :last-child {
+      flex-wrap: wrap;
+      max-width: 100%;
     }
+  }
+
+  .role-capability-tag {
+    margin: 0;
   }
 
   .role-capability-active {
@@ -362,6 +375,11 @@
 
 @media (max-width: 575px) {
   .role-workspace {
+    .role-template-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr));
+    }
+
     .role-workspace-fields,
     .role-matrix-level {
       grid-template-columns: minmax(0, 1fr);
