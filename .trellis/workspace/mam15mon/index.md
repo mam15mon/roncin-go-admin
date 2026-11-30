@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-4.md`
-- **Total Sessions**: 230
+- **Total Sessions**: 231
 - **Last Active**: 2026-11-30
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-4.md` | ~450 | Active |
+| `journal-4.md` | ~491 | Active |
 | `journal-3.md` | ~1999 | Archived |
 | `journal-2.md` | ~2003 | Archived |
 | `journal-1.md` | ~1979 | Archived |
@@ -32,6 +32,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 231 | 2026-11-30 | 岗位模板、权限裁剪与我的提成升级验收 | `525354d3`, `f33a6635`, `27aaa144` | `main` |
 | 230 | 2026-11-30 | 权限工作台升级与财务专权改造验收 | `d654ae36`, `351f7045`, `62170ee2`, `d14c8d38`, `cea81ca3`, `faa22b7d`, `f0a583b8`, `780ffeca` | `main` |
 | 229 | 2026-11-30 | 费用与财务线全面审计及修复验收 | `845096c4`, `655e1922`, `e1f876e6`, `f2543c5a`, `90588c88`, `82c95fad`, `0abdbf0f`, `81d96f36`, `0ba2d284` | `main` |
 | 228 | 2026-11-30 | 按用户要求关闭并归档剩余历史任务 | `64f0a74f`, `8f31f16b`, `0075518a` | `main` |
