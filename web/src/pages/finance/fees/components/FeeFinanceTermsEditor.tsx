@@ -39,6 +39,28 @@ type Draft = {
 };
 
 const groupKey = (row: API.OrderFee) => `${row.direction}:${row.currency}`;
+const currencyMismatchReason =
+  '订单应收与应付费用币种不一致或尚不完整，不能手工调整汇率';
+
+function canFillManualRate(rows: API.OrderFee[]) {
+  const receivable = new Set<string>();
+  const payable = new Set<string>();
+  for (const row of rows) {
+    if (row.supersededByRequestId || row.economicEffect === 'DECREASE')
+      continue;
+    if (!row.currency || !row.direction) return false;
+    const currencies =
+      row.direction === OrderFeeDirection.ORDER_FEE_DIRECTION_RECEIVABLE
+        ? receivable
+        : payable;
+    currencies.add(row.currency);
+  }
+  return (
+    receivable.size > 0 &&
+    receivable.size === payable.size &&
+    [...receivable].every((currency) => payable.has(currency))
+  );
+}
 
 const rateText = (row: API.OrderFee) => (
   <span>
@@ -114,6 +136,7 @@ export function FeeFinanceTermsEditor({
   }, [open, snapshot, review.data, review.isFetching, review.isError]);
 
   const rows = snapshot?.fees ?? [];
+  const manualRateAllowed = canFillManualRate(rows);
   const baseReason = (row: API.OrderFee): string | undefined => {
     if (snapshot?.orderLocked === true || review.data?.orderLocked === true)
       return '订单已审核锁定';
@@ -131,7 +154,9 @@ export function FeeFinanceTermsEditor({
         ? '需要「调整单票订单费用汇率」权限'
         : !row.currency || !row.baseCurrency || !row.direction
           ? '费用币种或方向缺失'
-          : undefined);
+          : !manualRateAllowed && row.exchangeRateSource !== 'MANUAL'
+            ? currencyMismatchReason
+            : undefined);
   const taxReason = (row: API.OrderFee) =>
     baseReason(row) ||
     (!canEditTaxRate ? '需要「调整单票订单费用税率」权限' : undefined);
@@ -267,9 +292,13 @@ export function FeeFinanceTermsEditor({
                     inputMode="decimal"
                     aria-label={`${row.feeName}汇率`}
                     placeholder={trimDecimal(row.exchangeRate)}
-                    disabled={Boolean(
-                      getFieldValue(['rates', key, 'useSystem']),
-                    )}
+                    disabled={
+                      !manualRateAllowed ||
+                      Boolean(getFieldValue(['rates', key, 'useSystem']))
+                    }
+                    title={
+                      manualRateAllowed ? undefined : currencyMismatchReason
+                    }
                   />
                 </Form.Item>
               )}
@@ -339,6 +368,7 @@ export function FeeFinanceTermsEditor({
         const useSystemExchangeRate =
           rateDraft?.useSystem && row.exchangeRateSource === 'MANUAL';
         const exchangeRateOverride =
+          manualRateAllowed &&
           !rateDraft?.useSystem &&
           rate &&
           (row.exchangeRateSource !== 'MANUAL' ||

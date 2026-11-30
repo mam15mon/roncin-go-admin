@@ -156,13 +156,12 @@ describe('财务费用详情专权调整', () => {
     expect(await screen.findByText('700.00 CNY')).toBeVisible();
   });
 
-  it('恢复系统周汇率只提交恢复标志，手填输入被禁用', async () => {
+  it('只有单侧费用时禁止手填汇率，仍可恢复系统周汇率', async () => {
     renderDetail(exchange);
     const editor = await openEditor();
     const rate = await editor.findByRole('textbox', { name: '海运费汇率' });
-    fireEvent.change(rate, { target: { value: '7.25' } });
-    fireEvent.click(editor.getByRole('checkbox', { name: '恢复系统周汇率' }));
     expect(rate).toBeDisabled();
+    fireEvent.click(editor.getByRole('checkbox', { name: '恢复系统周汇率' }));
     fireEvent.click(editor.getByRole('button', { name: '保存调整' }));
     await waitFor(() =>
       expect(api.adjust).toHaveBeenCalledWith(
@@ -176,6 +175,35 @@ describe('财务费用详情专权调整', () => {
               useSystemExchangeRate: true,
             },
           ],
+        },
+        { skipErrorHandler: true },
+      ),
+    );
+  });
+
+  it('应收和应付币种不一致时提示手填汇率条件，税率仍可保存', async () => {
+    review([
+      { ...fee, exchangeRateSource: 'SYSTEM' },
+      { ...fee, id: 'payable', direction: 2, currency: 'EUR' },
+    ]);
+    renderDetail(exchange, tax);
+    const editor = await openEditor();
+    const usdRow = within(await editor.findByRole('row', { name: /USD/ }));
+    expect(usdRow.queryByRole('textbox', { name: /汇率/ })).toBeNull();
+    fireEvent.mouseEnter(usdRow.getByText(/系统周汇率/));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      '订单应收与应付费用币种不一致或尚不完整，不能手工调整汇率',
+    );
+    fireEvent.change(usdRow.getByRole('textbox', { name: '海运费税率' }), {
+      target: { value: '0' },
+    });
+    fireEvent.click(editor.getByRole('button', { name: '保存调整' }));
+    await waitFor(() =>
+      expect(api.adjust).toHaveBeenCalledWith(
+        { orderId: 'order-id' },
+        {
+          orderId: 'order-id',
+          rows: [{ feeId: 'fee-1', expectedVersion: '7', taxRate: '0' }],
         },
         { skipErrorHandler: true },
       ),
