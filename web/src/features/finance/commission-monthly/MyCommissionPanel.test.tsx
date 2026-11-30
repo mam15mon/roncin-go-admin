@@ -177,15 +177,13 @@ it('显示驳回原因，重提使用原 ID、原版本与服务端重算金额'
   ).toHaveLength(1);
 });
 
-it('未配置时显示岗位联系指引，无须加载金额', async () => {
+it('未配置时仅显示简短提示，无须加载金额', async () => {
   overview.mockResolvedValue({ data: { hasCommissionEligibility: false } });
   renderCard();
+  expect(await screen.findByText('暂未配置岗位提成方案')).toBeVisible();
   expect(
-    await screen.findByText('当前公司暂未为你配置岗位提成方案'),
-  ).toBeVisible();
-  expect(
-    screen.getByText(/联系财务确认业务员、操作员或客服岗位配置/),
-  ).toBeVisible();
+    screen.queryByText(/联系财务确认业务员、操作员或客服岗位配置/),
+  ).not.toBeInTheDocument();
   expect(preview).not.toHaveBeenCalled();
 });
 

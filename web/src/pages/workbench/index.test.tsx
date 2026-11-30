@@ -163,7 +163,7 @@ afterEach(() => {
 });
 
 describe('工作台提成门禁', () => {
-  it('未分配方案时说明岗位配置，仍显示近期订单与待办', async () => {
+  it('未分配方案时显示简短提示，仍显示近期订单与待办', async () => {
     const pending = deferred<API.GetWorkbenchOverviewResponse>();
     serviceMocks.getOverview.mockReturnValue(pending.promise);
 
@@ -195,9 +195,7 @@ describe('工作台提成门禁', () => {
       expect(screen.getByText('SE2026090001')).toBeInTheDocument(),
     );
     expect(screen.getByText('我的作业待办')).toBeInTheDocument();
-    expect(
-      screen.getByText('当前公司暂未为你配置岗位提成方案'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('暂未配置岗位提成方案')).toBeInTheDocument();
     expect(serviceMocks.getOverview).toHaveBeenCalledTimes(1);
   });
 

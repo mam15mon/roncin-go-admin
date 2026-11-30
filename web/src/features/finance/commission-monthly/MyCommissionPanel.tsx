@@ -31,8 +31,10 @@ type View =
 
 export function MyCommissionPanel({
   showLines = false,
+  compactEmptyState = false,
 }: {
   showLines?: boolean;
+  compactEmptyState?: boolean;
 }) {
   const [view, setView] = useState<View>();
   const [linesOpen, setLinesOpen] = useState(showLines);
@@ -105,8 +107,16 @@ export function MyCommissionPanel({
         <Alert
           type="info"
           showIcon
-          title="当前公司暂未为你配置岗位提成方案"
-          description="如有疑问请联系财务确认业务员、操作员或客服岗位配置。"
+          title={
+            compactEmptyState
+              ? '暂未配置岗位提成方案'
+              : '当前公司暂未为你配置岗位提成方案'
+          }
+          description={
+            compactEmptyState
+              ? undefined
+              : '如有疑问请联系财务确认业务员、操作员或客服岗位配置。'
+          }
         />
       ) : (
         <>
@@ -249,7 +259,7 @@ export function MyCommissionPanel({
 export function MyCommissionCard() {
   return (
     <SectionCard title="我的提成">
-      <MyCommissionPanel />
+      <MyCommissionPanel compactEmptyState />
     </SectionCard>
   );
 }
