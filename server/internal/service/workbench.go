@@ -268,12 +268,22 @@ func workbenchMyCommissionApplicationToAPI(item *biz.FinanceCommissionApplicatio
 	}
 }
 
-func (s *WorkbenchService) PreviewMyCommissionApplication(ctx context.Context, _ *workbenchv1.PreviewMyCommissionApplicationRequest) (*workbenchv1.PreviewMyCommissionApplicationResponse, error) {
+func (s *WorkbenchService) PreviewMyCommissionApplication(ctx context.Context, r *workbenchv1.PreviewMyCommissionApplicationRequest) (*workbenchv1.PreviewMyCommissionApplicationResponse, error) {
 	p, err := biz.RequirePrincipal(ctx)
 	if err != nil {
 		return nil, err
 	}
-	estimate, err := s.applications.PreviewMyApplication(ctx, workbenchScopeFromPrincipal(p))
+	scope := workbenchScopeFromPrincipal(p)
+	var estimate *biz.CommissionEstimate
+	if r.GetApplicationId() != "" || r.GetExpectedVersion() != 0 {
+		id, parseErr := uuid.Parse(r.GetApplicationId())
+		if parseErr != nil {
+			return nil, biz.ErrCommissionApplicationInvalid
+		}
+		estimate, err = s.applications.PreviewResubmission(ctx, scope, id, r.GetExpectedVersion())
+	} else {
+		estimate, err = s.applications.PreviewMyApplication(ctx, scope)
+	}
 	if err != nil {
 		return nil, err
 	}

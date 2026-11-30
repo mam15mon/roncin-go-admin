@@ -158,7 +158,7 @@ it.each([
   },
 );
 
-async function openForm() {
+async function openForm(personnelRole?: 'SALES' | 'OPERATOR') {
   renderWithApp(
     <ConfigProvider theme={{ token: { motion: false } }}>
       <CommissionRulesModal open onClose={vi.fn()} canManage />
@@ -173,7 +173,7 @@ async function openForm() {
     state.formRef?.current?.setFieldsValue({
       organizationId: 'ignored-form-company',
       name: 'CODEX测试方案1108',
-      personnelRole: 'SALES',
+      ...(personnelRole ? { personnelRole } : {}),
       calculationBasis: 'REALIZED_PROFIT',
       ratePercent: 10,
       employeeIds: ['employee-1'],
@@ -183,8 +183,37 @@ async function openForm() {
   return dialog;
 }
 
-it('真实 ProForm 提交有限日期并刷新成功列表', async () => {
+it('新建方案的人员身份为空，必选后方可提交操作员方案', async () => {
   const dialog = await openForm();
+  const submit = within(dialog).getByRole('button', { name: '确 定' });
+  expect(
+    within(dialog).getByText('请选择提成人员身份（业务员 / 操作员 / 客服）'),
+  ).toBeVisible();
+  expect(
+    state.formRef?.current?.getFieldValue('personnelRole'),
+  ).toBeUndefined();
+  await act(async () =>
+    state.formRef?.current?.setFieldsValue({ enabled: false }),
+  );
+  fireEvent.click(submit);
+  expect(await within(dialog).findByText('请选择人员身份')).toBeVisible();
+  expect(services.settlementServiceCreateCommissionRule).not.toHaveBeenCalled();
+  await act(async () =>
+    state.formRef?.current?.setFieldsValue({ personnelRole: 'OPERATOR' }),
+  );
+  fireEvent.click(submit);
+  await waitFor(() =>
+    expect(services.settlementServiceCreateCommissionRule).toHaveBeenCalledWith(
+      {
+        organizationId: 'org-a',
+        rule: expect.objectContaining({ personnelRole: 'OPERATOR' }),
+      },
+    ),
+  );
+});
+
+it('真实 ProForm 提交有限日期并刷新成功列表', async () => {
+  const dialog = await openForm('SALES');
   const start = dayjs().startOf('day');
   const end = start.add(10, 'day');
   await act(async () =>
@@ -213,7 +242,7 @@ it('真实 ProForm 提交有限日期并刷新成功列表', async () => {
 });
 
 it('启用方案缺日期和过去日期在真实表单拦截，停用草稿可无日期提交', async () => {
-  const dialog = await openForm();
+  const dialog = await openForm('SALES');
   const submit = within(dialog).getByRole('button', { name: '确 定' });
   fireEvent.click(submit);
   expect(await screen.findByText('启用方案请选择生效起始日')).toBeVisible();
@@ -246,7 +275,7 @@ it('请求失败保留完整日期和输入且不刷新列表', async () => {
   vi.mocked(services.settlementServiceCreateCommissionRule).mockResolvedValue(
     undefined as any,
   );
-  const dialog = await openForm();
+  const dialog = await openForm('SALES');
   const start = dayjs().startOf('day');
   await act(async () =>
     state.formRef?.current?.setFieldsValue({

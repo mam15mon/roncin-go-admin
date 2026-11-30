@@ -57,14 +57,19 @@ export async function workbenchServiceDeleteMyCommissionApplication(
   );
 }
 
-/** 此处后端没有提供注释 GET /api/v1/workbench/commission-applications/preview */
-export async function workbenchServicePreviewMyCommissionApplication(options?: {
-  [key: string]: any;
-}) {
+/** PreviewMyCommissionApplication 预览截至上月末的申请，或按原截止日重算本人已驳回的申请。 GET /api/v1/workbench/commission-applications/preview */
+export async function workbenchServicePreviewMyCommissionApplication(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.WorkbenchServicePreviewMyCommissionApplicationParams,
+  options?: { [key: string]: any }
+) {
   return request<API.PreviewMyCommissionApplicationResponse>(
     "/api/v1/workbench/commission-applications/preview",
     {
       method: "GET",
+      params: {
+        ...params,
+      },
       ...(options || {}),
     }
   );

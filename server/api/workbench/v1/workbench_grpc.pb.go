@@ -53,6 +53,7 @@ type WorkbenchServiceClient interface {
 	ListMyUnbilledFees(ctx context.Context, in *ListMyUnbilledFeesRequest, opts ...grpc.CallOption) (*ListMyUnbilledFeesResponse, error)
 	// ListMyOpenAbnormalCases 返回本人协作订单上的进行中异常明细。
 	ListMyOpenAbnormalCases(ctx context.Context, in *ListMyOpenAbnormalCasesRequest, opts ...grpc.CallOption) (*ListMyOpenAbnormalCasesResponse, error)
+	// PreviewMyCommissionApplication 预览截至上月末的申请，或按原截止日重算本人已驳回的申请。
 	PreviewMyCommissionApplication(ctx context.Context, in *PreviewMyCommissionApplicationRequest, opts ...grpc.CallOption) (*PreviewMyCommissionApplicationResponse, error)
 	GetMyCommissionEstimate(ctx context.Context, in *GetMyCommissionEstimateRequest, opts ...grpc.CallOption) (*GetMyCommissionEstimateResponse, error)
 	DeleteMyCommissionApplication(ctx context.Context, in *DeleteMyCommissionApplicationRequest, opts ...grpc.CallOption) (*DeleteMyCommissionApplicationResponse, error)
@@ -221,6 +222,7 @@ type WorkbenchServiceServer interface {
 	ListMyUnbilledFees(context.Context, *ListMyUnbilledFeesRequest) (*ListMyUnbilledFeesResponse, error)
 	// ListMyOpenAbnormalCases 返回本人协作订单上的进行中异常明细。
 	ListMyOpenAbnormalCases(context.Context, *ListMyOpenAbnormalCasesRequest) (*ListMyOpenAbnormalCasesResponse, error)
+	// PreviewMyCommissionApplication 预览截至上月末的申请，或按原截止日重算本人已驳回的申请。
 	PreviewMyCommissionApplication(context.Context, *PreviewMyCommissionApplicationRequest) (*PreviewMyCommissionApplicationResponse, error)
 	GetMyCommissionEstimate(context.Context, *GetMyCommissionEstimateRequest) (*GetMyCommissionEstimateResponse, error)
 	DeleteMyCommissionApplication(context.Context, *DeleteMyCommissionApplicationRequest) (*DeleteMyCommissionApplicationResponse, error)

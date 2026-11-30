@@ -27,6 +27,7 @@ const umiState = vi.hoisted(() => ({
   access: {
     canReadSEOrders: true,
     canOperateBusiness: true,
+    canAccessPlatform: true,
     canOperateOrganization: () => true,
     canReadFinanceFees: false,
     canReadFinanceBills: false,
@@ -86,9 +87,23 @@ vi.mock('@ant-design/pro-components', () => ({
 }));
 
 vi.mock('@/services/roncin/workbenchService', () => ({
+  workbenchServicePreviewMyCommissionApplication: vi.fn().mockResolvedValue({
+    success: true,
+    data: {
+      coverageTo: '2026-10-31',
+      baseCurrency: 'CNY',
+      lines: [{ id: 'line', commissionAmount: '25' }],
+      totalCommissionAmount: '25',
+    },
+  }),
   workbenchServiceGetMyCommissionEstimate: vi.fn().mockResolvedValue({
     success: true,
-    data: { baseCurrency: 'CNY', totalCommissionAmount: '25', lines: [] },
+    data: {
+      coverageTo: '2026-11-20',
+      baseCurrency: 'CNY',
+      totalCommissionAmount: '25',
+      lines: [],
+    },
   }),
   workbenchServiceGetWorkbenchOverview: (...args: unknown[]) =>
     serviceMocks.getOverview(...args),
@@ -133,6 +148,7 @@ function overviewResponse(data: API.GetWorkbenchOverviewData) {
 }
 
 beforeEach(() => {
+  serviceMocks.listMyApplications.mockResolvedValue({ success: true });
   umiState.user.currentOrganization = {
     id: 'org-1',
     name: '上海公司',
@@ -147,15 +163,15 @@ afterEach(() => {
 });
 
 describe('工作台提成门禁', () => {
-  it('门禁为 false：加载中与加载后从首次渲染起都无提成 DOM，仍显示近期订单与待办', async () => {
+  it('未分配方案时说明岗位配置，仍显示近期订单与待办', async () => {
     const pending = deferred<API.GetWorkbenchOverviewResponse>();
     serviceMocks.getOverview.mockReturnValue(pending.promise);
 
     renderPage();
 
-    // 加载中：只有骨架，无提成标题与入口。
+    // 资格加载中只展示提成卡标题和占位。
     expect(screen.getByTestId('workbench-loading')).toBeInTheDocument();
-    expect(screen.queryByText('我的提成')).not.toBeInTheDocument();
+    expect(screen.getByText('我的提成')).toBeInTheDocument();
     expect(screen.queryByText('在途回款')).not.toBeInTheDocument();
 
     pending.resolve(
@@ -179,17 +195,19 @@ describe('工作台提成门禁', () => {
       expect(screen.getByText('SE2026090001')).toBeInTheDocument(),
     );
     expect(screen.getByText('我的作业待办')).toBeInTheDocument();
-    expect(screen.queryByText('我的提成')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('当前公司暂未为你配置岗位提成方案'),
+    ).toBeInTheDocument();
     expect(serviceMocks.getOverview).toHaveBeenCalledTimes(1);
   });
 
-  it('门禁为 undefined（false 被省略）：无提成 DOM，职能人员只看欢迎/组织/账号边界/快捷入口', async () => {
+  it('门禁省略时展示无方案说明与工作台公共卡片', async () => {
     const pending = deferred<API.GetWorkbenchOverviewResponse>();
     serviceMocks.getOverview.mockReturnValue(pending.promise);
 
     renderPage();
 
-    expect(screen.queryByText('我的提成')).not.toBeInTheDocument();
+    expect(screen.getByText('我的提成')).toBeInTheDocument();
 
     pending.resolve(
       overviewResponse({
@@ -202,7 +220,7 @@ describe('工作台提成门禁', () => {
     );
     expect(screen.queryByText(/上海公司/)).not.toBeInTheDocument();
     expect(screen.getByText('快捷入口')).toBeInTheDocument();
-    expect(screen.queryByText('我的提成')).not.toBeInTheDocument();
+    expect(screen.getByText('我的提成')).toBeInTheDocument();
     expect(screen.queryByText('我负责的近期订单')).not.toBeInTheDocument();
     expect(screen.queryByText('我的作业待办')).not.toBeInTheDocument();
     expect(screen.queryByText('财务与审批待办')).not.toBeInTheDocument();
@@ -214,7 +232,9 @@ describe('工作台提成门禁', () => {
     );
     renderPage();
     expect(await screen.findByText('我的提成')).toBeInTheDocument();
-    expect(screen.getByText('预览本次申请')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: '立即申请' }),
+    ).toBeInTheDocument();
     expect(screen.queryByText('待财务确认')).not.toBeInTheDocument();
   });
 });
@@ -257,10 +277,12 @@ describe('工作台回款和财务待办', () => {
     renderPage();
 
     fireEvent.click(await screen.findByRole('button', { name: /在途回款/ }));
-    expect(serviceMocks.listMyReceivables).toHaveBeenCalledWith({
-      page: 1,
-      pageSize: 20,
-    });
+    await waitFor(() =>
+      expect(serviceMocks.listMyReceivables).toHaveBeenCalledWith({
+        page: 1,
+        pageSize: 20,
+      }),
+    );
 
     expect(await screen.findByText('BILL-001')).toBeInTheDocument();
     // 原币余额按币种并列展示，不合并。
@@ -386,7 +408,7 @@ describe('工作台财务卡与组织切换', () => {
       expect(screen.getByText('SE-CD-001')).toBeInTheDocument(),
     );
     expect(screen.queryByText(/成都公司/)).not.toBeInTheDocument();
-    expect(screen.queryByText('我的提成')).not.toBeInTheDocument();
+    expect(screen.getByText('我的提成')).toBeInTheDocument();
     expect(screen.queryByText('99999.00')).not.toBeInTheDocument();
     expect(screen.queryByText('月度申请')).not.toBeInTheDocument();
     expect(screen.queryByText('88888.00')).not.toBeInTheDocument();

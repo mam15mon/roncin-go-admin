@@ -11,7 +11,7 @@ import {
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { workbenchServiceListMyReceivables } from '@/services/roncin/workbenchService';
 import { formatDate } from '@/utils/format';
-import { amountWithCurrency } from './display';
+import { amountWithCurrency } from './applicationDisplay';
 
 type MyReceivable = API.WorkbenchMyReceivable;
 
@@ -31,7 +31,7 @@ type Props = {
 const RECEIVABLES_QUERY_BASE = ['workbench', 'my-receivables'] as const;
 
 /**
- * 在途回款抽屉：本人提成归属相关的已确认应收未结项，服务端分页。
+ * 在途回款明细：本人提成归属相关的已确认应收未结项，服务端分页。
  * 余额保留原币，不同币种不合并；潜在提成为预计值，非应发承诺。
  */
 export default function MyReceivablesModal({ open, onClose }: Props) {

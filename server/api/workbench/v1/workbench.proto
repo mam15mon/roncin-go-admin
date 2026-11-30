@@ -40,6 +40,7 @@ service WorkbenchService {
     option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
     option (google.api.http) = {get: "/api/v1/workbench/my-open-abnormal-cases"};
   }
+  // PreviewMyCommissionApplication 预览截至上月末的申请，或按原截止日重算本人已驳回的申请。
   rpc PreviewMyCommissionApplication(PreviewMyCommissionApplicationRequest) returns (PreviewMyCommissionApplicationResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
     option (google.api.http) = {get: "/api/v1/workbench/commission-applications/preview"};
@@ -386,7 +387,11 @@ message WorkbenchOpenAbnormalCase {
 }
 
 
-message PreviewMyCommissionApplicationRequest {}
+message PreviewMyCommissionApplicationRequest {
+  // 重提预览必须同时传原申请 ID 和版本。新建预览不传。
+  string application_id = 1;
+  uint64 expected_version = 2;
+}
 message PreviewMyCommissionApplicationResponse { bool success=1; int32 code=2; string message=3; string trace_id=4; finance.v1.FinanceCommissionEstimate data=5; }
 message GetMyCommissionEstimateRequest {}
 message GetMyCommissionEstimateResponse { bool success=1; int32 code=2; string message=3; string trace_id=4; finance.v1.FinanceCommissionEstimate data=5; }

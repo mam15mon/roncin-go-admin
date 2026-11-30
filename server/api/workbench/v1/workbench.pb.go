@@ -2536,9 +2536,12 @@ func (x *WorkbenchOpenAbnormalCase) GetBusinessWriteBlockedReason() string {
 }
 
 type PreviewMyCommissionApplicationRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 重提预览必须同时传原申请 ID 和版本。新建预览不传。
+	ApplicationId   string `protobuf:"bytes,1,opt,name=application_id,json=applicationId,proto3" json:"application_id,omitempty"`
+	ExpectedVersion uint64 `protobuf:"varint,2,opt,name=expected_version,json=expectedVersion,proto3" json:"expected_version,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *PreviewMyCommissionApplicationRequest) Reset() {
@@ -2569,6 +2572,20 @@ func (x *PreviewMyCommissionApplicationRequest) ProtoReflect() protoreflect.Mess
 // Deprecated: Use PreviewMyCommissionApplicationRequest.ProtoReflect.Descriptor instead.
 func (*PreviewMyCommissionApplicationRequest) Descriptor() ([]byte, []int) {
 	return file_workbench_v1_workbench_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *PreviewMyCommissionApplicationRequest) GetApplicationId() string {
+	if x != nil {
+		return x.ApplicationId
+	}
+	return ""
+}
+
+func (x *PreviewMyCommissionApplicationRequest) GetExpectedVersion() uint64 {
+	if x != nil {
+		return x.ExpectedVersion
+	}
+	return 0
 }
 
 type PreviewMyCommissionApplicationResponse struct {
@@ -3119,8 +3136,10 @@ const file_workbench_v1_workbench_proto_rawDesc = "" +
 	"\x12abnormal_case_name\x18\n" +
 	" \x01(\tR\x10abnormalCaseName\x12\x1b\n" +
 	"\tmarked_at\x18\v \x01(\tR\bmarkedAt\x12A\n" +
-	"\x1dbusiness_write_blocked_reason\x18\f \x01(\tR\x1abusinessWriteBlockedReason\"'\n" +
-	"%PreviewMyCommissionApplicationRequest\"\xc6\x01\n" +
+	"\x1dbusiness_write_blocked_reason\x18\f \x01(\tR\x1abusinessWriteBlockedReason\"y\n" +
+	"%PreviewMyCommissionApplicationRequest\x12%\n" +
+	"\x0eapplication_id\x18\x01 \x01(\tR\rapplicationId\x12)\n" +
+	"\x10expected_version\x18\x02 \x01(\x04R\x0fexpectedVersion\"\xc6\x01\n" +
 	"&PreviewMyCommissionApplicationResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\x05R\x04code\x12\x18\n" +

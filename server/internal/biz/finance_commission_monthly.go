@@ -35,6 +35,16 @@ func (u *FinanceCommissionApplicationUsecase) PreviewMyApplication(ctx context.C
 	return u.repo.Estimate(ctx, scope, cutoff)
 }
 
+func (u *FinanceCommissionApplicationUsecase) PreviewResubmission(ctx context.Context, scope WorkbenchScope, id uuid.UUID, expectedVersion uint64) (*CommissionEstimate, error) {
+	if !validWorkbenchScope(scope) || id == uuid.Nil || expectedVersion == 0 {
+		return nil, ErrCommissionApplicationInvalid
+	}
+	if !scope.CanOperateBusiness {
+		return nil, ErrOperatingCompanyRequired
+	}
+	return u.repo.PreviewResubmission(ctx, scope, id, expectedVersion)
+}
+
 func (u *FinanceCommissionApplicationUsecase) EstimateMine(ctx context.Context, scope WorkbenchScope) (*CommissionEstimate, error) {
 	if !validWorkbenchScope(scope) {
 		return nil, ErrWorkbenchInvalid

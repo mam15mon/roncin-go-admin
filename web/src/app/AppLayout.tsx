@@ -28,6 +28,10 @@ import {
 } from '@/components/layout/workspaceMenus';
 import OrganizationSwitcher from '@/components/OrganizationSwitcher';
 import { AvatarDropdown } from '@/components/RightContent/AvatarDropdown';
+import {
+  MyCommissionHeader,
+  useMyCommissionAccess,
+} from '@/features/finance/commission-monthly';
 import { buildMenuData } from '@/router/adaptRoutes';
 import { history } from '@/router/history';
 import { RouteErrorPage } from '@/router/RouteErrorPage';
@@ -57,6 +61,10 @@ export function AppLayout() {
   const accessState = useAccess();
   const location = useLocation();
   const [workspaceSuspended, setWorkspaceSuspended] = useState(false);
+  const [commissionSlot, setCommissionSlot] = useState<HTMLSpanElement | null>(
+    null,
+  );
+  const showMyCommission = useMyCommissionAccess() && !workspaceSuspended;
   const [navigationErrorKey, setNavigationErrorKey] = useState<string>();
   const pendingSwitchRef = useRef<
     | {
@@ -246,6 +254,9 @@ export function AppLayout() {
         </div>
       )}
       actionsRender={() => [
+        showMyCommission && (
+          <span key="my-commission" ref={setCommissionSlot} />
+        ),
         <HeaderMenus key="header-menus" />,
         <OrganizationSwitcher
           key="organization"
@@ -263,6 +274,7 @@ export function AppLayout() {
       {!workspaceSuspended && (
         <OrganizationWorkspace key={getOrganizationWorkspaceKey(currentUser)}>
           <WorkspaceRouteLeavePrompt />
+          {showMyCommission && <MyCommissionHeader slot={commissionSlot} />}
           {navigationErrorKey === location.key ? (
             <RouteErrorPage />
           ) : (

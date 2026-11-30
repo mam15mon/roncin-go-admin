@@ -39,14 +39,42 @@ func (r *financeCommissionApplicationRepo) Estimate(ctx context.Context, scope b
 		if e != nil {
 			return e
 		}
-		result, e = r.estimate(readCtx, c, scope, cutoff)
+		result, e = r.estimate(readCtx, c, scope, cutoff, uuid.Nil)
 		return e
 	})
 	return result, err
 }
 
+func (r *financeCommissionApplicationRepo) PreviewResubmission(ctx context.Context, scope biz.WorkbenchScope, id uuid.UUID, version uint64) (*biz.CommissionEstimate, error) {
+	var result *biz.CommissionEstimate
+	err := r.data.withReadSnapshot(ctx, func(readCtx context.Context) error {
+		c, err := r.data.client(readCtx)
+		if err != nil {
+			return err
+		}
+		existing, err := rejectedApplication(readCtx, c.FinanceCommissionApplication.Query(), scope, id, version)
+		if err != nil {
+			return err
+		}
+		result, err = r.estimate(readCtx, c, scope, existing.CoverageTo, existing.ID)
+		return err
+	})
+	return result, err
+}
+
+func rejectedApplication(ctx context.Context, query *ent.FinanceCommissionApplicationQuery, scope biz.WorkbenchScope, id uuid.UUID, version uint64) (*ent.FinanceCommissionApplication, error) {
+	existing, err := query.Where(app.IDEQ(id), app.OrganizationIDEQ(scope.OrganizationID), app.EmployeeIDEQ(scope.UserID)).Only(ctx)
+	if err != nil {
+		return nil, mapEntError(err, biz.ErrCommissionApplicationNotFound, nil)
+	}
+	if existing.Version != version || existing.Status != app.StatusREJECTED {
+		return nil, biz.ErrCommissionApplicationStatusConflict
+	}
+	return existing, nil
+}
+
 // estimate 在一个一致读快照内计算当前经济事实，截止日仅筛选仍有效的回款切片。
-func (r *financeCommissionApplicationRepo) estimate(ctx context.Context, c *ent.Client, scope biz.WorkbenchScope, cutoff string) (*biz.CommissionEstimate, error) {
+func (r *financeCommissionApplicationRepo) estimate(ctx context.Context, c *ent.Client, scope biz.WorkbenchScope, cutoff string, resubmissionID uuid.UUID) (*biz.CommissionEstimate, error) {
 	base, err := organizationBaseCurrency(ctx, c, scope.OrganizationID)
 	if err != nil {
 		return nil, err
@@ -166,7 +194,7 @@ func (r *financeCommissionApplicationRepo) estimate(ctx context.Context, c *ent.
 			}
 			slices = append(slices, biz.CommissionAccrualSlice{EffectiveDate: date, Revenue: q.BaseQuota, RuleID: ru.ID, RuleVersion: ru.Version, Basis: biz.CommissionCalculationBasis(ru.CalculationBasis), RatePercent: rate})
 		}
-		cumulative, e := biz.AccrueOrderCommission(p.Receivable, p.Payable, slices)
+		cumulative, bases, e := biz.AccrueOrderCommission(p.Receivable, p.Payable, slices)
 		if e != nil {
 			return nil, e
 		}
@@ -177,7 +205,8 @@ func (r *financeCommissionApplicationRepo) estimate(ctx context.Context, c *ent.
 		rules, e := json.Marshal(struct {
 			Slices           []biz.CommissionAccrualSlice `json:"slices"`
 			MissingRuleDates []string                     `json:"missingRuleDates"`
-		}{slices, missingDates})
+			Bases            []biz.CommissionAccrualBasis `json:"bases"`
+		}{slices, missingDates, bases})
 		if e != nil {
 			return nil, e
 		}
@@ -188,7 +217,12 @@ func (r *financeCommissionApplicationRepo) estimate(ctx context.Context, c *ent.
 		}
 		result.Lines = append(result.Lines, l)
 	}
-	adjustments, err := c.FinanceCommissionManualAdjustment.Query().Where(manual.OrganizationIDEQ(scope.OrganizationID), manual.EmployeeIDEQ(scope.UserID), manual.Not(manual.HasApplicationLines())).Order(manual.ByID()).All(ctx)
+	// 重提预览视同释放原单占用的奖惩，其他申请的占用继续有效。
+	occupied := manual.HasApplicationLines()
+	if resubmissionID != uuid.Nil {
+		occupied = manual.HasApplicationLinesWith(line.ApplicationIDNEQ(resubmissionID))
+	}
+	adjustments, err := c.FinanceCommissionManualAdjustment.Query().Where(manual.OrganizationIDEQ(scope.OrganizationID), manual.EmployeeIDEQ(scope.UserID), manual.Not(occupied)).Order(manual.ByID()).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -271,14 +305,9 @@ func (r *financeCommissionApplicationRepo) submit(ctx context.Context, s biz.Wor
 		}
 		var existing *ent.FinanceCommissionApplication
 		if old != uuid.Nil {
-			existing, e = c.FinanceCommissionApplication.Query().
-				Where(app.IDEQ(old), app.OrganizationIDEQ(s.OrganizationID), app.EmployeeIDEQ(s.UserID)).
-				ForUpdate().Only(tc)
+			existing, e = rejectedApplication(tc, c.FinanceCommissionApplication.Query().ForUpdate(), s, old, v)
 			if e != nil {
-				return mapEntError(e, biz.ErrCommissionApplicationNotFound, nil)
-			}
-			if existing.Version != v || existing.Status != app.StatusREJECTED {
-				return biz.ErrCommissionApplicationStatusConflict
+				return e
 			}
 			cutoff = existing.CoverageTo
 			// 释放本单占用的奖惩以便纳入重算。重算或写入失败会一起回滚。
@@ -295,7 +324,7 @@ func (r *financeCommissionApplicationRepo) submit(ctx context.Context, s biz.Wor
 				return biz.ErrCommissionApplicationConflict
 			}
 		}
-		estimate, e := r.estimate(tc, c, s, cutoff)
+		estimate, e := r.estimate(tc, c, s, cutoff, uuid.Nil)
 		if e != nil {
 			return e
 		}

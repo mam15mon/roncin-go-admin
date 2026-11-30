@@ -898,6 +898,13 @@ func (f *orderPostgresFixture) createCarrier(ctx context.Context, code string) *
 
 func newOrderPostgresFixture(t *testing.T, data *Data) *orderPostgresFixture {
 	t.Helper()
+	fixture := createOrderPostgresFixture(t, data)
+	t.Cleanup(fixture.cleanup)
+	return fixture
+}
+
+func createOrderPostgresFixture(t *testing.T, data *Data) *orderPostgresFixture {
+	t.Helper()
 	ctx := context.Background()
 	suffix := strings.ReplaceAll(uuid.NewString(), "-", "")[:12]
 	headquarters, err := data.db.Organization.Create().
@@ -921,8 +928,6 @@ func newOrderPostgresFixture(t *testing.T, data *Data) *orderPostgresFixture {
 	fixture := &orderPostgresFixture{
 		t: t, data: data, headquartersID: headquarters.ID, organizationID: organization.ID, suffix: suffix,
 	}
-	t.Cleanup(fixture.cleanup)
-
 	partner, err := data.db.Partner.Create().
 		SetOrganizationID(organization.ID).
 		SetCode("CUSTOMER-" + suffix).

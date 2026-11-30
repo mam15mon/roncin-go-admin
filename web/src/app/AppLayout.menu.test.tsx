@@ -32,7 +32,7 @@ vi.mock('./AppProvider', () => ({
     initialState: {
       settings: layoutSettings,
       currentUser: state.loggedIn
-        ? { id: 'user', currentOrganization: { id: 'org' } }
+        ? { id: 'user', currentOrganization: { id: 'o' } }
         : undefined,
     },
   }),
@@ -55,6 +55,13 @@ vi.mock('@/router/adaptRoutes', () => ({
   buildMenuData: () => ({ path: '/', routes: [] }),
 }));
 vi.mock('@/router/history', () => ({ history: { replace: vi.fn() } }));
+vi.mock('@/components/layout/TagsView', () => ({ TagsView: () => null }));
+vi.mock('@/components/layout/useRouteLeaveGuard', () => ({
+  WorkspaceRouteLeavePrompt: () => null,
+}));
+vi.mock('@/services/roncin/workbenchService', () => ({
+  workbenchServiceListMyCommissionApplications: async () => ({ success: true }),
+}));
 vi.mock('@ant-design/pro-components', () => ({
   ProLayout: (props: ProLayoutProps) => {
     captured = props;
@@ -110,6 +117,10 @@ vi.mock('@ant-design/pro-components', () => ({
             ))}
           </div>
         ))}
+        {typeof props.actionsRender === 'function'
+          ? props.actionsRender({})
+          : null}
+        {props.children}
       </div>
     );
   },
@@ -236,3 +247,21 @@ it.each([true, false])(
     }
   },
 );
+
+it.each([true, false])('公司工作区在 md=%s 时都显示顶栏提成入口', (md) => {
+  state.md = md;
+  render(
+    <MemoryRouter>
+      <AppLayout />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole('button', { name: '我的提成' })).toBeVisible();
+  cleanup();
+  state.permissions = ['business.partner.read'];
+  render(
+    <MemoryRouter>
+      <AppLayout />
+    </MemoryRouter>,
+  );
+  expect(screen.queryByRole('button', { name: '我的提成' })).toBeNull();
+});

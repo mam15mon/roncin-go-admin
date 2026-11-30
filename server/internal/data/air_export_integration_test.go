@@ -23,12 +23,9 @@ type airExportFixture struct {
 }
 
 func newAirExportFixture(t *testing.T, d *Data) *airExportFixture {
-	f := &airExportFixture{orderPostgresFixture: newOrderPostgresFixture(t, d)}
+	t.Helper()
+	f := createAirExportFixture(t, newOrderPostgresFixture(t, d))
 	ctx := context.Background()
-	s := newTestSCAC()[:3]
-	a := d.db.Airline.Create().SetIataCode(s[:2]).SetNameEn("AE Test " + s).SetCountryCode("CN").SaveX(ctx)
-	o := d.db.Airport.Create().SetIataCode("A" + s[:2]).SetNameEn("AE Origin").SetCountryCode("CN").SaveX(ctx)
-	dest := d.db.Airport.Create().SetIataCode("B" + s[:2]).SetNameEn("AE Destination").SetCountryCode("US").SaveX(ctx)
 	t.Cleanup(func() {
 		d.db.OrderUnlockRequest.Delete().ExecX(ctx)
 		d.db.OrderLockRecord.Delete().ExecX(ctx)
@@ -38,6 +35,18 @@ func newAirExportFixture(t *testing.T, d *Data) *airExportFixture {
 		d.db.AirHouseWaybill.Delete().ExecX(ctx)
 		d.db.AirMasterWaybill.Delete().ExecX(ctx)
 	})
+	return f
+}
+
+func createAirExportFixture(t *testing.T, orderFixture *orderPostgresFixture) *airExportFixture {
+	t.Helper()
+	f := &airExportFixture{orderPostgresFixture: orderFixture}
+	ctx := context.Background()
+	d := f.data
+	s := newTestSCAC()[:3]
+	a := d.db.Airline.Create().SetIataCode(s[:2]).SetNameEn("AE Test " + s).SetCountryCode("CN").SaveX(ctx)
+	o := d.db.Airport.Create().SetIataCode("A" + s[:2]).SetNameEn("AE Origin").SetCountryCode("CN").SaveX(ctx)
+	dest := d.db.Airport.Create().SetIataCode("B" + s[:2]).SetNameEn("AE Destination").SetCountryCode("US").SaveX(ctx)
 	f.airlineID = a.ID
 	f.originID = o.ID
 	f.destinationID = dest.ID

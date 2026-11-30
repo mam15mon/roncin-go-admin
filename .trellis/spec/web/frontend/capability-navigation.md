@@ -68,8 +68,8 @@
 | 通行密钥认证与本人维护 | [`features/auth/passkeys`](../../../../web/src/features/auth/passkeys/index.ts) | 登录页与 OAuth 回调共用 WebAuthn 登录/可选注册，头像菜单维护本人通行密钥；原生浏览器仪式、挑战生命周期与来源能力提示 | 自行验签、存储私钥、绕过 HTTPS/RP 来源校验、导入登录页面内部实现 |
 | 认证业务查询缓存 | [`web/src/components/layout/OrganizationWorkspace.tsx`](../../../../web/src/components/layout/OrganizationWorkspace.tsx) | 用户+工作台独立 QueryClient Provider，身份缺失不挂业务，卸载清理缓存与迟到反馈；组件通过 `useQueryClient` 消费 | 业务直接导入公开登录预热单例、只在普通 effect 清缓存 |
 | 后端请求 | [`web/src/services/roncin/`](../../../../web/src/services/roncin/) | OpenAPI 生成客户端（禁手改） | 页面自拼后端主机地址 |
-
 | 月度提成明细 | [features/finance/commission-monthly](../../../../web/src/features/finance/commission-monthly/index.ts) | 财务申请与员工申请/预估共用月度累计、已申请与本次金额的展示 | 页面自行重算提成、页面间深引 |
+| 员工我的提成 | [`features/finance/commission-monthly`](../../../../web/src/features/finance/commission-monthly/index.ts) | `MyCommissionHeader` 提供顶栏直达与驳回红点，`MyCommissionCard` 提供工作台入口，两处共用申请、重提、历史与在途回款。复用 `useMyCommissionAccess`、`workbenchOverviewKey` 和 `workbenchOverviewOptions` | 在页面重建申请流程、重复创建工作台概览缓存或绕过公开入口 |
 | 财务汇率来源标签 | [`features/finance/rate-source`](../../../../web/src/features/finance/rate-source/index.ts) | 账单、发票、资金流水共用 `exchangeRateSourceMeta`，统一映射手工（`MANUAL`）、加权（`DERIVED`）、本币（`SYSTEM && currency === baseCurrency`）与系统标签及悬浮说明 | 各页自写 `'BASE_CURRENCY'` 死判断或将未知日期静默回退到开票日/建账日 |
 
 ## 何时提取新能力（单一路径）

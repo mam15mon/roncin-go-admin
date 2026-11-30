@@ -8231,7 +8231,18 @@ paths:
         get:
             tags:
                 - WorkbenchService
+            description: PreviewMyCommissionApplication 预览截至上月末的申请，或按原截止日重算本人已驳回的申请。
             operationId: WorkbenchService_PreviewMyCommissionApplication
+            parameters:
+                - name: applicationId
+                  in: query
+                  description: 重提预览必须同时传原申请 ID 和版本。新建预览不传。
+                  schema:
+                    type: string
+                - name: expectedVersion
+                  in: query
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK

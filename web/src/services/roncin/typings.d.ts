@@ -9619,6 +9619,12 @@ declare namespace API {
     pageSize?: number;
   };
 
+  type WorkbenchServicePreviewMyCommissionApplicationParams = {
+    /** 重提预览必须同时传原申请 ID 和版本。新建预览不传。 */
+    applicationId?: string;
+    expectedVersion?: string;
+  };
+
   type WorkbenchTodoSummary = {
     /** unbilled_fee_count 是本人具备费用读取权限的协作订单上仍需记账、未被替代且无有效账单占用的费用数量。 */
     unbilledFeeCount?: number;

@@ -27,6 +27,9 @@ const { switchOrganization } = vi.hoisted(() => ({
 vi.mock('@/services/roncin/authService', () => ({
   authServiceSwitchOrganization: switchOrganization,
 }));
+vi.mock('@/services/roncin/workbenchService', () => ({
+  workbenchServiceListMyCommissionApplications: async () => ({ success: true }),
+}));
 vi.mock('@ant-design/pro-components', () => ({
   ProLayout: (props: ProLayoutProps) => (
     <div>

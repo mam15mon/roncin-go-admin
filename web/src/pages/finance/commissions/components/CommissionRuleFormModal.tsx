@@ -70,7 +70,7 @@ export default function CommissionRuleFormModal({
       }}
       initialValues={{
         name: editingRule?.name,
-        personnelRole: editingRule?.personnelRole || 'SALES',
+        personnelRole: editingRule?.personnelRole,
         calculationBasis: editingRule?.calculationBasis || 'REALIZED_PROFIT',
         ratePercent: editingRule ? Number(editingRule.ratePercent) : undefined,
         effectiveRange:
@@ -97,11 +97,12 @@ export default function CommissionRuleFormModal({
         name="personnelRole"
         label="提成人员身份"
         disabled={Boolean(editingRule)}
+        placeholder="请选择提成人员身份（业务员 / 操作员 / 客服）"
         rules={[{ required: true, message: '请选择人员身份' }]}
         options={[
-          { value: 'SALES', label: '业务人员' },
-          { value: 'OPERATOR', label: '操作人员' },
-          { value: 'CUSTOMER_SERVICE', label: '客服人员' },
+          { value: 'SALES', label: '业务员' },
+          { value: 'OPERATOR', label: '操作员' },
+          { value: 'CUSTOMER_SERVICE', label: '客服' },
         ]}
         extra="人员身份表示适用员工按哪一种订单提成归属参与计算；方案生效后不可修改。"
       />

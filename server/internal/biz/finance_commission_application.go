@@ -138,6 +138,7 @@ func validCommissionApplicationStatus(status CommissionApplicationStatus) bool {
 
 type FinanceCommissionApplicationRepo interface {
 	Estimate(ctx context.Context, scope WorkbenchScope, cutoff string) (*CommissionEstimate, error)
+	PreviewResubmission(ctx context.Context, scope WorkbenchScope, id uuid.UUID, expectedVersion uint64) (*CommissionEstimate, error)
 	DeleteApplication(ctx context.Context, scope WorkbenchScope, id uuid.UUID, expectedVersion uint64) error
 	MarkPaid(ctx context.Context, organizationIDs []uuid.UUID, actor uuid.UUID, versions map[uuid.UUID]uint64) error
 	ListManual(ctx context.Context, organizationIDs []uuid.UUID, employee uuid.UUID, page, size int) ([]*CommissionManualAdjustment, int, error)

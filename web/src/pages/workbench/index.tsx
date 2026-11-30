@@ -4,9 +4,11 @@ import React, { useState } from 'react';
 import { Link } from 'react-router';
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
+import {
+  MyCommissionCard,
+  useMyCommissionAccess,
+} from '@/features/finance/commission-monthly';
 import FinanceSummaryCard from './FinanceSummaryCard';
-import MyApplicationCard from './MyApplicationCard';
-import MyReceivablesModal from './MyReceivablesModal';
 import MyTodosModal from './MyTodosModal';
 import { useWorkbenchOverview } from './useWorkbenchOverview';
 import {
@@ -38,13 +40,10 @@ function CompanyWorkbench() {
     user?.currentOrganization?.id,
   );
 
-  const [receivablesModalOpen, setReceivablesModalOpen] = useState(false);
   const [todoKind, setTodoKind] = useState<WorkbenchTodoKind>();
   const todoAccess = useWorkbenchTodoAccess();
 
-  // 提成门禁：optional bool 的 false 可能被省略为 undefined，一律 !== true 判假；
-  // 门禁为假时从首次渲染（含加载中）起就不出现提成模块 DOM。
-  const showCommission = data?.hasCommissionEligibility === true;
+  const showCommission = useMyCommissionAccess();
   const finance = data?.finance;
   const hasTodos =
     (todoAccess.fees && (data?.todos?.unbilledFeeCount ?? 0) > 0) ||
@@ -91,6 +90,8 @@ function CompanyWorkbench() {
           />
         ) : null}
 
+        {showCommission && <MyCommissionCard />}
+
         {loading ? (
           <ProCard
             headerBordered
@@ -101,15 +102,6 @@ function CompanyWorkbench() {
           </ProCard>
         ) : data ? (
           <>
-            {showCommission ? (
-              <Space orientation="vertical" style={{ width: '100%' }}>
-                <MyApplicationCard onOverviewRefresh={reload} />
-                <Button onClick={() => setReceivablesModalOpen(true)}>
-                  在途回款
-                </Button>
-              </Space>
-            ) : null}
-
             {finance ? <FinanceSummaryCard finance={finance} /> : null}
 
             {(data.recentOrders?.length ?? 0) > 0 || hasTodos ? (
@@ -133,12 +125,6 @@ function CompanyWorkbench() {
         </div>
       </Space>
 
-      {receivablesModalOpen ? (
-        <MyReceivablesModal
-          open
-          onClose={() => setReceivablesModalOpen(false)}
-        />
-      ) : null}
       {todoKind ? (
         <MyTodosModal
           initialKind={todoKind}

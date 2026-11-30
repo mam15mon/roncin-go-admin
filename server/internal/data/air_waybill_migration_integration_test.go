@@ -30,7 +30,8 @@ func newAirContentMigrationFixture(t *testing.T) *airContentMigrationFixture {
 	t.Helper()
 	d, cleanup := getIntegrationDataBeforeMigration(t, airContentMigration)
 	t.Cleanup(cleanup)
-	f := newAirExportFixture(t, d)
+	// 历史迁移只加载目标版本的表，由隔离 Schema 统一清理夹具。
+	f := createAirExportFixture(t, createOrderPostgresFixture(t, d))
 	ctx := context.Background()
 	o := mustMigrationFixture(insertMigrationFixture[ent.Order](ctx, d, "orders", d.db.Order.Create().SetOrganizationID(f.organizationID).SetOrderNo("AIR-MIGRATION").SetIdempotencyKey(uuid.NewString()).SetCustomerID(f.partnerID).SetBusinessType(orderent.BusinessTypeAE).SetTradeDirection(orderent.TradeDirectionExport).SetPaymentTerm(orderent.PaymentTermPREPAID).Mutation()))
 	x := &airContentMigrationFixture{d: d, f: f, orderID: o.ID, masterID: uuid.New(), houseID: uuid.New(), linkID: uuid.New(), versionID: uuid.New(), historyID: uuid.New(), oldContent: "  旧正文\n\"引号\"\\反斜杠<>&\u2028\u2029" + strings.Repeat("长", 3500)}

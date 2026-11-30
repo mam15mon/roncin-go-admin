@@ -49,6 +49,7 @@ type WorkbenchServiceHTTPServer interface {
 	ListMyRecentOrders(context.Context, *ListMyRecentOrdersRequest) (*ListMyRecentOrdersResponse, error)
 	// ListMyUnbilledFees ListMyUnbilledFees 返回本人协作订单上仍需记账的未建账费用明细。
 	ListMyUnbilledFees(context.Context, *ListMyUnbilledFeesRequest) (*ListMyUnbilledFeesResponse, error)
+	// PreviewMyCommissionApplication PreviewMyCommissionApplication 预览截至上月末的申请，或按原截止日重算本人已驳回的申请。
 	PreviewMyCommissionApplication(context.Context, *PreviewMyCommissionApplicationRequest) (*PreviewMyCommissionApplicationResponse, error)
 	// ResubmitMyCommissionApplication ResubmitMyCommissionApplication 显式重提本人被驳回的月度申请：按申请 ID 与
 	// expected_version 定位原申请（会话固定本人与当前组织），服务端按上游当前
@@ -331,6 +332,7 @@ type WorkbenchServiceHTTPClient interface {
 	ListMyRecentOrders(ctx context.Context, req *ListMyRecentOrdersRequest, opts ...http.CallOption) (rsp *ListMyRecentOrdersResponse, err error)
 	// ListMyUnbilledFees ListMyUnbilledFees 返回本人协作订单上仍需记账的未建账费用明细。
 	ListMyUnbilledFees(ctx context.Context, req *ListMyUnbilledFeesRequest, opts ...http.CallOption) (rsp *ListMyUnbilledFeesResponse, err error)
+	// PreviewMyCommissionApplication PreviewMyCommissionApplication 预览截至上月末的申请，或按原截止日重算本人已驳回的申请。
 	PreviewMyCommissionApplication(ctx context.Context, req *PreviewMyCommissionApplicationRequest, opts ...http.CallOption) (rsp *PreviewMyCommissionApplicationResponse, err error)
 	// ResubmitMyCommissionApplication ResubmitMyCommissionApplication 显式重提本人被驳回的月度申请：按申请 ID 与
 	// expected_version 定位原申请（会话固定本人与当前组织），服务端按上游当前
@@ -505,6 +507,7 @@ func (c *WorkbenchServiceHTTPClientImpl) ListMyUnbilledFees(ctx context.Context,
 	return &out, nil
 }
 
+// PreviewMyCommissionApplication PreviewMyCommissionApplication 预览截至上月末的申请，或按原截止日重算本人已驳回的申请。
 func (c *WorkbenchServiceHTTPClientImpl) PreviewMyCommissionApplication(ctx context.Context, in *PreviewMyCommissionApplicationRequest, opts ...http.CallOption) (*PreviewMyCommissionApplicationResponse, error) {
 	var out PreviewMyCommissionApplicationResponse
 	pattern := "/api/v1/workbench/commission-applications/preview"

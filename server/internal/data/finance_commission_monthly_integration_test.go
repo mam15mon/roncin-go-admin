@@ -179,6 +179,21 @@ func TestCommissionMonthlyNegativeAndRejectedReleasePostgres(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
+	if _, e = r.PreviewResubmission(ctx, scope, a.ID, a.Version); !errors.Is(e, biz.ErrCommissionApplicationStatusConflict) {
+		t.Fatalf("重提预览应拒绝过期版本: %v", e)
+	}
+	otherEmployee := scope
+	otherEmployee.UserID = uuid.New()
+	if _, e = r.PreviewResubmission(ctx, otherEmployee, a.ID, rejected.Version); !errors.Is(e, biz.ErrCommissionApplicationNotFound) {
+		t.Fatalf("重提预览不得读取他人申请: %v", e)
+	}
+	preview, e := r.PreviewResubmission(ctx, scope, a.ID, rejected.Version)
+	if e != nil || preview.CoverageTo != a.CoverageTo || !preview.TotalCommissionAmount.Equal(decimal.NewFromInt(10)) || len(preview.Lines) != 4 {
+		t.Fatalf("跨月重提预览应使用原截止日，并纳入原单奖惩及新奖惩: %+v / %v", preview, e)
+	}
+	if persisted := d.db.FinanceCommissionApplicationLine.Query().CountX(ctx); persisted != 2 {
+		t.Fatalf("重提预览不得修改原明细，得到 %d 行", persisted)
+	}
 	b, e := r.Resubmit(ctx, scope, a.ID, rejected.Version)
 	if e != nil {
 		t.Fatal(e)
