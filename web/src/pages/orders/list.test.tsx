@@ -181,6 +181,8 @@ describe('订单列表费用入口', () => {
     vi.clearAllMocks();
     accessControl.canCreate = true;
     accessControl.canUpdate = true;
+    accessControl.canLock = true;
+    accessControl.canReadFees = true;
   });
 
   it.each(['sea-export', 'air-export'])(
@@ -206,6 +208,34 @@ describe('订单列表费用入口', () => {
         `/orders/${kind}/order-fees-1/fees`,
       );
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    },
+  );
+  it.each([
+    [true, false],
+    [false, true],
+    [false, false],
+  ])(
+    '有品类费用读权 %s 或审核锁权 %s 时才显示费用核算',
+    async (canReadFees, canLock) => {
+      locationState.pathname = '/orders/sea-export';
+      accessControl.canReadFees = canReadFees;
+      accessControl.canLock = canLock;
+      mockListOrders.mockResolvedValue({
+        success: true,
+        data: [{ id: 'one', orderNo: 'SE-LIST-1' }],
+        total: 1,
+      });
+      renderWithClient(
+        <App>
+          <OrderListPage />
+        </App>,
+      );
+      await screen.findByText('SE-LIST-1');
+      fireEvent.mouseEnter(screen.getByRole('button', { name: /更多/ }));
+      await screen.findByText('集装箱管理');
+      if (canReadFees || canLock)
+        expect(screen.getByText('费用核算')).toBeInTheDocument();
+      else expect(screen.queryByText('费用核算')).not.toBeInTheDocument();
     },
   );
 });

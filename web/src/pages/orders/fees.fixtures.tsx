@@ -72,6 +72,8 @@ vi.mock('@/app/access', () => ({
     canCreateFinanceBills: true,
     canReadFinanceFees: feeTestState.canReadFinanceFees,
     canReviewOrderFees: feeTestState.canLock,
+    canReadOrderFeeWorkbench: () => feeTestState.canReadFee,
+    canAccessOrderFees: () => feeTestState.canReadFee || feeTestState.canLock,
     canOrder: (_: unknown, operation: string) =>
       operation === 'fee.read'
         ? feeTestState.canReadFee

@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthOrganizationKind } from '@/enums.generated';
 import FeeSupplementModal from './FeeSupplementModal';
 
-const accessState = vi.hoisted(() => ({ canOverrideFeeExchangeRate: false }));
+const accessState = vi.hoisted(() => ({
+  canOverrideFeeExchangeRate: false,
+  canEditFeeTaxRate: false,
+}));
 vi.mock('@/app/access', () => ({
   useAccess: () => ({
     ...accessState,
@@ -20,7 +23,7 @@ vi.mock('@/services/roncin/orderFeeService', () => ({
 
 function renderModal(
   onSubmit: (values: unknown) => Promise<boolean>,
-  initialRequest?: API.OrderFeeSupplementRequestData,
+  initialRequest?: Partial<API.OrderFee> & { reason?: string },
 ) {
   return renderWithApp(
     <FeeSupplementModal
@@ -33,6 +36,7 @@ function renderModal(
           feeCode: 'OCEAN',
           nameZh: '海运费',
           defaultCurrency: 'CNY',
+          taxRate: '9.00',
         },
       ]}
       settlementParties={[{ id: 'sp-1', name: '某供应商', code: 'SUP' }]}
@@ -42,6 +46,7 @@ function renderModal(
       initialRequest={initialRequest}
     />,
     {
+      motion: false,
       user: {
         id: 'user',
         username: 'operator',
@@ -58,6 +63,7 @@ function renderModal(
 describe('FeeSupplementModal', () => {
   beforeEach(() => {
     accessState.canOverrideFeeExchangeRate = false;
+    accessState.canEditFeeTaxRate = false;
   });
 
   it('说明补审后生效且支持应收应付', async () => {
@@ -191,5 +197,54 @@ describe('FeeSupplementModal', () => {
       target: { value: '修正后的原因' },
     });
     expect(screen.getByLabelText('手动指定汇率 (对 CNY)')).toHaveValue('1.2');
+  });
+});
+
+describe('补录税率输入', () => {
+  const source = {
+    id: 'sup-1',
+    feeSettingId: 'fs-1',
+    settlementPartyId: 'sp-1',
+    billingUnitId: 'bu-1',
+    currency: 'CNY',
+    quantity: '2',
+    unitPrice: '20',
+    reason: '税率修正',
+    taxRate: '6.00',
+  };
+
+  it('无专权时显示原税率，不提供输入', () => {
+    accessState.canEditFeeTaxRate = false;
+    renderModal(vi.fn(), source);
+    expect(
+      screen.queryByRole('textbox', { name: '税率(%)' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('6')).toBeInTheDocument();
+  });
+
+  it('有专权时拒绝超范围或超精度税率，并允许显式零', async () => {
+    accessState.canEditFeeTaxRate = true;
+    const onSubmit = vi.fn().mockResolvedValue(true);
+    renderModal(onSubmit, source);
+    const input = screen.getByRole('textbox', { name: '税率(%)' });
+    const submit = screen.getByRole('button', { name: /确\s*定/ });
+    expect(input).toHaveAttribute('placeholder', '6');
+    for (const invalid of ['100.01', '3.123']) {
+      fireEvent.change(input, { target: { value: invalid } });
+      fireEvent.click(submit);
+      expect(
+        await screen.findByText('税率必须为 0-100 且最多两位小数'),
+      ).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    }
+    fireEvent.change(input, { target: { value: '0' } });
+    fireEvent.click(submit);
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          taxRateOverride: '0',
+        }),
+      ),
+    );
   });
 });

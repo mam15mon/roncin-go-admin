@@ -8,11 +8,10 @@ import {
 } from '@/components/ui/column-settings';
 import { FeeLedgerFinancialProgress } from '@/enums.generated';
 import { feeLedgerProgressLabels } from '@/features/finance/fee-progress';
-import { normalizeDecimalInput } from '@/utils/decimal';
-import { formatAmount } from '@/utils/format';
+import { formatAmount, trimDecimal } from '@/utils/format';
 import type { FeeBillTrackingView } from './feeBillTracking';
 import type { FeeColumnPreference } from './feeColumnPreference';
-import { isNewFeeRowKey, taxRateInputPattern } from './feeSave';
+import { TAX_RATE_INPUT_MESSAGE, validTaxRateInput } from './feeSave';
 
 /** 关联账单查询的整体状态文案：加载中/失败不得显示成未建账。 */
 function trackingStateCell(tracking: FeeBillTrackingView) {
@@ -83,7 +82,7 @@ export type FeeRowPreview = {
  * 未建账、当前可编辑的已保存行；其余情况维持只读展示。
  */
 export type FeeTaxRateColumnOptions = {
-  taxRateEditable: boolean;
+  taxRateDisabledReason: (record: API.OrderFee) => string | undefined;
   taxRateFieldProps?: ProColumns<API.OrderFee>['fieldProps'];
 };
 
@@ -239,50 +238,45 @@ export function buildOptionalFeeColumns(
       dataIndex: 'taxRate',
       width: 90,
       align: 'right',
-      editable: taxRateOptions?.taxRateEditable
-        ? (_, record) =>
-            isNewFeeRowKey(record.id) ||
-            (record.canEdit === true && record.hasActiveBill !== true)
+      editable: taxRateOptions
+        ? (_, record) => !taxRateOptions.taxRateDisabledReason(record)
         : false,
-      formItemProps: taxRateOptions?.taxRateEditable
+      formItemProps: taxRateOptions
         ? {
             rules: [
               {
                 validator: (_: unknown, value?: string) => {
                   const text = String(value ?? '').trim();
-                  if (
-                    text === '' ||
-                    (taxRateInputPattern.test(normalizeDecimalInput(text)) &&
-                      Number(text) <= 100)
-                  ) {
+                  if (text === '' || validTaxRateInput(text)) {
                     return Promise.resolve();
                   }
-                  return Promise.reject(
-                    new Error('税率必须为 0-100 且最多两位小数'),
-                  );
+                  return Promise.reject(new Error(TAX_RATE_INPUT_MESSAGE));
                 },
               },
             ],
           }
         : undefined,
-      fieldProps: taxRateOptions?.taxRateEditable
-        ? taxRateOptions.taxRateFieldProps
-        : undefined,
+      fieldProps: taxRateOptions?.taxRateFieldProps,
       shouldCellUpdate: () => true,
       render: (_, record) => {
         const previewTaxRate = previewOf(record)?.taxRate;
         const taxRate = previewTaxRate ?? record.taxRate;
-        if (previewTaxRate === undefined && !record.version) return '-';
-        if (taxRate === undefined || taxRate === null || taxRate === '') {
-          return '-';
-        }
-        return (
+        const text = trimDecimal(taxRate);
+        const reason = taxRateOptions?.taxRateDisabledReason(record);
+        const content = (
           <Space size={4}>
-            <span
-              style={{ whiteSpace: 'nowrap' }}
-            >{`${Number(taxRate)}%`}</span>
+            <span style={{ whiteSpace: 'nowrap' }}>
+              {text === '-' ? text : `${text}%`}
+            </span>
             {previewTaxRate ? <Tag color="processing">预览</Tag> : null}
           </Space>
+        );
+        return reason ? (
+          <Tooltip title={reason}>
+            <span>{content}</span>
+          </Tooltip>
+        ) : (
+          content
         );
       },
     },

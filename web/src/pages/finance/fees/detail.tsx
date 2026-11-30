@@ -1,6 +1,13 @@
 import { PageContainer } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Descriptions, type TableColumnsType, Tag } from 'antd';
+import {
+  Alert,
+  Button,
+  Descriptions,
+  Space,
+  type TableColumnsType,
+  Tag,
+} from 'antd';
 import React, { useState } from 'react';
 import { useParams } from 'react-router';
 import { useInitialState } from '@/app/AppProvider';
@@ -17,9 +24,11 @@ import {
   statusText,
 } from '@/constants/statusMeta';
 import { FeeCorrectionSection } from '@/features/orders/fee-correction';
+import { orderDetailPath } from '@/features/orders/navigation';
 import { history } from '@/router/history';
 import { settlementServiceGetFeeLedgerOrderDetail } from '@/services/roncin/settlementService';
-import { formatAmount, formatDate } from '@/utils/format';
+import { formatAmount, formatDate, trimDecimal } from '@/utils/format';
+import { FeeFinanceTermsEditor } from './components/FeeFinanceTermsEditor';
 
 const amountCellStyle: React.CSSProperties = {
   fontVariantNumeric: 'tabular-nums',
@@ -49,6 +58,11 @@ export default function FinanceFeeDetailPage() {
   });
   const detail =
     access.canReadFinanceFees && organizationId ? query.data : undefined;
+  const orderFeesPath =
+    detail &&
+    access.canAccessOrderFees(normalizeBusinessType(detail.businessType))
+      ? orderDetailPath(detail.businessType, orderId, true)
+      : undefined;
   // 财务详情只读审核更正，没有发起入口；无记录时整节隐藏，组件保持挂载以便加载记录。
   const [hasCorrections, setHasCorrections] = useState(false);
   const loading = query.isFetching;
@@ -94,6 +108,27 @@ export default function FinanceFeeDetailPage() {
       ),
     },
     {
+      title: '汇率',
+      dataIndex: 'exchangeRate',
+      align: 'right',
+      width: 95,
+      render: (value?: string) => trimDecimal(value),
+    },
+    {
+      title: '税率(%)',
+      dataIndex: 'taxRate',
+      align: 'right',
+      width: 85,
+      render: (value?: string) => trimDecimal(value),
+    },
+    {
+      title: '税额',
+      dataIndex: 'taxAmount',
+      align: 'right',
+      width: 120,
+      render: (value?: string) => formatAmount(value),
+    },
+    {
       title: '录入日期',
       dataIndex: 'createdAt',
       width: 160,
@@ -119,6 +154,13 @@ export default function FinanceFeeDetailPage() {
         title="费用台账详情"
         subTitle="仅展示当前财务费用读取权限范围内的订单费用"
         onBack={() => history.push('/finance/fees')}
+        extra={
+          orderFeesPath && (
+            <Button onClick={() => history.push(orderFeesPath)}>
+              前往订单费用
+            </Button>
+          )
+        }
       />
       {query.isError && (
         <Alert type="error" title="费用台账详情加载失败，请刷新重试" />
@@ -191,7 +233,24 @@ export default function FinanceFeeDetailPage() {
       </SectionCard>
       <SectionCard
         title={`费用明细${detail ? `（${detail.fees?.length ?? 0} 笔）` : ''}`}
-        extra={feeColumnSettings.entry}
+        extra={
+          <Space wrap>
+            {detail &&
+              organizationId &&
+              (access.canOverrideFeeExchangeRate ||
+                access.canEditFeeTaxRate) && (
+                <FeeFinanceTermsEditor
+                  key={`${organizationId}:${orderId}`}
+                  orderId={orderId}
+                  organizationId={organizationId}
+                  canAdjustExchangeRate={access.canOverrideFeeExchangeRate}
+                  canEditTaxRate={access.canEditFeeTaxRate}
+                  onSaved={query.refetch}
+                />
+              )}
+            {feeColumnSettings.entry}
+          </Space>
+        }
         className="roncin-section-card--flush"
       >
         <Table<API.FeeLedgerItem>

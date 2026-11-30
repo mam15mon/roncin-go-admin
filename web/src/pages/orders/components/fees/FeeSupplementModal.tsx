@@ -20,11 +20,13 @@ import {
 import { PartnerRoleType } from '@/enums.generated';
 import { FeeSettingQuickCreateModal } from '@/features/finance/fee-catalog';
 import { PartnerQuickCreateSelect } from '@/features/partners';
+import { trimDecimal } from '@/utils/format';
 import { useFeeExchangePreview } from '../../use-fee-exchange-preview';
 import { FeeQuantityFormAssist } from './FeeQuantityAssist';
 import { PAYABLE } from './feeConstants';
 import type { FeeFormValues } from './feeFormValues';
 import { feeQuantityRuleError } from './feeQuantityRule';
+import { TAX_RATE_INPUT_MESSAGE, validTaxRateInput } from './feeSave';
 
 export type FeeSupplementFormValues = FeeFormValues & {
   /** 补录原因必填，参与服务端 request_fingerprint。 */
@@ -190,6 +192,7 @@ export default function FeeSupplementModal({
   ]);
 
   const applyFeeSetting = (setting: API.OrderFeeSettingOption | undefined) => {
+    internalFormRef.current?.setFieldValue('taxRateOverride', undefined);
     if (setting?.defaultBillingUnitId) {
       internalFormRef.current?.setFieldValue(
         'billingUnitId',
@@ -239,7 +242,12 @@ export default function FeeSupplementModal({
             setShowRateConfirmationError(true);
             return Promise.resolve(false);
           }
-          return onSubmit(values).then((result) => {
+          return onSubmit({
+            ...values,
+            taxRateOverride: access.canEditFeeTaxRate
+              ? values.taxRateOverride
+              : undefined,
+          }).then((result) => {
             if (result === true) resetDirty();
             return result;
           });
@@ -467,6 +475,39 @@ export default function FeeSupplementModal({
                 name: u.name,
               }))}
             />
+          </Col>
+          <Col span={12}>
+            <ProFormDependency name={['feeSettingId']}>
+              {({ feeSettingId }) => {
+                const taxRate =
+                  (feeSettingId && feeSettingId === initialRequest?.feeSettingId
+                    ? initialRequest?.taxRate
+                    : undefined) ??
+                  allFeeSettings.find((item) => item.id === feeSettingId)
+                    ?.taxRate;
+                const display = trimDecimal(taxRate);
+                return access.canEditFeeTaxRate ? (
+                  <ProFormText
+                    name="taxRateOverride"
+                    label="税率(%)"
+                    placeholder={display === '-' ? '沿用默认税率' : display}
+                    fieldProps={{ inputMode: 'decimal' }}
+                    rules={[
+                      {
+                        validator: async (_, value?: string) => {
+                          if (value?.trim() && !validTaxRateInput(value))
+                            throw new Error(TAX_RATE_INPUT_MESSAGE);
+                        },
+                      },
+                    ]}
+                  />
+                ) : (
+                  <Form.Item label="税率(%)">
+                    <Typography.Text>{display}</Typography.Text>
+                  </Form.Item>
+                );
+              }}
+            </ProFormDependency>
           </Col>
           <Col span={24}>
             <ExchangeRatePreviewCard

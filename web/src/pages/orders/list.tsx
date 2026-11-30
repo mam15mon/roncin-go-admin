@@ -307,10 +307,14 @@ export default function OrderListPage() {
             `/orders/${item.orderKind || definition.kind}/${item.id}`,
           )
         }
-        onOpenFees={(item) =>
-          history.push(
-            `/orders/${item.orderKind || definition.kind}/${item.id}/fees`,
-          )
+        onOpenFees={
+          access.canOrder(definition.businessType, 'fee.read') ||
+          access.canOrder(definition.businessType, 'lock')
+            ? (item) =>
+                history.push(
+                  `/orders/${item.orderKind || definition.kind}/${item.id}/fees`,
+                )
+            : undefined
         }
         documentsActionLabel={getDocumentsActionLabel(definition.businessType)}
         onOpenDocuments={(item) =>

@@ -297,7 +297,7 @@ export default function FinanceFeeLedgerPage() {
           setBillWorkbenchOpen(true);
         }}
         batchActions={[
-          ...(access.canCreateFinanceNettings
+          ...(access.canCreateNettingBills
             ? [
                 {
                   key: 'create-netting-bill',

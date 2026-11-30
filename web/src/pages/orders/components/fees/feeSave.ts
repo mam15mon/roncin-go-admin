@@ -13,6 +13,46 @@ import { quantitySelectionForSave } from './feeQuantitySource';
 /** 税率输入口径与服务端一致：0-100，最多两位小数。 */
 export const taxRateInputPattern = /^(0|[1-9][0-9]{0,2})(\.[0-9]{1,2})?$/;
 
+export const TAX_RATE_INPUT_MESSAGE = '税率必须为 0-100 且最多两位小数';
+
+export function validTaxRateInput(value: string): boolean {
+  const normalized = normalizeDecimalInput(value);
+  return taxRateInputPattern.test(normalized) && Number(normalized) <= 100;
+}
+
+/** 财务专权提交只包含变更的条款与已确认的行版本。 */
+export function buildFinanceTermsRow(
+  row: FeeDraftRow,
+  baseline: API.OrderFee,
+  permissions: { exchangeRate: boolean; taxRate: boolean },
+): API.OrderFeeFinanceTermsAdjustment | undefined {
+  if (!baseline.id || !baseline.version) return undefined;
+  const rate = permissions.exchangeRate ? exchangeRateOverrideInput(row) : '';
+  const exchangeRateOverride =
+    rate &&
+    (baseline.exchangeRateSource !== 'MANUAL' ||
+      !sameDecimalText(rate, baseline.exchangeRate))
+      ? rate
+      : undefined;
+  const useSystemExchangeRate =
+    permissions.exchangeRate &&
+    baseline.exchangeRateSource === 'MANUAL' &&
+    resetsExchangeRate(row, baseline);
+  const taxRate =
+    permissions.taxRate && taxRateChanged(row, baseline.taxRate)
+      ? normalizeDecimalInput(row.taxRate ?? '')
+      : undefined;
+  if (!exchangeRateOverride && !useSystemExchangeRate && taxRate === undefined)
+    return undefined;
+  return {
+    feeId: baseline.id,
+    expectedVersion: baseline.version,
+    ...(exchangeRateOverride ? { exchangeRateOverride } : {}),
+    ...(useSystemExchangeRate ? { useSystemExchangeRate: true } : {}),
+    ...(taxRate !== undefined ? { taxRate } : {}),
+  };
+}
+
 /** 页面内新增行的临时主键前缀；服务端落库前它同时是请求的 client_row_id。 */
 export const NEW_FEE_ROW_PREFIX = 'new_';
 
@@ -154,9 +194,8 @@ export function validateFeeRow(
     return { field: 'quantity', message: quantityRuleError };
   const taxInput = String(row.taxRate ?? '').trim();
   if (taxRateEditable && taxInput !== '') {
-    const normalized = normalizeDecimalInput(taxInput);
-    if (!taxRateInputPattern.test(normalized) || Number(normalized) > 100) {
-      return { field: 'taxRate', message: '税率必须为 0-100 且最多两位小数' };
+    if (!validTaxRateInput(taxInput)) {
+      return { field: 'taxRate', message: TAX_RATE_INPUT_MESSAGE };
     }
   }
   const rateOverride = exchangeRateOverrideInput(row);

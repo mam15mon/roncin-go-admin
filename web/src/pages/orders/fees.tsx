@@ -63,13 +63,25 @@ export default function OrderFeesPage() {
   const orderId = params.id;
   const definition = getOrderKindDefinition(kind);
 
-  const canAccessPage = Boolean(
-    definition &&
-      (access.canOrder(definition.businessType, 'fee.read') ||
-        access.canOrder(definition.businessType, 'lock')),
-  );
-  const targetOrderId = canAccessPage ? orderId : undefined;
+  const businessType = definition?.businessType ?? '';
+  const canReadOrderFees = access.canOrder(businessType, 'fee.read');
+  const canOpenWorkbench = access.canReadOrderFeeWorkbench(businessType);
+  const canAccessPage = access.canAccessOrderFees(businessType);
+  const targetOrderId =
+    canAccessPage && currentUser?.currentOrganization?.id ? orderId : undefined;
+  const workbenchOrderId = canOpenWorkbench ? targetOrderId : undefined;
   const feeReview = useOrderFeeReview(targetOrderId);
+  // 财务读取权限走费用审核快照；常规列表和候选接口要求品类费用读取权限。
+  const loadReviewFees = useCallback(async () => {
+    const result = await feeReview.refetch({ cancelRefetch: false });
+    if (
+      result.error ||
+      result.data?.orderId !== workbenchOrderId ||
+      !result.data
+    )
+      throw new Error('订单费用加载失败，请刷新重试');
+    return result.data.fees ?? [];
+  }, [feeReview.refetch, workbenchOrderId]);
   const [hasCorrections, setHasCorrections] = useState(false);
   // 费用表未保存草稿与整体重建令牌：确认丢弃草稿后递增，两表重建并重新加载。
   const [hasFeeDraft, setHasFeeDraft] = useState(false);
@@ -96,11 +108,10 @@ export default function OrderFeesPage() {
     customerName,
     loadData,
   } = useOrderFeeOptions(
-    access.canOrder(definition?.businessType ?? '', 'fee.read')
-      ? targetOrderId
-      : undefined,
+    workbenchOrderId,
     definition?.businessType,
     currentUser?.currentOrganization?.id,
+    canReadOrderFees,
   );
   const {
     state: lockState,
@@ -108,7 +119,7 @@ export default function OrderFeesPage() {
     refreshing: lockStateRefreshing,
     error: lockStateError,
     refresh: refreshLockState,
-  } = useOrderLockState(targetOrderId);
+  } = useOrderLockState(workbenchOrderId);
   // 保存、建账等动作后的审核状态后台重读不应收起行内输入、切换锁定标签或暂停变动检查；
   // 这些展示按最近确认的审核状态保持稳定，提交入口仍由 feeWritesDisabled 失败关闭。
   const lockStateSettling = lockStateLoading && !lockStateRefreshing;
@@ -272,7 +283,13 @@ export default function OrderFeesPage() {
   // 已有订单的费用表可编辑时才检查外部变动；新建/只读/加载中不轮询。
   const feeChangeNotice = useFeeChangeNotice({
     orderId: targetOrderId,
-    enabled: Boolean(order) && !feeRowsLocked,
+    enabled:
+      Boolean(order) &&
+      !feeRowsLocked &&
+      (access.canOrder(businessType, 'fee.create') ||
+        access.canOrder(businessType, 'fee.update') ||
+        access.canOverrideFeeExchangeRate ||
+        access.canEditFeeTaxRate),
   });
   const feeWritePolicyRef = useRef(lockWritePolicy);
   feeWritePolicyRef.current = lockWritePolicy;
@@ -400,7 +417,7 @@ export default function OrderFeesPage() {
     );
   }
 
-  if (!access.canOrder(definition.businessType, 'fee.read') && targetOrderId) {
+  if (!canOpenWorkbench && targetOrderId) {
     return (
       <PageContainer title={false}>
         <OrderPageHeader
@@ -550,6 +567,10 @@ export default function OrderFeesPage() {
         canDeleteFees={access.canOrder(order.businessType || '', 'fee.delete')}
         feeWritesDisabled={feeWritesDisabled}
         feeRowsLocked={feeRowsLocked}
+        feeRowsLockedReason={
+          lockState?.isLocked ? '订单已审核锁定' : lockWritePolicy.reason
+        }
+        loadFees={canReadOrderFees ? undefined : loadReviewFees}
         columnSettingScope={feeColumnSettingScope}
         feeBillTracking={feeBillTracking}
         reloadToken={feeReloadToken}

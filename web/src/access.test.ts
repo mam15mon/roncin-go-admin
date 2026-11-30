@@ -111,7 +111,9 @@ describe('新建订单入口权限（canCreateAnyOrders）', () => {
 
 describe('费用录入工作台权限（canAccessAnyOrderFees）', () => {
   it('持任一业务类型 fee.read 时放行费用录入路由', () => {
-    const result = access(currentUser(['business.order.se.fee.read']));
+    const result = access(
+      currentUser(['business.order.se.read', 'business.order.se.fee.read']),
+    );
     expect(result.canAccessAnyOrderFees).toBe(true);
   });
 
@@ -125,6 +127,21 @@ describe('费用录入工作台权限（canAccessAnyOrderFees）', () => {
       currentUser(['business.order.se.read', 'business.order.se.create']),
     );
     expect(result.canAccessAnyOrderFees).toBe(false);
+  });
+  it('财务专权需搭配费用读取及同品类订单读取才开放订单费用', () => {
+    const finance = [
+      'system.finance.fee.read',
+      'system.finance.order_fee.tax_rate.edit',
+    ];
+    expect(access(currentUser(finance)).canAccessAnyOrderFees).toBe(false);
+    const result = access(currentUser([...finance, 'business.order.si.read']));
+    expect(result.canAccessAnyOrderFees).toBe(true);
+    expect(result.canReadOrderFeeWorkbench(2)).toBe(true);
+    expect(result.canAccessOrderFees(1)).toBe(false);
+    expect(
+      access(currentUser([finance[0], 'business.order.si.read']))
+        .canAccessAnyOrderFees,
+    ).toBe(false);
   });
 });
 

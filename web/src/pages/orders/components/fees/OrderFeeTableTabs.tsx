@@ -58,9 +58,15 @@ import {
 } from '@/components/ui';
 import { OrderBusinessType, PartnerRoleType } from '@/enums.generated';
 import { PartnerQuickCreateSelect } from '@/features/partners';
-import { describeRateMissing } from '@/requestErrorConfig';
+import {
+  describeRateMissing,
+  getRequestErrorMessage,
+  getRequestErrorStatus,
+  type RequestError,
+} from '@/requestErrorConfig';
 import { history } from '@/router/history';
 import {
+  orderFeeServiceAdjustOrderFeeFinanceTerms,
   orderFeeServiceBulkRemoveOrderFees,
   orderFeeServiceBulkUpdateOrderFees,
   orderFeeServiceListFees,
@@ -97,6 +103,7 @@ import { feeDirectionCode, PAYABLE, RECEIVABLE } from './feeConstants';
 import { feeQuantityRuleError } from './feeQuantityRule';
 import { FeeQuantitySourceFields, FeeQuantityValue } from './feeQuantitySource';
 import {
+  buildFinanceTermsRow,
   buildSaveRow,
   EXCHANGE_RATE_OVERRIDE_MESSAGE,
   type FeeDraftRow,
@@ -106,9 +113,11 @@ import {
   NEW_FEE_ROW_PREFIX,
   parseFeeSaveError,
   SaveRequestKeyHolder,
-  taxRateInputPattern,
+  sameDecimalText,
+  TAX_RATE_INPUT_MESSAGE,
   validateFeeRow,
   validExchangeRateOverride,
+  validTaxRateInput,
 } from './feeSave';
 import { type FeeSideSummary, summarizeFees } from './feeSummary';
 import {
@@ -224,7 +233,6 @@ interface OrderFeeTableTabsProps {
   setPayableSummary: (summary: FeeSideSummary) => void;
   canCreateFinanceBills: boolean;
   canCreateFees: boolean;
-  /** 整表保存接口要求费用修改权限；仅有新增权限的用户不能保存。 */
   canUpdateFees: boolean;
   canDeleteFees: boolean;
   /** 订单费用税率更改权限（access.canEditFeeTaxRate）；无权限时税率列只读。 */
@@ -242,6 +250,8 @@ interface OrderFeeTableTabsProps {
    * feeWritesDisabled 一致。提交与财务动作始终由 feeWritesDisabled 判定。
    */
   feeRowsLocked?: boolean;
+  feeRowsLockedReason?: string;
+  loadFees?: () => Promise<API.OrderFee[]>;
   onOpenBillWorkbench: (feeIds: string[]) => void;
   getTableColumns?: (direction: number) => ProColumns<API.OrderFee>[];
 
@@ -289,6 +299,8 @@ export default function OrderFeeTableTabs({
   onDraftChange,
   feeWritesDisabled,
   feeRowsLocked = feeWritesDisabled,
+  feeRowsLockedReason,
+  loadFees,
   onOpenBillWorkbench,
   getTableColumns,
   feeSettings,
@@ -397,10 +409,67 @@ export default function OrderFeeTableTabs({
   );
   // 两侧均为多行常开编辑：所有可编辑行始终处于输入态，各侧独立保存；
   // 草稿（输入、新增行、行错误、请求键）按方向隔离，一侧保存或刷新不影响另一侧。
-  const rowWritesLocked = feeWritesDisabled || !canUpdateFees;
-  const rowInputsLocked = feeRowsLocked || !canUpdateFees;
-  const receivableEditable = rowInputsLocked ? [] : receivableEditableKeys;
-  const payableEditable = rowInputsLocked ? [] : payableEditableKeys;
+  const financeTermsOnly =
+    !canCreateFees &&
+    !canUpdateFees &&
+    (canEditFeeTaxRate || canOverrideFeeExchangeRate);
+  const canDeleteSavedFees =
+    canDeleteFees && !financeTermsOnly && (canUpdateFees || !canCreateFees);
+  const canSaveFees = canCreateFees || canUpdateFees || financeTermsOnly;
+  const rowWritesLocked = feeWritesDisabled || !canSaveFees;
+  const receivableEditable =
+    feeRowsLocked || !canSaveFees ? [] : receivableEditableKeys;
+  const payableEditable =
+    feeRowsLocked || !canSaveFees ? [] : payableEditableKeys;
+
+  const feeTermsDisabledReason = (
+    row: API.OrderFee,
+    field: 'exchangeRate' | 'taxRate',
+    allowCurrencyChange = false,
+  ): string | undefined => {
+    if (feeRowsLocked) return feeRowsLockedReason ?? '订单费用当前不可修改';
+    if (row.hasActiveBill === true) return '费用已入活动账单';
+    if (
+      field === 'exchangeRate' &&
+      !allowCurrencyChange &&
+      !isNewFeeRowKey(row.id) &&
+      row.currency &&
+      row.currency === (row.baseCurrency || 'CNY')
+    ) {
+      return '本位币汇率固定为 1';
+    }
+    if (field === 'exchangeRate' && !canOverrideFeeExchangeRate)
+      return '需要「调整单票订单费用汇率」权限';
+    if (field === 'taxRate' && !canEditFeeTaxRate)
+      return '需要「调整单票订单费用税率」权限';
+    if (isNewFeeRowKey(row.id))
+      return canCreateFees ? undefined : '没有费用录入权限';
+    if (
+      financeTermsOnly &&
+      row.id &&
+      row.version &&
+      !row.supersededByRequestId &&
+      row.economicEffect !== 'DECREASE'
+    )
+      return undefined;
+    if (!canUpdateFees) return '没有费用编辑权限';
+    if (row.canEdit !== true)
+      return row.blockedReasons?.join('；') || '当前费用不可编辑';
+    return undefined;
+  };
+  const canEditSavedRow = (row: API.OrderFee) =>
+    financeTermsOnly
+      ? !feeTermsDisabledReason(row, 'exchangeRate') ||
+        !feeTermsDisabledReason(row, 'taxRate')
+      : canUpdateFees && row.canEdit === true;
+  const financeTermsPermissions = {
+    exchangeRate: canOverrideFeeExchangeRate,
+    taxRate: canEditFeeTaxRate,
+  };
+  const changedSavedRow = (row: FeeDraftRow, baseline: API.OrderFee) =>
+    financeTermsOnly
+      ? Boolean(buildFinanceTermsRow(row, baseline, financeTermsPermissions))
+      : feeRowChanged(row, baseline);
   const [dirty, setDirty] = useState({ receivable: false, payable: false });
   const [saving, setSaving] = useState({ receivable: false, payable: false });
   const savingRef = useRef({ receivable: false, payable: false });
@@ -592,8 +661,8 @@ export default function OrderFeeTableTabs({
       getDirectionItems(direction).some(
         (row) =>
           row.id &&
-          row.canEdit === true &&
-          feeRowChanged({ ...row, ...form?.getFieldValue([row.id]) }, row),
+          canEditSavedRow(row) &&
+          changedSavedRow({ ...row, ...form?.getFieldValue([row.id]) }, row),
       );
     if (changed) {
       markDirty(direction);
@@ -686,6 +755,7 @@ export default function OrderFeeTableTabs({
       : selectedPayableFeeIds;
     const bulkDisabled =
       feeWritesDisabled ||
+      !canUpdateFees ||
       saving[sideName(direction)] ||
       selectedIds.length === 0;
 
@@ -955,8 +1025,7 @@ export default function OrderFeeTableTabs({
       form?.getFieldValue([rowKey, 'taxRate']) ?? '',
     ).trim();
     const taxRate =
-      taxInput !== '' &&
-      taxRateInputPattern.test(normalizeDecimalInput(taxInput))
+      taxInput !== '' && validTaxRateInput(taxInput)
         ? normalizeDecimalInput(taxInput)
         : catalogTaxRate;
     setRowPreviews((prev) => ({
@@ -1035,13 +1104,14 @@ export default function OrderFeeTableTabs({
         [key]: { ...current, rateReset: enabled || undefined },
       };
     });
-    resolveRowRatePreview(key, direction, enabled ? currency : undefined);
+    if (!loadFees)
+      resolveRowRatePreview(key, direction, enabled ? currency : undefined);
     refreshDirty(direction);
   };
 
   /** 在本侧表格顶部新增一行；新增行以 dataSource 模式加入，允许同时存在多行。 */
   const handleAddRow = (direction: number) => {
-    if (rowInputsLocked || !canCreateFees) return;
+    if (feeRowsLocked || !canCreateFees) return;
     const isReceivable = direction === RECEIVABLE;
     const newId = `${NEW_FEE_ROW_PREFIX}${generateUUID()}`;
     const defaultPartyId = isReceivable
@@ -1139,21 +1209,158 @@ export default function OrderFeeTableTabs({
     const candidates = editingKeys.flatMap((key) => {
       const isNew = isNewFeeRowKey(key);
       const baseline = isNew ? undefined : baselineById.get(key);
-      if (!isNew && !baseline) return [];
+      if (isNew ? !canCreateFees : !baseline || !canEditSavedRow(baseline))
+        return [];
       const stored = (form.getFieldValue([key]) ?? {}) as FeeDraftRow;
       const row: FeeDraftRow = {
         ...(baseline ?? draftRowsRef.current[direction].get(key) ?? {}),
         ...stored,
       };
-      if (!isNew && baseline && !feeRowChanged(row, baseline)) return [];
+      if (!canEditFeeTaxRate) row.taxRate = baseline?.taxRate;
+      if (!canOverrideFeeExchangeRate) {
+        row.exchangeRateOverride = undefined;
+        row.useSystemExchangeRate = undefined;
+      }
+      if (!isNew && baseline && !changedSavedRow(row, baseline)) return [];
       return [{ key, isNew, baseline, row }];
     });
     if (candidates.length === 0) {
       message.info('本侧费用没有需要保存的修改');
       return;
     }
-    if (!canCreateFees && candidates.some((item) => item.isNew)) {
-      message.warning('无费用录入权限，不能保存新增行');
+    if (financeTermsOnly) {
+      const adjustments = new Map<string, API.OrderFeeFinanceTermsAdjustment>();
+      const rateByCurrency = new Map<
+        string,
+        Pick<
+          API.OrderFeeFinanceTermsAdjustment,
+          'exchangeRateOverride' | 'useSystemExchangeRate'
+        >
+      >();
+      for (const { row, baseline } of candidates) {
+        if (!baseline) continue;
+        const adjustment = buildFinanceTermsRow(row, baseline, {
+          exchangeRate: !feeTermsDisabledReason(baseline, 'exchangeRate'),
+          taxRate: !feeTermsDisabledReason(baseline, 'taxRate'),
+        });
+        if (!adjustment) continue;
+        const { exchangeRateOverride, useSystemExchangeRate, taxRate } =
+          adjustment;
+        if (taxRate !== undefined && !validTaxRateInput(taxRate)) {
+          message.error(TAX_RATE_INPUT_MESSAGE);
+          return;
+        }
+        if (
+          exchangeRateOverride &&
+          !validExchangeRateOverride(exchangeRateOverride)
+        ) {
+          message.error(EXCHANGE_RATE_OVERRIDE_MESSAGE);
+          return;
+        }
+        if (
+          (exchangeRateOverride || useSystemExchangeRate) &&
+          baseline.currency
+        ) {
+          const previous = rateByCurrency.get(baseline.currency);
+          if (
+            previous &&
+            (previous.useSystemExchangeRate !== useSystemExchangeRate ||
+              !sameDecimalText(
+                previous.exchangeRateOverride,
+                exchangeRateOverride,
+              ))
+          ) {
+            message.error(
+              '同方向同币种的费用请填写同一汇率，或一并恢复系统周汇率',
+            );
+            return;
+          }
+          rateByCurrency.set(
+            baseline.currency,
+            exchangeRateOverride
+              ? { exchangeRateOverride }
+              : { useSystemExchangeRate: true },
+          );
+        }
+        adjustments.set(adjustment.feeId, adjustment);
+      }
+      // 同侧同币种的其他有效费用同步调整；已建账行保留快照，由后端复核汇率一致性。
+      for (const baseline of baselineById.values()) {
+        if (
+          !baseline.id ||
+          !baseline.currency ||
+          feeTermsDisabledReason(baseline, 'exchangeRate')
+        )
+          continue;
+        const rate = rateByCurrency.get(baseline.currency);
+        const existing = adjustments.get(baseline.id);
+        if (
+          !rate ||
+          existing?.exchangeRateOverride ||
+          existing?.useSystemExchangeRate ||
+          (rate.exchangeRateOverride &&
+            sameDecimalText(rate.exchangeRateOverride, baseline.exchangeRate))
+        )
+          continue;
+        const adjustment = buildFinanceTermsRow(rate, baseline, {
+          exchangeRate: true,
+          taxRate: false,
+        });
+        if (adjustment)
+          adjustments.set(adjustment.feeId, { ...existing, ...adjustment });
+      }
+      if (adjustments.size === 0) return;
+      if (adjustments.size > 200) {
+        message.warning('一次最多调整 200 笔费用，请减少本次调整范围');
+        return;
+      }
+
+      persistenceRef.current(direction);
+      const clearSubmittedDraft = prepareFormDraftClear(
+        draftKeys[direction],
+        draftSessions[direction],
+      );
+      try {
+        const response = await orderFeeServiceAdjustOrderFeeFinanceTerms(
+          { orderId },
+          { orderId, rows: [...adjustments.values()] },
+          { skipErrorHandler: true },
+        );
+        if (!isWriteResponse(response))
+          throw new Error('未能确认汇率或税率保存结果，请刷新后核对');
+        clearSubmittedDraft();
+        if (
+          !mountedRef.current ||
+          currentOrderIdRef.current !== requestedOrderId
+        )
+          return;
+        clearDirty(direction);
+        message.success(`已调整 ${adjustments.size} 笔费用`);
+        try {
+          await (direction === RECEIVABLE
+            ? receivableActionRef
+            : payableActionRef
+          ).current?.reload();
+        } catch {
+          message.warning('费用已保存，列表刷新失败，请手动刷新');
+        }
+        onFeeSaved?.(response.feeContentVersion);
+      } catch (error) {
+        if (
+          !mountedRef.current ||
+          currentOrderIdRef.current !== requestedOrderId
+        )
+          return;
+        const requestError = (error ?? {}) as RequestError;
+        const reason =
+          requestError.data?.reason ?? requestError.response?.data?.reason;
+        message.error(
+          getRequestErrorStatus(requestError) === 409 &&
+            reason !== 'ORDER_FEE_FINANCE_RATE_INCONSISTENT'
+            ? '这个订单已经发生变动，请重新刷新。'
+            : getRequestErrorMessage(requestError, '调整费用失败，输入已保留'),
+        );
+      }
       return;
     }
 
@@ -1294,7 +1501,7 @@ export default function OrderFeeTableTabs({
     }
     const isReceivable = direction === RECEIVABLE;
 
-    return [
+    const columns: ProColumns<API.OrderFee>[] = [
       {
         title: '费用代码',
         dataIndex: 'feeCode',
@@ -1749,7 +1956,14 @@ export default function OrderFeeTableTabs({
         },
       },
       {
-        title: '汇率',
+        title:
+          financeTermsOnly && canOverrideFeeExchangeRate ? (
+            <Tooltip title="保存时，同方向同币种的有效费用将采用同一汇率">
+              <span>汇率</span>
+            </Tooltip>
+          ) : (
+            '汇率'
+          ),
         // 有权限时行内输入写入独立字段 exchangeRateOverride（列偏好经别名仍记为 exchangeRate），
         // 默认为空表示不覆盖；可编辑范围与税率列一致（新增行或未建账可编辑行）。
         dataIndex: canOverrideFeeExchangeRate
@@ -1758,11 +1972,8 @@ export default function OrderFeeTableTabs({
         // 宽度不随权限变化，有无改汇率权限的用户看到相同列宽与表格布局。
         width: 130,
         align: 'right',
-        editable: canOverrideFeeExchangeRate
-          ? (_, record) =>
-              isNewFeeRowKey(record.id) ||
-              (record.canEdit === true && record.hasActiveBill !== true)
-          : false,
+        editable: (_, record) =>
+          !feeTermsDisabledReason(record, 'exchangeRate', canUpdateFees),
         formItemProps: canOverrideFeeExchangeRate
           ? {
               rules: [
@@ -1820,7 +2031,14 @@ export default function OrderFeeTableTabs({
                 // 本币汇率固定为 1，不提供手工覆盖。
                 'aria-label': '手工汇率',
                 disabled: currency === baseCurrency,
-                placeholder: currency === baseCurrency ? '1' : placeholder,
+                title:
+                  currency === baseCurrency ? '本位币汇率固定为 1' : undefined,
+                placeholder:
+                  currency === baseCurrency
+                    ? '1'
+                    : resetting && loadFees
+                      ? '保存后恢复系统周汇率'
+                      : placeholder,
                 allowClear: false,
                 style: { textAlign: 'right' },
                 styles: { input: { textAlign: 'right' } },
@@ -1834,32 +2052,37 @@ export default function OrderFeeTableTabs({
                   }
                   setRowRateOverride(key, event.target.value);
                 },
-                suffix: canReset ? (
-                  <Tooltip
-                    title={resetting ? '撤销改回系统汇率' : '改回系统汇率'}
-                  >
-                    <UndoOutlined
-                      role="button"
-                      aria-label={
-                        resetting ? '撤销改回系统汇率' : '改回系统汇率'
-                      }
-                      aria-pressed={Boolean(resetting)}
-                      style={{
-                        color: resetting ? '#1677ff' : '#8c8c8c',
-                        cursor: 'pointer',
-                      }}
-                      onClick={() =>
-                        setRowRateReset(
-                          direction,
-                          form,
-                          key,
-                          !resetting,
-                          currency,
-                        )
-                      }
-                    />
-                  </Tooltip>
-                ) : undefined,
+                suffix:
+                  currency === baseCurrency ? (
+                    <Tooltip title="本位币汇率固定为 1">
+                      <LockOutlined aria-label="本位币汇率固定为 1" />
+                    </Tooltip>
+                  ) : canReset ? (
+                    <Tooltip
+                      title={resetting ? '撤销改回系统汇率' : '改回系统汇率'}
+                    >
+                      <UndoOutlined
+                        role="button"
+                        aria-label={
+                          resetting ? '撤销改回系统汇率' : '改回系统汇率'
+                        }
+                        aria-pressed={Boolean(resetting)}
+                        style={{
+                          color: resetting ? '#1677ff' : '#8c8c8c',
+                          cursor: 'pointer',
+                        }}
+                        onClick={() =>
+                          setRowRateReset(
+                            direction,
+                            form,
+                            key,
+                            !resetting,
+                            currency,
+                          )
+                        }
+                      />
+                    </Tooltip>
+                  ) : undefined,
               };
             }
           : undefined,
@@ -1883,7 +2106,8 @@ export default function OrderFeeTableTabs({
               </Space>
             );
           }
-          return (
+          const reason = feeTermsDisabledReason(record, 'exchangeRate');
+          const content = (
             <Space size={4}>
               <span>{trimDecimal(record.exchangeRate)}</span>
               {record.exchangeRateSource === 'MANUAL' && (
@@ -1893,6 +2117,13 @@ export default function OrderFeeTableTabs({
                 <Tag color="blue">系统</Tag>
               )}
             </Space>
+          );
+          return reason ? (
+            <Tooltip title={reason}>
+              <span>{content}</span>
+            </Tooltip>
+          ) : (
+            content
           );
         },
       },
@@ -1915,19 +2146,30 @@ export default function OrderFeeTableTabs({
         },
       },
       ...buildOptionalFeeColumns(feeBillTracking, rowPreviews, {
-        taxRateEditable: canEditFeeTaxRate,
+        taxRateDisabledReason: (row) => feeTermsDisabledReason(row, 'taxRate'),
         taxRateFieldProps: (form, { rowKey }) => ({
-          placeholder: '默认取目录税率',
+          'aria-label': '税率',
+          placeholder: financeTermsOnly ? '保留当前税率' : '默认取目录税率',
           allowClear: false,
           onFocus: (event: React.FocusEvent<HTMLInputElement>) => {
             event.currentTarget.select();
           },
           style: { textAlign: 'right' },
           styles: { input: { textAlign: 'right' } },
-          onChange: () => refreshAmountPreview(rowKey, form),
+          onChange: () => {
+            if (!financeTermsOnly) refreshAmountPreview(rowKey, form);
+          },
         }),
       }),
     ];
+    return financeTermsOnly
+      ? columns.map((column) =>
+          column.dataIndex === 'exchangeRateOverride' ||
+          column.dataIndex === 'taxRate'
+            ? column
+            : { ...column, editable: false },
+        )
+      : columns;
   };
 
   const sideRefsOf = (direction: number) =>
@@ -2028,6 +2270,17 @@ export default function OrderFeeTableTabs({
       ...draftRowsRef.current[direction].values(),
       ...items.map(toFeeFormRow),
     ];
+    const syncEditableKeys = (items: API.OrderFee[]) => {
+      const savedKeys = items.flatMap((fee) =>
+        fee.id &&
+        (financeTermsOnly
+          ? fee.version && !fee.hasActiveBill
+          : canUpdateFees && fee.canEdit === true)
+          ? [fee.id]
+          : [],
+      );
+      refs.setKeys([...draftRowsRef.current[direction].keys(), ...savedKeys]);
+    };
     // 删除后仅重绘该侧已采纳快照，不读远端，保留其他费用的版本和输入。
     if (localReloadRef.current.delete(direction)) {
       await Promise.resolve();
@@ -2036,36 +2289,30 @@ export default function OrderFeeTableTabs({
       const items = currentRows();
       refs.setAll(items);
       refs.setSummary(summarizeFees(items));
-      refs.setKeys([
-        ...draftRowsRef.current[direction].keys(),
-        ...items
-          .filter((fee) => fee.id && fee.canEdit === true)
-          .map((fee) => String(fee.id)),
-      ]);
+      syncEditableKeys(items);
       return { data: withDrafts(items), success: true };
     }
     const restored = restoredDrafts[direction];
     if (restored && !loadedDraftSides.current.has(direction)) {
       loadedDraftSides.current.add(direction);
-      draftRowsRef.current[direction] = new Map(restored.drafts);
+      draftRowsRef.current[direction] = new Map(
+        canCreateFees ? restored.drafts : [],
+      );
       requestKeyHoldersRef.current[direction].restore(restored.request);
       refs.latest.current = { orderId, items: restored.baseline };
       refs.setAll(restored.baseline);
       refs.setSummary(summarizeFees(restored.baseline));
-      refs.setKeys([
-        ...restored.drafts.map(([key]) => key),
-        ...restored.baseline
-          .filter((row) => row.id && row.canEdit)
-          .map((row) => String(row.id)),
-      ]);
+      syncEditableKeys(restored.baseline);
       markDirty(direction);
       return { data: withDrafts(restored.baseline), success: true };
     }
     try {
-      const res = await orderFeeServiceListFees({ orderId });
+      const fees = loadFees
+        ? await loadFees()
+        : unwrapList(await orderFeeServiceListFees({ orderId }));
       // 录入表只保留有效费用（费用无独立状态，服务端仅返回现存费用行）、
       // 最近请求结果与父级集合，笔数与金额消费同一有效集合。
-      const items = unwrapList(res).filter(
+      const items = fees.filter(
         (fee) => feeDirectionCode(fee.direction) === direction,
       );
       if (!isCurrentRequest()) {
@@ -2077,12 +2324,7 @@ export default function OrderFeeTableTabs({
       refs.setAll(items);
       refs.setSummary(summarizeFees(items));
       // 可编辑行常开编辑；新增行（草稿）保持编辑态。
-      refs.setKeys([
-        ...draftRowsRef.current[direction].keys(),
-        ...items
-          .filter((fee) => fee.id && fee.canEdit === true)
-          .map((fee) => fee.id as string),
-      ]);
+      syncEditableKeys(items);
       return { data: withDrafts(items), success: true };
     } catch {
       if (isCurrentRequest()) return { data: [], success: false };
@@ -2144,25 +2386,27 @@ export default function OrderFeeTableTabs({
         extra={
           <Space size={8} wrap>
             {renderColumnToolbar()}
-            {renderBulkToolbar(direction)}
-            <Button
-              danger
-              icon={<DeleteOutlined aria-hidden />}
-              disabled={
-                feeWritesDisabled ||
-                (!canDeleteFees &&
-                  selectedIds.some(
-                    (id) => !draftRowsRef.current[direction].has(String(id)),
-                  )) ||
-                selectedIds.length === 0 ||
-                saving[side]
-              }
-              onClick={() =>
-                setBulkActionContext({ direction, type: 'remove' })
-              }
-            >
-              删除
-            </Button>
+            {!financeTermsOnly && renderBulkToolbar(direction)}
+            {!financeTermsOnly && (
+              <Button
+                danger
+                icon={<DeleteOutlined aria-hidden />}
+                disabled={
+                  feeWritesDisabled ||
+                  (!canDeleteSavedFees &&
+                    selectedIds.some(
+                      (id) => !draftRowsRef.current[direction].has(String(id)),
+                    )) ||
+                  selectedIds.length === 0 ||
+                  saving[side]
+                }
+                onClick={() =>
+                  setBulkActionContext({ direction, type: 'remove' })
+                }
+              >
+                删除
+              </Button>
+            )}
             {canCreateFinanceBills && (
               <Button
                 key="bill"
@@ -2173,22 +2417,16 @@ export default function OrderFeeTableTabs({
                 生成账单（{selectedIds.length}）
               </Button>
             )}
-            <Tooltip
-              title={
-                canCreateFees && !canUpdateFees
-                  ? '整表保存需要费用修改权限，当前账号不能新增或保存费用'
-                  : undefined
-              }
-            >
+            {!financeTermsOnly && (
               <Button
                 key="add"
                 icon={<PlusOutlined />}
-                disabled={rowInputsLocked || !canCreateFees || saving[side]}
+                disabled={feeRowsLocked || !canCreateFees || saving[side]}
                 onClick={() => handleAddRow(direction)}
               >
                 新增{label}费用
               </Button>
-            </Tooltip>
+            )}
             <Button
               key="save"
               type="primary"
@@ -2279,7 +2517,11 @@ export default function OrderFeeTableTabs({
         onFinish={async (values) => {
           if (!bulkActionContext) return false;
           const { direction } = bulkActionContext;
-          if (savingRef.current[sideName(direction)] || feeWritesDisabled)
+          if (
+            savingRef.current[sideName(direction)] ||
+            feeWritesDisabled ||
+            !canUpdateFees
+          )
             return false;
           const rows = getSelectedRows(direction);
           const selectedIds =
@@ -2379,7 +2621,7 @@ export default function OrderFeeTableTabs({
             message.warning('勾选的费用已变化，请重新勾选后重试');
             return false;
           }
-          if (rows.length > 0 && !canDeleteFees) return false;
+          if (rows.length > 0 && !canDeleteSavedFees) return false;
           if (rejectUnavailableRows(rows, '批量删除', 'canDelete'))
             return false;
           const requestedOrderId = orderId;

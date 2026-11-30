@@ -57,13 +57,14 @@ export function useOrderFeeOptions(
   orderId: string | undefined,
   businessType: number | undefined,
   organizationId: string | undefined,
+  loadFeeOptions = true,
 ) {
   const queryEnabled = Boolean(orderId && businessType && organizationId);
   const feeOptionsQuery = useQuery({
     queryKey: [
       'orders',
       'fee-options',
-      { orderId, businessType, organizationId },
+      { orderId, businessType, organizationId, loadFeeOptions },
     ],
     enabled: queryEnabled,
     meta: { currencyDependent: true },
@@ -75,11 +76,11 @@ export function useOrderFeeOptions(
       try {
         const [orderRes, optionsRes] = await Promise.all([
           orderServiceGetOrder({ id: orderId }),
-          orderFeeServiceListFeeOptions({ orderId }),
+          loadFeeOptions ? orderFeeServiceListFeeOptions({ orderId }) : null,
         ]);
         // 请求层错误被全局处理器消费后会 resolve undefined：先转成明确
         // 业务错误，避免下方取 .data 抛 TypeError 文案直达用户。
-        if (!orderRes || !optionsRes) {
+        if (!orderRes || (loadFeeOptions && !optionsRes)) {
           throw new Error('加载费用信息失败，请稍后重试');
         }
         if (orderRes.data?.businessType !== businessType)
@@ -96,11 +97,11 @@ export function useOrderFeeOptions(
           );
         return {
           order: orderRes.data,
-          currencies: optionsRes.currencies ?? [],
-          settlementParties: optionsRes.settlementParties ?? [],
-          feeSettings: optionsRes.feeSettings ?? [],
-          billingUnits: optionsRes.billingUnits ?? [],
-          customerName: optionsRes.customerName || '',
+          currencies: optionsRes?.currencies ?? [],
+          settlementParties: optionsRes?.settlementParties ?? [],
+          feeSettings: optionsRes?.feeSettings ?? [],
+          billingUnits: optionsRes?.billingUnits ?? [],
+          customerName: optionsRes?.customerName || '',
         };
       } catch (error) {
         // 动态错误文案：包装 Error 抛出，由全局 onError 展示（与旧实现

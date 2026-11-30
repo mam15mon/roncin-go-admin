@@ -3,7 +3,10 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import FeeCorrectionCreate from './FeeCorrectionCreate';
 
-const api = vi.hoisted(() => ({ create: vi.fn() }));
+const api = vi.hoisted(() => ({ create: vi.fn(), canEditFeeTaxRate: false }));
+vi.mock('@/app/access', () => ({
+  useAccess: () => ({ canEditFeeTaxRate: api.canEditFeeTaxRate }),
+}));
 vi.mock('@/services/roncin/orderFeeService', () => ({
   orderFeeServiceCreateOrderFeeCorrection: api.create,
 }));
@@ -16,6 +19,7 @@ vi.mock('./FeeSupplementModal', () => ({
           ...initialRequest,
           direction: initialDirection,
           unitPrice: '800',
+          taxRateOverride: '0',
           reason: '客户优惠',
         })
       }
@@ -56,42 +60,47 @@ const props = {
 };
 beforeEach(() => {
   vi.clearAllMocks();
+  api.canEditFeeTaxRate = false;
   api.create.mockResolvedValue({
     success: true,
     data: { id: 'correction-new' },
   });
 });
 describe('费用更正申请入口', () => {
-  it('替代申请绑定原费用版本并保留原费名税率', async () => {
-    renderWithApp(<FeeCorrectionCreate {...props} canCreate={false} />);
-    fireEvent.click(screen.getByRole('button', { name: '申请费用补录' }));
-    fireEvent.mouseDown(await screen.findByLabelText('原费用'));
-    fireEvent.click(await screen.findByText(/应收 约定运费/));
-    fireEvent.click(screen.getByRole('button', { name: /确.*定/ }));
-    fireEvent.click(
-      await screen.findByRole('button', { name: '提交目标费用' }),
-    );
-    await waitFor(() => expect(api.create).toHaveBeenCalledOnce());
-    expect(api.create.mock.calls[0]).toEqual([
-      { orderId: 'o1' },
-      expect.objectContaining({
-        operation: 2,
-        sourceFeeId: 'fee-1',
-        sourceFeeExpectedVersion: '7',
-        reason: '客户优惠',
-        idempotencyKey: expect.any(String),
-        targetFee: expect.objectContaining({
-          direction: 1,
-          unitPrice: '800',
-          feeNameOverride: '约定运费',
-          taxRateOverride: '6',
-          taxInclusive: true,
+  it.each([true, false])(
+    '更正绑定原版本，税率专权为 %s 时校验零税率载荷',
+    async (allowed) => {
+      api.canEditFeeTaxRate = allowed;
+      renderWithApp(<FeeCorrectionCreate {...props} canCreate={false} />);
+      fireEvent.click(screen.getByRole('button', { name: '申请费用补录' }));
+      fireEvent.mouseDown(await screen.findByLabelText('原费用'));
+      fireEvent.click(await screen.findByText(/应收 约定运费/));
+      fireEvent.click(screen.getByRole('button', { name: /确.*定/ }));
+      fireEvent.click(
+        await screen.findByRole('button', { name: '提交目标费用' }),
+      );
+      await waitFor(() => expect(api.create).toHaveBeenCalledOnce());
+      expect(api.create.mock.calls[0]).toEqual([
+        { orderId: 'o1' },
+        expect.objectContaining({
+          operation: 2,
+          sourceFeeId: 'fee-1',
+          sourceFeeExpectedVersion: '7',
+          reason: '客户优惠',
+          idempotencyKey: expect.any(String),
+          targetFee: expect.objectContaining({
+            direction: 1,
+            unitPrice: '800',
+            feeNameOverride: '约定运费',
+            taxRateOverride: allowed ? '0' : undefined,
+            taxInclusive: true,
+          }),
         }),
-      }),
-    ]);
-    await waitFor(() => expect(props.onCreated).toHaveBeenCalledOnce());
-    await act(async () => {});
-  });
+      ]);
+      await waitFor(() => expect(props.onCreated).toHaveBeenCalledOnce());
+      await act(async () => {});
+    },
+  );
   it('作废仅提交原费用与原因，不伪造零金额目标', async () => {
     renderWithApp(<FeeCorrectionCreate {...props} canCreate={false} />);
     fireEvent.click(screen.getByRole('button', { name: '申请费用补录' }));
