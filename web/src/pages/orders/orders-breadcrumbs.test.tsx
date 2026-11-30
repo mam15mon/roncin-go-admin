@@ -5,7 +5,7 @@ import { App } from 'antd';
 import React, { type ReactElement } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { OrderBusinessType } from '@/enums.generated';
+import { AuthOrganizationKind, OrderBusinessType } from '@/enums.generated';
 import { orderFeeServiceListFeeOptions } from '@/services/roncin/orderFeeService';
 import { orderServiceGetOrder } from '@/services/roncin/orderService';
 import OrderDetailPage from './detail';
@@ -14,17 +14,6 @@ import OrderFeesPage from './fees';
 const mockPush = vi.fn();
 let mockParams = { kind: 'sea-export', id: 'ord-1' };
 
-vi.mock('@/app/access', () => ({
-  useAccess: () => ({
-    canOperateOrganization: () => true,
-    canOperateBusiness: true,
-    canOrder: () => true,
-    canCreateFee: () => true,
-    canEditFee: () => true,
-    canDeleteFee: () => true,
-  }),
-}));
-
 vi.mock('@/app/AppProvider', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/app/AppProvider')>()),
   useInitialState: () => ({
@@ -32,7 +21,15 @@ vi.mock('@/app/AppProvider', async (importOriginal) => ({
       currentUser: {
         id: 'user-1',
         displayName: '测试用户',
-        currentOrganization: { id: 'org-1', name: '总公司' },
+        currentOrganization: {
+          id: 'org-1',
+          name: '总公司',
+          kind: AuthOrganizationKind.ORGANIZATION_KIND_COMPANY,
+        },
+        permissionCapabilities: [
+          { key: 'business.order.se.read', dataScope: 'organization' },
+          { key: 'business.order.se.fee.read', dataScope: 'organization' },
+        ],
       },
     },
   }),
