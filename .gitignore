@@ -20,3 +20,5 @@ server/migrate
 server/bootstrap-admin
 server/internal/webassets/dist/*
 !server/internal/webassets/dist/.gitkeep
+
+/.ai/

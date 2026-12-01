@@ -1,13 +1,13 @@
 GOHOSTOS:=$(shell go env GOHOSTOS)
 GOPATH:=$(shell go env GOPATH)
 VERSION ?= $(shell git describe --tags --always)
-BUF_VERSION := 1.72.0
+BUF_VERSION := 1.75.0
 
 .PHONY: init buf-version
 # init env
 init:
 	go install github.com/google/wire/cmd/wire@latest
-	go install github.com/bufbuild/buf/cmd/buf@$(BUF_VERSION)
+	go install github.com/bufbuild/buf/cmd/buf@v$(BUF_VERSION)
 
 # 输出本地生成与 CI 共用的 Buf 版本
 buf-version:
