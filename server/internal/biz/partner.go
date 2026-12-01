@@ -590,7 +590,7 @@ func normalizePartnerProfile(input *PartnerProfile) (*PartnerProfile, error) {
 	if output.CountryCode != "CN" && (output.ProvinceCode != "" || output.CityCode != "" || output.DistrictCode != "") {
 		return nil, ErrPartnerInvalidArgument
 	}
-	if (output.CityCode != "" && output.ProvinceCode == "") || (output.DistrictCode != "" && output.CityCode == "") {
+	if output.ProvinceCode == "" && (output.CityCode != "" || output.DistrictCode != "") {
 		return nil, ErrPartnerInvalidArgument
 	}
 	customerTypes, err := normalizeUniqueValues(output.CustomerTypes, func(value PartnerCustomerType) bool { return value.Valid() })

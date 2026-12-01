@@ -34,6 +34,11 @@ import {
   PartnerCustomerType,
   PartnerRoleType,
 } from '@/enums.generated';
+import {
+  splitRegionPath,
+  toRegionPath,
+  useAdministrativeRegionTree,
+} from '@/features/master-data/administrative-regions';
 import { formatPersonnelLabel } from '@/features/personnel';
 import { history } from '@/router/history';
 import { adminServiceListUsers } from '@/services/roncin/adminService';
@@ -201,6 +206,10 @@ export default function PartnerDetailPage() {
 
   const isInvalidId = !isCreate && Boolean(rawId) && !hasValidUuid;
 
+  const isForeign =
+    roleType === PartnerRoleType.PARTNER_ROLE_TYPE_FOREIGN_AGENT;
+  const { byCode, isLoading: isRegionTreeLoading } =
+    useAdministrativeRegionTree(!isForeign && !isInvalidId);
   const isCustomer = roleType === PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER;
   const canReadSettlementRules =
     isCustomer && Boolean(access.canReadPartnerSettlementRules);
@@ -392,11 +401,6 @@ export default function PartnerDetailPage() {
       return { userId: item?.userId };
     };
 
-    const regionCodes: string[] = [];
-    if (profile.provinceCode) regionCodes.push(profile.provinceCode);
-    if (profile.cityCode) regionCodes.push(profile.cityCode);
-    if (profile.districtCode) regionCodes.push(profile.districtCode);
-
     // Aliases
     const loadedAliases = (p.aliases || [])
       .map((a) => a.aliasName || '')
@@ -414,9 +418,6 @@ export default function PartnerDetailPage() {
     }));
     setContacts(loadedContacts);
 
-    const isForeign =
-      roleType === PartnerRoleType.PARTNER_ROLE_TYPE_FOREIGN_AGENT;
-
     formRef.current?.setFieldsValue({
       code: p.code,
       legalName: p.legalName,
@@ -424,7 +425,7 @@ export default function PartnerDetailPage() {
         ? undefined
         : p.unifiedSocialCreditCode,
       isCasual: p.isCasual ?? false,
-      regionCodes: regionCodes.length > 0 ? regionCodes : undefined,
+      regionCodes: toRegionPath(profile),
       addressDetail: profile.addressDetail || p.registeredAddress,
       nameEn: profile.nameEn || (isForeign ? p.legalName : undefined),
       addressEn:
@@ -456,7 +457,14 @@ export default function PartnerDetailPage() {
       assignContact2User: findAssignment(7, 1).userId,
       assignDocUser: findAssignment(8).userId,
     });
-  }, [identity, partnerId, partnerDetailQuery.data, roleType, roleLabel]);
+  }, [
+    identity,
+    partnerId,
+    partnerDetailQuery.data,
+    roleType,
+    roleLabel,
+    isForeign,
+  ]);
 
   useEffect(() => {
     if (
@@ -588,17 +596,20 @@ export default function PartnerDetailPage() {
       if (!values || submittedGeneration !== identityGenerationRef.current)
         return;
 
+      if (!isForeign && isRegionTreeLoading && values.regionCodes?.length) {
+        message.warning('行政区划数据正在加载，请稍后再保存');
+        return false;
+      }
+
       setSaving(true);
       snapshotRef.current();
       const clearSubmittedDraft = prepareFormDraftClear(draftKey, draftSession);
 
-      const regionCodes: string[] = values.regionCodes || [];
-      const provinceCode = regionCodes[0] || '';
-      const cityCode = regionCodes[1] || '';
-      const districtCode = regionCodes[2] || '';
+      const { provinceCode, cityCode, districtCode } = splitRegionPath(
+        values.regionCodes,
+        byCode,
+      );
 
-      const isForeign =
-        roleType === PartnerRoleType.PARTNER_ROLE_TYPE_FOREIGN_AGENT;
       const isSupplier =
         roleType === PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER;
       const effectiveAddress = isForeign

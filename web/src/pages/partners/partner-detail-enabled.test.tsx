@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { PartnerRoleType } from '@/enums.generated';
 import { history } from '@/router/history';
+import { masterDataServiceListAdministrativeRegions } from '@/services/roncin/masterDataService';
 import {
   partnerServiceCreatePartner,
   partnerServiceGetPartner,
@@ -74,6 +75,9 @@ vi.mock('@/services/roncin/adminService', () => ({
 }));
 vi.mock('@/services/roncin/masterDataService', () => ({
   masterDataServiceListCurrencies: vi.fn().mockResolvedValue({ success: true }),
+  masterDataServiceListAdministrativeRegions: vi
+    .fn()
+    .mockResolvedValue({ success: true }),
 }));
 vi.mock('./components/ContactsSection', () => ({
   default: (p: { onChange: (v: { name: string }[]) => void }) => (
@@ -272,4 +276,67 @@ it('国外代理编辑多角色客商时省略未展示的共享资料', async (
   for (const field of ['nameEn', 'domesticAddress', 'customerTypes']) {
     expect(payload.profile).not.toHaveProperty(field);
   }
+  expect(masterDataServiceListAdministrativeRegions).not.toHaveBeenCalled();
+});
+
+it('回显天津直辖区后重新选择和平区，将区县编码保存为 districtCode', async () => {
+  const provinceCode = '120000000000';
+  const districtCode = '120101000000';
+  vi.mocked(masterDataServiceListAdministrativeRegions).mockResolvedValueOnce({
+    data: [
+      { code: provinceCode, name: '天津市', level: 1, enabled: true },
+      {
+        code: districtCode,
+        name: '和平区',
+        level: 3,
+        parentCode: provinceCode,
+        enabled: true,
+      },
+      {
+        code: '120102000000',
+        name: '河东区',
+        level: 3,
+        parentCode: provinceCode,
+        enabled: true,
+      },
+    ],
+  });
+  vi.mocked(partnerServiceGetPartner).mockResolvedValue({
+    data: {
+      id: ID,
+      legalName: '天津客户',
+      profile: { provinceCode, districtCode: '120102000000' },
+    },
+  });
+  vi.mocked(partnerServiceUpdatePartner).mockResolvedValue({
+    data: { id: ID },
+  });
+
+  renderPage(true);
+  const currentAddress = await screen.findByText('天津市 / 河东区');
+  expect(currentAddress).toBeVisible();
+  fireEvent.mouseDown(currentAddress);
+  fireEvent.click(await screen.findByText('和平区'));
+  expect(await screen.findByText('天津市 / 和平区')).toBeVisible();
+  await save();
+
+  expect(masterDataServiceListAdministrativeRegions).toHaveBeenCalledTimes(1);
+  expect(masterDataServiceListAdministrativeRegions).toHaveBeenCalledWith(
+    {},
+    { signal: expect.any(AbortSignal), skipErrorHandler: true },
+  );
+  await waitFor(() =>
+    expect(partnerServiceUpdatePartner).toHaveBeenCalledWith(
+      { id: ID },
+      expect.objectContaining({
+        profile: expect.objectContaining({
+          domesticAddress: expect.objectContaining({
+            provinceCode,
+            cityCode: '',
+            districtCode,
+          }),
+        }),
+      }),
+    ),
+  );
 });

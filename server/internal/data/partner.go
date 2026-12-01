@@ -7,7 +7,6 @@ import (
 
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
-	administrativeregionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/administrativeregion"
 	auditlogent "github.com/roncin/roncin-go-admin/server/internal/data/ent/auditlog"
 	membershipent "github.com/roncin/roncin-go-admin/server/internal/data/ent/membership"
 	partnerent "github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
@@ -680,32 +679,11 @@ func partnerBusinessTypesToStrings(values []biz.PartnerBusinessType) []string {
 }
 
 func validatePartnerProfileRegions(ctx context.Context, tx *ent.Tx, profile *biz.PartnerProfile) error {
-	if profile.CountryCode != "CN" || profile.ProvinceCode == "" {
+	if profile.CountryCode != "CN" {
 		return nil
 	}
-	province, err := tx.AdministrativeRegion.Query().Where(
-		administrativeregionent.CodeEQ(profile.ProvinceCode), administrativeregionent.LevelEQ(1), administrativeregionent.EnabledEQ(true),
-	).Only(ctx)
-	if err != nil {
-		return biz.ErrPartnerInvalidArgument
-	}
-	if profile.CityCode == "" {
-		return nil
-	}
-	city, err := tx.AdministrativeRegion.Query().Where(
-		administrativeregionent.CodeEQ(profile.CityCode), administrativeregionent.LevelEQ(2),
-		administrativeregionent.ParentCodeEQ(province.Code), administrativeregionent.EnabledEQ(true),
-	).Only(ctx)
-	if err != nil {
-		return biz.ErrPartnerInvalidArgument
-	}
-	if profile.DistrictCode == "" {
-		return nil
-	}
-	if _, err := tx.AdministrativeRegion.Query().Where(
-		administrativeregionent.CodeEQ(profile.DistrictCode), administrativeregionent.LevelEQ(3),
-		administrativeregionent.ParentCodeEQ(city.Code), administrativeregionent.EnabledEQ(true),
-	).Only(ctx); err != nil {
+	valid, err := validDomesticAddressRegions(ctx, tx, profile.ProvinceCode, profile.CityCode, profile.DistrictCode)
+	if err != nil || !valid {
 		return biz.ErrPartnerInvalidArgument
 	}
 	return nil

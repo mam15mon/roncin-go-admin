@@ -29,7 +29,7 @@ import {
   PartnerCustomerType,
   PartnerRoleType,
 } from '@/enums.generated';
-import { pcaCascaderOptions } from '@/utils/chinaDivision';
+import { useAdministrativeRegionTree } from '@/features/master-data/administrative-regions';
 import { matchesSearch } from '@/utils/search';
 
 const { Text } = Typography;
@@ -121,6 +121,9 @@ export default function BasicInfoSection({
   const isForeignAgent =
     roleType === PartnerRoleType.PARTNER_ROLE_TYPE_FOREIGN_AGENT ||
     roleLabel === '国外代理';
+  const { options: administrativeRegionOptions } = useAdministrativeRegionTree(
+    !isForeignAgent,
+  );
   const isSupplier =
     roleType === PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER ||
     roleLabel === '供应商';
@@ -250,7 +253,7 @@ export default function BasicInfoSection({
                   <Space.Compact style={{ width: '100%' }}>
                     <Form.Item name="regionCodes" noStyle>
                       <Cascader
-                        options={pcaCascaderOptions}
+                        options={administrativeRegionOptions}
                         placeholder="省 / 市 / 区"
                         style={{ width: 280 }}
                         allowClear

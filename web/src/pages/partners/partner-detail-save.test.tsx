@@ -69,6 +69,9 @@ vi.mock('@/services/roncin/adminService', () => ({
 }));
 vi.mock('@/services/roncin/masterDataService', () => ({
   masterDataServiceListCurrencies: vi.fn().mockResolvedValue({ success: true }),
+  masterDataServiceListAdministrativeRegions: vi
+    .fn()
+    .mockResolvedValue({ success: true }),
 }));
 vi.mock('./components/BasicInfoSection', () => ({
   default: (p: {

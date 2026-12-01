@@ -112,6 +112,9 @@ vi.mock('@/services/roncin/partnerService', () => ({
 
 vi.mock('@/services/roncin/masterDataService', () => ({
   masterDataServiceListCurrencies: vi.fn().mockResolvedValue({ success: true }),
+  masterDataServiceListAdministrativeRegions: vi
+    .fn()
+    .mockResolvedValue({ success: true }),
 }));
 
 describe('PartnerDetailPage', () => {

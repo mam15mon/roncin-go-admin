@@ -1,8 +1,15 @@
 import { ProForm } from '@ant-design/pro-components';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithClient } from '@root/tests/queryClientTestUtils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { PartnerRoleType } from '@/enums.generated';
 import BasicInfoSection from './BasicInfoSection';
+
+vi.mock('@/services/roncin/masterDataService', () => ({
+  masterDataServiceListAdministrativeRegions: vi
+    .fn()
+    .mockResolvedValue({ success: true }),
+}));
 
 const baseProps = {
   collapsed: false,
@@ -83,7 +90,7 @@ function expectCommissionStaffRequired(required: boolean) {
 describe('BasicInfoSection 责任人员分配矩阵', () => {
   it('客户档案三岗选填：不显示必填星号，空岗可直接提交', async () => {
     const onFinish = vi.fn();
-    render(
+    renderWithClient(
       <Host
         roleType={PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER}
         roleTypes={[PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER]}
@@ -105,7 +112,7 @@ describe('BasicInfoSection 责任人员分配矩阵', () => {
 
   it('客户档案补全三名责任人员后可提交', async () => {
     const onFinish = vi.fn();
-    render(
+    renderWithClient(
       <Host
         roleType={PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER}
         roleTypes={[PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER]}
@@ -126,7 +133,7 @@ describe('BasicInfoSection 责任人员分配矩阵', () => {
 
   it('供应商档案不要求提成责任人员', async () => {
     const onFinish = vi.fn();
-    render(
+    renderWithClient(
       <Host
         roleType={PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER}
         roleTypes={[PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER]}

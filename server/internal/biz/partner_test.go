@@ -286,9 +286,8 @@ func TestPartnerNormalizesProfileAndAssignments(t *testing.T) {
 		Code: "CUSTOMER", LegalName: "境内客户", UnifiedSocialCreditCode: "91310000MA1FL7A21Q",
 		Roles: []*PartnerRole{{Type: PartnerRoleCustomer, Enabled: true}},
 		Profile: &PartnerProfile{
-			NameEN: " ACME Logistics ", CountryCode: " cn ", ProvinceCode: "310000000000",
-			CityCode: "310100000000", DistrictCode: "310115000000",
-			CustomerTypes: []PartnerCustomerType{PartnerCustomerDirect},
+			NameEN: " ACME Logistics ", CountryCode: " cn ", ProvinceCode: "120000000000",
+			DistrictCode: "120101000000", CustomerTypes: []PartnerCustomerType{PartnerCustomerDirect},
 			BusinessTypes: []PartnerBusinessType{PartnerBusinessSE, PartnerBusinessAI},
 		},
 		Assignments: []*PartnerAssignment{{Role: PartnerAssignmentSales, UserID: userID, OrganizationID: organizationID}},
@@ -298,6 +297,9 @@ func TestPartnerNormalizesProfileAndAssignments(t *testing.T) {
 	}
 	if created.Profile == nil || created.Profile.NameEN != "ACME Logistics" || created.Profile.CountryCode != "CN" {
 		t.Fatalf("normalized profile = %#v", created.Profile)
+	}
+	if created.Profile.ProvinceCode != "120000000000" || created.Profile.CityCode != "" || created.Profile.DistrictCode != "120101000000" {
+		t.Fatalf("直辖市地址归一化错误: %#v", created.Profile)
 	}
 	if len(created.Assignments) != 2 || created.Assignments[0].Role != PartnerAssignmentSales || created.Assignments[1].Role != PartnerAssignmentCreator {
 		t.Fatalf("normalized assignments = %#v", created.Assignments)
@@ -316,6 +318,7 @@ func TestPartnerRejectsInvalidProfileAndAssignments(t *testing.T) {
 	invalidProfiles := []*PartnerProfile{
 		{CountryCode: "US", ProvinceCode: "310000000000"},
 		{CountryCode: "CN", CityCode: "310100000000"},
+		{CountryCode: "CN", DistrictCode: "120101000000"},
 		{CountryCode: "CN", ProvinceCode: "310000"},
 		{CountryCode: "CN", CustomerTypes: []PartnerCustomerType{PartnerCustomerDirect, PartnerCustomerDirect}},
 		{CountryCode: "CN", BusinessTypes: []PartnerBusinessType{"OCEAN"}},
