@@ -14,8 +14,7 @@ import {
   Tooltip,
   Typography,
 } from 'antd';
-import Decimal from 'decimal.js';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAccess } from '@/app/access';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
 import {
@@ -23,7 +22,6 @@ import {
   HintTip,
   QuickCreateSelectFooter,
 } from '@/components/ui';
-import { PartnerRoleType } from '@/enums.generated';
 import {
   BillDueSettings,
   BillTermsCreditWarnings,
@@ -38,10 +36,9 @@ import {
   SettlementAccountQuickCreateModal,
   settlementAccountLabel,
 } from '@/features/partners/settlement-account';
-import { partnerServiceGetPartner } from '@/services/roncin/partnerService';
 import {
+  settlementServiceGetBillCounterpartyCredit,
   settlementServiceListBillSettlementAccountUpdateCandidates,
-  settlementServiceListBills,
 } from '@/services/roncin/settlementService';
 import { ensureListResponse, unwrapList } from '@/utils/api';
 import { trimDecimal } from '@/utils/format';
@@ -133,67 +130,22 @@ export default function BillEditModal({
     queryKey: [
       'finance',
       'bill-edit-counterparty',
-      {
-        billId: requestIdentity,
-        settlementPartyId: editing?.settlementPartyId,
-        baseCurrency: editing?.baseCurrency,
-      },
+      { billId: requestIdentity, direction: editing?.direction },
     ],
-    enabled: Boolean(
-      requestIdentity && editing?.settlementPartyId && editing?.baseCurrency,
-    ),
-    meta: { errorMessage: '账单往来单位及待结算余额加载失败' },
+    enabled: Boolean(requestIdentity && editing?.direction === 'RECEIVABLE'),
+    meta: { errorMessage: '账单往来单位信用状态加载失败' },
     queryFn: async ({ signal }) => {
-      const settlementPartyId = editing?.settlementPartyId;
-      const baseCurrency = editing?.baseCurrency;
-      if (!settlementPartyId || !baseCurrency)
-        throw new Error('缺少账单结算单位或本位币');
-      const [partnerResponse, billsResponse] = await Promise.all([
-        partnerServiceGetPartner(
-          { id: settlementPartyId },
-          { signal, skipErrorHandler: true },
-        ),
-        settlementServiceListBills(
-          {
-            page: 1,
-            pageSize: 1,
-            settlementPartyId,
-            direction: 'RECEIVABLE',
-            onlyUnsettled: true,
-          },
-          { signal, skipErrorHandler: true },
-        ),
-      ]);
-      if (!partnerResponse?.data || partnerResponse.success === false)
-        throw new Error('账单往来单位加载失败');
-      ensureListResponse(billsResponse, '账单待结算余额加载失败');
-      const partner = partnerResponse.data;
-      const customerRule = (partner.roles ?? []).find(
-        (role) => role.type === PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER,
-      )?.settlementRule;
-      return {
-        isCasual: Boolean(partner.isCasual),
-        creditLimitAmount: customerRule?.creditLimitMinor
-          ? new Decimal(customerRule.creditLimitMinor).div(100).toString()
-          : undefined,
-        creditCurrency: customerRule?.creditCurrency,
-        unsettledBaseAmount: (
-          billsResponse.summary?.amountsByBaseCurrency ?? []
-        ).find((item) => item.baseCurrency === baseCurrency)
-          ?.unverifiedBaseAmount,
-      };
+      if (!requestIdentity) throw new Error('缺少账单标识');
+      const response = await settlementServiceGetBillCounterpartyCredit(
+        { id: requestIdentity },
+        { signal, skipErrorHandler: true },
+      );
+      if (!response?.data || response.success === false)
+        throw new Error('账单往来单位信用状态加载失败');
+      return response.data;
     },
   });
   const counterparty = counterpartyQuery.data;
-  const isCreditExceeded = useMemo(() => {
-    if (!counterparty?.creditLimitAmount || !counterparty.unsettledBaseAmount)
-      return false;
-    const limit = new Decimal(counterparty.creditLimitAmount);
-    return (
-      limit.isPositive() &&
-      new Decimal(counterparty.unsettledBaseAmount).greaterThan(limit)
-    );
-  }, [counterparty?.creditLimitAmount, counterparty?.unsettledBaseAmount]);
   const accountsQuery = useQuery({
     queryKey: ['finance', 'bill-edit-accounts', { billId: requestIdentity }],
     enabled: Boolean(requestIdentity),
@@ -333,13 +285,13 @@ export default function BillEditModal({
         )}
         <BillTermsCreditWarnings
           direction={editing?.direction}
-          isCasual={counterparty?.isCasual}
+          isCasual={Boolean(counterparty?.isCasual)}
           billDate={editing?.billDate}
           effectiveDueDate={effectiveDueDate}
           creditLimitAmount={counterparty?.creditLimitAmount}
           creditCurrency={counterparty?.creditCurrency}
-          currentUnsettledAmount={counterparty?.unsettledBaseAmount}
-          isCreditExceeded={isCreditExceeded}
+          currentUnsettledAmount={counterparty?.currentUnsettledAmount}
+          isCreditExceeded={Boolean(counterparty?.isCreditExceeded)}
           billAmount={editing?.totalAmount}
           billCurrency={editing?.currency}
         />

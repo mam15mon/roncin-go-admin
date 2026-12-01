@@ -6,7 +6,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import { Form } from 'antd';
+import { ConfigProvider, Form } from 'antd';
 import React, { useEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -17,7 +17,11 @@ import { FinanceBillFeeLockFact } from '@/enums.generated';
 import { initialBillDueSettings } from '@/features/finance/bill-creation';
 import type { BillFormValues } from './billConstants';
 
-const mocks = vi.hoisted(() => ({ accounts: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  accounts: vi.fn(),
+  counterpartyCredit: vi.fn(),
+  getPartner: vi.fn(),
+}));
 
 vi.mock('@/app/access', () => ({
   useAccess: () => ({
@@ -26,7 +30,14 @@ vi.mock('@/app/access', () => ({
   }),
 }));
 vi.mock('@/services/roncin/settlementService', () => ({
+  settlementServiceGetBillCounterpartyCredit: mocks.counterpartyCredit,
   settlementServiceListBillSettlementAccountUpdateCandidates: mocks.accounts,
+}));
+vi.mock('@/services/roncin/partnerService', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('@/services/roncin/partnerService')
+  >()),
+  partnerServiceGetPartner: mocks.getPartner,
 }));
 vi.mock('@/features/master-data/currencies', () => ({
   currencyOptionsQueryOptions: () => ({
@@ -44,11 +55,29 @@ vi.mock('@/features/master-data/currencies', () => ({
 
 import BillEditModal from './BillEditModal';
 
+beforeEach(() => {
+  window.history.replaceState({}, '', '/finance/bills');
+  mocks.accounts.mockReset();
+  mocks.counterpartyCredit.mockReset().mockResolvedValue({
+    success: true,
+    data: {
+      isCasual: false,
+      currentUnsettledAmount: '0.00',
+      isCreditExceeded: false,
+    },
+  });
+  mocks.getPartner.mockReset().mockResolvedValue({ success: false, code: 403 });
+});
+
 function render(ui: React.ReactElement) {
   const client = createTestQueryClient();
   return renderUI(ui, {
     wrapper: ({ children }) => (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      <QueryClientProvider client={client}>
+        <ConfigProvider theme={{ token: { motion: false } }}>
+          {children}
+        </ConfigProvider>
+      </QueryClientProvider>
     ),
   });
 }
@@ -111,11 +140,6 @@ describe('BillEditModal 结算账户候选', () => {
     expect(screen.queryByLabelText('创建日期')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('账单日期')).not.toBeInTheDocument();
     await waitFor(() => expect(mocks.accounts).toHaveBeenCalled());
-  });
-
-  beforeEach(() => {
-    window.history.replaceState({}, '', '/finance/bills');
-    mocks.accounts.mockReset();
   });
 
   it('按账单 ID 加载 update 候选，切换账单后不消费旧响应', async () => {
@@ -303,11 +327,6 @@ describe('BillEditModal 结算账户候选', () => {
 });
 
 describe('BillEditModal 受保护字段', () => {
-  beforeEach(() => {
-    window.history.replaceState({}, '', '/finance/bills');
-    mocks.accounts.mockReset();
-  });
-
   it('已有核销时置灰账期、账户与预计开票，且不改写原账户', async () => {
     mocks.accounts.mockResolvedValue({
       data: [
@@ -392,8 +411,72 @@ describe('BillEditModal 受保护字段', () => {
       />,
     );
     await waitFor(() => expect(mocks.accounts).toHaveBeenCalled());
+    expect(screen.getByText(/加权汇率 7.15（按明细汇总）/)).toBeInTheDocument();
+  });
+});
+
+describe('BillEditModal 往来信用预警', () => {
+  it('无往来单位档案读取权限时仍展示应收超额和散客现结预警', async () => {
+    mocks.accounts.mockResolvedValue({ data: [] });
+    mocks.counterpartyCredit.mockResolvedValue({
+      success: true,
+      data: {
+        isCasual: true,
+        creditLimitAmount: '100.00',
+        creditCurrency: 'CNY',
+        currentUnsettledAmount: '125.00',
+        isCreditExceeded: true,
+      },
+    });
+    render(
+      <EditHarness
+        editing={{
+          id: 'bill-receivable',
+          direction: 'RECEIVABLE',
+          settlementPartyId: 'partner-1',
+          baseCurrency: 'CNY',
+          billDate: '2026-11-18',
+          paymentTermsDays: 10,
+        }}
+      />,
+    );
+
     expect(
-      screen.getByText(/加权汇率 7.15（按明细汇总）/),
-    ).toBeInTheDocument();
+      await screen.findByText(/该客户为单次合作散客，建议现结/),
+    ).toHaveTextContent('当前到期日为 2026-11-28（账单日后 10 天）');
+    const creditWarning = screen.getByText(
+      /125\.00 已超出约定信用额度 100\.00 CNY/,
+    );
+    await waitFor(() => expect(creditWarning).toBeVisible());
+    expect(screen.getAllByRole('alert')).toHaveLength(2);
+    expect(
+      screen.getAllByRole('img', { name: 'exclamation-circle' }),
+    ).toHaveLength(2);
+    expect(mocks.counterpartyCredit).toHaveBeenCalledWith(
+      { id: 'bill-receivable' },
+      expect.objectContaining({
+        signal: expect.any(AbortSignal),
+        skipErrorHandler: true,
+      }),
+    );
+    expect(mocks.getPartner).not.toHaveBeenCalled();
+  });
+
+  it('应付账单跳过往来信用查询且不展示超额预警', async () => {
+    mocks.accounts.mockResolvedValue({ data: [] });
+    render(
+      <EditHarness
+        editing={{
+          id: 'bill-payable',
+          direction: 'PAYABLE',
+          settlementPartyId: 'partner-1',
+          baseCurrency: 'CNY',
+        }}
+      />,
+    );
+
+    await waitFor(() => expect(mocks.accounts).toHaveBeenCalled());
+    expect(mocks.counterpartyCredit).not.toHaveBeenCalled();
+    expect(screen.queryByText(/已超出约定信用额度/)).not.toBeInTheDocument();
   });
 });
