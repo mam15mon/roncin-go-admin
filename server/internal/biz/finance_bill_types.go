@@ -352,6 +352,7 @@ type FinanceBillBatchWrite struct {
 type FinanceBillRepo interface {
 	List(ctx context.Context, organizationIDs []uuid.UUID, filter FinanceBillFilter) (*FinanceBillListResult, error)
 	Get(ctx context.Context, organizationIDs []uuid.UUID, id uuid.UUID) (*FinanceBill, error)
+	GetBillCounterpartyCredit(ctx context.Context, organizationIDs []uuid.UUID, billID uuid.UUID) (*FinanceBillCounterpartyCredit, error)
 	GetByIdempotencyKey(ctx context.Context, organizationID uuid.UUID, idempotencyKey string) (*FinanceBill, error)
 	GetBatchByIdempotencyKey(ctx context.Context, organizationID uuid.UUID, idempotencyKey string) (*FinanceBillBatch, error)
 	GetBatch(ctx context.Context, organizationIDs []uuid.UUID, batchID uuid.UUID) (*FinanceBillBatch, error)
@@ -378,13 +379,22 @@ type FinanceBillRepo interface {
 	// GetPartnerUnsettledReceivableBaseAmount 返回指定往来户在组织内应收账单的折本币未核销总额
 	// （总额 - 有效核销 - 有效对冲，负值钳零），口径与列表汇总的 unverified_base_amount 一致。
 	GetPartnerUnsettledReceivableBaseAmount(ctx context.Context, organizationID, partnerID uuid.UUID) (decimal.Decimal, error)
-	// GetPartnerCreditSummaries 批量返回往来户的默认账期、信用额度（客户角色激活规则）与折本币未核销应收总额。
-	// 未配置客户角色激活规则的往来户同样返回余额，但额度为空，超额判定恒为否。
+	// GetPartnerCreditSummaries 批量返回往来户的默认账期、信用额度与折本币未核销应收总额。
+	// 散客及无客户收款约定的往来户仅返回余额，超额判定恒为否。
 	GetPartnerCreditSummaries(ctx context.Context, organizationID uuid.UUID, partnerIDs []uuid.UUID) (map[uuid.UUID]*PartnerCreditSummary, error)
 }
 
-// PartnerCreditSummary 是信用额度判定的输入真相：额度来自客户角色激活结算规则，
-// 未核销余额复用账单未核销折本币口径；多个激活规则取最大额度与最大账期（不收窄商业弹性）。
+// FinanceBillCounterpartyCredit 表示账单往来单位的散客标识及公司本币信用信息。
+type FinanceBillCounterpartyCredit struct {
+	IsCasual               bool
+	CreditLimitAmount      *decimal.Decimal
+	CreditCurrency         *string
+	CurrentUnsettledAmount decimal.Decimal
+	IsCreditExceeded       bool
+}
+
+// PartnerCreditSummary 的账期与额度来自正式客户角色唯一的收款约定。
+// 散客仅汇总折本币未核销应收余额，转正后才应用其收款约定。
 type PartnerCreditSummary struct {
 	PartnerID               uuid.UUID
 	DefaultPaymentTermsDays *int
@@ -394,7 +404,7 @@ type PartnerCreditSummary struct {
 }
 
 // PartnerCreditExceeded 判定往来户是否超额：仅当设置了大于 0 的信用额度且
-// 未核销本币总额严格大于额度时成立；未设额度与散客（不配置额度）不触发。
+// 未核销本币总额严格大于额度时成立；未设额度与散客（不启用额度）不触发。
 func PartnerCreditExceeded(summary *PartnerCreditSummary) bool {
 	if summary == nil || summary.CreditLimitBase == nil || !summary.CreditLimitBase.IsPositive() {
 		return false

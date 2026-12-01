@@ -197,14 +197,71 @@ func (r *financeBillRepo) GetPartnerCreditSummaries(ctx context.Context, organiz
 	return partnerCreditSummaries(ctx, client, organizationID, partnerIDs)
 }
 
+func (r *financeBillRepo) GetBillCounterpartyCredit(ctx context.Context, organizationIDs []uuid.UUID, billID uuid.UUID) (*biz.FinanceBillCounterpartyCredit, error) {
+	result := &biz.FinanceBillCounterpartyCredit{CurrentUnsettledAmount: decimal.Zero}
+	// 散客标识、收款约定与未核销余额使用同一快照，避免并发转正或核销造成口径冲突。
+	err := r.data.withReadSnapshot(ctx, func(readCtx context.Context) error {
+		client, err := r.data.client(readCtx)
+		if err != nil {
+			return err
+		}
+		bill, err := client.FinanceBill.Query().
+			Where(financebillent.IDEQ(billID), financeBillOrganizationScopePredicate(organizationIDs)).
+			Select(financebillent.FieldID, financebillent.FieldOrganizationID, financebillent.FieldDirection, financebillent.FieldSettlementPartyID).
+			Only(readCtx)
+		if err != nil {
+			return mapEntError(err, biz.ErrFinanceBillNotFound, nil)
+		}
+		partner, err := client.Partner.Query().
+			Where(partnerent.IDEQ(bill.SettlementPartyID), partnerent.OrganizationIDEQ(bill.OrganizationID)).
+			Select(partnerent.FieldIsCasual).
+			Only(readCtx)
+		if err != nil && !ent.IsNotFound(err) {
+			return err
+		}
+		if partner != nil {
+			result.IsCasual = partner.IsCasual
+		}
+		if bill.Direction != financebillent.DirectionRECEIVABLE {
+			return nil
+		}
+		summaries, err := partnerCreditSummaries(readCtx, client, bill.OrganizationID, []uuid.UUID{bill.SettlementPartyID})
+		if err != nil {
+			return err
+		}
+		summary := summaries[bill.SettlementPartyID]
+		result.CreditLimitAmount = summary.CreditLimitBase
+		result.CreditCurrency = summary.CreditCurrency
+		result.CurrentUnsettledAmount = summary.UnsettledReceivableBase
+		result.IsCreditExceeded = biz.PartnerCreditExceeded(summary)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
 // unsettledReceivablePartyRow 是按结算单位聚合的应收折本币毛额行。
 type unsettledReceivablePartyRow struct {
 	SettlementPartyID uuid.UUID `json:"settlement_party_id"`
 	BaseAmount        string    `json:"base_amount"`
 }
 
+func creditSummaryBaseCurrency(ctx context.Context, client *ent.Client, organizationID uuid.UUID) (string, error) {
+	if transaction, ok := transactionFromContext(ctx); !ok || !transaction.readSnapshot {
+		return partnerCreditBaseCurrency(ctx, client, organizationID)
+	}
+	// 只读快照已保证读到的公司本币一致，并且不允许使用 FOR SHARE。
+	organization, err := client.Organization.Get(ctx, organizationID)
+	if err != nil {
+		return "", err
+	}
+	return resolveOrganizationBaseCurrency(ctx, client.Organization, organization)
+}
+
 // partnerCreditSummaries 汇总客户信用额度判定数据：
-//   - 额度与默认账期来自客户角色唯一的收款约定；
+//   - 额度与默认账期来自正式客户角色唯一的收款约定，散客仅汇总未核销应收余额；
 //   - 未核销应收总额复用未结清口径（billUnsettledPredicate，带符号：总额 - 有效核销 - 有效对冲，
 //     负数更正账单的负余额参与抵减），折本币后汇总；汇总结果为负时按零计（信用占用不为负）。
 func partnerCreditSummaries(ctx context.Context, client *ent.Client, organizationID uuid.UUID, partnerIDs []uuid.UUID) (map[uuid.UUID]*biz.PartnerCreditSummary, error) {
@@ -215,7 +272,7 @@ func partnerCreditSummaries(ctx context.Context, client *ent.Client, organizatio
 		Where(
 			partnersettlementruleent.HasPartnerRoleWith(
 				partnerroleent.RoleTypeEQ(partnerroleent.RoleTypeCustomer),
-				partnerroleent.HasPartnerWith(partnerent.OrganizationIDEQ(organizationID), partnerent.IDIn(partnerIDs...)),
+				partnerroleent.HasPartnerWith(partnerent.OrganizationIDEQ(organizationID), partnerent.IDIn(partnerIDs...), partnerent.IsCasualEQ(false)),
 			),
 		).
 		WithPartnerRole(func(query *ent.PartnerRoleQuery) {
@@ -234,7 +291,7 @@ func partnerCreditSummaries(ctx context.Context, client *ent.Client, organizatio
 	for _, item := range ruleItems {
 		if item.CreditLimitMinor != nil && *item.CreditLimitMinor > 0 {
 			if baseCurrency == "" {
-				baseCurrency, err = partnerCreditBaseCurrency(ctx, client, organizationID)
+				baseCurrency, err = creditSummaryBaseCurrency(ctx, client, organizationID)
 				if err != nil {
 					return nil, err
 				}

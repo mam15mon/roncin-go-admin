@@ -54,6 +54,10 @@ service SettlementService {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.bill.read" scope: DATA_SCOPE_ORGANIZATION};
     option (google.api.http) = {get: "/api/v1/finance/bills/{id}"};
   }
+  rpc GetBillCounterpartyCredit(GetBillCounterpartyCreditRequest) returns (GetBillCounterpartyCreditResponse) {
+    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.bill.read" scope: DATA_SCOPE_ORGANIZATION};
+    option (google.api.http) = {get: "/api/v1/finance/bills/{id}/counterparty-credit"};
+  }
 
   rpc PreviewBillBatch(PreviewBillBatchRequest) returns (PreviewBillBatchResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.finance.bill.create" scope: DATA_SCOPE_ORGANIZATION};
@@ -416,6 +420,10 @@ message ListBillCreationCandidatesRequest { string organization_id = 1 [(google.
 message ListBillCreationCandidatesResponse { bool success = 1; int32 code = 2; string message = 3; repeated FeeLedgerItem data = 4; int64 total = 5; string trace_id = 6; }
 
 message GetBillRequest {
+  string id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message GetBillCounterpartyCreditRequest {
   string id = 1 [(google.api.field_behavior) = REQUIRED];
 }
 
@@ -863,6 +871,22 @@ message GetBillResponse {
   int32 code = 2;
   string message = 3;
   FinanceBill data = 4;
+  string trace_id = 5;
+}
+
+message FinanceBillCounterpartyCredit {
+  bool is_casual = 1;
+  optional string credit_limit_amount = 2;
+  optional string credit_currency = 3;
+  string current_unsettled_amount = 4;
+  bool is_credit_exceeded = 5;
+}
+
+message GetBillCounterpartyCreditResponse {
+  bool success = 1;
+  int32 code = 2;
+  string message = 3;
+  FinanceBillCounterpartyCredit data = 4;
   string trace_id = 5;
 }
 

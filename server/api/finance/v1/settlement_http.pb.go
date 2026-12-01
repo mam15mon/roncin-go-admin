@@ -33,6 +33,7 @@ const OperationSettlementServiceDeleteNetting = "/finance.v1.SettlementService/D
 const OperationSettlementServiceDeleteVerification = "/finance.v1.SettlementService/DeleteVerification"
 const OperationSettlementServiceExportCommissionApplications = "/finance.v1.SettlementService/ExportCommissionApplications"
 const OperationSettlementServiceGetBill = "/finance.v1.SettlementService/GetBill"
+const OperationSettlementServiceGetBillCounterpartyCredit = "/finance.v1.SettlementService/GetBillCounterpartyCredit"
 const OperationSettlementServiceGetCommissionApplication = "/finance.v1.SettlementService/GetCommissionApplication"
 const OperationSettlementServiceGetCreditLimitControlPolicy = "/finance.v1.SettlementService/GetCreditLimitControlPolicy"
 const OperationSettlementServiceGetEmployeeCommissionEstimate = "/finance.v1.SettlementService/GetEmployeeCommissionEstimate"
@@ -98,6 +99,7 @@ type SettlementServiceHTTPServer interface {
 	DeleteVerification(context.Context, *DeleteVerificationRequest) (*DeleteVerificationResponse, error)
 	ExportCommissionApplications(context.Context, *ExportCommissionApplicationsRequest) (*ExportCommissionApplicationsResponse, error)
 	GetBill(context.Context, *GetBillRequest) (*GetBillResponse, error)
+	GetBillCounterpartyCredit(context.Context, *GetBillCounterpartyCreditRequest) (*GetBillCounterpartyCreditResponse, error)
 	// GetCommissionApplication GetCommissionApplication 单张申请详情：申请头审计字段与明细快照下钻。
 	GetCommissionApplication(context.Context, *GetCommissionApplicationRequest) (*GetCommissionApplicationResponse, error)
 	// GetCreditLimitControlPolicy GetCreditLimitControlPolicy 获取往来单位信用额度管控策略。
@@ -162,6 +164,7 @@ func RegisterSettlementServiceHTTPServer(s *http.Server, srv SettlementServiceHT
 	r.Handle("GET", "/api/v1/finance/bill-settlement-account-candidates", _SettlementService_ListBillSettlementAccountCandidates0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/bill-settlement-account-update-candidates", _SettlementService_ListBillSettlementAccountUpdateCandidates0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/finance/bills/{id}", _SettlementService_GetBill0_HTTP_Handler(srv))
+	r.Handle("GET", "/api/v1/finance/bills/{id}/counterparty-credit", _SettlementService_GetBillCounterpartyCredit0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/bill-batches/preview", _SettlementService_PreviewBillBatch0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/finance/bill-batches", _SettlementService_CreateBillBatch0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/finance/bills/{id}", _SettlementService_UpdateBill0_HTTP_Handler(srv))
@@ -383,6 +386,28 @@ func _SettlementService_GetBill0_HTTP_Handler(srv SettlementServiceHTTPServer) f
 			return err
 		}
 		reply := out.(*GetBillResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _SettlementService_GetBillCounterpartyCredit0_HTTP_Handler(srv SettlementServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetBillCounterpartyCreditRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSettlementServiceGetBillCounterpartyCredit)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetBillCounterpartyCredit(ctx, req.(*GetBillCounterpartyCreditRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GetBillCounterpartyCreditResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1349,6 +1374,7 @@ type SettlementServiceHTTPClient interface {
 	DeleteVerification(ctx context.Context, req *DeleteVerificationRequest, opts ...http.CallOption) (rsp *DeleteVerificationResponse, err error)
 	ExportCommissionApplications(ctx context.Context, req *ExportCommissionApplicationsRequest, opts ...http.CallOption) (rsp *ExportCommissionApplicationsResponse, err error)
 	GetBill(ctx context.Context, req *GetBillRequest, opts ...http.CallOption) (rsp *GetBillResponse, err error)
+	GetBillCounterpartyCredit(ctx context.Context, req *GetBillCounterpartyCreditRequest, opts ...http.CallOption) (rsp *GetBillCounterpartyCreditResponse, err error)
 	// GetCommissionApplication GetCommissionApplication 单张申请详情：申请头审计字段与明细快照下钻。
 	GetCommissionApplication(ctx context.Context, req *GetCommissionApplicationRequest, opts ...http.CallOption) (rsp *GetCommissionApplicationResponse, err error)
 	// GetCreditLimitControlPolicy GetCreditLimitControlPolicy 获取往来单位信用额度管控策略。
@@ -1674,6 +1700,22 @@ func (c *SettlementServiceHTTPClientImpl) GetBill(ctx context.Context, in *GetBi
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationSettlementServiceGetBill),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *SettlementServiceHTTPClientImpl) GetBillCounterpartyCredit(ctx context.Context, in *GetBillCounterpartyCreditRequest, opts ...http.CallOption) (*GetBillCounterpartyCreditResponse, error) {
+	var out GetBillCounterpartyCreditResponse
+	pattern := "/api/v1/finance/bills/{id}/counterparty-credit"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationSettlementServiceGetBillCounterpartyCredit),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)

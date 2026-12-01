@@ -135,6 +135,23 @@ export async function settlementServiceDeleteBill(
   });
 }
 
+/** 此处后端没有提供注释 GET /api/v1/finance/bills/${param0}/counterparty-credit */
+export async function settlementServiceGetBillCounterpartyCredit(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.SettlementServiceGetBillCounterpartyCreditParams,
+  options?: { [key: string]: any }
+) {
+  const { id: param0, ...queryParams } = params;
+  return request<API.GetBillCounterpartyCreditResponse>(
+    `/api/v1/finance/bills/${param0}/counterparty-credit`,
+    {
+      method: "GET",
+      params: { ...queryParams },
+      ...(options || {}),
+    }
+  );
+}
+
 /** ListBillFeeCandidates 返回可加入指定账单的未建账费用：同公司、同收付方向、同币种与本币、同结算单位，
  服务端关键字（费用代码、费用名称、订单号）过滤并分页。 GET /api/v1/finance/bills/${param0}/fee-candidates */
 export async function settlementServiceListBillFeeCandidates(

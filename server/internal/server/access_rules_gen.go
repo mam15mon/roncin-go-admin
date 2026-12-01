@@ -119,6 +119,7 @@ var operationAccessRules = map[string]accessRule{
 	"/finance.v1.SettlementService/DeleteVerification":                                          {mode: accessModePermission, permission: "system.finance.verification.delete", scope: biz.DataScopeOrganization},
 	"/finance.v1.SettlementService/ExportCommissionApplications":                                {mode: accessModePermission, permission: "system.finance.commission.export", scope: biz.DataScopeOrganization},
 	"/finance.v1.SettlementService/GetBill":                                                     {mode: accessModePermission, permission: "system.finance.bill.read", scope: biz.DataScopeOrganization},
+	"/finance.v1.SettlementService/GetBillCounterpartyCredit":                                   {mode: accessModePermission, permission: "system.finance.bill.read", scope: biz.DataScopeOrganization},
 	"/finance.v1.SettlementService/GetCommissionApplication":                                    {mode: accessModePermission, permission: "system.finance.commission.read", scope: biz.DataScopeOrganization},
 	"/finance.v1.SettlementService/GetCreditLimitControlPolicy":                                 {mode: accessModePermission, permission: "system.finance.bill.read", scope: biz.DataScopeOrganization},
 	"/finance.v1.SettlementService/GetEmployeeCommissionEstimate":                               {mode: accessModePermission, permission: "system.finance.commission.read", scope: biz.DataScopeOrganization},

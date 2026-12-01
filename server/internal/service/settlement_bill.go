@@ -206,6 +206,28 @@ func (s *SettlementService) GetBill(ctx context.Context, request *v1.GetBillRequ
 	return ok(ctx, &v1.GetBillResponse{Data: converted}), nil
 }
 
+func (s *SettlementService) GetBillCounterpartyCredit(ctx context.Context, request *v1.GetBillCounterpartyCreditRequest) (*v1.GetBillCounterpartyCreditResponse, error) {
+	principal, id, err := financePrincipalAndID(ctx, request.GetId())
+	if err != nil {
+		return nil, err
+	}
+	organizationIDs, err := organizationIDsForPermission(principal, access.FinanceBillRead, false)
+	if err != nil {
+		return nil, err
+	}
+	result, err := s.billUsecase.GetCounterpartyCredit(ctx, organizationIDs, id)
+	if err != nil {
+		return nil, err
+	}
+	return ok(ctx, &v1.GetBillCounterpartyCreditResponse{Data: &v1.FinanceBillCounterpartyCredit{
+		IsCasual:               result.IsCasual,
+		CreditLimitAmount:      financeDecimalPointer(result.CreditLimitAmount, 2),
+		CreditCurrency:         result.CreditCurrency,
+		CurrentUnsettledAmount: result.CurrentUnsettledAmount.StringFixed(2),
+		IsCreditExceeded:       result.IsCreditExceeded,
+	}}), nil
+}
+
 func (s *SettlementService) PreviewBillBatch(ctx context.Context, request *v1.PreviewBillBatchRequest) (*v1.PreviewBillBatchResponse, error) {
 	principal, principalErr := biz.RequirePrincipal(ctx)
 	if principalErr != nil {

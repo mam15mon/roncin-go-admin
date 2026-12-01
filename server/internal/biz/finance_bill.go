@@ -96,6 +96,13 @@ func (uc *FinanceBillUsecase) Get(ctx context.Context, organizationIDs []uuid.UU
 	return uc.repo.Get(ctx, organizationIDs, id)
 }
 
+func (uc *FinanceBillUsecase) GetCounterpartyCredit(ctx context.Context, organizationIDs []uuid.UUID, id uuid.UUID) (*FinanceBillCounterpartyCredit, error) {
+	if !validFinanceBillOrganizationIDs(organizationIDs) || id == uuid.Nil {
+		return nil, ErrFinanceBillInvalidArgument
+	}
+	return uc.repo.GetBillCounterpartyCredit(ctx, organizationIDs, id)
+}
+
 func (uc *FinanceBillUsecase) ListCreationCandidates(ctx context.Context, organizationID uuid.UUID, filter FinanceBillCreationCandidateFilter) (*FinanceBillCreationCandidateResult, error) {
 	filter.Keyword = strings.TrimSpace(filter.Keyword)
 	if organizationID == uuid.Nil || !ValidListPagination(filter.Page, filter.PageSize) || utf8.RuneCountInString(filter.Keyword) > 100 || (filter.Direction != "" && filter.Direction != OrderFeeReceivable && filter.Direction != OrderFeePayable) {

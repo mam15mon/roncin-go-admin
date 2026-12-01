@@ -2872,6 +2872,14 @@ declare namespace API {
     totalBaseAmount?: string;
   };
 
+  type FinanceBillCounterpartyCredit = {
+    isCasual?: boolean;
+    creditLimitAmount?: string;
+    creditCurrency?: string;
+    currentUnsettledAmount?: string;
+    isCreditExceeded?: boolean;
+  };
+
   type FinanceBillLine = {
     id?: string;
     orderFeeId?: string;
@@ -3458,6 +3466,14 @@ declare namespace API {
     code?: number;
     message?: string;
     data?: BackgroundTask;
+    traceId?: string;
+  };
+
+  type GetBillCounterpartyCreditResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    data?: FinanceBillCounterpartyCredit;
     traceId?: string;
   };
 
@@ -8389,6 +8405,10 @@ declare namespace API {
     status?: number;
     applicationMonth?: string;
     organizationId?: string;
+  };
+
+  type SettlementServiceGetBillCounterpartyCreditParams = {
+    id: string;
   };
 
   type SettlementServiceGetBillParams = {

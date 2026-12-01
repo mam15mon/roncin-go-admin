@@ -28,6 +28,7 @@ const (
 	SettlementService_ListBillSettlementAccountCandidates_FullMethodName       = "/finance.v1.SettlementService/ListBillSettlementAccountCandidates"
 	SettlementService_ListBillSettlementAccountUpdateCandidates_FullMethodName = "/finance.v1.SettlementService/ListBillSettlementAccountUpdateCandidates"
 	SettlementService_GetBill_FullMethodName                                   = "/finance.v1.SettlementService/GetBill"
+	SettlementService_GetBillCounterpartyCredit_FullMethodName                 = "/finance.v1.SettlementService/GetBillCounterpartyCredit"
 	SettlementService_PreviewBillBatch_FullMethodName                          = "/finance.v1.SettlementService/PreviewBillBatch"
 	SettlementService_CreateBillBatch_FullMethodName                           = "/finance.v1.SettlementService/CreateBillBatch"
 	SettlementService_UpdateBill_FullMethodName                                = "/finance.v1.SettlementService/UpdateBill"
@@ -94,6 +95,7 @@ type SettlementServiceClient interface {
 	ListBillSettlementAccountCandidates(ctx context.Context, in *ListBillSettlementAccountCandidatesRequest, opts ...grpc.CallOption) (*ListBillSettlementAccountCandidatesResponse, error)
 	ListBillSettlementAccountUpdateCandidates(ctx context.Context, in *ListBillSettlementAccountUpdateCandidatesRequest, opts ...grpc.CallOption) (*ListBillSettlementAccountUpdateCandidatesResponse, error)
 	GetBill(ctx context.Context, in *GetBillRequest, opts ...grpc.CallOption) (*GetBillResponse, error)
+	GetBillCounterpartyCredit(ctx context.Context, in *GetBillCounterpartyCreditRequest, opts ...grpc.CallOption) (*GetBillCounterpartyCreditResponse, error)
 	PreviewBillBatch(ctx context.Context, in *PreviewBillBatchRequest, opts ...grpc.CallOption) (*PreviewBillBatchResponse, error)
 	CreateBillBatch(ctx context.Context, in *CreateBillBatchRequest, opts ...grpc.CallOption) (*CreateBillBatchResponse, error)
 	UpdateBill(ctx context.Context, in *UpdateBillRequest, opts ...grpc.CallOption) (*UpdateBillResponse, error)
@@ -251,6 +253,16 @@ func (c *settlementServiceClient) GetBill(ctx context.Context, in *GetBillReques
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetBillResponse)
 	err := c.cc.Invoke(ctx, SettlementService_GetBill_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *settlementServiceClient) GetBillCounterpartyCredit(ctx context.Context, in *GetBillCounterpartyCreditRequest, opts ...grpc.CallOption) (*GetBillCounterpartyCreditResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetBillCounterpartyCreditResponse)
+	err := c.cc.Invoke(ctx, SettlementService_GetBillCounterpartyCredit_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -735,6 +747,7 @@ type SettlementServiceServer interface {
 	ListBillSettlementAccountCandidates(context.Context, *ListBillSettlementAccountCandidatesRequest) (*ListBillSettlementAccountCandidatesResponse, error)
 	ListBillSettlementAccountUpdateCandidates(context.Context, *ListBillSettlementAccountUpdateCandidatesRequest) (*ListBillSettlementAccountUpdateCandidatesResponse, error)
 	GetBill(context.Context, *GetBillRequest) (*GetBillResponse, error)
+	GetBillCounterpartyCredit(context.Context, *GetBillCounterpartyCreditRequest) (*GetBillCounterpartyCreditResponse, error)
 	PreviewBillBatch(context.Context, *PreviewBillBatchRequest) (*PreviewBillBatchResponse, error)
 	CreateBillBatch(context.Context, *CreateBillBatchRequest) (*CreateBillBatchResponse, error)
 	UpdateBill(context.Context, *UpdateBillRequest) (*UpdateBillResponse, error)
@@ -834,6 +847,9 @@ func (UnimplementedSettlementServiceServer) ListBillSettlementAccountUpdateCandi
 }
 func (UnimplementedSettlementServiceServer) GetBill(context.Context, *GetBillRequest) (*GetBillResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetBill not implemented")
+}
+func (UnimplementedSettlementServiceServer) GetBillCounterpartyCredit(context.Context, *GetBillCounterpartyCreditRequest) (*GetBillCounterpartyCreditResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetBillCounterpartyCredit not implemented")
 }
 func (UnimplementedSettlementServiceServer) PreviewBillBatch(context.Context, *PreviewBillBatchRequest) (*PreviewBillBatchResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PreviewBillBatch not implemented")
@@ -1152,6 +1168,24 @@ func _SettlementService_GetBill_Handler(srv interface{}, ctx context.Context, de
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(SettlementServiceServer).GetBill(ctx, req.(*GetBillRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SettlementService_GetBillCounterpartyCredit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetBillCounterpartyCreditRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SettlementServiceServer).GetBillCounterpartyCredit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SettlementService_GetBillCounterpartyCredit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SettlementServiceServer).GetBillCounterpartyCredit(ctx, req.(*GetBillCounterpartyCreditRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2026,6 +2060,10 @@ var SettlementService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetBill",
 			Handler:    _SettlementService_GetBill_Handler,
+		},
+		{
+			MethodName: "GetBillCounterpartyCredit",
+			Handler:    _SettlementService_GetBillCounterpartyCredit_Handler,
 		},
 		{
 			MethodName: "PreviewBillBatch",

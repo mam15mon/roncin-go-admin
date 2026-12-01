@@ -3407,6 +3407,36 @@
         }
       }
     },
+    "/api/v1/finance/bills/{id}/counterparty-credit": {
+      "get": {
+        "tags": [
+          "SettlementService"
+        ],
+        "operationId": "SettlementService_GetBillCounterpartyCredit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/finance.v1.GetBillCounterpartyCreditResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/finance/bills/{id}/fees:update": {
       "post": {
         "tags": [
@@ -20133,6 +20163,26 @@
           }
         }
       },
+      "finance.v1.FinanceBillCounterpartyCredit": {
+        "type": "object",
+        "properties": {
+          "isCasual": {
+            "type": "boolean"
+          },
+          "creditLimitAmount": {
+            "type": "string"
+          },
+          "creditCurrency": {
+            "type": "string"
+          },
+          "currentUnsettledAmount": {
+            "type": "string"
+          },
+          "isCreditExceeded": {
+            "type": "boolean"
+          }
+        }
+      },
       "finance.v1.FinanceBillLine": {
         "type": "object",
         "properties": {
@@ -21388,6 +21438,27 @@
             "items": {
               "$ref": "#/components/schemas/finance.v1.FinanceBaseCurrencyAmount"
             }
+          }
+        }
+      },
+      "finance.v1.GetBillCounterpartyCreditResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/finance.v1.FinanceBillCounterpartyCredit"
+          },
+          "traceId": {
+            "type": "string"
           }
         }
       },

@@ -23,6 +23,27 @@ func (s *billCreationCandidateRepoStub) ListCreationCandidates(_ context.Context
 	return &FinanceBillCreationCandidateResult{}, s.err
 }
 
+func TestGetCounterpartyCreditRejectsInvalidScopeOrID(t *testing.T) {
+	usecase := NewFinanceBillUsecase(nil, nil, nil, nil)
+	organizationID, billID := uuid.New(), uuid.New()
+	for _, tc := range []struct {
+		name            string
+		organizationIDs []uuid.UUID
+		billID          uuid.UUID
+	}{
+		{name: "组织范围为空", billID: billID},
+		{name: "组织标识为空", organizationIDs: []uuid.UUID{organizationID, uuid.Nil}, billID: billID},
+		{name: "账单标识为空", organizationIDs: []uuid.UUID{organizationID}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			result, err := usecase.GetCounterpartyCredit(t.Context(), tc.organizationIDs, tc.billID)
+			if result != nil || err != ErrFinanceBillInvalidArgument {
+				t.Fatalf("无效参数应在读取仓储前被拒绝，实际结果为 %+v，错误为 %v", result, err)
+			}
+		})
+	}
+}
+
 func TestBuildFinanceBillAggregatesExactSnapshots(t *testing.T) {
 	organizationID := uuid.Must(uuid.NewV7())
 	partyID := uuid.Must(uuid.NewV7())
