@@ -2,6 +2,8 @@ server:
   http:
     addr: 0.0.0.0:8000
     timeout: ${HTTP_TIMEOUT:30s}
+    # 默认不信任转发头。同机 HTTPS 反代时，将 addr 改为 127.0.0.1:8000 并启用：
+    # trusted_proxies: ["127.0.0.1/32"]
   grpc:
     addr: 0.0.0.0:9000
     timeout: ${GRPC_TIMEOUT:30s}

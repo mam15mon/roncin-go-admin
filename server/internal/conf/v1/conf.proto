@@ -35,6 +35,8 @@ message Server {
     string network = 1;
     string addr = 2;
     google.protobuf.Duration timeout = 3;
+    // 允许提供客户端转发头的代理 IP 或 CIDR。默认空列表。
+    repeated string trusted_proxies = 4;
   }
   message GRPC {
     string network = 1;

@@ -9,6 +9,7 @@ import (
 
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/conf"
+	"github.com/roncin/roncin-go-admin/server/internal/platform/requestmeta"
 	"github.com/roncin/roncin-go-admin/server/internal/platform/telemetry"
 	"github.com/roncin/roncin-go-admin/server/internal/server"
 
@@ -105,6 +106,10 @@ func main() {
 	if err := c.Scan(&bc); err != nil {
 		panic(err)
 	}
+	clientIPResolver, err := requestmeta.NewClientIPResolver(bc.GetServer().GetHttp().GetTrustedProxies())
+	if err != nil {
+		panic(err)
+	}
 	logLevel, err := parseLogLevel(bc.GetLogging().GetLevel())
 	if err != nil {
 		panic(err)
@@ -121,7 +126,7 @@ func main() {
 		}
 	}()
 
-	app, cleanup, err := wireApp(bc.Server, bc.Data, bc.Security, logger)
+	app, cleanup, err := wireApp(bc.Server, bc.Data, bc.Security, clientIPResolver, logger)
 	if err != nil {
 		panic(err)
 	}

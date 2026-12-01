@@ -2,7 +2,9 @@ package main
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -71,8 +73,31 @@ func TestProductionConfigUsesSafeDefaults(t *testing.T) {
 	if got := bootstrap.GetServer().GetHttp().GetTimeout().AsDuration(); got != 30*time.Second {
 		t.Fatalf("生产 HTTP 默认超时应为 30 秒，实际为 %s", got)
 	}
+	if len(bootstrap.GetServer().GetHttp().GetTrustedProxies()) != 0 {
+		t.Fatal("生产模板默认不得信任任何代理地址")
+	}
 	if got := bootstrap.GetServer().GetGrpc().GetTimeout().AsDuration(); got != 30*time.Second {
 		t.Fatalf("生产 gRPC 默认超时应为 30 秒，实际为 %s", got)
+	}
+}
+
+func TestInvalidTrustedProxyStopsStartup(t *testing.T) {
+	const startupProbe = "RONCIN_TEST_TRUSTED_PROXY_STARTUP"
+	if os.Getenv(startupProbe) == "1" {
+		main()
+		return
+	}
+
+	configPath := filepath.Join(t.TempDir(), "config.yaml")
+	content := []byte("server:\n  http:\n    trusted_proxies: ['127.0.0.1/32', '127.0.0.1/33']\n")
+	if err := os.WriteFile(configPath, content, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(os.Args[0], "-test.run=^TestInvalidTrustedProxyStopsStartup$", "-conf", configPath)
+	cmd.Env = append(os.Environ(), startupProbe+"=1")
+	output, err := cmd.CombinedOutput()
+	if err == nil || !strings.Contains(string(output), "server.http.trusted_proxies[1] 必须是有效的 IP 地址或 CIDR") {
+		t.Fatalf("非法 CIDR 应在初始化时退出，实际错误 %v\n%s", err, output)
 	}
 }
 

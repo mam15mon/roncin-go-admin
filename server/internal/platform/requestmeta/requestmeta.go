@@ -3,7 +3,6 @@ package requestmeta
 import (
 	"context"
 	"log/slog"
-	"net"
 	nethttp "net/http"
 	"regexp"
 	"time"
@@ -42,8 +41,12 @@ func TraceID(ctx context.Context) string {
 	return spanContext.TraceID().String()
 }
 
-// Middleware establishes one trusted request id and echoes it to the client.
+// Middleware 建立请求元数据并将请求 ID 返回给客户端。
 func Middleware() middleware.Middleware {
+	return (ClientIPResolver{}).Middleware()
+}
+
+func (resolver ClientIPResolver) Middleware() middleware.Middleware {
 	return func(handler middleware.Handler) middleware.Handler {
 		return func(ctx context.Context, req any) (any, error) {
 			requestID := ""
@@ -59,7 +62,7 @@ func Middleware() middleware.Middleware {
 			ctx = context.WithValue(ctx, requestIDKey{}, requestID)
 			if tr, ok := transport.FromServerContext(ctx); ok {
 				if requestTransport, ok := tr.(requestCarrier); ok && requestTransport.Request() != nil {
-					ctx = context.WithValue(ctx, ipAddressKey{}, remoteIPAddress(requestTransport.Request().RemoteAddr))
+					ctx = context.WithValue(ctx, ipAddressKey{}, resolver.resolve(requestTransport.Request()))
 				}
 			}
 			if tr, ok := transport.FromServerContext(ctx); ok {
@@ -68,13 +71,6 @@ func Middleware() middleware.Middleware {
 			return handler(ctx, req)
 		}
 	}
-}
-
-func remoteIPAddress(remoteAddr string) string {
-	if host, _, err := net.SplitHostPort(remoteAddr); err == nil {
-		return host
-	}
-	return remoteAddr
 }
 
 // Logging writes one structured completion event per RPC without request bodies.

@@ -319,6 +319,7 @@ pnpm run build
 server:
   http:
     addr: 127.0.0.1:8000
+    trusted_proxies: ["127.0.0.1/32"]
   grpc:
     addr: 127.0.0.1:9000
 ```
@@ -349,19 +350,38 @@ Caddy 同机反代示例：
 
 ```caddyfile
 ops.roncin.com.cn {
-    reverse_proxy 127.0.0.1:8000
+    reverse_proxy 127.0.0.1:8000 {
+        header_up -X-Real-IP
+    }
 }
 ```
 
-Nginx 在同一域名的 HTTPS 虚拟主机中使用以下配置：
+Caddy 直接接收公网请求时保留站点 `Host`，并按连接生成 `X-Forwarded-For` 和
+`X-Forwarded-Proto`。上例同时移除传入的 `X-Real-IP`。
+
+Nginx 在同一域名的 HTTPS 虚拟主机中使用以下配置。单层入口使用连接的来源地址覆盖
+`X-Forwarded-For`，并移除传入的 `X-Real-IP`。
 
 ```nginx
 location / {
     proxy_pass http://127.0.0.1:8000;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Real-IP "";
 }
 ```
+
+`server.http.trusted_proxies` 接受单个 IP 或 CIDR 组成的 YAML 列表，默认空列表。
+只有直连对端命中该列表时，服务才读取转发头。服务从右向左跳过可信代理，
+使用首个非可信 IP，忽略其左侧内容；若到达该边界前出现非法地址，或整条链只有
+可信跳点，则使用直连对端 IP。只有缺少 `X-Forwarded-For` 时才接受单个合法、
+非可信网段的 `X-Real-IP`，使用这项回退的代理必须自行覆盖该头。无效的代理
+IP 或 CIDR 会阻止服务启动。
+
+代理异机部署时按 Go 实际看到的代理来源 IP 配置，并在网络层限制只有这些代理能访问
+Go 的 HTTP 端口。仅把受控代理加入列表。登录和找回密码的来源 IP 限流、请求审计及
+新建登录会话共用该解析结果。
 
 两种反代均将原始路径转发到 Go，统一提供 SPA、API 和探针。生产会话 Cookie 的
 `Secure` 由 `security.session.secure: true` 固定启用；反代对外提供 HTTPS，并按

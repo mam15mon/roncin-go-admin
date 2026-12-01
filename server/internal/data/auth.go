@@ -17,6 +17,7 @@ import (
 	roleent "github.com/roncin/roncin-go-admin/server/internal/data/ent/role"
 	sessionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/session"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/user"
+	"github.com/roncin/roncin-go-admin/server/internal/platform/requestmeta"
 
 	"github.com/google/uuid"
 )
@@ -506,7 +507,16 @@ func (r *authRepo) CreateSession(ctx context.Context, input *biz.Session, clearL
 				return deleteErr
 			}
 		}
-		if _, createErr := tx.Session.Create().SetTokenHash(input.TokenHash).SetUserID(input.UserID).SetOrganizationID(input.OrganizationID).SetExpiresAt(input.ExpiresAt).SetUserAgent(input.UserAgent).Save(ctx); createErr != nil {
+		create := tx.Session.Create().
+			SetTokenHash(input.TokenHash).
+			SetUserID(input.UserID).
+			SetOrganizationID(input.OrganizationID).
+			SetExpiresAt(input.ExpiresAt).
+			SetUserAgent(input.UserAgent)
+		if ip := requestmeta.IPAddress(ctx); ip != "" {
+			create.SetIPAddress(ip)
+		}
+		if _, createErr := create.Save(ctx); createErr != nil {
 			return createErr
 		}
 		return writeAudit(ctx, tx.AuditLog, audit)

@@ -10,6 +10,7 @@ import (
 	resourcev1 "github.com/roncin/roncin-go-admin/server/api/enterprise_resource/v1"
 	"github.com/roncin/roncin-go-admin/server/internal/access"
 	"github.com/roncin/roncin-go-admin/server/internal/conf"
+	"github.com/roncin/roncin-go-admin/server/internal/platform/requestmeta"
 	"github.com/roncin/roncin-go-admin/server/internal/service"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
@@ -21,6 +22,7 @@ func TestBusinessTagRetirementRegistrations(t *testing.T) {
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	httpServer := NewHTTPServer(
 		configuration,                           // c
+		requestmeta.ClientIPResolver{},          // clientIPResolver
 		&service.EnterpriseResourceService{},    // enterpriseResource
 		&service.AuthService{},                  // auth
 		&service.PasskeyService{},               // passkey

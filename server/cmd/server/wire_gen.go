@@ -11,6 +11,7 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/conf"
 	"github.com/roncin/roncin-go-admin/server/internal/data"
+	"github.com/roncin/roncin-go-admin/server/internal/platform/requestmeta"
 	"github.com/roncin/roncin-go-admin/server/internal/server"
 	"github.com/roncin/roncin-go-admin/server/internal/service"
 	"log/slog"
@@ -23,7 +24,7 @@ import (
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-func wireApp(confServer *conf.Server, confData *conf.Data, security *conf.Security, logger *slog.Logger) (*kratos.App, func(), error) {
+func wireApp(confServer *conf.Server, confData *conf.Data, security *conf.Security, clientIPResolver requestmeta.ClientIPResolver, logger *slog.Logger) (*kratos.App, func(), error) {
 	dataData, cleanup, err := data.NewData(confData, logger)
 	if err != nil {
 		return nil, nil, err
@@ -192,7 +193,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, security *conf.Securi
 		return nil, nil, err
 	}
 	dingTalkApprovalUsecase := biz.NewDingTalkApprovalUsecase(backgroundTaskUsecase, dingTalkApprovalRepo, dingTalkApprovalGateway, dingTalkApprovalCallbackCodec)
-	httpServer := server.NewHTTPServer(confServer, enterpriseResourceService, authService, passkeyService, partnerService, adminService, masterDataService, airExportService, airWeightService, orderService, orderLockService, orderAttachmentService, orderPersonnelService, backgroundTaskService, orderContainerService, orderCargoItemService, orderShippingDocumentService, seaDocumentService, seaSharedContainerService, seaOrderChangeService, orderAbnormalCaseService, orderReleasePodService, exchangeRateService, feeCatalogService, orderFeeService, settlementService, financeReportService, workbenchService, authUsecase, orderUsecase, partnerUsecase, airExportUsecase, dingTalkApprovalUsecase, sessionPolicy, dataData, logger)
+	httpServer := server.NewHTTPServer(confServer, clientIPResolver, enterpriseResourceService, authService, passkeyService, partnerService, adminService, masterDataService, airExportService, airWeightService, orderService, orderLockService, orderAttachmentService, orderPersonnelService, backgroundTaskService, orderContainerService, orderCargoItemService, orderShippingDocumentService, seaDocumentService, seaSharedContainerService, seaOrderChangeService, orderAbnormalCaseService, orderReleasePodService, exchangeRateService, feeCatalogService, orderFeeService, settlementService, financeReportService, workbenchService, authUsecase, orderUsecase, partnerUsecase, airExportUsecase, dingTalkApprovalUsecase, sessionPolicy, dataData, logger)
 	notificationRepo := data.NewNotificationRepo(dataData)
 	notificationUsecase := biz.NewNotificationUsecase(backgroundTaskUsecase, notificationRepo, dingTalkIdentityProvider)
 	backgroundTaskScheduler := data.NewBackgroundTaskScheduler(dataData, logger)
