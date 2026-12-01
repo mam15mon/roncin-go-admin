@@ -1343,7 +1343,11 @@ const EnterpriseResourcesPage: React.FC = () => {
   return (
     <MultiTabCenterTemplate
       title="配置管理"
-      subTitle="集中维护组织级地址、备注、图片及收发货人、通知人等企业资源"
+      subTitle={
+        capabilities?.imageEnabled
+          ? '集中维护组织级地址、备注、图片及收发货人、通知人等企业资源'
+          : '集中维护组织级地址、备注及收发货人、通知人等企业资源'
+      }
       defaultActiveKey="addresses"
       syncUrlQuery
       extra={

@@ -62,17 +62,8 @@ message Data {
     int32 max_idle_connections = 6;
     google.protobuf.Duration connection_max_lifetime = 7;
   }
-  message ObjectStorage {
-    bool enabled = 1;
-    string endpoint = 2;
-    string region = 3;
-    string bucket = 4;
-    string access_key = 5;
-    string secret_key = 6;
-    bool path_style = 7;
-  }
-  // OrderAttachmentOSS 仅用于订单附件的阿里云 OSS 配置。
-  message OrderAttachmentOSS {
+  // 企业资源图片和订单附件共用的阿里云 OSS 配置。
+  message OSS {
     bool enabled = 1;
     string endpoint = 2;
     string region = 3;
@@ -80,11 +71,12 @@ message Data {
     string access_key = 5;
     string secret_key = 6;
   }
-  OrderAttachmentOSS order_attachment_oss = 4;
   Database database = 1;
   reserved 2;
+  reserved 3, 4;
   reserved "redis";
-  ObjectStorage object_storage = 3;
+  reserved "object_storage", "order_attachment_oss";
+  OSS oss = 5;
 }
 
 message Security {

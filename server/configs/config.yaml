@@ -17,21 +17,13 @@ data:
     max_open_connections: 30
     max_idle_connections: 10
     connection_max_lifetime: 1800s
-  object_storage:
-    enabled: ${OBJECT_STORAGE_ENABLED:false}
-    endpoint: ${OBJECT_STORAGE_ENDPOINT:}
-    region: ${OBJECT_STORAGE_REGION:}
-    bucket: ${OBJECT_STORAGE_BUCKET:}
-    access_key: ${OBJECT_STORAGE_ACCESS_KEY:}
-    secret_key: ${OBJECT_STORAGE_SECRET_KEY:}
-    path_style: ${OBJECT_STORAGE_PATH_STYLE:true}
-  order_attachment_oss:
-    enabled: ${ORDER_ATTACHMENT_OSS_ENABLED:false}
-    endpoint: ${ORDER_ATTACHMENT_OSS_ENDPOINT:}
-    region: ${ORDER_ATTACHMENT_OSS_REGION:}
-    bucket: ${ORDER_ATTACHMENT_OSS_BUCKET:}
-    access_key: ${ORDER_ATTACHMENT_OSS_ACCESS_KEY:}
-    secret_key: ${ORDER_ATTACHMENT_OSS_SECRET_KEY:}
+  oss:
+    enabled: ${OSS_ENABLED:false}
+    endpoint: ${OSS_ENDPOINT:}
+    region: ${OSS_REGION:}
+    bucket: ${OSS_BUCKET:}
+    access_key: ${OSS_ACCESS_KEY:}
+    secret_key: ${OSS_SECRET_KEY:}
 
 security:
   session:

@@ -201,15 +201,41 @@ func TestOrderAttachmentOSSConfiguration(t *testing.T) {
 	if _, err := disabled.PrepareUpload(context.Background(), uuid.New(), uuid.New(), uuid.New(), nil); err != biz.ErrOrderAttachmentStorageUnavailable {
 		t.Fatal("关闭时不应上传")
 	}
-	if _, err := NewOrderAttachmentStorage(&conf.Data{OrderAttachmentOss: &conf.Data_OrderAttachmentOSS{Enabled: true}}); err == nil {
-		t.Fatal("缺失配置应拒绝启动")
+}
+
+func TestSharedOSSConfiguration(t *testing.T) {
+	newSettings := func() *conf.Data_OSS {
+		return &conf.Data_OSS{Enabled: true, Region: "cn-beijing", Bucket: "test", AccessKey: "test-id", SecretKey: "test-secret", Endpoint: "https://oss-cn-beijing.aliyuncs.com"}
 	}
-	settings := &conf.Data_OrderAttachmentOSS{Enabled: true, Region: "cn-beijing", Bucket: "test", AccessKey: "test-id", SecretKey: "test-secret", Endpoint: "http://oss-cn-beijing.aliyuncs.com"}
-	if _, err := NewOrderAttachmentStorage(&conf.Data{OrderAttachmentOss: settings}); err == nil {
-		t.Fatal("不安全endpoint应拒绝")
+	invalid := map[string]func(*conf.Data_OSS){
+		"缺少地址":    func(s *conf.Data_OSS) { s.Endpoint = "" },
+		"缺少地域":    func(s *conf.Data_OSS) { s.Region = "" },
+		"缺少存储桶":   func(s *conf.Data_OSS) { s.Bucket = "" },
+		"缺少访问密钥":  func(s *conf.Data_OSS) { s.AccessKey = "" },
+		"缺少密钥":    func(s *conf.Data_OSS) { s.SecretKey = " " },
+		"非 HTTPS": func(s *conf.Data_OSS) { s.Endpoint = "http://oss-cn-beijing.aliyuncs.com" },
+		"缺少主机":    func(s *conf.Data_OSS) { s.Endpoint = "https:///oss" },
+		"附带路径":    func(s *conf.Data_OSS) { s.Endpoint += "/objects" },
+		"附带查询":    func(s *conf.Data_OSS) { s.Endpoint += "?" },
 	}
-	settings.Endpoint = "https://oss-cn-beijing.aliyuncs.com"
-	if _, err := NewOrderAttachmentStorage(&conf.Data{OrderAttachmentOss: settings}); err != nil {
-		t.Fatal("有效配置不应拒绝")
+	for name, change := range invalid {
+		t.Run(name, func(t *testing.T) {
+			settings := newSettings()
+			change(settings)
+			config := &conf.Data{Oss: settings}
+			if _, err := NewOrderAttachmentStorage(config); err == nil {
+				t.Error("订单附件应拒绝无效配置")
+			}
+			if _, err := NewEnterpriseImageStorage(config); err == nil {
+				t.Error("企业资源图片应拒绝无效配置")
+			}
+		})
+	}
+	config := &conf.Data{Oss: newSettings()}
+	if storage, err := NewOrderAttachmentStorage(config); err != nil || !storage.Enabled() {
+		t.Fatal("有效的共享配置应启用订单附件存储")
+	}
+	if storage, err := NewEnterpriseImageStorage(config); err != nil || !storage.Enabled() {
+		t.Fatal("有效的共享配置应启用企业资源图片存储")
 	}
 }

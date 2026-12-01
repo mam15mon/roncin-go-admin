@@ -40,27 +40,37 @@ type attachmentUploadGrant struct {
 }
 
 func NewOrderAttachmentStorage(config *conf.Data) (biz.OrderAttachmentStorage, error) {
-	settings := config.GetOrderAttachmentOss()
-	storage := &orderAttachmentStorage{enabled: settings.GetEnabled(), bucket: settings.GetBucket(), now: time.Now}
+	settings := config.GetOss()
+	client, err := newOSSClient(settings)
+	if err != nil {
+		return nil, err
+	}
+	storage := &orderAttachmentStorage{enabled: settings.GetEnabled(), bucket: settings.GetBucket(), client: client, now: time.Now}
 	if !storage.enabled {
 		return storage, nil
 	}
-	if strings.TrimSpace(settings.GetRegion()) == "" || strings.TrimSpace(storage.bucket) == "" || strings.TrimSpace(settings.GetAccessKey()) == "" || strings.TrimSpace(settings.GetSecretKey()) == "" || strings.TrimSpace(settings.GetEndpoint()) == "" {
-		return nil, fmt.Errorf("订单附件 OSS 已启用但 endpoint、region、bucket 或访问密钥不完整")
-	}
-	endpoint, err := url.Parse(settings.GetEndpoint())
-	if err != nil || endpoint.Scheme != "https" || endpoint.Hostname() == "" || endpoint.User != nil || endpoint.RawQuery != "" || endpoint.Fragment != "" || (endpoint.Path != "" && endpoint.Path != "/") {
-		return nil, fmt.Errorf("订单附件 OSS endpoint 必须是有效的 HTTPS 服务地址")
-	}
-	configOSS := oss.LoadDefaultConfig().WithRegion(settings.GetRegion()).WithEndpoint(settings.GetEndpoint()).
-		WithCredentialsProvider(credentials.NewStaticCredentialsProvider(settings.GetAccessKey(), settings.GetSecretKey())).
-		WithConnectTimeout(5 * time.Second).WithReadWriteTimeout(30 * time.Second).WithRetryMaxAttempts(2)
-	storage.client = oss.NewClient(configOSS)
 	// 使用领域分离的派生密钥，上传凭证既不能用于 OSS，也不能跨 Bucket 使用。
 	mac := hmac.New(sha256.New, []byte(settings.GetSecretKey()))
 	mac.Write([]byte("roncin:order-attachment-upload:v1:" + settings.GetAccessKey() + ":" + storage.bucket))
 	storage.signingKey = mac.Sum(nil)
 	return storage, nil
+}
+
+func newOSSClient(settings *conf.Data_OSS) (*oss.Client, error) {
+	if !settings.GetEnabled() {
+		return nil, nil
+	}
+	if strings.TrimSpace(settings.GetEndpoint()) == "" || strings.TrimSpace(settings.GetRegion()) == "" || strings.TrimSpace(settings.GetBucket()) == "" || strings.TrimSpace(settings.GetAccessKey()) == "" || strings.TrimSpace(settings.GetSecretKey()) == "" {
+		return nil, fmt.Errorf("OSS 已启用但 endpoint、region、bucket 或访问密钥不完整")
+	}
+	endpoint, err := url.Parse(settings.GetEndpoint())
+	if err != nil || endpoint.Scheme != "https" || endpoint.Hostname() == "" || endpoint.User != nil || endpoint.ForceQuery || endpoint.RawQuery != "" || strings.Contains(settings.GetEndpoint(), "#") || (endpoint.EscapedPath() != "" && endpoint.EscapedPath() != "/") {
+		return nil, fmt.Errorf("OSS endpoint 必须是有效的 HTTPS 服务地址")
+	}
+	config := oss.LoadDefaultConfig().WithRegion(settings.GetRegion()).WithEndpoint(settings.GetEndpoint()).
+		WithCredentialsProvider(credentials.NewStaticCredentialsProvider(settings.GetAccessKey(), settings.GetSecretKey())).
+		WithConnectTimeout(5 * time.Second).WithReadWriteTimeout(30 * time.Second).WithRetryMaxAttempts(2)
+	return oss.NewClient(config), nil
 }
 
 func (s *orderAttachmentStorage) Enabled() bool { return s.enabled }
@@ -95,13 +105,17 @@ func (s *orderAttachmentStorage) PrepareUpload(ctx context.Context, organization
 	if err != nil {
 		return nil, biz.ErrOrderAttachmentStorageUnavailable
 	}
-	headers := make(map[string]string)
-	for key, value := range signed.SignedHeaders {
+	return &biz.OrderAttachmentUpload{UploadURL: signed.URL, UploadToken: token, Headers: ossUploadHeaders(signed.SignedHeaders), ExpiresAt: expires}, nil
+}
+
+func ossUploadHeaders(signedHeaders map[string]string) map[string]string {
+	headers := make(map[string]string, len(signedHeaders))
+	for key, value := range signedHeaders {
 		if !strings.EqualFold(key, "host") && !strings.EqualFold(key, "content-length") {
 			headers[key] = value
 		}
 	}
-	return &biz.OrderAttachmentUpload{UploadURL: signed.URL, UploadToken: token, Headers: headers, ExpiresAt: expires}, nil
+	return headers
 }
 
 func (s *orderAttachmentStorage) encodeGrant(grant attachmentUploadGrant) (string, error) {
