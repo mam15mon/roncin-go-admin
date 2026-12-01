@@ -5,6 +5,7 @@ import {
   SeaDocumentStructure,
   SeaHouseBillIssuerSource,
   TradeDirection,
+  TradeTerm,
 } from '@/enums.generated';
 import type { CreateOrderFormValues } from '../form-values';
 import { seaImportDefinition } from './definition';
@@ -75,6 +76,7 @@ describe('海运进口共享字段映射', () => {
 
   it('新建不擅自以当前公司签发进口分单，接单/货好和金额零值往返独立', () => {
     const defaults = adapter.buildCreateDefaults({ cargoCategoryOptions: [] });
+    expect(defaults.tradeTerm).toBe(TradeTerm.TRADE_TERM_CIF);
     expect(defaults.seaHouseBill?.issuerSource).toBeUndefined();
     const values = adapter.buildDetailInitialValues(
       {

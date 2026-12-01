@@ -1,6 +1,10 @@
 import dayjs from 'dayjs';
 import { describe, expect, it } from 'vitest';
-import { OrderBusinessType, TradeDirection } from '@/enums.generated';
+import {
+  OrderBusinessType,
+  TradeDirection,
+  TradeTerm,
+} from '@/enums.generated';
 import type { CreateOrderFormValues } from '../form-values';
 import { airImportDefinition } from './definition';
 
@@ -22,6 +26,11 @@ const base: CreateOrderFormValues = {
   },
 };
 describe('AI复用航空建票与编辑映射', () => {
+  it('新建默认贸易条款为 CIF', () => {
+    expect(
+      form.buildCreateDefaults({ cargoCategoryOptions: [] }).tradeTerm,
+    ).toBe(TradeTerm.TRADE_TERM_CIF);
+  });
   it.each(['DIRECT', 'HOUSE'] as const)(
     '%s按真实AI+IMPORT提交且直单没有虚构HAWB',
     (airDocumentMode) => {

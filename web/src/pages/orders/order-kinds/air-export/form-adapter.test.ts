@@ -4,6 +4,7 @@ import {
   DangerousPackingGroup,
   OrderBusinessType,
   OrderPersonnelRole,
+  TradeTerm,
 } from '@/enums.generated';
 import {
   airExportFormAdapter,
@@ -12,6 +13,12 @@ import {
 } from './form-adapter';
 
 describe('空运表单契约', () => {
+  it('新建默认贸易条款为 CIF', () => {
+    expect(
+      airExportFormAdapter.buildCreateDefaults({ cargoCategoryOptions: [] })
+        .tradeTerm,
+    ).toBe(TradeTerm.TRADE_TERM_CIF);
+  });
   it('直单不发送残留分单资料，已有订单不能通过表单换模式或主单', () => {
     const created = airExportFormAdapter.buildCreatePayload({
       customerId: 'customer',

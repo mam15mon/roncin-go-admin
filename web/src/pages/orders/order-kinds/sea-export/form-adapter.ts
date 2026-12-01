@@ -72,6 +72,7 @@ export function buildSeaExportCreateDefaults(
   return {
     orderDate: dayjs(),
     paymentTerm: 1,
+    tradeTerm: TradeTerm.TRADE_TERM_CIF,
     shipmentType: ShipmentType.SHIPMENT_TYPE_FCL,
     containerOwnership: ContainerOwnership.CONTAINER_OWNERSHIP_COC,
     seaMasterBillContent: seaBillContentFormValues(),

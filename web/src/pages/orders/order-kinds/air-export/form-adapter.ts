@@ -3,6 +3,7 @@ import {
   OrderBusinessType,
   OrderPersonnelRole,
   TradeDirection,
+  TradeTerm,
 } from '@/enums.generated';
 import { getAirTemplateSections } from '../../templates/air-template';
 import type {
@@ -200,6 +201,7 @@ export const airExportFormAdapter: OrderKindFormAdapter = {
   buildCreateDefaults: ({ creator, cargoCategoryOptions }) => ({
     orderDate: dayjs(),
     paymentTerm: 1,
+    tradeTerm: TradeTerm.TRADE_TERM_CIF,
     airMasterMode: 'NEW',
     airDocumentMode: 'HOUSE',
     creatorUserId: creator?.userId,
