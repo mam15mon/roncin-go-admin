@@ -79,6 +79,7 @@ jobs:
           RONCIN_TASK_REALTIME_ACCEPTANCE: '1'
         run: |
           set -o pipefail
+          # 真实 OSS 实测通过 oss_live 构建标签单独运行。
           go -C server test -p 32 -timeout 25m -count=1 -json ./... | tee /tmp/server-tests.jsonl
           python3 - <<'PYTHON'
           import json

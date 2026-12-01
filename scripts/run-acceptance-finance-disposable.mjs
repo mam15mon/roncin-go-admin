@@ -753,9 +753,9 @@ async function runStageA() {
       console.log(output);
       testOutput += output;
     }
-    // 匹配真实顶层测试用例（行首以 --- PASS: / --- SKIP: / --- FAIL: 开头）
+    // PASS 和 FAIL 统计顶层用例，SKIP 也检查 Go 缩进输出的子测试。
     const passMatches = testOutput.match(/^--- PASS:\s+\w+/gm) || [];
-    const skipMatches = testOutput.match(/^--- SKIP:\s+\w+/gm) || [];
+    const skipMatches = testOutput.match(/^[\t ]*--- SKIP:\s+\w+/gm) || [];
     const failMatches = testOutput.match(/^--- FAIL:\s+\w+/gm) || [];
 
     console.log(`[Stage 1] PostgreSQL 集成测试结果: PASS=${passMatches.length}, SKIP=${skipMatches.length}, FAIL=${failMatches.length}`);

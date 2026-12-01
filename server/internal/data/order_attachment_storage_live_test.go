@@ -1,3 +1,5 @@
+//go:build oss_live
+
 package data
 
 import (
@@ -20,11 +22,18 @@ import (
 // 禁止把签名地址、SDK 原始错误或环境凭据输出到测试日志。
 func TestOrderAttachmentOSSLive(t *testing.T) {
 	if os.Getenv("RONCIN_OSS_LIVE_TEST") != "1" {
-		t.Skip("未开启真实 OSS 验证")
+		t.Skip("请配置专用 OSS Bucket 和访问凭据，并设置 RONCIN_OSS_LIVE_TEST=1 后运行真实 OSS 验证")
 	}
-	storage, err := NewOrderAttachmentStorage(&conf.Data{OrderAttachmentOss: &conf.Data_OrderAttachmentOSS{Enabled: true, Endpoint: os.Getenv("ORDER_ATTACHMENT_OSS_ENDPOINT"), Region: os.Getenv("ORDER_ATTACHMENT_OSS_REGION"), Bucket: os.Getenv("ORDER_ATTACHMENT_OSS_BUCKET"), AccessKey: os.Getenv("ORDER_ATTACHMENT_OSS_ACCESS_KEY"), SecretKey: os.Getenv("ORDER_ATTACHMENT_OSS_SECRET_KEY")}})
+	storage, err := NewOrderAttachmentStorage(&conf.Data{OrderAttachmentOss: &conf.Data_OrderAttachmentOSS{
+		Enabled:   true,
+		Endpoint:  os.Getenv("ORDER_ATTACHMENT_OSS_ENDPOINT"),
+		Region:    os.Getenv("ORDER_ATTACHMENT_OSS_REGION"),
+		Bucket:    os.Getenv("ORDER_ATTACHMENT_OSS_BUCKET"),
+		AccessKey: os.Getenv("ORDER_ATTACHMENT_OSS_ACCESS_KEY"),
+		SecretKey: os.Getenv("ORDER_ATTACHMENT_OSS_SECRET_KEY"),
+	}})
 	if err != nil {
-		t.Fatal("真实 OSS 配置无效")
+		t.Fatal("真实 OSS 配置无效，请检查 ORDER_ATTACHMENT_OSS_ENDPOINT、ORDER_ATTACHMENT_OSS_REGION、ORDER_ATTACHMENT_OSS_BUCKET、ORDER_ATTACHMENT_OSS_ACCESS_KEY 和 ORDER_ATTACHMENT_OSS_SECRET_KEY")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()

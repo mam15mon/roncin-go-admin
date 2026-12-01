@@ -74,10 +74,10 @@ Bucket 访问权限设置为 **私有**，标准存储，并使用从未启用�
 
 官方依据：[签名上传](https://www.alibabacloud.com/help/en/oss/developer-reference/v2-presign-upload)、[签名下载](https://www.alibabacloud.com/help/en/oss/developer-reference/v2-presign-download)、[创建私有 Bucket](https://www.alibabacloud.com/help/zh/oss/developer-reference/putbucket)。
 
-可选的真实云端适配验证命令（只生成随机诊断对象并清理，不写业务订单）：
+在仓库根目录运行以下命令。先将上文的 `ORDER_ATTACHMENT_OSS_ENDPOINT`、`ORDER_ATTACHMENT_OSS_REGION`、`ORDER_ATTACHMENT_OSS_BUCKET`、`ORDER_ATTACHMENT_OSS_ACCESS_KEY` 和 `ORDER_ATTACHMENT_OSS_SECRET_KEY` 注入当前进程环境，指向专用测试 Bucket。用例会创建并清理随机诊断对象。
 
 ```bash
-node --env-file-if-exists=.env.local --input-type=module -e 'import { spawn } from "node:child_process"; const p = spawn("go", ["-C", "server", "test", "./internal/data", "-run", "^TestOrderAttachmentOSSLive$", "-count=1", "-v"], { stdio: "inherit", env: { ...process.env, RONCIN_OSS_LIVE_TEST: "1" } }); p.on("exit", code => { process.exitCode = code ?? 1; });'
+RONCIN_OSS_LIVE_TEST=1 go -C server test -mod=readonly -tags=oss_live -run '^TestOrderAttachmentOSSLive$' -count=1 -v ./internal/data
 ```
 
-默认单元测试不会连接云端或消耗真实存储；只有显式设置 `RONCIN_OSS_LIVE_TEST=1` 才启用上述验证。
+`oss_live` 编译标签将该用例纳入测试，`RONCIN_OSS_LIVE_TEST=1` 显式允许云端操作。只添加标签时用例会提示跳过，显式开启但配置无效时会提示需要检查的变量。常规 PR 和财务一次性 PostgreSQL 验收使用默认构建，测试集合不包含该用例，无需 OSS 凭据。
