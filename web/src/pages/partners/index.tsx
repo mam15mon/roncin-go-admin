@@ -159,13 +159,15 @@ function PartnersContent() {
 
   const isCustomerView =
     currentView.roleType === PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER;
+  const regularViewLabel = `正式${currentView.title}`;
+  const casualViewLabel = isCustomerView ? '散客' : '单次合作';
   const listViewTitle = blacklistView
     ? `黑名单${currentView.title}`
-    : isCustomerView
-      ? listView === 'casual'
-        ? '散客'
-        : '正式客户'
-      : currentView.title;
+    : listView === 'casual'
+      ? isCustomerView
+        ? casualViewLabel
+        : `${casualViewLabel}${currentView.title}`
+      : regularViewLabel;
 
   const getRequestFilters = () => {
     const filters = queryState.snapshotRef.current.filters;
@@ -174,9 +176,7 @@ function PartnersContent() {
       role: currentView.roleType,
       enabled: filters.enabled,
       isCasual:
-        isCustomerView && filters.view !== 'blacklist'
-          ? filters.view === 'casual'
-          : undefined,
+        filters.view === 'blacklist' ? undefined : filters.view === 'casual',
       blacklisted: filters.view === 'blacklist',
     };
   };
@@ -299,7 +299,7 @@ function PartnersContent() {
       message.success(blacklisted ? '已加入黑名单' : '已移出黑名单');
       const nextView = blacklisted
         ? 'blacklist'
-        : isCustomerView && response.data?.isCasual
+        : response.data?.isCasual
           ? 'casual'
           : 'regular';
       queryState.commit({
@@ -381,10 +381,9 @@ function PartnersContent() {
       dataIndex: 'isCasual',
       width: 100,
       search: false,
-      hideInTable: !isCustomerView,
       render: (_, record) =>
         record.isCasual ? (
-          <Tag color="warning">散客</Tag>
+          <Tag color="warning">{casualViewLabel}</Tag>
         ) : (
           <Tag color="default">正式</Tag>
         ),
@@ -628,13 +627,8 @@ function PartnersContent() {
             <Segmented<PartnerListView>
               value={listView}
               options={[
-                {
-                  label: isCustomerView ? '正式客户' : '正常合作',
-                  value: 'regular',
-                },
-                ...(isCustomerView
-                  ? [{ label: '散客', value: 'casual' as const }]
-                  : []),
+                { label: regularViewLabel, value: 'regular' },
+                { label: casualViewLabel, value: 'casual' },
                 { label: '黑名单', value: 'blacklist' },
               ]}
               onChange={(value) => {

@@ -709,8 +709,7 @@ export default function PartnerDetailPage() {
               ? undefined
               : (values.unifiedSocialCreditCode?.trim() ?? ''),
             registeredAddress: isForeign ? undefined : (effectiveAddress ?? ''),
-            isCasual:
-              isForeign || isSupplier ? undefined : Boolean(values.isCasual),
+            isCasual: Boolean(values.isCasual),
             customerSettlementRule: settlementRuleInput,
             profile: profileUpdate,
             assignments,
@@ -739,7 +738,7 @@ export default function PartnerDetailPage() {
             ? undefined
             : values.unifiedSocialCreditCode?.trim(),
           registeredAddress: effectiveAddress,
-          isCasual: isForeign ? false : Boolean(values.isCasual),
+          isCasual: Boolean(values.isCasual),
           roles: roleInputs,
           profile,
           assignments,
@@ -886,7 +885,9 @@ export default function PartnerDetailPage() {
                   {partner.code}
                 </Tag>
               ) : null}
-              {partner.isCasual && <Tag color="warning">散客</Tag>}
+              {partner.isCasual && (
+                <Tag color="warning">{isCustomer ? '散客' : '单次合作'}</Tag>
+              )}
               <Tag color={partner.enabled ? 'success' : 'default'}>
                 {partner.enabled ? '正常启用' : '已停用'}
               </Tag>

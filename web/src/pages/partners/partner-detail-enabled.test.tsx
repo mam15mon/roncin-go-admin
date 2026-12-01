@@ -1,8 +1,10 @@
 import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { App, Form, Input } from 'antd';
+import { App } from 'antd';
 import type { ReactNode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { PartnerRoleType } from '@/enums.generated';
+import { history } from '@/router/history';
 import {
   partnerServiceCreatePartner,
   partnerServiceGetPartner,
@@ -15,6 +17,20 @@ const state = vi.hoisted(() => ({
   pathname: '/partners/customers/create',
 }));
 const ID = '11111111-1111-4111-8111-111111111111';
+const casualPartnerViews = [
+  {
+    view: 'suppliers',
+    title: '供应商',
+    role: PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER,
+    legalNameLabel: '公司抬头',
+  },
+  {
+    view: 'foreign-agents',
+    title: '国外代理',
+    role: PartnerRoleType.PARTNER_ROLE_TYPE_FOREIGN_AGENT,
+    legalNameLabel: '公司抬头 (英文)',
+  },
+];
 vi.mock('react-router', async (load) => ({
   ...(await load<typeof import('react-router')>()),
   useParams: () => ({ id: state.id }),
@@ -59,27 +75,6 @@ vi.mock('@/services/roncin/adminService', () => ({
 vi.mock('@/services/roncin/masterDataService', () => ({
   masterDataServiceListCurrencies: vi.fn().mockResolvedValue({ success: true }),
 }));
-vi.mock('./components/BasicInfoSection', () => ({
-  default: (p: {
-    newAliasInput: string;
-    setNewAliasInput: (v: string) => void;
-    onAddAlias: () => void;
-  }) => (
-    <>
-      <Form.Item name="legalName" label="公司抬头" rules={[{ required: true }]}>
-        <Input />
-      </Form.Item>
-      <Input
-        aria-label="新增别名"
-        value={p.newAliasInput}
-        onChange={(e) => p.setNewAliasInput(e.target.value)}
-      />
-      <button type="button" onClick={p.onAddAlias}>
-        添加别名
-      </button>
-    </>
-  ),
-}));
 vi.mock('./components/ContactsSection', () => ({
   default: (p: { onChange: (v: { name: string }[]) => void }) => (
     <button type="button" onClick={() => p.onChange([{ name: '联系人' }])}>
@@ -96,23 +91,20 @@ vi.mock('./components/PresetsSection', () => ({ default: () => null }));
 vi.mock('./components/RemarkSection', () => ({ default: () => null }));
 
 function renderPage(edit = false, view = 'customers') {
-  if (edit) {
-    state.id = ID;
-    state.pathname = `/partners/${view}/${ID}`;
-  }
+  state.id = edit ? ID : 'create';
+  state.pathname = `/partners/${view}/${state.id}`;
   return renderWithClient(
     <App>
       <PartnerDetailPage />
     </App>,
   );
 }
-async function save() {
-  await waitFor(() =>
-    expect(
-      screen.getAllByRole('button', { name: /保存客户档案/ })[0],
-    ).toBeEnabled(),
-  );
-  fireEvent.click(screen.getAllByRole('button', { name: /保存客户档案/ })[0]);
+async function save(title = '客户') {
+  const [button] = screen.getAllByRole('button', {
+    name: new RegExp(`保存${title}档案`),
+  });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
 }
 beforeEach(() => {
   vi.clearAllMocks();
@@ -162,6 +154,76 @@ it.each([undefined, false, true])(
   },
 );
 
+it.each(casualPartnerViews)(
+  '新建$title时打开单次合作并提交对应角色',
+  async ({ view, title, role, legalNameLabel }) => {
+    vi.mocked(partnerServiceCreatePartner).mockResolvedValue({
+      data: { id: ID },
+    });
+    renderPage(false, view);
+
+    fireEvent.change(screen.getByLabelText(legalNameLabel), {
+      target: { value: 'Pacific Logistics' },
+    });
+    const casualSwitch = screen.getByRole('switch', {
+      name: '单次合作 (散客)',
+    });
+    expect(casualSwitch).not.toBeChecked();
+    fireEvent.click(casualSwitch);
+    expect(casualSwitch).toBeChecked();
+    await save(title);
+
+    await waitFor(() =>
+      expect(history.push).toHaveBeenCalledWith(`/partners/${view}/${ID}`),
+    );
+    expect(partnerServiceCreatePartner).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        legalName: 'Pacific Logistics',
+        isCasual: true,
+        roles: [expect.objectContaining({ type: role, enabled: true })],
+      }),
+    );
+  },
+);
+
+it.each(casualPartnerViews)(
+  '编辑单次合作$title时关闭开关并提交转正',
+  async ({ view, title, role }) => {
+    vi.mocked(partnerServiceGetPartner).mockResolvedValue({
+      data: {
+        id: ID,
+        legalName: 'Pacific Logistics',
+        isCasual: true,
+        roles: [{ type: role, enabled: true }],
+      },
+    });
+    vi.mocked(partnerServiceUpdatePartner).mockResolvedValue({
+      data: { id: ID },
+    });
+    renderPage(true, view);
+
+    const headerTag = await screen.findByText('单次合作', {
+      selector: '.roncin-page-header-tags .ant-tag',
+    });
+    expect(headerTag).toBeVisible();
+    const casualSwitch = screen.getByRole('switch', {
+      name: '单次合作 (散客)',
+    });
+    expect(casualSwitch).toBeChecked();
+    fireEvent.click(casualSwitch);
+    expect(casualSwitch).not.toBeChecked();
+    await save(title);
+
+    await waitFor(() =>
+      expect(history.push).toHaveBeenCalledWith(`/partners/${view}`),
+    );
+    expect(partnerServiceUpdatePartner).toHaveBeenCalledExactlyOnceWith(
+      { id: ID },
+      expect.objectContaining({ id: ID, isCasual: false }),
+    );
+  },
+);
+
 it('国外代理编辑多角色客商时省略未展示的共享资料', async () => {
   vi.mocked(partnerServiceGetPartner).mockResolvedValue({
     data: {
@@ -188,21 +250,18 @@ it('国外代理编辑多角色客商时省略未展示的共享资料', async (
     data: { id: ID },
   });
   renderPage(true, 'foreign-agents');
-  const name = await screen.findByLabelText('公司抬头');
+  const name = await screen.findByLabelText('公司抬头 (英文)');
   await waitFor(() => expect(name).toHaveValue('原公司抬头'));
   fireEvent.change(name, { target: { value: 'Updated' } });
-  fireEvent.click(
-    screen.getAllByRole('button', { name: /保存国外代理档案/ })[0],
-  );
+  await save('国外代理');
   await waitFor(() =>
     expect(partnerServiceUpdatePartner).toHaveBeenCalledOnce(),
   );
   const payload = JSON.parse(
     JSON.stringify(vi.mocked(partnerServiceUpdatePartner).mock.calls[0][1]),
   );
-  expect(payload).toMatchObject({ legalName: 'Updated' });
+  expect(payload).toMatchObject({ legalName: 'Updated', isCasual: true });
   for (const field of [
-    'isCasual',
     'unifiedSocialCreditCode',
     'registeredAddress',
     'enabled',

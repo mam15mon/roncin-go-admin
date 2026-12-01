@@ -198,41 +198,6 @@ describe('Partners 列表页', () => {
     );
   });
 
-  it('国外代理列表页隐藏合作类型列与散客筛选', async () => {
-    routeState.pathname = '/partners/foreign-agents';
-    vi.mocked(partnerServiceListPartners).mockResolvedValue({
-      data: [
-        {
-          id: 'fa-1',
-          code: 'AGT-001',
-          legalName: 'Apex Global Logistics Ltd.',
-          enabled: true,
-          roles: [{ type: 3, enabled: true }],
-        },
-      ],
-      total: 1,
-    } as never);
-
-    render(
-      <App>
-        <Partners />
-      </App>,
-    );
-
-    expect(
-      await screen.findByText('Apex Global Logistics Ltd.'),
-    ).toBeInTheDocument();
-
-    // 国外代理不应有合作类型表头与快捷筛选
-    expect(
-      screen.queryByRole('columnheader', { name: '合作类型' }),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText('合作类型')).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('radio', { name: '散客' }),
-    ).not.toBeInTheDocument();
-  });
-
   it('列表页展示导出 Excel 与导入 Excel 按钮，并在操作列提供编辑与更多操作菜单', async () => {
     routeState.pathname = '/partners/customers';
     vi.mocked(partnerServiceListPartners).mockResolvedValue({
@@ -324,24 +289,29 @@ describe('Partners 列表页', () => {
 
   it('供应商列表直接移出当前供应商角色的黑名单，不弹窗且不修改客户角色', async () => {
     routeState.pathname = '/partners/suppliers';
-    vi.mocked(partnerServiceListPartners).mockResolvedValue({
-      data: [
+    const partner = {
+      id: 'p-blacklist',
+      code: 'PARTNER-001',
+      legalName: '多角色合作单位',
+      enabled: true,
+      roles: [
+        { type: PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER, enabled: true },
         {
-          id: 'p-blacklist',
-          code: 'PARTNER-001',
-          legalName: '多角色合作单位',
+          type: PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER,
           enabled: true,
-          roles: [
-            { type: 1, enabled: true, blacklisted: false },
-            { type: 2, enabled: true, blacklisted: true },
-          ],
+          blacklisted: true,
         },
       ],
-      total: 1,
-    } as never);
+    };
+    vi.mocked(partnerServiceListPartners).mockImplementation(
+      async (params) => ({
+        data: params.blacklisted ? [partner] : [],
+        total: params.blacklisted ? 1 : 0,
+      }),
+    );
     vi.mocked(partnerServiceSetPartnerRoleBlacklist).mockResolvedValue({
       success: true,
-      data: { id: 'p-blacklist' },
+      data: { id: partner.id },
     });
 
     render(
@@ -350,24 +320,25 @@ describe('Partners 列表页', () => {
       </App>,
     );
 
-    expect(await screen.findByText('多角色合作单位')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: '黑名单' }));
+    expect(await screen.findByText(partner.legalName)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /更多/ }));
     fireEvent.click(await screen.findByText('移出黑名单'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('变更原因与说明')).not.toBeInTheDocument();
     await waitFor(() => {
       expect(partnerServiceSetPartnerRoleBlacklist).toHaveBeenCalledWith(
-        { id: 'p-blacklist' },
+        { id: partner.id },
         {
-          id: 'p-blacklist',
-          roleType: 2,
+          id: partner.id,
+          roleType: PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER,
           blacklisted: false,
         },
       );
     });
-    await waitFor(() => {
-      expect(partnerServiceListPartners).toHaveBeenCalledTimes(2);
-    });
+    await waitFor(() =>
+      expect(screen.getByRole('radio', { name: '正式供应商' })).toBeChecked(),
+    );
   });
 
   it('切换黑名单视图后请求携带 blacklisted 参数并保持当前角色类型，切回正式客户后恢复', async () => {

@@ -57,21 +57,50 @@ vi.mock('@/services/roncin/partnerService', () => ({
   partnerServiceSetPartnerRoleBlacklist: vi.fn(),
 }));
 
-describe('客户黑名单归类与恢复', () => {
+const partnerViews = [
+  {
+    pathname: '/partners/customers',
+    role: PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER,
+    regularView: '正式客户',
+    casualView: '散客',
+  },
+  {
+    pathname: '/partners/suppliers',
+    role: PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER,
+    regularView: '正式供应商',
+    casualView: '单次合作',
+  },
+  {
+    pathname: '/partners/foreign-agents',
+    role: PartnerRoleType.PARTNER_ROLE_TYPE_FOREIGN_AGENT,
+    regularView: '正式国外代理',
+    casualView: '单次合作',
+  },
+];
+
+describe('往来单位黑名单归类与恢复', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     routeState.pathname = '/partners/customers';
   });
 
-  it.each([false, true])(
-    '移出黑名单后按成功响应恢复客户分类，isCasual=%s',
-    async (casual) => {
+  it.each(
+    partnerViews.flatMap(({ pathname, role, regularView, casualView }) => [
+      { pathname, role, expectedView: regularView, casual: false },
+      { pathname, role, expectedView: casualView, casual: true },
+    ]),
+  )(
+    '$pathname 移出黑名单后按成功响应进入$expectedView',
+    async ({ pathname, role, expectedView, casual }) => {
+      routeState.pathname = pathname;
       const partner = {
-        id: 'restore-customer',
-        legalName: '待恢复客户',
+        id: 'restore-partner',
+        legalName: '待恢复往来单位',
+        // 列表记录使用不同的合作类型，验证恢复视图以操作响应为准。
+        ...(casual ? {} : { isCasual: true }),
         roles: [
           {
-            type: PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER,
+            type: role,
             enabled: true,
             blacklisted: true,
           },
@@ -101,7 +130,7 @@ describe('客户黑名单归类与恢复', () => {
           { id: partner.id },
           {
             id: partner.id,
-            roleType: PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER,
+            roleType: role,
             blacklisted: false,
           },
         ),
@@ -109,15 +138,14 @@ describe('客户黑名单归类与恢复', () => {
       await waitFor(() =>
         expect(partnerServiceListPartners).toHaveBeenLastCalledWith(
           expect.objectContaining({
+            role,
             blacklisted: false,
             isCasual: casual,
             page: 1,
           }),
         ),
       );
-      expect(
-        screen.getByRole('radio', { name: casual ? '散客' : '正式客户' }),
-      ).toBeChecked();
+      expect(screen.getByRole('radio', { name: expectedView })).toBeChecked();
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     },
   );

@@ -336,25 +336,20 @@ export default function BasicInfoSection({
           </Col>
         </Row>
 
-        {/* Row 6: 属性栏 (散客标识, 类型, 开发方式, 业务类型)
-            采用标准 4 列 Col (span=6) 栅格，统一 Label 宽度；
-            “类型”采用 Radio.Group（直客 / 同行），单选互斥语义更清晰 */}
         <Row gutter={[16, 12]} align="middle" style={{ marginTop: 12 }}>
-          {isCustomer && (
-            <Col xs={24} sm={12} md={6}>
-              <ProFormSwitch
-                name="isCasual"
-                label="散客标识"
-                labelCol={labelCol(LABEL_COL_WIDTH.attribute)}
-                checkedChildren="散客"
-                unCheckedChildren="正式"
-                fieldProps={{
-                  'aria-label': '单次合作 (散客)',
-                }}
-                formItemProps={{ style: { marginBottom: 0 } }}
-              />
-            </Col>
-          )}
+          <Col xs={24} sm={12} md={6}>
+            <ProFormSwitch
+              name="isCasual"
+              label={isCustomer ? '散客标识' : '单次合作'}
+              labelCol={labelCol(LABEL_COL_WIDTH.attribute)}
+              checkedChildren={isCustomer ? '散客' : '单次'}
+              unCheckedChildren="正式"
+              fieldProps={{
+                'aria-label': '单次合作 (散客)',
+              }}
+              formItemProps={{ style: { marginBottom: 0 } }}
+            />
+          </Col>
 
           {isCustomer && (
             <Col xs={24} sm={12} md={6}>
@@ -369,7 +364,7 @@ export default function BasicInfoSection({
             </Col>
           )}
 
-          <Col xs={24} sm={12} md={isCustomer ? 6 : 12}>
+          <Col xs={24} sm={12} md={isCustomer ? 6 : 9}>
             <ProFormSearchableSelect
               name="developmentMethod"
               label="开发方式"
@@ -380,7 +375,7 @@ export default function BasicInfoSection({
             />
           </Col>
 
-          <Col xs={24} sm={12} md={isCustomer ? 6 : 12}>
+          <Col xs={24} sm={isCustomer ? 12 : 24} md={isCustomer ? 6 : 9}>
             <ProFormSearchableSelect
               name="businessTypes"
               label="业务类型"

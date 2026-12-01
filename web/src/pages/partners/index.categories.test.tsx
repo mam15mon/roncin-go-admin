@@ -63,87 +63,103 @@ describe('企业资源往来单位的互斥分类', () => {
   });
 
   it.each([
-    ['/partners/suppliers', PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER],
+    [
+      '/partners/suppliers',
+      PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER,
+      '正式供应商',
+    ],
     [
       '/partners/foreign-agents',
       PartnerRoleType.PARTNER_ROLE_TYPE_FOREIGN_AGENT,
+      '正式国外代理',
     ],
   ] as const)(
-    '%s 正常合作和黑名单使用互斥筛选，导出范围与列表一致',
-    async (pathname, role) => {
+    '%s 三档视图的导出范围与列表一致，并展示合作类型',
+    async (pathname, role, regularView) => {
       routeState.pathname = pathname;
-      vi.mocked(partnerServiceListPartners).mockResolvedValue({
-        data: [],
-        total: 0,
+      const regular = { id: 'regular-partner', legalName: '长期合作单位' };
+      const casual = {
+        id: 'casual-partner',
+        legalName: '临时合作单位',
+        isCasual: true,
+      };
+      vi.mocked(partnerServiceListPartners).mockImplementation(
+        async (params) => {
+          const data = params.blacklisted
+            ? []
+            : [params.isCasual ? casual : regular];
+          return { data, total: data.length };
+        },
+      );
+      vi.mocked(partnerServiceExportPartners).mockResolvedValue({
+        data: [{ code: 'EXPORT-1', legalName: '导出档案' }],
       });
-      vi.mocked(partnerServiceExportPartners).mockResolvedValue({ data: [] });
       render(
         <App>
           <Partners />
         </App>,
       );
-      await waitFor(() =>
-        expect(partnerServiceListPartners).toHaveBeenCalled(),
-      );
-      expect(screen.getByRole('radio', { name: '正常合作' })).toBeChecked();
-      expect(
-        screen.queryByRole('radio', { name: '散客' }),
-      ).not.toBeInTheDocument();
-      expect(partnerServiceListPartners).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          role,
+
+      expect(screen.getByRole('radio', { name: regularView })).toBeChecked();
+      const views = [
+        {
+          name: regularView,
           blacklisted: false,
-          isCasual: undefined,
-        }),
-      );
-      fireEvent.click(screen.getByRole('button', { name: /导出 Excel/ }));
-      await waitFor(() =>
-        expect(partnerServiceExportPartners).toHaveBeenLastCalledWith(
-          expect.objectContaining({
-            role,
-            blacklisted: false,
-            isCasual: undefined,
-          }),
-        ),
-      );
-      await waitFor(() =>
+          isCasual: false,
+          partner: regular,
+          tag: '正式',
+        },
+        {
+          name: '单次合作',
+          blacklisted: false,
+          isCasual: true,
+          partner: casual,
+          tag: '单次合作',
+        },
+        { name: '黑名单', blacklisted: true, isCasual: undefined },
+      ];
+      for (const { name, blacklisted, isCasual, partner, tag } of views) {
+        if (name !== regularView) {
+          fireEvent.click(screen.getByRole('radio', { name }));
+        }
+        expect(screen.getByRole('radio', { name })).toBeChecked();
+
+        const filters = { role, blacklisted, isCasual };
+        await waitFor(() =>
+          expect(partnerServiceListPartners).toHaveBeenLastCalledWith(
+            expect.objectContaining({ ...filters, page: 1 }),
+          ),
+        );
         expect(
-          screen.getByRole('button', { name: /导出 Excel/ }),
-        ).not.toHaveClass('ant-btn-loading'),
-      );
-      fireEvent.click(screen.getByRole('radio', { name: '黑名单' }));
+          screen.getByRole('columnheader', { name: '合作类型' }),
+        ).toBeInTheDocument();
+        if (partner) {
+          const partnerName = await screen.findByText(partner.legalName);
+          expect(
+            screen.getByText(tag, { selector: 'td .ant-tag' }).closest('tr'),
+          ).toBe(partnerName.closest('tr'));
+        }
+        vi.mocked(partnerServiceExportPartners).mockClear();
+        const exportButton = screen.getByRole('button', { name: /导出 Excel/ });
+        fireEvent.click(exportButton);
+        await waitFor(() =>
+          expect(partnerServiceExportPartners).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining(filters),
+          ),
+        );
+        await waitFor(() =>
+          expect(exportButton).not.toHaveClass('ant-btn-loading'),
+        );
+      }
+
+      fireEvent.click(screen.getByRole('radio', { name: regularView }));
       await waitFor(() =>
         expect(partnerServiceListPartners).toHaveBeenLastCalledWith(
           expect.objectContaining({
             role,
-            blacklisted: true,
-            isCasual: undefined,
+            blacklisted: false,
+            isCasual: false,
             page: 1,
-          }),
-        ),
-      );
-      fireEvent.click(screen.getByRole('button', { name: /导出 Excel/ }));
-      await waitFor(() =>
-        expect(partnerServiceExportPartners).toHaveBeenLastCalledWith(
-          expect.objectContaining({
-            role,
-            blacklisted: true,
-            isCasual: undefined,
-          }),
-        ),
-      );
-      await waitFor(() =>
-        expect(
-          screen.getByRole('button', { name: /导出 Excel/ }),
-        ).not.toHaveClass('ant-btn-loading'),
-      );
-      fireEvent.click(screen.getByRole('radio', { name: '正常合作' }));
-      await waitFor(() =>
-        expect(partnerServiceListPartners).toHaveBeenLastCalledWith(
-          expect.objectContaining({
-            role,
-            blacklisted: false,
-            isCasual: undefined,
           }),
         ),
       );
