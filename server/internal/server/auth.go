@@ -87,6 +87,14 @@ func Authorization(usecase *biz.AuthUsecase, policy *biz.SessionPolicy, orderUse
 				}
 			}
 			if (rule.mode == accessModePermission || rule.mode == accessModeOrderPermission) && !directOrderRequest && !directPartnerRequest && !hasPermission(request, effectivePrincipal, rule) {
+				// 无效或未上线的品类没有可办理的开单权限。仅向在当前公司有开单权限的主体返回参数错误。
+				if create, ok := request.(*orderv1.CreateOrderRequest); ok && rule.orderOperation == access.OrderCreate {
+					accessType, _ := orderBusinessTypeFromAPI(create.GetBusinessType())
+					businessType, _ := orderBusinessTypeToBiz(accessType)
+					if err := biz.ValidateOrderWriteBusinessType(businessType); err != nil && hasAnyOrderPermissionInCurrentOrganization(principal, access.OrderCreate, true) {
+						return nil, err
+					}
+				}
 				return nil, biz.ErrPermissionDenied
 			}
 			return handler(biz.WithPrincipal(ctx, effectivePrincipal), request)

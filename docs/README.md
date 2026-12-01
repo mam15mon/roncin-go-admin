@@ -1,6 +1,6 @@
 # 项目文档导航
 
-> 现状核对：2026-11-09。现行说明按仓库代码、契约和配置维护；历史计划与验收记录保留原时间语义。
+> 现状基线为 2026-11-09，订单能力和验收更新于 2026-12-01。现行说明按仓库代码、契约和配置维护，历史计划与验收记录保留原时间语义。
 > 文档中的实现状态不代替真实环境验收，也不代表正式域名、云存储或钉钉已配置生效。
 
 ## 上手与开发
@@ -27,7 +27,7 @@
 
 | 近期演进 | 现行入口 |
 | --- | --- |
-| SE 海运与 AE 空运均已开放 | [海运契约](../.trellis/spec/server/backend/sea-export-document-contract.md)、[空运契约](../.trellis/spec/server/backend/air-export-contract.md) |
+| 海运出口（SE）、海运进口（SI）、空运出口（AE）和空运进口（AI）已开放，陆运和铁路未上线 | [四类订单入口](../README.md#订单入口与验收状态)、[海运单证](../.trellis/spec/server/backend/sea-export-document-contract.md)、[进口按票服务](../.trellis/spec/server/backend/order-import-handling.md)、[空运出口契约](../.trellis/spec/server/backend/air-export-contract.md)、[空运进口契约](../.trellis/spec/server/backend/air-import-contract.md) |
 | 订单资料与费用一次人工审核，建账无需先审核 | [审核与建账](../.trellis/spec/server/backend/order-fee-review.md)、[费用补审](../.trellis/spec/server/backend/order-fee-correction.md) |
 | 财务列表、候选和写入绑定当前公司 | [当前工作区](../.trellis/spec/web/frontend/finance-current-workspace.md)、[列表快照](../.trellis/spec/web/frontend/finance-ledger-snapshots.md) |
 | 角色范围配置退役，成员及工作台决定访问边界 | [角色范围退役](../.trellis/spec/server/backend/retire-role-data-scope.md)、[工作台切换](../.trellis/spec/server/backend/auth-session-org-switch.md) |
@@ -38,6 +38,7 @@
 ## 验收与历史材料
 
 [海运出口闭环验收](plans/海运出口订单闭环验收.md)记录 2026-12-01 UTC 隔离库 API 主链路实测结果及待验分支。
+海运进口、空运出口和空运进口已注册并支持，尚未执行同等强度的端到端长尾验收。
 脚本存在、测试跳过和旧任务通过均不能代替本版本全链路验收；运行写数据的命令前明确目标环境和样例保留方式。
 
 | 历史材料 | 阅读边界 |

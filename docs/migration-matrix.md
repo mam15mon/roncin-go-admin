@@ -1,6 +1,6 @@
 # Roncin 重构迁移矩阵与设计决策
 
-> 现状核对：2026-11-09。旧模型清单和阶段编号保留历史语义；“已完成”只说明仓库有实现，
+> 现状基线为 2026-11-09，订单入口更新于 2026-12-01。旧模型清单和阶段编号保留历史语义。“已完成”只说明仓库有实现，
 > 不表示旧系统行为等价或真实环境验收通过。现行规范与代码优先于早期候选映射，
 > 统一入口见[文档导航](README.md)。
 
@@ -28,7 +28,7 @@
 | 新系统技术栈 | Kratos v3、Go、Ent、PostgreSQL、Ant Design Pro |
 | 新 Ent Schema | 已包含 admin、masterdata、partner、order 等领域；当前 Schema 清单以 `server/internal/data/ent/schema/` 为准 |
 | 新 API | 已包含 AuthService、AdminService、MasterDataService、PartnerService、OrderService 等 Proto 定义与 RPC |
-| 新前端 | Vite + React Router；登录、公司/系统工作台、管理后台、主数据、往来单位、SE/AE 订单与财务页面；主详情使用内存编辑和离开保护，新建/HBL 保留持久草稿 |
+| 新前端 | Vite + React Router；登录、公司/系统工作台、管理后台、主数据、往来单位、SE/SI/AE/AI 订单与财务页面；主详情使用内存编辑和离开保护，新建/HBL 保留持久草稿 |
 | 当前迁移方式 | 没有旧数据迁移工具，也没有长期双写方案 |
 
 ## 领域迁移矩阵
@@ -38,7 +38,7 @@
 | D01 | 认证：`00-auth.prisma` | User、Account、Session、VerificationToken、LoginRateLimitBucket、AccessPolicyCacheEpoch | 部分完成 | P2 | 数据库会话、会话撤销、登录与自助密码重置已有实现，支持钉钉及可配置通行密钥；工作台资格由当前成员关系校验。旧密码与历史账号迁移另行决策，不使用 JWT 权限快照作为安全依据。 |
 | D02 | 组织与 RBAC：`01-org-rbac.prisma` | Organization、RoleGroup、RoleGroupPermission、UserOrganizationAssignment、UserRoleGroupAssignment、AccessImpactSnapshot | 部分完成 | P2/P3 | Role/Permission/Membership/RoleAssignment 已实现；权限清单由后端 Manifest 维护。角色数据范围字段已退役，旧 self 角色由正式迁移停用；角色库归属系统/公司工作台，经营边界由当前工作台与具体权限推导，系统管理不代办公司经营。 |
 | D03 | 往来单位：`02-party-master.prisma` | Carrier、Party、PartyRole、CustomerProfile、SupplierProfile、AgentProfile、PartyContact、PartyRoleAccount、PartyContract、PartyRoleSettlementRule、PartyAttachment 及日志 | 部分完成 | P5/P6/P7 | Partner 核心、账户、合同、结算规则、信用与固定导入导出已有实现；默认账户、角色黑名单、散客账期及出款账户分别有约束。订单、费用和财务引用 Partner 聚合 ID；共享企业资源与订单附件各有独立存储契约，不把订单 OSS 能力等同于所有 Partner 附件闭环。 |
-| D04 | 订单核心：`03-order-core.prisma` | Order、OrderProfile、OrderCustomFieldDefinition、OrderCustomFieldValue、服务/货物字典、OrderMilestone、OrderStatusLog、佣金与利润相关模型 | 部分完成 | P6/P7/P8/P9 | SE 海运出口及 AE 空运出口已注册录单入口，共用订单聚合并有品类单证与运输扩展。独立里程碑已退役，保留操作进度；人工审核锁、完结/退关、并发版本与费用按各专项契约校验，不沿用早期仅草稿可编辑。 |
+| D04 | 订单核心：`03-order-core.prisma` | Order、OrderProfile、OrderCustomFieldDefinition、OrderCustomFieldValue、服务/货物字典、OrderMilestone、OrderStatusLog、佣金与利润相关模型 | 部分完成 | P6/P7/P8/P9 | SE、SI、AE、AI 已注册录单入口，共用订单聚合并有品类单证与运输扩展。陆运和铁路未上线，参见[订单入口与验收状态](../README.md#订单入口与验收状态)。独立里程碑已退役，保留操作进度；人工审核锁、完结/退关、并发版本与费用按各专项契约校验，不沿用早期仅草稿可编辑。 |
 | D05 | 订单扩展与执行：`04-order-extension.prisma` | OrderContainer、OrderCargoItem、OrderShippingDocument、OrderReleasePod、OrderCollaborator、OrderAbnormalCase、OrderAttachment、OrderAlertTask、OrderPersonnel 等 | 部分完成 | P7 | 海运共享 MBL/运输执行、每票 HBL、共享箱、拆票改配及不可变历史已有实现；空运共享 MAWB、每票 HAWB 与重量确认已有实现。独立协作写入口退役，人员通过订单表单维护；订单 OSS 支持上传、私有访问与共享引用解除，复杂分支及外部系统仍需独立验收。 |
 | D06 | 报关与线路特有执行信息：`04-order-extension.prisma` | OrderCustomsDeclaration、CustomsTaskStatus、OrderAeMonitor、OrderAeTransitInfo、OrderAeInsuranceDraft 及相关枚举 | 未开始 | P6/P7 | 这些旧模型不是独立订单域。报关按订单执行能力设计；`OrderAe*` 只表示空运出口线路特有的执行信息，并附着于统一订单聚合。P0 必须决定 MVP 字段范围、适用线路以及数据是否迁移。 |
 | D07 | 费用与账单：`05-finance-billing.prisma`、`08-dictionaries.prisma` | BillingUnit、FeeSetting、TaxableService、Fee、Bill、BillFee、BillOrderLink、FinanceTag、VerificationRecord、PaymentRecord、InvoiceRecord、VerificationAllocation | 部分完成 | P8/P9 | 费用目录、订单费用、分批账单/NORMAL与NETTING批次、发票、资金流水、核销及提成已有契约和实现。订单资料与费用统一人工审核锁，建账无需先审核，待审更正仅占用源费。业务标签已退役；财务列表及写入绑定当前公司。脚本存在不代表本轮验收通过。 |

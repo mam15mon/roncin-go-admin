@@ -19,8 +19,8 @@ kind→文案映射、各页维护业务枚举→路由映射。任何新增类�
   注册表（`ORDER_KIND_REGISTRY` + `getOrderKindDefinition`），以
   `satisfies Record<OrderKind, OrderKindDefinition>` 穷尽约束；只注册已
   真实交付的类型，不提前注册占位类型。
-- 截至 2026-11-09，注册表已包含海运出口 `sea-export` 与空运出口 `air-export`；
-  SI/AI/LAND/RAIL 尚未注册。开放范围以注册表及实际路由为准，不以早期背景推断。
+- 截至 2026-12-01，注册表及实际路由包含海运出口 `sea-export`、海运进口 `sea-import`、
+  空运出口 `air-export` 和空运进口 `air-import`。陆运（LAND）和铁路（RAIL）未上线。
 - 三类真相严格分界，不得越权：
 
   | 真相 | 唯一所有者 |

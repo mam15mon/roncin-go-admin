@@ -69,7 +69,7 @@ var (
 	ErrOrderCustomerInvalid     = errors.BadRequest("ORDER_CUSTOMER_INVALID", "订单客户必须是启用的客户角色")
 	ErrOrderStatusInvalid       = errors.BadRequest("ORDER_STATUS_INVALID", "订单状态不合法")
 	ErrOrderStatusConflict      = errors.Conflict("ORDER_STATUS_CONFLICT", "订单状态已被其他操作修改")
-	ErrOrderBusinessUnsupported = errors.BadRequest("ORDER_BUSINESS_UNSUPPORTED", "当前仅支持海运出口和空运出口订单")
+	ErrOrderBusinessUnsupported = errors.BadRequest("ORDER_BUSINESS_UNSUPPORTED", "当前订单类型不支持此操作")
 	ErrOrderTerminationInvalid  = errors.BadRequest("ORDER_TERMINATION_INVALID", "订单终止状态流转不合法")
 	ErrOrderClosureInvalid      = errors.BadRequest("ORDER_CLOSURE_INVALID", "订单完结状态流转不合法")
 	ErrOrderClosureBlocked      = errors.Conflict("ORDER_CLOSURE_BLOCKED", "订单尚未满足完结条件")
@@ -79,7 +79,24 @@ var (
 	// 且未业务锁定；完结本身不冻结内容，生命周期命令不得复用这些错误。
 	ErrOrderTerminationInProgress = errors.Conflict("ORDER_TERMINATION_IN_PROGRESS", "订单已进入终止流程，不允许修改业务数据")
 	ErrOrderTerminated            = errors.Conflict("ORDER_TERMINATED", "订单已终止，不允许修改业务数据")
+
+	ErrOrderBusinessTypeInvalid       = errors.BadRequest("ORDER_INVALID_ARGUMENT", "订单业务类型无效，请选择海运出口、海运进口、空运出口或空运进口")
+	ErrOrderTradeDirectionInvalid     = errors.BadRequest("ORDER_INVALID_ARGUMENT", "订单贸易方向无效，请选择出口或进口")
+	ErrOrderBusinessDirectionMismatch = errors.BadRequest("ORDER_BUSINESS_UNSUPPORTED", "订单业务类型与贸易方向不匹配，请为出口订单选择出口，为进口订单选择进口")
+	ErrOrderBusinessTypeImmutable     = errors.BadRequest("ORDER_BUSINESS_UNSUPPORTED", "订单创建后不能修改业务类型")
 )
+
+// ValidateOrderWriteBusinessType 校验可开单和保存的品类，保留枚举的有效性由 Valid 判定。
+func ValidateOrderWriteBusinessType(businessType OrderBusinessType) error {
+	switch {
+	case businessType.IsSea() || businessType.IsAir():
+		return nil
+	case businessType == OrderBusinessLand || businessType == OrderBusinessRail:
+		return errors.BadRequest(ErrOrderBusinessUnsupported.Reason, businessType.DisplayName()+"订单尚未开放")
+	default:
+		return ErrOrderBusinessTypeInvalid
+	}
+}
 
 // OrderUsecase 的领域错误与仓储接口集中在本文件；枚举与领域对象见
 // order_types.go，查询、创建、订单更新用例见 order_usecase.go，状态流转

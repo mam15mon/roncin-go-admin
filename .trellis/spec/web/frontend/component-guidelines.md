@@ -469,7 +469,7 @@ if (
 
 注册契约：
 
-- 注册项以 `satisfies Record<OrderKind, OrderKindDefinition>` 穷尽约束；只注册已真实交付的类型（当前为 `sea-export` 和 `air-export`），不提前注册 SI/AI/LAND/RAIL 占位。
+- 注册项以 `satisfies Record<OrderKind, OrderKindDefinition>` 穷尽约束。当前已注册 `sea-export`、`sea-import`、`air-export` 和 `air-import`，陆运（LAND）和铁路（RAIL）未上线。
 - `getOrderKindDefinition(kindOrPath?)` 接受直接 kind 或 `/orders/<kind>` 路径；空值、未知、未注册类型一律返回 `undefined`，页面据此展示 404，禁止默认 Sea/Air 兜底，未知类型不得进入数据 Hook 或发起请求。API 只返回业务枚举时使用 `getOrderKindDefinitionByBusinessType` 反查已注册定义（如财务费用详情的订单链接），不得在各页维护数字枚举到路由的第二套映射。
 - 页面（列表/新建/详情/费用）与列表查询、资源 Hook 只消费注册定义；`common.ts` 只保留跨类型共享的选项、搜索与主数据工具，不再维护类型字典。
 - 运输方式（`OrderTransportMode`）相关的地点主数据、站点装载与候选项选择必须穷尽分发（如 `searchOrderLocations`、`fetchOrderMasterData`、`resolveOrderLocationOptions`）；land/rail 显式抛「尚未开放」，不得静默落入机场/空运分支。
@@ -699,7 +699,7 @@ if (isFetching && !order) return <Skeleton />;
 ## 路由标题的唯一配置
 
 - `web/config/routes.ts` 的 `name` 是菜单基础名，`pageTitle` 为有意差异的展示标题，
-  可用仅解释路由参数的 resolver 保留 SE/AE 新建标题；不从页面注册表反向导入。
+  可用仅解释路由参数的 resolver 设置 SE/SI/AE/AI 新建标题；不从页面注册表反向导入。
 - `components/layout/routeUtils.ts` 从配置匹配标题与重定向，不能新增第二张手工标题表。
   航空共享主单等具体路由优先于泛型详情；`hideInMenu` 不排除标题；无布局路由
   不建立业务页签。未知 kind 中性回退；页签身份与动态单号事件各司其职。

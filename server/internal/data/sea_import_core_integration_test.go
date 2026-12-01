@@ -76,6 +76,11 @@ func TestSeaImportCorePostgres(t *testing.T) {
 	// 同公司同号的进出口主单各自独立，候选只查明确方向。
 	export := f.validInput()
 	export.SeaMasterBillInput.MasterNo = "SIDIRECT"
+	changedType := *export
+	changedType.SeaDocumentInput = nil
+	if _, e := uc.UpdateDraft(ctx, f.organizationID, f.actorID, first.ID, first.Version, &changedType); e != biz.ErrOrderBusinessTypeImmutable || !strings.Contains(e.Error(), "订单创建后不能修改业务类型") {
+		t.Fatalf("应明确提示禁止将既有进口订单改为出口: %v", e)
+	}
 	se, e := uc.Create(ctx, f.organizationID, f.actorID, export)
 	if e != nil {
 		t.Fatal(e)

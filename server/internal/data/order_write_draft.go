@@ -200,7 +200,7 @@ func (r *orderRepo) UpdateDraft(ctx context.Context, organizationID, id uuid.UUI
 			return biz.ErrOrderStatusConflict
 		}
 		if existing.BusinessType != orderent.BusinessType(input.BusinessType) {
-			return biz.ErrOrderBusinessUnsupported
+			return biz.ErrOrderBusinessTypeImmutable
 		}
 		if input.ShipmentType == nil || *input.ShipmentType != biz.OrderShipmentFCL {
 			hasContainers, err := tx.OrderContainer.Query().Where(

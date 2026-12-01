@@ -66,7 +66,7 @@
 | ORDER_ATTACHMENT_STORAGE_UNAVAILABLE | 503 Service Unavailable | 订单附件 OSS 未配置或暂不可用 | order_attachment.go | — |
 | ORDER_ATTACHMENT_UPLOAD_INVALID | 400 Bad Request | 附件上传授权已失效或文件校验未通过，请重新上传 | order_attachment.go | — |
 | ORDER_BUSINESS_LOCKED | 409 Conflict | 订单已锁定，如需修改请先申请解锁 | order_lock.go | — |
-| ORDER_BUSINESS_UNSUPPORTED | 400 Bad Request | 当前仅支持海运出口和空运出口订单 | order.go | — |
+| ORDER_BUSINESS_UNSUPPORTED | 400 Bad Request | 当前订单类型不支持此操作<br>陆运（LAND）或铁路（RAIL）订单尚未开放<br>订单业务类型与贸易方向不匹配<br>订单创建后不能修改业务类型 | order.go | — |
 | ORDER_CARGO_ITEM_INVALID_ARGUMENT | 400 Bad Request | 订单货物明细参数不合法 | order_cargo_item.go | — |
 | ORDER_CARGO_ITEM_NOT_FOUND | 404 Not Found | 订单货物明细不存在 | order_cargo_item.go | — |
 | ORDER_CLOSURE_BLOCKED | 409 Conflict | 订单尚未满足结案条件 | order.go | — |
@@ -96,7 +96,7 @@
 | ORDER_FEE_TAX_RATE_FORBIDDEN | 403 Forbidden | 无权更改订单费用税率 | order_fee.go | — |
 | ORDER_FEE_VERSION_CONFLICT | 409 Conflict | 订单费用已被其他操作人修改，请刷新后重试 | order_fee.go | — |
 | ORDER_IDEMPOTENCY_CONFLICT | 409 Conflict | 订单请求幂等键已被其他请求使用 | order.go | — |
-| ORDER_INVALID_ARGUMENT | 400 Bad Request | 订单字段不合法<br>港口不存在或已停用，请刷新后重新选择<br>机场不存在或已停用，请刷新后重新选择<br>请填写 ETD（预计离港时间）<br>请填写 ETA（预计到港时间）<br>ETD（预计离港时间）格式不合法<br>ETA（预计到港时间）格式不合法<br>ETA（预计到港时间）不能早于 ETD（预计离港时间） | order.go、order_usecase.go | — |
+| ORDER_INVALID_ARGUMENT | 400 Bad Request | 订单字段不合法<br>订单业务类型无效，请选择海运出口、海运进口、空运出口或空运进口<br>订单贸易方向无效，请选择出口或进口<br>港口不存在或已停用，请刷新后重新选择<br>机场不存在或已停用，请刷新后重新选择<br>请填写 ETD（预计离港时间）<br>请填写 ETA（预计到港时间）<br>ETD（预计离港时间）格式不合法<br>ETA（预计到港时间）格式不合法<br>ETA（预计到港时间）不能早于 ETD（预计离港时间） | order.go、order_usecase.go | — |
 | ORDER_LOCK_ROLE_REQUIRED | 403 Forbidden | 当前用户未分配对应业务类型的订单锁定角色或数据范围不满足要求 | order_lock.go | — |
 | ORDER_NOT_FOUND | 404 Not Found | 订单不存在<br>解锁请求记录不存在 | order.go、order_lock.go | — |
 | ORDER_NOT_LOCKED | 409 Conflict | 订单当前未锁定 | order_lock.go | — |

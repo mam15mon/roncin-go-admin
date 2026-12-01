@@ -229,6 +229,92 @@ func TestOrderCreateAudits(t *testing.T) {
 	}
 }
 
+func TestOrderCreateAndUpdateAcceptFourBusinessDirections(t *testing.T) {
+	for _, tc := range []struct {
+		businessType OrderBusinessType
+		direction    OrderTradeDirection
+	}{
+		{OrderBusinessSE, OrderTradeExport},
+		{OrderBusinessSI, OrderTradeImport},
+		{OrderBusinessAE, OrderTradeExport},
+		{OrderBusinessAI, OrderTradeImport},
+	} {
+		t.Run(string(tc.businessType), func(t *testing.T) {
+			organizationID, actorID := uuid.New(), uuid.New()
+			input := &Order{
+				CustomerID: uuid.New(), BusinessType: tc.businessType, TradeDirection: tc.direction,
+				PaymentTerm: OrderPaymentPrepaid, ETD: "2026-12-01T00:00:00Z", ETA: "2026-12-02T00:00:00Z",
+				PersonnelAssignments: []*OrderPersonnel{
+					{UserID: actorID, OrganizationID: organizationID, Role: OrderPersonnelRoleSales},
+					{UserID: actorID, OrganizationID: organizationID, Role: OrderPersonnelRoleOperator},
+					{UserID: actorID, OrganizationID: organizationID, Role: OrderPersonnelRoleCustomerService},
+				},
+			}
+			if tc.businessType.IsSea() {
+				shippingLineID, mode := uuid.New(), SeaDocumentStructureDirect
+				input.ShippingLineID = &shippingLineID
+				input.SeaMasterBillInput = &SeaMasterBillInput{MasterNo: "COSCO123456"}
+				input.SeaDocumentInput = &SeaOrderDocumentInput{DocumentStructure: &mode}
+			} else {
+				masterID := uuid.New()
+				input.AirExportInput = &AirOrderInput{DocumentMode: "DIRECT", MasterWaybillID: &masterID, ExpectedMasterVersion: 1}
+			}
+			repo := &orderRepoStub{}
+			uc := NewOrderUsecase(repo, nil, nil, newReminderModeCreditControl(), nil)
+			created, err := uc.Create(t.Context(), organizationID, actorID, input)
+			if err != nil || created.BusinessType != tc.businessType || created.TradeDirection != tc.direction {
+				t.Fatalf("创建订单品类或方向错误: %#v, %v", created, err)
+			}
+			updateInput := *input
+			updateInput.SeaDocumentInput = nil
+			updated, err := uc.UpdateDraft(t.Context(), organizationID, actorID, created.ID, created.Version, &updateInput)
+			if err != nil || updated.BusinessType != tc.businessType || updated.TradeDirection != tc.direction || repo.updatedAudit == nil {
+				t.Fatalf("保存订单品类或方向错误: %#v, %v", updated, err)
+			}
+		})
+	}
+}
+
+func TestOrderCreateAndUpdateRejectInvalidBusinessDirections(t *testing.T) {
+	const invalidArgument = "ORDER_INVALID_ARGUMENT"
+	const unsupported = "ORDER_BUSINESS_UNSUPPORTED"
+	const invalidType = "订单业务类型无效，请选择海运出口、海运进口、空运出口或空运进口"
+	const invalidDirection = "订单贸易方向无效，请选择出口或进口"
+	const mismatchedDirection = "订单业务类型与贸易方向不匹配，请为出口订单选择出口，为进口订单选择进口"
+	for _, tc := range []struct {
+		name         string
+		businessType OrderBusinessType
+		direction    OrderTradeDirection
+		reason       string
+		message      string
+	}{
+		{"陆运", OrderBusinessLand, OrderTradeExport, unsupported, "陆运（LAND）订单尚未开放"},
+		{"铁路", OrderBusinessRail, OrderTradeImport, unsupported, "铁路（RAIL）订单尚未开放"},
+		{"未知品类", "OTHER", OrderTradeExport, invalidArgument, invalidType},
+		{"未指定品类", "", OrderTradeExport, invalidArgument, invalidType},
+		{"未知方向", OrderBusinessSE, "DOMESTIC", invalidArgument, invalidDirection},
+		{"未指定方向", OrderBusinessSI, "", invalidArgument, invalidDirection},
+		{"海运出口填进口", OrderBusinessSE, OrderTradeImport, unsupported, mismatchedDirection},
+		{"海运进口填出口", OrderBusinessSI, OrderTradeExport, unsupported, mismatchedDirection},
+		{"空运出口填进口", OrderBusinessAE, OrderTradeImport, unsupported, mismatchedDirection},
+		{"空运进口填出口", OrderBusinessAI, OrderTradeExport, unsupported, mismatchedDirection},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			organizationID, actorID := uuid.New(), uuid.New()
+			input := &Order{CustomerID: uuid.New(), BusinessType: tc.businessType, TradeDirection: tc.direction, PaymentTerm: OrderPaymentPrepaid}
+			uc := NewOrderUsecase(nil, nil, nil, nil, nil)
+			_, createErr := uc.Create(t.Context(), organizationID, actorID, input)
+			_, updateErr := uc.UpdateDraft(t.Context(), organizationID, actorID, uuid.New(), 1, input)
+			for operation, err := range map[string]error{"创建": createErr, "保存": updateErr} {
+				got := errors.FromError(err)
+				if got == nil || got.Code != 400 || got.Reason != tc.reason || got.Message != tc.message {
+					t.Errorf("%s应返回 400 %s %q，实际为 %v", operation, tc.reason, tc.message, err)
+				}
+			}
+		})
+	}
+}
+
 func TestOrderRejectsInvalidAggregateAndDraftRollback(t *testing.T) {
 	usecase := NewOrderUsecase(&orderRepoStub{current: &Order{BusinessType: OrderBusinessSE, FlowStatus: OrderFlowBooked, TerminationStatus: OrderTerminationActive, ClosureStatus: OrderClosureOpen, Version: 1}}, &seaMasterBillRepoStub{}, nil, newReminderModeCreditControl(), nil)
 	organizationID := uuid.New()

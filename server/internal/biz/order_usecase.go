@@ -332,11 +332,20 @@ func (uc *OrderUsecase) UpdateDraft(ctx context.Context, organizationID, actorID
 }
 
 func normalizeOrder(input *Order, creating bool) (*Order, error) {
-	if input == nil || input.CustomerID == uuid.Nil || !input.BusinessType.Valid() || !input.TradeDirection.Valid() || (input.TradeTerm != "" && !input.TradeTerm.Valid()) || !input.PaymentTerm.Valid() {
+	if input == nil {
 		return nil, ErrOrderInvalidArgument
 	}
-	if !((input.BusinessType == OrderBusinessSE || input.BusinessType == OrderBusinessAE) && input.TradeDirection == OrderTradeExport || input.BusinessType.IsImport() && input.TradeDirection == OrderTradeImport) {
-		return nil, ErrOrderBusinessUnsupported
+	if err := ValidateOrderWriteBusinessType(input.BusinessType); err != nil {
+		return nil, err
+	}
+	if !input.TradeDirection.Valid() {
+		return nil, ErrOrderTradeDirectionInvalid
+	}
+	if (input.TradeDirection == OrderTradeImport) != input.BusinessType.IsImport() {
+		return nil, ErrOrderBusinessDirectionMismatch
+	}
+	if input.CustomerID == uuid.Nil || (input.TradeTerm != "" && !input.TradeTerm.Valid()) || !input.PaymentTerm.Valid() {
+		return nil, ErrOrderInvalidArgument
 	}
 	output := *input
 	if output.BusinessType.IsAir() {
