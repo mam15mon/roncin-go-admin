@@ -210,6 +210,9 @@ it.each(casualPartnerViews)(
       selector: '.roncin-page-header-tags .ant-tag',
     });
     expect(headerTag).toBeVisible();
+    expect(
+      screen.getByText(title, { selector: '.roncin-page-header-tags *' }),
+    ).toBeVisible();
     const casualSwitch = screen.getByRole('switch', {
       name: '单次合作 (散客)',
     });

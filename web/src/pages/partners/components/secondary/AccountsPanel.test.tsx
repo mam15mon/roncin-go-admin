@@ -55,6 +55,7 @@ vi.mock('@/services/roncin/partnerService', () => ({
   partnerServiceUpdatePartnerAccount: mocks.update,
 }));
 
+import AccountsSection from '../AccountsSection';
 import AccountsPanel from './AccountsPanel';
 
 describe('AccountsPanel 往来结算账户', () => {
@@ -121,6 +122,34 @@ describe('AccountsPanel 往来结算账户', () => {
     expect(
       screen.queryByRole('button', { name: /新增结算账户/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it('内嵌账户分节只在头栏提供新增入口，省略结算账户列表标题', async () => {
+    render(
+      <App>
+        <AccountsSection
+          collapsed={false}
+          onCollapseChange={vi.fn()}
+          partner={{ id: 'partner-1' }}
+          canRead
+          canCreate
+          canUpdate
+        />
+      </App>,
+    );
+
+    const title = await screen.findByRole('button', { name: /^账户信息/ });
+    expect(screen.queryByText('结算账户列表')).not.toBeInTheDocument();
+    const body = document.getElementById(
+      title.getAttribute('aria-controls') ?? '',
+    );
+    expect(body).toBeVisible();
+    const create = screen.getByRole('button', { name: /新增结算账户/ });
+    expect(create.closest('#section-accounts')).toBeInTheDocument();
+    expect(body).not.toContainElement(create);
+
+    fireEvent.click(create);
+    expect(await screen.findByText('账户名称')).toBeVisible();
   });
 
   it('新增时提交完整账户资料与两类默认标记', async () => {

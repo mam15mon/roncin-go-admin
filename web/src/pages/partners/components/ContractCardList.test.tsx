@@ -9,6 +9,7 @@ import {
   partnerServiceUpdatePartnerContract,
 } from '@/services/roncin/partnerService';
 import ContractCardList from './ContractCardList';
+import ContractsSection from './ContractsSection';
 
 vi.mock('@/services/roncin/partnerService', () => ({
   partnerServiceCreatePartnerContract: vi.fn(),
@@ -37,6 +38,37 @@ beforeEach(() => {
 });
 
 describe('合同卡片日期提交', () => {
+  it('合同分节只在头栏显示添加入口，并可打开创建弹窗', async () => {
+    renderWithApp(
+      <ContractsSection
+        collapsed={false}
+        onCollapseChange={vi.fn()}
+        partnerId="partner-1"
+        roleLabel="客户"
+        canCreate
+        canUpdate
+      />,
+      { motion: false },
+    );
+
+    expect(await screen.findByText('暂无合同记录')).toBeVisible();
+    const create = screen.getByRole('button', { name: /添加合同/ });
+    expect(create.closest('#section-contracts')).toBeInTheDocument();
+    expect(screen.getAllByText('添加合同')).toHaveLength(1);
+    const title = screen.getByRole('button', { name: /^合同管理/ });
+    const body = document.getElementById(
+      title.getAttribute('aria-controls') ?? '',
+    );
+    expect(body).toBeVisible();
+    expect(body).not.toContainElement(create);
+
+    fireEvent.click(create);
+    const dialog = await screen.findByRole('dialog', { name: '添加客户合同' });
+    await waitFor(() =>
+      expect(within(dialog).getByLabelText('合同名称')).toBeVisible(),
+    );
+  });
+
   it('创建通过真实模态表单提交 RFC3339 日期且不携带手工编号', async () => {
     renderWithApp(<ContractCardList partnerId="partner-1" />);
     fireEvent.click(await screen.findByText('添加合同'));

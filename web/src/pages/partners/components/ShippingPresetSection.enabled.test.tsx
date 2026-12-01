@@ -1,6 +1,7 @@
 import { renderWithApp } from '@root/tests/renderWithApp';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { PartnerShippingPresetType } from '@/enums.generated';
 import {
   partnerServiceListPartnerShippingPresets,
   partnerServiceUnlinkPartnerShippingPreset,
@@ -15,6 +16,42 @@ vi.mock('@/services/roncin/partnerService', () => ({
   partnerServiceUnlinkPartnerShippingPreset: vi.fn(),
 }));
 beforeEach(() => vi.clearAllMocks());
+
+it('发货人页签只显示一个新增图标，卡片底栏操作排在正文之后', async () => {
+  vi.mocked(partnerServiceListPartnerShippingPresets).mockResolvedValue({
+    data: [
+      {
+        id: 'shipper-1',
+        title: '常用发货预设',
+        presetType:
+          PartnerShippingPresetType.PARTNER_SHIPPING_PRESET_TYPE_SHIPPER,
+        party: { companyName: '发货主体公司' },
+        enabled: true,
+      },
+    ],
+  });
+  renderWithApp(
+    <ShippingPresetSection partnerId="partner" canCreate canUpdate />,
+  );
+
+  const shipperTab = await screen.findByRole('tab', { name: '发货人 (1)' });
+  fireEvent.click(shipperTab);
+  expect(shipperTab).toHaveAttribute('aria-selected', 'true');
+  const create = screen.getByRole('button', { name: /新增发货人/ });
+  expect(create).toHaveTextContent(/^新增发货人$/);
+  expect(within(create).getAllByRole('img', { name: 'plus' })).toHaveLength(1);
+  expect(
+    screen.queryByRole('button', { name: /新增预设/ }),
+  ).not.toBeInTheDocument();
+
+  const body = screen.getByText('发货主体公司');
+  for (const name of ['停用', '设为本单位默认', '解除本单位关联']) {
+    const action = screen.getByRole('button', { name });
+    expect(
+      body.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  }
+});
 
 it.each([undefined, false, true])(
   '预设 enabled=%s 展示实际状态',

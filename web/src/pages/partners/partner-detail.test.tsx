@@ -1,6 +1,6 @@
 import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { App } from 'antd';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -387,7 +387,7 @@ describe('PartnerDetailPage', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('编辑模式下具备更新权限时展示保存按钮', async () => {
+  it('客户详情页头显示角色和保存入口，并可收起和恢复全部可见分节', async () => {
     accessState.canUpdatePartners = true;
     routeState.params = { id: VALID_UUID_1 };
     routeState.pathname = `/partners/customers/${VALID_UUID_1}`;
@@ -396,10 +396,13 @@ describe('PartnerDetailPage', () => {
         id: VALID_UUID_1,
         legalName: '测试权限公司',
         enabled: true,
-      } as never,
+      },
+    });
+    vi.mocked(partnerServiceListPartnerSettlementRules).mockResolvedValue({
+      data: [],
     });
 
-    renderWithClient(
+    const { container } = renderWithClient(
       <App>
         <PartnerDetailPage />
       </App>,
@@ -410,6 +413,38 @@ describe('PartnerDetailPage', () => {
     );
     const saveButtons = screen.getAllByRole('button', { name: /保存客户档案/ });
     expect(saveButtons.length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getByText('客户', { selector: '.roncin-page-header-tags *' }),
+    ).toBeVisible();
+
+    const logsToggle = screen.getByRole('button', { name: /^操作记录/ });
+    expect(logsToggle.closest('#section-logs')).toBeInTheDocument();
+    expect(logsToggle).toHaveAttribute('aria-expanded', 'false');
+
+    await screen.findByRole('button', { name: '收款约定' });
+    const sectionToggles = container.querySelectorAll(
+      '[data-section-key] .roncin-section-toggle',
+    );
+    expect(sectionToggles).toHaveLength(8);
+    const basic = screen.getByRole('button', { name: '基础信息' });
+    const expandAll = () =>
+      fireEvent.click(screen.getByRole('button', { name: '全部展开' }));
+
+    expandAll();
+    for (const toggle of sectionToggles) {
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: '全部收起' }));
+    for (const toggle of sectionToggles) {
+      expect(toggle).toHaveAttribute('aria-expanded', String(toggle === basic));
+    }
+
+    expandAll();
+    for (const toggle of sectionToggles) {
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    }
+    expect(screen.getByRole('button', { name: '全部收起' })).toBeVisible();
   });
   it('跨公司档案即使具备更新与管理权限也只读，仍展示档案内容', async () => {
     accessState.canOperateOrganization.mockReturnValue(false);
