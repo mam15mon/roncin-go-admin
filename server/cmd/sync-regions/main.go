@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -118,7 +119,8 @@ func fetchRegions(ctx context.Context, client *http.Client, options syncOptions)
 			continue
 		}
 		addRegion(rowsByCode, province, nil, options.SourceVersion)
-		if !regionCodePattern.MatchString(strings.TrimSpace(province.Code)) {
+		provinceCode := strings.TrimSpace(province.Code)
+		if !regionCodePattern.MatchString(provinceCode) {
 			continue
 		}
 		maxLevel := 2
@@ -126,23 +128,7 @@ func fetchRegions(ctx context.Context, client *http.Client, options syncOptions)
 		if fetchErr != nil {
 			return nil, fmt.Errorf("抓取省级节点 %s 失败: %w", province.Code, fetchErr)
 		}
-		provinceCode := strings.TrimSpace(province.Code)
-		for _, city := range tree.Children {
-			if int(city.Level) != 2 {
-				continue
-			}
-			addRegion(rowsByCode, city, &provinceCode, options.SourceVersion)
-			cityCode := strings.TrimSpace(city.Code)
-			if !regionCodePattern.MatchString(cityCode) {
-				continue
-			}
-			for _, district := range city.Children {
-				if int(district.Level) != 3 {
-					continue
-				}
-				addRegion(rowsByCode, district, &cityCode, options.SourceVersion)
-			}
-		}
+		maps.Copy(rowsByCode, collectProvinceRegions(provinceCode, tree.Children, options.SourceVersion))
 		time.Sleep(requestInterval)
 	}
 	if len(rowsByCode) == 0 {
@@ -153,6 +139,28 @@ func fetchRegions(ctx context.Context, client *http.Client, options syncOptions)
 		rows = append(rows, row)
 	}
 	return rows, nil
+}
+
+func collectProvinceRegions(provinceCode string, children []regionNode, sourceVersion string) map[string]regionRow {
+	rows := make(map[string]regionRow)
+	for _, child := range children {
+		switch child.Level {
+		case 2:
+			addRegion(rows, child, &provinceCode, sourceVersion)
+			cityCode := strings.TrimSpace(child.Code)
+			if !regionCodePattern.MatchString(cityCode) {
+				continue
+			}
+			for _, district := range child.Children {
+				if district.Level == 3 {
+					addRegion(rows, district, &cityCode, sourceVersion)
+				}
+			}
+		case 3:
+			addRegion(rows, child, &provinceCode, sourceVersion)
+		}
+	}
+	return rows
 }
 
 func addRegion(rows map[string]regionRow, node regionNode, parentCode *string, sourceVersion string) {
