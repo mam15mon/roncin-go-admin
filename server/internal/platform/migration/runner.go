@@ -21,7 +21,7 @@ var migrationNamePattern = regexp.MustCompile(`^\d{14}_[a-z0-9_]+\.sql$`)
 type Options struct {
 	// AllowChecksumRepair 允许把已执行迁移的记录校验和重录为当前文件校验和。
 	// 仅用于开发环境自愈：迁移文件在应用到本地库之后又被修改时，重录记录即可
-	// 继续前进。生产迁移（pnpm run migrate:server）不开启该选项，差异仍立即
+	// 继续前进。生产迁移（roncin-migrate）不开启该选项，差异仍立即
 	// 失败。重录只更新迁移记录，不会补执行文件修改对应的 DDL。
 	AllowChecksumRepair bool
 	// PostStep 在迁移锁释放前执行，用于保证依赖最新 Schema 的发版必要步骤

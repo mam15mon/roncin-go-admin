@@ -30,12 +30,17 @@ func Handler(loginConfig func(context.Context) (json.RawMessage, *http.Cookie, e
 }
 
 func (h *handler) ServeHTTP(response http.ResponseWriter, request *http.Request) {
+	assetPath := strings.TrimPrefix(path.Clean(request.URL.Path), "/")
+	// 即使构建时误嵌入 source map，也不对外提供。
+	if strings.EqualFold(path.Ext(assetPath), ".map") {
+		http.NotFound(response, request)
+		return
+	}
 	if request.Method != http.MethodGet && request.Method != http.MethodHead {
 		response.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
 
-	assetPath := strings.TrimPrefix(path.Clean(request.URL.Path), "/")
 	if assetPath == "." || assetPath == "" {
 		h.serveEntry(response, request)
 		return

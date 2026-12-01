@@ -373,8 +373,8 @@ pnpm --dir web biome:lint
   全局指针污染；禁止在集成测试中并发执行 `Schema.Create`（涉及 Schema 初始化的
   测试禁止 `t.Parallel()`）；生产与集成验证严格以有序的正式 SQL 迁移文件
   （`server/migrations/*.sql`）为唯一真相源，不得依赖 Ent 运行期自动建表。
-- 权限目录随 `cmd/migrate` 自动同步：`pnpm run migrate:server`（生产发版的
-  迁移步骤同样执行该命令）在迁移完成后按 `internal/access` 的 Manifest 幂等
+- 权限目录随 `cmd/migrate` 自动同步：生产执行独立的 `roncin-migrate`，
+  源码环境可用 `pnpm run migrate:server`。迁移完成后按 `internal/access` 的 Manifest 幂等
   同步 `permissions` 表，并为 `administrator` 角色补挂缺失权限。新增权限码
   不需要单独跑 `pnpm run dev:permit`，该脚本仅保留作开发期手工兜底。
 - 行业参考大数据（全球船公司、联合国海港、全球航司、全球机场、中国省市区行政区划）
@@ -388,9 +388,11 @@ pnpm --dir web biome:lint
   一键幂等注入，支持重复执行维护。
 - 迁移校验和按环境区分：`pnpm dev` 与 `pnpm run migrate:dev` 允许把已应用迁移
   的校验和重录为当前文件（开发期迁移文件在应用后继续修改属正常迭代）；
-  `pnpm run migrate:server` 保持严格校验，禁止对生产库做任何自动修复。
-- 生产采用同域部署：Go 服务提供 `/api/*`、`/health/*` 以及 React 静态资源。
-  修改静态资源打包或路由时，同时验证开发期代理和生产同域路径。
+  生产的 `roncin-migrate` 保持严格校验，禁止对生产库做任何自动修复。
+- 生产使用 `pnpm run build` 产出的静态 `roncin-server` 和 `roncin-migrate`，
+  与同提交的 `server/migrations/` 一起交付。systemd 托管 Go 服务，通过 HTTPS 反代
+  同域提供 `/api/*`、`/health/*` 和内嵌的 React 静态资源。修改静态资源打包或路由时，
+  同时验证开发期代理和生产同域路径。发布顺序见[生产构建与独立部署](README.md#-生产构建与独立部署)。
 
 ## 变更检查清单
 

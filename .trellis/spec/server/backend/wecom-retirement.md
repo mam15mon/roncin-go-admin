@@ -25,7 +25,7 @@ POST /api/v1/admin/users/{id}/wecom-authorization
 - 配置示例不再声明 `WECOM_*`；权限 Manifest 不再声明 `system.user.authorize_wecom`，正式迁移命令沿用权限同步清理目录及角色关联。
 - 用户检索键仅保留当前姓名来源。迁移清空 `users.search_keywords`，`cmd/migrate` 随后通过 `BackfillSelectorSearchKeywords` 重建，避免删除字段后仍命中旧企业微信姓名。
 - 已有用户名/密码、钉钉身份、启停状态、组织关系、角色和审计不自动转换。只有企业微信登录资格的用户失去该登录方式，系统不自动设置密码或开通账号。
-- `pnpm run migrate:dev` 用于开发迁移，生产仍使用严格校验的 `pnpm run migrate:server`；不得通过 Ent 运行期建表替代正式迁移。
+- `pnpm run migrate:dev` 用于开发迁移，生产使用独立的 `roncin-migrate` 严格迁移；不得通过 Ent 运行期建表替代正式迁移。
 
 ## 4. 校验与错误矩阵
 

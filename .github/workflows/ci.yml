@@ -99,8 +99,8 @@ jobs:
         run: go -C scripts/layer-check-go test ./... && go -C scripts/layer-check-go run .
       - name: 执行静态检查
         run: go -C server vet ./...
-      - name: 构建服务端
-        run: go -C server build -o /tmp/roncin-server ./cmd/server
+      - name: 构建静态服务和迁移工具
+        run: make -C server build
 
   vulnerability:
     name: Go 依赖漏洞检查

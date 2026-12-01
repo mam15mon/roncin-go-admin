@@ -6,7 +6,6 @@
   "repository": "git@github.com:ant-design/ant-design-pro.git",
   "scripts": {
     "build": "vite build",
-    "deploy": "vite build && gh-pages -d dist",
     "dev": "vite --mode dev",
     "lint": "pnpm run biome:lint && pnpm run tsc",
     "lint-staged": "lint-staged",
@@ -74,7 +73,6 @@
     "@vitest/coverage-v8": "4.1.10",
     "@vitest/ui": "4.1.10",
     "express": "^5.2.1",
-    "gh-pages": "^6.3.0",
     "happy-dom": "^20.11.2",
     "husky": "^9.1.7",
     "jsdom": "^30.0.1",

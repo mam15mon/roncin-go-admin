@@ -116,7 +116,7 @@ pnpm dev
 该命令会先检查本机 PostgreSQL 是否可连接，执行 `migrate:dev`，然后并行启动后端
 Air 热重载和前端开发服务。Air 虽监听 Go、YAML 和 SQL 文件，后续重载只重编译和启动 Go，
 不会再次执行迁移。新增或修改迁移后须显式运行 `pnpm run migrate:dev`，或重启
-`pnpm dev`；生产仍执行严格校验的 `pnpm run migrate:server`。Ent Schema 变更须生成
+`pnpm dev`。Ent Schema 变更须生成
 正式迁移 SQL，不以热重载代替迁移。
 
 打开 `http://localhost:8001/user/login`。前端开发服务器会把 `/api/*` 请求代理到 Go 的 `http://127.0.0.1:8000`。
@@ -171,4 +171,9 @@ sudo service postgresql stop
 sudo service postgresql start
 ```
 
-生产环境是否使用根目录 `Dockerfile`，与本地开发方式互不影响。
+## 生产构建与部署
+
+仓库根目录的 `pnpm run build` 产出内嵌前端的静态 `server/bin/roncin-server`
+和独立的 `server/bin/roncin-migrate`。生产机使用同一提交的二进制与
+`server/migrations/`，先备份并严格迁移，再通过 systemd 启动服务，完成 HTTPS 同域
+冒烟后切流。运行依赖、反代示例和回滚步骤见[生产部署](../README.md#-生产构建与独立部署)。

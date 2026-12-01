@@ -1,6 +1,6 @@
 GOHOSTOS:=$(shell go env GOHOSTOS)
 GOPATH:=$(shell go env GOPATH)
-VERSION=$(shell git describe --tags --always)
+VERSION ?= $(shell git describe --tags --always)
 
 .PHONY: init
 # init env
@@ -19,10 +19,20 @@ api:
 	buf generate --template buf.gen.yaml
 	go generate ./internal/server
 
-.PHONY: build
-# build
-build:
-	mkdir -p bin/ && go build -ldflags "-X main.Version=$(VERSION)" -o ./bin/ ./...
+.PHONY: build build-server build-migrate
+# 构建静态服务和独立迁移工具
+build: build-server build-migrate
+
+# 构建服务，完整生产发布须先暂存前端静态资源
+build-server: | bin
+	CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags "-X main.Version=$(VERSION)" -o bin/roncin-server ./cmd/server
+
+# 构建独立迁移工具
+build-migrate: | bin
+	CGO_ENABLED=0 go build -mod=readonly -trimpath -o bin/roncin-migrate ./cmd/migrate
+
+bin:
+	mkdir -p $@
 
 .PHONY: generate
 # generate

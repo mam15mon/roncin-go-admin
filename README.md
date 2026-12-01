@@ -32,7 +32,7 @@
 | 领域 | 核心技术选型 |
 | :--- | :--- |
 | **后端框架** | Go 1.26.11+, [go-kratos/kratos](https://github.com/go-kratos/kratos) v3, Protocol Buffers / gRPC / HTTP |
-| **ORM / 数据库** | [entgo.io/ent](https://entgo.io), PostgreSQL 16（使用 pg_trgm 与 GIN 索引支持模糊检索） |
+| **ORM / 数据库** | [entgo.io/ent](https://entgo.io), PostgreSQL ≥16（使用 pg_trgm 与 GIN 索引支持模糊检索） |
 | **依赖注入与安全** | Google Wire, 数据库会话（随机令牌摘要）, Argon2id 密码哈希, OpenTelemetry 链路追踪 |
 | **前端架构** | React 19, TypeScript 7.x, React Router v8, React Query v5, [Ant Design](https://ant.design) 6.x, Ant Design ProComponents |
 | **前端工具链** | Vite 7, Biome (Lint & Format), Vitest；构建与测试配置入口为 `web/vite.config.ts` |
@@ -252,18 +252,117 @@ pnpm run check:server
 - 通行密钥：`PASSKEY_RP_ID=roncin.com.cn`、`PASSKEY_ORIGIN=https://ops.roncin.com.cn`；
   完成正式迁移和 HTTPS 配置后再开启 `PASSKEY_ENABLED`。
 
-项目支持编译为**单二进制独立部署**模式：前端生产构建产物会自动注入 Go 二进制的内嵌资源系统 (`server/internal/webassets`)。
+### 运行依赖与发布产物
+
+生产在 Linux 上由 systemd 托管静态 `roncin-server`，经 HTTPS 反代同域提供前端、
+`/api/*` 和 `/health/*`。应用的最小运行依赖是 PostgreSQL ≥16（含 `pg_trgm` 扩展），
+无需 Redis、消息队列、Docker、Go 或 Node.js。确保目标库可用 `pg_trgm`，并允许迁移角色
+创建该扩展，或事先由数据库管理员安装到目标库。
+
+- 企业资源图片使用 S3 兼容存储，生产配置默认开启。启用时设置 `OBJECT_STORAGE_*` 对应的
+  区域、桶和访问凭据，兼容服务按需设置端点。无需图片存储时显式设 `OBJECT_STORAGE_ENABLED=false`。
+- 订单附件 OSS、钉钉、WebAuthn（通行密钥）默认关闭，分别按需设置
+  `ORDER_ATTACHMENT_OSS_ENABLED=true`、`DINGTALK_ENABLED=true`、`PASSKEY_ENABLED=true`
+  并填写相应配置。订单附件配置见 [OSS 接入说明](docs/order-attachment-oss.md)。
+
+在构建机使用项目要求版本的 Node.js、pnpm、Go 和 GNU Make，并安装依赖：
 
 ```bash
-# 1. 一键全量生产打包
+pnpm install --frozen-lockfile
 pnpm run build
-
-# 2. 生成的独立执行文件位于 server/bin/
-ls -lh server/bin/roncin-server
 ```
 
-生产运行：
-```bash
-./server/bin/roncin-server -conf server/configs/config.production.yaml
+从同一次构建交付 `server/bin/roncin-server`、`server/bin/roncin-migrate` 和完整的
+`server/migrations/`（放在两个二进制旁的 `migrations/`）。两个二进制均以
+`CGO_ENABLED=0` 构建。前端资源已嵌入服务二进制，暂存步骤会排除 `.map`。
+`web/dist/` 是构建机上的中间产物，包含可供 Sentry 上传的 source map。
+运行配置以 [生产配置模板](server/configs/config.production.yaml) 为起点，凭据从环境变量注入。
+
+### 上线、升级与回滚
+
+1. **备份数据库。** 升级时将入口置于维护状态并停止旧应用进程，避免旧 worker 和业务请求
+   在备份或迁移期间写库。取得并确认可恢复的迁移前备份，保留旧发布目录和配置版本。
+2. **严格迁移。** 使用新版本同一提交构建的 `roncin-migrate` 和随包 SQL。在新发布目录
+   向迁移进程注入目标库的 `DATABASE_SOURCE` 后执行：
+
+   ```bash
+   ./roncin-migrate -dir ./migrations
+   ```
+
+   校验和差异、迁移错误或后续权限同步失败均应中止发布。生产禁止使用
+   `-allow-checksum-repair`。首次上线的空库同样执行完整迁移，随后按
+   [管理员初始化说明](server/README.md#本地运行) 初始化首个管理员。可在构建机预编译
+   `server/cmd/bootstrap-admin`，在受控运维环境从含 `migrations/` 的发布目录运行，
+   并注入同一目标库及初始化变量。
+3. **启动新版本。** 将 `/opt/roncin/current` 指向新发布目录，确认配置中
+   `data.database.auto_migrate: false`，再通过 systemd 启动服务。
+4. **冒烟。** 检查 `/health/live` 和 `/health/ready` 返回 HTTP 200；验证首页 `/`、
+   登录页 `/user/login` 和一个 SPA 深链接返回 HTML。从受控 HTTPS 入口实际登录，
+   确认登录后的 `/api/v1/auth/me` 返回 200，未登录返回 401。检查静态资源加载并确认
+   `/assets/index.js.map` 或实际 JS 资源名加 `.map` 返回 404。
+5. **切流。** 冒烟通过后解除维护状态或将反代上游切到已验证的新实例。
+
+回滚时先停止新版本与写流量。若已确认旧版本兼容当前 Schema 和数据，切回旧二进制
+及其配置后重新冒烟。若迁移与旧版不兼容或兼容性不明，按恢复预案还原迁移前备份，
+再启动旧版本。恢复前处理备份后产生的写入，避免丢失需要保留的数据；二进制回切本身
+不会撤销数据库变更。
+
+### systemd 与 HTTPS 反代
+
+创建专用系统用户和组 `roncin`，将以下单元放在
+`/etc/systemd/system/roncin-server.service`。由受限权限的
+`/etc/roncin/runtime.conf` 为 systemd 提供环境变量，至少配置 `DATABASE_SOURCE`，
+按需配置外部集成。同机部署单层 HTTPS 反代时，生产 YAML 中的 `server` 配置如下
+（保留模板中其余字段）。
+
+```yaml
+server:
+  http:
+    addr: 127.0.0.1:8000
+  grpc:
+    addr: 127.0.0.1:9000
 ```
-启动后服务将在单一端口上同时提供完整的前端 Web 页面与后端 API 服务。
+
+```ini
+[Unit]
+Description=Roncin Go Admin
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=roncin
+Group=roncin
+WorkingDirectory=/opt/roncin/current
+EnvironmentFile=/etc/roncin/runtime.conf
+ExecStart=/opt/roncin/current/roncin-server -conf /etc/roncin/config.production.yaml
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+完成迁移并切换发布目录后执行 `sudo systemctl daemon-reload` 和
+`sudo systemctl enable --now roncin-server`。后续升级启动新版本时使用
+`sudo systemctl restart roncin-server`。日志使用 `journalctl -u roncin-server` 查看。
+
+Caddy 同机反代示例：
+
+```caddyfile
+ops.roncin.com.cn {
+    reverse_proxy 127.0.0.1:8000
+}
+```
+
+Nginx 在同一域名的 HTTPS 虚拟主机中使用以下配置：
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+两种反代均将原始路径转发到 Go，统一提供 SPA、API 和探针。生产会话 Cookie 的
+`Secure` 由 `security.session.secure: true` 固定启用；反代对外提供 HTTPS，并按
+实际连接设置 `X-Forwarded-Proto`。反代不缓存登录页或认证 API，gRPC 不对公网开放。

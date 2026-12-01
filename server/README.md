@@ -52,8 +52,8 @@ go run ./cmd/server -conf ./configs
 
 默认端口见 `configs/config.yaml`：HTTP `0.0.0.0:8000`、gRPC `0.0.0.0:9000`。
 开发期推荐在仓库根目录使用 `pnpm dev` / `pnpm run dev:server`（Air 热重载），
-开发迁移使用 `pnpm run migrate:dev`，生产迁移使用严格校验的 `pnpm run migrate:server`；
-初始化使用 `pnpm run bootstrap:admin`。
+开发迁移使用 `pnpm run migrate:dev`，在源码环境严格校验可用
+`pnpm run migrate:server`。初始化使用 `pnpm run bootstrap:admin`。
 
 首次初始化按 `.env.example` 设置 `BOOTSTRAP_ADMIN_USERNAME`、`BOOTSTRAP_ADMIN_DISPLAY_NAME`
 和至少 12 位的 `BOOTSTRAP_ADMIN_PASSWORD`，执行 `pnpm run bootstrap:admin`。命令先建立
@@ -76,7 +76,7 @@ go run ./cmd/server -conf ./configs
 已有环境补建默认公司可执行 `pnpm run bootstrap:admin --seed-branches`（同一管理员补齐及停用规则）。
 开发业务种子必须先执行 `pnpm run bootstrap:admin`，再执行 `pnpm run sync:dev`；
 开发人员及经营数据仍明确归属北京公司，不恢复已移除的上海/重庆默认种子，也不隐式启用
-任何初始管理员资格。权限目录常规更新仍由 `migrate:server` 同步；bootstrap 的身份和
+任何初始管理员资格。权限目录常规更新由迁移工具同步；bootstrap 的身份和
 系统资格检查先于授权写入，不调用会修改全部管理员角色的全局权限同步。
 
 ## 测试与检查
@@ -97,10 +97,12 @@ govulncheck。扫描由 `scripts/check-server-vuln.mjs` 统一执行；脚本仅
 
 ## 构建与部署
 
-```bash
-make build     # 输出 bin/ 下的可执行文件
-```
+在仓库根目录执行 `pnpm run build`，先构建前端并暂存静态资源，再调用
+`make -C server build` 产出 `server/bin/roncin-server` 和 `server/bin/roncin-migrate`，
+两个二进制均使用 `CGO_ENABLED=0`。前端资源已暂存时，可单独运行
+`pnpm run build:server` 构建服务，或用 `pnpm run build:migrate` 仅构建迁移工具。
 
-生产构建使用仓库根目录 `pnpm run build`：前端产物内嵌进单一二进制
-`server/bin/roncin-server`，同域提供 `/api/*`、健康检查与 React 静态资源，
-容器化部署使用仓库根目录 `Dockerfile`。
+发布时携带同一提交的 `server/migrations/`，先用 `roncin-migrate -dir ./migrations`
+严格迁移 PostgreSQL，再由 systemd 启动 `roncin-server`，通过 HTTPS 反代同域提供
+`/api/*`、健康检查与嵌入的 React 静态资源。依赖、备份和回滚步骤见
+[生产构建与独立部署](../README.md#-生产构建与独立部署)。

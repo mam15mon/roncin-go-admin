@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -17,6 +18,42 @@ func newTestHandler(provider func(context.Context) (json.RawMessage, *http.Cooki
 		"assets/app.js": {Data: []byte("window.applicationLoaded=true")},
 	}
 	return &handler{files: files, fileServer: http.FileServer(http.FS(files)), loginConfig: provider}
+}
+
+func TestSourceMapRequestsAreRejectedEvenWhenFilesExist(t *testing.T) {
+	const sourceMap = `{"version":3,"sources":["private.ts"]}`
+	files := fstest.MapFS{
+		"assets/app.js.map": {Data: []byte(sourceMap)},
+		"app.js.MAP":        {Data: []byte(sourceMap)},
+	}
+	h := &handler{files: files, fileServer: http.FileServer(http.FS(files))}
+	for _, request := range []struct{ method, path string }{
+		{http.MethodGet, "/assets/app.js.map"},
+		{http.MethodGet, "/assets/app.js%2emap?version=1"},
+		{http.MethodHead, "/app.js.MAP"},
+		{http.MethodPost, "/assets/app.js.map"},
+		{http.MethodGet, "/missing.map"},
+	} {
+		t.Run(request.method+request.path, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			h.ServeHTTP(response, httptest.NewRequest(request.method, request.path, nil))
+			if response.Code != http.StatusNotFound || strings.Contains(response.Body.String(), sourceMap) {
+				t.Fatalf("source map 请求应返回 404，实际为 %d", response.Code)
+			}
+		})
+	}
+}
+
+func TestEmbeddedAssetsDoNotContainSourceMaps(t *testing.T) {
+	err := fs.WalkDir(embedded, "dist", func(name string, entry fs.DirEntry, err error) error {
+		if err == nil && !entry.IsDir() && strings.HasSuffix(strings.ToLower(name), ".map") {
+			t.Errorf("嵌入资源包含 source map：%s", name)
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestLoginEntryBootstrapIsPrivateAndUnconditional(t *testing.T) {
