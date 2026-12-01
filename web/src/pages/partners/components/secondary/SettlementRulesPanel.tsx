@@ -17,6 +17,7 @@ import PaymentTermsFields, {
   paymentTermsFromForm,
   paymentTermsToForm,
 } from '../PaymentTermsFields';
+import { CasualSettlementNotice } from '../SettlementSection';
 
 type SettlementRulesPanelProps = {
   partner?: API.Partner;
@@ -41,6 +42,7 @@ export default function SettlementRulesPanel({
     useState<API.PartnerSettlementRule | null>(null);
   const roleType = PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER;
   const hasCustomer = partner?.roles?.some((role) => role.type === roleType);
+  const isCasual = Boolean(partner?.isCasual);
   const partnerId = partner?.id;
   const query = useQuery({
     queryKey: ['partner-detail', 'settlement-rule', { partnerId, roleType }],
@@ -84,6 +86,7 @@ export default function SettlementRulesPanel({
       {!modalOpen && loadError}
       {query.isSuccess && (
         <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
+          {isCasual && <CasualSettlementNotice />}
           <Descriptions
             title="收款约定"
             column={1}
@@ -150,6 +153,7 @@ export default function SettlementRulesPanel({
         }}
       >
         {modalOpen && loadError}
+        {isCasual && <CasualSettlementNotice />}
         {invalidCurrency && (
           <Alert
             type="warning"

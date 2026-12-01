@@ -32,6 +32,7 @@ function mount(
     create?: boolean;
     update?: boolean;
     target?: API.Partner;
+    motion?: boolean;
   } = {},
 ) {
   return renderWithApp(
@@ -42,6 +43,7 @@ function mount(
       canUpdate={options.update ?? true}
     />,
     {
+      motion: options.motion,
       user: {
         id: 'user',
         currentOrganization: {
@@ -61,6 +63,35 @@ beforeEach(() => {
   state.create.mockResolvedValue({ data: { id: 'rule' } });
   state.update.mockResolvedValue({ data: { id: 'rule' } });
 });
+
+it.each([true, false])(
+  '展示区与编辑弹窗按客户散客状态显示收款提示（isCasual=%s）',
+  async (isCasual) => {
+    const notice =
+      '当前客户为散客：应收建账默认按现结（0 天）处理且不启用信用额度管控；以下收款约定将在转为正式客户后生效。';
+    state.list.mockResolvedValue({
+      data: [{ id: 'rule', paymentTermsDays: 30 }],
+    });
+    mount({ target: { ...partner, isCasual }, motion: false });
+    const editButton = await screen.findByRole('button', {
+      name: '编辑收款约定',
+    });
+    if (isCasual) {
+      expect(screen.getByText(notice)).toBeVisible();
+    } else {
+      expect(screen.queryByText(notice)).not.toBeInTheDocument();
+    }
+
+    fireEvent.click(editButton);
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByRole('radio', { name: '建账后 N 天' })).toBeChecked();
+    if (isCasual) {
+      await waitFor(() => expect(dialog.getByText(notice)).toBeVisible());
+    } else {
+      expect(dialog.queryByText(notice)).not.toBeInTheDocument();
+    }
+  },
+);
 
 it('新建默认为未约定，选择 N 天后提交本币额度和天数', async () => {
   mount({ currency: 'USD' });

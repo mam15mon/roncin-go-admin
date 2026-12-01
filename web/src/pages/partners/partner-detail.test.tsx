@@ -1,6 +1,6 @@
 import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { App } from 'antd';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -260,7 +260,7 @@ describe('PartnerDetailPage', () => {
     );
   });
 
-  it('编辑散客档案时页头展示散客标签且单次合作开关开启', async () => {
+  it('编辑散客档案时展示散客标签和收款约定提示，关闭散客开关后提示消失', async () => {
     routeState.params = { id: VALID_UUID_CASUAL };
     routeState.pathname = `/partners/customers/${VALID_UUID_CASUAL}`;
     routeState.search = '';
@@ -288,9 +288,26 @@ describe('PartnerDetailPage', () => {
     );
     const headerTags = document.querySelector('.roncin-page-header-tags');
     expect(headerTags).toHaveTextContent('散客');
-    expect(
-      screen.getByRole('switch', { name: '单次合作 (散客)' }),
-    ).toBeChecked();
+    const casualSwitch = screen.getByRole('switch', {
+      name: '单次合作 (散客)',
+    });
+    expect(casualSwitch).toBeChecked();
+
+    const notice =
+      '当前客户为散客：应收建账默认按现结（0 天）处理且不启用信用额度管控；以下收款约定将在转为正式客户后生效。';
+    const alert = await screen.findByText(notice);
+    expect(alert).toBeVisible();
+    expect(document.getElementById('section-settlement')).toContainElement(
+      alert,
+    );
+
+    await act(async () => {
+      fireEvent.click(casualSwitch);
+    });
+    expect(casualSwitch).not.toBeChecked();
+    await waitFor(() =>
+      expect(screen.queryByText(notice)).not.toBeInTheDocument(),
+    );
   });
 
   it('低权限账号打开档案详情时只请求基本档案，不请求无权限的结算规则、合同、单证预设及操作日志', async () => {
