@@ -27,8 +27,27 @@ jobs:
         with:
           node-version: 24.14.1
           cache: pnpm
+      - name: 安装 Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: 读取 Buf 版本
+        id: contract-tools
+        run: |
+          buf_version=$(make -s -C server buf-version)
+          echo "buf-version=$buf_version" >> "$GITHUB_OUTPUT"
+      - name: 安装 Buf
+        uses: bufbuild/buf-action@v1
+        with:
+          version: ${{ steps.contract-tools.outputs.buf-version }}
+          setup_only: true
       - name: 安装依赖
         run: pnpm install --frozen-lockfile
+      - name: 检查 Protobuf
+        run: buf lint server
+      - name: 检查全链路契约生成一致性
+        run: pnpm run check:contracts
       - name: 执行前端检查
         run: pnpm run check:web
       - name: 构建前端
@@ -60,13 +79,6 @@ jobs:
         with:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
-      - name: 安装 Buf
-        uses: bufbuild/buf-action@v1
-        with:
-          version: 1.72.0
-          setup_only: true
-      - name: 检查 Protobuf
-        run: buf lint server
       - name: 初始化 PostgreSQL 测试扩展
         env:
           PGPASSWORD: roncin_local_dev

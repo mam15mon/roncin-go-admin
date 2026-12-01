@@ -274,10 +274,15 @@ scripts/                  根目录开发与构建辅助脚本
 1. 修改 `server/api/**/*.proto` 或配置源文件。
 2. 在 `server/` 执行对应生成目标，检查生成差异。
 3. 执行 `pnpm run generate:web-client` 更新 OpenAPI 输入和前端客户端。
-4. 完成服务端、前端实现及验证后，在同一提交中包含必要生成物。
+4. 完成服务端和前端实现后，运行 `pnpm run check:contracts` 及相关验证，再在同一提交中包含必要生成物。
 
 生成文件只通过生成器更新，不手工修补。若生成结果异常，先修正源文件或生成
 配置，再重新生成。
+
+`pnpm run generate:contracts` 可一次运行全部契约生成步骤。版本以
+`make -s -C server buf-version` 和 Buf 模板为准。`pnpm run check:contracts`
+在临时目录从当前源文件再生成，并逐字节比较工作区中的生成物。删除契约后，
+按门禁差异清理多出的旧产物。
 
 修改 `server/internal/access/manifest.go`（新增、改名或删除权限码，或调整
 `Requires` 依赖）后，执行 `pnpm run generate:permission-keys` 重新生成
@@ -300,6 +305,7 @@ pnpm run sync:shipping-agents
 pnpm run sync:dev
 pnpm run generate:web-client
 pnpm run generate:permission-keys
+pnpm run check:contracts
 pnpm run check:fast
 pnpm run check:web
 pnpm run check:server
@@ -334,7 +340,7 @@ pnpm --dir web biome:lint
   - 定向单文件/少量文件测试：`pnpm --dir web exec vitest run <test-file> [more-test-files...]`（路径必须相对 `web/` 目录，如 `src/pages/...`；禁止使用 `pnpm --dir web test -- <test-file>` 冒充定向测试，它会触发全量执行）。
   - Git 改动文件增量测试：`pnpm --dir web test:changed`（利用 Vitest 仅测试受当前改动影响的用例）。
 - 全量门禁极速验证：全栈验收时推荐优先运行 `pnpm run check:fast`。该脚本由 `scripts/check-parallel.mjs` 调度：
-  - 前端门禁（`check:web`）与后端门禁（`check:server`）**全并发并行执行**，告别串行等待；
+  - 契约门禁（`check:contracts`）、前端门禁（`check:web`）和后端门禁（`check:server`）并行执行。
   - 自动挂载系统 `/dev/shm` 内存虚拟盘（tmpfs），将 `GOCACHE`、`GOTMPDIR` 与 Vitest 转换缓存全部内存化，消除磁盘写放大与 IOPS 瓶颈；
   - 后端单元测试统一指定 `-p 32` 充分发挥多核性能。
 - 测试长尾效应防护（Longest Processing Time 约束）：

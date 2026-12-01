@@ -78,9 +78,10 @@ function runTask(name, command, args, prefixColor) {
 
 async function main() {
   const overallStart = Date.now();
-  console.log(`${colors.bold}${colors.cyan}==> 启动 64 核全量并发门禁检查 (Web + Server 并行)...${colors.reset}\n`);
+  console.log(`${colors.bold}${colors.cyan}==> 并行执行契约、前端与服务端检查...${colors.reset}\n`);
 
   const tasks = [
+    runTask('CONTRACTS', 'pnpm', ['run', 'check:contracts'], colors.yellow),
     runTask('WEB', 'pnpm', ['run', 'check:web'], colors.cyan),
     runTask('SERVER', 'pnpm', ['run', 'check:server'], colors.magenta),
   ];

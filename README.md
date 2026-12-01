@@ -194,6 +194,10 @@ pnpm run sync:unlocode -source /path/to/loc252csv.zip -chinese-source /path/to/p
 
 ### 代码生成与权限同步
 
+安装 workspace 依赖和 `make -C server init` 指定的 Buf 版本后，可运行
+`pnpm run generate:contracts` 重新生成全部契约产物。`pnpm run check:contracts`
+从当前源文件在临时目录重新生成，并对照工作区产物输出差异。CI 使用同一门禁。
+
 ```bash
 # 修改 server/api/**/*.proto 后先生成 Go 绑定、服务端 OpenAPI 与接口权限规则
 make -C server api
@@ -212,7 +216,7 @@ pnpm run dev:permit
 ### 代码检查与自动化测试
 
 ```bash
-# 全栈验收优先使用并行门禁（前端与后端并行）
+# 全栈验收优先使用并行门禁（契约、前端和后端并行）
 pnpm run check:fast
 
 # 前端代码静态检查与单元测试 (Biome + Vitest)

@@ -1,12 +1,17 @@
 GOHOSTOS:=$(shell go env GOHOSTOS)
 GOPATH:=$(shell go env GOPATH)
 VERSION ?= $(shell git describe --tags --always)
+BUF_VERSION := 1.72.0
 
-.PHONY: init
+.PHONY: init buf-version
 # init env
 init:
 	go install github.com/google/wire/cmd/wire@latest
-	go install github.com/bufbuild/buf/cmd/buf@latest
+	go install github.com/bufbuild/buf/cmd/buf@$(BUF_VERSION)
+
+# 输出本地生成与 CI 共用的 Buf 版本
+buf-version:
+	@echo $(BUF_VERSION)
 
 .PHONY: config
 # generate internal proto
@@ -17,7 +22,7 @@ config:
 # generate api proto
 api:
 	buf generate --template buf.gen.yaml
-	go generate ./internal/server
+	go generate ./internal/server/access_rules.go
 
 .PHONY: build build-server build-migrate
 # 构建静态服务和独立迁移工具

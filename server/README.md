@@ -43,6 +43,9 @@ make all       # 全量生成、Wire 与模块整理
 
 修改 `.proto`、权限 Manifest 或 Ent Schema 后必须重新生成对应代码，不手工修改
 生成物。前端 OpenAPI 客户端在仓库根目录执行 `pnpm run generate:web-client` 更新。
+从仓库根目录运行 `pnpm run generate:contracts` 可生成全部契约产物，
+`pnpm run check:contracts` 可在临时目录重建并比较当前工作区。Buf 版本由
+`make -s -C server buf-version` 给出，插件版本固定在 `buf.gen*.yaml`。
 
 ## 本地运行
 
