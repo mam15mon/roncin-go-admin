@@ -131,3 +131,35 @@ if (typeof document !== 'undefined') {
   `;
   document.head.appendChild(style);
 }
+
+if (typeof window !== 'undefined' && 'happyDOM' in window) {
+  const getComputedStyle = window.getComputedStyle.bind(window);
+  const normalizedStyles = new WeakSet<CSSStyleDeclaration>();
+  const textareaSizingProperties = new Set([
+    'padding-top',
+    'padding-bottom',
+    'border-top-width',
+    'border-bottom-width',
+  ]);
+  window.getComputedStyle = (element, pseudoElement) => {
+    const style = getComputedStyle(element, pseudoElement);
+    if (
+      element instanceof HTMLTextAreaElement &&
+      !pseudoElement &&
+      !normalizedStyles.has(style)
+    ) {
+      // happy-dom 会将文本域缺失的内边距和无边框的宽度返回为空或 initial，
+      // 而 antd 自动测高会将这些值直接解析成数字。真实 CSS 数值照常返回。
+      const getPropertyValue = style.getPropertyValue.bind(style);
+      style.getPropertyValue = (property) => {
+        const value = getPropertyValue(property);
+        return textareaSizingProperties.has(property) &&
+          (value === '' || value === 'initial')
+          ? '0px'
+          : value;
+      };
+      normalizedStyles.add(style);
+    }
+    return style;
+  };
+}

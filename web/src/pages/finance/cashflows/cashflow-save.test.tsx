@@ -1,6 +1,6 @@
 import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
-import { App } from 'antd';
+import { App, Form } from 'antd';
 import dayjs from 'dayjs';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -95,7 +95,7 @@ vi.mock('@ant-design/pro-components', () => ({
     modalProps: { onCancel: () => void };
   }) =>
     p.open ? (
-      <div>
+      <Form component={false}>
         {p.children}
         <button type="button" onClick={p.modalProps.onCancel}>
           关闭登记
@@ -121,7 +121,7 @@ vi.mock('@ant-design/pro-components', () => ({
         >
           提交流水
         </button>
-      </div>
+      </Form>
     ) : null,
   ProFormDatePicker: () => null,
   ProFormText: () => null,

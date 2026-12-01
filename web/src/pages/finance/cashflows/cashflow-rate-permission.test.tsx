@@ -1,6 +1,6 @@
 import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { act, fireEvent, screen } from '@testing-library/react';
-import { App } from 'antd';
+import { App, Form } from 'antd';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import getAccess from '@/access';
@@ -42,7 +42,7 @@ vi.mock('@/components/ui', () => ({
   }: {
     open: boolean;
     children: ReactNode;
-  }) => (open ? <div>{children}</div> : null),
+  }) => (open ? <Form component={false}>{children}</Form> : null),
   FinanceLedgerTemplate: ({
     onPrimaryAction,
   }: {

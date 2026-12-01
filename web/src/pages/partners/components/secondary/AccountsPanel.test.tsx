@@ -1,3 +1,4 @@
+import type { ModalFormProps } from '@ant-design/pro-components';
 import {
   act,
   fireEvent,
@@ -5,7 +6,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import { App } from 'antd';
+import { App, Form } from 'antd';
 import React, { useEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,8 +14,13 @@ const mocks = vi.hoisted(() => ({
   list: vi.fn(),
   create: vi.fn(),
   update: vi.fn(),
-  modalFinish: undefined as undefined | ((values: any) => Promise<boolean>),
+  modalFinish: undefined as ModalFormProps<API.PartnerAccountInput>['onFinish'],
 }));
+
+type ModalFormFixtureProps = Pick<
+  ModalFormProps<API.PartnerAccountInput>,
+  'initialValues' | 'onFinish' | 'open'
+> & { children?: React.ReactNode };
 
 vi.mock('@ant-design/pro-components', () => ({
   ProTable: (props: any) => {
@@ -28,9 +34,14 @@ vi.mock('@ant-design/pro-components', () => ({
       </div>
     );
   },
-  ModalForm: (props: any) => {
-    mocks.modalFinish = props.onFinish;
-    return props.open ? <div>{props.children}</div> : null;
+  ModalForm: ({
+    children,
+    initialValues,
+    onFinish,
+    open,
+  }: ModalFormFixtureProps) => {
+    mocks.modalFinish = onFinish;
+    return open ? <Form initialValues={initialValues}>{children}</Form> : null;
   },
   ProFormSelect: ({ label }: any) => <span>{label}</span>,
   ProFormSwitch: ({ label }: any) => <span>{label}</span>,

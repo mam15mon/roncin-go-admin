@@ -1,7 +1,7 @@
 import type { ProColumns } from '@ant-design/pro-components';
 import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
-import { App } from 'antd';
+import { App, Form } from 'antd';
 import dayjs from 'dayjs';
 import type { ReactElement, ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -121,10 +121,10 @@ vi.mock('@ant-design/pro-components', () => ({
       ? props.submitter.render({}, defaultDom)
       : defaultDom;
     return (
-      <div>
+      <Form component={false}>
         {props.children}
         {renderedSubmitter}
-      </div>
+      </Form>
     );
   },
   ProFormDatePicker: () => null,

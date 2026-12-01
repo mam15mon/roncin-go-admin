@@ -61,7 +61,6 @@ export function useFilterSettings({
       : loadFilterSettingsPreference(pageKey, scope);
   const resolved = resolveFilterVisibleNames(fields, stored);
   const signature = resolved.join('\u0000');
-  // biome-ignore lint/correctness/useExhaustiveDependencies: signature 即 resolved 的稳定标识
   const visibleNames = useMemo(() => resolved, [signature]);
 
   const report = (persisted: boolean) => {
