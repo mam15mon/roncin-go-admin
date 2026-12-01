@@ -1,16 +1,22 @@
 import {
   DeleteOutlined,
   EditOutlined,
+  EnvironmentOutlined,
+  ExportOutlined,
+  EyeOutlined,
+  FileTextOutlined,
+  ImportOutlined,
   LinkOutlined,
+  NotificationOutlined,
+  PictureOutlined,
   PlusOutlined,
   UploadOutlined,
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import { PageContainer } from '@ant-design/pro-components';
 import { paginationSizeChanger } from '@root/config/pagination';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { UploadFile } from 'antd';
-import { Alert, App, Button, Form, Tabs, Tag } from 'antd';
+import { Alert, App, Button, Form, Space, Tag } from 'antd';
 import React, {
   useCallback,
   useEffect,
@@ -18,16 +24,15 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useSearchParams } from 'react-router';
 import { useAccess } from '@/app/access';
 import {
   AsyncPopconfirm,
+  MultiTabCenterTemplate,
   ResponsiveProTable as ProTable,
 } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { defaultSelectFilterOption } from '@/components/ui/searchable-select/utils';
 import { getRequestErrorMessage } from '@/requestErrorConfig';
-import { history } from '@/router/history';
 import {
   enterpriseResourceServiceBatchAssignAddressTypes,
   enterpriseResourceServiceBatchAssignAssignees,
@@ -62,6 +67,7 @@ import ResourceImportModal from './components/ResourceImportModal';
 import {
   addressTypes,
   type EditorValues,
+  formatStorageSize,
   importHeaders,
   partyTypes,
   type ResourceTab,
@@ -88,15 +94,13 @@ function withSelectedCandidates(
   ];
 }
 
-type ResourceTypePageProps = {
+type ResourceTypePanelProps = {
   active: ResourceTab;
-  availableTabs: readonly ResourceTab[];
   capabilities?: API.GetEnterpriseResourceCapabilitiesResponse;
 };
 
-const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
+const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
   active,
-  availableTabs,
   capabilities,
 }) => {
   const access = useAccess();
@@ -108,6 +112,7 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<API.EnterpriseResource>();
   const [saving, setSaving] = useState(false);
+  const [batchSubmitting, setBatchSubmitting] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<React.Key[]>([]);
   const [associationOpen, setAssociationOpen] = useState(false);
   const [associationMode, setAssociationMode] = useState<'link' | 'unlink'>(
@@ -386,16 +391,41 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
           dataIndex: ['address', 'addressDetail'],
           ellipsis: true,
         },
-        { title: '联系人', dataIndex: ['address', 'contactName'] },
+        { title: '联系人', dataIndex: ['address', 'contactName'], width: 110 },
+        {
+          title: '联系电话',
+          dataIndex: ['address', 'contactPhone'],
+          width: 130,
+        },
+        {
+          title: '地址类型',
+          key: 'addressTypes',
+          render: (_, record) =>
+            record.addressTypes?.length
+              ? record.addressTypes.map((value) => {
+                  const item = addressTypes.find(
+                    (option) => option.value === value,
+                  );
+                  return item ? (
+                    <Tag key={value} color={value === 1 ? 'blue' : 'cyan'}>
+                      {item.label}
+                    </Tag>
+                  ) : null;
+                })
+              : '-',
+        },
       );
     if (active.type === 2)
       detailColumns.push(
         {
           title: '备注类型',
           key: 'remarkType',
-          render: (_, record) =>
-            remarkTypes.find((item) => item.value === record.remark?.remarkType)
-              ?.label ?? '-',
+          render: (_, record) => {
+            const label = remarkTypes.find(
+              (item) => item.value === record.remark?.remarkType,
+            )?.label;
+            return label ? <Tag color="blue">{label}</Tag> : '-';
+          },
         },
         { title: '备注内容', dataIndex: ['remark', 'content'], ellipsis: true },
       );
@@ -406,8 +436,19 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
           dataIndex: ['party', 'companyName'],
           ellipsis: true,
         },
-        { title: '企业代码', dataIndex: ['party', 'businessCode'] },
-        { title: '国家', dataIndex: ['party', 'countryCode'], width: 72 },
+        { title: '企业代码', dataIndex: ['party', 'businessCode'], width: 140 },
+        {
+          title: '国家',
+          dataIndex: ['party', 'countryCode'],
+          width: 90,
+          render: (_, record) =>
+            record.party?.countryCode ? (
+              <Tag>{record.party.countryCode}</Tag>
+            ) : (
+              '-'
+            ),
+        },
+        { title: '联系人', dataIndex: ['party', 'contactName'], width: 110 },
       );
     if (active.type === 3)
       detailColumns.push(
@@ -417,6 +458,9 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
           render: (_, record) => (
             <Button
               type="link"
+              size="small"
+              icon={<EyeOutlined />}
+              style={{ paddingInline: 0 }}
               onClick={async () => {
                 if (!record.id) return;
                 const response =
@@ -436,7 +480,7 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
           key: 'fileSize',
           render: (_, record) =>
             record.image?.fileSize
-              ? `${(Number(record.image.fileSize) / 1024 / 1024).toFixed(2)} MiB`
+              ? formatStorageSize(record.image.fileSize)
               : '-',
         },
       );
@@ -603,63 +647,78 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
 
   const submitAssociation = async (): Promise<false | undefined> => {
     if (!selectedKeys.length || !associationPartners.length) return;
-    const body = {
-      resourceIds: selectedKeys.map(String),
-      partnerIds: associationPartners,
-    };
-    const response =
-      associationMode === 'link'
-        ? await enterpriseResourceServiceBatchCreateAssociations(body)
-        : await enterpriseResourceServiceBatchDeleteAssociations(body);
-    if (!isWriteResponse(response)) return false;
-    message.success(associationMode === 'link' ? '已关联企业' : '已解除关联');
-    setAssociationOpen(false);
-    setSelectedKeys([]);
-    actionRef.current?.reload();
+    setBatchSubmitting(true);
+    try {
+      const body = {
+        resourceIds: selectedKeys.map(String),
+        partnerIds: associationPartners,
+      };
+      const response =
+        associationMode === 'link'
+          ? await enterpriseResourceServiceBatchCreateAssociations(body)
+          : await enterpriseResourceServiceBatchDeleteAssociations(body);
+      if (!isWriteResponse(response)) return false;
+      message.success(associationMode === 'link' ? '已关联企业' : '已解除关联');
+      setAssociationOpen(false);
+      setSelectedKeys([]);
+      actionRef.current?.reload();
 
-    return undefined;
+      return undefined;
+    } finally {
+      setBatchSubmitting(false);
+    }
   };
 
   const submitAddressTypes = async (): Promise<false | undefined> => {
     if (!selectedKeys.length || !batchAddressTypes.length) return;
-    const body = {
-      resourceIds: selectedKeys.map(String),
-      addressTypes: batchAddressTypes,
-    };
-    const response =
-      addressTypeMode === 'assign'
-        ? await enterpriseResourceServiceBatchAssignAddressTypes(body)
-        : await enterpriseResourceServiceBatchRemoveAddressTypes(body);
-    if (!isWriteResponse(response)) return false;
-    message.success(
-      addressTypeMode === 'assign' ? '已分配地址类型' : '已移除地址类型',
-    );
-    setAddressTypeOpen(false);
-    setSelectedKeys([]);
-    actionRef.current?.reload();
+    setBatchSubmitting(true);
+    try {
+      const body = {
+        resourceIds: selectedKeys.map(String),
+        addressTypes: batchAddressTypes,
+      };
+      const response =
+        addressTypeMode === 'assign'
+          ? await enterpriseResourceServiceBatchAssignAddressTypes(body)
+          : await enterpriseResourceServiceBatchRemoveAddressTypes(body);
+      if (!isWriteResponse(response)) return false;
+      message.success(
+        addressTypeMode === 'assign' ? '已分配地址类型' : '已移除地址类型',
+      );
+      setAddressTypeOpen(false);
+      setSelectedKeys([]);
+      actionRef.current?.reload();
 
-    return undefined;
+      return undefined;
+    } finally {
+      setBatchSubmitting(false);
+    }
   };
 
   const submitAssignees = async (): Promise<false | undefined> => {
     if (!selectedKeys.length || !batchAssignees.length) return;
-    const body = {
-      resourceIds: selectedKeys.map(String),
-      assigneeIds: batchAssignees,
-    };
-    const response =
-      assigneeMode === 'assign'
-        ? await enterpriseResourceServiceBatchAssignAssignees(body)
-        : await enterpriseResourceServiceBatchRemoveAssignees(body);
-    if (!isWriteResponse(response)) return false;
-    message.success(
-      assigneeMode === 'assign' ? '已关联人员' : '已移除关联人员',
-    );
-    setAssigneeOpen(false);
-    setSelectedKeys([]);
-    actionRef.current?.reload();
+    setBatchSubmitting(true);
+    try {
+      const body = {
+        resourceIds: selectedKeys.map(String),
+        assigneeIds: batchAssignees,
+      };
+      const response =
+        assigneeMode === 'assign'
+          ? await enterpriseResourceServiceBatchAssignAssignees(body)
+          : await enterpriseResourceServiceBatchRemoveAssignees(body);
+      if (!isWriteResponse(response)) return false;
+      message.success(
+        assigneeMode === 'assign' ? '已关联人员' : '已移除关联人员',
+      );
+      setAssigneeOpen(false);
+      setSelectedKeys([]);
+      actionRef.current?.reload();
 
-    return undefined;
+      return undefined;
+    } finally {
+      setBatchSubmitting(false);
+    }
   };
 
   const previewImport = async () => {
@@ -727,22 +786,7 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
   };
 
   return (
-    <PageContainer title="配置管理" subTitle="组织级企业资源备忘录">
-      <Tabs
-        activeKey={activeTab}
-        items={availableTabs.map(({ key, label }) => ({ key, label }))}
-        onChange={(tab) =>
-          history.replace(`/enterprise-resources/config?tab=${tab}`)
-        }
-        tabBarStyle={{
-          marginBottom: 16,
-          backgroundColor: '#ffffff',
-          padding: '0 16px',
-          borderRadius: 8,
-          border: '1px solid #f0f0f0',
-          boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)',
-        }}
-      />
+    <>
       {active.type === 3 && <ImageStorageCard capabilities={capabilities} />}
       <ProTable<API.EnterpriseResource>
         actionRef={actionRef}
@@ -750,7 +794,76 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
         columns={columnSettings.columns}
         search={{ labelWidth: 'auto' }}
         cardProps={{ style: { borderRadius: 8, border: '1px solid #f0f0f0' } }}
-        tableAlertRender={false}
+        tableAlertRender={() => (
+          <Space>
+            已选择 {selectedKeys.length} 条{' '}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setSelectedKeys([])}
+            >
+              取消选择
+            </Button>
+          </Space>
+        )}
+        tableAlertOptionRender={() => (
+          <Space>
+            {active.type !== 2 &&
+              active.type !== 3 &&
+              access.canUpdateEnterpriseResources && (
+                <>
+                  <Button
+                    size="small"
+                    icon={<LinkOutlined />}
+                    onClick={() => {
+                      setAssociationMode('link');
+                      setAssociationPartners([]);
+                      void searchPartners();
+                      setAssociationOpen(true);
+                    }}
+                  >
+                    批量关联
+                  </Button>
+                  <Button
+                    size="small"
+                    onClick={() => {
+                      setAssociationMode('unlink');
+                      setAssociationPartners([]);
+                      void searchPartners();
+                      setAssociationOpen(true);
+                    }}
+                  >
+                    解除关联
+                  </Button>
+                </>
+              )}
+            {active.type === 1 && access.canUpdateEnterpriseResources && (
+              <>
+                <Button
+                  size="small"
+                  onClick={() => {
+                    setAddressTypeMode('assign');
+                    setBatchAddressTypes([]);
+                    setAddressTypeOpen(true);
+                  }}
+                >
+                  批量设置地址类型
+                </Button>
+                <Button
+                  size="small"
+                  onClick={() => {
+                    setAssigneeMode('assign');
+                    setBatchAssignees([]);
+                    void searchAssignees();
+                    setAssigneeOpen(true);
+                  }}
+                >
+                  批量关联人员
+                </Button>
+              </>
+            )}
+          </Space>
+        )}
         rowSelection={{
           selectedRowKeys: selectedKeys,
           preserveSelectedRowKeys: true,
@@ -817,66 +930,6 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
                 批量导入
               </Button>
             ),
-          active.type !== 2 &&
-            active.type !== 3 &&
-            access.canUpdateEnterpriseResources && (
-              <Button
-                key="link"
-                disabled={!selectedKeys.length}
-                icon={<LinkOutlined />}
-                onClick={() => {
-                  setAssociationMode('link');
-                  setAssociationPartners([]);
-                  void searchPartners();
-                  setAssociationOpen(true);
-                }}
-              >
-                批量关联
-              </Button>
-            ),
-          active.type !== 2 &&
-            active.type !== 3 &&
-            access.canUpdateEnterpriseResources && (
-              <Button
-                key="unlink"
-                disabled={!selectedKeys.length}
-                onClick={() => {
-                  setAssociationMode('unlink');
-                  setAssociationPartners([]);
-                  void searchPartners();
-                  setAssociationOpen(true);
-                }}
-              >
-                解除关联
-              </Button>
-            ),
-          active.type === 1 && access.canUpdateEnterpriseResources && (
-            <Button
-              key="address-type"
-              disabled={!selectedKeys.length}
-              onClick={() => {
-                setAddressTypeMode('assign');
-                setBatchAddressTypes([]);
-                setAddressTypeOpen(true);
-              }}
-            >
-              批量设置地址类型
-            </Button>
-          ),
-          active.type === 1 && access.canUpdateEnterpriseResources && (
-            <Button
-              key="assignee"
-              disabled={!selectedKeys.length}
-              onClick={() => {
-                setAssigneeMode('assign');
-                setBatchAssignees([]);
-                void searchAssignees();
-                setAssigneeOpen(true);
-              }}
-            >
-              批量关联人员
-            </Button>
-          ),
           access.canCreateEnterpriseResources && (
             <Button
               key="create"
@@ -915,6 +968,8 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
       />
 
       <BatchAssociationModal
+        selectedCount={selectedKeys.length}
+        submitting={batchSubmitting}
         open={associationOpen}
         setOpen={setAssociationOpen}
         mode={associationMode}
@@ -925,6 +980,8 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
         onOk={() => void submitAssociation()}
       />
       <BatchAddressTypeModal
+        selectedCount={selectedKeys.length}
+        submitting={batchSubmitting}
         open={addressTypeOpen}
         setOpen={setAddressTypeOpen}
         mode={addressTypeMode}
@@ -934,6 +991,8 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
         onOk={() => void submitAddressTypes()}
       />
       <BatchAssigneeModal
+        selectedCount={selectedKeys.length}
+        submitting={batchSubmitting}
         open={assigneeOpen}
         setOpen={setAssigneeOpen}
         mode={assigneeMode}
@@ -962,12 +1021,11 @@ const ResourceTypePage: React.FC<ResourceTypePageProps> = ({
         onDownloadTemplate={downloadImportTemplate}
         message={message}
       />
-    </PageContainer>
+    </>
   );
 };
 
 const EnterpriseResourcesPage: React.FC = () => {
-  const [searchParams] = useSearchParams();
   const capabilitiesQuery = useQuery({
     queryKey: ['enterprise-resources', 'capabilities', {}],
     meta: { silent: true },
@@ -983,39 +1041,67 @@ const EnterpriseResourcesPage: React.FC = () => {
     },
   });
   const capabilities = capabilitiesQuery.data;
-  const availableTabs = useMemo(
-    () =>
-      capabilities?.imageEnabled
-        ? resourceTabs
-        : resourceTabs.filter((item) => item.type !== 3),
-    [capabilities?.imageEnabled],
-  );
-  const active =
-    availableTabs.find((item) => item.key === searchParams.get('tab')) ??
-    availableTabs[0];
+  const tabDetails: Record<number, { icon: React.ReactNode; tooltip: string }> =
+    {
+      1: {
+        icon: <EnvironmentOutlined aria-hidden="true" />,
+        tooltip: '维护常用地址及关联人员',
+      },
+      2: {
+        icon: <FileTextOutlined aria-hidden="true" />,
+        tooltip: '维护业务常用备注',
+      },
+      3: {
+        icon: <PictureOutlined aria-hidden="true" />,
+        tooltip: '维护企业图片资源',
+      },
+      6: {
+        icon: <ImportOutlined aria-hidden="true" />,
+        tooltip: '维护收货人信息',
+      },
+      5: {
+        icon: <ExportOutlined aria-hidden="true" />,
+        tooltip: '维护发货人信息',
+      },
+      7: {
+        icon: <NotificationOutlined aria-hidden="true" />,
+        tooltip: '维护通知人信息',
+      },
+    };
 
-  // 类型是请求、选择和所有编辑会话的边界，切换后卸载旧表格及其在途请求。
   return (
-    <>
-      {capabilitiesQuery.isError && (
-        <Alert
-          type="error"
-          showIcon
-          title="企业资源能力加载失败"
-          action={
-            <Button onClick={() => void capabilitiesQuery.refetch()}>
-              重试
-            </Button>
-          }
-        />
-      )}
-      <ResourceTypePage
-        key={active.type}
-        active={active}
-        availableTabs={availableTabs}
-        capabilities={capabilities}
-      />
-    </>
+    <MultiTabCenterTemplate
+      title="配置管理"
+      subTitle="集中维护组织级地址、备注、图片及收发货人、通知人等企业资源"
+      defaultActiveKey="addresses"
+      syncUrlQuery
+      extra={
+        capabilitiesQuery.isError && (
+          <Alert
+            type="error"
+            showIcon
+            title="企业资源能力加载失败"
+            action={
+              <Button onClick={() => void capabilitiesQuery.refetch()}>
+                重试
+              </Button>
+            }
+          />
+        )
+      }
+      items={resourceTabs.map((tab) => ({
+        ...tab,
+        ...tabDetails[tab.type],
+        visible: tab.type !== 3 || Boolean(capabilities?.imageEnabled),
+        children: (
+          <ResourceTypePanel
+            key={tab.type}
+            active={tab}
+            capabilities={capabilities}
+          />
+        ),
+      }))}
+    />
   );
 };
 

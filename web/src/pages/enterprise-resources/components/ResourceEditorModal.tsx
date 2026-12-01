@@ -2,12 +2,13 @@ import { UploadOutlined } from '@ant-design/icons';
 import type { FormInstance, UploadFile } from 'antd';
 import {
   Checkbox,
+  Col,
   Form,
   Input,
   InputNumber,
   Modal,
+  Row,
   Select,
-  Space,
   Switch,
   Upload,
 } from 'antd';
@@ -53,6 +54,23 @@ type ResourceEditorModalProps = {
   message: MessageInstance;
 };
 
+const sectionTitle = (title: string) => (
+  <div
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      fontWeight: 600,
+      borderBottom: '1px solid #f0f0f0',
+      paddingBottom: 8,
+      marginBottom: 12,
+    }}
+  >
+    <span style={{ width: 3, height: 14, background: '#1677ff' }} />
+    {title}
+  </div>
+);
+
 /** 企业资源新建 / 编辑弹窗：按资源类型渲染地址、备注、往来单位、图片分区表单。 */
 export default function ResourceEditorModal({
   active,
@@ -86,6 +104,9 @@ export default function ResourceEditorModal({
       title={editing ? `编辑${active.label}` : `新建${active.label}`}
       open={open}
       width={MODAL_SIZE.MD}
+      styles={{
+        body: { maxHeight: '72vh', overflowY: 'auto', paddingTop: 12 },
+      }}
       confirmLoading={saving}
       onOk={() => form.submit()}
       onCancel={() => setOpen(false)}
@@ -97,21 +118,28 @@ export default function ResourceEditorModal({
         onValuesChange={markDirty}
         onFinish={onSave}
       >
-        <Space align="start" size={16} style={{ width: '100%' }}>
-          <Form.Item
-            name="shortName"
-            label="简称/名称"
-            rules={[{ required: true }]}
-          >
-            <Input style={{ width: 320 }} maxLength={200} />
-          </Form.Item>
-          <Form.Item name="sortOrder" label="排序">
-            <InputNumber min={0} />
-          </Form.Item>
-          <Form.Item name="enabled" label="启用" valuePropName="checked">
-            <Switch />
-          </Form.Item>
-        </Space>
+        {sectionTitle('基础信息')}
+        <Row gutter={16}>
+          <Col span={12}>
+            <Form.Item
+              name="shortName"
+              label="简称/名称"
+              rules={[{ required: true }]}
+            >
+              <Input style={{ width: '100%' }} maxLength={200} />
+            </Form.Item>
+          </Col>
+          <Col span={6}>
+            <Form.Item name="sortOrder" label="排序">
+              <InputNumber min={0} style={{ width: '100%' }} />
+            </Form.Item>
+          </Col>
+          <Col span={6}>
+            <Form.Item name="enabled" label="启用" valuePropName="checked">
+              <Switch />
+            </Form.Item>
+          </Col>
+        </Row>
         <Form.Item name="partnerIds" label="关联企业">
           <PartnerQuickCreateSelect<string[]>
             sessionIdentity={`resource:${active.type}:${editing?.id ?? 'new'}`}
@@ -130,56 +158,69 @@ export default function ResourceEditorModal({
         </Form.Item>
         {active.type === 1 && (
           <>
-            <Space size={16}>
-              <Form.Item name="contactName" label="联系人">
-                <Input />
-              </Form.Item>
-              <Form.Item name="contactPhone" label="联系电话">
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="countryCode"
-                label="国家/地区"
-                rules={[{ required: true }]}
-              >
-                <Input maxLength={2} />
-              </Form.Item>
-            </Space>
+            {sectionTitle('地址与联系信息')}
+            <Row gutter={16}>
+              <Col span={8}>
+                <Form.Item name="contactName" label="联系人">
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="contactPhone" label="联系电话">
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item
+                  name="countryCode"
+                  label="国家/地区"
+                  rules={[{ required: true }]}
+                >
+                  <Input maxLength={2} style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+            </Row>
             {countryCode === 'CN' && (
-              <Space size={16}>
-                <Form.Item name="provinceCode" label="省">
-                  <Select
-                    style={{ width: 180 }}
-                    allowClear
-                    options={provinceOptions}
-                    onChange={() =>
-                      form.setFieldsValue({
-                        cityCode: undefined,
-                        districtCode: undefined,
-                      })
-                    }
-                  />
-                </Form.Item>
-                <Form.Item name="cityCode" label="市">
-                  <Select
-                    style={{ width: 180 }}
-                    allowClear
-                    disabled={!provinceCode}
-                    options={cityOptions}
-                    onChange={() =>
-                      form.setFieldValue('districtCode', undefined)
-                    }
-                  />
-                </Form.Item>
-                <Form.Item name="districtCode" label="区县">
-                  <Select
-                    style={{ width: 180 }}
-                    allowClear
-                    disabled={!cityCode}
-                    options={districtOptions}
-                  />
-                </Form.Item>
-              </Space>
+              <Row gutter={16}>
+                <Col span={8}>
+                  <Form.Item name="provinceCode" label="省">
+                    <Select
+                      style={{ width: '100%' }}
+                      allowClear
+                      options={provinceOptions}
+                      onChange={() =>
+                        form.setFieldsValue({
+                          cityCode: undefined,
+                          districtCode: undefined,
+                        })
+                      }
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item name="cityCode" label="市">
+                    <Select
+                      style={{ width: '100%' }}
+                      allowClear
+                      disabled={!provinceCode}
+                      options={cityOptions}
+                      onChange={() =>
+                        form.setFieldValue('districtCode', undefined)
+                      }
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item name="districtCode" label="区县">
+                    <Select
+                      style={{ width: '100%' }}
+                      allowClear
+                      disabled={!cityCode}
+                      options={districtOptions}
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
             )}
             <Form.Item
               name="addressDetail"
@@ -188,11 +229,13 @@ export default function ResourceEditorModal({
             >
               <Input.TextArea rows={3} maxLength={1000} />
             </Form.Item>
+            {sectionTitle('分类与协作')}
             <Form.Item name="addressTypes" label="地址类型">
               <Checkbox.Group options={addressTypes} />
             </Form.Item>
             <Form.Item name="assigneeIds" label="关联人员">
               <Select
+                style={{ width: '100%' }}
                 mode="multiple"
                 showSearch={{
                   filterOption: false,
@@ -213,13 +256,18 @@ export default function ResourceEditorModal({
         )}
         {active.type === 2 && (
           <>
-            <Form.Item
-              name="remarkType"
-              label="备注类型"
-              rules={[{ required: true }]}
-            >
-              <Select options={remarkTypes} />
-            </Form.Item>
+            {sectionTitle('备注内容')}
+            <Row gutter={16}>
+              <Col span={12}>
+                <Form.Item
+                  name="remarkType"
+                  label="备注类型"
+                  rules={[{ required: true }]}
+                >
+                  <Select style={{ width: '100%' }} options={remarkTypes} />
+                </Form.Item>
+              </Col>
+            </Row>
             <Form.Item
               name="content"
               label="备注内容"
@@ -231,54 +279,73 @@ export default function ResourceEditorModal({
         )}
         {partyTypes.has(active.type) && (
           <>
-            <Space size={16}>
-              <Form.Item
-                name="companyName"
-                label="企业/单证主体名称"
-                rules={[{ required: true }]}
-              >
-                <Input style={{ width: 320 }} />
-              </Form.Item>
-              <Form.Item name="businessCode" label="企业代码">
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="countryCode"
-                label="国家代码"
-                rules={[{ required: true }]}
-              >
-                <Input maxLength={2} />
-              </Form.Item>
-            </Space>
+            {sectionTitle('主体资料')}
+            <Row gutter={16}>
+              <Col span={12}>
+                <Form.Item
+                  name="companyName"
+                  label="企业/单证主体名称"
+                  rules={[{ required: true }]}
+                >
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              <Col span={6}>
+                <Form.Item name="businessCode" label="企业代码">
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              <Col span={6}>
+                <Form.Item
+                  name="countryCode"
+                  label="国家代码"
+                  rules={[{ required: true }]}
+                >
+                  <Input maxLength={2} style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+            </Row>
             <Form.Item name="partyAddress" label="企业地址">
               <Input.TextArea rows={3} />
             </Form.Item>
-            <Space size={16}>
-              <Form.Item name="contactName" label="联系人">
-                <Input />
-              </Form.Item>
-              <Form.Item name="contactPhone" label="电话">
-                <Input />
-              </Form.Item>
-              <Form.Item name="email" label="邮箱">
-                <Input />
-              </Form.Item>
-            </Space>
-            <Space size={16}>
-              <Form.Item name="taxIdentifier" label="税号">
-                <Input />
-              </Form.Item>
-              <Form.Item name="aeoCode" label="AEO 代码">
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="customDisplay"
-                label="自定义页面展示"
-                valuePropName="checked"
-              >
-                <Switch />
-              </Form.Item>
-            </Space>
+            <Row gutter={16}>
+              <Col span={8}>
+                <Form.Item name="contactName" label="联系人">
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="contactPhone" label="电话">
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="email" label="邮箱">
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row gutter={16}>
+              <Col span={8}>
+                <Form.Item name="taxIdentifier" label="税号">
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="aeoCode" label="AEO 代码">
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item
+                  name="customDisplay"
+                  label="自定义页面展示"
+                  valuePropName="checked"
+                >
+                  <Switch />
+                </Form.Item>
+              </Col>
+            </Row>
             <Form.Item
               noStyle
               shouldUpdate={(previous, current) =>
@@ -301,87 +368,91 @@ export default function ResourceEditorModal({
           </>
         )}
         {active.type === 3 && (
-          <Form.Item label="图片" required>
-            <Upload.Dragger
-              accept="image/jpeg,image/png,image/bmp,image/gif"
-              maxCount={1}
-              fileList={imageFiles}
-              beforeUpload={(file) => {
-                if (file.size > Number(capabilities?.imageMaxFileSize)) {
-                  message.error(
-                    `图片不能超过 ${Number(capabilities?.imageMaxFileSize) / 1024 / 1024} MiB`,
-                  );
-                  return Upload.LIST_IGNORE;
-                }
-                return true;
-              }}
-              customRequest={async ({ file, onError, onSuccess }) => {
-                try {
-                  const source = file as RcFile;
-                  const checksum = await imageChecksum(source);
-                  const prepared =
-                    await enterpriseResourceServicePrepareEnterpriseResourceImageUpload(
-                      {
-                        fileName: source.name,
-                        mimeType: source.type,
-                        fileSize: String(source.size),
-                        checksum,
-                      },
+          <>
+            {sectionTitle('图片上传')}
+            <Form.Item label="图片" required>
+              <Upload.Dragger
+                accept="image/jpeg,image/png,image/bmp,image/gif"
+                maxCount={1}
+                fileList={imageFiles}
+                beforeUpload={(file) => {
+                  if (file.size > Number(capabilities?.imageMaxFileSize)) {
+                    message.error(
+                      `图片不能超过 ${Number(capabilities?.imageMaxFileSize) / 1024 / 1024} MiB`,
                     );
-                  if (!prepared.uploadUrl || !prepared.objectKey)
-                    throw new Error('未获得上传凭证');
-                  const response = await fetch(prepared.uploadUrl, {
-                    method: 'PUT',
-                    headers: prepared.headers,
-                    body: source,
-                    signal: AbortSignal.timeout(LONG_REQUEST_TIMEOUT),
-                  });
-                  if (!response.ok)
-                    throw new Error(`对象存储上传失败：${response.status}`);
-                  const uploadResponse = {
-                    objectKey: prepared.objectKey,
-                    checksum,
-                  };
-                  setImageFiles([
-                    {
-                      uid: source.uid,
-                      name: source.name,
-                      status: 'done',
-                      originFileObj: source,
-                      response: uploadResponse,
-                    },
-                  ]);
-                  onSuccess?.(uploadResponse);
-                } catch (error) {
-                  onError?.(error as Error);
-                  message.error(
-                    isRequestTimeoutError(error)
-                      ? '图片上传超时，请确认文件状态后重试'
-                      : error instanceof Error
-                        ? error.message
-                        : '图片上传失败',
-                  );
-                }
-              }}
-              onChange={({ fileList }) => {
-                markDirty();
-                setImageFiles(fileList);
-              }}
-              onRemove={() => {
-                markDirty();
-                setImageFiles([]);
-                return true;
-              }}
-            >
-              <p>
-                <UploadOutlined /> 点击或拖拽图片上传
-              </p>
-              <p>
-                支持 JPG、PNG、BMP、GIF，最大{' '}
-                {Number(capabilities?.imageMaxFileSize) / 1024 / 1024} MiB
-              </p>
-            </Upload.Dragger>
-          </Form.Item>
+                    return Upload.LIST_IGNORE;
+                  }
+                  return true;
+                }}
+                customRequest={async ({ file, onError, onSuccess }) => {
+                  try {
+                    const source = file as RcFile;
+                    const checksum = await imageChecksum(source);
+                    const prepared =
+                      await enterpriseResourceServicePrepareEnterpriseResourceImageUpload(
+                        {
+                          fileName: source.name,
+                          mimeType: source.type,
+                          fileSize: String(source.size),
+                          checksum,
+                        },
+                      );
+                    if (!prepared.uploadUrl || !prepared.objectKey)
+                      throw new Error('未获得上传凭证');
+                    const response = await fetch(prepared.uploadUrl, {
+                      method: 'PUT',
+                      headers: prepared.headers,
+                      body: source,
+                      signal: AbortSignal.timeout(LONG_REQUEST_TIMEOUT),
+                    });
+                    if (!response.ok)
+                      throw new Error(`对象存储上传失败：${response.status}`);
+                    const uploadResponse = {
+                      objectKey: prepared.objectKey,
+                      checksum,
+                    };
+                    setImageFiles([
+                      {
+                        uid: source.uid,
+                        name: source.name,
+                        status: 'done',
+                        originFileObj: source,
+                        response: uploadResponse,
+                      },
+                    ]);
+                    onSuccess?.(uploadResponse);
+                  } catch (error) {
+                    onError?.(error as Error);
+                    message.error(
+                      isRequestTimeoutError(error)
+                        ? '图片上传超时，请确认文件状态后重试'
+                        : error instanceof Error
+                          ? error.message
+                          : '图片上传失败',
+                    );
+                  }
+                }}
+                onChange={({ fileList }) => {
+                  markDirty();
+                  setImageFiles(fileList);
+                }}
+                onRemove={() => {
+                  markDirty();
+                  setImageFiles([]);
+                  return true;
+                }}
+              >
+                <p className="ant-upload-drag-icon">
+                  <UploadOutlined />
+                </p>
+                <p className="ant-upload-text">点击或拖拽图片上传</p>
+                <p className="ant-upload-hint">
+                  支持 JPG、PNG、BMP、GIF，最大{' '}
+                  {Number(capabilities?.imageMaxFileSize) / 1024 / 1024} MiB
+                </p>
+              </Upload.Dragger>
+            </Form.Item>
+          </>
         )}
       </Form>
     </Modal>
