@@ -23,7 +23,7 @@ export default function SettlementSection({
       collapsed={collapsed}
       onCollapseChange={onCollapseChange}
     >
-      <PaymentTermsFields {...fieldProps} />
+      <PaymentTermsFields {...fieldProps} layout="inline" />
     </SectionCard>
   );
 }

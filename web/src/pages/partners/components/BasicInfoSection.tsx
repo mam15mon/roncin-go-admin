@@ -37,13 +37,13 @@ const { Text } = Typography;
 // 同列标签统一等宽（右对齐），保证多行控件的左缘上下成列对齐。
 // 各列宽度集中在此配置：调整某列宽度只需改对应键值。
 const LABEL_COL_WIDTH = {
-  /** 主列：公司抬头/中文地址/英文名/英文地址/公司别名/人员矩阵 */
+  /** 国内主列标签宽度 */
   primary: 88,
   /** 境外代理标签列 */
   foreignPrimary: 120,
   /** 社会统一信用代码列 */
   uscc: 144,
-  /** 统一属性栏标签宽度，确保4列栅格下对齐 */
+  /** 次要业务属性标签宽度 */
   attribute: 80,
 } as const;
 
@@ -128,6 +128,9 @@ export default function BasicInfoSection({
     roleType === PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER ||
     roleLabel === '供应商';
   const isCustomer = !isForeignAgent && !isSupplier;
+  const primaryLabelCol = labelCol(
+    isForeignAgent ? LABEL_COL_WIDTH.foreignPrimary : LABEL_COL_WIDTH.primary,
+  );
 
   return (
     <SectionCard
@@ -145,11 +148,7 @@ export default function BasicInfoSection({
             <ProFormText
               name="legalName"
               label={isForeignAgent ? '公司抬头 (英文)' : '公司抬头'}
-              labelCol={labelCol(
-                isForeignAgent
-                  ? LABEL_COL_WIDTH.foreignPrimary
-                  : LABEL_COL_WIDTH.primary,
-              )}
+              labelCol={primaryLabelCol}
               placeholder={
                 isForeignAgent
                   ? '请输入境外公司法定英文全称（公司抬头），如 PACIFIC LOGISTICS INC.'
@@ -247,7 +246,7 @@ export default function BasicInfoSection({
               <Col span={24}>
                 <Form.Item
                   label="中文地址"
-                  labelCol={labelCol(LABEL_COL_WIDTH.primary)}
+                  labelCol={primaryLabelCol}
                   style={{ marginBottom: 0 }}
                 >
                   <Space.Compact style={{ width: '100%' }}>
@@ -274,26 +273,22 @@ export default function BasicInfoSection({
               </Col>
             </Row>
 
-            {/* Row 3: 英文名 */}
+            {/* 英文名称与地址同行 */}
             <Row gutter={[16, 12]} style={{ marginTop: 12 }}>
-              <Col span={24}>
+              <Col xs={24} lg={10}>
                 <ProFormText
                   name="nameEn"
                   label="英文名"
-                  labelCol={labelCol(LABEL_COL_WIDTH.primary)}
+                  labelCol={primaryLabelCol}
                   placeholder="请输入英文名称"
                   formItemProps={{ style: { marginBottom: 0 } }}
                 />
               </Col>
-            </Row>
-
-            {/* Row 4: 英文地址 */}
-            <Row gutter={[16, 12]} style={{ marginTop: 12 }}>
-              <Col span={24}>
+              <Col xs={24} lg={14}>
                 <ProFormText
                   name="addressEn"
                   label="英文地址"
-                  labelCol={labelCol(LABEL_COL_WIDTH.primary)}
+                  labelCol={primaryLabelCol}
                   placeholder="请输入英文地址"
                   formItemProps={{ style: { marginBottom: 0 } }}
                 />
@@ -306,7 +301,7 @@ export default function BasicInfoSection({
               <ProFormText
                 name="addressEn"
                 label="英文地址"
-                labelCol={labelCol(LABEL_COL_WIDTH.foreignPrimary)}
+                labelCol={primaryLabelCol}
                 placeholder="请输入境外公司注册/办公详细英文地址，如 Suite 200, 100 Main St, Los Angeles, CA 90001, USA"
                 formItemProps={{ style: { marginBottom: 0 } }}
               />
@@ -319,11 +314,7 @@ export default function BasicInfoSection({
           <Col span={24}>
             <Form.Item
               label="公司别名"
-              labelCol={labelCol(
-                isForeignAgent
-                  ? LABEL_COL_WIDTH.foreignPrimary
-                  : LABEL_COL_WIDTH.primary,
-              )}
+              labelCol={primaryLabelCol}
               style={{ marginBottom: 0 }}
             >
               <Select
@@ -339,12 +330,24 @@ export default function BasicInfoSection({
           </Col>
         </Row>
 
-        <Row gutter={[16, 12]} align="middle" style={{ marginTop: 12 }}>
+        <div
+          style={{
+            marginTop: 14,
+            paddingTop: 12,
+            borderTop: '1px solid #f1f5f9',
+            marginBottom: 10,
+          }}
+        >
+          <Text strong style={{ fontSize: 13 }}>
+            业务属性
+          </Text>
+        </div>
+        <Row gutter={[16, 12]} align="middle">
           <Col xs={24} sm={12} md={6}>
             <ProFormSwitch
               name="isCasual"
               label={isCustomer ? '散客标识' : '单次合作'}
-              labelCol={labelCol(LABEL_COL_WIDTH.attribute)}
+              labelCol={primaryLabelCol}
               checkedChildren={isCustomer ? '散客' : '单次'}
               unCheckedChildren="正式"
               fieldProps={{
@@ -367,7 +370,7 @@ export default function BasicInfoSection({
             </Col>
           )}
 
-          <Col xs={24} sm={12} md={isCustomer ? 6 : 9}>
+          <Col xs={24} sm={12} md={isCustomer ? 6 : 8}>
             <ProFormSearchableSelect
               name="developmentMethod"
               label="开发方式"
@@ -378,7 +381,7 @@ export default function BasicInfoSection({
             />
           </Col>
 
-          <Col xs={24} sm={isCustomer ? 12 : 24} md={isCustomer ? 6 : 9}>
+          <Col xs={24} sm={isCustomer ? 12 : 24} md={isCustomer ? 6 : 10}>
             <ProFormSearchableSelect
               name="businessTypes"
               label="业务类型"
@@ -416,11 +419,11 @@ export default function BasicInfoSection({
 
         <Row gutter={[20, 10]}>
           {/* Slot 1: 操作人员（开单带入默认值，选填） */}
-          <Col xs={24} md={12}>
+          <Col xs={24} sm={12} lg={6}>
             <Form.Item
               label="操作人员"
               name="assignOperatorUser"
-              labelCol={labelCol(LABEL_COL_WIDTH.primary)}
+              labelCol={primaryLabelCol}
               style={{ marginBottom: 0 }}
             >
               <Select
@@ -435,7 +438,7 @@ export default function BasicInfoSection({
           </Col>
 
           {/* Slot 2: 业务人员（开单带入默认值，选填） */}
-          <Col xs={24} md={12}>
+          <Col xs={24} sm={12} lg={6}>
             <Form.Item
               label="业务人员"
               name="assignSalesUser"
@@ -454,7 +457,7 @@ export default function BasicInfoSection({
           </Col>
 
           {/* Slot 3: 客服人员（开单带入默认值，选填） */}
-          <Col xs={24} md={12}>
+          <Col xs={24} sm={12} lg={6}>
             <Form.Item
               label="客服人员"
               name="assignServiceUser"
@@ -473,7 +476,7 @@ export default function BasicInfoSection({
           </Col>
 
           {/* Slot 4: 关联人员 */}
-          <Col xs={24} md={12}>
+          <Col xs={24} sm={12} lg={6}>
             <Form.Item
               label="关联人员"
               labelCol={labelCol(LABEL_COL_WIDTH.primary)}
@@ -481,6 +484,7 @@ export default function BasicInfoSection({
             >
               <Form.Item name="assignContactUser" noStyle>
                 <Select
+                  aria-label="关联人员"
                   showSearch={{ filterOption: defaultSelectFilterOption }}
                   placeholder="选择人员"
                   prefix={<UserOutlined style={{ color: '#8c8c8c' }} />}
@@ -493,14 +497,15 @@ export default function BasicInfoSection({
           </Col>
 
           {/* Slot 5: 财务人员 */}
-          <Col xs={24} md={12}>
+          <Col xs={24} sm={12} lg={6}>
             <Form.Item
               label="财务人员"
-              labelCol={labelCol(LABEL_COL_WIDTH.primary)}
+              labelCol={primaryLabelCol}
               style={{ marginBottom: 0 }}
             >
               <Form.Item name="assignFinanceUser" noStyle>
                 <Select
+                  aria-label="财务人员"
                   showSearch={{ filterOption: defaultSelectFilterOption }}
                   placeholder="选择人员"
                   prefix={<UserOutlined style={{ color: '#8c8c8c' }} />}
@@ -513,7 +518,7 @@ export default function BasicInfoSection({
           </Col>
 
           {/* Slot 6: 单证人员 */}
-          <Col xs={24} md={12}>
+          <Col xs={24} sm={12} lg={6}>
             <Form.Item
               label="单证人员"
               labelCol={labelCol(LABEL_COL_WIDTH.primary)}
@@ -521,6 +526,7 @@ export default function BasicInfoSection({
             >
               <Form.Item name="assignDocUser" noStyle>
                 <Select
+                  aria-label="单证人员"
                   showSearch={{ filterOption: defaultSelectFilterOption }}
                   placeholder="选择人员"
                   prefix={<UserOutlined style={{ color: '#8c8c8c' }} />}
@@ -533,7 +539,7 @@ export default function BasicInfoSection({
           </Col>
 
           {/* Slot 7: 商务人员 */}
-          <Col xs={24} md={12}>
+          <Col xs={24} sm={12} lg={6}>
             <Form.Item
               label="商务人员"
               labelCol={labelCol(LABEL_COL_WIDTH.primary)}
@@ -541,6 +547,7 @@ export default function BasicInfoSection({
             >
               <Form.Item name="assignCommercialUser" noStyle>
                 <Select
+                  aria-label="商务人员"
                   showSearch={{ filterOption: defaultSelectFilterOption }}
                   placeholder="选择人员"
                   prefix={<UserOutlined style={{ color: '#8c8c8c' }} />}
@@ -553,7 +560,7 @@ export default function BasicInfoSection({
           </Col>
 
           {/* Slot 8: 关联人员2 */}
-          <Col xs={24} md={12}>
+          <Col xs={24} sm={12} lg={6}>
             <Form.Item
               label="关联人员2"
               labelCol={labelCol(LABEL_COL_WIDTH.primary)}
@@ -561,6 +568,7 @@ export default function BasicInfoSection({
             >
               <Form.Item name="assignContact2User" noStyle>
                 <Select
+                  aria-label="关联人员2"
                   showSearch={{ filterOption: defaultSelectFilterOption }}
                   placeholder="选择人员"
                   prefix={<UserOutlined style={{ color: '#8c8c8c' }} />}

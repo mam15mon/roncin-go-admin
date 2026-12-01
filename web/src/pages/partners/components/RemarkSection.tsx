@@ -27,7 +27,8 @@ export default function RemarkSection({
       <ProFormTextArea
         name="remark"
         placeholder={`可以添加${roleLabel}信息录入时的备注信息`}
-        fieldProps={{ rows: 3 }}
+        formItemProps={{ style: { marginBottom: 0 } }}
+        fieldProps={{ autoSize: { minRows: 3, maxRows: 6 } }}
       />
     </SectionCard>
   );

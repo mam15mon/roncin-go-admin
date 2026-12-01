@@ -1,4 +1,4 @@
-import React from 'react';
+import { useState } from 'react';
 import { SectionCard } from '@/components/ui';
 import AuditLogSection from './AuditLogSection';
 
@@ -16,17 +16,42 @@ export default function LogsSection({
   partnerId,
   roleLabel,
 }: LogsSectionProps) {
+  const [total, setTotal] = useState<number>();
+
   return (
     <SectionCard
       key="logs"
       id="section-logs"
       sectionKey="logs"
-      title="操作记录"
+      title={
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          操作记录
+          {total !== undefined && (
+            <span
+              style={{
+                backgroundColor: '#f1f5f9',
+                color: '#475569',
+                fontSize: 11,
+                lineHeight: '18px',
+                borderRadius: 10,
+                padding: '0 7px',
+                fontWeight: 500,
+              }}
+            >
+              {total}
+            </span>
+          )}
+        </span>
+      }
       collapsible
       collapsed={collapsed}
       onCollapseChange={onCollapseChange}
     >
-      <AuditLogSection partnerId={partnerId} roleLabel={roleLabel} />
+      <AuditLogSection
+        partnerId={partnerId}
+        roleLabel={roleLabel}
+        onTotalChange={setTotal}
+      />
     </SectionCard>
   );
 }

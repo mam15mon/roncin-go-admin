@@ -79,6 +79,24 @@ import SettlementSection from './components/SettlementSection';
 
 const { Text } = Typography;
 
+const PARTNER_ROLE_VIEWS = {
+  customers: {
+    roleType: PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER,
+    roleLabel: '客户',
+    roleColor: 'blue',
+  },
+  suppliers: {
+    roleType: PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER,
+    roleLabel: '供应商',
+    roleColor: 'cyan',
+  },
+  'foreign-agents': {
+    roleType: PartnerRoleType.PARTNER_ROLE_TYPE_FOREIGN_AGENT,
+    roleLabel: '国外代理',
+    roleColor: 'geekblue',
+  },
+} as const;
+
 export const UUID_REGEX =
   /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
@@ -97,6 +115,7 @@ export default function PartnerDetailPage() {
   const formRef = useRef<ProFormInstance | undefined>(undefined);
 
   const [saving, setSaving] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
 
   // Contacts state for ContactCardList
   const [contacts, setContacts] = useState<ContactItem[]>([]);
@@ -105,7 +124,7 @@ export default function PartnerDetailPage() {
   const [aliases, setAliases] = useState<string[]>([]);
   const [newAliasInput, setNewAliasInput] = useState('');
 
-  // Collapsible active keys (all expanded by default)
+  // 操作记录默认收起。
   const [activeCollapseKeys, setActiveCollapseKeys] = useState<string[]>([
     'basic',
     'settlement',
@@ -114,7 +133,6 @@ export default function PartnerDetailPage() {
     'presets',
     'contracts',
     'remark',
-    'logs',
   ]);
   // 表单导航分节错误统计
   const [sectionErrors, setSectionErrors] = useState<Record<string, number>>(
@@ -124,29 +142,13 @@ export default function PartnerDetailPage() {
   // 表单导航浮层折叠状态：展开时内容区按导航宽度与间隙预留右侧空间，避免遮挡控件
   const [navCollapsed, setNavCollapsed] = useState(true);
 
-  // Detect roleType from pathname（按路由段结构解析：/partners/{roleSegment}/...）
-  const { roleType, roleLabel, listUrl } = useMemo(() => {
-    const roleSegment = location.pathname.split('/')[2];
-    if (roleSegment === 'suppliers') {
-      return {
-        roleType: PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER,
-        roleLabel: '供应商',
-        listUrl: '/partners/suppliers',
-      };
-    }
-    if (roleSegment === 'foreign-agents') {
-      return {
-        roleType: PartnerRoleType.PARTNER_ROLE_TYPE_FOREIGN_AGENT,
-        roleLabel: '国外代理',
-        listUrl: '/partners/foreign-agents',
-      };
-    }
-    return {
-      roleType: PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER,
-      roleLabel: '客户',
-      listUrl: '/partners/customers',
-    };
-  }, [location.pathname]);
+  const roleSegment = location.pathname.split('/')[2];
+  const roleView =
+    roleSegment === 'suppliers' || roleSegment === 'foreign-agents'
+      ? roleSegment
+      : 'customers';
+  const { roleType, roleLabel, roleColor } = PARTNER_ROLE_VIEWS[roleView];
+  const listUrl = `/partners/${roleView}`;
 
   const rawId = params.id;
   const isCreate = !rawId || rawId === 'create';
@@ -185,6 +187,7 @@ export default function PartnerDetailPage() {
   const tabKey = resolveTabKey(location.pathname);
   const markDirty = () => {
     dirtyRef.current = true;
+    setIsDirty(true);
     editRevision.current += 1;
   };
   useTabCloseGuard({ tabKey, isDirty: () => dirtyRef.current, draftKey });
@@ -192,6 +195,7 @@ export default function PartnerDetailPage() {
     restoredIdentity.current = undefined;
     identityGenerationRef.current += 1;
     dirtyRef.current = false;
+    setIsDirty(false);
     setSaving(false);
     initializedIdentityRef.current = undefined;
     initializedSettlementRef.current = undefined;
@@ -341,6 +345,10 @@ export default function PartnerDetailPage() {
             : access.canCreatePartnerSettlementRules,
         ));
   const showSettlement = isCreate ? canSaveSettlement : canReadSettlementRules;
+  const showSettlementFields =
+    showSettlement &&
+    (isCreate ||
+      (settlementRuleQuery.isSuccess && !settlementRuleQuery.isFetching));
 
   useEffect(() => {
     if (isInvalidId) {
@@ -505,6 +513,7 @@ export default function PartnerDetailPage() {
     initializedIdentityRef.current = identity;
     initializedSettlementRef.current = identity;
     dirtyRef.current = true;
+    setIsDirty(true);
   });
 
   const snapshotRef = useMemo<{ current: () => void }>(
@@ -739,6 +748,7 @@ export default function PartnerDetailPage() {
           return;
         }
         dirtyRef.current = false;
+        setIsDirty(false);
         clearFormDraft(draftKey, draftSession);
         message.success(`${roleLabel}档案已成功更新`);
       } else {
@@ -767,6 +777,7 @@ export default function PartnerDetailPage() {
           return;
         }
         dirtyRef.current = false;
+        setIsDirty(false);
         clearFormDraft(draftKey, draftSession);
         message.success(`${roleLabel}档案已成功创建`);
         history.push(`${listUrl}/${createRes.data.id}`);
@@ -803,6 +814,32 @@ export default function PartnerDetailPage() {
     : isCreate
       ? `新建${roleLabel}`
       : `${roleLabel}详情`;
+  const roleTag = <Tag color={roleColor}>{roleLabel}</Tag>;
+  const currentRole = partner?.roles?.find((role) => role.type === roleType);
+  const isBlacklisted =
+    currentRole?.blacklisted ||
+    (partner && 'blacklisted' in partner && partner.blacklisted === true);
+  const otherEnabledRoles = Object.values(PARTNER_ROLE_VIEWS).filter(
+    (roleView) =>
+      roleView.roleType !== roleType &&
+      partner?.roles?.some(
+        (role) => role.type === roleView.roleType && role.enabled,
+      ),
+  );
+
+  const visibleSectionKeys = [
+    'basic',
+    ...(showSettlementFields ? ['settlement'] : []),
+    ...(partnerId && canReadAccounts ? ['accounts'] : []),
+    'contacts',
+    ...(partnerId && canReadShippingPresets ? ['presets'] : []),
+    ...(partnerId && canReadContracts ? ['contracts'] : []),
+    'remark',
+    ...(partnerId && canReadAudit ? ['logs'] : []),
+  ];
+  const allSectionsExpanded = visibleSectionKeys.every((key) =>
+    activeCollapseKeys.includes(key),
+  );
 
   const toggleSection = (key: string, collapsed: boolean) => {
     setActiveCollapseKeys((prev) =>
@@ -849,6 +886,7 @@ export default function PartnerDetailPage() {
         <PageHeaderShell
           title={`${roleLabel}详情`}
           onBack={() => history.push(listUrl)}
+          tags={roleTag}
         />
         {loading ? (
           <Spin description="正在加载档案详情..." />
@@ -889,38 +927,40 @@ export default function PartnerDetailPage() {
         onBack={() => history.push(listUrl)}
         breadcrumbs={[{ label: `${roleLabel}管理`, href: listUrl }]}
         tags={
-          partner ? (
-            <Space size={6}>
-              {partner.code ? (
-                <Tag variant="filled" style={{ fontFamily: 'monospace' }}>
-                  {partner.code}
-                </Tag>
-              ) : null}
-              {partner.isCasual && (
-                <Tag color="warning">{isCustomer ? '散客' : '单次合作'}</Tag>
-              )}
+          <Space size={6} wrap>
+            {roleTag}
+            {partner?.code && (
+              <Tag variant="filled" style={{ fontFamily: 'monospace' }}>
+                {partner.code}
+              </Tag>
+            )}
+            {partner?.isCasual && (
+              <Tag color="warning">{isCustomer ? '散客' : '单次合作'}</Tag>
+            )}
+            {partner && (
               <Tag color={partner.enabled ? 'success' : 'default'}>
                 {partner.enabled ? '正常启用' : '已停用'}
               </Tag>
-            </Space>
-          ) : undefined
+            )}
+            {isBlacklisted && <Tag color="error">黑名单</Tag>}
+            {otherEnabledRoles.map(({ roleType, roleLabel }) => (
+              <Tag key={roleType} color="default">
+                兼{roleLabel}
+              </Tag>
+            ))}
+          </Space>
         }
         extra={
-          <Space size={8}>
-            <Button onClick={() => history.push(listUrl)} disabled={saving}>
-              取消
-            </Button>
-            {canSave && (
-              <Button
-                type="primary"
-                onClick={handleSubmit}
-                loading={saving}
-                icon={<CheckCircleOutlined />}
-              >
-                {saving ? '保存中...' : `保存${roleLabel}档案`}
-              </Button>
-            )}
-          </Space>
+          <Button
+            size="small"
+            onClick={() =>
+              setActiveCollapseKeys(
+                allSectionsExpanded ? ['basic'] : visibleSectionKeys,
+              )
+            }
+          >
+            {allSectionsExpanded ? '全部收起' : '全部展开'}
+          </Button>
         }
       />
 
@@ -1000,9 +1040,7 @@ export default function PartnerDetailPage() {
                   title={`原信用额度为 ${formatAmount(Number(settlementRuleQuery.data?.creditLimitMinor) / 100)} ${settlementRuleQuery.data?.creditCurrency || '币种缺失'}，${canSaveSettlement ? `请重新填写 ${baseCurrency || '公司本币'} 额度` : '请由有收款约定编辑权限的人员维护'}`}
                 />
               )}
-              {(isCreate ||
-                (settlementRuleQuery.isSuccess &&
-                  !settlementRuleQuery.isFetching)) && (
+              {showSettlementFields && (
                 <SettlementSection
                   collapsed={!activeCollapseKeys.includes('settlement')}
                   onCollapseChange={(collapsed) =>
@@ -1118,14 +1156,37 @@ export default function PartnerDetailPage() {
       {/* 3. Sticky Footer Action Bar */}
       <StickyFooterBar
         info={
-          partner?.legalName ? (
+          <Space size={12} wrap>
             <Text type="secondary" style={{ fontSize: 13 }}>
               当前档案：
               <Text strong style={{ color: 'rgba(0, 0, 0, 0.88)' }}>
-                {partner.legalName}
+                {isCreate ? `${roleLabel}新建` : displayTitle}
               </Text>
             </Text>
-          ) : undefined
+            {isDirty && (
+              <Text
+                role="status"
+                style={{
+                  color: '#854d0e',
+                  fontSize: 12,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: '50%',
+                    backgroundColor: '#d97706',
+                  }}
+                />
+                有未保存更改
+              </Text>
+            )}
+          </Space>
         }
       >
         <Button onClick={() => history.push(listUrl)} disabled={saving}>

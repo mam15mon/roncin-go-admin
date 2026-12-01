@@ -11,7 +11,7 @@ import {
   Timeline,
   Typography,
 } from 'antd';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   auditActionPresentation,
   auditDetailLabel,
@@ -120,11 +120,13 @@ function renderDetailValue(key: string, value: unknown): React.ReactNode {
 interface AuditLogSectionProps {
   partnerId?: string;
   roleLabel?: string;
+  onTotalChange?: (total: number) => void;
 }
 
 export default function AuditLogSection({
   partnerId,
   roleLabel,
+  onTotalChange,
 }: AuditLogSectionProps) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -142,9 +144,13 @@ export default function AuditLogSection({
     },
   });
   const logs = auditQuery.data?.data ?? [];
-  const total = auditQuery.data?.total ?? 0;
+  const total = auditQuery.data?.total;
   const loading = auditQuery.isFetching;
   const loadError = auditQuery.error?.message;
+
+  useEffect(() => {
+    if (total !== undefined) onTotalChange?.(total);
+  }, [onTotalChange, total]);
 
   if (!partnerId) {
     return (
@@ -215,18 +221,10 @@ export default function AuditLogSection({
                     >
                       {presentation.category}
                     </Tag>
-                    <Tag
-                      color="geekblue"
-                      style={{
-                        margin: 0,
-                        fontSize: 11,
-                        lineHeight: '18px',
-                        borderRadius: 3,
-                      }}
-                    >
+                    <Text type="secondary" style={{ fontSize: 12 }}>
                       <UserOutlined style={{ marginRight: 4 }} />
                       {log.userDisplayName || log.userId || '系统操作员'}
-                    </Tag>
+                    </Text>
                     <Text type="secondary" style={{ fontSize: 12 }}>
                       <ClockCircleOutlined style={{ marginRight: 4 }} />
                       {formatDate(log.createdAt)}
@@ -244,8 +242,8 @@ export default function AuditLogSection({
                   {businessEntries.length > 0 && (
                     <div
                       style={{
-                        backgroundColor: '#f8fafc',
-                        border: '1px solid #e2e8f0',
+                        backgroundColor: '#fafbfc',
+                        border: '1px solid #edf2f7',
                         borderRadius: 6,
                         padding: '8px 12px',
                         marginTop: 6,
@@ -328,7 +326,7 @@ export default function AuditLogSection({
             })}
           />
 
-          {total > pageSize && (
+          {total !== undefined && total > pageSize && (
             <div
               style={{
                 display: 'flex',
