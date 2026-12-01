@@ -20,6 +20,8 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	EnterpriseResourceService_SearchEnterpriseResourcePartnerOptions_FullMethodName  = "/enterprise_resource.v1.EnterpriseResourceService/SearchEnterpriseResourcePartnerOptions"
+	EnterpriseResourceService_GetEnterpriseResourcePartnerPrefill_FullMethodName     = "/enterprise_resource.v1.EnterpriseResourceService/GetEnterpriseResourcePartnerPrefill"
+	EnterpriseResourceService_SearchEnterpriseResourceCountryOptions_FullMethodName  = "/enterprise_resource.v1.EnterpriseResourceService/SearchEnterpriseResourceCountryOptions"
 	EnterpriseResourceService_SearchEnterpriseResourceAssigneeOptions_FullMethodName = "/enterprise_resource.v1.EnterpriseResourceService/SearchEnterpriseResourceAssigneeOptions"
 	EnterpriseResourceService_ListEnterpriseResourceRegionOptions_FullMethodName     = "/enterprise_resource.v1.EnterpriseResourceService/ListEnterpriseResourceRegionOptions"
 	EnterpriseResourceService_GetEnterpriseResourceCapabilities_FullMethodName       = "/enterprise_resource.v1.EnterpriseResourceService/GetEnterpriseResourceCapabilities"
@@ -45,6 +47,8 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type EnterpriseResourceServiceClient interface {
 	SearchEnterpriseResourcePartnerOptions(ctx context.Context, in *SearchEnterpriseResourcePartnerOptionsRequest, opts ...grpc.CallOption) (*SearchEnterpriseResourcePartnerOptionsResponse, error)
+	GetEnterpriseResourcePartnerPrefill(ctx context.Context, in *GetEnterpriseResourcePartnerPrefillRequest, opts ...grpc.CallOption) (*GetEnterpriseResourcePartnerPrefillResponse, error)
+	SearchEnterpriseResourceCountryOptions(ctx context.Context, in *SearchEnterpriseResourceCountryOptionsRequest, opts ...grpc.CallOption) (*SearchEnterpriseResourceCountryOptionsResponse, error)
 	SearchEnterpriseResourceAssigneeOptions(ctx context.Context, in *SearchEnterpriseResourceAssigneeOptionsRequest, opts ...grpc.CallOption) (*SearchEnterpriseResourceAssigneeOptionsResponse, error)
 	ListEnterpriseResourceRegionOptions(ctx context.Context, in *ListEnterpriseResourceRegionOptionsRequest, opts ...grpc.CallOption) (*ListEnterpriseResourceRegionOptionsResponse, error)
 	GetEnterpriseResourceCapabilities(ctx context.Context, in *GetEnterpriseResourceCapabilitiesRequest, opts ...grpc.CallOption) (*GetEnterpriseResourceCapabilitiesResponse, error)
@@ -77,6 +81,26 @@ func (c *enterpriseResourceServiceClient) SearchEnterpriseResourcePartnerOptions
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SearchEnterpriseResourcePartnerOptionsResponse)
 	err := c.cc.Invoke(ctx, EnterpriseResourceService_SearchEnterpriseResourcePartnerOptions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *enterpriseResourceServiceClient) GetEnterpriseResourcePartnerPrefill(ctx context.Context, in *GetEnterpriseResourcePartnerPrefillRequest, opts ...grpc.CallOption) (*GetEnterpriseResourcePartnerPrefillResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetEnterpriseResourcePartnerPrefillResponse)
+	err := c.cc.Invoke(ctx, EnterpriseResourceService_GetEnterpriseResourcePartnerPrefill_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *enterpriseResourceServiceClient) SearchEnterpriseResourceCountryOptions(ctx context.Context, in *SearchEnterpriseResourceCountryOptionsRequest, opts ...grpc.CallOption) (*SearchEnterpriseResourceCountryOptionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SearchEnterpriseResourceCountryOptionsResponse)
+	err := c.cc.Invoke(ctx, EnterpriseResourceService_SearchEnterpriseResourceCountryOptions_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -268,6 +292,8 @@ func (c *enterpriseResourceServiceClient) CommitEnterpriseResourceImport(ctx con
 // for forward compatibility.
 type EnterpriseResourceServiceServer interface {
 	SearchEnterpriseResourcePartnerOptions(context.Context, *SearchEnterpriseResourcePartnerOptionsRequest) (*SearchEnterpriseResourcePartnerOptionsResponse, error)
+	GetEnterpriseResourcePartnerPrefill(context.Context, *GetEnterpriseResourcePartnerPrefillRequest) (*GetEnterpriseResourcePartnerPrefillResponse, error)
+	SearchEnterpriseResourceCountryOptions(context.Context, *SearchEnterpriseResourceCountryOptionsRequest) (*SearchEnterpriseResourceCountryOptionsResponse, error)
 	SearchEnterpriseResourceAssigneeOptions(context.Context, *SearchEnterpriseResourceAssigneeOptionsRequest) (*SearchEnterpriseResourceAssigneeOptionsResponse, error)
 	ListEnterpriseResourceRegionOptions(context.Context, *ListEnterpriseResourceRegionOptionsRequest) (*ListEnterpriseResourceRegionOptionsResponse, error)
 	GetEnterpriseResourceCapabilities(context.Context, *GetEnterpriseResourceCapabilitiesRequest) (*GetEnterpriseResourceCapabilitiesResponse, error)
@@ -298,6 +324,12 @@ type UnimplementedEnterpriseResourceServiceServer struct{}
 
 func (UnimplementedEnterpriseResourceServiceServer) SearchEnterpriseResourcePartnerOptions(context.Context, *SearchEnterpriseResourcePartnerOptionsRequest) (*SearchEnterpriseResourcePartnerOptionsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SearchEnterpriseResourcePartnerOptions not implemented")
+}
+func (UnimplementedEnterpriseResourceServiceServer) GetEnterpriseResourcePartnerPrefill(context.Context, *GetEnterpriseResourcePartnerPrefillRequest) (*GetEnterpriseResourcePartnerPrefillResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetEnterpriseResourcePartnerPrefill not implemented")
+}
+func (UnimplementedEnterpriseResourceServiceServer) SearchEnterpriseResourceCountryOptions(context.Context, *SearchEnterpriseResourceCountryOptionsRequest) (*SearchEnterpriseResourceCountryOptionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SearchEnterpriseResourceCountryOptions not implemented")
 }
 func (UnimplementedEnterpriseResourceServiceServer) SearchEnterpriseResourceAssigneeOptions(context.Context, *SearchEnterpriseResourceAssigneeOptionsRequest) (*SearchEnterpriseResourceAssigneeOptionsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SearchEnterpriseResourceAssigneeOptions not implemented")
@@ -389,6 +421,42 @@ func _EnterpriseResourceService_SearchEnterpriseResourcePartnerOptions_Handler(s
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(EnterpriseResourceServiceServer).SearchEnterpriseResourcePartnerOptions(ctx, req.(*SearchEnterpriseResourcePartnerOptionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EnterpriseResourceService_GetEnterpriseResourcePartnerPrefill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetEnterpriseResourcePartnerPrefillRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EnterpriseResourceServiceServer).GetEnterpriseResourcePartnerPrefill(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EnterpriseResourceService_GetEnterpriseResourcePartnerPrefill_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EnterpriseResourceServiceServer).GetEnterpriseResourcePartnerPrefill(ctx, req.(*GetEnterpriseResourcePartnerPrefillRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EnterpriseResourceService_SearchEnterpriseResourceCountryOptions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchEnterpriseResourceCountryOptionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EnterpriseResourceServiceServer).SearchEnterpriseResourceCountryOptions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EnterpriseResourceService_SearchEnterpriseResourceCountryOptions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EnterpriseResourceServiceServer).SearchEnterpriseResourceCountryOptions(ctx, req.(*SearchEnterpriseResourceCountryOptionsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -727,6 +795,14 @@ var EnterpriseResourceService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SearchEnterpriseResourcePartnerOptions",
 			Handler:    _EnterpriseResourceService_SearchEnterpriseResourcePartnerOptions_Handler,
+		},
+		{
+			MethodName: "GetEnterpriseResourcePartnerPrefill",
+			Handler:    _EnterpriseResourceService_GetEnterpriseResourcePartnerPrefill_Handler,
+		},
+		{
+			MethodName: "SearchEnterpriseResourceCountryOptions",
+			Handler:    _EnterpriseResourceService_SearchEnterpriseResourceCountryOptions_Handler,
 		},
 		{
 			MethodName: "SearchEnterpriseResourceAssigneeOptions",

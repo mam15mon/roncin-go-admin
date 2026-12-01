@@ -58,6 +58,35 @@ describe('企业资源地区候选', () => {
     expect(result.current.cityOptions).toEqual([]);
   });
 
+  it('天津无地级市时直接按省级代码加载区县候选', async () => {
+    listRegions.mockImplementation(async ({ level, parentCode }) => ({
+      success: true,
+      data:
+        level === 3 && parentCode === '120000'
+          ? [{ code: '120101', name: '和平区' }]
+          : [],
+    }));
+    const props = { editorOpen: true, isAddressTab: true, countryCode: 'CN' };
+    const { result, rerender } = renderRegions(props);
+    expect(result.current.hasNoCities).toBe(false);
+
+    rerender({ ...props, provinceCode: '120000' });
+    await waitFor(() => expect(result.current.hasNoCities).toBe(true));
+    expect(listRegions).toHaveBeenCalledWith(
+      { level: 2, parentCode: '120000', page: 1, pageSize: 200 },
+      expect.anything(),
+    );
+    await waitFor(() =>
+      expect(result.current.districtOptions).toEqual([
+        { value: '120101', label: '和平区' },
+      ]),
+    );
+    expect(listRegions).toHaveBeenCalledWith(
+      { level: 3, parentCode: '120000', page: 1, pageSize: 200 },
+      expect.anything(),
+    );
+  });
+
   it('换省立即隔离旧城市候选，旧响应迟到也不覆盖当前省份', async () => {
     let resolveOld:
       | ((response: API.ListEnterpriseResourceRegionOptionsResponse) => void)

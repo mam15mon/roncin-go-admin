@@ -1,4 +1,5 @@
 import {
+  CopyOutlined,
   DeleteOutlined,
   EditOutlined,
   EnvironmentOutlined,
@@ -14,9 +15,18 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { paginationSizeChanger } from '@root/config/pagination';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { UploadFile } from 'antd';
-import { Alert, App, Button, Form, Space, Tag } from 'antd';
+import {
+  Alert,
+  App,
+  Button,
+  Form,
+  Space,
+  Tag,
+  Tooltip,
+  Typography,
+} from 'antd';
 import React, {
   useCallback,
   useEffect,
@@ -27,11 +37,13 @@ import React, {
 import { useAccess } from '@/app/access';
 import {
   AsyncPopconfirm,
+  BusinessModal,
   MultiTabCenterTemplate,
   ResponsiveProTable as ProTable,
 } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { defaultSelectFilterOption } from '@/components/ui/searchable-select/utils';
+import { useLatestAsync } from '@/hooks/useLatestAsync';
 import { getRequestErrorMessage } from '@/requestErrorConfig';
 import {
   enterpriseResourceServiceBatchAssignAddressTypes,
@@ -45,6 +57,7 @@ import {
   enterpriseResourceServiceDeleteEnterpriseResource,
   enterpriseResourceServiceGetEnterpriseResourceCapabilities,
   enterpriseResourceServiceGetEnterpriseResourceImageAccess,
+  enterpriseResourceServiceGetEnterpriseResourcePartnerPrefill,
   enterpriseResourceServiceListEnterpriseResources,
   enterpriseResourceServicePreviewEnterpriseResourceImport,
   enterpriseResourceServiceSearchEnterpriseResourceAssigneeOptions,
@@ -74,9 +87,32 @@ import {
   remarkTypes,
   resourceTabs,
 } from './resourceConstants';
+import { useCountryOptions } from './useCountryOptions';
 import { useRegionOptions } from './useRegionOptions';
 
 type CandidateOption = { label: string; value: string };
+
+function toPartnerOptions(
+  partners: API.EnterpriseResourcePartnerOption[],
+): CandidateOption[] {
+  return partners.flatMap(({ id, code, name }) =>
+    id
+      ? [{ value: id, label: [code, name].filter(Boolean).join(' ') || id }]
+      : [],
+  );
+}
+
+function formatResourceAddress(address?: API.EnterpriseResourceAddress) {
+  if (!address) return '';
+  const { countryCode, provinceName, cityName, districtName, addressDetail } =
+    address;
+  if (countryCode && countryCode !== 'CN') {
+    return [countryCode, addressDetail].filter(Boolean).join(' ');
+  }
+  return [provinceName, cityName, districtName, addressDetail]
+    .filter(Boolean)
+    .join('');
+}
 
 /** 只保留已选项的历史名称，不把旧关键词的全部候选混进当前结果。 */
 function withSelectedCandidates(
@@ -112,6 +148,8 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<API.EnterpriseResource>();
   const [saving, setSaving] = useState(false);
+  const [prefillingPartner, setPrefillingPartner] = useState(false);
+  const partnerPrefill = useLatestAsync();
   const [batchSubmitting, setBatchSubmitting] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<React.Key[]>([]);
   const [associationOpen, setAssociationOpen] = useState(false);
@@ -130,10 +168,20 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
   );
   const [batchAssignees, setBatchAssignees] = useState<string[]>([]);
   const [partnerKeyword, setPartnerKeyword] = useState<string>();
+  const [listedPartnerOptions, setListedPartnerOptions] = useState<
+    CandidateOption[]
+  >([]);
+  const [editorPartnerOptions, setEditorPartnerOptions] = useState<
+    CandidateOption[]
+  >([]);
   const [assigneeKeyword, setAssigneeKeyword] = useState<string>();
   const [partnerFilterId, setPartnerFilterId] = useState<string>();
   const [assigneeFilterId, setAssigneeFilterId] = useState<string>();
   const [imageFiles, setImageFiles] = useState<UploadFile[]>([]);
+  const [imagePreview, setImagePreview] = useState<{
+    id: string;
+    fileName: string;
+  }>();
   const [importOpen, setImportOpen] = useState(false);
   const [importFiles, setImportFiles] = useState<UploadFile[]>([]);
   const [importRows, setImportRows] = useState<API.EnterpriseResourceInput[]>(
@@ -145,13 +193,20 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
   const countryCode = Form.useWatch('countryCode', form);
   const provinceCode = Form.useWatch('provinceCode', form);
   const cityCode = Form.useWatch('cityCode', form);
-  const { provinceOptions, cityOptions, districtOptions } = useRegionOptions({
-    editorOpen,
-    isAddressTab: active.type === 1,
-    countryCode,
-    provinceCode,
-    cityCode,
-  });
+  const { countryOptions, countryLoading, searchCountries } = useCountryOptions(
+    {
+      enabled: editorOpen && (active.type === 1 || partyTypes.has(active.type)),
+      selectedCode: countryCode,
+    },
+  );
+  const { provinceOptions, cityOptions, districtOptions, hasNoCities } =
+    useRegionOptions({
+      editorOpen,
+      isAddressTab: active.type === 1,
+      countryCode,
+      provinceCode,
+      cityCode,
+    });
 
   useEffect(() => {
     setSelectedKeys([]);
@@ -165,6 +220,24 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
     (keyword = '') => setAssigneeKeyword(keyword.trim()),
     [],
   );
+  const imagePreviewQuery = useQuery({
+    queryKey: ['enterprise-resources', 'image-preview', imagePreview?.id],
+    queryFn: imagePreview
+      ? async ({ signal }) => {
+          const response =
+            await enterpriseResourceServiceGetEnterpriseResourceImageAccess(
+              { id: imagePreview.id },
+              { signal, skipErrorHandler: true },
+            );
+          if (!response?.url || response.success === false) {
+            throw new Error('图片预览加载失败');
+          }
+          return response.url;
+        }
+      : skipToken,
+    gcTime: 0,
+    meta: { silent: true },
+  });
   const partnerQuery = useQuery({
     queryKey: [
       'enterprise-resources',
@@ -179,17 +252,8 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
           { page: 1, pageSize: 50, keyword: partnerKeyword || undefined },
           { signal, skipErrorHandler: true },
         );
-      return unwrapList(
-        ensureListResponse(response, '企业候选加载失败'),
-      ).flatMap((item) =>
-        item.id
-          ? [
-              {
-                value: item.id,
-                label: `${item.code ?? ''} ${item.name ?? ''}`.trim(),
-              },
-            ]
-          : [],
+      return toPartnerOptions(
+        unwrapList(ensureListResponse(response, '企业候选加载失败')),
       );
     },
   });
@@ -226,12 +290,19 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
   const editingAssignees =
     Form.useWatch('assigneeIds', { form, preserve: true }) ?? [];
   const partnerOptions = withSelectedCandidates(
-    partnerQuery.data ?? [],
-    queryClient
-      .getQueriesData<CandidateOption[]>({
-        queryKey: ['enterprise-resources', 'partner-options'],
-      })
-      .flatMap(([, options]) => options ?? []),
+    [
+      ...(!partnerKeyword ? listedPartnerOptions : []),
+      ...(partnerQuery.data ?? []),
+    ],
+    [
+      ...queryClient
+        .getQueriesData<CandidateOption[]>({
+          queryKey: ['enterprise-resources', 'partner-options'],
+        })
+        .flatMap(([, options]) => options ?? []),
+      ...listedPartnerOptions,
+      ...editorPartnerOptions,
+    ],
     [
       ...editingPartners,
       ...associationPartners,
@@ -252,50 +323,153 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
     ],
   );
 
-  const openEditor = (record?: API.EnterpriseResource) => {
-    setEditing(record);
-    setImageFiles([]);
-    if (!record) {
-      form.resetFields();
-      form.setFieldsValue({
-        enabled: true,
-        sortOrder: 0,
-        countryCode: 'CN',
-        partnerIds: [],
-      });
-    } else {
-      form.setFieldsValue({
-        shortName: record.shortName ?? '',
-        enabled: Boolean(record.enabled),
-        sortOrder: record.sortOrder ?? 0,
-        partnerIds: record.partnerIds ?? [],
-        contactName: record.address?.contactName ?? record.party?.contactName,
-        contactPhone:
-          record.address?.contactPhone ?? record.party?.contactPhone,
-        countryCode:
-          record.address?.countryCode ?? record.party?.countryCode ?? 'CN',
-        provinceCode: record.address?.provinceCode,
-        cityCode: record.address?.cityCode,
-        districtCode: record.address?.districtCode,
-        addressDetail: record.address?.addressDetail,
-        addressRemark: record.address?.remark,
-        addressTypes: record.addressTypes,
-        assigneeIds: record.assigneeIds,
-        remarkType: record.remark?.remarkType,
-        content: record.remark?.content,
-        companyName: record.party?.companyName,
-        businessCode: record.party?.businessCode,
-        partyAddress: record.party?.address,
-        email: record.party?.email,
-        taxIdentifier: record.party?.taxIdentifier,
-        aeoCode: record.party?.aeoCode,
-        customDisplay: record.party?.customDisplay,
-        displayContent: record.party?.displayContent,
-        partyRemark: record.party?.remark,
-      });
-      void searchPartners();
+  const setEditorVisibility: React.Dispatch<React.SetStateAction<boolean>> = (
+    next,
+  ) => {
+    const open = typeof next === 'function' ? next(editorOpen) : next;
+    if (!open) {
+      partnerPrefill.cancel();
+      setPrefillingPartner(false);
     }
-    setEditorOpen(true);
+    setEditorOpen(open);
+  };
+
+  const openEditor = useCallback(
+    (record?: API.EnterpriseResource, { duplicate = false } = {}) => {
+      setEditing(duplicate ? undefined : record);
+      setEditorPartnerOptions(toPartnerOptions(record?.partners ?? []));
+      setImageFiles([]);
+      form.resetFields();
+      if (!record) {
+        form.setFieldsValue({
+          enabled: true,
+          sortOrder: 0,
+          countryCode: 'CN',
+          partnerIds: [],
+        });
+      } else {
+        const name = record.shortName ?? '';
+        const suffix = ' - 副本';
+        form.setFieldsValue({
+          shortName: duplicate
+            ? [...name].slice(0, 200 - suffix.length).join('') + suffix
+            : name,
+          enabled: Boolean(record.enabled),
+          sortOrder: duplicate ? 0 : (record.sortOrder ?? 0),
+          partnerIds: record.partnerIds ?? [],
+          contactName: record.address?.contactName ?? record.party?.contactName,
+          contactPhone:
+            record.address?.contactPhone ?? record.party?.contactPhone,
+          countryCode:
+            record.address?.countryCode ?? record.party?.countryCode ?? 'CN',
+          provinceCode: record.address?.provinceCode,
+          cityCode: record.address?.cityCode,
+          districtCode: record.address?.districtCode,
+          addressDetail: record.address?.addressDetail,
+          addressRemark: record.address?.remark,
+          addressTypes: record.addressTypes,
+          assigneeIds: record.assigneeIds,
+          remarkType: record.remark?.remarkType,
+          content: record.remark?.content,
+          companyName: record.party?.companyName,
+          businessCode: record.party?.businessCode,
+          partyAddress: record.party?.address,
+          email: record.party?.email,
+          taxIdentifier: record.party?.taxIdentifier,
+          aeoCode: record.party?.aeoCode,
+          customDisplay: record.party?.customDisplay,
+          displayContent: record.party?.displayContent,
+          partyRemark: record.party?.remark,
+        });
+        searchPartners();
+      }
+      setEditorOpen(true);
+    },
+    [form, searchPartners],
+  );
+
+  const prefillFromPartner = async (
+    partnerId: string,
+    mode: 'fillEmpty' | 'overwrite',
+  ) => {
+    if (!editorOpen || (active.type !== 1 && !partyTypes.has(active.type))) {
+      return;
+    }
+    const errorMessage = '获取关联企业资料失败';
+    setPrefillingPartner(true);
+    try {
+      await partnerPrefill.run(
+        ({ signal }) =>
+          enterpriseResourceServiceGetEnterpriseResourcePartnerPrefill(
+            { partnerId },
+            { signal, skipErrorHandler: true },
+          ),
+        (response) => {
+          setPrefillingPartner(false);
+          if (!form.getFieldValue('partnerIds')?.includes(partnerId)) return;
+
+          const partner = response?.data;
+          if (!partner || response.success === false) {
+            message.error(response?.message || errorMessage);
+            return;
+          }
+          const address = partner.addressDetail || partner.registeredAddress;
+          const common = {
+            shortName: partner.legalName,
+            countryCode: partner.countryCode || 'CN',
+            contactName: partner.contactName,
+            contactPhone: partner.contactPhone,
+          };
+          const fields =
+            active.type === 1
+              ? {
+                  ...common,
+                  provinceCode: partner.provinceCode,
+                  cityCode: partner.cityCode,
+                  districtCode: partner.districtCode,
+                  addressDetail: address,
+                }
+              : {
+                  ...common,
+                  companyName: partner.legalName,
+                  businessCode: partner.code,
+                  partyAddress: address,
+                  taxIdentifier: partner.unifiedSocialCreditCode,
+                  email: partner.email,
+                };
+          const updates = Object.entries(fields).filter(([name, value]) => {
+            if (!value?.trim()) return false;
+            if (mode === 'overwrite') return true;
+            const current = form.getFieldValue(name as keyof EditorValues);
+            return (
+              current == null ||
+              (typeof current === 'string' && current.trim() === '')
+            );
+          });
+          if (updates.length === 0) return;
+
+          const nextValues: Partial<EditorValues> = Object.fromEntries(updates);
+          if (
+            active.type === 1 &&
+            mode === 'overwrite' &&
+            nextValues.countryCode !== 'CN'
+          ) {
+            nextValues.provinceCode = undefined;
+            nextValues.cityCode = undefined;
+            nextValues.districtCode = undefined;
+          }
+          form.setFieldsValue(nextValues);
+          message.success(
+            mode === 'fillEmpty'
+              ? '已自动带入关联企业资料'
+              : '已带入关联企业资料',
+          );
+        },
+      );
+    } catch (error) {
+      setPrefillingPartner(false);
+      message.error(getRequestErrorMessage(error, errorMessage));
+    }
   };
 
   const toInput = (values: EditorValues): API.EnterpriseResourceInput => {
@@ -303,7 +477,7 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
       resourceType: active.type,
       shortName: values.shortName.trim(),
       enabled: values.enabled,
-      sortOrder: values.sortOrder ?? 0,
+      sortOrder: editing?.sortOrder ?? 0,
       partnerAssociations: { partnerIds: values.partnerIds ?? [] },
     };
     if (active.type === 1) {
@@ -370,7 +544,7 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
         if (!isWriteResponse(writeResponse2, true)) return false;
       }
       message.success(editing ? '资源已更新' : '资源已创建');
-      setEditorOpen(false);
+      setEditorVisibility(false);
       actionRef.current?.reload();
     } catch (error) {
       message.error(getRequestErrorMessage(error, '资源保存失败，请稍后重试'));
@@ -390,6 +564,20 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
           title: '详细地址',
           dataIndex: ['address', 'addressDetail'],
           ellipsis: true,
+          render: (_, record) => {
+            const address = formatResourceAddress(record.address);
+            return address ? (
+              <Typography.Text
+                style={{ display: 'block' }}
+                ellipsis={{ tooltip: address }}
+                copyable={{ text: address }}
+              >
+                {address}
+              </Typography.Text>
+            ) : (
+              '-'
+            );
+          },
         },
         { title: '联系人', dataIndex: ['address', 'contactName'], width: 110 },
         {
@@ -427,7 +615,12 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
             return label ? <Tag color="blue">{label}</Tag> : '-';
           },
         },
-        { title: '备注内容', dataIndex: ['remark', 'content'], ellipsis: true },
+        {
+          title: '备注内容',
+          dataIndex: ['remark', 'content'],
+          ellipsis: true,
+          copyable: true,
+        },
       );
     if (partyTypes.has(active.type))
       detailColumns.push(
@@ -435,6 +628,7 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
           title: '企业名称',
           dataIndex: ['party', 'companyName'],
           ellipsis: true,
+          copyable: true,
         },
         { title: '企业代码', dataIndex: ['party', 'businessCode'], width: 140 },
         {
@@ -461,14 +655,12 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
               size="small"
               icon={<EyeOutlined />}
               style={{ paddingInline: 0 }}
-              onClick={async () => {
+              onClick={() => {
                 if (!record.id) return;
-                const response =
-                  await enterpriseResourceServiceGetEnterpriseResourceImageAccess(
-                    { id: record.id },
-                  );
-                if (response.url)
-                  window.open(response.url, '_blank', 'noopener,noreferrer');
+                setImagePreview({
+                  id: record.id,
+                  fileName: record.image?.fileName || '图片预览',
+                });
               }}
             >
               {record.image?.fileName ?? '预览'}
@@ -554,13 +746,29 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
       {
         title: '关联企业',
         dataIndex: 'partnerIds',
-        render: (_, record) => (
-          <Tag color={record.partnerIds?.length ? 'blue' : 'default'}>
-            {record.partnerIds?.length
-              ? `${record.partnerIds.length} 家`
-              : '独立资源'}
-          </Tag>
-        ),
+        render: (_, record) => {
+          const partners = record.partners;
+          if (!partners) {
+            return record.partnerIds?.length ? (
+              <Tag color="blue">{record.partnerIds.length} 家</Tag>
+            ) : (
+              <Tag>独立资源</Tag>
+            );
+          }
+          const names = partners.map(
+            ({ name, code, id }) => name || code || id || '未命名企业',
+          );
+          if (names.length === 0) return <Tag>独立资源</Tag>;
+          if (names.length === 1) return <Tag color="blue">{names[0]}</Tag>;
+          return (
+            <Tooltip title={names.join('、')}>
+              <span>
+                <Tag color="blue">{names[0]}</Tag>
+                <Tag>+{names.length - 1}</Tag>
+              </span>
+            </Tooltip>
+          );
+        },
       },
       {
         title: '状态',
@@ -591,7 +799,7 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
         title: '操作',
         valueType: 'option',
         fixed: 'right',
-        width: 120,
+        width: active.type === 3 ? 120 : 195,
         render: (_, record) => [
           access.canUpdateEnterpriseResources && active.type !== 3 && (
             <Button
@@ -602,6 +810,17 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
               onClick={() => openEditor(record)}
             >
               编辑
+            </Button>
+          ),
+          access.canCreateEnterpriseResources && active.type !== 3 && (
+            <Button
+              key="copy"
+              type="link"
+              size="small"
+              icon={<CopyOutlined />}
+              onClick={() => openEditor(record, { duplicate: true })}
+            >
+              复制
             </Button>
           ),
           access.canDeleteEnterpriseResources && (
@@ -634,6 +853,7 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
     active.type,
     assigneeOptions,
     message,
+    openEditor,
     partnerOptions,
     searchAssignees,
     searchPartners,
@@ -908,6 +1128,13 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
             });
           return toTableRequest(response);
         }}
+        onLoad={(records) =>
+          setListedPartnerOptions(
+            toPartnerOptions(
+              records.flatMap((record) => record.partners ?? []),
+            ),
+          )
+        }
         pagination={{
           defaultPageSize: 20,
           showSizeChanger: paginationSizeChanger,
@@ -946,7 +1173,7 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
       <ResourceEditorModal
         active={active}
         open={editorOpen}
-        setOpen={setEditorOpen}
+        setOpen={setEditorVisibility}
         editing={editing}
         saving={saving}
         form={form}
@@ -956,16 +1183,60 @@ const ResourceTypePanel: React.FC<ResourceTypePanelProps> = ({
         capabilities={capabilities}
         partnerOptions={partnerOptions}
         searchPartners={searchPartners}
+        onPrefillFromPartner={prefillFromPartner}
+        prefillingPartner={prefillingPartner}
         assigneeOptions={assigneeOptions}
         searchAssignees={searchAssignees}
         provinceOptions={provinceOptions}
         cityOptions={cityOptions}
         districtOptions={districtOptions}
+        hasNoCities={hasNoCities}
+        countryOptions={countryOptions}
+        countryLoading={countryLoading}
+        searchCountries={searchCountries}
         countryCode={countryCode}
         provinceCode={provinceCode}
         cityCode={cityCode}
         message={message}
       />
+
+      {active.type === 3 && (
+        <BusinessModal
+          open={Boolean(imagePreview)}
+          title={imagePreview?.fileName}
+          size="FULL"
+          loading={imagePreviewQuery.isLoading}
+          onClose={() => setImagePreview(undefined)}
+          footer={
+            imagePreviewQuery.data && (
+              <Button
+                type="primary"
+                href={imagePreviewQuery.data}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                新窗口打开
+              </Button>
+            )
+          }
+        >
+          {imagePreviewQuery.isError && (
+            <Alert type="error" showIcon title="图片预览加载失败" />
+          )}
+          {imagePreview && imagePreviewQuery.data && (
+            <img
+              src={imagePreviewQuery.data}
+              alt={imagePreview.fileName}
+              style={{
+                display: 'block',
+                marginInline: 'auto',
+                maxWidth: '100%',
+                maxHeight: '65vh',
+              }}
+            />
+          )}
+        </BusinessModal>
+      )}
 
       <BatchAssociationModal
         selectedCount={selectedKeys.length}

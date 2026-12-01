@@ -159,6 +159,24 @@ export async function enterpriseResourceServiceSearchEnterpriseResourceAssigneeO
   );
 }
 
+/** 此处后端没有提供注释 GET /api/v1/enterprise-resource-options/countries */
+export async function enterpriseResourceServiceSearchEnterpriseResourceCountryOptions(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.EnterpriseResourceServiceSearchEnterpriseResourceCountryOptionsParams,
+  options?: { [key: string]: any }
+) {
+  return request<API.SearchEnterpriseResourceCountryOptionsResponse>(
+    "/api/v1/enterprise-resource-options/countries",
+    {
+      method: "GET",
+      params: {
+        ...params,
+      },
+      ...(options || {}),
+    }
+  );
+}
+
 /** 此处后端没有提供注释 GET /api/v1/enterprise-resource-options/partners */
 export async function enterpriseResourceServiceSearchEnterpriseResourcePartnerOptions(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
@@ -172,6 +190,23 @@ export async function enterpriseResourceServiceSearchEnterpriseResourcePartnerOp
       params: {
         ...params,
       },
+      ...(options || {}),
+    }
+  );
+}
+
+/** 此处后端没有提供注释 GET /api/v1/enterprise-resource-options/partners/${param0}/prefill */
+export async function enterpriseResourceServiceGetEnterpriseResourcePartnerPrefill(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.EnterpriseResourceServiceGetEnterpriseResourcePartnerPrefillParams,
+  options?: { [key: string]: any }
+) {
+  const { partnerId: param0, ...queryParams } = params;
+  return request<API.GetEnterpriseResourcePartnerPrefillResponse>(
+    `/api/v1/enterprise-resource-options/partners/${param0}/prefill`,
+    {
+      method: "GET",
+      params: { ...queryParams },
       ...(options || {}),
     }
   );

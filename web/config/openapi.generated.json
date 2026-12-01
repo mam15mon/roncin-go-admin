@@ -2323,6 +2323,51 @@
         }
       }
     },
+    "/api/v1/enterprise-resource-options/countries": {
+      "get": {
+        "tags": [
+          "EnterpriseResourceService"
+        ],
+        "operationId": "EnterpriseResourceService_SearchEnterpriseResourceCountryOptions",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/enterprise_resource.v1.SearchEnterpriseResourceCountryOptionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/enterprise-resource-options/partners": {
       "get": {
         "tags": [
@@ -2361,6 +2406,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/enterprise_resource.v1.SearchEnterpriseResourcePartnerOptionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/enterprise-resource-options/partners/{partnerId}/prefill": {
+      "get": {
+        "tags": [
+          "EnterpriseResourceService"
+        ],
+        "operationId": "EnterpriseResourceService_GetEnterpriseResourcePartnerPrefill",
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/enterprise_resource.v1.GetEnterpriseResourcePartnerPrefillResponse"
                 }
               }
             }
@@ -16693,6 +16768,12 @@
           },
           "updatedAt": {
             "type": "string"
+          },
+          "partners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/enterprise_resource.v1.EnterpriseResourcePartnerOption"
+            }
           }
         }
       },
@@ -16722,6 +16803,15 @@
           },
           "remark": {
             "type": "string"
+          },
+          "provinceName": {
+            "type": "string"
+          },
+          "cityName": {
+            "type": "string"
+          },
+          "districtName": {
+            "type": "string"
           }
         }
       },
@@ -16735,6 +16825,20 @@
             "type": "string"
           },
           "displayName": {
+            "type": "string"
+          }
+        }
+      },
+      "enterprise_resource.v1.EnterpriseResourceCountryOption": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameEn": {
             "type": "string"
           }
         }
@@ -16876,6 +16980,56 @@
           }
         }
       },
+      "enterprise_resource.v1.EnterpriseResourcePartnerPrefill": {
+        "type": "object",
+        "properties": {
+          "partnerId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "unifiedSocialCreditCode": {
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "provinceCode": {
+            "type": "string"
+          },
+          "cityCode": {
+            "type": "string"
+          },
+          "districtCode": {
+            "type": "string"
+          },
+          "addressDetail": {
+            "type": "string"
+          },
+          "registeredAddress": {
+            "type": "string"
+          },
+          "addressEn": {
+            "type": "string"
+          },
+          "contactName": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
       "enterprise_resource.v1.EnterpriseResourceParty": {
         "type": "object",
         "properties": {
@@ -16995,6 +17149,27 @@
           },
           "expiresAt": {
             "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "enterprise_resource.v1.GetEnterpriseResourcePartnerPrefillResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/enterprise_resource.v1.EnterpriseResourcePartnerPrefill"
           },
           "traceId": {
             "type": "string"
@@ -17238,6 +17413,41 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/enterprise_resource.v1.EnterpriseResourceAssigneeOption"
+            }
+          },
+          "total": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "enterprise_resource.v1.SearchEnterpriseResourceCountryOptionsResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/enterprise_resource.v1.EnterpriseResourceCountryOption"
             }
           },
           "total": {

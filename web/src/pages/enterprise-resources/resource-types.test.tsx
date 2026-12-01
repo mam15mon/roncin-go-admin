@@ -53,6 +53,9 @@ vi.mock(
     enterpriseResourceServiceSearchEnterpriseResourcePartnerOptions: vi
       .fn()
       .mockResolvedValue({ data: [] }),
+    enterpriseResourceServiceSearchEnterpriseResourceCountryOptions: vi
+      .fn()
+      .mockResolvedValue({ data: [], success: true }),
     enterpriseResourceServiceUpdateEnterpriseResource: state.update,
     enterpriseResourceServiceDeleteEnterpriseResource: state.remove,
   }),

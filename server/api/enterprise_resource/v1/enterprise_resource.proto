@@ -13,6 +13,14 @@ service EnterpriseResourceService {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.enterprise_resource.read" scope: DATA_SCOPE_ORGANIZATION};
     option (google.api.http) = {get: "/api/v1/enterprise-resource-options/partners"};
   }
+  rpc GetEnterpriseResourcePartnerPrefill(GetEnterpriseResourcePartnerPrefillRequest) returns (GetEnterpriseResourcePartnerPrefillResponse) {
+    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.enterprise_resource.read" scope: DATA_SCOPE_ORGANIZATION};
+    option (google.api.http) = {get: "/api/v1/enterprise-resource-options/partners/{partner_id}/prefill"};
+  }
+  rpc SearchEnterpriseResourceCountryOptions(SearchEnterpriseResourceCountryOptionsRequest) returns (SearchEnterpriseResourceCountryOptionsResponse) {
+    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.enterprise_resource.read" scope: DATA_SCOPE_ORGANIZATION};
+    option (google.api.http) = {get: "/api/v1/enterprise-resource-options/countries"};
+  }
   rpc SearchEnterpriseResourceAssigneeOptions(SearchEnterpriseResourceAssigneeOptionsRequest) returns (SearchEnterpriseResourceAssigneeOptionsResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.enterprise_resource.read" scope: DATA_SCOPE_ORGANIZATION};
     option (google.api.http) = {get: "/api/v1/enterprise-resource-options/assignees"};
@@ -128,14 +136,37 @@ enum EnterpriseAddressType {
 }
 
 message EnterpriseResourcePartnerOption { string id = 1; string code = 2; string name = 3; }
+message EnterpriseResourceCountryOption { string code = 1; string name = 2; string name_en = 3; }
 message EnterpriseResourceAssigneeOption { string id = 1; string username = 2; string display_name = 3; }
 message EnterpriseResourceRegionOption { string code = 1; string name = 2; int32 level = 3; string parent_code = 4; }
 message SearchEnterpriseResourcePartnerOptionsRequest { string keyword = 1; int32 page = 2; int32 page_size = 3; }
 message SearchEnterpriseResourcePartnerOptionsResponse { bool success = 1; int32 code = 2; string message = 3; repeated EnterpriseResourcePartnerOption data = 4; int64 total = 5; int32 page = 6; int32 page_size = 7; string trace_id = 8; }
+message SearchEnterpriseResourceCountryOptionsRequest { string keyword = 1; int32 page = 2; int32 page_size = 3; }
+message SearchEnterpriseResourceCountryOptionsResponse { bool success = 1; int32 code = 2; string message = 3; repeated EnterpriseResourceCountryOption data = 4; int64 total = 5; int32 page = 6; int32 page_size = 7; string trace_id = 8; }
 message SearchEnterpriseResourceAssigneeOptionsRequest { string keyword = 1; int32 page = 2; int32 page_size = 3; }
 message SearchEnterpriseResourceAssigneeOptionsResponse { bool success = 1; int32 code = 2; string message = 3; repeated EnterpriseResourceAssigneeOption data = 4; int64 total = 5; int32 page = 6; int32 page_size = 7; string trace_id = 8; }
 message ListEnterpriseResourceRegionOptionsRequest { int32 level = 1 [(google.api.field_behavior) = REQUIRED]; optional string parent_code = 2; int32 page = 3; int32 page_size = 4; }
 message ListEnterpriseResourceRegionOptionsResponse { bool success = 1; int32 code = 2; string message = 3; repeated EnterpriseResourceRegionOption data = 4; int64 total = 5; int32 page = 6; int32 page_size = 7; string trace_id = 8; }
+
+message GetEnterpriseResourcePartnerPrefillRequest { string partner_id = 1 [(google.api.field_behavior) = REQUIRED]; }
+message GetEnterpriseResourcePartnerPrefillResponse { bool success = 1; int32 code = 2; string message = 3; EnterpriseResourcePartnerPrefill data = 4; string trace_id = 5; }
+message EnterpriseResourcePartnerPrefill {
+  string partner_id = 1;
+  string code = 2;
+  string legal_name = 3;
+  string name_en = 4;
+  string unified_social_credit_code = 5;
+  string country_code = 6;
+  string province_code = 7;
+  string city_code = 8;
+  string district_code = 9;
+  string address_detail = 10;
+  string registered_address = 11;
+  string address_en = 12;
+  string contact_name = 13;
+  string contact_phone = 14;
+  string email = 15;
+}
 
 message EnterpriseResourceAddress {
   string contact_name = 1;
@@ -146,6 +177,9 @@ message EnterpriseResourceAddress {
   string district_code = 6;
   string address_detail = 7;
   string remark = 8;
+  string province_name = 9;
+  string city_name = 10;
+  string district_name = 11;
 }
 
 message EnterpriseResourceRemark { EnterpriseRemarkType remark_type = 1; string content = 2; }
@@ -203,6 +237,7 @@ message EnterpriseResource {
   string updated_by = 15;
   string created_at = 16;
   string updated_at = 17;
+  repeated EnterpriseResourcePartnerOption partners = 18;
 }
 
 message EnterpriseResourceInput {

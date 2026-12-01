@@ -35,11 +35,44 @@ func (s *EnterpriseResourceService) SearchEnterpriseResourcePartnerOptions(ctx c
 	if err != nil {
 		return nil, err
 	}
-	data := make([]*v1.EnterpriseResourcePartnerOption, 0, len(items))
-	for _, item := range items {
-		data = append(data, &v1.EnterpriseResourcePartnerOption{Id: item.ID.String(), Code: item.Code, Name: item.Name})
+	return okList(ctx, &v1.SearchEnterpriseResourcePartnerOptionsResponse{Data: enterpriseResourcePartnerOptionsToAPI(items), Total: total, Page: int32(page), PageSize: int32(pageSize)}), nil
+}
+
+func (s *EnterpriseResourceService) SearchEnterpriseResourceCountryOptions(ctx context.Context, request *v1.SearchEnterpriseResourceCountryOptionsRequest) (*v1.SearchEnterpriseResourceCountryOptionsResponse, error) {
+	if _, err := biz.RequirePrincipal(ctx); err != nil {
+		return nil, err
 	}
-	return okList(ctx, &v1.SearchEnterpriseResourcePartnerOptionsResponse{Data: data, Total: total, Page: int32(page), PageSize: int32(pageSize)}), nil
+	page, pageSize, err := listPageValues(request.GetPage(), request.GetPageSize(), biz.ErrEnterpriseResourceInvalidArgument)
+	if err != nil {
+		return nil, err
+	}
+	items, total, err := s.usecase.SearchCountryOptions(ctx, request.GetKeyword(), page, pageSize)
+	if err != nil {
+		return nil, err
+	}
+	data := make([]*v1.EnterpriseResourceCountryOption, 0, len(items))
+	for _, item := range items {
+		data = append(data, &v1.EnterpriseResourceCountryOption{Code: item.Code, Name: item.Name, NameEn: item.NameEN})
+	}
+	return okList(ctx, &v1.SearchEnterpriseResourceCountryOptionsResponse{Data: data, Total: total, Page: int32(page), PageSize: int32(pageSize)}), nil
+}
+
+func (s *EnterpriseResourceService) GetEnterpriseResourcePartnerPrefill(ctx context.Context, request *v1.GetEnterpriseResourcePartnerPrefillRequest) (*v1.GetEnterpriseResourcePartnerPrefillResponse, error) {
+	principal, partnerID, err := enterpriseResourcePrincipalAndID(ctx, request.GetPartnerId())
+	if err != nil {
+		return nil, err
+	}
+	item, err := s.usecase.GetPartnerPrefill(ctx, principal.Organization.ID, partnerID)
+	if err != nil {
+		return nil, err
+	}
+	return ok(ctx, &v1.GetEnterpriseResourcePartnerPrefillResponse{Data: &v1.EnterpriseResourcePartnerPrefill{
+		PartnerId: item.PartnerID.String(), Code: item.Code, LegalName: item.LegalName, NameEn: item.NameEN,
+		UnifiedSocialCreditCode: item.UnifiedSocialCreditCode, CountryCode: item.CountryCode,
+		ProvinceCode: item.ProvinceCode, CityCode: item.CityCode, DistrictCode: item.DistrictCode,
+		AddressDetail: item.AddressDetail, RegisteredAddress: item.RegisteredAddress, AddressEn: item.AddressEN,
+		ContactName: item.ContactName, ContactPhone: item.ContactPhone, Email: item.Email,
+	}}), nil
 }
 
 func (s *EnterpriseResourceService) SearchEnterpriseResourceAssigneeOptions(ctx context.Context, request *v1.SearchEnterpriseResourceAssigneeOptionsRequest) (*v1.SearchEnterpriseResourceAssigneeOptionsResponse, error) {
@@ -414,11 +447,17 @@ func enterpriseResourceFromAPI(value *v1.EnterpriseResourceInput) (*biz.Enterpri
 
 func enterpriseResourceToAPI(value *biz.EnterpriseResource) *v1.EnterpriseResource {
 	result := &v1.EnterpriseResource{Id: value.ID.String(), ResourceType: enterpriseResourceTypeToAPI(value.ResourceType), ShortName: value.ShortName, Enabled: value.Enabled, SortOrder: int32(value.SortOrder), PartnerIds: enterpriseUUIDStrings(value.PartnerIDs), AssigneeIds: enterpriseUUIDStrings(value.AssigneeIDs), CreatedBy: formatOptionalUUID(value.CreatedBy), UpdatedBy: formatOptionalUUID(value.UpdatedBy), CreatedAt: value.CreatedAt.Format(time.RFC3339), UpdatedAt: value.UpdatedAt.Format(time.RFC3339)}
+	result.Partners = enterpriseResourcePartnerOptionsToAPI(value.Partners)
 	for _, item := range value.AddressTypes {
 		result.AddressTypes = append(result.AddressTypes, enterpriseAddressTypeToAPI(item))
 	}
 	if item := value.Address; item != nil {
-		result.Detail = &v1.EnterpriseResource_Address{Address: &v1.EnterpriseResourceAddress{ContactName: item.ContactName, ContactPhone: item.ContactPhone, CountryCode: item.CountryCode, ProvinceCode: item.ProvinceCode, CityCode: item.CityCode, DistrictCode: item.DistrictCode, AddressDetail: item.AddressDetail, Remark: item.Remark}}
+		result.Detail = &v1.EnterpriseResource_Address{Address: &v1.EnterpriseResourceAddress{
+			ContactName: item.ContactName, ContactPhone: item.ContactPhone, CountryCode: item.CountryCode,
+			ProvinceCode: item.ProvinceCode, CityCode: item.CityCode, DistrictCode: item.DistrictCode,
+			AddressDetail: item.AddressDetail, Remark: item.Remark,
+			ProvinceName: item.ProvinceName, CityName: item.CityName, DistrictName: item.DistrictName,
+		}}
 	}
 	if item := value.Remark; item != nil {
 		result.Detail = &v1.EnterpriseResource_Remark{Remark: &v1.EnterpriseResourceRemark{RemarkType: enterpriseRemarkTypeToAPI(item.RemarkType), Content: item.Content}}
@@ -439,6 +478,14 @@ func enterpriseResourceToAPI(value *biz.EnterpriseResource) *v1.EnterpriseResour
 		result.Detail = &v1.EnterpriseResource_Image{Image: detail}
 	}
 	return result
+}
+
+func enterpriseResourcePartnerOptionsToAPI(items []*biz.EnterpriseResourcePartnerOption) []*v1.EnterpriseResourcePartnerOption {
+	data := make([]*v1.EnterpriseResourcePartnerOption, 0, len(items))
+	for _, item := range items {
+		data = append(data, &v1.EnterpriseResourcePartnerOption{Id: item.ID.String(), Code: item.Code, Name: item.Name})
+	}
+	return data
 }
 
 func enterpriseResourceTypeFromAPI(value v1.EnterpriseResourceType) biz.EnterpriseResourceType {

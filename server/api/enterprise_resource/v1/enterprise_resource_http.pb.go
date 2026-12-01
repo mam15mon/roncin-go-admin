@@ -29,11 +29,13 @@ const OperationEnterpriseResourceServiceDeleteEnterpriseResource = "/enterprise_
 const OperationEnterpriseResourceServiceGetEnterpriseResource = "/enterprise_resource.v1.EnterpriseResourceService/GetEnterpriseResource"
 const OperationEnterpriseResourceServiceGetEnterpriseResourceCapabilities = "/enterprise_resource.v1.EnterpriseResourceService/GetEnterpriseResourceCapabilities"
 const OperationEnterpriseResourceServiceGetEnterpriseResourceImageAccess = "/enterprise_resource.v1.EnterpriseResourceService/GetEnterpriseResourceImageAccess"
+const OperationEnterpriseResourceServiceGetEnterpriseResourcePartnerPrefill = "/enterprise_resource.v1.EnterpriseResourceService/GetEnterpriseResourcePartnerPrefill"
 const OperationEnterpriseResourceServiceListEnterpriseResourceRegionOptions = "/enterprise_resource.v1.EnterpriseResourceService/ListEnterpriseResourceRegionOptions"
 const OperationEnterpriseResourceServiceListEnterpriseResources = "/enterprise_resource.v1.EnterpriseResourceService/ListEnterpriseResources"
 const OperationEnterpriseResourceServicePrepareEnterpriseResourceImageUpload = "/enterprise_resource.v1.EnterpriseResourceService/PrepareEnterpriseResourceImageUpload"
 const OperationEnterpriseResourceServicePreviewEnterpriseResourceImport = "/enterprise_resource.v1.EnterpriseResourceService/PreviewEnterpriseResourceImport"
 const OperationEnterpriseResourceServiceSearchEnterpriseResourceAssigneeOptions = "/enterprise_resource.v1.EnterpriseResourceService/SearchEnterpriseResourceAssigneeOptions"
+const OperationEnterpriseResourceServiceSearchEnterpriseResourceCountryOptions = "/enterprise_resource.v1.EnterpriseResourceService/SearchEnterpriseResourceCountryOptions"
 const OperationEnterpriseResourceServiceSearchEnterpriseResourcePartnerOptions = "/enterprise_resource.v1.EnterpriseResourceService/SearchEnterpriseResourcePartnerOptions"
 const OperationEnterpriseResourceServiceUpdateEnterpriseResource = "/enterprise_resource.v1.EnterpriseResourceService/UpdateEnterpriseResource"
 
@@ -50,11 +52,13 @@ type EnterpriseResourceServiceHTTPServer interface {
 	GetEnterpriseResource(context.Context, *GetEnterpriseResourceRequest) (*GetEnterpriseResourceResponse, error)
 	GetEnterpriseResourceCapabilities(context.Context, *GetEnterpriseResourceCapabilitiesRequest) (*GetEnterpriseResourceCapabilitiesResponse, error)
 	GetEnterpriseResourceImageAccess(context.Context, *GetEnterpriseResourceImageAccessRequest) (*GetEnterpriseResourceImageAccessResponse, error)
+	GetEnterpriseResourcePartnerPrefill(context.Context, *GetEnterpriseResourcePartnerPrefillRequest) (*GetEnterpriseResourcePartnerPrefillResponse, error)
 	ListEnterpriseResourceRegionOptions(context.Context, *ListEnterpriseResourceRegionOptionsRequest) (*ListEnterpriseResourceRegionOptionsResponse, error)
 	ListEnterpriseResources(context.Context, *ListEnterpriseResourcesRequest) (*ListEnterpriseResourcesResponse, error)
 	PrepareEnterpriseResourceImageUpload(context.Context, *PrepareEnterpriseResourceImageUploadRequest) (*PrepareEnterpriseResourceImageUploadResponse, error)
 	PreviewEnterpriseResourceImport(context.Context, *PreviewEnterpriseResourceImportRequest) (*PreviewEnterpriseResourceImportResponse, error)
 	SearchEnterpriseResourceAssigneeOptions(context.Context, *SearchEnterpriseResourceAssigneeOptionsRequest) (*SearchEnterpriseResourceAssigneeOptionsResponse, error)
+	SearchEnterpriseResourceCountryOptions(context.Context, *SearchEnterpriseResourceCountryOptionsRequest) (*SearchEnterpriseResourceCountryOptionsResponse, error)
 	SearchEnterpriseResourcePartnerOptions(context.Context, *SearchEnterpriseResourcePartnerOptionsRequest) (*SearchEnterpriseResourcePartnerOptionsResponse, error)
 	UpdateEnterpriseResource(context.Context, *UpdateEnterpriseResourceRequest) (*UpdateEnterpriseResourceResponse, error)
 }
@@ -62,6 +66,8 @@ type EnterpriseResourceServiceHTTPServer interface {
 func RegisterEnterpriseResourceServiceHTTPServer(s *http.Server, srv EnterpriseResourceServiceHTTPServer) {
 	r := s.Route("/")
 	r.Handle("GET", "/api/v1/enterprise-resource-options/partners", _EnterpriseResourceService_SearchEnterpriseResourcePartnerOptions0_HTTP_Handler(srv))
+	r.Handle("GET", "/api/v1/enterprise-resource-options/partners/{partner_id}/prefill", _EnterpriseResourceService_GetEnterpriseResourcePartnerPrefill0_HTTP_Handler(srv))
+	r.Handle("GET", "/api/v1/enterprise-resource-options/countries", _EnterpriseResourceService_SearchEnterpriseResourceCountryOptions0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/enterprise-resource-options/assignees", _EnterpriseResourceService_SearchEnterpriseResourceAssigneeOptions0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/enterprise-resource-options/regions", _EnterpriseResourceService_ListEnterpriseResourceRegionOptions0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/enterprise-resource-capabilities", _EnterpriseResourceService_GetEnterpriseResourceCapabilities0_HTTP_Handler(srv))
@@ -97,6 +103,47 @@ func _EnterpriseResourceService_SearchEnterpriseResourcePartnerOptions0_HTTP_Han
 			return err
 		}
 		reply := out.(*SearchEnterpriseResourcePartnerOptionsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _EnterpriseResourceService_GetEnterpriseResourcePartnerPrefill0_HTTP_Handler(srv EnterpriseResourceServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetEnterpriseResourcePartnerPrefillRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationEnterpriseResourceServiceGetEnterpriseResourcePartnerPrefill)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetEnterpriseResourcePartnerPrefill(ctx, req.(*GetEnterpriseResourcePartnerPrefillRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GetEnterpriseResourcePartnerPrefillResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _EnterpriseResourceService_SearchEnterpriseResourceCountryOptions0_HTTP_Handler(srv EnterpriseResourceServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in SearchEnterpriseResourceCountryOptionsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationEnterpriseResourceServiceSearchEnterpriseResourceCountryOptions)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.SearchEnterpriseResourceCountryOptions(ctx, req.(*SearchEnterpriseResourceCountryOptionsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*SearchEnterpriseResourceCountryOptionsResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -468,11 +515,13 @@ type EnterpriseResourceServiceHTTPClient interface {
 	GetEnterpriseResource(ctx context.Context, req *GetEnterpriseResourceRequest, opts ...http.CallOption) (rsp *GetEnterpriseResourceResponse, err error)
 	GetEnterpriseResourceCapabilities(ctx context.Context, req *GetEnterpriseResourceCapabilitiesRequest, opts ...http.CallOption) (rsp *GetEnterpriseResourceCapabilitiesResponse, err error)
 	GetEnterpriseResourceImageAccess(ctx context.Context, req *GetEnterpriseResourceImageAccessRequest, opts ...http.CallOption) (rsp *GetEnterpriseResourceImageAccessResponse, err error)
+	GetEnterpriseResourcePartnerPrefill(ctx context.Context, req *GetEnterpriseResourcePartnerPrefillRequest, opts ...http.CallOption) (rsp *GetEnterpriseResourcePartnerPrefillResponse, err error)
 	ListEnterpriseResourceRegionOptions(ctx context.Context, req *ListEnterpriseResourceRegionOptionsRequest, opts ...http.CallOption) (rsp *ListEnterpriseResourceRegionOptionsResponse, err error)
 	ListEnterpriseResources(ctx context.Context, req *ListEnterpriseResourcesRequest, opts ...http.CallOption) (rsp *ListEnterpriseResourcesResponse, err error)
 	PrepareEnterpriseResourceImageUpload(ctx context.Context, req *PrepareEnterpriseResourceImageUploadRequest, opts ...http.CallOption) (rsp *PrepareEnterpriseResourceImageUploadResponse, err error)
 	PreviewEnterpriseResourceImport(ctx context.Context, req *PreviewEnterpriseResourceImportRequest, opts ...http.CallOption) (rsp *PreviewEnterpriseResourceImportResponse, err error)
 	SearchEnterpriseResourceAssigneeOptions(ctx context.Context, req *SearchEnterpriseResourceAssigneeOptionsRequest, opts ...http.CallOption) (rsp *SearchEnterpriseResourceAssigneeOptionsResponse, err error)
+	SearchEnterpriseResourceCountryOptions(ctx context.Context, req *SearchEnterpriseResourceCountryOptionsRequest, opts ...http.CallOption) (rsp *SearchEnterpriseResourceCountryOptionsResponse, err error)
 	SearchEnterpriseResourcePartnerOptions(ctx context.Context, req *SearchEnterpriseResourcePartnerOptionsRequest, opts ...http.CallOption) (rsp *SearchEnterpriseResourcePartnerOptionsResponse, err error)
 	UpdateEnterpriseResource(ctx context.Context, req *UpdateEnterpriseResourceRequest, opts ...http.CallOption) (rsp *UpdateEnterpriseResourceResponse, err error)
 }
@@ -685,6 +734,22 @@ func (c *EnterpriseResourceServiceHTTPClientImpl) GetEnterpriseResourceImageAcce
 	return &out, nil
 }
 
+func (c *EnterpriseResourceServiceHTTPClientImpl) GetEnterpriseResourcePartnerPrefill(ctx context.Context, in *GetEnterpriseResourcePartnerPrefillRequest, opts ...http.CallOption) (*GetEnterpriseResourcePartnerPrefillResponse, error) {
+	var out GetEnterpriseResourcePartnerPrefillResponse
+	pattern := "/api/v1/enterprise-resource-options/partners/{partner_id}/prefill"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationEnterpriseResourceServiceGetEnterpriseResourcePartnerPrefill),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *EnterpriseResourceServiceHTTPClientImpl) ListEnterpriseResourceRegionOptions(ctx context.Context, in *ListEnterpriseResourceRegionOptionsRequest, opts ...http.CallOption) (*ListEnterpriseResourceRegionOptionsResponse, error) {
 	var out ListEnterpriseResourceRegionOptionsResponse
 	pattern := "/api/v1/enterprise-resource-options/regions"
@@ -758,6 +823,22 @@ func (c *EnterpriseResourceServiceHTTPClientImpl) SearchEnterpriseResourceAssign
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationEnterpriseResourceServiceSearchEnterpriseResourceAssigneeOptions),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *EnterpriseResourceServiceHTTPClientImpl) SearchEnterpriseResourceCountryOptions(ctx context.Context, in *SearchEnterpriseResourceCountryOptionsRequest, opts ...http.CallOption) (*SearchEnterpriseResourceCountryOptionsResponse, error) {
+	var out SearchEnterpriseResourceCountryOptionsResponse
+	pattern := "/api/v1/enterprise-resource-options/countries"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationEnterpriseResourceServiceSearchEnterpriseResourceCountryOptions),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)

@@ -1403,6 +1403,33 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/enterprise_resource.v1.SearchEnterpriseResourceAssigneeOptionsResponse'
+    /api/v1/enterprise-resource-options/countries:
+        get:
+            tags:
+                - EnterpriseResourceService
+            operationId: EnterpriseResourceService_SearchEnterpriseResourceCountryOptions
+            parameters:
+                - name: keyword
+                  in: query
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/enterprise_resource.v1.SearchEnterpriseResourceCountryOptionsResponse'
     /api/v1/enterprise-resource-options/partners:
         get:
             tags:
@@ -1430,6 +1457,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/enterprise_resource.v1.SearchEnterpriseResourcePartnerOptionsResponse'
+    /api/v1/enterprise-resource-options/partners/{partnerId}/prefill:
+        get:
+            tags:
+                - EnterpriseResourceService
+            operationId: EnterpriseResourceService_GetEnterpriseResourcePartnerPrefill
+            parameters:
+                - name: partnerId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/enterprise_resource.v1.GetEnterpriseResourcePartnerPrefillResponse'
     /api/v1/enterprise-resource-options/regions:
         get:
             tags:
@@ -10295,6 +10340,10 @@ components:
                     type: string
                 updatedAt:
                     type: string
+                partners:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/enterprise_resource.v1.EnterpriseResourcePartnerOption'
         enterprise_resource.v1.EnterpriseResourceAddress:
             type: object
             properties:
@@ -10314,6 +10363,12 @@ components:
                     type: string
                 remark:
                     type: string
+                provinceName:
+                    type: string
+                cityName:
+                    type: string
+                districtName:
+                    type: string
         enterprise_resource.v1.EnterpriseResourceAssigneeOption:
             type: object
             properties:
@@ -10322,6 +10377,15 @@ components:
                 username:
                     type: string
                 displayName:
+                    type: string
+        enterprise_resource.v1.EnterpriseResourceCountryOption:
+            type: object
+            properties:
+                code:
+                    type: string
+                name:
+                    type: string
+                nameEn:
                     type: string
         enterprise_resource.v1.EnterpriseResourceImage:
             type: object
@@ -10412,6 +10476,39 @@ components:
                     type: string
                 name:
                     type: string
+        enterprise_resource.v1.EnterpriseResourcePartnerPrefill:
+            type: object
+            properties:
+                partnerId:
+                    type: string
+                code:
+                    type: string
+                legalName:
+                    type: string
+                nameEn:
+                    type: string
+                unifiedSocialCreditCode:
+                    type: string
+                countryCode:
+                    type: string
+                provinceCode:
+                    type: string
+                cityCode:
+                    type: string
+                districtCode:
+                    type: string
+                addressDetail:
+                    type: string
+                registeredAddress:
+                    type: string
+                addressEn:
+                    type: string
+                contactName:
+                    type: string
+                contactPhone:
+                    type: string
+                email:
+                    type: string
         enterprise_resource.v1.EnterpriseResourceParty:
             type: object
             properties:
@@ -10493,6 +10590,20 @@ components:
                     type: string
                 expiresAt:
                     type: string
+                traceId:
+                    type: string
+        enterprise_resource.v1.GetEnterpriseResourcePartnerPrefillResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                code:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/enterprise_resource.v1.EnterpriseResourcePartnerPrefill'
                 traceId:
                     type: string
         enterprise_resource.v1.GetEnterpriseResourceResponse:
@@ -10659,6 +10770,30 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/enterprise_resource.v1.EnterpriseResourceAssigneeOption'
+                total:
+                    type: string
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+                traceId:
+                    type: string
+        enterprise_resource.v1.SearchEnterpriseResourceCountryOptionsResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                code:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/enterprise_resource.v1.EnterpriseResourceCountryOption'
                 total:
                     type: string
                 page:

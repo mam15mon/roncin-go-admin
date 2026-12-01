@@ -21,6 +21,12 @@ type enterpriseResourceImportRepoStub struct {
 func (stub *enterpriseResourceImportRepoStub) SearchPartnerOptions(context.Context, uuid.UUID, string, int, int) ([]*biz.EnterpriseResourcePartnerOption, int64, error) {
 	return nil, 0, nil
 }
+func (stub *enterpriseResourceImportRepoStub) SearchCountryOptions(context.Context, string, int, int) ([]*biz.EnterpriseResourceCountryOption, int64, error) {
+	return nil, 0, nil
+}
+func (stub *enterpriseResourceImportRepoStub) GetPartnerPrefill(context.Context, uuid.UUID, uuid.UUID) (*biz.EnterpriseResourcePartnerPrefill, error) {
+	return nil, nil
+}
 func (stub *enterpriseResourceImportRepoStub) SearchAssigneeOptions(context.Context, uuid.UUID, string, int, int) ([]*biz.EnterpriseResourceAssigneeOption, int64, error) {
 	return nil, 0, nil
 }

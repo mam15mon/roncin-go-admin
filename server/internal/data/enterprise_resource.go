@@ -1,6 +1,7 @@
 package data
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"sort"
@@ -34,10 +35,17 @@ func NewEnterpriseResourceRepo(data *Data) biz.EnterpriseResourceRepo {
 	return &enterpriseResourceRepo{data: data}
 }
 
-func enterpriseResourceQuery(client *ent.Client) *ent.EnterpriseResourceQuery {
+func enterpriseResourceQuery(client *ent.Client, organizationID uuid.UUID) *ent.EnterpriseResourceQuery {
 	return client.EnterpriseResource.Query().
+		Where(resourceent.OrganizationIDEQ(organizationID)).
 		WithAddress().WithRemark().WithImage().WithParty().
-		WithPartnerLinks().WithAssignees().WithAddressTypes()
+		WithPartnerLinks(func(links *ent.EnterpriseResourcePartnerQuery) {
+			links.WithPartner(func(partners *ent.PartnerQuery) {
+				partners.Where(partnerent.OrganizationIDEQ(organizationID)).
+					Select(partnerent.FieldID, partnerent.FieldCode, partnerent.FieldLegalName)
+			})
+		}).
+		WithAssignees().WithAddressTypes()
 }
 
 func (r *enterpriseResourceRepo) SearchPartnerOptions(ctx context.Context, organizationID uuid.UUID, keyword string, page, pageSize int) ([]*biz.EnterpriseResourcePartnerOption, int64, error) {
@@ -66,6 +74,57 @@ func (r *enterpriseResourceRepo) SearchPartnerOptions(ctx context.Context, organ
 		result = append(result, &biz.EnterpriseResourcePartnerOption{ID: item.ID, Code: partnerCodeValue(item.Code), Name: item.LegalName})
 	}
 	return result, int64(total), nil
+}
+
+func (r *enterpriseResourceRepo) SearchCountryOptions(ctx context.Context, keyword string, page, pageSize int) ([]*biz.EnterpriseResourceCountryOption, int64, error) {
+	enabled := true
+	catalog := masterDataRepo{data: r.data}
+	items, err := catalog.List(ctx, uuid.Nil, biz.MasterDataListOptions{
+		Kind: biz.MasterDataKindCountry, Keyword: keyword, Page: page, PageSize: pageSize, Enabled: &enabled,
+	})
+	if err != nil {
+		return nil, 0, err
+	}
+	result := make([]*biz.EnterpriseResourceCountryOption, 0, len(items.Items))
+	for _, item := range items.Items {
+		result = append(result, &biz.EnterpriseResourceCountryOption{Code: item.Code, Name: item.Name, NameEN: stringValue(item.NameEN)})
+	}
+	return result, int64(items.Total), nil
+}
+
+func (r *enterpriseResourceRepo) GetPartnerPrefill(ctx context.Context, organizationID, partnerID uuid.UUID) (*biz.EnterpriseResourcePartnerPrefill, error) {
+	client, err := r.data.client(ctx)
+	if err != nil {
+		return nil, err
+	}
+	item, err := client.Partner.Query().
+		Where(partnerent.OrganizationIDEQ(organizationID), partnerent.IDEQ(partnerID)).
+		WithProfile().
+		WithContacts(func(contacts *ent.PartnerContactQuery) {
+			contacts.Order(partnercontactent.ByIsPrimary(sql.OrderDesc()), partnercontactent.ByName(), partnercontactent.ByID()).Limit(1)
+		}).Only(ctx)
+	if err != nil {
+		return nil, mapEntError(err, biz.ErrEnterpriseResourceNotFound, nil)
+	}
+	result := &biz.EnterpriseResourcePartnerPrefill{
+		PartnerID: item.ID, Code: partnerCodeValue(item.Code), LegalName: item.LegalName,
+		UnifiedSocialCreditCode: stringValue(item.UnifiedSocialCreditCode), RegisteredAddress: item.RegisteredAddress,
+	}
+	if profile := item.Edges.Profile; profile != nil {
+		result.NameEN = profile.NameEn
+		result.CountryCode = profile.CountryCode
+		result.ProvinceCode = profile.ProvinceCode
+		result.CityCode = profile.CityCode
+		result.DistrictCode = profile.DistrictCode
+		result.AddressDetail = profile.AddressDetail
+		result.AddressEN = profile.AddressEn
+	}
+	if contacts := item.Edges.Contacts; len(contacts) > 0 {
+		result.ContactName = contacts[0].Name
+		result.ContactPhone = contacts[0].Phone
+		result.Email = contacts[0].Email
+	}
+	return result, nil
 }
 
 func (r *enterpriseResourceRepo) SearchAssigneeOptions(ctx context.Context, organizationID uuid.UUID, keyword string, page, pageSize int) ([]*biz.EnterpriseResourceAssigneeOption, int64, error) {
@@ -146,10 +205,8 @@ func (r *enterpriseResourceRepo) List(ctx context.Context, organizationID uuid.U
 	if err != nil {
 		return nil, 0, err
 	}
-	query := enterpriseResourceQuery(client).Where(
-		resourceent.OrganizationIDEQ(organizationID),
-		resourceent.ResourceTypeEQ(resourceent.ResourceType(options.ResourceType)),
-	)
+	query := enterpriseResourceQuery(client, organizationID).
+		Where(resourceent.ResourceTypeEQ(resourceent.ResourceType(options.ResourceType)))
 	if options.PartnerID != nil {
 		query.Where(resourceent.HasPartnerLinksWith(partnerlinkent.PartnerIDEQ(*options.PartnerID)))
 	}
@@ -203,6 +260,9 @@ func (r *enterpriseResourceRepo) List(ctx context.Context, organizationID uuid.U
 	for _, item := range items {
 		result = append(result, enterpriseResourceToBiz(item))
 	}
+	if err := fillEnterpriseResourceRegionNames(ctx, client, result); err != nil {
+		return nil, 0, err
+	}
 	return result, int64(total), nil
 }
 
@@ -211,11 +271,49 @@ func (r *enterpriseResourceRepo) Get(ctx context.Context, organizationID, id uui
 	if err != nil {
 		return nil, err
 	}
-	item, err := enterpriseResourceQuery(client).Where(resourceent.IDEQ(id), resourceent.OrganizationIDEQ(organizationID)).Only(ctx)
+	item, err := enterpriseResourceQuery(client, organizationID).Where(resourceent.IDEQ(id)).Only(ctx)
 	if err != nil {
 		return nil, mapEntError(err, biz.ErrEnterpriseResourceNotFound, nil)
 	}
-	return enterpriseResourceToBiz(item), nil
+	result := enterpriseResourceToBiz(item)
+	if err := fillEnterpriseResourceRegionNames(ctx, client, []*biz.EnterpriseResource{result}); err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+func fillEnterpriseResourceRegionNames(ctx context.Context, client *ent.Client, resources []*biz.EnterpriseResource) error {
+	var addresses []*biz.EnterpriseResourceAddress
+	var codes []string
+	names := make(map[string]string)
+	for _, resource := range resources {
+		if address := resource.Address; address != nil {
+			addresses = append(addresses, address)
+			for _, code := range []string{address.ProvinceCode, address.CityCode, address.DistrictCode} {
+				if _, seen := names[code]; code != "" && !seen {
+					codes = append(codes, code)
+					names[code] = ""
+				}
+			}
+		}
+	}
+	if len(codes) == 0 {
+		return nil
+	}
+	regions, err := client.AdministrativeRegion.Query().Where(regionent.CodeIn(codes...)).
+		Select(regionent.FieldCode, regionent.FieldName).All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, region := range regions {
+		names[region.Code] = region.Name
+	}
+	for _, address := range addresses {
+		address.ProvinceName = names[address.ProvinceCode]
+		address.CityName = names[address.CityCode]
+		address.DistrictName = names[address.DistrictCode]
+	}
+	return nil
 }
 
 func (r *enterpriseResourceRepo) Create(ctx context.Context, organizationID, actorID uuid.UUID, input *biz.EnterpriseResource, audit *biz.AuditEvent) (*biz.EnterpriseResource, error) {
@@ -687,37 +785,42 @@ func validateEnterpriseResourceRelations(ctx context.Context, tx *ent.Tx, organi
 }
 
 func validateEnterpriseAddressRegions(ctx context.Context, tx *ent.Tx, address *biz.EnterpriseResourceAddress) error {
-	codes := []string{address.ProvinceCode, address.CityCode, address.DistrictCode}
 	if address.CountryCode != "CN" {
-		for _, code := range codes {
-			if code != "" {
-				return biz.ErrEnterpriseResourceInvalidArgument
-			}
+		if address.ProvinceCode != "" || address.CityCode != "" || address.DistrictCode != "" {
+			return biz.ErrEnterpriseResourceInvalidArgument
 		}
 		return nil
 	}
-	if address.CityCode != "" && address.ProvinceCode == "" || address.DistrictCode != "" && address.CityCode == "" {
+	valid, err := validDomesticAddressRegions(ctx, tx, address.ProvinceCode, address.CityCode, address.DistrictCode)
+	if err != nil {
+		return err
+	}
+	if !valid {
 		return biz.ErrEnterpriseResourceInvalidArgument
 	}
-	levels := []int{1, 2, 3}
-	parents := []string{"", address.ProvinceCode, address.CityCode}
+	return nil
+}
+
+func validDomesticAddressRegions(ctx context.Context, tx *ent.Tx, provinceCode, cityCode, districtCode string) (bool, error) {
+	if provinceCode == "" && (cityCode != "" || districtCode != "") {
+		return false, nil
+	}
+	codes := []string{provinceCode, cityCode, districtCode}
+	parents := []string{"", provinceCode, cmp.Or(cityCode, provinceCode)}
 	for i, code := range codes {
 		if code == "" {
 			continue
 		}
-		query := tx.AdministrativeRegion.Query().Where(regionent.CodeEQ(code), regionent.LevelEQ(levels[i]), regionent.EnabledEQ(true))
+		query := tx.AdministrativeRegion.Query().Where(regionent.CodeEQ(code), regionent.LevelEQ(i+1), regionent.EnabledEQ(true))
 		if parents[i] != "" {
 			query.Where(regionent.ParentCodeEQ(parents[i]))
 		}
 		exists, err := query.Exist(ctx)
-		if err != nil {
-			return err
-		}
-		if !exists {
-			return biz.ErrEnterpriseResourceInvalidArgument
+		if err != nil || !exists {
+			return false, err
 		}
 	}
-	return nil
+	return true, nil
 }
 
 func createEnterpriseResourceDetail(ctx context.Context, tx *ent.Tx, id, organizationID, actorID uuid.UUID, input *biz.EnterpriseResource) error {
@@ -864,6 +967,11 @@ func enterpriseResourceToBiz(item *ent.EnterpriseResource) *biz.EnterpriseResour
 	result := &biz.EnterpriseResource{ID: item.ID, OrganizationID: item.OrganizationID, ResourceType: biz.EnterpriseResourceType(item.ResourceType), ShortName: item.ShortName, Enabled: item.Enabled, SortOrder: item.SortOrder, CreatedBy: item.CreatedBy, UpdatedBy: item.UpdatedBy, CreatedAt: item.CreatedAt, UpdatedAt: item.UpdatedAt}
 	for _, link := range item.Edges.PartnerLinks {
 		result.PartnerIDs = append(result.PartnerIDs, link.PartnerID)
+		if partner := link.Edges.Partner; partner != nil {
+			result.Partners = append(result.Partners, &biz.EnterpriseResourcePartnerOption{
+				ID: partner.ID, Code: partnerCodeValue(partner.Code), Name: partner.LegalName,
+			})
+		}
 	}
 	for _, link := range item.Edges.Assignees {
 		result.AssigneeIDs = append(result.AssigneeIDs, link.UserID)

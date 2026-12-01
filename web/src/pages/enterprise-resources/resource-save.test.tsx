@@ -63,6 +63,9 @@ vi.mock(
     enterpriseResourceServiceSearchEnterpriseResourcePartnerOptions: vi
       .fn()
       .mockResolvedValue({ data: [], success: true }),
+    enterpriseResourceServiceSearchEnterpriseResourceCountryOptions: vi
+      .fn()
+      .mockResolvedValue({ data: [], success: true }),
     enterpriseResourceServiceSearchEnterpriseResourceAssigneeOptions: vi
       .fn()
       .mockResolvedValue({
@@ -104,11 +107,22 @@ function fillAddress(dialog: HTMLElement) {
 
 describe('企业资源表单提交', () => {
   it.each([
-    { tab: 'addresses', name: '地址', errors: ['简称/名称', '详细地址'] },
+    {
+      tab: 'addresses',
+      name: '地址',
+      errors: [
+        ['简称/名称', '请输入简称或名称'],
+        ['详细地址', '请输入详细地址'],
+      ],
+    },
     {
       tab: 'remarks',
       name: '备注',
-      errors: ['简称/名称', '备注类型', '备注内容'],
+      errors: [
+        ['简称/名称', '请输入简称或名称'],
+        ['备注类型', '请选择备注类型'],
+        ['备注内容', '请输入备注内容'],
+      ],
     },
   ])(
     '$name 空提交只展示字段错误，补齐后仍能保存',
@@ -131,10 +145,12 @@ describe('企业资源表单提交', () => {
         );
         const dialog = await screen.findByRole('dialog');
         fireEvent.click(within(dialog).getByRole('button', { name: /确.*定/ }));
-        for (const label of errors) {
-          expect(
-            await within(dialog).findByText(`请输入${label}`),
-          ).toBeInTheDocument();
+        for (const [label, error] of errors) {
+          await waitFor(() =>
+            expect(
+              within(dialog).getByLabelText(label),
+            ).toHaveAccessibleDescription(error),
+          );
         }
         expect(state.create).not.toHaveBeenCalled();
         expect(state.reload).not.toHaveBeenCalled();

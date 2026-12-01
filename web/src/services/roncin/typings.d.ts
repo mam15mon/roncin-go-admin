@@ -2092,6 +2092,7 @@ declare namespace API {
     updatedBy?: string;
     createdAt?: string;
     updatedAt?: string;
+    partners?: EnterpriseResourcePartnerOption[];
   };
 
   type EnterpriseResourceAddress = {
@@ -2103,12 +2104,21 @@ declare namespace API {
     districtCode?: string;
     addressDetail?: string;
     remark?: string;
+    provinceName?: string;
+    cityName?: string;
+    districtName?: string;
   };
 
   type EnterpriseResourceAssigneeOption = {
     id?: string;
     username?: string;
     displayName?: string;
+  };
+
+  type EnterpriseResourceCountryOption = {
+    code?: string;
+    name?: string;
+    nameEn?: string;
   };
 
   type EnterpriseResourceImage = {
@@ -2156,6 +2166,24 @@ declare namespace API {
     name?: string;
   };
 
+  type EnterpriseResourcePartnerPrefill = {
+    partnerId?: string;
+    code?: string;
+    legalName?: string;
+    nameEn?: string;
+    unifiedSocialCreditCode?: string;
+    countryCode?: string;
+    provinceCode?: string;
+    cityCode?: string;
+    districtCode?: string;
+    addressDetail?: string;
+    registeredAddress?: string;
+    addressEn?: string;
+    contactName?: string;
+    contactPhone?: string;
+    email?: string;
+  };
+
   type EnterpriseResourceParty = {
     companyName?: string;
     businessCode?: string;
@@ -2195,6 +2223,10 @@ declare namespace API {
     id: string;
   };
 
+  type EnterpriseResourceServiceGetEnterpriseResourcePartnerPrefillParams = {
+    partnerId: string;
+  };
+
   type EnterpriseResourceServiceListEnterpriseResourceRegionOptionsParams = {
     level?: number;
     parentCode?: string;
@@ -2222,6 +2254,12 @@ declare namespace API {
       page?: number;
       pageSize?: number;
     };
+
+  type EnterpriseResourceServiceSearchEnterpriseResourceCountryOptionsParams = {
+    keyword?: string;
+    page?: number;
+    pageSize?: number;
+  };
 
   type EnterpriseResourceServiceSearchEnterpriseResourcePartnerOptionsParams = {
     keyword?: string;
@@ -3498,6 +3536,14 @@ declare namespace API {
     message?: string;
     url?: string;
     expiresAt?: string;
+    traceId?: string;
+  };
+
+  type GetEnterpriseResourcePartnerPrefillResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    data?: EnterpriseResourcePartnerPrefill;
     traceId?: string;
   };
 
@@ -7988,6 +8034,17 @@ declare namespace API {
     code?: number;
     message?: string;
     data?: EnterpriseResourceAssigneeOption[];
+    total?: string;
+    page?: number;
+    pageSize?: number;
+    traceId?: string;
+  };
+
+  type SearchEnterpriseResourceCountryOptionsResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    data?: EnterpriseResourceCountryOption[];
     total?: string;
     page?: number;
     pageSize?: number;

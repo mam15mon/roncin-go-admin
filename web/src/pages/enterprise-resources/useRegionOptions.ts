@@ -45,11 +45,21 @@ export function useRegionOptions({
   });
   const provinces = useQuery(optionsFor(1));
   const cities = useQuery(optionsFor(2, provinceCode));
-  const districts = useQuery(optionsFor(3, cityCode));
+  const hasNoCities =
+    active &&
+    Boolean(provinceCode) &&
+    cities.isFetched &&
+    !cities.isError &&
+    (cities.data?.length ?? 0) === 0;
+  const districtParentCode =
+    cityCode || (hasNoCities ? provinceCode : undefined);
+  const districts = useQuery(optionsFor(3, districtParentCode));
 
   return {
     provinceOptions: active ? (provinces.data ?? []) : [],
     cityOptions: active && provinceCode ? (cities.data ?? []) : [],
-    districtOptions: active && cityCode ? (districts.data ?? []) : [],
+    districtOptions:
+      active && Boolean(districtParentCode) ? (districts.data ?? []) : [],
+    hasNoCities,
   };
 }

@@ -60,6 +60,7 @@ var enterpriseAddressTypes = map[EnterpriseAddressType]struct{}{"CONTAINER_OPERA
 
 type EnterpriseResourceAddress struct {
 	ContactName, ContactPhone, CountryCode, ProvinceCode, CityCode, DistrictCode, AddressDetail, Remark string
+	ProvinceName, CityName, DistrictName                                                                string
 }
 type EnterpriseResourceRemark struct {
 	RemarkType EnterpriseRemarkType
@@ -83,6 +84,7 @@ type EnterpriseResource struct {
 	Enabled                 bool
 	SortOrder               int
 	PartnerIDs, AssigneeIDs []uuid.UUID
+	Partners                []*EnterpriseResourcePartnerOption
 	AddressTypes            []EnterpriseAddressType
 	Address                 *EnterpriseResourceAddress
 	Remark                  *EnterpriseResourceRemark
@@ -123,6 +125,18 @@ type EnterpriseResourcePartnerOption struct {
 	Code, Name string
 }
 
+type EnterpriseResourceCountryOption struct {
+	Code, Name, NameEN string
+}
+
+type EnterpriseResourcePartnerPrefill struct {
+	PartnerID                                         uuid.UUID
+	Code, LegalName, NameEN, UnifiedSocialCreditCode  string
+	CountryCode, ProvinceCode, CityCode, DistrictCode string
+	AddressDetail, RegisteredAddress, AddressEN       string
+	ContactName, ContactPhone, Email                  string
+}
+
 type EnterpriseResourceAssigneeOption struct {
 	ID                    uuid.UUID
 	Username, DisplayName string
@@ -135,6 +149,8 @@ type EnterpriseResourceRegionOption struct {
 
 type EnterpriseResourceRepo interface {
 	SearchPartnerOptions(context.Context, uuid.UUID, string, int, int) ([]*EnterpriseResourcePartnerOption, int64, error)
+	SearchCountryOptions(context.Context, string, int, int) ([]*EnterpriseResourceCountryOption, int64, error)
+	GetPartnerPrefill(context.Context, uuid.UUID, uuid.UUID) (*EnterpriseResourcePartnerPrefill, error)
 	SearchAssigneeOptions(context.Context, uuid.UUID, string, int, int) ([]*EnterpriseResourceAssigneeOption, int64, error)
 	ListRegionOptions(context.Context, int, *string, int, int) ([]*EnterpriseResourceRegionOption, int64, error)
 	ImageUsage(context.Context, uuid.UUID) (int64, error)
@@ -183,6 +199,21 @@ func (uc *EnterpriseResourceUsecase) SearchPartnerOptions(ctx context.Context, o
 		return nil, 0, ErrEnterpriseResourceInvalidArgument
 	}
 	return uc.repo.SearchPartnerOptions(ctx, organizationID, keyword, page, pageSize)
+}
+
+func (uc *EnterpriseResourceUsecase) SearchCountryOptions(ctx context.Context, keyword string, page, pageSize int) ([]*EnterpriseResourceCountryOption, int64, error) {
+	keyword = strings.TrimSpace(keyword)
+	if !ValidListPagination(page, pageSize) || utf8.RuneCountInString(keyword) > 100 {
+		return nil, 0, ErrEnterpriseResourceInvalidArgument
+	}
+	return uc.repo.SearchCountryOptions(ctx, keyword, page, pageSize)
+}
+
+func (uc *EnterpriseResourceUsecase) GetPartnerPrefill(ctx context.Context, organizationID, partnerID uuid.UUID) (*EnterpriseResourcePartnerPrefill, error) {
+	if organizationID == uuid.Nil || partnerID == uuid.Nil {
+		return nil, ErrEnterpriseResourceInvalidArgument
+	}
+	return uc.repo.GetPartnerPrefill(ctx, organizationID, partnerID)
 }
 
 func (uc *EnterpriseResourceUsecase) SearchAssigneeOptions(ctx context.Context, organizationID uuid.UUID, keyword string, page, pageSize int) ([]*EnterpriseResourceAssigneeOption, int64, error) {
