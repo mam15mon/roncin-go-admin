@@ -84,7 +84,6 @@ export default function ContactCardList({
   return (
     <SubEntityCardGrid<ContactItem, ContactFormValues>
       entityName="联系人"
-      title="联系人"
       items={contacts}
       modalWidth={480}
       colSpan={{ xs: 24, sm: 12, md: 8, lg: 6 }}
@@ -108,9 +107,9 @@ export default function ContactCardList({
           size="small"
           style={{
             height: '100%',
-            borderColor: item.isPrimary ? '#1677ff' : '#e8e8e8',
+            borderColor: item.isPrimary ? '#91caff' : '#e8e8e8',
             borderRadius: 6,
-            backgroundColor: item.isPrimary ? '#f8faff' : '#ffffff',
+            backgroundColor: '#ffffff',
           }}
           styles={{
             body: {
@@ -120,18 +119,38 @@ export default function ContactCardList({
             },
           }}
         >
-          {/* Header */}
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
+              gap: 6,
               marginBottom: 6,
             }}
           >
-            <Space size={6} align="center">
-              <UserOutlined style={{ color: '#1677ff' }} />
-              <Text strong style={{ fontSize: 13, color: '#262626' }}>
+            <Space size={6} align="center" wrap style={{ minWidth: 0 }}>
+              <span
+                style={{
+                  width: 24,
+                  height: 24,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: '50%',
+                  backgroundColor: '#f1f5f9',
+                  color: '#64748b',
+                }}
+              >
+                <UserOutlined />
+              </span>
+              <Text
+                strong
+                style={{
+                  fontSize: 13,
+                  color: '#262626',
+                  overflowWrap: 'anywhere',
+                }}
+              >
                 {item.name}
               </Text>
               {item.isPrimary && (
@@ -143,13 +162,13 @@ export default function ContactCardList({
                 </Tag>
               )}
             </Space>
-            <Space size={4}>
+            <Space size={4} style={{ flexShrink: 0 }}>
               <Button
                 type="text"
                 size="small"
-                icon={<EditOutlined style={{ color: '#1677ff' }} />}
+                icon={<EditOutlined />}
                 onClick={openEdit}
-                style={{ padding: '0 4px', height: 22 }}
+                style={{ color: '#64748b', padding: '0 4px', height: 22 }}
               />
               <Popconfirm
                 title="确定要移除此联系人吗？"
@@ -160,14 +179,13 @@ export default function ContactCardList({
                 <Button
                   type="text"
                   size="small"
-                  icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />}
-                  style={{ padding: '0 4px', height: 22 }}
+                  icon={<DeleteOutlined />}
+                  style={{ color: '#64748b', padding: '0 4px', height: 22 }}
                 />
               </Popconfirm>
             </Space>
           </div>
 
-          {/* Details */}
           <div style={{ color: '#595959' }}>
             {item.note && (
               <div>
@@ -183,6 +201,7 @@ export default function ContactCardList({
             )}
             {item.email && (
               <div
+                title={item.email}
                 style={{
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',

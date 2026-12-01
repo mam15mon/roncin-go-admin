@@ -1,4 +1,5 @@
-import React from 'react';
+import { Space } from 'antd';
+import React, { useState } from 'react';
 import { SectionCard } from '@/components/ui';
 import ShippingPresetSection from './ShippingPresetSection';
 
@@ -22,12 +23,33 @@ export default function PresetsSection({
   canUpdate,
   canEditShared,
 }: PresetsSectionProps) {
+  const [count, setCount] = useState<number>();
+
   return (
     <SectionCard
       key="presets"
       id="section-presets"
       sectionKey="presets"
-      title="常用信息"
+      title={
+        <Space size={8} align="center">
+          <span>常用信息</span>
+          {count !== undefined && (
+            <span
+              style={{
+                backgroundColor: '#f1f5f9',
+                color: '#475569',
+                fontSize: 11,
+                lineHeight: '18px',
+                borderRadius: 10,
+                padding: '0 7px',
+                fontWeight: 500,
+              }}
+            >
+              {count}
+            </span>
+          )}
+        </Space>
+      }
       collapsible
       collapsed={collapsed}
       onCollapseChange={onCollapseChange}
@@ -37,6 +59,7 @@ export default function PresetsSection({
         roleLabel={roleLabel}
         canCreate={canCreate}
         canUpdate={canUpdate}
+        onTotalChange={setCount}
         canEditShared={canEditShared}
       />
     </SectionCard>

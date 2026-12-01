@@ -25,7 +25,7 @@ import {
   Typography,
 } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   AsyncPopconfirm,
   CollapsibleNotesField,
@@ -43,7 +43,7 @@ import { ensureListResponse, isWriteResponse, unwrapList } from '@/utils/api';
 import { getErrorMessage } from '@/utils/errorMessage';
 import { formatDate } from '@/utils/format';
 
-const { Text, Paragraph } = Typography;
+const { Paragraph } = Typography;
 
 const contractStatusOptions = Object.entries(partnerContractStatusMeta).map(
   ([value, meta]) => ({ label: meta.text, value: Number(value) }),
@@ -65,6 +65,9 @@ interface ContractCardListProps {
   roleLabel?: string;
   canCreate?: boolean;
   canUpdate?: boolean;
+  onTotalChange?: (total: number) => void;
+  createTriggerRef?: React.MutableRefObject<(() => void) | undefined>;
+  hideHeaderAction?: boolean;
 }
 
 export default function ContractCardList({
@@ -72,6 +75,9 @@ export default function ContractCardList({
   roleLabel,
   canCreate = true,
   canUpdate = true,
+  onTotalChange,
+  createTriggerRef,
+  hideHeaderAction = false,
 }: ContractCardListProps) {
   const { message } = App.useApp();
   const queryClient = useQueryClient();
@@ -95,11 +101,17 @@ export default function ContractCardList({
     },
   });
   const contracts = contractsQuery.data ?? [];
+  const total = contractsQuery.data?.length;
   const loading = contractsQuery.isFetching;
+
+  useEffect(() => {
+    if (total !== undefined) onTotalChange?.(total);
+  }, [onTotalChange, total]);
+
   const refreshContracts = () =>
     queryClient.invalidateQueries({ queryKey: ['partners', 'contracts'] });
 
-  const handleOpenAdd = () => {
+  const handleOpenAdd = useCallback(() => {
     if (!partnerId) {
       message.info(`请先保存${roleLabel || '企业'}基本信息后再添加合同`);
       return;
@@ -111,7 +123,15 @@ export default function ContractCardList({
       dateRange: [dayjs(), dayjs().add(1, 'year')],
     });
     setModalOpen(true);
-  };
+  }, [form, message, partnerId, roleLabel]);
+
+  useEffect(() => {
+    if (!canCreate || !createTriggerRef) return;
+    createTriggerRef.current = handleOpenAdd;
+    return () => {
+      createTriggerRef.current = undefined;
+    };
+  }, [canCreate, createTriggerRef, handleOpenAdd]);
 
   const handleOpenEdit = (item: API.PartnerContract) => {
     setEditingContract(item);
@@ -219,6 +239,24 @@ export default function ContractCardList({
 
   return (
     <div>
+      {!hideHeaderAction && canCreate && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            marginBottom: 12,
+          }}
+        >
+          <Button
+            type="primary"
+            size="small"
+            icon={<PlusOutlined />}
+            onClick={handleOpenAdd}
+          >
+            添加合同
+          </Button>
+        </div>
+      )}
       {contractsQuery.isError && (
         <Alert
           type="error"
@@ -259,50 +297,31 @@ export default function ContractCardList({
                     },
                   }}
                 >
-                  {/* Header */}
                   <div
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'flex-start',
-                      marginBottom: 6,
+                      gap: 8,
                     }}
                   >
-                    <div style={{ flex: 1, paddingRight: 8 }}>
-                      <div
-                        style={{
-                          fontWeight: 600,
-                          fontSize: 13,
-                          color: '#262626',
-                          wordBreak: 'break-all',
-                        }}
-                      >
-                        {item.name}
-                      </div>
-                      <Space size={6} style={{ marginTop: 2 }}>
-                        <Tag
-                          style={{
-                            fontFamily: 'monospace',
-                            fontSize: 11,
-                            padding: '0 4px',
-                            margin: 0,
-                          }}
-                        >
-                          {item.contractNo}
-                        </Tag>
-                        <Tag
-                          color={statusMeta.color}
-                          style={{ fontSize: 11, padding: '0 4px', margin: 0 }}
-                        >
-                          {statusMeta.text}
-                        </Tag>
-                      </Space>
+                    <div
+                      style={{
+                        minWidth: 0,
+                        fontWeight: 600,
+                        fontSize: 13,
+                        color: '#262626',
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      {item.name}
                     </div>
                     {canUpdate && (
-                      <Space size={4}>
+                      <Space size={4} style={{ flexShrink: 0 }}>
                         <Button
                           type="text"
                           size="small"
+                          aria-label="edit"
                           icon={<EditOutlined style={{ color: '#1677ff' }} />}
                           onClick={() => handleOpenEdit(item)}
                           style={{ padding: '0 4px', height: 22 }}
@@ -318,6 +337,7 @@ export default function ContractCardList({
                             <Button
                               type="text"
                               size="small"
+                              aria-label="终止合同"
                               icon={
                                 <DeleteOutlined style={{ color: '#ff4d4f' }} />
                               }
@@ -329,8 +349,28 @@ export default function ContractCardList({
                     )}
                   </div>
 
-                  {/* Details */}
-                  <div style={{ color: '#595959' }}>
+                  <Space size={6} wrap style={{ marginTop: 4 }}>
+                    {item.contractNo && (
+                      <Tag
+                        style={{
+                          fontFamily: 'monospace',
+                          fontSize: 11,
+                          padding: '0 4px',
+                          margin: 0,
+                        }}
+                      >
+                        {item.contractNo}
+                      </Tag>
+                    )}
+                    <Tag
+                      color={statusMeta.color}
+                      style={{ fontSize: 11, padding: '0 4px', margin: 0 }}
+                    >
+                      {statusMeta.text}
+                    </Tag>
+                  </Space>
+
+                  <div style={{ marginTop: 6, color: '#595959' }}>
                     <div>
                       <CalendarOutlined
                         style={{ color: '#8c8c8c', marginRight: 4 }}
@@ -356,67 +396,14 @@ export default function ContractCardList({
             );
           })}
 
-          {/* Add Contract Card Button */}
-          {canCreate && (
-            <Col xs={24} sm={12} md={8} lg={6}>
-              <div
-                onClick={handleOpenAdd}
-                style={{
-                  height: '100%',
-                  minHeight: 140,
-                  border: '1px dashed #91caff',
-                  borderRadius: 6,
-                  backgroundColor: '#e6f4ff',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                  transition: 'all 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#bae0ff';
-                  e.currentTarget.style.borderColor = '#1677ff';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#e6f4ff';
-                  e.currentTarget.style.borderColor = '#91caff';
-                }}
-              >
-                <div
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: '50%',
-                    border: '2px solid #1677ff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#1677ff',
-                    fontSize: 22,
-                  }}
-                >
-                  <PlusOutlined />
-                </div>
-                <Text strong style={{ color: '#1677ff', fontSize: 14 }}>
-                  添加合同
-                </Text>
-              </div>
+          {contracts.length === 0 && !contractsQuery.isError && !loading && (
+            <Col span={24}>
+              <Empty
+                description="暂无合同记录"
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+              />
             </Col>
           )}
-
-          {contracts.length === 0 &&
-            !canCreate &&
-            !contractsQuery.isError &&
-            !loading && (
-              <Col span={24}>
-                <Empty
-                  description="暂无合同记录"
-                  image={Empty.PRESENTED_IMAGE_SIMPLE}
-                />
-              </Col>
-            )}
         </Row>
       </Spin>
 

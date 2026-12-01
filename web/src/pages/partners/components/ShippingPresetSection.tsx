@@ -31,7 +31,7 @@ import {
   Tag,
   Typography,
 } from 'antd';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AsyncPopconfirm,
   CollapsibleNotesField,
@@ -48,6 +48,8 @@ import { ensureListResponse, isWriteResponse, unwrapList } from '@/utils/api';
 import { getErrorMessage } from '@/utils/errorMessage';
 
 const { Text, Paragraph } = Typography;
+
+const compactActionStyle = { fontSize: 12, padding: '0 4px' };
 
 /** 单证预设编辑表单值（title 必填由表单校验保证）。 */
 type ShippingPresetFormValues = {
@@ -122,6 +124,7 @@ interface ShippingPresetSectionProps {
   canCreate?: boolean;
   canUpdate?: boolean;
   canEditShared?: boolean;
+  onTotalChange?: (total: number) => void;
 }
 
 export default function ShippingPresetSection({
@@ -130,6 +133,7 @@ export default function ShippingPresetSection({
   canCreate = false,
   canUpdate = false,
   canEditShared = false,
+  onTotalChange,
 }: ShippingPresetSectionProps) {
   const { message } = App.useApp();
   const queryClient = useQueryClient();
@@ -157,7 +161,13 @@ export default function ShippingPresetSection({
     },
   });
   const presets = presetsQuery.data ?? [];
+  const total = presetsQuery.data?.length;
   const loading = presetsQuery.isFetching;
+
+  useEffect(() => {
+    if (total !== undefined) onTotalChange?.(total);
+  }, [onTotalChange, total]);
+
   const refreshPresets = () =>
     queryClient.invalidateQueries({
       queryKey: ['partners', 'shipping-presets'],
@@ -353,7 +363,7 @@ export default function ShippingPresetSection({
           icon={<PlusOutlined />}
           onClick={() => handleOpenAdd(currentTypeNum)}
         >
-          + 新增{currentTabMeta?.short || '预设'}
+          新增{currentTabMeta?.short || '预设'}
         </Button>
       )}
     </Space>
@@ -401,7 +411,7 @@ export default function ShippingPresetSection({
                 preset.presetType ||
                 PartnerShippingPresetType.PARTNER_SHIPPING_PRESET_TYPE_SHIPPER;
               const meta = PRESET_TYPE_MAP.get(presetType);
-              const canEdit = canUpdate && (!preset.shared || canEditShared);
+              const canEdit = !preset.shared || canEditShared;
               const enabled = preset.enabled === true;
               const isParty =
                 presetType <=
@@ -412,32 +422,36 @@ export default function ShippingPresetSection({
                     size="small"
                     style={{
                       height: '100%',
-                      borderColor: preset.isDefault ? '#1677ff' : '#e8e8e8',
+                      borderColor: preset.isDefault ? '#91caff' : '#e8e8e8',
                       borderRadius: 6,
-                      backgroundColor: preset.isDefault ? '#f8faff' : '#ffffff',
+                      backgroundColor: '#ffffff',
+                      opacity: enabled ? undefined : 0.78,
                     }}
                     styles={{
                       body: {
+                        height: '100%',
+                        display: 'flex',
+                        flexDirection: 'column',
                         padding: '12px 14px',
                         fontSize: 12,
                         lineHeight: '1.7',
                       },
                     }}
                   >
-                    {/* Header */}
                     <div
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'flex-start',
+                        gap: 8,
                         marginBottom: 6,
                       }}
                     >
                       <Space
                         size={6}
-                        align="start"
+                        align="center"
                         wrap
-                        style={{ flex: 1, paddingRight: 8 }}
+                        style={{ flex: 1, minWidth: 0 }}
                       >
                         <Tag
                           color="blue"
@@ -450,80 +464,33 @@ export default function ShippingPresetSection({
                           style={{
                             fontSize: 13,
                             color: '#262626',
-                            wordBreak: 'break-all',
+                            overflowWrap: 'anywhere',
                           }}
                         >
                           {preset.title}
                         </Text>
-                        {preset.shared && <Tag>共用</Tag>}
-                        {!enabled && <Tag>已停用</Tag>}
+                        {preset.shared && <Tag style={{ margin: 0 }}>共用</Tag>}
+                        {!enabled && <Tag style={{ margin: 0 }}>已停用</Tag>}
+                        {preset.isDefault && (
+                          <Tag color="green" style={{ margin: 0 }}>
+                            本单位默认
+                          </Tag>
+                        )}
                       </Space>
-                    </div>
-                    {canUpdate && (
-                      <Space size={4} wrap style={{ marginTop: 8 }}>
-                        {canEdit && (
-                          <>
-                            <Button
-                              type="text"
-                              size="small"
-                              icon={<EditOutlined />}
-                              onClick={() => handleOpenEdit(preset)}
-                            >
-                              编辑
-                            </Button>
-                            <AsyncPopconfirm
-                              title={
-                                enabled ? '停用单证预设？' : '启用单证预设？'
-                              }
-                              description={
-                                enabled
-                                  ? '停用后，所有关联单位的默认标记将被清除。'
-                                  : '启用后，关联单位可重新设置默认标记。'
-                              }
-                              onConfirm={() =>
-                                handleChange(preset, { enabled: !enabled })
-                              }
-                            >
-                              <Button type="text" size="small">
-                                {enabled ? '停用' : '启用'}
-                              </Button>
-                            </AsyncPopconfirm>
-                          </>
-                        )}
-                        {(enabled || preset.isDefault) && (
-                          <Button
-                            type="text"
-                            size="small"
-                            onClick={() =>
-                              void handleChange(preset, {
-                                isDefault: !preset.isDefault,
-                              })
-                            }
-                          >
-                            {preset.isDefault
-                              ? '取消本单位默认'
-                              : '设为本单位默认'}
-                          </Button>
-                        )}
-                        <AsyncPopconfirm
-                          title="解除本单位关联？"
-                          description="当前单位将移除此预设及其默认标记，其他关联单位可继续使用。"
-                          onConfirm={() => handleUnlink(preset)}
+                      {canUpdate && canEdit && (
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<EditOutlined />}
+                          style={{ ...compactActionStyle, flexShrink: 0 }}
+                          onClick={() => handleOpenEdit(preset)}
                         >
-                          <Button type="text" size="small">
-                            解除本单位关联
-                          </Button>
-                        </AsyncPopconfirm>
-                        {preset.shared && !canEditShared && (
-                          <Text type="secondary">
-                            编辑共用内容或启停需具备编辑资源备忘权限。
-                          </Text>
-                        )}
-                      </Space>
-                    )}
+                          编辑
+                        </Button>
+                      )}
+                    </div>
 
-                    {/* Content */}
-                    <div style={{ color: '#595959' }}>
+                    <div style={{ flex: 1, color: '#595959' }}>
                       {isParty ? (
                         <>
                           {preset.party?.companyName && (
@@ -593,17 +560,78 @@ export default function ShippingPresetSection({
                           )}
                         </>
                       )}
-                      {preset.isDefault && (
-                        <div style={{ marginTop: 4 }}>
-                          <Tag
-                            color="green"
-                            style={{ fontSize: 10, padding: '0 4px' }}
-                          >
-                            默认带出
-                          </Tag>
-                        </div>
-                      )}
                     </div>
+                    {canUpdate && (
+                      <div
+                        style={{
+                          borderTop: '1px solid #f1f5f9',
+                          marginTop: 10,
+                          paddingTop: 8,
+                        }}
+                      >
+                        <Space size={4} wrap>
+                          {canEdit && (
+                            <AsyncPopconfirm
+                              title={
+                                enabled ? '停用单证预设？' : '启用单证预设？'
+                              }
+                              description={
+                                enabled
+                                  ? '停用后，所有关联单位的默认标记将被清除。'
+                                  : '启用后，关联单位可重新设置默认标记。'
+                              }
+                              onConfirm={() =>
+                                handleChange(preset, { enabled: !enabled })
+                              }
+                            >
+                              <Button
+                                type="text"
+                                size="small"
+                                style={compactActionStyle}
+                              >
+                                {enabled ? '停用' : '启用'}
+                              </Button>
+                            </AsyncPopconfirm>
+                          )}
+                          {(enabled || preset.isDefault) && (
+                            <Button
+                              type="text"
+                              size="small"
+                              style={compactActionStyle}
+                              onClick={() =>
+                                void handleChange(preset, {
+                                  isDefault: !preset.isDefault,
+                                })
+                              }
+                            >
+                              {preset.isDefault
+                                ? '取消本单位默认'
+                                : '设为本单位默认'}
+                            </Button>
+                          )}
+                          <AsyncPopconfirm
+                            title="解除本单位关联？"
+                            description="当前单位将移除此预设及其默认标记，其他关联单位可继续使用。"
+                            onConfirm={() => handleUnlink(preset)}
+                          >
+                            <Button
+                              type="text"
+                              size="small"
+                              style={compactActionStyle}
+                            >
+                              解除本单位关联
+                            </Button>
+                          </AsyncPopconfirm>
+                        </Space>
+                        {preset.shared && !canEditShared && (
+                          <div style={{ marginTop: 4 }}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>
+                              编辑共用内容或启停需具备编辑资源备忘权限。
+                            </Text>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </Card>
                 </Col>
               );

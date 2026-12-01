@@ -6,7 +6,7 @@ import type {
 } from '@ant-design/pro-components';
 import { ProFormSwitch, ProFormText } from '@ant-design/pro-components';
 import { App, Button, Space, Tag, Typography } from 'antd';
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CollapsibleNotesField,
   GuardedModalForm,
@@ -48,6 +48,9 @@ type AccountsPanelProps = {
   canRead: boolean;
   canCreate: boolean;
   canUpdate: boolean;
+  embedded?: boolean;
+  onTotalChange?: (total: number) => void;
+  createTriggerRef?: React.MutableRefObject<(() => void) | undefined>;
 };
 
 /**
@@ -59,18 +62,38 @@ export default function AccountsPanel({
   canRead,
   canCreate,
   canUpdate,
+  embedded = false,
+  onTotalChange,
+  createTriggerRef,
 }: AccountsPanelProps) {
   const { message } = App.useApp();
   const actionRef = useRef<ActionType | undefined>(undefined);
   const formRef = useRef<ProFormInstance | undefined>(undefined);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState<API.PartnerAccount>();
+  const partnerId = partner?.id;
 
-  const openForm = (account?: API.PartnerAccount) => {
+  const openForm = useCallback((account?: API.PartnerAccount) => {
     setEditingAccount(account);
     formRef.current?.resetFields();
     setModalOpen(true);
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!embedded || !canRead || !canCreate || !createTriggerRef) return;
+    createTriggerRef.current = () => openForm();
+    return () => {
+      createTriggerRef.current = undefined;
+    };
+  }, [canCreate, canRead, createTriggerRef, embedded, openForm]);
+
+  const requestAccounts = useCallback(async () => {
+    if (!partnerId) return { data: [], success: true };
+    const response = await partnerServiceListPartnerAccounts({ partnerId });
+    const tableRes = toTableRequest(response);
+    onTotalChange?.(tableRes.data.length);
+    return tableRes;
+  }, [onTotalChange, partnerId]);
 
   const columns: ProColumns<API.PartnerAccount>[] = [
     { title: '账户名称', dataIndex: 'name', width: 150, ellipsis: true },
@@ -160,10 +183,19 @@ export default function AccountsPanel({
     <>
       <ProTable<API.PartnerAccount>
         headerTitle={
-          <Space size={6}>
-            <BankOutlined style={{ color: '#1677ff' }} />
-            <span>结算账户列表</span>
-          </Space>
+          embedded ? (
+            false
+          ) : (
+            <Space size={6}>
+              <BankOutlined style={{ color: '#1677ff' }} />
+              <span>结算账户列表</span>
+            </Space>
+          )
+        }
+        cardProps={
+          embedded
+            ? { styles: { body: { padding: 0 } }, style: { boxShadow: 'none' } }
+            : undefined
         }
         rowKey="id"
         actionRef={actionRef}
@@ -172,16 +204,11 @@ export default function AccountsPanel({
         search={false}
         pagination={false}
         options={{ reload: true, density: true, setting: false }}
-        request={async () => {
-          if (!partner?.id) return { data: [], success: true };
-          const response = await partnerServiceListPartnerAccounts({
-            partnerId: partner.id,
-          });
-          return toTableRequest(response);
-        }}
+        params={embedded ? { partnerId } : undefined}
+        request={requestAccounts}
         toolBarRender={() => [
           columnSettings.entry,
-          ...(canCreate
+          ...(!embedded && canCreate
             ? [
                 <Button
                   key="create"

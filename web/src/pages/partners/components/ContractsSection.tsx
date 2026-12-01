@@ -1,4 +1,6 @@
-import React from 'react';
+import { PlusOutlined } from '@ant-design/icons';
+import { Button, Space } from 'antd';
+import React, { useRef, useState } from 'react';
 import { SectionCard } from '@/components/ui';
 import ContractCardList from './ContractCardList';
 
@@ -20,12 +22,46 @@ export default function ContractsSection({
   canCreate,
   canUpdate,
 }: ContractsSectionProps) {
+  const [count, setCount] = useState<number>();
+  const createTriggerRef = useRef<(() => void) | undefined>(undefined);
+
   return (
     <SectionCard
       key="contracts"
       id="section-contracts"
       sectionKey="contracts"
-      title="合同管理"
+      title={
+        <Space size={8} align="center">
+          <span>合同管理</span>
+          {count !== undefined && (
+            <span
+              style={{
+                backgroundColor: '#f1f5f9',
+                color: '#475569',
+                fontSize: 11,
+                lineHeight: '18px',
+                borderRadius: 10,
+                padding: '0 7px',
+                fontWeight: 500,
+              }}
+            >
+              {count}
+            </span>
+          )}
+        </Space>
+      }
+      extra={
+        canCreate && (
+          <Button
+            type="primary"
+            size="small"
+            icon={<PlusOutlined />}
+            onClick={() => createTriggerRef.current?.()}
+          >
+            添加合同
+          </Button>
+        )
+      }
       collapsible
       collapsed={collapsed}
       onCollapseChange={onCollapseChange}
@@ -35,6 +71,9 @@ export default function ContractsSection({
         roleLabel={roleLabel}
         canCreate={canCreate}
         canUpdate={canUpdate}
+        onTotalChange={setCount}
+        createTriggerRef={createTriggerRef}
+        hideHeaderAction
       />
     </SectionCard>
   );

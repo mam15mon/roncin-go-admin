@@ -1,4 +1,6 @@
-import React from 'react';
+import { PlusOutlined } from '@ant-design/icons';
+import { Button, Space } from 'antd';
+import React, { useRef, useState } from 'react';
 import { SectionCard } from '@/components/ui';
 import AccountsPanel from './secondary/AccountsPanel';
 
@@ -20,12 +22,46 @@ export default function AccountsSection({
   canCreate,
   canUpdate,
 }: AccountsSectionProps) {
+  const [count, setCount] = useState<number>();
+  const createTriggerRef = useRef<(() => void) | undefined>(undefined);
+
   return (
     <SectionCard
       key="accounts"
       id="section-accounts"
       sectionKey="accounts"
-      title="账户信息"
+      title={
+        <Space size={8} align="center">
+          <span>账户信息</span>
+          {count !== undefined && (
+            <span
+              style={{
+                backgroundColor: '#f1f5f9',
+                color: '#475569',
+                fontSize: 11,
+                lineHeight: '18px',
+                borderRadius: 10,
+                padding: '0 7px',
+                fontWeight: 500,
+              }}
+            >
+              {count}
+            </span>
+          )}
+        </Space>
+      }
+      extra={
+        canCreate && (
+          <Button
+            type="primary"
+            size="small"
+            icon={<PlusOutlined />}
+            onClick={() => createTriggerRef.current?.()}
+          >
+            新增结算账户
+          </Button>
+        )
+      }
       collapsible
       collapsed={collapsed}
       onCollapseChange={onCollapseChange}
@@ -35,6 +71,9 @@ export default function AccountsSection({
         canRead={canRead}
         canCreate={canCreate}
         canUpdate={canUpdate}
+        embedded
+        onTotalChange={setCount}
+        createTriggerRef={createTriggerRef}
       />
     </SectionCard>
   );
