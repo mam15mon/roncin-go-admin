@@ -2,6 +2,7 @@ import { renderWithApp } from '@root/tests/renderWithApp';
 import { fireEvent, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { OrderAllowedAction } from '@/enums.generated';
 import OrderDetailHeader from './OrderDetailHeader';
 
 vi.mock('@/app/access', () => ({
@@ -71,6 +72,31 @@ describe('订单详情异常查看入口', () => {
 });
 
 describe('订单详情页头操作层级', () => {
+  it.each([
+    { canEdit: true, dirty: true, visible: true },
+    { canEdit: true, dirty: false, visible: false },
+    { canEdit: false, dirty: true, visible: false },
+  ])(
+    '编辑权限为 $canEdit、脏状态为 $dirty 时，未保存提示可见为 $visible',
+    ({ canEdit, dirty, visible }) => {
+      renderHeader(false, {
+        hasAction: (action) =>
+          canEdit && action === OrderAllowedAction.ORDER_ALLOWED_ACTION_EDIT,
+        dirty,
+      });
+
+      const tag = screen.queryByText('未保存');
+      if (visible) {
+        expect(tag).toHaveClass('ant-tag-warning');
+        expect(tag?.nextElementSibling).toContainElement(
+          screen.getByRole('button', { name: /保存/ }),
+        );
+      } else {
+        expect(tag).not.toBeInTheDocument();
+      }
+    },
+  );
+
   it('桌面动作与标题同行，仅保存使用主按钮，低频操作收进分组菜单', () => {
     const onSave = vi.fn();
     const onReset = vi.fn();

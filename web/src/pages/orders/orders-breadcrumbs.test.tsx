@@ -1,11 +1,16 @@
 import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { renderWithDataRouter } from '@root/tests/renderWithApp';
-import { cleanup, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import { App } from 'antd';
 import React, { type ReactElement } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthOrganizationKind, OrderBusinessType } from '@/enums.generated';
+import { getFormDraftKey, saveFormDraft } from '@/components/layout/formDraft';
+import {
+  AuthOrganizationKind,
+  OrderAllowedAction,
+  OrderBusinessType,
+} from '@/enums.generated';
 import { orderFeeServiceListFeeOptions } from '@/services/roncin/orderFeeService';
 import { orderServiceGetOrder } from '@/services/roncin/orderService';
 import { searchPartnersByRole } from './common';
@@ -30,6 +35,7 @@ vi.mock('@/app/AppProvider', async (importOriginal) => ({
         permissionCapabilities: [
           { key: 'business.order.se.read', dataScope: 'organization' },
           { key: 'business.order.se.fee.read', dataScope: 'organization' },
+          { key: 'business.order.si.read', dataScope: 'organization' },
         ],
       },
     },
@@ -243,44 +249,83 @@ describe('订单模块面包屑与异常路由校验', () => {
     expect(mockUseOrderLockState).toHaveBeenCalledWith(undefined);
   });
 
-  it('详情页在加载中与读取失败时均正确渲染公共页头且无多余重复返回按钮', async () => {
-    let resolveOrder!: (value: any) => void;
-    mockGetOrder.mockImplementation(
-      () =>
-        new Promise((res) => {
-          resolveOrder = res;
-        }),
-    );
+  it.each([
+    ['sea-export', '海运出口', '订舱与运输'],
+    ['sea-import', '海运进口', '承运与运输'],
+  ])(
+    '%s 详情页在加载中与读取失败时均正确渲染公共页头',
+    async (kind, title, transportTitle) => {
+      let resolveOrder!: (value: any) => void;
+      mockGetOrder.mockImplementation(
+        () =>
+          new Promise((res) => {
+            resolveOrder = res;
+          }),
+      );
 
-    mockParams = { kind: 'sea-export', id: 'ord-loading' };
+      mockParams = { kind, id: 'ord-loading' };
 
-    renderOrderDetail();
+      renderOrderDetail();
 
-    // 1. 加载中状态：分节骨架占位，页头不暴露原始订单 ID
-    expect(screen.getByText('业务基本信息')).toBeInTheDocument();
-    expect(screen.getByText('运输与订舱信息')).toBeInTheDocument();
-    expect(screen.getByText('订单详情')).toBeInTheDocument();
-    expect(screen.queryByText('ord-loading')).not.toBeInTheDocument();
-    expect(screen.queryByText('订单管理')).not.toBeInTheDocument();
-    expect(screen.getByText('海运出口')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /返回列表/ }),
-    ).toBeInTheDocument();
-
-    // 2. 详情失败由请求层消费后返回 undefined，不能构造无身份的成功订单。
-    resolveOrder(undefined);
-    await waitFor(() => {
-      expect(screen.getByText('加载订单详情失败')).toBeInTheDocument();
+      // 1. 加载中状态：分节骨架占位，页头不暴露原始订单 ID
+      expect(screen.getByText('业务与客户')).toBeInTheDocument();
+      expect(screen.getByText(transportTitle)).toBeInTheDocument();
+      expect(screen.getByText('订单详情')).toBeInTheDocument();
+      expect(screen.queryByText('ord-loading')).not.toBeInTheDocument();
+      expect(screen.queryByText('订单管理')).not.toBeInTheDocument();
+      expect(screen.getByText(title)).toBeInTheDocument();
       expect(
-        screen.getByText('订单详情加载失败，请稍后重试'),
+        screen.getByRole('button', { name: /返回列表/ }),
       ).toBeInTheDocument();
-    });
 
-    // 验证：OrderPageHeader 的“返回列表”存在，但卡片内部无重复的“返回订单列表”按钮
-    expect(
-      screen.getByRole('button', { name: /返回列表/ }),
-    ).toBeInTheDocument();
-    expect(screen.queryByText('返回订单列表')).not.toBeInTheDocument();
+      // 2. 详情失败由请求层消费后返回 undefined，不能构造无身份的成功订单。
+      resolveOrder(undefined);
+      await waitFor(() => {
+        expect(screen.getByText('加载订单详情失败')).toBeInTheDocument();
+        expect(
+          screen.getByText('订单详情加载失败，请稍后重试'),
+        ).toBeInTheDocument();
+      });
+
+      // 验证：OrderPageHeader 的“返回列表”存在，但卡片内部无重复的“返回订单列表”按钮
+      expect(
+        screen.getByRole('button', { name: /返回列表/ }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('返回订单列表')).not.toBeInTheDocument();
+    },
+  );
+
+  it('在已有缓存的详情间切换时，只显示当前订单的未保存状态', async () => {
+    mockParams = { kind: 'sea-export', id: 'ord-clean' };
+    const cleanPath = '/orders/sea-export/ord-clean';
+    const draftPath = '/orders/sea-export/ord-draft';
+    const draftKey = getFormDraftKey(draftPath, draftPath, 'user-1:org-1');
+    saveFormDraft(draftKey, { customerReferenceNo: '已恢复的业务编号' });
+    mockGetOrder.mockImplementation(async ({ id }) => ({
+      data: {
+        id,
+        businessType: OrderBusinessType.BUSINESS_TYPE_SE,
+        organizationId: 'org-1',
+        orderNo: id === 'ord-clean' ? 'SE-CLEAN' : 'SE-DRAFT',
+        version: '1',
+        allowedActions: [OrderAllowedAction.ORDER_ALLOWED_ACTION_EDIT],
+      },
+    }));
+
+    try {
+      const { router } = renderOrderDetail();
+      await screen.findByRole('button', { name: /保存/ });
+      expect(screen.queryByText('未保存')).not.toBeInTheDocument();
+
+      await act(async () => router?.navigate(draftPath));
+      expect(await screen.findByText('未保存')).toBeVisible();
+      await act(async () => router?.navigate(cleanPath));
+      expect(screen.queryByText('未保存')).not.toBeInTheDocument();
+      await act(async () => router?.navigate(draftPath));
+      expect(screen.getByText('未保存')).toBeVisible();
+    } finally {
+      sessionStorage.removeItem(draftKey);
+    }
   });
 
   it('费用页在加载中与订单不存在状态下均正确渲染公共页头且无多余重复返回按钮', async () => {

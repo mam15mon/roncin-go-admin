@@ -66,6 +66,8 @@ export interface OrderFormTemplateProps<T> {
   closeGuardMessage?: string;
   /** 表单值变动回调 */
   onValuesChange?: (changedValues: Partial<T>, allValues: T) => void;
+  /** 仅在未保存状态发生变化时通知调用方。 */
+  onDirtyChange?: (dirty: boolean) => void;
   /** 表单重置回调 */
   onReset?: () => void;
   /**

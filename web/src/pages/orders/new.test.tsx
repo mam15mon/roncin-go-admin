@@ -1,5 +1,11 @@
 import { renderWithClient } from '@root/tests/queryClientTestUtils';
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  within,
+} from '@testing-library/react';
 import { App } from 'antd';
 import React from 'react';
 import { MemoryRouter } from 'react-router';
@@ -54,8 +60,8 @@ vi.mock('@/app/access', () => ({
   }),
 }));
 
-vi.mock('@/app/AppProvider', () => ({
-  useInitialState: () => ({
+vi.mock('@/app/AppProvider', () => {
+  const state = {
     initialState: {
       currentUser: {
         id: 'user-1',
@@ -63,8 +69,9 @@ vi.mock('@/app/AppProvider', () => ({
         currentOrganization: { id: 'org-1', name: '总公司' },
       },
     },
-  }),
-}));
+  };
+  return { useInitialState: () => state };
+});
 
 vi.mock('@/router/history', () => ({
   history: {
@@ -169,6 +176,10 @@ describe('NewOrderPage', () => {
     });
     renderWithApp(<NewOrderPage />);
     await flushMountRequests();
+    act(() =>
+      lastTemplateProps.actionsRef.current.applyValues({ contractNo: 'TEST' }),
+    );
+    expect(screen.getByText('未保存')).toBeInTheDocument();
     expect(lastTemplateProps.draftPathname).toBe('/orders/sea-import/new');
     expect(
       lastTemplateProps.initialValues.seaHouseBill?.issuerSource,
@@ -193,6 +204,7 @@ describe('NewOrderPage', () => {
       { skipErrorHandler: true },
     );
     expect(history.push).toHaveBeenCalledWith('/orders/sea-import/si-created');
+    expect(screen.queryByText('未保存')).not.toBeInTheDocument();
   });
 
   it('无 create 权限时渲染 403 兜底，并以 canCreate=false 门控候选项加载', async () => {
@@ -220,8 +232,8 @@ describe('NewOrderPage', () => {
     renderWithApp(<NewOrderPage />);
 
     expect(screen.getByText('正在加载业务模板与主数据...')).toBeInTheDocument();
-    expect(screen.getByText('业务基本信息')).toBeInTheDocument();
-    expect(screen.getByText('运输与订舱信息')).toBeInTheDocument();
+    expect(screen.getByText('业务与客户')).toBeInTheDocument();
+    expect(screen.getByText('订舱与运输')).toBeInTheDocument();
     expect(screen.queryByText('创建订单')).not.toBeInTheDocument();
   });
 
@@ -342,16 +354,14 @@ describe('NewOrderPage', () => {
     await flushMountRequests();
   });
 
-  it('传入规范草稿身份并从规范路径键恢复新建页草稿', async () => {
+  it('从规范路径恢复草稿并展示提示，确认取消后清除草稿与提示', async () => {
     const draftScope = getFormDraftScope('user-1', 'org-1');
-    saveFormDraft(
-      getFormDraftKey(
-        '/orders/sea-export/new',
-        '/orders/sea-export/new',
-        draftScope,
-      ),
-      { customerReferenceNo: 'NEW-PAGE-DRAFT' },
+    const draftKey = getFormDraftKey(
+      '/orders/sea-export/new',
+      '/orders/sea-export/new',
+      draftScope,
     );
+    saveFormDraft(draftKey, { customerReferenceNo: 'NEW-PAGE-DRAFT' });
 
     renderWithApp(<NewOrderPage />);
 
@@ -362,5 +372,17 @@ describe('NewOrderPage', () => {
     const label = await screen.findByText('客户业务编号');
     const input = label.closest('.ant-form-item')?.querySelector('input');
     expect(input?.value).toBe('NEW-PAGE-DRAFT');
+    expect(screen.getByText('未保存')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText(/^取\s*消$/));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('取消新建订单');
+    expect(history.push).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(draftKey)).not.toBeNull();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: '放弃并返回' }));
+    expect(history.push).toHaveBeenCalledWith('/orders/sea-export');
+    expect(sessionStorage.getItem(draftKey)).toBeNull();
+    expect(screen.queryByText('未保存')).not.toBeInTheDocument();
   });
 });

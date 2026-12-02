@@ -13,6 +13,7 @@ import {
   Typography,
 } from 'antd';
 import React, {
+  useCallback,
   useEffect,
   useId,
   useImperativeHandle,
@@ -95,6 +96,7 @@ export function OrderFormTemplate<T>({
   enableCloseGuard = true,
   closeGuardMessage,
   onValuesChange,
+  onDirtyChange,
   onReset,
   onRevealError,
   showAnchorNav = true,
@@ -196,6 +198,15 @@ export function OrderFormTemplate<T>({
     };
   }, []);
   const dirtyRef = useRef(false);
+  const onDirtyChangeRef = useRef(onDirtyChange);
+  useLayoutEffect(() => {
+    onDirtyChangeRef.current = onDirtyChange;
+  }, [onDirtyChange]);
+  const updateDirty = useCallback((next: boolean) => {
+    if (dirtyRef.current === next) return;
+    dirtyRef.current = next;
+    onDirtyChangeRef.current?.(next);
+  }, []);
   // 保存等待期间的新编辑仍属于未保存内容，不能被旧提交的成功结果清除。
   const editRevisionRef = useRef(0);
 
@@ -218,9 +229,9 @@ export function OrderFormTemplate<T>({
     const draft = getFormDraft<Partial<T>>(draftKey);
     if (draft && typeof draft === 'object' && Object.keys(draft).length > 0) {
       resolvedFormRef.current?.setFieldsValue(draft);
-      dirtyRef.current = true;
+      updateDirty(true);
     }
-  }, [draftKey, loading]);
+  }, [draftKey, loading, updateDirty]);
 
   useImperativeHandle(
     actionsRef,
@@ -229,7 +240,7 @@ export function OrderFormTemplate<T>({
         if (readonly || editingDisabled || !resolvedFormRef.current) return;
         resolvedFormRef.current.setFieldsValue(values);
         editRevisionRef.current += 1;
-        dirtyRef.current = true;
+        updateDirty(true);
         if (draftKey)
           persistDraft(resolvedFormRef.current.getFieldsValue(true));
       },
@@ -242,7 +253,7 @@ export function OrderFormTemplate<T>({
         if (values) {
           resolvedFormRef.current?.setFieldsValue(values);
         }
-        dirtyRef.current = false;
+        updateDirty(false);
         setSectionErrors({});
       },
     }),
@@ -253,6 +264,7 @@ export function OrderFormTemplate<T>({
       resolvedFormRef,
       readonly,
       editingDisabled,
+      updateDirty,
     ],
   );
 
@@ -274,7 +286,7 @@ export function OrderFormTemplate<T>({
         if (draftKey) {
           clearFormDraft(draftKey, draftSession);
         }
-        dirtyRef.current = false;
+        updateDirty(false);
         setSectionErrors({});
       }
       return result;
@@ -359,10 +371,10 @@ export function OrderFormTemplate<T>({
               </Space>
             </Card>
           )}
-          <SectionCard title="业务基本信息">
+          <SectionCard title="业务与客户">
             <Skeleton active paragraph={{ rows: 3 }} />
           </SectionCard>
-          <SectionCard title="运输与订舱信息">
+          <SectionCard title="订舱与运输">
             <Skeleton active paragraph={{ rows: 4 }} />
           </SectionCard>
         </div>
@@ -381,9 +393,7 @@ export function OrderFormTemplate<T>({
           initialValues={initialValues}
           onValuesChange={(changedValues, allValues) => {
             editRevisionRef.current += 1;
-            if (!dirtyRef.current) {
-              dirtyRef.current = true;
-            }
+            updateDirty(true);
             if (!readonly && draftKey) {
               persistDraft(form.getFieldsValue(true));
             }
@@ -393,7 +403,7 @@ export function OrderFormTemplate<T>({
             if (draftKey) {
               clearFormDraft(draftKey, draftSession);
             }
-            dirtyRef.current = false;
+            updateDirty(false);
             setSectionErrors({});
             onReset?.();
           }}

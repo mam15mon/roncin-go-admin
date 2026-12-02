@@ -17,6 +17,7 @@ import {
 import React, {
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -151,6 +152,7 @@ export default function OrderDetailPage() {
     definition && orderId ? `${definition.kind}:${orderId}` : undefined;
 
   const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [refreshingIdentity, setRefreshingIdentity] = useState<string>();
   const refreshing = Boolean(
     orderFormIdentity && refreshingIdentity === orderFormIdentity,
@@ -288,6 +290,16 @@ export default function OrderDetailPage() {
   const refreshBusyRef = useRef(false);
   refreshBusyRef.current = seaSave.frozen || refreshing;
 
+  const resetDirtyOnIdentityChange = useEffectEvent(
+    (previousIdentity?: string, previousScope?: string) => {
+      if (
+        previousIdentity !== orderFormIdentity ||
+        previousScope !== draftScope
+      )
+        setDirty(false);
+    },
+  );
+
   // 订单身份提交变化时同步作废旧身份的全部在途刷新。
   // 在 layout effect 的 setup 与 cleanup 中均递增 token 并清空 pending：
   // cleanup 在旧身份卸载/切换前同步执行，setup 在新身份挂载/切换后同步执行，
@@ -298,6 +310,8 @@ export default function OrderDetailPage() {
     setRefreshingIdentity(undefined);
     setSaving(false);
     return () => {
+      // 先清旧身份的提示，再由新表单的 layout effect 恢复草稿状态。
+      resetDirtyOnIdentityChange(orderFormIdentity, draftScope);
       explicitRefreshTokenRef.current += 1;
       pendingExplicitFormRefreshRef.current = null;
     };
@@ -973,10 +987,17 @@ export default function OrderDetailPage() {
           orderNo={undefined}
         />
         <div style={{ padding: 'var(--roncin-content-padding-inline)' }}>
-          <SectionCard title="业务基本信息">
+          <SectionCard title="业务与客户">
             <Skeleton active paragraph={{ rows: 3 }} />
           </SectionCard>
-          <SectionCard title="运输与订舱信息">
+          <SectionCard
+            title={
+              definition.tradeDirection ===
+              TradeDirection.TRADE_DIRECTION_IMPORT
+                ? '承运与运输'
+                : '订舱与运输'
+            }
+          >
             <Skeleton active paragraph={{ rows: 4 }} />
           </SectionCard>
         </div>
@@ -1436,6 +1457,7 @@ export default function OrderDetailPage() {
               actionsRef={templateActionsRef}
               initialValues={initialValues}
               onFinish={handleSaveEdit}
+              onDirtyChange={setDirty}
               submitter={false}
               header={
                 <OrderDetailHeader
@@ -1444,6 +1466,7 @@ export default function OrderDetailPage() {
                   orderId={orderId || ''}
                   order={order}
                   saving={saving || seaSave.status === 'saving' || refreshing}
+                  dirty={dirty}
                   canManageFee={access.canOrder(
                     definition.businessType,
                     'fee.read',

@@ -8,7 +8,7 @@ import {
   SaveOutlined,
   UndoOutlined,
 } from '@ant-design/icons';
-import { Button, Dropdown, type MenuProps, Tooltip } from 'antd';
+import { Button, Dropdown, type MenuProps, Tag, Tooltip } from 'antd';
 import React, { type ReactNode } from 'react';
 import { useAccess } from '@/app/access';
 import { OrderAllowedAction } from '@/enums.generated';
@@ -22,6 +22,7 @@ type OrderDetailHeaderProps = {
   orderId: string;
   order: API.Order;
   saving: boolean;
+  dirty?: boolean;
   canManageFee: boolean;
   canReadAttachments: boolean;
   canCreatePod: boolean;
@@ -52,6 +53,7 @@ export default function OrderDetailHeader({
   orderId,
   order,
   saving,
+  dirty,
   canManageFee,
   canReadAttachments,
   canCreatePod,
@@ -163,6 +165,11 @@ export default function OrderDetailHeader({
           </Button>
         )}
         {lockActions}
+        {canEdit && dirty && (
+          <Tag color="warning" style={{ margin: 0 }}>
+            未保存
+          </Tag>
+        )}
         {canEdit && (
           <Tooltip title={businessWriteBlockedReason}>
             <span>

@@ -55,8 +55,8 @@ describe('OrderFormTemplate Component', () => {
 
     // 检查骨架屏与分节卡片
     expect(screen.getByText('正在加载业务模板与主数据...')).toBeInTheDocument();
-    expect(screen.getByText('业务基本信息')).toBeInTheDocument();
-    expect(screen.getByText('运输与订舱信息')).toBeInTheDocument();
+    expect(screen.getByText('业务与客户')).toBeInTheDocument();
+    expect(screen.getByText('订舱与运输')).toBeInTheDocument();
     expect(container.querySelectorAll('.ant-skeleton')).toHaveLength(2);
 
     // 加载期间绝不渲染真实表单或提交按钮
@@ -469,6 +469,7 @@ describe('OrderFormTemplate Component', () => {
 
     let submitResult = false;
     const onFinish = vi.fn().mockImplementation(async () => submitResult);
+    const onDirtyChange = vi.fn();
 
     render(
       <OrderFormTemplate
@@ -477,6 +478,7 @@ describe('OrderFormTemplate Component', () => {
         draftScope={draftScope}
         submitText="保存订单"
         onFinish={onFinish}
+        onDirtyChange={onDirtyChange}
         sections={[
           {
             key: 'basic',
@@ -501,6 +503,7 @@ describe('OrderFormTemplate Component', () => {
     });
     expect(onFinish).toHaveBeenCalledTimes(1);
     expect(hasTabDraft(tabKey, draftScope)).toBe(true);
+    expect(onDirtyChange.mock.calls).toEqual([[true]]);
 
     // 2. 提交返回 true，草稿清除
     submitResult = true;
@@ -510,10 +513,12 @@ describe('OrderFormTemplate Component', () => {
     expect(onFinish).toHaveBeenCalledTimes(2);
     expect(hasTabDraft(tabKey, draftScope)).toBe(false);
     expect(isTabDirty(tabKey)).toBe(false);
+    expect(onDirtyChange.mock.calls).toEqual([[true], [false]]);
   });
 
   it('resetTo 清当前草稿、清旧 Form store、回填新值并清除 dirty', () => {
     const tabKey = resolveTabKey(DRAFT_PATHNAME);
+    const onDirtyChange = vi.fn();
     const actionsRef: React.MutableRefObject<
       | OrderFormTemplateActions<{
           customerReferenceNo?: string;
@@ -531,6 +536,7 @@ describe('OrderFormTemplate Component', () => {
         draftPathname={DRAFT_PATHNAME}
         draftScope={draftScope}
         actionsRef={actionsRef}
+        onDirtyChange={onDirtyChange}
         sections={[
           {
             key: 'basic',
@@ -555,9 +561,11 @@ describe('OrderFormTemplate Component', () => {
     );
 
     act(() => {
-      fireEvent.change(screen.getByPlaceholderText('请输入客户参考号'), {
-        target: { value: 'STALE-REF' },
-      });
+      actionsRef.current?.applyValues({ customerReferenceNo: 'STALE-REF' });
+    });
+    expect(onDirtyChange.mock.calls).toEqual([[true]]);
+
+    act(() => {
       fireEvent.change(screen.getByPlaceholderText('请输入内部备注'), {
         target: { value: 'STALE-NOTE' },
       });
@@ -579,16 +587,19 @@ describe('OrderFormTemplate Component', () => {
     ).toBe('');
     expect(hasTabDraft(tabKey, draftScope)).toBe(false);
     expect(isTabDirty(tabKey)).toBe(false);
+    expect(onDirtyChange.mock.calls).toEqual([[true], [false]]);
   });
 
   it('点击重置表单时，清除暂存草稿并重置 dirty 状态', async () => {
     const tabKey = resolveTabKey(DRAFT_PATHNAME);
+    const onDirtyChange = vi.fn();
     render(
       <OrderFormTemplate
         tabKey={tabKey}
         draftPathname={DRAFT_PATHNAME}
         draftScope={draftScope}
         resetText="重置表单"
+        onDirtyChange={onDirtyChange}
         sections={[
           {
             key: 'basic',
@@ -610,6 +621,7 @@ describe('OrderFormTemplate Component', () => {
       fireEvent.change(input, { target: { value: 'TEMP-DATA' } });
     });
     expect(hasTabDraft(tabKey, draftScope)).toBe(true);
+    expect(onDirtyChange.mock.calls).toEqual([[true]]);
 
     const resetBtn = screen.getByText('重置表单');
     act(() => {
@@ -618,5 +630,6 @@ describe('OrderFormTemplate Component', () => {
 
     expect(hasTabDraft(tabKey, draftScope)).toBe(false);
     expect(isTabDirty(tabKey)).toBe(false);
+    expect(onDirtyChange.mock.calls).toEqual([[true], [false]]);
   });
 });

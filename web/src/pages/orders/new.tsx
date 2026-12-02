@@ -2,7 +2,7 @@ import { SaveOutlined } from '@ant-design/icons';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { PageContainer } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, App, Button, Card, Result, Space } from 'antd';
+import { Alert, App, Button, Card, Result, Space, Tag } from 'antd';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useLocation, useParams } from 'react-router';
@@ -76,10 +76,11 @@ function NewOrderContent({
   >(undefined);
   const navigatedRef = useRef(false);
   const [submitting, setSubmitting] = useState(false);
+  const [dirty, setDirty] = useState(false);
   // 创建幂等键：每次提交意图一个键；失败重试沿用同键，成功后重新生成，
   // 配合后端同键同意图重放返回原单，避免超时重试造成重复订单。
   const createIdempotencyKeyRef = useRef(generateUUID());
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const access = useAccess();
   const { initialState } = useInitialState();
   const organizationId = initialState?.currentUser?.currentOrganization?.id;
@@ -87,8 +88,6 @@ function NewOrderContent({
     initialState?.currentUser?.id,
     initialState?.currentUser?.currentOrganization?.id,
   );
-  // 取消/侧栏跳走等路由离开：有未保存输入先确认，确认放弃即清草稿；建单成功跳转不拦截。
-
   // 实例卸载即失效，覆盖 A→B→A 以及 StrictMode 的 setup/cleanup 往返。
   const instanceGenerationRef = useRef(0);
   useLayoutEffect(() => {
@@ -514,6 +513,26 @@ function NewOrderContent({
     }
   };
 
+  const cancelCreate = () => {
+    const listPath = `/orders/${definition.kind}`;
+    if (!dirty) {
+      history.push(listPath);
+      return;
+    }
+    const generation = instanceGenerationRef.current;
+    modal.confirm({
+      title: '取消新建订单',
+      content: '当前修改尚未保存，是否放弃并返回列表？',
+      okText: '放弃并返回',
+      cancelText: '继续编辑',
+      onOk: () => {
+        if (generation !== instanceGenerationRef.current) return;
+        actionsRef.current?.resetTo();
+        history.push(listPath);
+      },
+    });
+  };
+
   return (
     <OrderFormTemplate<CreateOrderFormValues>
       tabKey={resolveTabKey(`/orders/${definition.kind}/new`)}
@@ -559,6 +578,11 @@ function NewOrderContent({
           actions={
             loading ? undefined : (
               <Space size={8}>
+                {dirty && (
+                  <Tag color="warning" style={{ margin: 0 }}>
+                    未保存
+                  </Tag>
+                )}
                 <Button
                   type="primary"
                   icon={<SaveOutlined />}
@@ -570,7 +594,7 @@ function NewOrderContent({
                 </Button>
                 <Button
                   disabled={createBusy || (isSea && seaCreate.frozen)}
-                  onClick={() => history.push(`/orders/${definition.kind}`)}
+                  onClick={cancelCreate}
                 >
                   取消
                 </Button>
@@ -582,6 +606,7 @@ function NewOrderContent({
       sections={sections}
       initialValues={initialValues}
       onFinish={handleFinish}
+      onDirtyChange={setDirty}
       onRevealError={({ errorFields }) => revealSeaFormErrors(errorFields)}
       submitter={false}
     />
