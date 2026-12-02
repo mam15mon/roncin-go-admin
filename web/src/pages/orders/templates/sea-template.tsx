@@ -1,5 +1,5 @@
 import { Form, Tag } from 'antd';
-import { FormCell, FormRow } from '@/components/ui';
+import { FormCell, FormRow, HintTip } from '@/components/ui';
 import { OrderBusinessType, SeaDocumentStructure } from '@/enums.generated';
 import { TemplateFieldGroup } from './components/FieldGroup';
 import {
@@ -48,7 +48,7 @@ const DENSE_ROW = { rowGap: 4 } as const;
 
 /**
  * 五卡片信息架构的唯一构建器：新建与详情共用相同的区块 key、标题、顺序、
- * 字段归属和 6 列底栅格（长值跨 2 列、短值 1 列）；`isDetail` 只影响字段能力（订单编号时间仅新建可改、
+ * 字段归属和 4 列底栅格；`isDetail` 只影响字段能力（订单编号时间仅新建可改、
  * 详情按服务端动作只读、提单模式详情只展示），不产生第二套分节组合。
  */
 export function getSeaTemplateSections(
@@ -61,13 +61,12 @@ export function getSeaTemplateSections(
     {
       key: 'businessCustomer',
       title: '业务与客户',
-      // 6 列底栅格：订单编号时间仅新建存在，置于行尾，详情其余字段位置不变。
       content: (
-        <FormRow cols={6} style={DENSE_ROW}>
+        <FormRow cols={4} style={DENSE_ROW}>
           {basic.customer}
+          {basic.shipmentOptions}
           {basic.orderIdentity}
           {basic.references}
-          {basic.shipmentOptions}
           {basic.orderDate}
         </FormRow>
       ),
@@ -75,17 +74,16 @@ export function getSeaTemplateSections(
     {
       key: 'bookingTransport',
       title: isImport ? '承运与运输' : '订舱与运输',
-      // 各小节共用 6 列底栅格，列边界上下对齐；长值跨 2 列，编号/日期占 1 列。
       content: (
         <div style={{ display: 'grid', gap: 12, width: '100%' }}>
           <TemplateFieldGroup title={isImport ? '承运与主单' : '订舱与主单'}>
-            <FormRow cols={6} style={DENSE_ROW}>
+            <FormRow cols={4} style={DENSE_ROW}>
               <FormCell span={2}>
                 <SeaDocumentModeDisplayField props={props} />
               </FormCell>
               {basic.booking}
-              <FormCell span={2}>{basic.carrier}</FormCell>
               {basic.shippingAgent}
+              <FormCell span={2}>{basic.carrier}</FormCell>
               {basic.agents}
               {/* 主单字段置于行尾：核对提示、新增分单入口等整行内容紧跟其后，不打断代理行。 */}
               {transport.master}
@@ -95,19 +93,30 @@ export function getSeaTemplateSections(
             title="共同航程"
             extra={props.sharedVoyageMaintenance}
           >
-            <FormRow cols={6} style={DENSE_ROW}>
+            <FormRow cols={4} style={DENSE_ROW}>
+              {transport.ports}
+              {transport.destination}
               {transport.vessel}
               {transport.schedule}
-              {transport.ports}
-              <FormCell span={2}>{transport.destination}</FormCell>
             </FormRow>
           </TemplateFieldGroup>
           <TemplateFieldGroup
             title={isImport ? '箱量与作业时间' : '箱量与截关'}
+            extra={
+              !props.isDetail && (
+                <HintTip
+                  label="实际装箱维护说明"
+                  content="保存订单后，可在此维护实际箱型、箱号、封号及件重尺。计划箱量与实际装箱分别维护。"
+                />
+              )
+            }
           >
-            {transport.containers}
-            <FormRow cols={6} style={DENSE_ROW}>
+            <FormRow cols={4} style={DENSE_ROW}>
+              <FormCell span={3}>{transport.containers}</FormCell>
               {transport.ownership}
+            </FormRow>
+            {transport.actualContainers}
+            <FormRow cols={4} style={DENSE_ROW}>
               {transport.cutoffs}
             </FormRow>
           </TemplateFieldGroup>
@@ -140,23 +149,25 @@ export function getSeaTemplateSections(
       key: 'cargoCommercial',
       title: '货物与商业',
       content: (
-        // 与前两张卡共用 6 列底栅格：品类与条款同行，描述对半，
-        // 件重尺与时间同行，金额与工厂同行；危险品与散杂计费吨按需展开。
         <div style={{ display: 'grid', gap: 4, width: '100%' }}>
-          <FormRow cols={6} style={DENSE_ROW}>
+          <FormRow cols={4} style={DENSE_ROW}>
             <FormCell span={2}>{basic.categories}</FormCell>
             {basic.trade}
             {basic.payment}
-            <FormCell span={2}>{basic.contract}</FormCell>
           </FormRow>
           {basic.dangerous}
           <SeaCargoDescriptionFields />
-          <FormRow cols={6} style={DENSE_ROW}>
+          <FormRow cols={4} style={DENSE_ROW}>
             <SeaConsignedMeasurementFields disabled={props.readonly} />
+          </FormRow>
+          <FormRow cols={4} style={DENSE_ROW}>
             {basic.commercial}
+            {basic.contract}
+            {basic.factory}
+          </FormRow>
+          <FormRow cols={4} style={DENSE_ROW}>
             <FormCell span={2}>{basic.cargoValue}</FormCell>
             <FormCell span={2}>{basic.insurance}</FormCell>
-            {basic.factory}
           </FormRow>
           <SeaRevenueTonAlert />
         </div>

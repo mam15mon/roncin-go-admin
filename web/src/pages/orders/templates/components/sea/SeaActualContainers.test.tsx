@@ -111,6 +111,9 @@ describe('详情实际箱入口', () => {
     setup({ read: false });
     await act(async () => {});
     expect(list).not.toHaveBeenCalled();
+    expect(
+      screen.getByText('暂无实际箱查看权限，请联系管理员。'),
+    ).toBeVisible();
     expect(screen.queryByText('普通实际箱')).not.toBeInTheDocument();
   });
   it('审核锁仅允许查看，关闭所有写入能力', async () => {
@@ -128,6 +131,14 @@ describe('详情实际箱入口', () => {
     expect(dialog.props.canUpdate).toBe(false);
     expect(dialog.props.canRemove).toBe(false);
     expect(screen.getByRole('button', { name: '跨订单共享箱' })).toBeEnabled();
+    expect(screen.queryByText(/普通独占箱仅支持整箱订单/)).toBeNull();
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '实际装箱说明' }));
+    await waitFor(() =>
+      expect(screen.getByText(/普通独占箱仅支持整箱订单/)).toBeVisible(),
+    );
+    expect(
+      screen.getByText('共享箱单独维护，不计入以上独占箱摘要。'),
+    ).toBeVisible();
   });
   it('明确成功但省略空 repeated data 时展示真实零箱', async () => {
     list.mockResolvedValueOnce({ success: true });

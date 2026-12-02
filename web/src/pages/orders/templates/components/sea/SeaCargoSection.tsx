@@ -32,7 +32,7 @@ export function SeaCargoDescriptionFields() {
   return (
     <>
       {/* 品名与特殊要求（FormRow row-2 对半，与后续行共享列边界） */}
-      <FormRow cols={2}>
+      <FormRow cols={2} style={{ rowGap: 4 }}>
         <ProFormTextArea
           name="goodsDescription"
           label="委托品名 / 货物描述"
@@ -61,7 +61,7 @@ export function SeaCargoDescriptionFields() {
 
 /**
  * 客户委托件重尺：订单级汇总字段（件数/单位/毛重/体积）。
- * 直接落入外层 6 列网格：件数含单位跨 2 列，毛重、体积各 1 列；
+ * 直接落入外层 4 列网格：件数含单位跨 2 列，毛重、体积各 1 列；
  * 散杂计费吨提示由模板在网格下方单独渲染（SeaRevenueTonAlert）。
  */
 export function SeaConsignedMeasurementFields({

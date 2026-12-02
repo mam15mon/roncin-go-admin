@@ -85,6 +85,12 @@ describe('SE 新建与详情五卡片合同', () => {
     expect(bookingSection).toHaveTextContent('订舱与主单');
     expect(bookingSection).toHaveTextContent('共同航程');
     expect(bookingSection).toHaveTextContent('箱量与截关');
+    expect(
+      within(bookingSection).getByRole('img', { name: '实际装箱维护说明' }),
+    ).toBeInTheDocument();
+    expect(bookingSection).not.toHaveTextContent(
+      '保存订单后，可在此维护实际箱型',
+    );
     expect(bookingSection).not.toHaveTextContent('操作补充');
     expect(within(bookingSection).getAllByText('操作备注')).toHaveLength(1);
     // 订舱号、船公司、MBL 主单号、提单模式同在第一小节。
@@ -92,6 +98,11 @@ describe('SE 新建与详情五卡片合同', () => {
     expect(bookingSection).toHaveTextContent('船公司');
     expect(bookingSection).toHaveTextContent('MBL 主单号');
     expect(bookingSection).toHaveTextContent('提单模式');
+    const ports = ['起运港', '中转港', '卸货港', '最终目的港'];
+    const portLabels = within(bookingSection).getAllByText(
+      /^(起运港|中转港|卸货港|最终目的港)$/,
+    );
+    expect(portLabels.map((label) => label.textContent)).toEqual(ports);
     const vessel = within(bookingSection).getByLabelText('船名');
     const voyage = within(bookingSection).getByLabelText('航次');
     expect(vessel).not.toBe(voyage);
@@ -168,6 +179,19 @@ describe('SE 新建与详情五卡片合同', () => {
     expect(
       screen.getByText('散杂货不使用箱型箱量、箱号或封号配置'),
     ).toBeVisible();
+    const business = screen.getByRole('region', { name: '业务与客户' });
+    const fieldOrder = within(business).getAllByText(
+      /^(委托单位|委托单位代码|托运类型|订单编号|客户业务编号|企业内部编号|订单编号时间)$/,
+    );
+    expect(fieldOrder.map((label) => label.textContent)).toEqual([
+      '委托单位',
+      '委托单位代码',
+      '托运类型',
+      '订单编号',
+      '客户业务编号',
+      '企业内部编号',
+      '订单编号时间',
+    ]);
     await act(async () => {});
   });
 });
@@ -181,13 +205,40 @@ describe('SE 提单卡 MBL/HBL 页签', () => {
           form = value;
         }}
         sectionKeys={['bookingTransport', 'seaDocument']}
-        initialValues={{ seaDocumentStructure: HOUSE }}
+        initialValues={{
+          seaDocumentStructure: HOUSE,
+          seaHouseBill: { note: '保留已填分单备注' },
+        }}
       />,
     );
 
     // HOUSE 默认展示 HBL 正文；先切到 MBL，再以字段 id 断言正文归属
     // （HBL 自身也有发货人字段）。
     expect(activeBillPane().querySelector('#seaHouseBill_note')).not.toBeNull();
+    const billPane = within(activeBillPane());
+    expect(
+      billPane.getByRole('img', { name: '提单正文填写说明' }),
+    ).toBeVisible();
+    expect(billPane.queryByText(/分单号请在上方主单号旁填写/)).toBeNull();
+    fireEvent.click(billPane.getByRole('radio', { name: '指定合作方' }));
+    expect(await billPane.findByLabelText('签发合作方')).toBeVisible();
+    await act(async () => {
+      await expect(
+        form.validateFields([['seaHouseBill', 'issuerPartnerId']]),
+      ).rejects.toMatchObject({
+        errorFields: [
+          {
+            name: ['seaHouseBill', 'issuerPartnerId'],
+            errors: ['请选择签发主体合作伙伴'],
+          },
+        ],
+      });
+    });
+    fireEvent.click(billPane.getByRole('radio', { name: '本公司' }));
+    expect(billPane.queryByLabelText('签发合作方')).toBeNull();
+    expect(form.getFieldValue(['seaHouseBill', 'note'])).toBe(
+      '保留已填分单备注',
+    );
     fireEvent.click(screen.getByRole('tab', { name: /主单 \(MBL\)/ }));
     await waitFor(() =>
       expect(

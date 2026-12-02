@@ -1,7 +1,8 @@
 import { CheckCircleFilled, LoadingOutlined } from '@ant-design/icons';
 import { ProFormText } from '@ant-design/pro-components';
-import { Col, Form, Radio, Row, Typography, theme } from 'antd';
+import { Form, Radio, Typography, theme } from 'antd';
 import React, { useEffect } from 'react';
+import { FormCell, FormRow } from '@/components/ui';
 import {
   SeaHouseBillIssuerSource,
   SeaHouseBillStatus,
@@ -25,6 +26,8 @@ export function normalizeSeaHouseNoForCompare(value: string): string {
 }
 
 type HouseBillFormKey = 'seaHouseBill' | 'newHouseBill';
+
+const DENSE_ROW = { rowGap: 4 } as const;
 
 export function HouseBillNumberField({
   fieldKey,
@@ -83,7 +86,7 @@ export function HouseBillNumberField({
   const checking = Boolean(identity && !checked && !failed);
   const available = checked && Boolean(normalized) && !duplicate;
   const feedback = !normalized
-    ? '请输入分单号后核对'
+    ? undefined
     : !shippingLineId || !masterNo
       ? '待选择船公司和填写主单号后核对分单号'
       : !identity
@@ -100,15 +103,13 @@ export function HouseBillNumberField({
       placeholder="请输入分单号"
       disabled={disabled || undefined}
       extra={
-        showFeedback ? (
+        showFeedback && feedback ? (
           <>
-            {feedback && (
-              <div role="status">
-                <Typography.Text type={failed ? 'danger' : 'secondary'}>
-                  {feedback}
-                </Typography.Text>
-              </div>
-            )}
+            <div role="status">
+              <Typography.Text type={failed ? 'danger' : 'secondary'}>
+                {feedback}
+              </Typography.Text>
+            </div>
             {extra}
           </>
         ) : (
@@ -188,25 +189,16 @@ export function HouseBillIdentityFields({
 }) {
   const form = Form.useFormInstance();
   return (
-    <Row gutter={[16, 0]}>
+    <FormRow cols={4} style={DENSE_ROW}>
       {showHouseNo && (
-        <Col xs={24} md={8}>
+        <FormCell span="full">
           <HouseBillNumberField
             fieldKey={fieldKey}
             disabled={disabled || undefined}
           />
-        </Col>
+        </FormCell>
       )}
-      <Col xs={24} md={showHouseNo ? 16 : 24}>
-        <SeaCollapsibleNotesField
-          name={[fieldKey, 'note']}
-          label="分单备注"
-          placeholder="请输入分单备注"
-          disabled={disabled}
-          maxLength={500}
-        />
-      </Col>
-      <Col xs={24}>
+      <FormCell span={2}>
         <TemplateControlGroup title="分单签发主体" required>
           <Form.Item
             name={[fieldKey, 'issuerSource']}
@@ -246,7 +238,7 @@ export function HouseBillIdentityFields({
             </Radio.Group>
           </Form.Item>
         </TemplateControlGroup>
-      </Col>
+      </FormCell>
       <Form.Item
         noStyle
         shouldUpdate={(previous, current) =>
@@ -255,40 +247,50 @@ export function HouseBillIdentityFields({
         }
       >
         {({ getFieldValue }) => {
-          const issuerSource = getFieldValue([fieldKey, 'issuerSource']);
-          if (
-            issuerSource !==
-            SeaHouseBillIssuerSource.SEA_HOUSE_BILL_ISSUER_SOURCE_OTHER_PARTNER
-          ) {
-            return null;
-          }
+          const usesOtherPartner =
+            getFieldValue([fieldKey, 'issuerSource']) ===
+            SeaHouseBillIssuerSource.SEA_HOUSE_BILL_ISSUER_SOURCE_OTHER_PARTNER;
           return (
-            <Col xs={24} md={8}>
-              <Form.Item
-                name={[fieldKey, 'issuerPartnerId']}
-                label="签发合作方"
-                rules={[{ required: true, message: '请选择签发主体合作伙伴' }]}
-                style={{ marginBottom: 24 }}
-              >
-                <PartnerQuickCreateSelect
-                  sessionIdentity={`${fieldKey}:${form.getFieldValue('id') ?? 'new'}`}
-                  createLabel="快捷新增签发合作方"
-                  placeholder="请选择签发主体合作伙伴"
-                  disabled={disabled || undefined}
-                  request={(keyword, signal) =>
-                    searchPartnerOptions(
-                      keyword,
-                      {},
-                      { signal, skipErrorHandler: true },
-                    )
-                  }
+            <>
+              {usesOtherPartner && (
+                <FormCell span={1}>
+                  <Form.Item
+                    name={[fieldKey, 'issuerPartnerId']}
+                    label="签发合作方"
+                    rules={[
+                      { required: true, message: '请选择签发主体合作伙伴' },
+                    ]}
+                  >
+                    <PartnerQuickCreateSelect
+                      sessionIdentity={`${fieldKey}:${form.getFieldValue('id') ?? 'new'}`}
+                      createLabel="快捷新增签发合作方"
+                      placeholder="请选择签发主体合作伙伴"
+                      disabled={disabled || undefined}
+                      request={(keyword, signal) =>
+                        searchPartnerOptions(
+                          keyword,
+                          {},
+                          { signal, skipErrorHandler: true },
+                        )
+                      }
+                    />
+                  </Form.Item>
+                </FormCell>
+              )}
+              <FormCell span={usesOtherPartner ? 1 : 2}>
+                <SeaCollapsibleNotesField
+                  name={[fieldKey, 'note']}
+                  label="分单备注"
+                  placeholder="请输入分单备注"
+                  disabled={disabled}
+                  maxLength={500}
                 />
-              </Form.Item>
-            </Col>
+              </FormCell>
+            </>
           );
         }}
       </Form.Item>
-    </Row>
+    </FormRow>
   );
 }
 

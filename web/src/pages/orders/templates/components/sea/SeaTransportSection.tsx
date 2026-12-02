@@ -26,7 +26,7 @@ import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import React from 'react';
 import { useAccess } from '@/app/access';
-import { FormCell, FormRow, ProFormSearchableSelect } from '@/components/ui';
+import { FormCell, ProFormSearchableSelect } from '@/components/ui';
 import { OrderBusinessType, SeaDocumentStructure } from '@/enums.generated';
 import { history } from '@/router/history';
 import { formatDate } from '@/utils/format';
@@ -125,7 +125,7 @@ export function SeaMasterBillFields({
 
   return (
     <>
-      <div>
+      <FormCell span={2}>
         <Form.Item
           name="seaMasterBillMasterNo"
           label="MBL 主单号"
@@ -180,9 +180,12 @@ export function SeaMasterBillFields({
             }
           />
         </Form.Item>
-      </div>
+      </FormCell>
+      <FormCell span={2}>
+        <SeaAssociatedHouseBillsField isDetail={isDetail} disabled={disabled} />
+      </FormCell>
       {state.isSingleMemberCorrection && (
-        <div style={{ gridColumn: 'span 2' }}>
+        <FormCell span={2}>
           <ProFormText
             name="seaMasterBillCorrectionReason"
             label="主单更正原因"
@@ -194,9 +197,8 @@ export function SeaMasterBillFields({
               },
             ]}
           />
-        </div>
+        </FormCell>
       )}
-      <SeaAssociatedHouseBillsField isDetail={isDetail} disabled={disabled} />
       {canCreateHouse && seaHouseOrderSourceOrderId && (
         <div style={{ gridColumn: '1 / -1', marginTop: -8 }}>
           <SeaCreateHouseOrderButton
@@ -698,8 +700,6 @@ function SeaVesselFields() {
         label="船名"
         placeholder="请输入船名"
         disabled={readonly || undefined}
-        // 长船名与查询入口需要两倍宽度；FormRow 窄屏规则会恢复单列。
-        formItemProps={{ style: { gridColumn: 'span 2', minWidth: 0 } }}
         fieldProps={{
           suffix: (
             <Tooltip
@@ -751,9 +751,21 @@ function SeaPortFields({
     if (value && !options.some((option) => option.value === value))
       options.push({ value, label: label || `${fieldLabel}名称读取失败` });
   }
-  // 直接落入外层 6 列网格：中转港多为空，排在船期行尾；起运港、卸货港名称较长，各跨两列。
   return (
     <>
+      <ProFormSearchableSelect
+        name="originLocationId"
+        label="起运港"
+        options={options}
+        disabled={readonly || undefined}
+        request={
+          readonly
+            ? undefined
+            : async ({ keyWords }) => searchLocations(keyWords)
+        }
+        fieldProps={{ filterOption: false }}
+        placeholder="请选择起运港或地点"
+      />
       <ProFormSearchableSelect
         name="transitLocationId"
         label="中转港"
@@ -767,83 +779,44 @@ function SeaPortFields({
         fieldProps={{ filterOption: false }}
         placeholder="请选择中转港"
       />
-      <FormCell span={2}>
-        <ProFormSearchableSelect
-          name="originLocationId"
-          label="起运港"
-          options={options}
-          disabled={readonly || undefined}
-          request={
-            readonly
-              ? undefined
-              : async ({ keyWords }) => searchLocations(keyWords)
-          }
-          fieldProps={{ filterOption: false }}
-          placeholder="请选择起运港或地点"
-        />
-      </FormCell>
-      <FormCell span={2}>
-        <ProFormSearchableSelect
-          name="dischargeLocationId"
-          label="卸货港"
-          options={options}
-          disabled={readonly || undefined}
-          request={
-            readonly
-              ? undefined
-              : async ({ keyWords }) => searchLocations(keyWords)
-          }
-          fieldProps={{
-            filterOption: false,
-            onChange: (value, option) => {
-              const selected = Array.isArray(option) ? option[0] : option;
-              form.setFieldValue(
-                'seaDischargePortOption',
-                value && selected?.label
-                  ? { value, label: String(selected.label) }
-                  : undefined,
-              );
-            },
-          }}
-          placeholder="请选择卸货港或地点"
-        />
-      </FormCell>
+      <ProFormSearchableSelect
+        name="dischargeLocationId"
+        label="卸货港"
+        options={options}
+        disabled={readonly || undefined}
+        request={
+          readonly
+            ? undefined
+            : async ({ keyWords }) => searchLocations(keyWords)
+        }
+        fieldProps={{
+          filterOption: false,
+          onChange: (value, option) => {
+            const selected = Array.isArray(option) ? option[0] : option;
+            form.setFieldValue(
+              'seaDischargePortOption',
+              value && selected?.label
+                ? { value, label: String(selected.label) }
+                : undefined,
+            );
+          },
+        }}
+        placeholder="请选择卸货港或地点"
+      />
     </>
   );
 }
-
-/** 与表单标签同字号同色的区块标签，用于非 Form.Item 的展示区。 */
-const FIELD_LABEL_STYLE: React.CSSProperties = {
-  fontSize: 13,
-  fontWeight: 500,
-  color: '#334155',
-  lineHeight: '22px',
-  marginBottom: 4,
-};
 
 export function getSeaTransportFields(props: TemplateProps) {
   const { locationOptions, searchLocations, containerSpecOptions, isDetail } =
     props;
   return {
-    containers: (
-      <FormRow cols={2}>
-        <SeaContainerPlanFields options={containerSpecOptions} />
-        <div>
-          <div style={FIELD_LABEL_STYLE}>实际装箱</div>
-          {props.isDetail ? (
-            (props.actualContainers ?? (
-              <Typography.Paragraph type="secondary">
-                实际箱资料暂不可用
-              </Typography.Paragraph>
-            ))
-          ) : (
-            <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>
-              保存订单后，可在此维护实际箱型、箱号、封号及件重尺。计划箱量与实际装箱分别维护。
-            </Typography.Paragraph>
-          )}
-        </div>
-      </FormRow>
-    ),
+    containers: <SeaContainerPlanFields options={containerSpecOptions} />,
+    actualContainers:
+      isDetail &&
+      (props.actualContainers ?? (
+        <Typography.Text type="secondary">实际箱资料暂不可用</Typography.Text>
+      )),
     master: (
       <SeaMasterBillFields
         businessType={props.businessType}

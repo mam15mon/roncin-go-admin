@@ -20,6 +20,7 @@ import dayjs from 'dayjs';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAccess } from '@/app/access';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
+import { FormCell, FormRow, HintTip } from '@/components/ui';
 import {
   OrderBusinessType,
   OrderReleasePodStatus,
@@ -40,14 +41,6 @@ import { seaBillContentFormValues } from '../../../sea-document-form';
 import { onSeaFormErrorReveal } from '../../sea-form-error-reveal';
 import type { TemplateProps, TemplateSection } from '../../types';
 import { TemplateFieldGroup } from '../FieldGroup';
-import SeaDocumentHistoryActions from './SeaDocumentHistoryActions';
-import SeaExternalConfirmationFields, {
-  buildSeaExternalConfirmation,
-} from './SeaExternalConfirmationFields';
-
-const { Text } = Typography;
-
-import { HintTip } from '@/components/ui';
 import {
   HouseBillIdentityFields,
   houseBillStatusPresentation,
@@ -60,6 +53,10 @@ import {
   type ModeChangeFormValues,
   ModeChangePreviewResult,
 } from './SeaCreateDocumentModeField';
+import SeaDocumentHistoryActions from './SeaDocumentHistoryActions';
+import SeaExternalConfirmationFields, {
+  buildSeaExternalConfirmation,
+} from './SeaExternalConfirmationFields';
 
 export {
   HouseBillIdentityFields,
@@ -69,6 +66,9 @@ export { SeaBillContentFormFields } from './SeaBillContentFormFields';
 export { SeaCreateDocumentModeField } from './SeaCreateDocumentModeField';
 // 迁出后的公共面保持原导入路径稳定。
 export * from './seaDocumentSectionConstants';
+
+const { Text } = Typography;
+const DENSE_ROW = { rowGap: 4 } as const;
 
 const useDocumentTabsStyles = createStyles(({ css }) => ({
   tabs: css`
@@ -572,43 +572,45 @@ export function SeaDocumentSectionComponent({
     children: (
       <div>
         {isDetail && mblDetail ? (
-          <Row gutter={[16, 8]} style={{ marginBottom: 16 }}>
-            <Col xs={24} md={8}>
+          <FormRow cols={4} style={{ ...DENSE_ROW, marginBottom: 16 }}>
+            <div>
               <Text type="secondary">主单号：</Text>
               <Text strong>{mblDetail.masterNo}</Text>
-            </Col>
-            <Col xs={24} md={8}>
+            </div>
+            <div>
               <Text type="secondary">共享订单数：</Text>
               <Tag color="blue">{mblDetail.memberCount ?? 1} 票</Tag>
-            </Col>
-            <Col xs={24} md={8}>
+            </div>
+            <div>
               <Text type="secondary">主单版本：</Text>
               <Tag>v{mblDetail.version}</Tag>
-            </Col>
-            <Col span={24} style={{ textAlign: 'right' }}>
-              <SeaDocumentHistoryActions
-                businessType={businessType}
-                orderId={orderId}
-                orderVersion={String(orderVersion ?? '')}
-                documentType={SeaDocumentType.SEA_DOCUMENT_TYPE_MASTER_BILL}
-                documentId={mblDetail.id ?? ''}
-                documentNo={mblDetail.masterNo ?? ''}
-                documentVersion={String(mblDetail.version ?? '')}
-                currentVersionId={mblDetail.currentVersionId}
-                documentStatus={mblDetail.status}
-                getAmendmentInput={() => ({
-                  masterBillContent: (form.getFieldValue(
-                    'seaMasterBillContent',
-                  ) ?? {}) as API.SeaBillContent,
-                })}
-                disabled={disabled}
-                onSuccess={async () => {
-                  await onOrderDataChanged?.('master');
-                  await loadOrderDocuments();
-                }}
-              />
-            </Col>
-          </Row>
+            </div>
+            <FormCell span="full">
+              <div style={{ textAlign: 'right' }}>
+                <SeaDocumentHistoryActions
+                  businessType={businessType}
+                  orderId={orderId}
+                  orderVersion={String(orderVersion ?? '')}
+                  documentType={SeaDocumentType.SEA_DOCUMENT_TYPE_MASTER_BILL}
+                  documentId={mblDetail.id ?? ''}
+                  documentNo={mblDetail.masterNo ?? ''}
+                  documentVersion={String(mblDetail.version ?? '')}
+                  currentVersionId={mblDetail.currentVersionId}
+                  documentStatus={mblDetail.status}
+                  getAmendmentInput={() => ({
+                    masterBillContent: (form.getFieldValue(
+                      'seaMasterBillContent',
+                    ) ?? {}) as API.SeaBillContent,
+                  })}
+                  disabled={disabled}
+                  onSuccess={async () => {
+                    await onOrderDataChanged?.('master');
+                    await loadOrderDocuments();
+                  }}
+                />
+              </div>
+            </FormCell>
+          </FormRow>
         ) : null}
         {creatingWithSharedMasterBill ? (
           <Typography.Text type="secondary">
@@ -693,23 +695,25 @@ export function SeaDocumentSectionComponent({
             </Col>
           </Row>
         ) : null}
-        <Typography.Text
-          type="secondary"
-          style={{ display: 'block', marginBottom: 12 }}
-        >
-          {isDetail
-            ? '分单号、签发主体与分单正文将随整页保存一起提交。'
-            : '分单号请在上方主单号旁填写；此处维护签发主体与分单内容。'}
-        </Typography.Text>
         <HouseBillIdentityFields
           fieldKey="seaHouseBill"
           showHouseNo={false}
           disabled={disabled || isTerminalHouseBill(houseBill?.status)}
         />
         <div style={{ marginTop: 12 }}>
-          <Text strong style={{ display: 'block', marginBottom: 8 }}>
-            提单正文内容
-          </Text>
+          <div
+            style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}
+          >
+            <Text strong>提单正文内容</Text>
+            <HintTip
+              label="提单正文填写说明"
+              content={
+                isDetail
+                  ? '分单号、签发主体与分单正文将随整页保存一起提交。'
+                  : '分单号请在上方主单号旁填写；此处维护签发主体与分单内容。'
+              }
+            />
+          </div>
           <SeaBillContentFormFields
             namePathPrefix={['seaHouseBill', 'content']}
             disabled={disabled || isTerminalHouseBill(houseBill?.status)}

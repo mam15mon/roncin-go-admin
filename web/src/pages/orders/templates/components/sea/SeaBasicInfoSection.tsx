@@ -208,8 +208,7 @@ export function SeaDangerousGoodsFields({
     >
       <div className="reveal-clip">
         <div className="dangerous-goods-content">
-          {/* 与货物卡 6 列底栅格对齐，危险品字段各占 1 列。 */}
-          <FormRow cols={6} style={{ rowGap: 4 }}>
+          <FormRow cols={4} style={{ rowGap: 4 }}>
             <div>
               <Form.Item
                 label="UN NO."
@@ -665,7 +664,7 @@ export function getSeaBaseInfoFields(props: TemplateProps) {
       </>
     ),
     shipmentOptions: (
-      <FormCell span={2}>
+      <FormCell span={1}>
         <TemplateControlGroup title="托运类型">
           <ProFormRadio.Group
             name="shipmentType"
@@ -735,7 +734,7 @@ export function getSeaBaseInfoFields(props: TemplateProps) {
     ),
     agents: (
       <>
-        <FormCell span={2}>
+        <FormCell span={1}>
           <PartnerQuickAddSelect
             name="bookingAgentId"
             displayName="订舱代理"
@@ -745,7 +744,7 @@ export function getSeaBaseInfoFields(props: TemplateProps) {
             disabled={props.readonly}
           />
         </FormCell>
-        <FormCell span={2}>
+        <FormCell span={1}>
           <PartnerQuickAddSelect
             name="foreignAgentId"
             displayName="国外代理"
@@ -816,7 +815,6 @@ export function getSeaBaseInfoFields(props: TemplateProps) {
         />
       </Form.Item>
     ),
-    // 接单/货好时间与委托件重尺同行，工厂与货值、保费同行（均落入 6 列网格）。
     commercial: (
       <>
         <ProFormDateTimePicker
@@ -832,15 +830,13 @@ export function getSeaBaseInfoFields(props: TemplateProps) {
       </>
     ),
     factory: (
-      <FormCell span={2}>
-        <Form.Item label="工厂" name="factoryName">
-          <TooltipInput
-            placeholder="请输入工厂"
-            maxLength={200}
-            disabled={props.readonly}
-          />
-        </Form.Item>
-      </FormCell>
+      <Form.Item label="工厂" name="factoryName">
+        <TooltipInput
+          placeholder="请输入工厂"
+          maxLength={200}
+          disabled={props.readonly}
+        />
+      </Form.Item>
     ),
   };
 }

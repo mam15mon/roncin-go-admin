@@ -118,7 +118,7 @@ export function buildSeaPersonnelSection(props: TemplateProps) {
     key: 'internalPersonnel',
     title: '内部人员',
     content: (
-      <FormRow cols={4}>
+      <FormRow cols={4} style={{ rowGap: 4 }}>
         <PersonnelAssignmentFields
           label="创建人员"
           userField="creatorUserId"

@@ -119,9 +119,10 @@ describe('海运单证统一保存呈现', () => {
       );
     });
     fireEvent.click(screen.getByRole('tab', { name: /分单 \(HBL\)/ }));
-    expect(
-      screen.getByText('分单号、签发主体与分单正文将随整页保存一起提交。'),
-    ).toBeVisible();
+    const saveHint = '分单号、签发主体与分单正文将随整页保存一起提交。';
+    expect(screen.queryByText(saveHint)).toBeNull();
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '提单正文填写说明' }));
+    await waitFor(() => expect(screen.getByText(saveHint)).toBeVisible());
     expect(screen.queryByRole('button', { name: /保存分单/ })).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: /主单 \(MBL\)/ }));
     expect(screen.queryByRole('button', { name: /保存主单内容/ })).toBeNull();

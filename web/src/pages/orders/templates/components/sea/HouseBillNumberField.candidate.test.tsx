@@ -62,8 +62,16 @@ describe('新建订单分单号可见核对反馈', () => {
     const { form } = setup({
       shippingLineId: undefined,
       seaMasterBillMasterNo: undefined,
+      seaHouseBill: {},
       // 恢复的草稿不能把旧核对结果冒充本次查询成功。
       seaHouseNumberCheck: { identity: 'carrier-1:MBL123', status: 'checked' },
+    });
+    expect(screen.queryByText('请输入分单号后核对')).toBeNull();
+    expect(screen.queryByText(/待选择船公司和填写主单号/)).toBeNull();
+    expect(screen.queryByLabelText(loadingLabel)).toBeNull();
+    expect(screen.queryByLabelText(successLabel)).toBeNull();
+    fireEvent.change(screen.getByPlaceholderText('请输入分单号'), {
+      target: { value: 'HBL-NEW' },
     });
     expect(
       await screen.findByText('待选择船公司和填写主单号后核对分单号'),

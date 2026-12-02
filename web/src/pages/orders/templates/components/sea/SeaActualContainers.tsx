@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Space, Typography } from 'antd';
+import { Button, Space, Typography } from 'antd';
 import { useRef } from 'react';
+import { HintTip } from '@/components/ui';
 import { ShipmentType } from '@/enums.generated';
 import { orderContainerServiceListContainers } from '@/services/roncin/orderContainerService';
 import { trimDecimal } from '@/utils/format';
@@ -54,12 +55,6 @@ export function SeaActualContainers({
     },
     meta: { silent: true },
   });
-  if (!canRead)
-    return (
-      <Typography.Paragraph type="secondary">
-        暂无实际箱查看权限，请联系管理员。
-      </Typography.Paragraph>
-    );
   const rows = query.data;
   const summary = rows?.reduce(
     (total, row) => ({
@@ -77,79 +72,103 @@ export function SeaActualContainers({
     value: String(option.value),
   }));
   return (
-    <div style={{ display: 'grid', gap: 8 }}>
-      <Typography.Text type="secondary">
-        普通独占箱用于本票整箱；跨订单共箱请进入共享箱工作台。
-      </Typography.Text>
-      {query.isError ? (
-        <Alert
-          type="error"
-          showIcon
-          title="实际箱摘要加载失败"
-          action={
-            <Button
-              // 查询重试不写业务数据，审核锁仍允许读取。
-              disabled={false}
-              size="small"
-              onClick={() => void query.refetch()}
-            >
-              重试
-            </Button>
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '4px 12px',
+        padding: '8px 12px',
+        border: '1px solid #e2e8f0',
+        borderRadius: 6,
+        backgroundColor: '#fafafa',
+      }}
+    >
+      <Typography.Text strong style={{ whiteSpace: 'nowrap' }}>
+        实际装箱
+        <HintTip
+          label="实际装箱说明"
+          content={
+            <>
+              <div>普通独占箱用于本票整箱；跨订单共箱请进入共享箱工作台。</div>
+              {!supportsExclusive && (
+                <div>
+                  普通独占箱仅支持整箱订单；拼箱请使用跨订单共享箱，散杂货不维护集装箱。
+                </div>
+              )}
+              <div>共享箱单独维护，不计入以上独占箱摘要。</div>
+              {businessWritesDisabled && businessWriteBlockedReason && (
+                <div>{businessWriteBlockedReason}</div>
+              )}
+            </>
           }
         />
-      ) : query.isPending ? (
-        <Typography.Text type="secondary">正在读取实际箱…</Typography.Text>
-      ) : summary ? (
-        <Typography.Text>
-          独占箱 {rows?.length} 箱 · {summary.packages} 件 ·{' '}
-          {trimDecimal(summary.weight)} KG · {trimDecimal(summary.volume)} CBM
-        </Typography.Text>
-      ) : null}
-      {!supportsExclusive ? (
-        <Typography.Text type="secondary">
-          普通独占箱仅支持整箱订单；拼箱请使用跨订单共享箱，散杂货不维护集装箱。
-        </Typography.Text>
-      ) : null}
-      <Space wrap>
-        <Button
-          // 只打开查看入口；箱写入能力由集装箱弹窗权限独立约束。
-          disabled={false}
-          onClick={() => containerModalRef.current?.open(order)}
-        >
-          普通实际箱
-        </Button>
-        <Button
-          disabled={
-            !order.seaMasterBill?.transportExecutionId ||
-            order.shipmentType === ShipmentType.SHIPMENT_TYPE_BREAK_BULK
-          }
-          onClick={onOpenShared}
-        >
-          跨订单共享箱
-        </Button>
-      </Space>
-      <Typography.Text type="secondary">
-        共享箱单独维护，不计入以上独占箱摘要。
       </Typography.Text>
-      {businessWritesDisabled && businessWriteBlockedReason ? (
+      {!canRead ? (
         <Typography.Text type="secondary">
-          {businessWriteBlockedReason}
+          暂无实际箱查看权限，请联系管理员。
         </Typography.Text>
-      ) : null}
-      <ContainerModal
-        ref={containerModalRef}
-        canCreate={writable && canOrder('container.create')}
-        canUpdate={writable && canOrder('container.update')}
-        canRemove={writable && canOrder('container.delete')}
-        containerSpecOptions={specs}
-        containerSpecMap={Object.fromEntries(
-          specs.map((option) => [option.value, option.label]),
-        )}
-        hideSharedEntry
-        onChanged={() => {
-          void client.invalidateQueries({ queryKey });
-        }}
-      />
+      ) : (
+        <>
+          {query.isError ? (
+            <Space>
+              <Typography.Text type="danger" role="alert">
+                实际箱摘要加载失败
+              </Typography.Text>
+              <Button
+                // 查询重试不写业务数据，审核锁仍允许读取。
+                disabled={false}
+                size="small"
+                onClick={() => void query.refetch()}
+              >
+                重试
+              </Button>
+            </Space>
+          ) : query.isPending ? (
+            <Typography.Text type="secondary">正在读取实际箱…</Typography.Text>
+          ) : summary ? (
+            <Typography.Text>
+              独占箱 {rows?.length} 箱 · {summary.packages} 件 ·{' '}
+              {trimDecimal(summary.weight)} KG · {trimDecimal(summary.volume)}{' '}
+              CBM
+            </Typography.Text>
+          ) : null}
+          <Space wrap style={{ marginInlineStart: 'auto' }}>
+            <Button
+              // 只打开查看入口；箱写入能力由集装箱弹窗权限独立约束。
+              disabled={false}
+              size="small"
+              onClick={() => containerModalRef.current?.open(order)}
+            >
+              普通实际箱
+            </Button>
+            <Button
+              disabled={
+                !order.seaMasterBill?.transportExecutionId ||
+                order.shipmentType === ShipmentType.SHIPMENT_TYPE_BREAK_BULK
+              }
+              size="small"
+              onClick={onOpenShared}
+            >
+              跨订单共享箱
+            </Button>
+          </Space>
+          <ContainerModal
+            ref={containerModalRef}
+            canCreate={writable && canOrder('container.create')}
+            canUpdate={writable && canOrder('container.update')}
+            canRemove={writable && canOrder('container.delete')}
+            containerSpecOptions={specs}
+            containerSpecMap={Object.fromEntries(
+              specs.map((option) => [option.value, option.label]),
+            )}
+            hideSharedEntry
+            onChanged={() => {
+              void client.invalidateQueries({ queryKey });
+            }}
+          />
+        </>
+      )}
     </div>
   );
 }
