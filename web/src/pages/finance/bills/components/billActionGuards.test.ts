@@ -24,7 +24,10 @@ describe('billActionGuards', () => {
   it('批量开票校验同公司/同方向/同结算单位/同币种及可登记状态', () => {
     expect(canRegisterInvoiceForBills([], 'org-a').ok).toBe(false);
     expect(
-      canRegisterInvoiceForBills([{ ...baseBill, organizationId: 'org-b' }], 'org-a'),
+      canRegisterInvoiceForBills(
+        [{ ...baseBill, organizationId: 'org-b' }],
+        'org-a',
+      ),
     ).toEqual({
       ok: false,
       reason: '所选账单不属于当前公司，不能登记发票',

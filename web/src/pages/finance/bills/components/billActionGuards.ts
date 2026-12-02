@@ -13,8 +13,10 @@ function hasSameValue(values: (string | undefined)[]): string | undefined {
 
 function isInvoiceReadyForVerification(progress?: number): boolean {
   return (
-    progress === FinanceBillInvoiceProgress.FINANCE_BILL_INVOICE_PROGRESS_PARTIAL ||
-    progress === FinanceBillInvoiceProgress.FINANCE_BILL_INVOICE_PROGRESS_FULL ||
+    progress ===
+      FinanceBillInvoiceProgress.FINANCE_BILL_INVOICE_PROGRESS_PARTIAL ||
+    progress ===
+      FinanceBillInvoiceProgress.FINANCE_BILL_INVOICE_PROGRESS_FULL ||
     progress ===
       FinanceBillInvoiceProgress.FINANCE_BILL_INVOICE_PROGRESS_NOT_REQUIRED
   );
@@ -117,12 +119,12 @@ export function canVerifyBills(
   if (!currency) {
     return { ok: false, reason: '批量核销只能选择同一币种的账单' };
   }
-  if (
-    bills.some((bill) => new Decimal(bill.unverifiedAmount || 0).lte(0))
-  ) {
+  if (bills.some((bill) => new Decimal(bill.unverifiedAmount || 0).lte(0))) {
     return { ok: false, reason: '所选账单已无待结算余额' };
   }
-  if (bills.some((bill) => !isInvoiceReadyForVerification(bill.invoiceProgress))) {
+  if (
+    bills.some((bill) => !isInvoiceReadyForVerification(bill.invoiceProgress))
+  ) {
     return {
       ok: false,
       reason: '所选账单尚未登记发票或免票，请先开票或标记无需发票后再核销',
