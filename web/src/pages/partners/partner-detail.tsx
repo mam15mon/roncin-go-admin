@@ -2,7 +2,17 @@ import { CheckCircleOutlined } from '@ant-design/icons';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { PageContainer, ProForm } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, App, Button, Result, Space, Spin, Tag, Typography } from 'antd';
+import {
+  Alert,
+  App,
+  Button,
+  Form,
+  Result,
+  Space,
+  Spin,
+  Tag,
+  Typography,
+} from 'antd';
 import React, {
   useEffect,
   useLayoutEffect,
@@ -647,12 +657,14 @@ export default function PartnerDetailPage() {
       };
 
       const assignments: API.PartnerAssignmentInput[] = [];
-      const seenMembers = new Set<string>();
+      const seenAssignments = new Set<string>();
 
       const addAssignment = (role: number, userField: string) => {
         const userId = values[userField];
-        if (userId && !seenMembers.has(userId)) {
-          seenMembers.add(userId);
+        if (!userId) return;
+        const key = `${role}:${userId}`;
+        if (!seenAssignments.has(key)) {
+          seenAssignments.add(key);
           assignments.push({ role, userId });
         }
       };
@@ -983,6 +995,8 @@ export default function PartnerDetailPage() {
             transition: 'padding-right 0.25s ease',
           }}
         >
+          {/* 注册档案身份，供人员必填规则监听。 */}
+          <Form.Item name="roleTypes" noStyle />
           {/* Section 1: 基础信息 */}
           <BasicInfoSection
             collapsed={!activeCollapseKeys.includes('basic')}

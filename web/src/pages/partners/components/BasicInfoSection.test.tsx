@@ -1,6 +1,7 @@
 import { ProForm } from '@ant-design/pro-components';
 import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { ConfigProvider, Form } from 'antd';
 import { describe, expect, it, vi } from 'vitest';
 import { PartnerRoleType } from '@/enums.generated';
 import BasicInfoSection from './BasicInfoSection';
@@ -15,36 +16,16 @@ const baseProps = {
   collapsed: false,
   onCollapseChange: vi.fn(),
   roleLabel: '客户',
-  userSelectOptions: [
-    { label: '张三', value: 'user-a' },
-    { label: '李四', value: 'user-b' },
-    { label: '王五', value: 'user-c' },
-  ],
+  userSelectOptions: [{ label: '张三', value: 'user-a' }],
   aliases: [],
   onTianyanchaVerify: vi.fn(),
 };
 
 const COMMISSION_STAFF_LABELS = ['操作人员', '业务人员', '客服人员'] as const;
 
-/** 打开指定下拉并点击候选项；过滤掉已关闭下拉残留的隐藏 DOM（antd 关闭后选项仍挂载）。 */
 async function pickSelectOption(combobox: Element, name: string) {
   fireEvent.mouseDown(combobox);
-  const option = await waitFor(() => {
-    const candidates = screen.getAllByText(name).filter((element) => {
-      const dropdown = element.closest('.ant-select-dropdown');
-      return (
-        dropdown !== null &&
-        !dropdown.className.includes('-hidden') &&
-        !dropdown.className.includes('ant-slide-up-leave')
-      );
-    });
-    if (candidates.length === 0) {
-      throw new Error(`选项 ${name} 尚未出现在打开的下拉中`);
-    }
-    return candidates[0];
-  });
-  fireEvent.click(option);
-  // 等待下拉确认关闭（离开动画类已生效），下一次挑选才不会被残留 DOM 干扰。
+  fireEvent.click(await screen.findByRole('option', { name }));
   await waitFor(() =>
     expect(combobox).toHaveAttribute('aria-expanded', 'false'),
   );
@@ -56,22 +37,25 @@ function Host({
   onFinish,
 }: {
   roleType: number;
-  roleTypes: number[];
+  roleTypes?: number[];
   onFinish: (values: unknown) => void;
 }) {
   return (
-    <ProForm
-      layout="horizontal"
-      submitter={false}
-      onFinish={onFinish}
-      initialValues={{
-        legalName: '测试客户有限公司',
-        roleTypes,
-      }}
-    >
-      <BasicInfoSection {...baseProps} roleType={roleType} />
-      <button type="submit">提交</button>
-    </ProForm>
+    <ConfigProvider theme={{ token: { motion: false } }} virtual={false}>
+      <ProForm
+        layout="horizontal"
+        submitter={false}
+        onFinish={onFinish}
+        initialValues={{
+          legalName: '测试客户有限公司',
+          roleTypes,
+        }}
+      >
+        <Form.Item name="roleTypes" noStyle />
+        <BasicInfoSection {...baseProps} roleType={roleType} />
+        <button type="submit">提交</button>
+      </ProForm>
+    </ConfigProvider>
   );
 }
 
@@ -88,57 +72,53 @@ function expectCommissionStaffRequired(required: boolean) {
 }
 
 describe('BasicInfoSection 责任人员分配矩阵', () => {
-  it('客户档案三岗选填：不显示必填星号，空岗可直接提交', async () => {
+  const customerRole = PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER;
+  const supplierRole = PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER;
+  const foreignAgentRole = PartnerRoleType.PARTNER_ROLE_TYPE_FOREIGN_AGENT;
+
+  it.each([
+    ['客户视图', customerRole, undefined],
+    ['供应商视图打开兼客户档案', supplierRole, [supplierRole, customerRole]],
+    [
+      '国外代理视图打开兼客户档案',
+      foreignAgentRole,
+      [foreignAgentRole, customerRole],
+    ],
+  ])('%s的三岗必填，同一人补全三岗后可提交', async (_, roleType, roleTypes) => {
     const onFinish = vi.fn();
     renderWithClient(
-      <Host
-        roleType={PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER}
-        roleTypes={[PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER]}
-        onFinish={onFinish}
-      />,
+      <Host roleType={roleType} roleTypes={roleTypes} onFinish={onFinish} />,
     );
 
-    expectCommissionStaffRequired(false);
+    expectCommissionStaffRequired(true);
+    const submit = screen.getByRole('button', { name: '提交' });
+    fireEvent.click(submit);
+    for (const label of COMMISSION_STAFF_LABELS) {
+      expect(await screen.findByText(`请选择${label}`)).toBeVisible();
+    }
+    expect(onFinish).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: '提交' }));
+    for (const label of COMMISSION_STAFF_LABELS) {
+      await pickSelectOption(screen.getByLabelText(label), '张三');
+    }
+    fireEvent.click(submit);
     await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
     expect(onFinish).toHaveBeenCalledWith(
-      expect.objectContaining({ legalName: '测试客户有限公司' }),
+      expect.objectContaining({
+        assignOperatorUser: 'user-a',
+        assignSalesUser: 'user-a',
+        assignServiceUser: 'user-a',
+      }),
     );
-    expect(screen.queryByText('请选择业务人员')).not.toBeInTheDocument();
-    expect(screen.queryByText('请选择操作人员')).not.toBeInTheDocument();
-    expect(screen.queryByText('请选择客服人员')).not.toBeInTheDocument();
   });
 
-  it('客户档案补全三名责任人员后可提交', async () => {
+  it.each([
+    ['纯供应商', supplierRole],
+    ['纯国外代理', foreignAgentRole],
+  ])('%s档案的三岗选填，空岗可提交', async (_, roleType) => {
     const onFinish = vi.fn();
     renderWithClient(
-      <Host
-        roleType={PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER}
-        roleTypes={[PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER]}
-        onFinish={onFinish}
-      />,
-    );
-
-    const fillStaff = async (label: string, name: string) => {
-      await pickSelectOption(screen.getByLabelText(label), name);
-    };
-    await fillStaff('业务人员', '张三');
-    await fillStaff('操作人员', '李四');
-    await fillStaff('客服人员', '王五');
-
-    fireEvent.click(screen.getByRole('button', { name: '提交' }));
-    await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
-  });
-
-  it('供应商档案不要求提成责任人员', async () => {
-    const onFinish = vi.fn();
-    renderWithClient(
-      <Host
-        roleType={PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER}
-        roleTypes={[PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER]}
-        onFinish={onFinish}
-      />,
+      <Host roleType={roleType} roleTypes={[roleType]} onFinish={onFinish} />,
     );
 
     expectCommissionStaffRequired(false);

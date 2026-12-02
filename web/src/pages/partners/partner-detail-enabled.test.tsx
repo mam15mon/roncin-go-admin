@@ -1,14 +1,16 @@
 import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { App } from 'antd';
+import { App, ConfigProvider } from 'antd';
 import type { ReactNode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { PartnerRoleType } from '@/enums.generated';
+import { isTabDirty } from '@/components/layout/tabCloseGuard';
+import { PartnerAssignmentRole, PartnerRoleType } from '@/enums.generated';
 import { history } from '@/router/history';
 import { masterDataServiceListAdministrativeRegions } from '@/services/roncin/masterDataService';
 import {
   partnerServiceCreatePartner,
   partnerServiceGetPartner,
+  partnerServiceListPartnerAssignmentOptions,
   partnerServiceUpdatePartner,
 } from '@/services/roncin/partnerService';
 import PartnerDetailPage from './partner-detail';
@@ -18,6 +20,12 @@ const state = vi.hoisted(() => ({
   pathname: '/partners/customers/create',
 }));
 const ID = '11111111-1111-4111-8111-111111111111';
+const STAFF_ID = '22222222-2222-4222-8222-222222222222';
+const customerStaffAssignments = [
+  PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_OPERATOR,
+  PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_SALES,
+  PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_CUSTOMER_SERVICE,
+].map((role) => ({ role, userId: STAFF_ID }));
 const casualPartnerViews = [
   {
     view: 'suppliers',
@@ -98,9 +106,11 @@ function renderPage(edit = false, view = 'customers') {
   state.id = edit ? ID : 'create';
   state.pathname = `/partners/${view}/${state.id}`;
   return renderWithClient(
-    <App>
-      <PartnerDetailPage />
-    </App>,
+    <ConfigProvider theme={{ token: { motion: false } }} virtual={false}>
+      <App>
+        <PartnerDetailPage />
+      </App>
+    </ConfigProvider>,
   );
 }
 async function save(title = '客户') {
@@ -119,6 +129,9 @@ beforeEach(() => {
     .mockResolvedValue({
       data: { id: ID, legalName: '原名称', organizationId: 'org' },
     });
+  vi.mocked(partnerServiceListPartnerAssignmentOptions).mockResolvedValue({
+    data: [],
+  });
   vi.mocked(partnerServiceCreatePartner).mockReset();
   vi.mocked(partnerServiceUpdatePartner).mockReset();
 });
@@ -130,6 +143,7 @@ it.each([undefined, false, true])(
         id: ID,
         legalName: '状态回归',
         organizationId: 'org',
+        assignments: customerStaffAssignments,
         ...(enabled === undefined ? {} : { enabled }),
       },
     });
@@ -231,7 +245,11 @@ it.each(casualPartnerViews)(
   },
 );
 
-it('国外代理编辑多角色客商时省略未展示的共享资料', async () => {
+it('从国外代理入口编辑兼客户档案时保留同人三岗、合并重复联系人并省略未展示的资料', async () => {
+  const contact = {
+    role: PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_INTERNAL_CONTACT,
+    userId: STAFF_ID,
+  };
   vi.mocked(partnerServiceGetPartner).mockResolvedValue({
     data: {
       id: ID,
@@ -246,6 +264,7 @@ it('国外代理编辑多角色客商时省略未展示的共享资料', async (
         { type: 2, enabled: true },
         { type: 3, enabled: true },
       ],
+      assignments: [...customerStaffAssignments, contact],
       profile: {
         nameEn: 'Original',
         addressEn: 'Original address',
@@ -253,12 +272,23 @@ it('国外代理编辑多角色客商时省略未展示的共享资料', async (
       },
     },
   });
+  vi.mocked(partnerServiceListPartnerAssignmentOptions).mockResolvedValue({
+    data: [{ userId: STAFF_ID, displayName: '张三' }],
+  });
   vi.mocked(partnerServiceUpdatePartner).mockResolvedValue({
     data: { id: ID },
   });
   renderPage(true, 'foreign-agents');
   const name = await screen.findByLabelText('公司抬头 (英文)');
   await waitFor(() => expect(name).toHaveValue('原公司抬头'));
+  for (const label of ['操作人员', '业务人员', '客服人员']) {
+    expect(screen.getByRole('combobox', { name: label })).toBeRequired();
+  }
+  const secondContact = screen.getByRole('combobox', { name: '关联人员2' });
+  expect(isTabDirty('/partners/foreign-agents')).toBe(false);
+  fireEvent.mouseDown(secondContact);
+  fireEvent.click(await screen.findByRole('option', { name: '张三' }));
+  expect(isTabDirty('/partners/foreign-agents')).toBe(true);
   fireEvent.change(name, { target: { value: 'Updated' } });
   await save('国外代理');
   await waitFor(() =>
@@ -267,7 +297,11 @@ it('国外代理编辑多角色客商时省略未展示的共享资料', async (
   const payload = JSON.parse(
     JSON.stringify(vi.mocked(partnerServiceUpdatePartner).mock.calls[0][1]),
   );
-  expect(payload).toMatchObject({ legalName: 'Updated', isCasual: true });
+  expect(payload).toMatchObject({
+    legalName: 'Updated',
+    isCasual: true,
+    assignments: [...customerStaffAssignments, contact],
+  });
   for (const field of [
     'unifiedSocialCreditCode',
     'registeredAddress',
@@ -308,6 +342,7 @@ it('回显天津直辖区后重新选择和平区，将区县编码保存为 dis
     data: {
       id: ID,
       legalName: '天津客户',
+      assignments: customerStaffAssignments,
       profile: { provinceCode, districtCode: '120102000000' },
     },
   });

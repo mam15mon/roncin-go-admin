@@ -118,6 +118,15 @@ export default function BasicInfoSection({
   onTianyanchaVerify,
   creatorMeta,
 }: BasicInfoSectionProps) {
+  const form = Form.useFormInstance();
+  const watchedRoleTypes = Form.useWatch<number[]>('roleTypes', form);
+  const requiresCustomerStaff = (
+    watchedRoleTypes ?? (roleType != null ? [roleType] : [])
+  ).includes(PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER);
+  const customerStaffRule = (label: string) =>
+    requiresCustomerStaff
+      ? [{ required: true, message: `请选择${label}` }]
+      : [];
   const isForeignAgent =
     roleType === PartnerRoleType.PARTNER_ROLE_TYPE_FOREIGN_AGENT ||
     roleLabel === '国外代理';
@@ -397,8 +406,7 @@ export default function BasicInfoSection({
 
         <Divider style={{ margin: '14px 0' }} />
 
-        {/* 责任人员分配矩阵 (重点降噪：移除创建人员输入项至标题侧元数据展示，去除双列占位下拉框)。
-            提成归属以订单人员为唯一真相，这里的操作/业务/客服仅作为开单带入默认值，选填。 */}
+        {/* 客户档案的操作、业务、客服三岗必填，与开单校验及后端约束一致。纯供应商或国外代理档案三岗选填。 */}
         <div
           style={{
             display: 'flex',
@@ -418,11 +426,11 @@ export default function BasicInfoSection({
         </div>
 
         <Row gutter={[20, 10]}>
-          {/* Slot 1: 操作人员（开单带入默认值，选填） */}
           <Col xs={24} sm={12} lg={6}>
             <Form.Item
               label="操作人员"
               name="assignOperatorUser"
+              rules={customerStaffRule('操作人员')}
               labelCol={primaryLabelCol}
               style={{ marginBottom: 0 }}
             >
@@ -437,11 +445,11 @@ export default function BasicInfoSection({
             </Form.Item>
           </Col>
 
-          {/* Slot 2: 业务人员（开单带入默认值，选填） */}
           <Col xs={24} sm={12} lg={6}>
             <Form.Item
               label="业务人员"
               name="assignSalesUser"
+              rules={customerStaffRule('业务人员')}
               labelCol={labelCol(LABEL_COL_WIDTH.primary)}
               style={{ marginBottom: 0 }}
             >
@@ -456,11 +464,11 @@ export default function BasicInfoSection({
             </Form.Item>
           </Col>
 
-          {/* Slot 3: 客服人员（开单带入默认值，选填） */}
           <Col xs={24} sm={12} lg={6}>
             <Form.Item
               label="客服人员"
               name="assignServiceUser"
+              rules={customerStaffRule('客服人员')}
               labelCol={labelCol(LABEL_COL_WIDTH.primary)}
               style={{ marginBottom: 0 }}
             >
