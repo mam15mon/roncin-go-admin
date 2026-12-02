@@ -168,7 +168,7 @@ describe('AE 新建与详情五卡片合同', () => {
     await flushMountRequests();
   });
 
-  it('订舱卡相邻展示主分单号，单证卡承接分单状态与正文', async () => {
+  it('订舱卡依次展示航空公司、订舱号及主分单号，单证卡承接分单状态与正文', async () => {
     let form!: FormInstance;
     renderWithApp(<SectionCards exposeForm={(value) => (form = value)} />, {
       user,
@@ -180,15 +180,21 @@ describe('AE 新建与详情五卡片合同', () => {
     expect(business).not.toHaveTextContent('本票分运单号');
 
     const booking = screen.getByRole('region', { name: '订舱与运输' });
+    const airline = within(booking).getByText('航空公司', { exact: true });
+    const bookingNo = within(booking).getByRole('textbox', { name: '订舱号' });
     const master = within(booking).getByRole('textbox', {
       name: '主运单号（MAWB）',
     });
     const house = within(booking).getByRole('textbox', {
       name: /^本票分运单号（HAWB）/,
     });
-    expect(
-      master.compareDocumentPosition(house) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    const fields = [airline, bookingNo, master, house];
+    for (const [index, field] of fields.slice(1).entries()) {
+      expect(
+        fields[index].compareDocumentPosition(field) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
     await act(async () => {
       await expect(form.validateFields(['airHouseNo'])).rejects.toMatchObject({
         errorFields: [{ name: ['airHouseNo'], errors: ['请输入本票分运单号'] }],

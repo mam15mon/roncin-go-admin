@@ -1,7 +1,17 @@
 import { DownloadOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
-import { App, Button, Form, Input, Segmented, Tag } from 'antd';
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { App, Button, Form, Input, Segmented, Space, Tag } from 'antd';
+import {
+  type ChangeEvent,
+  type ComponentProps,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { useInitialState } from '@/app/AppProvider';
 import { FormRow } from '@/components/ui';
 import { partnerServiceGetPartner } from '@/services/roncin/partnerService';
@@ -61,6 +71,28 @@ const headingStyle = {
   fontSize: 13,
   fontWeight: 500,
 } as const;
+const quickFillStyle = {
+  cursor: 'pointer',
+  userSelect: 'none',
+  margin: 0,
+  fontSize: 11,
+  padding: '0 4px',
+} as const;
+
+function WaybillTextArea({
+  quickFillRef,
+  onChange,
+  ...props
+}: Omit<ComponentProps<typeof Input.TextArea>, 'onChange'> & {
+  quickFillRef?: Ref<(value: string) => void>;
+  onChange?: (value: ChangeEvent<HTMLTextAreaElement> | string) => void;
+}) {
+  // 快捷填充经 Form.Item 注入的 onChange 提交，复用手工录入的标脏与草稿保存。
+  useImperativeHandle(quickFillRef, () => (value) => onChange?.(value), [
+    onChange,
+  ]);
+  return <Input.TextArea {...props} onChange={onChange} />;
+}
 
 /** 编辑和只读共用字段编排；只读渲染原生受控文本域，不注册父表单字段。 */
 export function AirOrderWaybillLayout({
@@ -69,6 +101,7 @@ export function AirOrderWaybillLayout({
   renderField,
   actions,
   onSameAsConsignee,
+  onSetMarksNo,
 }: {
   content?: API.AirWaybillContent;
   prefix?: Path;
@@ -78,6 +111,8 @@ export function AirOrderWaybillLayout({
   >;
   /** 可编辑时提供，把通知人填为 SAME AS CONSIGNEE。 */
   onSameAsConsignee?: () => void;
+  /** 可编辑时提供，把唛头填为 N/M。 */
+  onSetMarksNo?: () => void;
 }) {
   const uniqueId = useId();
   const [notify, setNotify] = useState<
@@ -120,6 +155,11 @@ export function AirOrderWaybillLayout({
       <div style={headingStyle}>
         <label htmlFor={fieldId(name)}>{headings[name]}</label>
         {name !== 'goodsDescription' && actions?.[name as keyof typeof actions]}
+        {name === 'marks' && onSetMarksNo ? (
+          <Tag style={quickFillStyle} onClick={onSetMarksNo}>
+            + N/M
+          </Tag>
+        ) : null}
       </div>
       {field(name, rows)}
     </div>
@@ -133,6 +173,11 @@ export function AirOrderWaybillLayout({
           <div style={headingStyle}>
             <Segmented
               aria-label="通知人切换"
+              classNames={{
+                root: 'roncin-sea-notify-tabs',
+                label: 'roncin-sea-notify-tab-label',
+                item: 'roncin-sea-notify-tab-item',
+              }}
               size="small"
               value={notify}
               disabled={false}
@@ -141,23 +186,30 @@ export function AirOrderWaybillLayout({
                 { value: 'notifyPartyText', label: '通知人 (Notify Party)' },
                 {
                   value: 'secondNotifyPartyText',
-                  label: content?.secondNotifyPartyText
-                    ? '第二通知人 (Second Notify Party) · 已填写'
-                    : '第二通知人 (Second Notify Party)',
+                  label: (
+                    <Space size={4} className="roncin-sea-notify-tab-content">
+                      <span>第二通知人 (Second Notify Party)</span>
+                      {content?.secondNotifyPartyText ? (
+                        <Tag
+                          color="blue"
+                          variant="filled"
+                          style={{
+                            margin: 0,
+                            fontSize: 10,
+                            lineHeight: '16px',
+                            padding: '0 4px',
+                          }}
+                        >
+                          已填写
+                        </Tag>
+                      ) : null}
+                    </Space>
+                  ),
                 },
               ]}
             />
             {onSameAsConsignee && notify === 'notifyPartyText' ? (
-              <Tag
-                style={{
-                  cursor: 'pointer',
-                  userSelect: 'none',
-                  margin: 0,
-                  fontSize: 11,
-                  padding: '0 4px',
-                }}
-                onClick={onSameAsConsignee}
-              >
+              <Tag style={quickFillStyle} onClick={onSameAsConsignee}>
                 + SAME AS CONSIGNEE
               </Tag>
             ) : null}
@@ -210,6 +262,8 @@ export function AirOrderWaybillFields({
   onImport?: AirDocumentImport;
 }) {
   const form = Form.useFormInstance();
+  const notifyQuickFill = useRef<(value: string) => void>(null);
+  const marksQuickFill = useRef<(value: string) => void>(null);
   const { message, modal } = App.useApp();
   const { initialState } = useInitialState();
   const organizationId = initialState?.currentUser?.currentOrganization?.id;
@@ -365,11 +419,10 @@ export function AirOrderWaybillFields({
       onSameAsConsignee={
         disabled
           ? undefined
-          : () =>
-              form.setFieldValue(
-                [...prefix, 'notifyPartyText'],
-                'SAME AS CONSIGNEE',
-              )
+          : () => notifyQuickFill.current?.('SAME AS CONSIGNEE')
+      }
+      onSetMarksNo={
+        disabled ? undefined : () => marksQuickFill.current?.('N/M')
       }
       content={content}
       prefix={prefix}
@@ -395,8 +448,15 @@ export function AirOrderWaybillFields({
             },
           ]}
         >
-          <Input.TextArea
+          <WaybillTextArea
             id={id}
+            quickFillRef={
+              field === 'notifyPartyText'
+                ? notifyQuickFill
+                : field === 'marks'
+                  ? marksQuickFill
+                  : undefined
+            }
             aria-label={labels[field]}
             placeholder={placeholders[field]}
             disabled={disabled}

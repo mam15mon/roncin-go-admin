@@ -528,6 +528,7 @@ export function AirMasterTransportSection({ props }: { props: TemplateProps }) {
           {commercial.agents}
         </FormRow>
         <FormRow cols={4} style={DENSE_ROW}>
+          {isCreate && route.airline}
           <FormCell span={props.isDetail ? 2 : 1}>
             <ProFormText
               name="bookingNo"
@@ -565,7 +566,6 @@ export function AirMasterTransportSection({ props }: { props: TemplateProps }) {
               />
             )}
           </FormCell>
-          {isCreate && route.airline}
         </FormRow>
         {isCreate && (
           <AirMasterCandidatePanel

@@ -3,6 +3,7 @@ import { renderWithApp } from '@root/tests/renderWithApp';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import { afterEach, describe, expect, it } from 'vitest';
+import { getFormDraft, getFormDraftKey } from '@/components/layout/formDraft';
 import {
   _clearAllTabCloseGuards,
   isTabDirty,
@@ -14,6 +15,7 @@ import { airDocumentImportPatch } from './air-document-import';
 import { AirWaybillFields } from './components/air/AirWaybillFields';
 
 afterEach(() => {
+  sessionStorage.clear();
   _clearAllTabCloseGuards();
 });
 
@@ -63,9 +65,7 @@ describe('航空正文带入与真实订单未保存保护', () => {
       </ConfigProvider>,
     );
     expect(isTabDirty(tabKey)).toBe(false);
-    fireEvent.click(
-      screen.getByText('第二通知人 (Second Notify Party) · 已填写'),
-    );
+    fireEvent.click(screen.getByText('第二通知人 (Second Notify Party)'));
     expect(screen.getByRole('textbox', { name: '第二通知人' })).toHaveValue(
       '原第二通知人',
     );
@@ -85,4 +85,49 @@ describe('航空正文带入与真实订单未保存保护', () => {
     );
     await act(async () => {});
   });
+
+  it.each([
+    ['+ N/M', '唛头', 'marks', 'N/M'],
+    ['+ SAME AS CONSIGNEE', '通知人', 'notifyPartyText', 'SAME AS CONSIGNEE'],
+  ])(
+    '快捷项 %s 首次修改即标脏并保存本票草稿',
+    (shortcut, label, field, value) => {
+      const tabKey = '/orders/air-export/new';
+      const draftScope = 'user:org';
+      const draftKey = getFormDraftKey(tabKey, tabKey, draftScope);
+      renderWithApp(
+        <OrderFormTemplate<CreateOrderFormValues>
+          tabKey={tabKey}
+          draftPathname={tabKey}
+          draftScope={draftScope}
+          submitter={false}
+          showAnchorNav={false}
+          initialValues={{
+            airHouseContent: { consigneeText: '原收货人' },
+          }}
+          sections={[
+            {
+              key: 'airDocuments',
+              title: '单证信息',
+              content: (
+                <AirWaybillFields
+                  prefix={['airHouseContent']}
+                  variant="order"
+                />
+              ),
+            },
+          ]}
+        />,
+      );
+
+      expect(isTabDirty(tabKey, draftScope)).toBe(false);
+      expect(getFormDraft(draftKey)).toBeNull();
+      fireEvent.click(screen.getByText(shortcut));
+      expect(screen.getByRole('textbox', { name: label })).toHaveValue(value);
+      expect(isTabDirty(tabKey, draftScope)).toBe(true);
+      expect(getFormDraft(draftKey)).toMatchObject({
+        airHouseContent: { [field]: value, consigneeText: '原收货人' },
+      });
+    },
+  );
 });

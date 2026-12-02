@@ -38,13 +38,13 @@ describe('航空只读正文布局', () => {
     expect(
       screen.getByRole('textbox', { name: '发货人名称与地址' }),
     ).toHaveAttribute('readonly');
-    fireEvent.click(
-      screen.getByText('第二通知人 (Second Notify Party) · 已填写'),
-    );
+    fireEvent.click(screen.getByText('第二通知人 (Second Notify Party)'));
     expect(screen.getByRole('textbox', { name: '第二通知人' })).toHaveValue(
       '第二通知人内容',
     );
     expect(screen.queryByRole('button', { name: /带入/ })).toBeNull();
+    expect(screen.queryByText('+ N/M')).toBeNull();
+    expect(screen.queryByText('+ SAME AS CONSIGNEE')).toBeNull();
     await act(async () => expect(await form.validateFields()).toEqual({}));
     expect(form.getFieldValue('privateValue')).toBe('本票原稿');
     expect(form.getFieldValue('shipperText')).toBeUndefined();
@@ -57,5 +57,16 @@ describe('航空只读正文布局', () => {
       </ProForm>,
     );
     expect(screen.queryByRole('button', { name: /带入/ })).toBeNull();
+  });
+
+  it('禁用的订单正文隐藏快捷填充', () => {
+    renderWithApp(
+      <ProForm submitter={false}>
+        <AirWaybillFields prefix={['content']} variant="order" disabled />
+      </ProForm>,
+    );
+    expect(screen.getByRole('textbox', { name: '唛头' })).toBeDisabled();
+    expect(screen.queryByText('+ N/M')).toBeNull();
+    expect(screen.queryByText('+ SAME AS CONSIGNEE')).toBeNull();
   });
 });
