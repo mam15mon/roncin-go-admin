@@ -77,16 +77,15 @@ export function getAirTemplateSections(
             showPackingGroup
           />
           <AirCargoDescriptionFields disabled={props.readonly} />
-          <FormRow cols={4} style={DENSE_ROW}>
-            <FormCell span={2}>
-              <Form.Item label="委托件数">
-                <PackageCountInput
-                  countName="totalPackages"
-                  unitName="totalPackageUnit"
-                  disabled={props.readonly}
-                />
-              </Form.Item>
-            </FormCell>
+          <FormRow cols={5} style={DENSE_ROW}>
+            <Form.Item label="委托件数">
+              <PackageCountInput
+                countName="totalPackages"
+                unitName="totalPackageUnit"
+                unitWidth={104}
+                disabled={props.readonly}
+              />
+            </Form.Item>
             <ProFormDigit
               name="totalGrossWeightKg"
               label="委托毛重（KG）"
@@ -101,15 +100,13 @@ export function getAirTemplateSections(
               disabled={props.readonly}
               fieldProps={{ precision: 3, style: { width: '100%' } }}
             />
+            {commercial.cargoValue}
+            {commercial.insurance}
           </FormRow>
           <FormRow cols={4} style={DENSE_ROW}>
             {commercial.times}
             {commercial.contract}
             {commercial.factory}
-          </FormRow>
-          <FormRow cols={4} style={DENSE_ROW}>
-            {commercial.cargoValue}
-            {commercial.insurance}
           </FormRow>
           {props.airCargoWorkspace}
         </div>

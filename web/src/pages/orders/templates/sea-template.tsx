@@ -157,17 +157,15 @@ export function getSeaTemplateSections(
           </FormRow>
           {basic.dangerous}
           <SeaCargoDescriptionFields />
-          <FormRow cols={4} style={DENSE_ROW}>
+          <FormRow cols={5} style={DENSE_ROW}>
             <SeaConsignedMeasurementFields disabled={props.readonly} />
+            {basic.cargoValue}
+            {basic.insurance}
           </FormRow>
           <FormRow cols={4} style={DENSE_ROW}>
             {basic.commercial}
             {basic.contract}
             {basic.factory}
-          </FormRow>
-          <FormRow cols={4} style={DENSE_ROW}>
-            <FormCell span={2}>{basic.cargoValue}</FormCell>
-            <FormCell span={2}>{basic.insurance}</FormCell>
           </FormRow>
           <SeaRevenueTonAlert />
         </div>

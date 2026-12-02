@@ -94,38 +94,34 @@ export function getAirCommercialFields(props: TemplateProps) {
     ),
     // 货值、保费保持独立的金额/币种对，可显式清空。
     cargoValue: (
-      <FormCell span={2}>
-        <Form.Item label="货值" htmlFor="cargoValue">
-          <CurrencyAmountInput
-            currencyName="cargoCurrency"
-            amountName="cargoValue"
-            currencyOptions={props.currencyOptions}
-            disabled={props.readonly}
-            amountPlaceholder="金额"
-            requireAmountWhenCurrency
-            amountRuleMessage="请输入正确的货值，最多 4 位小数"
-            emptyAmountMessage="请输入货值"
-            emptyCurrencyMessage="请选择币种"
-          />
-        </Form.Item>
-      </FormCell>
+      <Form.Item label="货值" htmlFor="cargoValue">
+        <CurrencyAmountInput
+          currencyName="cargoCurrency"
+          amountName="cargoValue"
+          currencyOptions={props.currencyOptions}
+          disabled={props.readonly}
+          amountPlaceholder="金额"
+          requireAmountWhenCurrency
+          amountRuleMessage="请输入正确的货值，最多 4 位小数"
+          emptyAmountMessage="请输入货值"
+          emptyCurrencyMessage="请选择币种"
+        />
+      </Form.Item>
     ),
     insurance: (
-      <FormCell span={2}>
-        <Form.Item label="保费" htmlFor="insurancePremium">
-          <CurrencyAmountInput
-            currencyName="insuranceCurrency"
-            amountName="insurancePremium"
-            currencyOptions={props.currencyOptions}
-            disabled={props.readonly}
-            amountPlaceholder="金额"
-            requireAmountWhenCurrency
-            amountRuleMessage="请输入正确的保费，最多 4 位小数"
-            emptyAmountMessage="请输入保费"
-            emptyCurrencyMessage="请选择币种"
-          />
-        </Form.Item>
-      </FormCell>
+      <Form.Item label="保费" htmlFor="insurancePremium">
+        <CurrencyAmountInput
+          currencyName="insuranceCurrency"
+          amountName="insurancePremium"
+          currencyOptions={props.currencyOptions}
+          disabled={props.readonly}
+          amountPlaceholder="金额"
+          requireAmountWhenCurrency
+          amountRuleMessage="请输入正确的保费，最多 4 位小数"
+          emptyAmountMessage="请输入保费"
+          emptyCurrencyMessage="请选择币种"
+        />
+      </Form.Item>
     ),
     factory: (
       <ProFormText

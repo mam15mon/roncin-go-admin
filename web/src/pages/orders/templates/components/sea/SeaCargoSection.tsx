@@ -1,7 +1,7 @@
 import { ProFormDigit, ProFormTextArea } from '@ant-design/pro-components';
 import { Alert, Form } from 'antd';
 import React from 'react';
-import { FormCell, FormRow, PackageCountInput } from '@/components/ui';
+import { FormRow, PackageCountInput } from '@/components/ui';
 import { resolveSeaOrderFormPolicy } from '../../../sea-order-policy';
 
 export function SeaRevenueTonAlert() {
@@ -61,7 +61,7 @@ export function SeaCargoDescriptionFields() {
 
 /**
  * 客户委托件重尺：订单级汇总字段（件数/单位/毛重/体积）。
- * 直接落入外层 4 列网格：件数含单位跨 2 列，毛重、体积各 1 列；
+ * 件数（含单位）、毛重、体积直接落入外层 5 列网格，各占 1 列；
  * 散杂计费吨提示由模板在网格下方单独渲染（SeaRevenueTonAlert）。
  */
 export function SeaConsignedMeasurementFields({
@@ -71,18 +71,16 @@ export function SeaConsignedMeasurementFields({
 }) {
   return (
     <>
-      <FormCell span={2}>
-        <Form.Item label="委托件数" htmlFor="totalPackages">
-          <PackageCountInput
-            countName="totalPackages"
-            unitName="totalPackageUnit"
-            countPlaceholder="件数"
-            unitPlaceholder="请选择单位"
-            unitWidth={104}
-            disabled={disabled}
-          />
-        </Form.Item>
-      </FormCell>
+      <Form.Item label="委托件数" htmlFor="totalPackages">
+        <PackageCountInput
+          countName="totalPackages"
+          unitName="totalPackageUnit"
+          countPlaceholder="件数"
+          unitPlaceholder="请选择单位"
+          unitWidth={104}
+          disabled={disabled}
+        />
+      </Form.Item>
       <ProFormDigit
         name="totalGrossWeightKg"
         label="委托毛重（KG）"

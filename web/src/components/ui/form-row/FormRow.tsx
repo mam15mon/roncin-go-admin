@@ -9,7 +9,7 @@ import React from 'react';
  * - row-2 对半：一行两等分（对应旧 24 栅格 12/12）；
  * - row-3 三分：一行三等分（对应旧 8/8/8）；
  * - row-4 四分：一行四等分（对应旧 6/6/6/6）；
- * - row-5 五分：一行五等分；
+ * - row-5 五分：一行五等分，1200px 以下降为三列；
  * - row-6 六分：一行六等分（对应 24 栅格 4/4/4/4/4/4，配合 FormCell 1格/2格/3格 弹性跨列）；
  *   1200px 以下降为三列，长字段跨 2 列仍保持相对宽度。
  * 子元素按顺序直接落入网格（字段组件自带 Form.Item，无需再包 Row/Col）；
@@ -51,6 +51,9 @@ const useStyles = createStyles(({ css }) => ({
   // row-5 五分
   row5: css`
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    @media (max-width: 1200px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
     @media (max-width: 992px) {
       grid-template-columns: minmax(0, 1fr);
     }
