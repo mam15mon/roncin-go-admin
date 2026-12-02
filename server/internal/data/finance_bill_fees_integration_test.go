@@ -40,6 +40,7 @@ type billFeeSpec struct {
 	orderID   uuid.UUID
 	total     string
 	rate      string
+	rateDate  string
 	taxRate   string
 	noBilling bool
 }
@@ -80,6 +81,9 @@ func (f *billFeeUpdateFixture) fee(spec billFeeSpec) uuid.UUID {
 	if spec.rate == "" {
 		spec.rate = "1"
 	}
+	if spec.rateDate == "" {
+		spec.rateDate = financeBillIntegrationDate
+	}
 	total := decimal.RequireFromString(spec.total)
 	rate := decimal.RequireFromString(spec.rate)
 	create := f.data.db.OrderFee.Create().
@@ -88,7 +92,7 @@ func (f *billFeeUpdateFixture) fee(spec billFeeSpec) uuid.UUID {
 		SetSettlementPartyID(spec.partyID).SetBillingUnit("票").SetQuantity("1.0000").SetUnitPrice(total.StringFixed(4)).
 		SetTotalAmount(total.StringFixed(8)).SetNetAmount(total.StringFixed(8)).SetTaxAmount("0.00000000").
 		SetCurrency(spec.currency).SetExchangeRate(rate.StringFixed(8)).SetExchangeRateSource(orderfeeent.ExchangeRateSourceSYSTEM).
-		SetExchangeRateDate(financeBillIntegrationDate).SetBaseCurrency("CNY").SetBaseCurrencyAmount(total.Mul(rate).RoundBank(8).StringFixed(8)).
+		SetExchangeRateDate(spec.rateDate).SetBaseCurrency("CNY").SetBaseCurrencyAmount(total.Mul(rate).RoundBank(8).StringFixed(8)).
 		SetAccountingRequired(!spec.noBilling).SetVersion(1)
 	if spec.taxRate != "" {
 		create.SetTaxRate(spec.taxRate)
@@ -718,8 +722,8 @@ func TestFinanceBillFeeUpdatePostgres(t *testing.T) {
 			t.Fatal(err)
 		}
 		data.db.Order.UpdateOneID(f.orderID).SetEtd(oldETD).ExecX(f.ctx)
-		base := f.fee(billFeeSpec{key: "base", currency: "USD", rate: "7.1235", total: "100"})
-		extra := f.fee(billFeeSpec{key: "extra", currency: "USD", rate: "7.1235", total: "10.01"})
+		base := f.fee(billFeeSpec{key: "base", currency: "USD", rate: "7.1235", rateDate: currentMonday.AddDate(0, 0, 2).Format("2006-01-02"), total: "100"})
+		extra := f.fee(billFeeSpec{key: "extra", currency: "USD", rate: "7.1235", rateDate: currentMonday.AddDate(0, 0, 2).Format("2006-01-02"), total: "10.01"})
 		bill := f.bill("rate", f.usdAccountID, base)
 		refresh := func(ctx context.Context, tx *ent.Tx, etd string) error {
 			if _, err := tx.Order.Query().Where(orderent.IDEQ(f.orderID)).ForUpdate().Only(ctx); err != nil {
@@ -755,7 +759,7 @@ func TestFinanceBillFeeUpdatePostgres(t *testing.T) {
 
 		// 增删先获锁：联动等待订单锁后执行，已建账费用汇率保持冻结不变，账单行与头快照不变；
 		// 随后从账单移出该费用，刚释放费用自动补刷为订单当前航期（oldETD -> 7.1235）汇率。
-		third := f.fee(billFeeSpec{key: "third", currency: "USD", rate: "7.3", total: "1"})
+		third := f.fee(billFeeSpec{key: "third", currency: "USD", rate: "7.3", rateDate: nextMonday.AddDate(0, 0, 2).Format("2006-01-02"), total: "1"})
 		held := f.holdBillFeeUpdate(bill.ID, 2, []uuid.UUID{third}, nil)
 		held.waitLocked(t)
 		refreshDone := make(chan error, 1)
