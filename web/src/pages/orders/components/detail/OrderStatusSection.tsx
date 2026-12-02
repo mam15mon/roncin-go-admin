@@ -421,7 +421,7 @@ export function buildOrderStatusSection(
       <Col span={24}>
         <div
           style={{
-            padding: '12px 32px 6px',
+            padding: '6px 24px 2px',
             position: 'relative',
             display: 'flex',
             alignItems: 'center',
@@ -431,7 +431,7 @@ export function buildOrderStatusSection(
           <div
             style={{
               position: 'absolute',
-              top: 22,
+              top: 16,
               left: 60,
               right: 60,
               height: 1,
@@ -481,7 +481,7 @@ export function buildOrderStatusSection(
                     boxShadow: isCurrent
                       ? '0 0 0 2px #91caff'
                       : '0 0 0 1px #cbd5e1',
-                    marginBottom: 8,
+                    marginBottom: 4,
                   }}
                 >
                   {isPassed && <CheckOutlined />}
@@ -503,7 +503,7 @@ export function buildOrderStatusSection(
                   style={{
                     fontSize: 11,
                     marginTop: 2,
-                    minHeight: 17,
+                    minHeight: 15,
                     color: isCurrent ? '#1677ff' : '#94a3b8',
                   }}
                 >

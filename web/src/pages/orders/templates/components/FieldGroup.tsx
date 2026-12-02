@@ -15,7 +15,7 @@ export function TemplateFieldGroup({
   children: React.ReactNode;
 }) {
   return (
-    <div style={{ display: 'grid', gap: 8, width: '100%' }}>
+    <div style={{ display: 'grid', gap: 6, width: '100%' }}>
       {/* 小节标题 + 细分隔线 + 右侧操作：建立卡内层级，又不与卡片蓝色竖标抢视觉。 */}
       <div
         style={{
@@ -23,15 +23,15 @@ export function TemplateFieldGroup({
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: 12,
-          minHeight: 24,
+          minHeight: 20,
         }}
       >
         <div
           style={{
-            fontSize: 13,
+            fontSize: 12.5,
             fontWeight: 600,
-            color: '#1e293b',
-            lineHeight: '20px',
+            color: '#334155',
+            lineHeight: '18px',
             whiteSpace: 'nowrap',
           }}
         >
@@ -42,7 +42,7 @@ export function TemplateFieldGroup({
           style={{
             flex: '1 1 40px',
             minWidth: 40,
-            borderTop: '1px solid #e8edf3',
+            borderTop: '1px solid #edf2f7',
           }}
         />
         {extra}
@@ -69,10 +69,11 @@ export function TemplateControlGroup({
           padding: 0,
           border: 0,
           width: 'auto',
-          marginBottom: 4,
-          fontSize: 13,
-          lineHeight: '22px',
-          color: 'rgba(0, 0, 0, 0.88)',
+          marginBottom: 2,
+          fontSize: 12,
+          fontWeight: 500,
+          lineHeight: '18px',
+          color: '#475569',
         }}
       >
         {required && (

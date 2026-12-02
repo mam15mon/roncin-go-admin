@@ -75,7 +75,7 @@ export function getSeaTemplateSections(
       key: 'bookingTransport',
       title: isImport ? '承运与运输' : '订舱与运输',
       content: (
-        <div style={{ display: 'grid', gap: 12, width: '100%' }}>
+        <div style={{ display: 'grid', gap: 14, width: '100%' }}>
           <TemplateFieldGroup title={isImport ? '承运与主单' : '订舱与主单'}>
             <FormRow cols={4} style={DENSE_ROW}>
               <FormCell span={2}>
@@ -157,7 +157,6 @@ export function getSeaTemplateSections(
             {basic.payment}
           </FormRow>
           {basic.dangerous}
-          <SeaCargoDescriptionFields />
           <FormRow cols={5} style={DENSE_ROW}>
             <SeaConsignedMeasurementFields disabled={props.readonly} />
             {basic.cargoValue}
@@ -168,6 +167,7 @@ export function getSeaTemplateSections(
             {basic.contract}
             {basic.factory}
           </FormRow>
+          <SeaCargoDescriptionFields />
           <SeaRevenueTonAlert />
         </div>
       ),

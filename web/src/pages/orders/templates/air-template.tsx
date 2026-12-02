@@ -76,7 +76,6 @@ export function getAirTemplateSections(
             disabled={props.readonly}
             showPackingGroup
           />
-          <AirCargoDescriptionFields disabled={props.readonly} />
           <FormRow cols={5} style={DENSE_ROW}>
             <Form.Item label="委托件数">
               <PackageCountInput
@@ -108,6 +107,7 @@ export function getAirTemplateSections(
             {commercial.contract}
             {commercial.factory}
           </FormRow>
+          <AirCargoDescriptionFields disabled={props.readonly} />
           {props.airCargoWorkspace}
         </div>
       ),

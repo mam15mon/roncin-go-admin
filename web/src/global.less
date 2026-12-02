@@ -1188,6 +1188,27 @@ body,
   }
 }
 
+.roncin-order-form {
+  .ant-form-item:not(.ant-form-item-with-help) {
+    margin-bottom: 8px;
+  }
+
+  .ant-form-item-label {
+    padding: 0 0 2px !important;
+  }
+
+  &.ant-form .ant-form-item-label > label {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    color: #475569;
+  }
+
+  .roncin-section-card > .ant-card-body {
+    padding: 12px 16px !important;
+  }
+}
+
 // 控件背景、边框与交互状态统一由 config/theme.ts 管理，避免覆盖错误和禁用态。
 
 // ----------------------------------------
@@ -1575,6 +1596,23 @@ textarea.ant-input {
   // 与ProLayout md断点对齐，768px保留桌面入口。
   .roncin-header-menus {
     display: none !important;
+  }
+
+  // 海运详情的单证操作另占一行，页签与更多菜单保留在首行。
+  .roncin-order-form #section-seaDocument .ant-tabs-nav:has(> .ant-tabs-extra-content) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+
+    > .ant-tabs-extra-content {
+      // 操作移到下一行后，页签组件测量首行时只计算页签与更多菜单。
+      display: contents;
+
+      > .ant-space {
+        grid-column: 1 / -1;
+        flex-wrap: wrap;
+      }
+    }
   }
 
   .roncin-sea-bill-heading,

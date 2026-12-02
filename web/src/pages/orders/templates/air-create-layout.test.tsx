@@ -257,7 +257,7 @@ describe('AE 新建与详情五卡片合同', () => {
     await flushMountRequests();
   });
 
-  it('本票货物卡在品类与货物描述之间渲染危险品联动区块，勾选危险品后展开', async () => {
+  it('危险品联动紧随品类，货物描述排在两行商业字段之后', async () => {
     let form!: FormInstance;
     renderWithApp(
       <SectionCards
@@ -270,36 +270,47 @@ describe('AE 新建与详情五卡片合同', () => {
       />,
       { user },
     );
-    const cargo = screen.getByRole('region', { name: '货物与商业' });
+    const cargo = within(screen.getByRole('region', { name: '货物与商业' }));
     // 渲染初始即收起（未勾选任何品类）。
-    let motion = within(cargo).getByTestId('sea-dangerous-goods-motion');
+    let motion = cargo.getByTestId('sea-dangerous-goods-motion');
     expect(motion).toHaveAttribute('data-open', 'false');
     expect(motion).toHaveAttribute('aria-hidden', 'true');
-    // 顺序即模板编排：货物品类 → 危险品联动 → 货物描述。
-    const categoryLabel = within(cargo).getByText('货物品类');
-    const descriptionLabel = within(cargo).getByText(/委托品名/);
+    const categoryLabel = cargo.getByText('货物品类');
     expect(
       categoryLabel.compareDocumentPosition(motion) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(
-      motion.compareDocumentPosition(descriptionLabel) &
+      motion.compareDocumentPosition(cargo.getByLabelText('保费')) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+    const description = cargo.getByLabelText(/委托品名/);
+    const specialRequirements = cargo.getByLabelText('特殊要求');
+    for (const label of ['保费', '工厂']) {
+      const field = cargo.getByLabelText(label);
+      expect(
+        field.compareDocumentPosition(description) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        field.compareDocumentPosition(specialRequirements) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
     // 勾选危险品品类后联动展开：options 接线正确（误传服务类型等候选时用例失败）。
     await act(async () => {
       form.setFieldsValue({ cargoCategoryIds: ['cat-dg'] });
     });
     await flushMountRequests();
-    motion = within(cargo).getByTestId('sea-dangerous-goods-motion');
+    motion = cargo.getByTestId('sea-dangerous-goods-motion');
     expect(motion).toHaveAttribute('data-open', 'true');
     expect(motion).toHaveAttribute('aria-hidden', 'false');
     // 空运动效区比海运多第四字段：包装类别（IATA DGR PG）。
     await waitFor(() => {
-      expect(within(cargo).getByText('包装类别')).toBeVisible();
+      expect(cargo.getByText('包装类别')).toBeVisible();
     });
     expect(
-      within(cargo).getByRole('combobox', { name: /包装类别/ }),
+      cargo.getByRole('combobox', { name: /包装类别/ }),
     ).toBeInTheDocument();
   });
 

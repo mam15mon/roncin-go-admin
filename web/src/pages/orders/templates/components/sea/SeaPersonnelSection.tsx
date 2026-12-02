@@ -60,12 +60,7 @@ export function PersonnelAssignmentFields({
   );
 
   return (
-    <Form.Item
-      label={label}
-      name={userField}
-      rules={rules}
-      style={{ marginBottom: 0 }}
-    >
+    <Form.Item label={label} name={userField} rules={rules}>
       <SearchableSelect
         components={personnelSelectComponents}
         disabled={disabled || undefined}

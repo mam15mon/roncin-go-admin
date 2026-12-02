@@ -500,7 +500,7 @@ export function AirMasterTransportSection({ props }: { props: TemplateProps }) {
     />
   );
   return (
-    <div style={{ display: 'grid', gap: 12, width: '100%' }}>
+    <div style={{ display: 'grid', gap: 14, width: '100%' }}>
       {preselected.isError && (
         <Alert
           type="error"

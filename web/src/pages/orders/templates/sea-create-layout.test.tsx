@@ -169,6 +169,30 @@ describe('SE 新建与详情五卡片合同', () => {
       '金额',
     );
     expect(within(cargoSection).getAllByText('币种')).toHaveLength(2);
+    const cargo = within(cargoSection);
+    const dangerousGoods = cargo.getByTestId('sea-dangerous-goods-motion');
+    expect(dangerousGoods).toHaveAttribute('data-open', 'false');
+    expect(
+      cargo.getByText('货物品类').compareDocumentPosition(dangerousGoods) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      dangerousGoods.compareDocumentPosition(cargo.getByLabelText('保费')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const description = cargo.getByLabelText(/委托品名/);
+    const specialRequirements = cargo.getByLabelText('特殊要求');
+    for (const label of ['保费', '工厂']) {
+      const field = cargo.getByLabelText(label);
+      expect(
+        field.compareDocumentPosition(description) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        field.compareDocumentPosition(specialRequirements) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
     // 提单卡保留实际件重尺标题；委托摘要不重复注册编辑字段。
     fireEvent.click(screen.getByRole('tab', { name: /主单 \(MBL\)/ }));
     await waitFor(() =>
