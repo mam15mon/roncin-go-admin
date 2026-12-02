@@ -250,10 +250,7 @@ export async function openAirHouseRemarks() {
   const panelId = houseTab?.getAttribute('aria-controls');
   const house = panelId ? document.getElementById(panelId) : null;
   if (!house) throw new Error('未找到分运单 (HAWB) 页签面板');
-  const more = within(house)
-    .getByText('更多运单资料')
-    .closest('[role="button"]');
-  if (!more) throw new Error('未找到更多运单资料入口');
+  const more = within(house).getByRole('button', { name: '更多运单资料' });
   await waitFor(() => expect(more).toBeVisible());
   if (more.getAttribute('aria-expanded') !== 'true') fireEvent.click(more);
   const trigger = within(house)

@@ -6,10 +6,10 @@ AE/AI新建和详情的公共经营字段UI、默认值、载荷和回显；入�
 
 ## 2. 签名与字段
 
-- `getAirCommercialFields(props: TemplateProps)`：返回字段片段（`trade/payment/contract/agents/times/cargoValue/insurance/factory`），写法同海运 `getSeaBaseInfoFields`，由模板按海运同序摆放：
+- `getAirCommercialFields(props: TemplateProps)` 返回字段片段（`trade/payment/contract/agents/times/cargoValue/insurance/factory`），写法同海运 `getSeaBaseInfoFields`，由模板按海运的分组顺序排入四列底栅格：
   - 业务与客户：客户、单号片段复用海运；集运／跨境模式已退役，不注册隐藏默认值；
-  - 订舱与运输首行：航空单证模式、主单关联方式（仅新建）、订舱号、`agents`；
-  - 货物与商业：品类 + `trade/payment/contract` 同行，件重尺 + `times` + `cargoValue/insurance/factory` 同一 6 列网格。
+  - 订舱与运输的主单分组首行为航空单证模式（跨两列）、订舱代理、国外代理；第二行是订舱号、主运单号（仅新建）、本票 HAWB 号（DIRECT 显示「直单，无 HAWB」）、航空公司（仅新建）。详情第二行只保留订舱号和 HAWB 位，各跨两列；主运单号及航空公司在共同运输摘要中展示。
+  - 货物与商业首行为货物品类（跨两列）、贸易条款、付款方式，随后是危险品资料（适用时）和委托描述。委托件数（跨两列）、毛重、体积同行，其后依次为「接单时间、货好时间、合约号、工厂」和「货值、保费」（各跨两列）。
 - `AirCargoDescriptionFields`：委托描述/特殊要求对半。
 - `AirNotesFields`：订舱/配舱/操作/普通四类备注，可折叠，位于订舱与运输卡「备注」小节；主单备注写共享主单，随新建主单字段出现，不并入此处。
 - `airExportFormAdapter.buildCreatePayload/buildDetailInitialValues/buildUpdatePayload` 是公共字段往返入口。

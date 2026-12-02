@@ -87,8 +87,8 @@
 ## 订单详情页头操作层级
 
 - 海运订单新建页的创建和取消操作集中在固定页头，不重复展示吸底操作栏；创建结果待确认时继续由页头提供确认入口。
-- 海运订单详情不再提供底部单号/重置/保存吸底操作栏；保存集中在页头，重置修改保留在页头“更多操作”中。
-  继续关闭该页 `OrderFormTemplate` 默认提交器，避免删除自定义底栏后重新出现一组底部按钮；其他页面的公共底栏保持各自约定。
+- 海运与空运订单详情统一由吸顶页头保存，重置修改保留在页头「更多操作」中。详情共享的 `OrderFormTemplate` 显式传入 `submitter={false}`，整票保存入口只在页头。
+- 海运进口、空运进口详情将订单状态胶囊与相应操作放入「进口服务」卡标题右侧的 `extra`。出口详情继续用独立的订单状态区。
 
 - 订单详情的编号、状态与主要动作使用 `OrderPageHeader` 的同行布局，窄屏自然换行；
   不改变费用页、拆票工作台等页面的独立操作行。
@@ -243,7 +243,7 @@ B/C 类结论已由用户逐项确认。[前端控件与排版一致性审查](.
 - **严禁在任何页面、工作台或模板中私自硬编码 `maxWidth: 1440` 或自定义水平居中外层容器**。
 - 吸顶页头（`PageHeaderShell`）、业务分节卡片（`SectionCard`）、数据表格与吸底操作栏（`StickyFooterBar`）在任何屏幕分辨率下必须 100% 满屏平铺与贴边对齐，仅保留全局统一的 12px 内容区内边距。
 
-## 窄屏导航与海运表单
+## 窄屏导航与海空运表单
 
 - `components/layout/workspaceMenus.tsx` 的 `buildWorkspaceMenus(access)` 为企业资源/设置项
   唯一权限过滤构造；HeaderMenus 与移动 Drawer 共用，`toMobileWorkspaceMenus` 仅映射为
@@ -254,12 +254,13 @@ B/C 类结论已由用户逐项确认。[前端控件与排版一致性审查](.
   Drawer 的默认动作；桌面端点击菜单保持原折叠状态。ProLayout 注入的回调会直接
   执行 `onCollapse(true)`，不能无条件绑定。回归须同时覆盖桌面/移动业务菜单跳转
   与收起回调，以及移动端带 query 的补充菜单关闭抽屉。
+- `OrderFormTemplate` 的右侧浮动表单导航默认收起，正文不为展开面板或收起浮标预留右侧宽度。只读详情仍可展开导航并跳转分节。
 - 海运单证标题/长标签与箱计划使用具名 class，在 `<768px` 支持 wrap/min-width:0；
   通知人 Segmented 使用组件公开 semantic classNames 限定本组件 label/item 换行和收缩，
   不全局改 Antd 内部类，不用整页 overflow-x:hidden 裁切。FormRow 已具备窄屏单列，不因
   子项 intrinsic 宽度错误重复改模板网格；先测出真正溢出元素，再最薄修复。
 - 验证 375/390/767/768/769px 与1440px、公司及系统工作区、权限过滤和 query 高亮/关抽屉；
-  海运新建/详情、空及有值箱计划、DIRECT/HOUSE 与只读状态均测稳定 scrollWidth。
+  海空运新建/详情、海运空及有值箱计划、DIRECT/HOUSE 与只读状态均测稳定 scrollWidth，并核对桌面四列底栅格、窄屏单列及浮动导航的展开与跳转。
   宽表的横向滚动继续归属自身容器，不能以隐藏宽表换取整页宽度通过。
 
 ## Ant Design Pro / ProComponents 状态与请求核心范式
@@ -375,7 +376,7 @@ jsdom 和 CSS 字符串断言不能证明列可达或滚动条可操作。
 
 - **唯一入口**：`web/config/layout.ts` 的 `layoutDimensions` 管理侧栏宽、header/页签高、内容留白、公共页面区块外间距、表单导航几何参数和吸底栏尺寸；`layoutLayers` 分别管理公共布局层级。组件的数值配置直接读取它们，禁止在 `defaultSettings`、`AppLayout` 或公共模板另写第二份默认值。
 - **CSS桥接**：`layoutCssVariables` 将尺寸/偏移导出为 `--roncin-<kebab-case-key>: <number>px`，层级为 `--roncin-layer-<key>: <number>`；`main.tsx` 在 React 首次渲染前安装到 `document.documentElement`，body portal 与页面继承同一份变量。样式用 `var(...)`，不在CSS重复默认值或加另一套fallback。
-- **派生关系**：`layoutOffsets.topStackHeight = headerHeight + tagsHeight`；页头与参数页业务Tabs的 `top` 用 `calc(var(--roncin-header-height) + var(--roncin-tags-height))`。`formNavigatorContentReserve = formNavigatorWidth + formNavigatorContentGap`；订单和客商正文的导航避让同源，折叠时保留 `formNavigatorCollapsedWidth + formNavigatorContentGap`，防止迷你浮标遮挡分节操作，仅无导航时不留空间。侧栏菜单底部留白等于触发区高度加独立间隙。
+- **派生关系**：`layoutOffsets.topStackHeight = headerHeight + tagsHeight`；页头与参数页业务Tabs的 `top` 用 `calc(var(--roncin-header-height) + var(--roncin-tags-height))`。客商正文展开导航时使用 `formNavigatorContentReserve = formNavigatorWidth + formNavigatorContentGap`，收起时使用 `formNavigatorCollapsedWidth + formNavigatorContentGap`。订单浮动导航在两种状态下均不占正文宽度。侧栏菜单底部留白等于触发区高度加独立间隙。
 - **语义边界**：同值不是同义。内容横向留白、区块外间距、滚动落点间隙、footer内边距分别配置；普通字体、列宽、Card内部间距和控件容量由既有 `theme.ts` / dialog-sizes 或所属组件管理。没有证据的页面局部视口高度不拆成顶部栈加补数。
 - **滚动定位**：需要数值运算时使用TS配置；经验默认 `formScrollOffset`、`formNavigatorTopOffset`、`tableErrorOffset` 独立管理，保留调用方完整offset覆盖。`measureStickyTopOffset`继续优先实测页头底边，再加 `formScrollGap`，不得把动态页头高度改成固定猜测值；悬浮大纲在滚动、窗口缩放及页头尺寸变化时同步测量，避免盖住页头操作。默认参数显式标注 `number`，避免 `as const` 配置把入参收窄为数值字面量。
 - **响应式与验证**：CSS变量不能作为媒体查询条件，当前ProLayout移动断点仍固定 `<768px`；不要为参数去重添加编译机制。尺寸改动先跑受影响行为测试，然后用真实浏览器验证默认与一组替代配置的组件占位、CSS解析、吸顶偏移、导航避让及滚动落点；验证后恢复默认配置，禁止提交替代尺寸或临时产物。
