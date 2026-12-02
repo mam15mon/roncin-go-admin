@@ -6,9 +6,14 @@ import {
   PartnerRoleType,
   type PartnerRoleType as PartnerRoleTypeValue,
 } from '@/enums.generated';
+import {
+  buildCustomerRequiredAssignments,
+  CustomerRequiredStaffFields,
+  type CustomerRequiredStaffValues,
+} from '@/features/partners';
 import { partnerServiceCreatePartner } from '@/services/roncin/partnerService';
 
-type QuickAddPartnerFormValues = {
+type QuickAddPartnerFormValues = CustomerRequiredStaffValues & {
   legalName: string;
   role: PartnerRoleTypeValue;
   isCasual?: boolean;
@@ -32,6 +37,8 @@ export default function QuickAddPartnerModal({
   onCancel,
   onSuccess,
 }: QuickAddPartnerModalProps) {
+  const [form] = Form.useForm<QuickAddPartnerFormValues>();
+  const role = Form.useWatch('role', form) ?? defaultRole;
   return (
     <QuickCreateModal<
       QuickAddPartnerFormValues,
@@ -42,6 +49,7 @@ export default function QuickAddPartnerModal({
         isCasual?: boolean;
       }
     >
+      form={form}
       title="快捷新建往来单位"
       open={open}
       width={MODAL_SIZE.SM}
@@ -56,6 +64,9 @@ export default function QuickAddPartnerModal({
           legalName: values.legalName.trim(),
           roles: [{ type: values.role, enabled: true }],
           isCasual: values.isCasual ?? true,
+          ...(values.role === PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER && {
+            assignments: buildCustomerRequiredAssignments(values),
+          }),
         });
         if (!res || res.success === false) return undefined;
         // 请求层已提示的失败返回 undefined，保留表单以便重试。
@@ -110,6 +121,11 @@ export default function QuickAddPartnerModal({
             <Checkbox>单次合作往来单位（散客）</Checkbox>
           </Form.Item>
         </Col>
+        {role === PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER && (
+          <Col span={24}>
+            <CustomerRequiredStaffFields active={open} />
+          </Col>
+        )}
       </Row>
     </QuickCreateModal>
   );

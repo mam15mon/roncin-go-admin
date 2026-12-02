@@ -10,7 +10,10 @@ import { ConfigProvider, Form } from 'antd';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthOrganizationKind, PartnerRoleType } from '@/enums.generated';
-import { partnerServiceCreatePartner } from '@/services/roncin/partnerService';
+import {
+  partnerServiceCreatePartner,
+  partnerServiceListPartnerAssignmentOptions,
+} from '@/services/roncin/partnerService';
 import {
   PartnerQuickCreateSelect,
   type PartnerQuickCreateSelectProps,
@@ -18,6 +21,7 @@ import {
 
 vi.mock('@/services/roncin/partnerService', () => ({
   partnerServiceCreatePartner: vi.fn(),
+  partnerServiceListPartnerAssignmentOptions: vi.fn(),
 }));
 
 const user: API.CurrentUser = {
@@ -36,15 +40,19 @@ const user: API.CurrentUser = {
 
 function Host({
   sessionIdentity = 'single',
+  chooseRole = false,
   ...props
-}: Partial<PartnerQuickCreateSelectProps>) {
+}: Partial<PartnerQuickCreateSelectProps> & { chooseRole?: boolean }) {
   const [value, setValue] = useState('');
+  const fixedRole = chooseRole
+    ? undefined
+    : PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER;
   return (
     <ConfigProvider theme={{ token: { motion: false } }}>
       <PartnerQuickCreateSelect
         aria-label="往来单位"
         sessionIdentity={sessionIdentity}
-        role={PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER}
+        role={fixedRole}
         value={value}
         onChange={setValue}
         {...props}
@@ -70,6 +78,9 @@ async function openCreate() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(partnerServiceListPartnerAssignmentOptions).mockResolvedValue({
+    data: [{ userId: 'staff-1', displayName: '张三' }],
+  });
 });
 
 describe('往来单位快捷创建', () => {
@@ -95,6 +106,35 @@ describe('往来单位快捷创建', () => {
       { signal: expect.any(AbortSignal) },
     );
     expect(screen.getByTitle('新供应商')).toBeVisible();
+    expect(partnerServiceListPartnerAssignmentOptions).not.toHaveBeenCalled();
+  });
+
+  it('切换为供应商后移除客户三岗，已选人员不进入载荷', async () => {
+    vi.mocked(partnerServiceCreatePartner).mockResolvedValue({
+      success: true,
+      data: { id: 'new-partner', legalName: '新供应商' },
+    });
+    renderWithApp(<Host chooseRole />, { user });
+    const { dialog, save } = await openCreate();
+    const fields = within(dialog);
+    fireEvent.mouseDown(fields.getByLabelText('业务人员'));
+    fireEvent.click(await screen.findByText('张三'));
+    fireEvent.mouseDown(fields.getByLabelText('客商类型'));
+    fireEvent.click(await screen.findByText('供应商'));
+    await waitFor(() => {
+      for (const label of ['业务人员', '操作人员', '客服人员']) {
+        expect(fields.queryByLabelText(label)).not.toBeInTheDocument();
+      }
+    });
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(screen.getByTestId('selected')).toHaveTextContent('new-partner'),
+    );
+    const [payload] = vi.mocked(partnerServiceCreatePartner).mock.calls[0];
+    expect(payload.roles).toEqual([
+      { type: PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER, enabled: true },
+    ]);
+    expect(payload).not.toHaveProperty('assignments');
   });
 
   it('多选追加新档案并通过标准onChange返回全部选中项', async () => {

@@ -229,6 +229,7 @@ describe('PartnerQuickAddSelect 创建失败恢复', () => {
     fireEvent.change(await screen.findByLabelText('公司抬头'), {
       target: { value: '必须保留的客户' },
     });
+    await fillCommissionStaff();
     fireEvent.click(screen.getByRole('button', { name: /保\s*存/ }));
     await waitFor(() =>
       expect(partnerServiceCreatePartner).toHaveBeenCalledOnce(),

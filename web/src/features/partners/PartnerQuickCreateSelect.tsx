@@ -20,6 +20,11 @@ import { PartnerRoleType } from '@/enums.generated';
 import { useAsyncGuard } from '@/hooks/useAsyncGuard';
 import { partnerServiceCreatePartner } from '@/services/roncin/partnerService';
 import { isWriteResponse } from '@/utils/api';
+import {
+  buildCustomerRequiredAssignments,
+  CustomerRequiredStaffFields,
+  type CustomerRequiredStaffValues,
+} from './CustomerRequiredStaffFields';
 import type { PartnerOption } from './partnerOptions';
 
 export type PartnerQuickCreateSelectProps<
@@ -280,6 +285,12 @@ function PartnerQuickCreateSelectLeaf<ValueType extends string | string[]>({
   );
 }
 
+type PartnerCreateFormValues = CustomerRequiredStaffValues & {
+  legalName: string;
+  role: PartnerRoleType;
+  isCasual: boolean;
+};
+
 function PartnerCreateForm({
   role,
   defaultRole,
@@ -298,12 +309,12 @@ function PartnerCreateForm({
   const { message } = App.useApp();
   const createdPartner = useRef<API.Partner | undefined>(undefined);
   const [created, setCreated] = useState(false);
+  const [form] = Form.useForm<PartnerCreateFormValues>();
+  const watchedRole = Form.useWatch('role', form);
+  const effectiveRole = role ?? watchedRole ?? defaultRole;
   return (
-    <GuardedModalForm<{
-      legalName: string;
-      role: PartnerRoleType;
-      isCasual: boolean;
-    }>
+    <GuardedModalForm<PartnerCreateFormValues>
+      form={form}
       title={title}
       open
       width={520}
@@ -319,11 +330,16 @@ function PartnerCreateForm({
           await guard.run(
             async ({ signal }) => {
               if (!createdPartner.current) {
+                const submittedRole = role ?? values.role;
                 const response = await partnerServiceCreatePartner(
                   {
                     legalName: values.legalName.trim(),
-                    roles: [{ type: role ?? values.role, enabled: true }],
+                    roles: [{ type: submittedRole, enabled: true }],
                     isCasual: values.isCasual,
+                    ...(submittedRole ===
+                      PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER && {
+                      assignments: buildCustomerRequiredAssignments(values),
+                    }),
                   },
                   { signal },
                 );
@@ -396,6 +412,9 @@ function PartnerCreateForm({
       <Form.Item name="isCasual" valuePropName="checked">
         <Checkbox disabled={created}>单次合作往来单位（散客）</Checkbox>
       </Form.Item>
+      {effectiveRole === PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER && (
+        <CustomerRequiredStaffFields active disabled={created} />
+      )}
     </GuardedModalForm>
   );
 }

@@ -1,6 +1,6 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Checkbox, Form, Input, Select, Tag } from 'antd';
+import { Button, Checkbox, Form, Input, Tag } from 'antd';
 import React, {
   type ReactNode,
   useCallback,
@@ -12,8 +12,12 @@ import React, {
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import { ProFormSearchableSelect, QuickCreateModal } from '@/components/ui';
-import { defaultSelectFilterOption } from '@/components/ui/searchable-select/utils';
-import { PartnerAssignmentRole, PartnerRoleType } from '@/enums.generated';
+import { PartnerRoleType } from '@/enums.generated';
+import {
+  buildCustomerRequiredAssignments,
+  CustomerRequiredStaffFields,
+  type CustomerRequiredStaffValues,
+} from '@/features/partners';
 import { formatPersonnelLabel } from '@/features/personnel';
 import { useAsyncGuard } from '@/hooks/useAsyncGuard';
 import { history } from '@/router/history';
@@ -58,8 +62,7 @@ type PartnerQuickAddSelectProps = {
 /**
  * 订单表单伙伴选择字段：远程关键字检索 + 下拉底部快捷新增。
  *
- * - 快捷新增仅录入公司抬头；客户角色额外展示提成责任岗位（业务/操作/客服）
- *   选择作为开单带入默认值，提成归属以订单人员为唯一真相，三岗选填；
+ * - 快捷新增客户时必填业务、操作、客服三岗，作为开单带入默认值。
  *   成功后回填选中；本地新选项与远程结果按伙伴
  *   ID 去重合并，查询缓存保留已选名称，避免当前值退化为只显示 ID。
  * - 组织切换时清理本地新选项并使在途响应失效，旧组织数据不写入新组织表单。
@@ -163,12 +166,10 @@ export default function PartnerQuickAddSelect({
     if (selectedOption) resolvedRef.current?.(selectedOption);
   }, [selectedOption]);
   const canQuickAdd = Boolean(access.canCreatePartners) && !disabled;
-  // 客户快建展示提成责任岗位（业务/操作/客服）供录入开单带入默认值；
-  // 提成归属以订单人员为唯一真相，三岗选填。其他角色保持仅录抬头。
   const isCustomerRole = role === PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER;
   const staffSelectOptions = useMemo(
     () =>
-      (staffOptions ?? []).flatMap((item) =>
+      staffOptions?.flatMap((item) =>
         item.userId
           ? [{ label: formatPersonnelLabel(item), value: item.userId }]
           : [],
@@ -300,12 +301,9 @@ export default function PartnerQuickAddSelect({
       />
 
       <QuickCreateModal<
-        {
+        CustomerRequiredStaffValues & {
           legalName: string;
           isCasual?: boolean;
-          assignSalesUser?: string;
-          assignOperatorUser?: string;
-          assignServiceUser?: string;
         },
         PartnerSelectOption
       >
@@ -339,29 +337,6 @@ export default function PartnerQuickAddSelect({
           if (!organizationAtSubmit) {
             throw new Error('当前组织不可用，请刷新后重试');
           }
-          // 提成责任岗位选填：仅提交已选择的岗位作为开单带入默认值。
-          const selectedStaff: Array<
-            [PartnerAssignmentRole, string | undefined]
-          > = [
-            [
-              PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_SALES,
-              values.assignSalesUser,
-            ],
-            [
-              PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_OPERATOR,
-              values.assignOperatorUser,
-            ],
-            [
-              PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_CUSTOMER_SERVICE,
-              values.assignServiceUser,
-            ],
-          ];
-          const assignments: API.PartnerAssignmentInput[] | undefined =
-            isCustomerRole
-              ? selectedStaff.flatMap(([role, userId]) =>
-                  userId ? [{ role, userId }] : [],
-                )
-              : undefined;
           await createGuard.run(
             ({ signal }) =>
               partnerServiceCreatePartner(
@@ -370,7 +345,9 @@ export default function PartnerQuickAddSelect({
                   legalName: values.legalName.trim(),
                   roles: [{ type: role, enabled: true }],
                   isCasual: values.isCasual ?? true,
-                  assignments,
+                  ...(isCustomerRole && {
+                    assignments: buildCustomerRequiredAssignments(values),
+                  }),
                 },
                 { signal },
               ),
@@ -424,35 +401,10 @@ export default function PartnerQuickAddSelect({
           <Checkbox>单次合作往来单位（散客）</Checkbox>
         </Form.Item>
         {isCustomerRole && (
-          <>
-            <Form.Item label="业务人员" name="assignSalesUser">
-              <Select
-                showSearch={{ filterOption: defaultSelectFilterOption }}
-                allowClear
-                placeholder="选择人员"
-                options={staffSelectOptions}
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
-            <Form.Item label="操作人员" name="assignOperatorUser">
-              <Select
-                showSearch={{ filterOption: defaultSelectFilterOption }}
-                allowClear
-                placeholder="选择人员"
-                options={staffSelectOptions}
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
-            <Form.Item label="客服人员" name="assignServiceUser">
-              <Select
-                showSearch={{ filterOption: defaultSelectFilterOption }}
-                allowClear
-                placeholder="选择人员"
-                options={staffSelectOptions}
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
-          </>
+          <CustomerRequiredStaffFields
+            active={modalOpen}
+            options={staffSelectOptions}
+          />
         )}
       </QuickCreateModal>
     </>

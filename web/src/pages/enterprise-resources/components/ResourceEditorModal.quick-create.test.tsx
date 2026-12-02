@@ -3,13 +3,17 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { ConfigProvider, Form } from 'antd';
 import type { MessageInstance } from 'antd/es/message/interface';
 import { describe, expect, it, vi } from 'vitest';
-import { AuthOrganizationKind } from '@/enums.generated';
-import { partnerServiceCreatePartner } from '@/services/roncin/partnerService';
+import { AuthOrganizationKind, PartnerAssignmentRole } from '@/enums.generated';
+import {
+  partnerServiceCreatePartner,
+  partnerServiceListPartnerAssignmentOptions,
+} from '@/services/roncin/partnerService';
 import { type EditorValues, resourceTabs } from '../resourceConstants';
 import ResourceEditorModal from './ResourceEditorModal';
 
 vi.mock('@/services/roncin/partnerService', () => ({
   partnerServiceCreatePartner: vi.fn(),
+  partnerServiceListPartnerAssignmentOptions: vi.fn(),
 }));
 
 function Harness() {
@@ -48,6 +52,9 @@ describe('企业资源关联企业快捷创建', () => {
       success: true,
       data: { id: 'created', legalName: '新企业' },
     } as never);
+    vi.mocked(partnerServiceListPartnerAssignmentOptions).mockResolvedValue({
+      data: [{ userId: 'staff-1', displayName: '张三' }],
+    });
     renderWithApp(<Harness />, {
       user: {
         id: 'user-1',
@@ -76,7 +83,17 @@ describe('企业资源关联企业快捷创建', () => {
     const input = await screen.findByLabelText('单位全称');
     fireEvent.change(input, { target: { value: '新企业' } });
     const dialog = input.closest('[role="dialog"]') as HTMLElement;
-    const save = within(dialog).getByRole('button', { name: '保存并选用' });
+    const fields = within(dialog);
+    for (const label of ['业务人员', '操作人员', '客服人员']) {
+      fireEvent.mouseDown(fields.getByLabelText(label));
+      fireEvent.click(
+        await screen.findByText('张三', {
+          selector:
+            '.ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option-content',
+        }),
+      );
+    }
+    const save = fields.getByRole('button', { name: '保存并选用' });
     await waitFor(() => expect(save).toBeVisible());
     fireEvent.click(save);
     await waitFor(() =>
@@ -86,5 +103,14 @@ describe('企业资源关联企业快捷创建', () => {
     );
     expect(screen.getByLabelText('简称/名称')).toHaveValue('未保存图片资料');
     expect(screen.getByTitle('新企业')).toBeVisible();
+    expect(
+      vi.mocked(partnerServiceCreatePartner).mock.calls[0][0].assignments,
+    ).toEqual(
+      [
+        PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_SALES,
+        PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_OPERATOR,
+        PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_CUSTOMER_SERVICE,
+      ].map((role) => ({ role, userId: 'staff-1' })),
+    );
   });
 });

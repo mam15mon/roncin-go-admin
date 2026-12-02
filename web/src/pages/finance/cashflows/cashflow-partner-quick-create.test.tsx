@@ -8,8 +8,15 @@ import {
 } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthOrganizationKind, PartnerRoleType } from '@/enums.generated';
-import { partnerServiceCreatePartner } from '@/services/roncin/partnerService';
+import {
+  AuthOrganizationKind,
+  PartnerAssignmentRole,
+  PartnerRoleType,
+} from '@/enums.generated';
+import {
+  partnerServiceCreatePartner,
+  partnerServiceListPartnerAssignmentOptions,
+} from '@/services/roncin/partnerService';
 import { settlementServiceListFinanceSettlementPartyOptions } from '@/services/roncin/settlementService';
 import FinanceCashflowsPage from './index';
 
@@ -41,6 +48,7 @@ vi.mock('@/features/master-data/currencies', async (importOriginal) => ({
 }));
 vi.mock('@/services/roncin/partnerService', () => ({
   partnerServiceCreatePartner: vi.fn(),
+  partnerServiceListPartnerAssignmentOptions: vi.fn(),
 }));
 vi.mock('@/services/roncin/settlementService', () => ({
   settlementServiceListFinanceSettlementPartyOptions: vi.fn(),
@@ -67,6 +75,9 @@ beforeEach(() => {
     success: true,
     data: { id: 'created-partner', legalName: '新结算单位', isCasual: true },
   } as never);
+  vi.mocked(partnerServiceListPartnerAssignmentOptions).mockResolvedValue({
+    data: [{ userId: 'staff-1', displayName: '张三' }],
+  });
   vi.mocked(
     settlementServiceListFinanceSettlementPartyOptions,
   ).mockImplementation(
@@ -110,7 +121,19 @@ describe('收付登记内创建结算单位', () => {
       const input = await screen.findByLabelText('单位全称');
       fireEvent.change(input, { target: { value: '新结算单位' } });
       const dialog = input.closest('[role="dialog"]') as HTMLElement;
-      const save = within(dialog).getByRole('button', { name: '保存并选用' });
+      const fields = within(dialog);
+      if (direction === 'RECEIVABLE') {
+        for (const label of ['业务人员', '操作人员', '客服人员']) {
+          fireEvent.mouseDown(fields.getByLabelText(label));
+          fireEvent.click(
+            await screen.findByText('张三', {
+              selector:
+                '.ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option-content',
+            }),
+          );
+        }
+      }
+      const save = fields.getByRole('button', { name: '保存并选用' });
       await waitFor(() => expect(save).toBeVisible());
       fireEvent.click(save);
       await waitFor(() =>
@@ -131,6 +154,21 @@ describe('收付登记内创建结算单位', () => {
         }),
         expect.objectContaining({ signal: expect.any(AbortSignal) }),
       );
+      const [payload] = vi.mocked(partnerServiceCreatePartner).mock.calls[0];
+      if (direction === 'RECEIVABLE') {
+        expect(payload.assignments).toEqual(
+          [
+            PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_SALES,
+            PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_OPERATOR,
+            PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_CUSTOMER_SERVICE,
+          ].map((role) => ({ role, userId: 'staff-1' })),
+        );
+      } else {
+        expect(payload).not.toHaveProperty('assignments');
+        expect(
+          partnerServiceListPartnerAssignmentOptions,
+        ).not.toHaveBeenCalled();
+      }
       expect(
         settlementServiceListFinanceSettlementPartyOptions,
       ).toHaveBeenCalledWith(

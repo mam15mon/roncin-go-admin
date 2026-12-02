@@ -14,6 +14,9 @@ import PartnerQuickAddSelect, {
 const partnerServiceCreatePartner = vi.hoisted(() =>
   vi.fn<typeof PartnerService.partnerServiceCreatePartner>(),
 );
+const partnerServiceListPartnerAssignmentOptions = vi.hoisted(() =>
+  vi.fn<typeof PartnerService.partnerServiceListPartnerAssignmentOptions>(),
+);
 
 const pushMock = vi.fn();
 const testState = vi.hoisted(() => ({
@@ -47,6 +50,7 @@ vi.mock('@/router/history', () => ({
 
 vi.mock('@/services/roncin/partnerService', () => ({
   partnerServiceCreatePartner,
+  partnerServiceListPartnerAssignmentOptions,
 }));
 
 const searchPartners = vi.fn<
@@ -208,6 +212,7 @@ export {
   getSaveButton,
   openDropdown,
   partnerServiceCreatePartner,
+  partnerServiceListPartnerAssignmentOptions,
   pickSelectOption,
   pushMock,
   SupplierHost,

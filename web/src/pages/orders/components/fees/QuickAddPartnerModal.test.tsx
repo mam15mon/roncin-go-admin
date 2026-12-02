@@ -1,17 +1,45 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { App } from 'antd';
+import { renderWithClient } from '@root/tests/queryClientTestUtils';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { App, ConfigProvider } from 'antd';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PartnerRoleType } from '@/enums.generated';
-import { partnerServiceCreatePartner } from '@/services/roncin/partnerService';
+import { PartnerAssignmentRole, PartnerRoleType } from '@/enums.generated';
+import {
+  partnerServiceCreatePartner,
+  partnerServiceListPartnerAssignmentOptions,
+} from '@/services/roncin/partnerService';
 import QuickAddPartnerModal from './QuickAddPartnerModal';
+
+vi.mock('@/app/AppProvider', () => ({
+  useInitialState: () => ({
+    initialState: { currentUser: { currentOrganization: { id: 'company-1' } } },
+  }),
+}));
 
 vi.mock('@/services/roncin/partnerService', () => ({
   partnerServiceCreatePartner: vi.fn(),
+  partnerServiceListPartnerAssignmentOptions: vi.fn(),
 }));
+
+async function selectStaff() {
+  for (const label of ['业务人员', '操作人员', '客服人员']) {
+    fireEvent.mouseDown(screen.getByLabelText(label));
+    fireEvent.click(
+      await screen.findByText('张三', {
+        selector:
+          '.ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option-content',
+      }),
+    );
+  }
+}
 
 describe('QuickAddPartnerModal', () => {
   beforeEach(() => {
     vi.mocked(partnerServiceCreatePartner).mockReset();
+    vi.mocked(partnerServiceListPartnerAssignmentOptions)
+      .mockReset()
+      .mockResolvedValue({
+        data: [{ userId: 'staff-1', displayName: '张三' }],
+      });
   });
 
   it('以单选角色和默认散客创建伙伴并回填，不强制统一社会信用代码', async () => {
@@ -25,15 +53,24 @@ describe('QuickAddPartnerModal', () => {
     });
     const onSuccess = vi.fn();
 
-    render(
-      <App>
-        <QuickAddPartnerModal open onCancel={vi.fn()} onSuccess={onSuccess} />
-      </App>,
+    renderWithClient(
+      <ConfigProvider theme={{ token: { motion: false } }}>
+        <App>
+          <QuickAddPartnerModal open onCancel={vi.fn()} onSuccess={onSuccess} />
+        </App>
+      </ConfigProvider>,
     );
 
     fireEvent.change(screen.getByLabelText('单位全称'), {
       target: { value: '  费用测试单位  ' },
     });
+    fireEvent.click(screen.getByRole('button', { name: /保存并选用/ }));
+    for (const label of ['业务人员', '操作人员', '客服人员']) {
+      expect(await screen.findByText(`请选择${label}`)).toBeVisible();
+    }
+    expect(partnerServiceCreatePartner).not.toHaveBeenCalled();
+
+    await selectStaff();
     fireEvent.click(screen.getByRole('button', { name: /保存并选用/ }));
 
     await waitFor(() =>
@@ -46,6 +83,11 @@ describe('QuickAddPartnerModal', () => {
           },
         ],
         isCasual: true,
+        assignments: [
+          PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_SALES,
+          PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_OPERATOR,
+          PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_CUSTOMER_SERVICE,
+        ].map((role) => ({ role, userId: 'staff-1' })),
       }),
     );
     expect(onSuccess).toHaveBeenCalledWith({
@@ -67,7 +109,7 @@ describe('QuickAddPartnerModal', () => {
     });
     const onSuccess = vi.fn();
 
-    render(
+    renderWithClient(
       <App>
         <QuickAddPartnerModal
           open
@@ -81,6 +123,8 @@ describe('QuickAddPartnerModal', () => {
     fireEvent.change(screen.getByLabelText('单位全称'), {
       target: { value: '车队供应商' },
     });
+    expect(screen.queryByLabelText('业务人员')).not.toBeInTheDocument();
+    expect(partnerServiceListPartnerAssignmentOptions).not.toHaveBeenCalled();
     const checkbox = screen.getByLabelText('单次合作往来单位（散客）');
     expect(checkbox).toBeChecked();
     fireEvent.click(checkbox);
@@ -100,7 +144,43 @@ describe('QuickAddPartnerModal', () => {
         isCasual: false,
       }),
     );
+    expect(
+      vi.mocked(partnerServiceCreatePartner).mock.calls[0][0],
+    ).not.toHaveProperty('assignments');
   });
+
+  it('切换到客户时加载三岗，切回供应商时移除三岗并保留单位全称', async () => {
+    renderWithClient(
+      <ConfigProvider theme={{ token: { motion: false } }}>
+        <App>
+          <QuickAddPartnerModal
+            open
+            defaultRole={PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER}
+            onCancel={vi.fn()}
+            onSuccess={vi.fn()}
+          />
+        </App>
+      </ConfigProvider>,
+    );
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeVisible());
+    const name = screen.getByLabelText('单位全称');
+    fireEvent.change(name, { target: { value: '切换角色单位' } });
+    fireEvent.mouseDown(screen.getByLabelText('客商类型'));
+    fireEvent.click(await screen.findByText('客户 (委托单位/收发通)'));
+    for (const label of ['业务人员', '操作人员', '客服人员']) {
+      expect(await screen.findByLabelText(label)).toBeVisible();
+    }
+    await selectStaff();
+    fireEvent.mouseDown(screen.getByLabelText('客商类型'));
+    fireEvent.click(await screen.findByText('供应商 (船东/车队/报关行/码头)'));
+    await waitFor(() => {
+      for (const label of ['业务人员', '操作人员', '客服人员']) {
+        expect(screen.queryByLabelText(label)).not.toBeInTheDocument();
+      }
+    });
+    expect(name).toHaveValue('切换角色单位');
+  });
+
   it('请求层已处理的失败不重复提示，保留输入后可重试成功', async () => {
     vi.mocked(partnerServiceCreatePartner)
       .mockResolvedValueOnce(undefined as never)
@@ -108,9 +188,14 @@ describe('QuickAddPartnerModal', () => {
         data: { id: 'partner-retry', legalName: '重试单位' },
       });
     const onSuccess = vi.fn();
-    render(
+    renderWithClient(
       <App>
-        <QuickAddPartnerModal open onCancel={vi.fn()} onSuccess={onSuccess} />
+        <QuickAddPartnerModal
+          open
+          defaultRole={PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER}
+          onCancel={vi.fn()}
+          onSuccess={onSuccess}
+        />
       </App>,
     );
     fireEvent.change(screen.getByLabelText('单位全称'), {
@@ -140,9 +225,14 @@ describe('QuickAddPartnerModal', () => {
   it('非空响应缺少结果时仍提示缺少伙伴 ID 并保留输入', async () => {
     vi.mocked(partnerServiceCreatePartner).mockResolvedValue({});
     const onSuccess = vi.fn();
-    render(
+    renderWithClient(
       <App>
-        <QuickAddPartnerModal open onCancel={vi.fn()} onSuccess={onSuccess} />
+        <QuickAddPartnerModal
+          open
+          defaultRole={PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER}
+          onCancel={vi.fn()}
+          onSuccess={onSuccess}
+        />
       </App>,
     );
     fireEvent.change(screen.getByLabelText('单位全称'), {

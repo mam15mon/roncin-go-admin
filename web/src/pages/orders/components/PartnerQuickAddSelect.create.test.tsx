@@ -5,6 +5,7 @@ import {
   fillCommissionStaff,
   openDropdown,
   partnerServiceCreatePartner,
+  partnerServiceListPartnerAssignmentOptions,
   pickSelectOption,
   SupplierHost,
   savePartner,
@@ -13,7 +14,7 @@ import {
 } from './PartnerQuickAddSelect.fixtures';
 
 describe('PartnerQuickAddSelect', () => {
-  it('保存仅提交公司抬头与单一角色，成功后回填字段并注入本地选项', async () => {
+  it('保存提交公司抬头、客户角色和三岗，成功后回填字段并注入本地选项', async () => {
     vi.mocked(partnerServiceCreatePartner).mockResolvedValue({
       data: {
         id: 'partner-1',
@@ -29,6 +30,7 @@ describe('PartnerQuickAddSelect', () => {
     fireEvent.change(input, { target: { value: '  新测试单位  ' } });
     await fillCommissionStaff();
     await savePartner();
+    expect(partnerServiceListPartnerAssignmentOptions).not.toHaveBeenCalled();
 
     await waitFor(() =>
       expect(partnerServiceCreatePartner).toHaveBeenCalledWith(
@@ -211,17 +213,8 @@ describe('PartnerQuickAddSelect', () => {
     );
   });
 
-  it('客户快建未选或部分选择提成岗位时均可保存，仅提交已选岗位', async () => {
-    vi.mocked(partnerServiceCreatePartner)
-      .mockResolvedValueOnce({
-        data: { id: 'partner-bare', legalName: '缺责任人单位', code: 'PB' },
-      } as never)
-      .mockResolvedValueOnce({
-        data: { id: 'partner-partial', legalName: '部分责任人单位' },
-      } as never);
-
-    // 第一轮：完全不选提成岗位，保存不再被拦截。
-    const { unmount } = render(<TestHost />);
+  it('客户快建逐岗提示漏选，未选齐时不发送创建请求', async () => {
+    render(<TestHost />);
     await openDropdown();
     fireEvent.click(screen.getByText('新增 委托单位'));
     fireEvent.change(await screen.findByLabelText('公司抬头'), {
@@ -229,69 +222,19 @@ describe('PartnerQuickAddSelect', () => {
     });
     await savePartner();
 
-    await waitFor(() =>
-      expect(partnerServiceCreatePartner).toHaveBeenCalledWith(
-        {
-          legalName: '缺责任人单位',
-          roles: [
-            {
-              type: PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER,
-              enabled: true,
-            },
-          ],
-          isCasual: true,
-          assignments: [],
-        },
-        { signal: expect.any(AbortSignal) },
-      ),
-    );
-    await waitFor(() =>
-      expect(screen.getByTestId('customer-id')).toHaveTextContent(
-        'partner-bare',
-      ),
-    );
-    unmount();
+    for (const label of ['业务人员', '操作人员', '客服人员']) {
+      expect(await screen.findByText(`请选择${label}`)).toBeVisible();
+    }
+    expect(partnerServiceCreatePartner).not.toHaveBeenCalled();
 
-    // 第二轮：仅选业务人员，只提交已选岗位。
-    render(<TestHost />);
-    await openDropdown();
-    fireEvent.click(screen.getByText('新增 委托单位'));
-    fireEvent.change(await screen.findByLabelText('公司抬头'), {
-      target: { value: '部分责任人单位' },
-    });
-    const comboboxes = ['业务人员', '操作人员', '客服人员'].map((label) =>
-      screen.getByLabelText(label),
-    );
-    expect(
-      screen
-        .getByLabelText('公司抬头')
-        .closest('[role="dialog"]')
-        ?.querySelectorAll('[role="combobox"]'),
-    ).toHaveLength(3);
-    await pickSelectOption(comboboxes[0], '张三');
+    await pickSelectOption(screen.getByLabelText('业务人员'), '张三');
     await savePartner();
-
     await waitFor(() =>
-      expect(partnerServiceCreatePartner).toHaveBeenLastCalledWith(
-        {
-          legalName: '部分责任人单位',
-          roles: [
-            {
-              type: PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER,
-              enabled: true,
-            },
-          ],
-          isCasual: true,
-          assignments: [
-            {
-              role: PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_SALES,
-              userId: 'user-a',
-            },
-          ],
-        },
-        { signal: expect.any(AbortSignal) },
-      ),
+      expect(screen.queryByText('请选择业务人员')).not.toBeInTheDocument(),
     );
+    expect(screen.getByText('请选择操作人员')).toBeVisible();
+    expect(screen.getByText('请选择客服人员')).toBeVisible();
+    expect(partnerServiceCreatePartner).not.toHaveBeenCalled();
   });
 
   it('非客户角色快建不要求提成责任岗位', async () => {
@@ -305,7 +248,9 @@ describe('PartnerQuickAddSelect', () => {
     fireEvent.change(await screen.findByLabelText('公司抬头'), {
       target: { value: '新订舱代理' },
     });
-    expect(screen.queryByLabelText('业务人员')).not.toBeInTheDocument();
+    for (const label of ['业务人员', '操作人员', '客服人员']) {
+      expect(screen.queryByLabelText(label)).not.toBeInTheDocument();
+    }
     await savePartner();
 
     await waitFor(() =>
@@ -319,10 +264,12 @@ describe('PartnerQuickAddSelect', () => {
             },
           ],
           isCasual: true,
-          assignments: undefined,
         },
         { signal: expect.any(AbortSignal) },
       ),
     );
+    expect(
+      vi.mocked(partnerServiceCreatePartner).mock.calls[0][0],
+    ).not.toHaveProperty('assignments');
   });
 });
