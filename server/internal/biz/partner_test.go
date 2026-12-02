@@ -7,8 +7,17 @@ import (
 	"testing"
 	"time"
 
+	kerrors "github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
 )
+
+func testCustomerAssignments(userID uuid.UUID) []*PartnerAssignment {
+	return []*PartnerAssignment{
+		{Role: PartnerAssignmentOperator, UserID: userID},
+		{Role: PartnerAssignmentSales, UserID: userID},
+		{Role: PartnerAssignmentCustomerService, UserID: userID},
+	}
+}
 
 type partnerRepoStub struct {
 	PartnerRepo
@@ -106,8 +115,9 @@ func TestPartnerCreateNormalizesAggregateAndAudits(t *testing.T) {
 			{Type: PartnerRoleCustomer, Enabled: true},
 			{Type: PartnerRoleSupplier, Enabled: true},
 		},
-		Contacts: []*PartnerContact{{Name: " 张三 ", Phone: " 13800000000 ", Email: "contact@example.com", IsPrimary: true}},
-		Aliases:  []*PartnerAlias{{AliasName: " ACME  Logistics ", SortOrder: 1}},
+		Contacts:    []*PartnerContact{{Name: " 张三 ", Phone: " 13800000000 ", Email: "contact@example.com", IsPrimary: true}},
+		Aliases:     []*PartnerAlias{{AliasName: " ACME  Logistics ", SortOrder: 1}},
+		Assignments: testCustomerAssignments(actorID),
 	}, PartnerSettlementRuleWriteAccess{Create: true, Update: true})
 	if err != nil {
 		t.Fatalf("Create() error = %v", err)
@@ -144,6 +154,7 @@ func TestPartnerCreateKeepsEmptyCode(t *testing.T) {
 		LegalName:               "快捷新建往来单位",
 		UnifiedSocialCreditCode: "91310000MA1FL7A21Q",
 		Roles:                   []*PartnerRole{{Type: PartnerRoleCustomer, Enabled: true}},
+		Assignments:             testCustomerAssignments(uuid.New()),
 	}, PartnerSettlementRuleWriteAccess{Create: true, Update: true})
 	if err != nil {
 		t.Fatalf("Create() error = %v", err)
@@ -203,6 +214,7 @@ func TestPartnerCreateDoesNotRetryOtherErrors(t *testing.T) {
 		LegalName:               "仓储失败往来单位",
 		UnifiedSocialCreditCode: "91310000MA1FL7A21Q",
 		Roles:                   []*PartnerRole{{Type: PartnerRoleCustomer, Enabled: true}},
+		Assignments:             testCustomerAssignments(uuid.New()),
 	}, PartnerSettlementRuleWriteAccess{Create: true, Update: true})
 	if !stderrors.Is(err, repoErr) {
 		t.Fatalf("Create() error = %v, want %v", err, repoErr)
@@ -267,9 +279,14 @@ func TestPartnerCreateWithoutTaxIdentifier(t *testing.T) {
 
 	// 个人客户与境外主体没有统一社会信用代码，不填税号时也必须能建档。
 	for _, roleType := range []PartnerRoleType{PartnerRoleCustomer, PartnerRoleSupplier, PartnerRoleForeignAgent} {
+		var assignments []*PartnerAssignment
+		if roleType == PartnerRoleCustomer {
+			assignments = testCustomerAssignments(actorID)
+		}
 		if _, err := usecase.Create(context.Background(), organizationID, actorID, &Partner{
 			Code: "NOTAX", LegalName: "无税号往来单位",
-			Roles: []*PartnerRole{{Type: roleType, Enabled: true}},
+			Roles:       []*PartnerRole{{Type: roleType, Enabled: true}},
+			Assignments: assignments,
 		}, PartnerSettlementRuleWriteAccess{Create: true, Update: true}); err != nil {
 			t.Fatalf("role %s create without tax identifier error = %v", roleType, err)
 		}
@@ -290,7 +307,7 @@ func TestPartnerNormalizesProfileAndAssignments(t *testing.T) {
 			DistrictCode: "120101000000", CustomerTypes: []PartnerCustomerType{PartnerCustomerDirect},
 			BusinessTypes: []PartnerBusinessType{PartnerBusinessSE, PartnerBusinessAI},
 		},
-		Assignments: []*PartnerAssignment{{Role: PartnerAssignmentSales, UserID: userID, OrganizationID: organizationID}},
+		Assignments: testCustomerAssignments(userID),
 	}, PartnerSettlementRuleWriteAccess{Create: true, Update: true})
 	if err != nil {
 		t.Fatalf("Create() error = %v", err)
@@ -301,7 +318,7 @@ func TestPartnerNormalizesProfileAndAssignments(t *testing.T) {
 	if created.Profile.ProvinceCode != "120000000000" || created.Profile.CityCode != "" || created.Profile.DistrictCode != "120101000000" {
 		t.Fatalf("直辖市地址归一化错误: %#v", created.Profile)
 	}
-	if len(created.Assignments) != 2 || created.Assignments[0].Role != PartnerAssignmentSales || created.Assignments[1].Role != PartnerAssignmentCreator {
+	if len(created.Assignments) != 4 || created.Assignments[1].Role != PartnerAssignmentSales || created.Assignments[3].Role != PartnerAssignmentCreator {
 		t.Fatalf("normalized assignments = %#v", created.Assignments)
 	}
 }
@@ -354,10 +371,10 @@ func TestPartnerAllowsTwoInternalContacts(t *testing.T) {
 	input := &Partner{
 		Code: "CUSTOMER", LegalName: "境内客户", UnifiedSocialCreditCode: "91310000MA1FL7A21Q",
 		Roles: []*PartnerRole{{Type: PartnerRoleCustomer, Enabled: true}},
-		Assignments: []*PartnerAssignment{
+		Assignments: append([]*PartnerAssignment{
 			{Role: PartnerAssignmentInternalContact, UserID: uuid.New(), OrganizationID: organizationID},
 			{Role: PartnerAssignmentInternalContact, UserID: uuid.New(), OrganizationID: organizationID},
-		},
+		}, testCustomerAssignments(actorID)...),
 	}
 	created, err := usecase.Create(context.Background(), organizationID, actorID, input, PartnerSettlementRuleWriteAccess{Create: true, Update: true})
 	if err != nil {
@@ -372,6 +389,37 @@ func TestPartnerAllowsTwoInternalContacts(t *testing.T) {
 	})
 	if _, err := usecase.Create(context.Background(), organizationID, actorID, input, PartnerSettlementRuleWriteAccess{Create: true, Update: true}); err != ErrPartnerInvalidArgument {
 		t.Fatalf("third internal contact error = %v, want ErrPartnerInvalidArgument", err)
+	}
+}
+
+func TestPartnerCreateRejectsMissingCustomerAssignments(t *testing.T) {
+	staff := testCustomerAssignments(uuid.New())
+	for _, tc := range []struct {
+		name        string
+		assignments []*PartnerAssignment
+		message     string
+	}{
+		{name: "缺一岗", assignments: staff[:2], message: "客户档案缺少客服人员，请补全后再保存"},
+		{name: "缺两岗", assignments: staff[1:2], message: "客户档案缺少操作、客服人员，请补全后再保存"},
+		{name: "缺三岗", message: "客户档案缺少操作、业务、客服人员，请补全后再保存"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			repo := &partnerRepoStub{}
+			_, err := NewPartnerUsecase(repo).Create(t.Context(), uuid.New(), uuid.New(), &Partner{
+				LegalName:   "缺岗客户",
+				Roles:       []*PartnerRole{{Type: PartnerRoleCustomer, Enabled: true}},
+				Assignments: tc.assignments,
+			}, PartnerSettlementRuleWriteAccess{})
+			if !stderrors.Is(err, ErrPartnerCustomerStaffRequired) {
+				t.Fatalf("应返回客户缺岗错误，实际: %v", err)
+			}
+			if got := kerrors.FromError(err); got.Code != 400 || got.Reason != PartnerCustomerStaffRequiredReason || got.Message != tc.message {
+				t.Fatalf("客户缺岗错误 = %v，期望消息 %q", got, tc.message)
+			}
+			if repo.created != nil {
+				t.Fatal("缺岗客户不应进入仓储")
+			}
+		})
 	}
 }
 
@@ -427,6 +475,7 @@ func TestPartnerNormalizesRoleSettlementRule(t *testing.T) {
 
 	created, err := usecase.Create(context.Background(), organizationID, actorID, &Partner{
 		Code: "CUSTOMER", LegalName: "境内客户", UnifiedSocialCreditCode: "91310000MA1FL7A21Q",
+		Assignments: testCustomerAssignments(actorID),
 		Roles: []*PartnerRole{{
 			Type: PartnerRoleCustomer, Enabled: true,
 			SettlementRule: &PartnerSettlementRule{
@@ -527,6 +576,7 @@ func TestPartnerCreateAndUpdatePreservesIsCasual(t *testing.T) {
 		UnifiedSocialCreditCode: "91310000MA1FL7A21Q",
 		IsCasual:                true,
 		Roles:                   []*PartnerRole{{Type: PartnerRoleCustomer, Enabled: true}},
+		Assignments:             testCustomerAssignments(actorID),
 	}, PartnerSettlementRuleWriteAccess{Create: true, Update: true})
 	if err != nil {
 		t.Fatalf("Create() casual partner error = %v", err)
@@ -543,6 +593,7 @@ func TestPartnerCreateAndUpdatePreservesIsCasual(t *testing.T) {
 		UnifiedSocialCreditCode: "91310000MA1FL7A21Q",
 		IsCasual:                false,
 		Roles:                   []*PartnerRole{{Type: PartnerRoleCustomer, Enabled: true}},
+		Assignments:             testCustomerAssignments(actorID),
 	}}, PartnerSettlementRuleWriteAccess{Create: true, Update: true})
 	if err != nil {
 		t.Fatalf("Update() partner error = %v", err)

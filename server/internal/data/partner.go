@@ -283,10 +283,16 @@ func (r *partnerRepo) Update(ctx context.Context, organizationID, id uuid.UUID, 
 		existing, queryErr := tx.Partner.Query().
 			Where(partnerent.IDEQ(id), partnerent.OrganizationIDEQ(organizationID)).
 			WithProfile().
+			WithRoles().
 			ForUpdate().
 			Only(ctx)
 		if queryErr != nil {
 			return mapEntError(queryErr, biz.ErrPartnerNotFound, nil)
+		}
+		if biz.HasEnabledCustomerRole(partnerRolesToBiz(existing.Edges.Roles)) {
+			if err := biz.ValidateCustomerRequiredAssignments(input.Assignments); err != nil {
+				return err
+			}
 		}
 		update := existing.Update().
 			SetLegalName(input.LegalName).

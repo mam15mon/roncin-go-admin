@@ -29,6 +29,7 @@ func TestPartnerCreditCurrencyPostgres(t *testing.T) {
 	for _, baseCurrency := range []string{"CNY", "USD"} {
 		t.Run(baseCurrency, func(t *testing.T) {
 			f := newCreditPartnerFixture(t, data)
+			data.db.Membership.Create().SetUserID(f.actorID).SetOrganizationID(f.organizationID).SetEnabled(true).SaveX(ctx)
 			if err := data.db.Organization.UpdateOneID(f.organizationID).SetBaseCurrency(baseCurrency).Exec(ctx); err != nil {
 				t.Fatal(err)
 			}
@@ -68,6 +69,7 @@ func TestPartnerCreditCurrencyPostgres(t *testing.T) {
 			partner.LegalName = "不得落库的新名称"
 			partner.NormalizedName = partner.LegalName
 			partner.Roles[0].SettlementRule = &invalid
+			partner.Assignments = testPartnerCustomerStaff(f.actorID)
 			if _, err := partnerRepo.Update(ctx, f.organizationID, partnerID, biz.PartnerUpdateInput{Partner: partner}, biz.PartnerSettlementRuleWriteAccess{Create: true, Update: true}, audit()); err != biz.ErrPartnerCreditCurrencyMismatch {
 				t.Fatalf("内嵌结算规则同样拒绝: %v", err)
 			}

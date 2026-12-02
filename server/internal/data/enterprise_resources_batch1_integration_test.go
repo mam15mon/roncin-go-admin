@@ -59,7 +59,7 @@ func TestPartnerExcelOverwritePreservesAggregatePostgresHTTP(t *testing.T) {
 		},
 		Aliases:     []*biz.PartnerAlias{{AliasName: "企业别名"}},
 		Profile:     &biz.PartnerProfile{NameEN: "Original Partner", CountryCode: "US", AddressEN: "Original address", Remark: "扩展档案备注"},
-		Assignments: []*biz.PartnerAssignment{{Role: biz.PartnerAssignmentSales, UserID: editor.ID}},
+		Assignments: testPartnerCustomerStaff(editor.ID),
 	}, biz.PartnerSettlementRuleWriteAccess{})
 	if err != nil {
 		t.Fatal(err)
@@ -195,6 +195,7 @@ func TestPartnerProfileSaveAndEnabledAuditPostgresHTTP(t *testing.T) {
 		},
 		Profile: &biz.PartnerProfile{NameEN: "Original English Name", AddressDetail: "原国内详细地址",
 			Nature: "原档案性质", CustomerTypes: []biz.PartnerCustomerType{biz.PartnerCustomerDirect}},
+		Assignments: testPartnerCustomerStaff(actor.ID),
 	}, biz.PartnerSettlementRuleWriteAccess{})
 	if err != nil {
 		t.Fatal(err)
@@ -208,7 +209,8 @@ func TestPartnerProfileSaveAndEnabledAuditPostgresHTTP(t *testing.T) {
 	toggle(token, `{}`, http.StatusBadRequest)
 	toggle(token, `{"enabled":false}`, http.StatusOK)
 	var updated partnerv1.UpdatePartnerResponse
-	foreignPayload := []byte(`{"code":"MULTI-ROLE","legalName":"New Name","profile":{"addressEn":"New English Address"}}`)
+	assignments := fmt.Sprintf(`"assignments":[{"role":"PARTNER_ASSIGNMENT_ROLE_OPERATOR","userId":%[1]q},{"role":"PARTNER_ASSIGNMENT_ROLE_SALES","userId":%[1]q},{"role":"PARTNER_ASSIGNMENT_ROLE_CUSTOMER_SERVICE","userId":%[1]q}]`, actor.ID.String())
+	foreignPayload := []byte(`{"code":"MULTI-ROLE","legalName":"New Name","profile":{"addressEn":"New English Address"},` + assignments + `}`)
 	waveOneRequestJSON(t, srv, token, http.MethodPut, path, foreignPayload, http.StatusOK, &updated)
 	got := updated.GetData()
 	if got.GetEnabled() || !got.GetIsCasual() || got.GetUnifiedSocialCreditCode() != creditCode ||
@@ -245,7 +247,7 @@ func TestPartnerProfileSaveAndEnabledAuditPostgresHTTP(t *testing.T) {
 			t.Fatalf("启停应记录操作人和前后状态: %+v %v", record, details)
 		}
 	}
-	const domesticPayload = `{"code":"MULTI-ROLE","legalName":"New Name","unifiedSocialCreditCode":"","isCasual":false}`
+	domesticPayload := `{"code":"MULTI-ROLE","legalName":"New Name","unifiedSocialCreditCode":"","isCasual":false,` + assignments + `}`
 	waveOneRequestJSON(t, srv, token, http.MethodPut, path, []byte(domesticPayload), http.StatusOK, &updated)
 	if updated.GetData().GetUnifiedSocialCreditCode() != "" || updated.GetData().GetIsCasual() {
 		t.Fatalf("显式清空信用代码或取消散客标识失败: %v", updated.GetData())

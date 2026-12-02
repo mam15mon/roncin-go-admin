@@ -49,6 +49,14 @@ func partnerSettlementAccessPrincipal(companyID uuid.UUID, permissions ...string
 	return &biz.Principal{UserID: uuid.New(), Organization: biz.Organization{ID: companyID, Kind: biz.OrganizationKindCompany}, OrganizationNodes: []biz.OrganizationScopeNode{{ID: companyID, Kind: biz.OrganizationKindCompany}}, RoleGrants: []biz.RoleGrant{{DataScope: biz.DataScopeOrganization, Permissions: grants}}}
 }
 
+func testPartnerCustomerStaff(userID uuid.UUID) []*v1.PartnerAssignmentInput {
+	return []*v1.PartnerAssignmentInput{
+		{Role: v1.PartnerAssignmentRole_PARTNER_ASSIGNMENT_ROLE_OPERATOR, UserId: userID.String()},
+		{Role: v1.PartnerAssignmentRole_PARTNER_ASSIGNMENT_ROLE_SALES, UserId: userID.String()},
+		{Role: v1.PartnerAssignmentRole_PARTNER_ASSIGNMENT_ROLE_CUSTOMER_SERVICE, UserId: userID.String()},
+	}
+}
+
 func TestPartnerAggregateSettlementReadAccess(t *testing.T) {
 	companyID := uuid.New()
 	roles := []*v1.PartnerRoleInput{{Type: v1.PartnerRoleType_PARTNER_ROLE_TYPE_CUSTOMER, Enabled: true}}
@@ -83,7 +91,7 @@ func TestPartnerAggregateSettlementReadAccess(t *testing.T) {
 					return r.Data[0].Roles, nil
 				},
 				"Create": func() ([]*v1.PartnerRole, error) {
-					r, e := service.CreatePartner(ctx, &v1.CreatePartnerRequest{LegalName: "测试客户", Roles: roles})
+					r, e := service.CreatePartner(ctx, &v1.CreatePartnerRequest{LegalName: "测试客户", Roles: roles, Assignments: testPartnerCustomerStaff(principal.UserID)})
 					if e != nil {
 						return nil, e
 					}
@@ -147,7 +155,7 @@ func TestPartnerAggregateSettlementWriteAccessPassed(t *testing.T) {
 		roles := []*v1.PartnerRoleInput{{Type: v1.PartnerRoleType_PARTNER_ROLE_TYPE_CUSTOMER, Enabled: true}}
 		calls := map[string]func() error{
 			"Create": func() error {
-				_, e := service.CreatePartner(ctx, &v1.CreatePartnerRequest{LegalName: "测试", Roles: roles})
+				_, e := service.CreatePartner(ctx, &v1.CreatePartnerRequest{LegalName: "测试", Roles: roles, Assignments: testPartnerCustomerStaff(principal.UserID)})
 				return e
 			},
 			"Update": func() error {

@@ -13,6 +13,8 @@ import (
 	"github.com/google/uuid"
 )
 
+const PartnerCustomerStaffRequiredReason = "PARTNER_CUSTOMER_STAFF_REQUIRED"
+
 var (
 	ErrPartnerNotFound               = errors.NotFound("PARTNER_NOT_FOUND", "往来单位不存在")
 	ErrPartnerCodeExists             = errors.Conflict("PARTNER_CODE_EXISTS", "往来单位编码已存在")
@@ -28,6 +30,7 @@ var (
 	ErrPartnerBlacklistedRole        = errors.BadRequest("PARTNER_BLACKLISTED_ROLE", "清除黑名单前不能移除已拉黑角色")
 	ErrPartnerBlacklistRoleRequired  = errors.BadRequest("PARTNER_BLACKLIST_ROLE_REQUIRED", "往来单位没有指定的黑名单角色")
 	ErrPartnerImportInvalidArgument  = errors.BadRequest("PARTNER_INVALID_ARGUMENT", "往来单位导入参数不合法")
+	ErrPartnerCustomerStaffRequired  = errors.BadRequest(PartnerCustomerStaffRequiredReason, "客户档案必须配置操作人员、业务人员和客服人员")
 )
 
 type PartnerRoleType string
@@ -53,6 +56,15 @@ type PartnerRole struct {
 	// BlacklistedByName 拉黑操作人显示姓名，由 data 层按 BlacklistedBy 批量
 	// 联查 users 回填，不持久化。
 	BlacklistedByName string
+}
+
+func HasEnabledCustomerRole(roles []*PartnerRole) bool {
+	for _, role := range roles {
+		if role != nil && role.Type == PartnerRoleCustomer && role.Enabled {
+			return true
+		}
+	}
+	return false
 }
 
 type PartnerContact struct {
@@ -151,6 +163,33 @@ type PartnerAssignment struct {
 	SortOrder      int
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
+}
+
+func ValidateCustomerRequiredAssignments(assignments []*PartnerAssignment) error {
+	configured := make(map[PartnerAssignmentRole]bool, len(assignments))
+	for _, assignment := range assignments {
+		if assignment != nil && assignment.UserID != uuid.Nil {
+			configured[assignment.Role] = true
+		}
+	}
+	required := []struct {
+		role PartnerAssignmentRole
+		name string
+	}{
+		{PartnerAssignmentOperator, "操作"},
+		{PartnerAssignmentSales, "业务"},
+		{PartnerAssignmentCustomerService, "客服"},
+	}
+	var missing []string
+	for _, assignment := range required {
+		if !configured[assignment.role] {
+			missing = append(missing, assignment.name)
+		}
+	}
+	if len(missing) > 0 {
+		return errors.BadRequest(PartnerCustomerStaffRequiredReason, "客户档案缺少"+strings.Join(missing, "、")+"人员，请补全后再保存")
+	}
+	return nil
 }
 
 type PartnerAssignmentOption struct {
@@ -382,6 +421,11 @@ func (uc *PartnerUsecase) Create(ctx context.Context, organizationID, userID uui
 	normalized, err := normalizePartner(input, true)
 	if err != nil {
 		return nil, err
+	}
+	if HasEnabledCustomerRole(normalized.Roles) {
+		if err := ValidateCustomerRequiredAssignments(normalized.Assignments); err != nil {
+			return nil, err
+		}
 	}
 	normalized.Assignments = append(normalized.Assignments, &PartnerAssignment{Role: PartnerAssignmentCreator, UserID: userID, OrganizationID: organizationID})
 

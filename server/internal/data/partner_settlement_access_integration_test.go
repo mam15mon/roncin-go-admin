@@ -16,12 +16,17 @@ func TestPartnerAggregateSettlementWriteAccessPostgres(t *testing.T) {
 	defer cleanup()
 	ctx := t.Context()
 	f := newCreditPartnerFixture(t, data)
+	data.db.Membership.Create().SetUserID(f.actorID).SetOrganizationID(f.organizationID).SetEnabled(true).SaveX(ctx)
 	repo := NewPartnerRepo(data)
 	rule := func() *biz.PartnerSettlementRule {
 		return &biz.PartnerSettlementRule{PaymentTermsDays: new(30)}
 	}
 	input := func(code string) *biz.Partner {
-		return &biz.Partner{Code: code, LegalName: code, NormalizedName: code, Enabled: true, Roles: []*biz.PartnerRole{{Type: biz.PartnerRoleCustomer, Enabled: true, SettlementRule: rule()}}}
+		return &biz.Partner{
+			Code: code, LegalName: code, NormalizedName: code, Enabled: true,
+			Roles:       []*biz.PartnerRole{{Type: biz.PartnerRoleCustomer, Enabled: true, SettlementRule: rule()}},
+			Assignments: testPartnerCustomerStaff(f.actorID),
+		}
 	}
 	audit := func() *biz.AuditEvent {
 		return &biz.AuditEvent{OrganizationID: &f.organizationID, Action: "partner.access.test", Result: "success", Details: map[string]string{}}

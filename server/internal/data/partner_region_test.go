@@ -101,6 +101,7 @@ func TestDomesticAddressRegionSavePostgres(t *testing.T) {
 	t.Cleanup(cleanup)
 	ctx := t.Context()
 	fixture := newCreditPartnerFixture(t, d)
+	d.db.Membership.Create().SetUserID(fixture.actorID).SetOrganizationID(fixture.organizationID).SetEnabled(true).SaveX(ctx)
 	partners := biz.NewPartnerUsecase(NewPartnerRepo(d))
 	resources := biz.NewEnterpriseResourceUsecase(NewEnterpriseResourceRepo(d), nil)
 	const (
@@ -128,7 +129,8 @@ func TestDomesticAddressRegionSavePostgres(t *testing.T) {
 	}
 	partnerInput := &biz.Partner{
 		LegalName: "行政区划测试客商", Roles: []*biz.PartnerRole{{Type: biz.PartnerRoleCustomer, Enabled: true}},
-		Profile: &biz.PartnerProfile{CountryCode: "CN", ProvinceCode: hebei, CityCode: shijiazhuang, DistrictCode: changan},
+		Profile:     &biz.PartnerProfile{CountryCode: "CN", ProvinceCode: hebei, CityCode: shijiazhuang, DistrictCode: changan},
+		Assignments: testPartnerCustomerStaff(fixture.actorID),
 	}
 	resourceInput := &biz.EnterpriseResource{
 		ResourceType: biz.EnterpriseResourceAddressType, ShortName: "行政区划测试地址", Enabled: true,

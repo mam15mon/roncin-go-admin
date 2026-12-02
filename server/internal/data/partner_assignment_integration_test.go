@@ -3,6 +3,7 @@ package data
 import (
 	"context"
 	"errors"
+	"reflect"
 	"testing"
 
 	"github.com/google/uuid"
@@ -11,6 +12,14 @@ import (
 	orderpersonnelent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderpersonnel"
 	partnerent "github.com/roncin/roncin-go-admin/server/internal/data/ent/partner"
 )
+
+func testPartnerCustomerStaff(userID uuid.UUID) []*biz.PartnerAssignment {
+	return []*biz.PartnerAssignment{
+		{Role: biz.PartnerAssignmentOperator, UserID: userID},
+		{Role: biz.PartnerAssignmentSales, UserID: userID},
+		{Role: biz.PartnerAssignmentCustomerService, UserID: userID},
+	}
+}
 
 func TestPartnerCreateAssignmentEligibility(t *testing.T) {
 	data, cleanup := getIntegrationData(t)
@@ -45,7 +54,8 @@ func TestPartnerCreateAssignmentEligibility(t *testing.T) {
 	t.Run("快捷创建记录无成员关系的创建人", func(t *testing.T) {
 		created, err := uc.Create(ctx, company.ID, actor.ID, &biz.Partner{
 			LegalName: "测试的", IsCasual: true,
-			Roles: []*biz.PartnerRole{{Type: biz.PartnerRoleCustomer, Enabled: true}},
+			Roles:       []*biz.PartnerRole{{Type: biz.PartnerRoleCustomer, Enabled: true}},
+			Assignments: testPartnerCustomerStaff(employee.ID),
 		}, biz.PartnerSettlementRuleWriteAccess{Create: true, Update: true})
 		if err != nil {
 			t.Fatalf("快捷创建客户失败: %v", err)
@@ -53,7 +63,16 @@ func TestPartnerCreateAssignmentEligibility(t *testing.T) {
 		if !created.IsCasual || len(created.Roles) != 1 || created.Roles[0].Type != biz.PartnerRoleCustomer || !created.Roles[0].Enabled {
 			t.Fatalf("散客或客户角色未保存: %+v", created)
 		}
-		if len(created.Assignments) != 1 || created.Assignments[0].Role != biz.PartnerAssignmentCreator || created.Assignments[0].UserID != actor.ID || created.Assignments[0].OrganizationID != company.ID {
+		if len(created.Assignments) != 4 {
+			t.Fatalf("应保存三岗与创建人: %+v", created.Assignments)
+		}
+		var creator *biz.PartnerAssignment
+		for _, assignment := range created.Assignments {
+			if assignment.Role == biz.PartnerAssignmentCreator {
+				creator = assignment
+			}
+		}
+		if creator == nil || creator.UserID != actor.ID || creator.OrganizationID != company.ID {
 			t.Fatalf("创建人事实或公司归属不正确: %+v", created.Assignments)
 		}
 	})
@@ -92,8 +111,12 @@ func TestPartnerCreateAssignmentEligibility(t *testing.T) {
 			}
 			created, err := uc.Create(ctx, company.ID, actor.ID, &biz.Partner{
 				LegalName: tc.name, IsCasual: true,
-				Roles:       []*biz.PartnerRole{{Type: biz.PartnerRoleCustomer, Enabled: true}},
-				Assignments: []*biz.PartnerAssignment{{Role: biz.PartnerAssignmentSales, UserID: userID}},
+				Roles: []*biz.PartnerRole{{Type: biz.PartnerRoleCustomer, Enabled: true}},
+				Assignments: []*biz.PartnerAssignment{
+					{Role: biz.PartnerAssignmentOperator, UserID: employee.ID},
+					{Role: biz.PartnerAssignmentSales, UserID: userID},
+					{Role: biz.PartnerAssignmentCustomerService, UserID: employee.ID},
+				},
 			}, biz.PartnerSettlementRuleWriteAccess{Create: true, Update: true})
 			if tc.reject {
 				if !errors.Is(err, biz.ErrPartnerInvalidArgument) {
@@ -108,7 +131,7 @@ func TestPartnerCreateAssignmentEligibility(t *testing.T) {
 			if err != nil {
 				t.Fatalf("合法部门业务员创建失败: %v", err)
 			}
-			if len(created.Assignments) != 2 {
+			if len(created.Assignments) != 4 {
 				t.Fatalf("责任人数量错误: %d", len(created.Assignments))
 			}
 			for _, assignment := range created.Assignments {
@@ -121,6 +144,111 @@ func TestPartnerCreateAssignmentEligibility(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestPartnerUpdateRequiresCustomerStaffPostgres(t *testing.T) {
+	d, cleanup := getIntegrationData(t)
+	t.Cleanup(cleanup)
+	ctx := t.Context()
+	f := newCreditPartnerFixture(t, d)
+	d.db.Membership.Create().SetUserID(f.actorID).SetOrganizationID(f.organizationID).SetEnabled(true).SaveX(ctx)
+	uc := biz.NewPartnerUsecase(NewPartnerRepo(d))
+	access := biz.PartnerSettlementRuleWriteAccess{}
+	create := func(t *testing.T, name string, roles []*biz.PartnerRole, assignments []*biz.PartnerAssignment) *biz.Partner {
+		t.Helper()
+		created, err := uc.Create(ctx, f.organizationID, f.actorID, &biz.Partner{
+			LegalName: name, Roles: roles, Assignments: assignments,
+			Contacts: []*biz.PartnerContact{{Name: "原联系人"}},
+		}, access)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return created
+	}
+	assertRejected := func(t *testing.T, original *biz.Partner, assignments []*biz.PartnerAssignment) {
+		t.Helper()
+		beforeAudits := d.db.AuditLog.Query().CountX(ctx)
+		_, err := uc.Update(ctx, f.organizationID, f.actorID, original.ID, biz.PartnerUpdateInput{Partner: &biz.Partner{
+			LegalName: "不得落库的新名称", Assignments: assignments,
+			Contacts: []*biz.PartnerContact{{Name: "不得落库的新联系人"}},
+		}}, access)
+		if !errors.Is(err, biz.ErrPartnerCustomerStaffRequired) {
+			t.Fatalf("更新缺岗客户应被拒绝，实际: %v", err)
+		}
+		stored, err := uc.Get(ctx, f.organizationID, original.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(stored, original) {
+			t.Fatalf("缺岗保存应保留原档案、联系人和岗位，实际: %+v", stored)
+		}
+		if got := d.db.AuditLog.Query().CountX(ctx); got != beforeAudits {
+			t.Fatalf("失败更新写入了审计，更新前 %d，更新后 %d", beforeAudits, got)
+		}
+	}
+	customer := []*biz.PartnerRole{{Type: biz.PartnerRoleCustomer, Enabled: true}}
+	staff := testPartnerCustomerStaff(f.actorID)
+	original := create(t, "三岗客户", customer, staff)
+	for _, omitted := range staff {
+		t.Run("清空"+string(omitted.Role), func(t *testing.T) {
+			var remaining []*biz.PartnerAssignment
+			for _, assignment := range staff {
+				if assignment.Role != omitted.Role {
+					remaining = append(remaining, assignment)
+				}
+			}
+			assertRejected(t, original, remaining)
+		})
+	}
+	t.Run("供应商兼客户清空岗位", func(t *testing.T) {
+		roles := []*biz.PartnerRole{{Type: biz.PartnerRoleSupplier, Enabled: true}, {Type: biz.PartnerRoleCustomer, Enabled: true}}
+		assertRejected(t, create(t, "供应商兼客户", roles, staff), nil)
+	})
+	t.Run("客户角色停用可空岗保存", func(t *testing.T) {
+		roles := []*biz.PartnerRole{{Type: biz.PartnerRoleSupplier, Enabled: true}, {Type: biz.PartnerRoleCustomer}}
+		created := create(t, "客户角色停用", roles, nil)
+		if _, err := uc.Update(ctx, f.organizationID, f.actorID, created.ID, biz.PartnerUpdateInput{Partner: &biz.Partner{
+			LegalName: "客户角色停用修改名称",
+		}}, access); err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Run("纯供应商可空岗保存及切换角色", func(t *testing.T) {
+		roles := []*biz.PartnerRole{{Type: biz.PartnerRoleSupplier, Enabled: true}}
+		created := create(t, "纯供应商", roles, nil)
+		updated, err := uc.Update(ctx, f.organizationID, f.actorID, created.ID, biz.PartnerUpdateInput{Partner: &biz.Partner{
+			LegalName: "纯供应商修改名称",
+		}}, access)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(updated.Assignments) != 1 || updated.Assignments[0].Role != biz.PartnerAssignmentCreator {
+			t.Fatalf("空岗供应商应只保留创建人: %+v", updated.Assignments)
+		}
+		updated, err = uc.UpdateRoles(ctx, f.organizationID, f.actorID, created.ID, []biz.PartnerRoleType{biz.PartnerRoleSupplier, biz.PartnerRoleCustomer})
+		if err != nil {
+			t.Fatalf("身份切换可以给缺岗供应商增加客户角色: %v", err)
+		}
+		assertRejected(t, updated, nil)
+	})
+	t.Run("同一人可兼任三岗并更新", func(t *testing.T) {
+		other := d.db.User.Create().SetDisplayName("调整后的三岗负责人").SaveX(ctx)
+		d.db.Membership.Create().SetUserID(other.ID).SetOrganizationID(f.organizationID).SetEnabled(true).SaveX(ctx)
+		updated, err := uc.Update(ctx, f.organizationID, f.actorID, original.ID, biz.PartnerUpdateInput{Partner: &biz.Partner{
+			LegalName: original.LegalName, Assignments: testPartnerCustomerStaff(other.ID),
+		}}, access)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(updated.Assignments) != 4 {
+			t.Fatalf("应保存三岗与创建人: %+v", updated.Assignments)
+		}
+		for _, assignment := range updated.Assignments {
+			if assignment.Role != biz.PartnerAssignmentCreator && assignment.UserID != other.ID {
+				t.Fatalf("岗位 %s 未更新为同一负责人: %+v", assignment.Role, assignment)
+			}
+		}
+	})
 }
 
 func TestPartnerMultiRoleOrderPostgres(t *testing.T) {
