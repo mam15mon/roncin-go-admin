@@ -26,6 +26,14 @@ async function checkPair(left: Locator, right: Locator, width: number) {
   }
   return { left: a, right: b };
 }
+
+async function expectNoHorizontalOverflow(page: Page, documentName: string) {
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    `${documentName}在 390px 视口不应产生横向滚动`,
+  ).toBeLessThanOrEqual(390);
+}
+
 async function airFields(page: Page) {
   const tab = page
     .getByRole('tabpanel')
@@ -54,24 +62,23 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1000 });
     const sea = await installSeaStabilityFixture(page);
     await page.goto('/orders/sea-export/new');
-    const seaShipper = page
-      .getByPlaceholder('请输入发货人英文名称与详细地址')
-      .filter({ visible: true });
-    const seaConsignee = page
-      .getByPlaceholder('请输入收货人名称与地址 (TO ORDER 或具体收货人)')
-      .filter({ visible: true });
-    const seaNotify = page
-      .getByPlaceholder('请输入通知人名称与详细地址 (例如：SAME AS CONSIGNEE)')
-      .filter({ visible: true });
-    const seaAgent = page
-      .locator('textarea[id$="agentText"],textarea[id$="foreignAgentText"]')
-      .filter({ visible: true });
-    const seaMarks = page
-      .locator('textarea[id$="marksText"]')
-      .filter({ visible: true });
-    const seaGoods = page
-      .locator('textarea[id$="goodsDescriptionText"]')
-      .filter({ visible: true });
+    const seaTab = page.getByRole('tabpanel', {
+      name: /主单 \(MBL\)|分单 \(HBL\)/,
+    });
+    const seaShipper = seaTab.getByPlaceholder(
+      '请输入发货人英文名称与详细地址',
+    );
+    const seaConsignee = seaTab.getByPlaceholder(
+      '请输入收货人名称与地址 (TO ORDER 或具体收货人)',
+    );
+    const seaNotify = seaTab.getByPlaceholder(
+      '请输入通知人名称与详细地址 (例如：SAME AS CONSIGNEE)',
+    );
+    const seaAgent = seaTab.locator(
+      'textarea[id$="agentText"],textarea[id$="foreignAgentText"]',
+    );
+    const seaMarks = seaTab.locator('textarea[id$="marksText"]');
+    const seaGoods = seaTab.locator('textarea[id$="goodsDescriptionText"]');
     const seaGeometry = {
       parties: await checkPair(seaShipper, seaConsignee, width),
       notify: await checkPair(seaNotify, seaAgent, width),
@@ -81,6 +88,7 @@ for (const width of [1440, 390]) {
       'xpath=ancestor::*[contains(@class,"ant-card")][1]',
     );
     await seaCard.screenshot({ path: testInfo.outputPath('sea-document.png') });
+    if (width === 390) await expectNoHorizontalOverflow(page, '海运单证');
     await sea.report(testInfo);
     await page.unrouteAll();
     const air = await installAirFixture(page, 'AE');
@@ -108,6 +116,7 @@ for (const width of [1440, 390]) {
     await fields.tab.screenshot({
       path: testInfo.outputPath('air-house-document.png'),
     });
+    if (width === 390) await expectNoHorizontalOverflow(page, '空运分单');
     expect(await fields.shipper.getAttribute('rows')).toBe('4');
     expect(await fields.goods.getAttribute('rows')).toBe('5');
     expect(
@@ -118,7 +127,7 @@ for (const width of [1440, 390]) {
     expect(
       Math.abs(airGeometry.cargo.left.height - seaGeometry.cargo.left.height),
     ).toBeLessThanOrEqual(3);
-    await page.getByRole('tab', { name: '主运单 MAWB', exact: true }).click();
+    await page.getByRole('tab', { name: /主运单 \(MAWB\)/ }).click();
     const read = await airFields(page);
     await expect(read.shipper).toHaveAttribute('readonly', '');
     const readGeometry = await checkPair(read.shipper, read.consignee, width);
@@ -131,6 +140,7 @@ for (const width of [1440, 390]) {
     await read.tab.screenshot({
       path: testInfo.outputPath('air-master-document.png'),
     });
+    if (width === 390) await expectNoHorizontalOverflow(page, '空运主单');
     await testInfo.attach('海空单证实测边界', {
       body: JSON.stringify({ seaGeometry, airGeometry, readGeometry }, null, 2),
       contentType: 'application/json',
@@ -143,10 +153,28 @@ for (const width of [1440, 390]) {
   });
 }
 
-test('航空通知人切换、低频展开及显式带入触发离开保护', async ({
+test('航空通知人切换、低频展开及返回列表后恢复未保存草稿', async ({
   page,
 }, testInfo) => {
   const state = await installAirFixture(page, 'AE');
+  const listPath = '/orders/air-export';
+  const orderPath = `${listPath}/${airOrderIds.ae}`;
+  const orderSummary = {
+    id: airOrderIds.ae,
+    orderNo: 'AE-ALIGN',
+    organizationId: 'air-acceptance-org',
+    businessType: 3,
+  };
+  await page.route(/\/api\/v1\/orders\?/, async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    return route.fulfill({
+      json: { success: true, data: [orderSummary], total: 1 },
+    });
+  });
+  await page.route(/\/api\/v1\/master-data\/items(?:\?|$)/, async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    return route.fulfill({ json: { success: true, data: [], total: 0 } });
+  });
   // 详情开启真实编辑能力；仅覆写该单读取，不把合成字段写入数据库。
   await page.route(`**/api/v1/orders/${airOrderIds.ae}`, async (route) => {
     if (route.request().method() !== 'GET') return route.fallback();
@@ -154,10 +182,7 @@ test('航空通知人切换、低频展开及显式带入触发离开保护', as
       json: {
         success: true,
         data: {
-          id: airOrderIds.ae,
-          orderNo: 'AE-ALIGN',
-          organizationId: 'air-acceptance-org',
-          businessType: 3,
+          ...orderSummary,
           version: '1',
           allowedActions: [OrderAllowedAction.ORDER_ALLOWED_ACTION_EDIT],
           customerId: 'air-acceptance-customer',
@@ -209,29 +234,34 @@ test('航空通知人切换、低频展开及显式带入触发离开保护', as
       },
     }),
   );
-  await page.goto(`/orders/air-export/${airOrderIds.ae}`);
+  await page.goto(orderPath);
   const fields = await airFields(page);
+  const notifyOption = fields.tab.getByText('通知人 (Notify Party)', {
+    exact: true,
+  });
+  const secondOption = fields.tab.getByText(
+    '第二通知人 (Second Notify Party)',
+    { exact: true },
+  );
+  const unsavedTag = page
+    .locator('.roncin-page-header-shell .ant-tag')
+    .getByText('未保存', { exact: true });
   await fields.tab.getByRole('button', { name: /从委托客户带入/ }).click();
   await expect(fields.shipper).toHaveValue('AIR CUSTOMER LTD\n100 TEST ROAD');
-  await page.getByRole('button', { name: '返回列表', exact: true }).click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog).toBeVisible();
-  await expect(page).toHaveURL(new RegExp(airOrderIds.ae));
-  await page.screenshot({
-    path: testInfo.outputPath('import-leave-guard.png'),
-  });
-  await dialog.getByRole('button', { name: '继续编辑', exact: true }).click();
   await expect(fields.notify).toHaveValue('通知人初值');
-  await fields.tab.getByText('第二通知人 · 已填写', { exact: true }).click();
+  await expect(
+    fields.tab.locator('.ant-tag').getByText('已填写', { exact: true }),
+  ).toBeVisible();
+  await secondOption.click();
   const second = fields.tab.getByRole('textbox', {
     name: '第二通知人',
     exact: true,
   });
   await expect(second).toHaveValue('第二通知人初值');
   await second.fill('第二通知人编辑后');
-  await fields.tab.getByText('通知人', { exact: true }).click();
+  await notifyOption.click();
   await expect(fields.notify).toHaveValue('通知人初值');
-  await fields.tab.getByText('第二通知人 · 已填写', { exact: true }).click();
+  await secondOption.click();
   await expect(second).toHaveValue('第二通知人编辑后');
   await fields.tab
     .getByRole('button', { name: '更多运单资料', exact: true })
@@ -239,5 +269,34 @@ test('航空通知人切换、低频展开及显式带入触发离开保护', as
   await expect(
     fields.tab.getByRole('button', { name: '路线与航班印字', exact: true }),
   ).toBeVisible();
+
+  await expect(unsavedTag).toBeVisible();
+  await page.getByRole('button', { name: '返回列表', exact: true }).click();
+  await expect(page).toHaveURL(listPath);
+  await expect(page.getByRole('dialog')).toBeHidden();
+  const draft = await page.evaluate((path) => {
+    const key = Object.keys(sessionStorage).find(
+      (item) => item.startsWith('roncin:tab-draft:') && item.endsWith(path),
+    );
+    return key ? JSON.parse(sessionStorage.getItem(key) ?? 'null') : null;
+  }, orderPath);
+  expect(draft).toMatchObject({
+    airHouseContent: {
+      shipperText: 'AIR CUSTOMER LTD\n100 TEST ROAD',
+      secondNotifyPartyText: '第二通知人编辑后',
+    },
+  });
+  await page
+    .getByRole('link', { name: orderSummary.orderNo, exact: true })
+    .click();
+  await expect(page).toHaveURL(orderPath);
+  await expect(unsavedTag).toBeVisible();
+  await expect(fields.shipper).toHaveValue('AIR CUSTOMER LTD\n100 TEST ROAD');
+  await expect(fields.notify).toHaveValue('通知人初值');
+  await secondOption.click();
+  await expect(second).toHaveValue('第二通知人编辑后');
+  await page.screenshot({
+    path: testInfo.outputPath('restored-unsaved-draft.png'),
+  });
   await state.report(testInfo);
 });
