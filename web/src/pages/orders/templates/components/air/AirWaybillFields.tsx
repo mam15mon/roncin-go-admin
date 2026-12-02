@@ -1,3 +1,4 @@
+import { DownOutlined, UpOutlined } from '@ant-design/icons';
 import {
   ProFormCheckbox,
   ProFormText,
@@ -144,7 +145,7 @@ function TextFields({
   dense = false,
 }: Props & { fields: readonly TextField[]; dense?: boolean }) {
   return (
-    <FormRow cols={dense ? 6 : 2} style={dense ? { rowGap: 4 } : undefined}>
+    <FormRow cols={dense ? 4 : 2} style={dense ? { rowGap: 4 } : undefined}>
       {fields.map(([key, label, maxLength = 200]) => {
         const field =
           maxLength > 200 ? (
@@ -169,8 +170,8 @@ function TextFields({
               fieldProps={{ maxLength }}
             />
           );
-        return dense ? (
-          <FormCell key={key} span={maxLength > 200 ? 3 : 2}>
+        return dense && maxLength > 200 ? (
+          <FormCell key={key} span={2}>
             {field}
           </FormCell>
         ) : (
@@ -659,20 +660,23 @@ export function AirWaybillFields({
             disabled={disabled}
             onImport={onImport}
           />
-          <Collapse
+          <Button
+            type="dashed"
             size="small"
-            activeKey={moreOpen ? ['more'] : []}
-            onChange={(keys) => setMoreOpen(keys.length > 0)}
-            items={[
-              {
-                key: 'more',
-                label: '更多运单资料',
-                forceRender: true,
-                children: additional,
-              },
-            ]}
-            style={{ marginTop: 16 }}
-          />
+            disabled={false}
+            icon={
+              moreOpen ? (
+                <UpOutlined aria-hidden />
+              ) : (
+                <DownOutlined aria-hidden />
+              )
+            }
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((open) => !open)}
+          >
+            更多运单资料
+          </Button>
+          <div hidden={!moreOpen}>{additional}</div>
         </>
       ) : (
         additional

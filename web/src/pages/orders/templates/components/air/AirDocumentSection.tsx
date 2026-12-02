@@ -1,4 +1,4 @@
-import { ProFormText, ProFormTextArea } from '@ant-design/pro-components';
+import { ProFormTextArea } from '@ant-design/pro-components';
 import {
   Alert,
   Collapse,
@@ -9,11 +9,18 @@ import {
   Typography,
 } from 'antd';
 import { useEffect, useState } from 'react';
-import { FormCell, FormRow, ProFormSearchableSelect } from '@/components/ui';
+import {
+  FormCell,
+  FormRow,
+  HintTip,
+  ProFormSearchableSelect,
+} from '@/components/ui';
 import { onSeaFormErrorReveal } from '../../sea-form-error-reveal';
 import type { TemplateProps } from '../../types';
 import { AirOrderWaybillLayout } from './AirOrderWaybillFields';
 import { AirWaybillFields } from './AirWaybillFields';
+
+const DENSE_ROW = { rowGap: 4 } as const;
 
 /** 主单正文为轻量只读快照，不注册字段、不进入本票整单提交。 */
 function MasterWaybillSnapshot({ master }: { master?: API.AirMasterWaybill }) {
@@ -123,7 +130,6 @@ export function AirDocumentSection({ props }: { props: TemplateProps }) {
         if (
           !direct &&
           (first === 'airHouseContent' ||
-            first === 'airHouseNo' ||
             first === 'airHouseStatus' ||
             first === 'airHouseChangeReason')
         )
@@ -166,13 +172,14 @@ export function AirDocumentSection({ props }: { props: TemplateProps }) {
               >
                 <Space wrap>
                   <Typography.Text strong>主运单正文</Typography.Text>
+                  {!masterEditable && (
+                    <HintTip
+                      label="主运单正文维护说明"
+                      content="主单正文为共享资料，请通过主单制作入口维护；本票保存不修改主单正文。"
+                    />
+                  )}
                   {props.airDocumentActions?.MAWB}
                 </Space>
-                {!masterEditable && (
-                  <Typography.Paragraph type="secondary">
-                    主单正文为共享资料，请通过主单制作入口维护；本票保存不修改主单正文。
-                  </Typography.Paragraph>
-                )}
                 {masterEditable ? (
                   <AirWaybillFields
                     prefix={['airMaster', 'waybillContent']}
@@ -207,23 +214,7 @@ export function AirDocumentSection({ props }: { props: TemplateProps }) {
                         <Typography.Text strong>本票单证资料</Typography.Text>
                         {props.airDocumentActions?.HAWB}
                       </Space>
-                      <FormRow cols={6} style={{ rowGap: 4 }}>
-                        <FormCell span={2}>
-                          <ProFormText
-                            name="airHouseNo"
-                            label="本票分运单号（HAWB）"
-                            rules={[
-                              {
-                                required: true,
-                                whitespace: true,
-                                message: '请输入本票分运单号',
-                              },
-                            ]}
-                            disabled={props.readonly || props.isDetail}
-                            fieldProps={{ maxLength: 64 }}
-                            tooltip="同一主单内不允许重号，不同主单可重复；号码会统一大写。"
-                          />
-                        </FormCell>
+                      <FormRow cols={4} style={DENSE_ROW}>
                         <ProFormSearchableSelect
                           name="airHouseStatus"
                           label="本票分单状态"
@@ -235,6 +226,18 @@ export function AirDocumentSection({ props }: { props: TemplateProps }) {
                           ]}
                           disabled={props.readonly}
                         />
+                        {props.isDetail &&
+                          air?.house?.status === 'RELEASED' && (
+                            <FormCell span={3}>
+                              <ProFormTextArea
+                                name="airHouseChangeReason"
+                                label="已签发分单修改原因"
+                                tooltip="修改已签发分单内容或状态时必填；仅保存本票客户、货量等字段时可空。分单号保存后不在普通编辑中修改。"
+                                fieldProps={{ maxLength: 500 }}
+                                disabled={props.readonly}
+                              />
+                            </FormCell>
+                          )}
                       </FormRow>
                       <AirWaybillFields
                         prefix={['airHouseContent']}
@@ -242,15 +245,6 @@ export function AirDocumentSection({ props }: { props: TemplateProps }) {
                         variant="order"
                         onImport={props.onAirDocumentImport}
                       />
-                      {props.isDetail && air?.house?.status === 'RELEASED' && (
-                        <ProFormTextArea
-                          name="airHouseChangeReason"
-                          label="已签发分单修改原因"
-                          tooltip="修改已签发分单内容或状态时必填；仅保存本票客户、货量等字段时可空。分单号保存后不在普通编辑中修改。"
-                          fieldProps={{ maxLength: 500 }}
-                          disabled={props.readonly}
-                        />
-                      )}
                     </Space>
                   ),
                 },

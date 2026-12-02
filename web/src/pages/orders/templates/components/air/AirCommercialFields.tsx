@@ -16,6 +16,8 @@ import PartnerQuickAddSelect from '../../../components/PartnerQuickAddSelect';
 import type { TemplateProps } from '../../types';
 import { SeaCollapsibleNotesField } from '../sea/SeaCollapsibleNotesField';
 
+const DENSE_ROW = { rowGap: 4 } as const;
+
 /**
  * 空运本票经营字段片段：与海运 `getSeaBaseInfoFields` 同一写法，
  * 由模板按海运同序摆放到对应卡片，字段 name 与校验不随位置变化；
@@ -42,16 +44,14 @@ export function getAirCommercialFields(props: TemplateProps) {
       />
     ),
     contract: (
-      <FormCell span={2}>
-        <ProFormText
-          name="contractNo"
-          label="合约号"
-          fieldProps={{ maxLength: 100 }}
-          disabled={props.readonly}
-        />
-      </FormCell>
+      <ProFormText
+        name="contractNo"
+        label="合约号"
+        fieldProps={{ maxLength: 100 }}
+        disabled={props.readonly}
+      />
     ),
-    // 与单证模式（2 列）、订舱号（2 列）同行，两个代理各占 1 列恰好排满六列。
+    // 两个代理与跨两列的单证模式同行。
     agents: (
       <>
         <FormCell span={1}>
@@ -127,16 +127,13 @@ export function getAirCommercialFields(props: TemplateProps) {
         </Form.Item>
       </FormCell>
     ),
-    // 与海运同宽，货值、保费、工厂恰好排满六列。
     factory: (
-      <FormCell span={2}>
-        <ProFormText
-          name="factoryName"
-          label="工厂"
-          fieldProps={{ maxLength: 200 }}
-          disabled={props.readonly}
-        />
-      </FormCell>
+      <ProFormText
+        name="factoryName"
+        label="工厂"
+        fieldProps={{ maxLength: 200 }}
+        disabled={props.readonly}
+      />
     ),
   };
 }
@@ -181,7 +178,7 @@ export function AirCargoDescriptionFields({
  */
 export function AirNotesFields({ disabled }: { disabled?: boolean }) {
   return (
-    <FormRow cols={4} style={{ rowGap: 4 }}>
+    <FormRow cols={4} style={DENSE_ROW}>
       <SeaCollapsibleNotesField
         name="bookingNotes"
         label="订舱备注"

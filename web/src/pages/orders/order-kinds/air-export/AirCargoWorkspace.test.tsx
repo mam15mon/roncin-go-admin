@@ -110,6 +110,7 @@ describe('空运订单就近货量核对', () => {
     });
     const view = mount();
     expect(await screen.findByText('120')).toBeVisible();
+    expect(screen.queryByText(/^已保存委托/)).not.toBeInTheDocument();
     const button = await screen.findByRole('button', {
       name: '确认或调整计费重',
     });

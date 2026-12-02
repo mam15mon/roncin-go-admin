@@ -121,7 +121,7 @@ describe('AE 新建与详情五卡片合同', () => {
   it('订舱与运输卡按小节分组编排：主单与订舱 / 航线与班期 / 时刻与申报 / 备注', async () => {
     renderWithApp(<SectionCards />, { user });
     const booking = screen.getByRole('region', { name: '订舱与运输' });
-    // textContent 顺序即 DOM 顺序：三个小节标题按固定顺序出现。
+    // 四个小节标题按固定顺序出现。
     const groupIndexes = ['主单与订舱', '航线与班期', '时刻与申报', '备注'].map(
       (title) => booking.textContent?.indexOf(title) ?? -1,
     );
@@ -159,25 +159,44 @@ describe('AE 新建与详情五卡片合同', () => {
     const noteNodes = noteIds.map((id) =>
       within(booking).getByTestId(`sea-notes-${id}`),
     );
-    noteNodes.slice(1).forEach((node, index) => {
+    for (const [index, node] of noteNodes.slice(1).entries()) {
       expect(
         noteNodes[index].compareDocumentPosition(node) &
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
-    });
+    }
     await flushMountRequests();
   });
 
-  it('业务与客户卡不再包含订舱号，分单信息卡承接 HAWB 与单证资料', async () => {
-    renderWithApp(<SectionCards />, { user });
+  it('订舱卡相邻展示主分单号，单证卡承接分单状态与正文', async () => {
+    let form!: FormInstance;
+    renderWithApp(<SectionCards exposeForm={(value) => (form = value)} />, {
+      user,
+    });
     const business = screen.getByRole('region', { name: '业务与客户' });
     expect(business).toHaveTextContent('订单编号');
     expect(business).toHaveTextContent('委托单位');
     expect(business).not.toHaveTextContent('订舱号');
     expect(business).not.toHaveTextContent('本票分运单号');
 
+    const booking = screen.getByRole('region', { name: '订舱与运输' });
+    const master = within(booking).getByRole('textbox', {
+      name: '主运单号（MAWB）',
+    });
+    const house = within(booking).getByRole('textbox', {
+      name: /^本票分运单号（HAWB）/,
+    });
+    expect(
+      master.compareDocumentPosition(house) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await act(async () => {
+      await expect(form.validateFields(['airHouseNo'])).rejects.toMatchObject({
+        errorFields: [{ name: ['airHouseNo'], errors: ['请输入本票分运单号'] }],
+      });
+    });
+
     const documents = screen.getByRole('region', { name: '单证信息' });
-    expect(documents).toHaveTextContent('本票分运单号（HAWB）');
+    expect(documents).not.toHaveTextContent('本票分运单号（HAWB）');
     expect(documents).toHaveTextContent('本票分单状态');
     expect(documents).toHaveTextContent('本票单证资料');
     // 详情已签发才展示的修改原因在新建模式不出现。
@@ -205,6 +224,9 @@ describe('AE 新建与详情五卡片合同', () => {
     );
     const booking = screen.getByRole('region', { name: '订舱与运输' });
     expect(booking).toHaveTextContent('共享主单 78112345675');
+    expect(
+      within(booking).getByRole('button', { name: '查看主单与成员' }),
+    ).toBeEnabled();
     expect(booking).toHaveTextContent('订舱号');
     expect(booking).not.toHaveTextContent('主单关联方式');
     expect(booking).toHaveTextContent('主运单号（MAWB）');

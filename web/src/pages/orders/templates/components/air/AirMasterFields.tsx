@@ -15,7 +15,7 @@ import {
   Tag,
   Typography,
 } from 'antd';
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import { useInitialState } from '@/app/AppProvider';
 import { FormCell, FormRow, ProFormSearchableSelect } from '@/components/ui';
@@ -34,6 +34,8 @@ import { TemplateFieldGroup } from '../FieldGroup';
 import { SeaCollapsibleNotesField } from '../sea/SeaCollapsibleNotesField';
 import { AirNotesFields, getAirCommercialFields } from './AirCommercialFields';
 import { useAirMasterCandidate } from './useAirMasterCandidate';
+
+const DENSE_ROW = { rowGap: 4 } as const;
 
 type AirMasterFieldProps = Pick<
   TemplateProps,
@@ -57,18 +59,15 @@ function withSeedOption<T extends { value?: unknown; label?: unknown }>(
   return [{ value, label }, ...options];
 }
 
-/** 主单身份与航线字段：主运单号、航空公司、起运/目的机场与航班号。 */
-export function AirMasterRouteFields({
+function getAirMasterRouteFields({
   props,
   prefix = ['airMaster'],
-  includeIdentity = true,
   master,
   masterNoEditable = false,
   masterNoValidator,
 }: {
   props: AirMasterFieldProps;
   prefix?: string[];
-  includeIdentity?: boolean;
   master?: API.AirMasterWaybill;
   /** 新建页关联主单后仍允许改号以解除关联；维护场景主单号随主单锁定。 */
   masterNoEditable?: boolean;
@@ -76,104 +75,113 @@ export function AirMasterRouteFields({
   masterNoValidator?: () => Promise<void>;
 }) {
   const name = (key: string) => [...prefix, key];
-  return (
-    <FormRow cols={6} style={{ rowGap: 4 }}>
-      {includeIdentity && (
-        <FormCell span={2}>
-          <ProFormText
-            name={name('masterNo')}
-            label="主运单号（MAWB）"
-            rules={[
-              { required: true, message: '请输入主运单号' },
-              {
-                validator: async (_, value) => {
-                  const normalized = String(value || '').replace(/[\s-]/g, '');
-                  if (
-                    normalized &&
-                    (!/^\d{11}$/.test(normalized) ||
-                      Number(normalized.slice(3, 10)) % 7 !==
-                        Number(normalized[10]))
-                  )
-                    throw new Error(
-                      '请输入 11 位有效航空主单号（含模 7 校验位）',
-                    );
-                },
-              },
-              ...(masterNoValidator
-                ? [{ validator: () => masterNoValidator() }]
-                : []),
-            ]}
-            fieldProps={{ maxLength: 20 }}
-            disabled={
-              masterNoEditable ? false : props.readonly || Boolean(master)
-            }
-          />
-        </FormCell>
-      )}
-      <FormCell span={2}>
+  return {
+    masterNo: (
+      <ProFormText
+        name={name('masterNo')}
+        label="主运单号（MAWB）"
+        rules={[
+          { required: true, message: '请输入主运单号' },
+          {
+            validator: async (_, value) => {
+              const normalized = String(value || '').replace(/[\s-]/g, '');
+              if (
+                normalized &&
+                (!/^\d{11}$/.test(normalized) ||
+                  Number(normalized.slice(3, 10)) % 7 !==
+                    Number(normalized[10]))
+              )
+                throw new Error('请输入 11 位有效航空主单号（含模 7 校验位）');
+            },
+          },
+          ...(masterNoValidator
+            ? [{ validator: () => masterNoValidator() }]
+            : []),
+        ]}
+        fieldProps={{ maxLength: 20 }}
+        disabled={masterNoEditable ? false : props.readonly || Boolean(master)}
+      />
+    ),
+    airline: (
+      <ProFormSearchableSelect
+        name={name('airlineId')}
+        label="航空公司"
+        rules={[{ required: true, message: '请选择航空公司' }]}
+        disabled={props.readonly}
+        // 设置 request 后 ProFormSelect 不读静态 options：主单已选值须并入请求结果才能显示名称。
+        params={{ seedMasterId: master?.id }}
+        fieldProps={{ filterOption: false }}
+        request={async ({ keyWords }) => {
+          const response = ensureListResponse(
+            await masterDataServiceListAirlines({
+              page: 1,
+              pageSize: 50,
+              keyword: keyWords,
+              enabled: true,
+            }),
+            '航空公司加载失败',
+          );
+          return withSeedOption(
+            (response.data ?? []).map((item) => ({
+              value: item.id || '',
+              label: `${[item.nameZh, item.nameEn].filter(Boolean).join(' / ')} (${item.iataCode || item.icaoCode || ''})`,
+            })),
+            master?.content?.airlineId,
+            master?.airlineName,
+            keyWords,
+          );
+        }}
+      />
+    ),
+    flight: (
+      <ProFormText
+        name={name('flightNo')}
+        label="航班号"
+        disabled={props.readonly}
+        fieldProps={{ maxLength: 40 }}
+      />
+    ),
+    airports: (['originAirportId', 'destinationAirportId'] as const).map(
+      (key, index) => (
         <ProFormSearchableSelect
-          name={name('airlineId')}
-          label="航空公司"
-          rules={[{ required: true, message: '请选择航空公司' }]}
+          key={key}
+          name={name(key)}
+          label={index === 0 ? '起运机场' : '目的机场'}
+          options={props.locationOptions}
+          rules={[{ required: true, message: '请选择机场' }]}
           disabled={props.readonly}
-          // 设置 request 后 ProFormSelect 不读静态 options：主单已选值须并入请求结果才能显示名称。
           params={{ seedMasterId: master?.id }}
           fieldProps={{ filterOption: false }}
-          request={async ({ keyWords }) => {
-            const response = ensureListResponse(
-              await masterDataServiceListAirlines({
-                page: 1,
-                pageSize: 50,
-                keyword: keyWords,
-                enabled: true,
-              }),
-              '航空公司加载失败',
-            );
-            return withSeedOption(
-              (response.data ?? []).map((item) => ({
-                value: item.id || '',
-                label: `${[item.nameZh, item.nameEn].filter(Boolean).join(' / ')} (${item.iataCode || item.icaoCode || ''})`,
-              })),
-              master?.content?.airlineId,
-              master?.airlineName,
+          request={async ({ keyWords }) =>
+            withSeedOption(
+              await props.searchLocations(keyWords),
+              master?.content?.[key],
+              index === 0
+                ? master?.originAirportName
+                : master?.destinationAirportName,
               keyWords,
-            );
-          }}
+            )
+          }
         />
-      </FormCell>
-      <FormCell span={2}>
-        <ProFormText
-          name={name('flightNo')}
-          label="航班号"
-          disabled={props.readonly}
-          fieldProps={{ maxLength: 40 }}
-        />
-      </FormCell>
-      {(['originAirportId', 'destinationAirportId'] as const).map(
-        (key, index) => (
-          <FormCell key={key} span={3}>
-            <ProFormSearchableSelect
-              name={name(key)}
-              label={index === 0 ? '起运机场' : '目的机场'}
-              options={props.locationOptions}
-              rules={[{ required: true, message: '请选择机场' }]}
-              disabled={props.readonly}
-              params={{ seedMasterId: master?.id }}
-              fieldProps={{ filterOption: false }}
-              request={async ({ keyWords }) =>
-                withSeedOption(
-                  await props.searchLocations(keyWords),
-                  master?.content?.[key],
-                  index === 0
-                    ? master?.originAirportName
-                    : master?.destinationAirportName,
-                  keyWords,
-                )
-              }
-            />
-          </FormCell>
-        ),
-      )}
+      ),
+    ),
+  };
+}
+
+/** 独立主单编辑保留完整航线，订单模板可按小节编排同一组字段。 */
+export function AirMasterRouteFields({
+  includeIdentity = true,
+  ...options
+}: Parameters<typeof getAirMasterRouteFields>[0] & {
+  includeIdentity?: boolean;
+}) {
+  const route = getAirMasterRouteFields(options);
+  return (
+    <FormRow cols={4} style={DENSE_ROW}>
+      {includeIdentity && route.masterNo}
+      {route.airline}
+      {route.flight}
+      {route.airports}
     </FormRow>
   );
 }
@@ -188,7 +196,7 @@ export function AirMasterScheduleFields({
 }) {
   const name = (key: string) => [...prefix, key];
   return (
-    <FormRow cols={6} style={{ rowGap: 4 }}>
+    <FormRow cols={4} style={DENSE_ROW}>
       <ProFormDateTimePicker
         name={name('etd')}
         label="计划起飞"
@@ -217,18 +225,43 @@ export function AirMasterScheduleFields({
   );
 }
 
+function AirMasterStatusField({
+  prefix = ['airMaster'],
+  disabled,
+}: {
+  prefix?: string[];
+  disabled?: boolean;
+}) {
+  return (
+    <ProFormSearchableSelect
+      name={[...prefix, 'status']}
+      label="主单单证状态"
+      initialValue="DRAFT"
+      options={[
+        { label: '资料待完善', value: 'DRAFT' },
+        { label: '已确认', value: 'CONFIRMED' },
+        { label: '已签发', value: 'RELEASED' },
+      ]}
+      disabled={disabled}
+    />
+  );
+}
+
 /** 申报字段：截单/报关截止、主单单证状态与主单申报件重尺。 */
 export function AirMasterDeclarationFields({
   props,
   prefix = ['airMaster'],
+  includeStatus = true,
+  children,
 }: {
   props: AirMasterFieldProps;
   prefix?: string[];
+  includeStatus?: boolean;
+  children?: ReactNode;
 }) {
   const name = (key: string) => [...prefix, key];
-  // 截单、报关截止、单证状态与申报件重尺恰好六格，同一网格一行排满。
   return (
-    <FormRow cols={6} style={{ rowGap: 4 }}>
+    <FormRow cols={4} style={DENSE_ROW}>
       <ProFormDateTimePicker
         name={name('documentCutoffAt')}
         label="截单时间"
@@ -241,38 +274,31 @@ export function AirMasterDeclarationFields({
         disabled={props.readonly}
         fieldProps={{ style: { width: '100%' } }}
       />
-      <ProFormSearchableSelect
-        name={name('status')}
-        label="主单单证状态"
-        initialValue="DRAFT"
-        options={[
-          { label: '资料待完善', value: 'DRAFT' },
-          { label: '已确认', value: 'CONFIRMED' },
-          { label: '已签发', value: 'RELEASED' },
-        ]}
-        disabled={props.readonly}
-      />
+      {includeStatus && (
+        <AirMasterStatusField prefix={prefix} disabled={props.readonly} />
+      )}
       <ProFormDigit
         name={name('declaredPackages')}
         label="主单申报件数"
         min={0}
         disabled={props.readonly}
-        fieldProps={{ precision: 0 }}
+        fieldProps={{ precision: 0, style: { width: '100%' } }}
       />
       <ProFormDigit
         name={name('declaredGrossWeightKg')}
         label="主单申报毛重（KG）"
         min={0}
         disabled={props.readonly}
-        fieldProps={{ precision: 3 }}
+        fieldProps={{ precision: 3, style: { width: '100%' } }}
       />
       <ProFormDigit
         name={name('declaredVolumeCbm')}
         label="主单申报体积（CBM）"
         min={0}
         disabled={props.readonly}
-        fieldProps={{ precision: 3 }}
+        fieldProps={{ precision: 3, style: { width: '100%' } }}
       />
+      {children}
     </FormRow>
   );
 }
@@ -298,13 +324,16 @@ export function AirMasterFields({
         master={master}
       />
       <AirMasterScheduleFields props={props} prefix={prefix} />
-      <AirMasterDeclarationFields props={props} prefix={prefix} />
-      <SeaCollapsibleNotesField
-        name={[...prefix, 'notes']}
-        label="主单备注"
-        placeholder="请输入主单备注"
-        disabled={props.readonly}
-      />
+      <AirMasterDeclarationFields props={props} prefix={prefix}>
+        <FormCell span={2}>
+          <SeaCollapsibleNotesField
+            name={[...prefix, 'notes']}
+            label="主单备注"
+            placeholder="请输入主单备注"
+            disabled={props.readonly}
+          />
+        </FormCell>
+      </AirMasterDeclarationFields>
     </>
   );
 }
@@ -334,7 +363,10 @@ function AirDocumentModeValue({ direct }: { direct: boolean }) {
  */
 export function AirMasterTransportSection({ props }: { props: TemplateProps }) {
   const form = Form.useFormInstance();
-  const documentMode = Form.useWatch('airDocumentMode', form);
+  const documentMode = Form.useWatch('airDocumentMode', {
+    form,
+    preserve: true,
+  });
   const air = Form.useWatch('airExport', { form, preserve: true }) as
     | API.AirOrderInfo
     | undefined;
@@ -404,6 +436,8 @@ export function AirMasterTransportSection({ props }: { props: TemplateProps }) {
   const master = props.isDetail
     ? (props.airTransportSnapshot ?? air?.master)
     : undefined;
+  const direct =
+    (props.isDetail ? air?.documentMode : documentMode) === 'DIRECT';
   const isImport = businessType === OrderBusinessType.BUSINESS_TYPE_AI;
   const commercial = getAirCommercialFields(props);
   // 已关联主单时共同资料以主单为准：主单字段只读，主运单号仍可修改以解除关联。
@@ -411,6 +445,12 @@ export function AirMasterTransportSection({ props }: { props: TemplateProps }) {
     ...props,
     readonly: props.readonly || candidateState.linked,
   };
+  const route = getAirMasterRouteFields({
+    props: sharedProps,
+    masterNoEditable: !props.readonly,
+    masterNoValidator: candidateState.validate,
+    master: candidateState.linked ? candidateState.candidate : undefined,
+  });
   return (
     <div style={{ display: 'grid', gap: 12, width: '100%' }}>
       {preselected.isError && (
@@ -420,7 +460,30 @@ export function AirMasterTransportSection({ props }: { props: TemplateProps }) {
           title="所选主单加载失败，请重新输入主运单号。"
         />
       )}
-      <TemplateFieldGroup title={isImport ? '承运与主单' : '主单与订舱'}>
+      <TemplateFieldGroup
+        title={isImport ? '承运与主单' : '主单与订舱'}
+        extra={
+          props.isDetail &&
+          master?.id && (
+            <Space wrap>
+              <Typography.Text>
+                共享主单 {master.content?.masterNo || '-'}
+              </Typography.Text>
+              <Button
+                type="link"
+                disabled={false}
+                onClick={() =>
+                  history.push(
+                    `/orders/${props.orderKind}/masters/${master.id}`,
+                  )
+                }
+              >
+                查看主单与成员
+              </Button>
+            </Space>
+          )
+        }
+      >
         <Form.Item name="airMaster" hidden>
           <span />
         </Form.Item>
@@ -439,8 +502,7 @@ export function AirMasterTransportSection({ props }: { props: TemplateProps }) {
         <Form.Item name="airMasterExpectedVersion" hidden>
           <span />
         </Form.Item>
-        {/* 与海运「提单模式」同规格：单证模式入首行字段格，订舱号与代理同行。 */}
-        <FormRow cols={6} style={{ rowGap: 4 }}>
+        <FormRow cols={4} style={DENSE_ROW}>
           <FormCell span={2}>
             <Form.Item
               name="airDocumentMode"
@@ -449,11 +511,7 @@ export function AirMasterTransportSection({ props }: { props: TemplateProps }) {
               rules={[{ required: true, message: '请选择航空单证模式' }]}
             >
               {props.isDetail ? (
-                <AirDocumentModeValue
-                  direct={
-                    documentMode === 'DIRECT' || air?.documentMode === 'DIRECT'
-                  }
-                />
+                <AirDocumentModeValue direct={direct} />
               ) : (
                 <Radio.Group
                   id={AIR_DOCUMENT_MODE_OUTPUT_ID}
@@ -467,62 +525,80 @@ export function AirMasterTransportSection({ props }: { props: TemplateProps }) {
               )}
             </Form.Item>
           </FormCell>
-          <FormCell span={2}>
+          {commercial.agents}
+        </FormRow>
+        <FormRow cols={4} style={DENSE_ROW}>
+          <FormCell span={props.isDetail ? 2 : 1}>
             <ProFormText
               name="bookingNo"
               label="订舱号"
               disabled={props.readonly}
             />
           </FormCell>
-          {commercial.agents}
+          {isCreate && route.masterNo}
+          <FormCell span={props.isDetail ? 2 : 1}>
+            {direct ? (
+              <Form.Item label="关联分运单号" htmlFor="airHouseNoDisplay">
+                <output
+                  id="airHouseNoDisplay"
+                  style={{ display: 'flex', alignItems: 'center', height: 32 }}
+                >
+                  <Tag color="success" style={{ margin: 0 }}>
+                    直单，无 HAWB
+                  </Tag>
+                </output>
+              </Form.Item>
+            ) : (
+              <ProFormText
+                name="airHouseNo"
+                label="本票分运单号（HAWB）"
+                rules={[
+                  {
+                    required: true,
+                    whitespace: true,
+                    message: '请输入本票分运单号',
+                  },
+                ]}
+                disabled={props.readonly || props.isDetail}
+                fieldProps={{ maxLength: 64 }}
+                tooltip="同一主单内不允许重号，不同主单可重复；号码会统一大写。"
+              />
+            )}
+          </FormCell>
+          {isCreate && route.airline}
         </FormRow>
-        {props.isDetail && master?.id && (
-          <Space wrap>
-            <Typography.Text>
-              共享主单 {master.content?.masterNo || '-'}
-            </Typography.Text>
-            <Button
-              type="link"
-              disabled={false}
-              onClick={() =>
-                history.push(`/orders/${props.orderKind}/masters/${master.id}`)
-              }
-            >
-              查看主单与成员
-            </Button>
-          </Space>
-        )}
         {isCreate && (
-          <>
-            <AirMasterRouteFields
-              props={sharedProps}
-              masterNoEditable={!props.readonly}
-              masterNoValidator={candidateState.validate}
-              master={
-                candidateState.linked ? candidateState.candidate : undefined
-              }
-            />
-            <AirMasterCandidatePanel
-              state={candidateState}
-              documentMode={documentMode}
-            />
-          </>
+          <AirMasterCandidatePanel
+            state={candidateState}
+            documentMode={documentMode}
+          />
         )}
       </TemplateFieldGroup>
       {isCreate && (
         <>
           <TemplateFieldGroup title="航线与班期">
+            <FormRow cols={4} style={DENSE_ROW}>
+              {route.airports}
+              {route.flight}
+              <AirMasterStatusField disabled={sharedProps.readonly} />
+            </FormRow>
             <AirMasterScheduleFields props={sharedProps} />
           </TemplateFieldGroup>
           <TemplateFieldGroup title="时刻与申报">
-            <AirMasterDeclarationFields props={sharedProps} />
+            <AirMasterDeclarationFields
+              props={sharedProps}
+              includeStatus={false}
+            >
+              <FormCell span={3}>
+                <SeaCollapsibleNotesField
+                  name={['airMaster', 'notes']}
+                  label="主单备注"
+                  placeholder="请输入主单备注"
+                  disabled={sharedProps.readonly}
+                />
+              </FormCell>
+            </AirMasterDeclarationFields>
           </TemplateFieldGroup>
-          <SeaCollapsibleNotesField
-            name={['airMaster', 'notes']}
-            label="主单备注"
-            placeholder="请输入主单备注"
-            disabled={sharedProps.readonly}
-          />
         </>
       )}
       {props.isDetail && master && (
@@ -661,9 +737,9 @@ export function AirMasterTransportSummary({
   const content = master.content;
   return (
     <Descriptions
+      bordered
       size="small"
-      layout="vertical"
-      column={{ xs: 1, md: 3, xl: 6 }}
+      column={{ xs: 1, sm: 2, lg: 4 }}
       items={[
         {
           key: 'masterNo',

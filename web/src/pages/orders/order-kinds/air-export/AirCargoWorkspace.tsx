@@ -1,16 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import {
-  Alert,
-  Button,
-  Descriptions,
-  Form,
-  Space,
-  Spin,
-  Typography,
-} from 'antd';
+import { Alert, Button, Descriptions, Form, Spin } from 'antd';
 import Decimal from 'decimal.js';
 import { orderCargoItemServiceListCargoItems } from '@/services/roncin/orderCargoItemService';
 import { trimDecimal } from '@/utils/format';
+import { TemplateFieldGroup } from '../../templates/components/FieldGroup';
 import AirWeightPanel from './AirWeightPanel';
 
 /** 货物接口返回完整本票明细；摘要不能只加总某一分页。 */
@@ -92,39 +85,16 @@ export default function AirCargoWorkspace({
     },
   });
   return (
-    <Space orientation="vertical" size={12} style={{ width: '100%' }}>
-      <Space wrap>
-        <Typography.Text strong>实际货物与计费重量</Typography.Text>
-        {canReadCargo && (
+    <TemplateFieldGroup
+      title="实际货物与计费重量"
+      extra={
+        canReadCargo && (
           <Button disabled={false} onClick={onOpenCargo}>
             维护实际货物
           </Button>
-        )}
-      </Space>
-      <Descriptions
-        size="small"
-        column={{ xs: 1, sm: 3 }}
-        items={[
-          {
-            key: 'planned-pieces',
-            label: '已保存委托件数',
-            children:
-              order.totalPackages === undefined
-                ? '-'
-                : `${order.totalPackages} ${order.totalPackageUnit || ''}`,
-          },
-          {
-            key: 'planned-gross',
-            label: '已保存委托毛重（KG）',
-            children: trimDecimal(order.totalGrossWeightKg),
-          },
-          {
-            key: 'planned-volume',
-            label: '已保存委托体积（CBM）',
-            children: trimDecimal(order.totalVolumeCbm),
-          },
-        ]}
-      />
+        )
+      }
+    >
       {canReadCargo &&
         (cargo.isFetching ? (
           <Spin description="正在核对实际货量">
@@ -143,6 +113,7 @@ export default function AirCargoWorkspace({
         ) : (
           cargo.data && (
             <Descriptions
+              bordered
               size="small"
               column={{ xs: 1, sm: 3 }}
               items={[
@@ -179,6 +150,6 @@ export default function AirCargoWorkspace({
         embedded
         unsavedCargo={unsavedCargo}
       />
-    </Space>
+    </TemplateFieldGroup>
   );
 }

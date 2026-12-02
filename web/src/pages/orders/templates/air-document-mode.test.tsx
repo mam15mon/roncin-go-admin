@@ -90,6 +90,9 @@ describe('航空直单与主分单表单', () => {
     expect(
       screen.queryByRole('textbox', { name: /本票分运单号（HAWB）/ }),
     ).toBeNull();
+    expect(screen.getByLabelText('关联分运单号')).toHaveTextContent(
+      '直单，无 HAWB',
+    );
     expect(screen.getByText('直单：本票使用主运单，无 HAWB')).toBeVisible();
     expect(screen.getByText('主运单正文')).toBeVisible();
     expect(readForm().getFieldValue('airHouseNo')).toBe('HAWB-001');
@@ -97,6 +100,7 @@ describe('航空直单与主分单表单', () => {
     expect(
       await screen.findByRole('textbox', { name: /本票分运单号（HAWB）/ }),
     ).toHaveValue('HAWB-001');
+    expect(screen.queryByLabelText('关联分运单号')).toBeNull();
   });
 
   it('已保存HOUSE的模式和号码不可普通修改，已签发状态从真实house消息读取', async () => {

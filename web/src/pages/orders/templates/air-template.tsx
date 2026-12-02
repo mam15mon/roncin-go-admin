@@ -20,7 +20,7 @@ import type { TemplateProps, TemplateSection } from './types';
 const DENSE_ROW = { rowGap: 4 } as const;
 
 /**
- * 海空订单统一五卡与六列紧凑栅格，卡内分组、字段顺序与海运对齐：
+ * 海空订单统一五卡与四列紧凑栅格，卡内分组、字段顺序与海运对齐：
  * 业务卡只放客户与单号，经营条款随货物卡首行，代理随主单与订舱，
  * 四类备注集中在运输卡「备注」小节。航空重量、运输维护及单证动作由
  * 详情扩展贡献到对应业务区域，新建与详情保持同一字段归属。
@@ -36,7 +36,7 @@ export function getAirTemplateSections(
       key: 'businessCustomer',
       title: '业务与客户',
       content: (
-        <FormRow cols={6} style={DENSE_ROW}>
+        <FormRow cols={4} style={DENSE_ROW}>
           {basic.customer}
           {basic.orderIdentity}
           {basic.references}
@@ -56,9 +56,8 @@ export function getAirTemplateSections(
       key: 'cargoCommercial',
       title: '货物与商业',
       content: (
-        // 与海运同序：品类与条款同行，描述对半，件重尺与时间同行，金额与工厂同行。
         <div style={{ display: 'grid', gap: 4, width: '100%' }}>
-          <FormRow cols={6} style={DENSE_ROW}>
+          <FormRow cols={4} style={DENSE_ROW}>
             <FormCell span={2}>
               <TemplateControlGroup title="货物品类">
                 <ProFormCheckbox.Group
@@ -71,7 +70,6 @@ export function getAirTemplateSections(
             </FormCell>
             {commercial.trade}
             {commercial.payment}
-            {commercial.contract}
           </FormRow>
           <SeaDangerousGoodsFields
             options={props.cargoCategoryOptions}
@@ -79,7 +77,7 @@ export function getAirTemplateSections(
             showPackingGroup
           />
           <AirCargoDescriptionFields disabled={props.readonly} />
-          <FormRow cols={6} style={DENSE_ROW}>
+          <FormRow cols={4} style={DENSE_ROW}>
             <FormCell span={2}>
               <Form.Item label="委托件数">
                 <PackageCountInput
@@ -103,10 +101,15 @@ export function getAirTemplateSections(
               disabled={props.readonly}
               fieldProps={{ precision: 3, style: { width: '100%' } }}
             />
+          </FormRow>
+          <FormRow cols={4} style={DENSE_ROW}>
             {commercial.times}
+            {commercial.contract}
+            {commercial.factory}
+          </FormRow>
+          <FormRow cols={4} style={DENSE_ROW}>
             {commercial.cargoValue}
             {commercial.insurance}
-            {commercial.factory}
           </FormRow>
           {props.airCargoWorkspace}
         </div>

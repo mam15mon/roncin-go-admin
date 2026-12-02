@@ -93,9 +93,13 @@ describe('航空订单就近单证', () => {
   });
 
   it('隐藏分单的低频错误会同时切页签并展开，运输字段错误不切单证', async () => {
-    setup();
+    const read = setup();
     fireEvent.click(screen.getByRole('tab', { name: /^主运单 \(MAWB\)/ }));
     act(() => revealSeaFormErrors([{ name: ['airMaster', 'flightNo'] }]));
+    expect(
+      screen.getByRole('tab', { name: /^主运单 \(MAWB\)/ }),
+    ).toHaveAttribute('aria-selected', 'true');
+    act(() => revealSeaFormErrors([{ name: ['airHouseNo'] }]));
     expect(
       screen.getByRole('tab', { name: /^主运单 \(MAWB\)/ }),
     ).toHaveAttribute('aria-selected', 'true');
@@ -105,8 +109,22 @@ describe('航空订单就近单证', () => {
         screen.getByRole('tab', { name: /^分运单 \(HAWB\)/ }),
       ).toHaveAttribute('aria-selected', 'true'),
     );
-    expect(
-      await screen.findByRole('textbox', { name: '运单币种' }),
-    ).toBeVisible();
+    const currency = await screen.findByRole('textbox', { name: '运单币种' });
+    fireEvent.change(currency, { target: { value: 'xx' } });
+    const toggle = screen.getByRole('button', { name: '更多运单资料' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(currency).not.toBeVisible();
+    await act(async () => {
+      await expect(
+        read().validateFields([['airHouseContent', 'currency']]),
+      ).rejects.toMatchObject({
+        errorFields: [{ name: ['airHouseContent', 'currency'] }],
+      });
+    });
+    fireEvent.click(toggle);
+    expect(currency).toBeVisible();
+    expect(currency).toHaveValue('xx');
   });
 });

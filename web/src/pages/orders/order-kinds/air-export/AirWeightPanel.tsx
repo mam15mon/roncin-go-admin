@@ -11,14 +11,17 @@ import {
   Collapse,
   ConfigProvider,
   Descriptions,
+  Form,
   InputNumber,
   Radio,
   Space,
   Spin,
 } from 'antd';
 import type { Rule } from 'antd/es/form';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import {
+  FormCell,
+  FormRow,
   GuardedModalForm,
   HintTip,
   ResponsiveProTable,
@@ -31,6 +34,8 @@ import {
 } from '@/services/roncin/airWeightService';
 import { ensureListResponse, isWriteResponse } from '@/utils/api';
 import { formatDate, trimDecimal } from '@/utils/format';
+
+const DENSE_ROW = { rowGap: 4 } as const;
 
 export default function AirWeightPanel({
   scope,
@@ -50,6 +55,7 @@ export default function AirWeightPanel({
   embedded?: boolean;
   unsavedCargo?: boolean;
 }) {
+  const ruleId = useId();
   const [source, setSource] = useState<'ACTUAL' | 'PLANNED'>('ACTUAL');
   const [divisor, setDivisor] = useState('6000');
   const [numerator, setNumerator] = useState(1);
@@ -128,12 +134,11 @@ export default function AirWeightPanel({
     );
   return wrap(
     <ConfigProvider componentDisabled={false}>
-      <Space style={{ marginBottom: 12 }}>
-        <Button disabled={!validRule} onClick={() => void preview.refetch()}>
-          重新核对
-        </Button>
-      </Space>
-      <Space orientation="vertical" size={12} style={{ width: '100%' }}>
+      <Space
+        orientation="vertical"
+        size={8}
+        style={{ width: '100%', alignItems: 'stretch' }}
+      >
         {unsavedCargo && (
           <Alert
             type="warning"
@@ -148,41 +153,98 @@ export default function AirWeightPanel({
             title="请填写正除数与有效分泡比例（0 ≤ 分子 ≤ 分母，分母为正整数）"
           />
         )}
-        <Radio.Group
-          aria-label="重量货量来源"
-          value={source}
-          onChange={(event) => setSource(event.target.value)}
-          options={[
-            { label: '实际货物明细', value: 'ACTUAL' },
-            { label: '订单委托货量', value: 'PLANNED' },
-          ]}
-        />
-        <Space wrap>
-          <span>体积重除数（cm³/kg）</span>
-          <InputNumber
-            aria-label="体积重除数"
-            stringMode
-            min="0.001"
-            value={divisor}
-            onChange={(value) => setDivisor(value || '')}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 8,
+          }}
+        >
+          <Radio.Group
+            aria-label="重量货量来源"
+            name={`${ruleId}-source`}
+            value={source}
+            onChange={(event) => setSource(event.target.value)}
+            options={[
+              { label: '实际货物明细', value: 'ACTUAL' },
+              { label: '订单委托货量', value: 'PLANNED' },
+            ]}
           />
-          <span>分泡比例</span>
-          <InputNumber
-            aria-label="分泡分子"
-            min={0}
-            precision={0}
-            value={numerator}
-            onChange={(value) => setNumerator(value ?? 0)}
-          />
-          <span>/</span>
-          <InputNumber
-            aria-label="分泡分母"
-            min={1}
-            precision={0}
-            value={denominator}
-            onChange={(value) => setDenominator(value ?? 1)}
-          />
-        </Space>
+          <Space wrap>
+            <Button
+              disabled={!validRule}
+              onClick={() => void preview.refetch()}
+            >
+              重新核对
+            </Button>
+            {canUpdate && data && (
+              <Button
+                type="primary"
+                disabled={unsavedCargo}
+                onClick={() => {
+                  revision.current += 1;
+                  setConfirmation({
+                    input: { ...input },
+                    data: structuredClone(data),
+                  });
+                }}
+              >
+                确认或调整计费重
+              </Button>
+            )}
+          </Space>
+        </div>
+        <FormRow cols={4} style={DENSE_ROW}>
+          <FormCell span={2}>
+            <Form.Item
+              layout="vertical"
+              label="体积重除数（cm³/kg）"
+              htmlFor={`${ruleId}-divisor`}
+            >
+              <InputNumber
+                id={`${ruleId}-divisor`}
+                aria-label="体积重除数"
+                stringMode
+                min="0.001"
+                value={divisor}
+                onChange={(value) => setDivisor(value || '')}
+                style={{ width: '100%' }}
+              />
+            </Form.Item>
+          </FormCell>
+          <Form.Item
+            layout="vertical"
+            label="分泡比例（分子）"
+            htmlFor={`${ruleId}-numerator`}
+          >
+            <InputNumber
+              id={`${ruleId}-numerator`}
+              aria-label="分泡分子"
+              min={0}
+              precision={0}
+              value={numerator}
+              onChange={(value) => setNumerator(value ?? 0)}
+              style={{ width: '100%' }}
+            />
+          </Form.Item>
+          <Form.Item
+            layout="vertical"
+            label="分泡比例（分母）"
+            htmlFor={`${ruleId}-denominator`}
+          >
+            <InputNumber
+              id={`${ruleId}-denominator`}
+              aria-label="分泡分母"
+              min={1}
+              precision={0}
+              value={denominator}
+              onChange={(value) => setDenominator(value ?? 1)}
+              style={{ width: '100%' }}
+            />
+          </Form.Item>
+        </FormRow>
         {preview.isFetching && (
           <Spin description="正在核对输入与参考重量">
             <div style={{ minHeight: 60 }} />
@@ -205,6 +267,7 @@ export default function AirWeightPanel({
               />
             )}
             <Descriptions
+              bordered
               size="small"
               column={{ xs: 1, sm: 2, lg: 4 }}
               items={[
@@ -262,21 +325,6 @@ export default function AirWeightPanel({
                 title="确认依据已变化"
                 description="原确认值和历史已保留；请核对新参考并重新确认后再带入新费用。"
               />
-            )}
-            {canUpdate && (
-              <Button
-                type="primary"
-                disabled={unsavedCargo}
-                onClick={() => {
-                  revision.current += 1;
-                  setConfirmation({
-                    input: { ...input },
-                    data: structuredClone(data),
-                  });
-                }}
-              >
-                确认或调整计费重
-              </Button>
             )}
           </>
         )}
