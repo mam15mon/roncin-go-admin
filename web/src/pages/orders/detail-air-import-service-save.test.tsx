@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { OrderBusinessType } from '@/enums.generated';
+import { OrderBusinessType, OrderFlowStatus } from '@/enums.generated';
 import {
   getAirSaveState,
   renderAirSaveDetail,
@@ -40,6 +40,7 @@ beforeEach(async () => {
   state.order = {
     ...state.order,
     businessType: OrderBusinessType.BUSINESS_TYPE_AI,
+    flowStatus: OrderFlowStatus.ORDER_FLOW_STATUS_IMPORT_IN_PROGRESS,
     airExport: {
       ...state.order.airExport,
       master: { ...state.order.airExport?.master, businessType: 'AI' },
@@ -59,6 +60,16 @@ describe('AI服务独立保存与真实整票表单', () => {
       };
       renderAirSaveDetail();
       expect(screen.getByText('本票AI进口服务')).toBeVisible();
+      const importSection = screen
+        .getByText('本票AI进口服务')
+        .closest<HTMLElement>('[data-section-key="importHandling"]');
+      expect(importSection).toBeVisible();
+      expect(importSection).toContainElement(screen.getByText('当前：进行中'));
+      expect(screen.queryByText('订单状态')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '保存修改' })).toBeVisible();
+      expect(
+        screen.queryByRole('button', { name: /^(提交|重置)$/ }),
+      ).not.toBeInTheDocument();
       expect(
         screen
           .getByText('本票AI进口服务')

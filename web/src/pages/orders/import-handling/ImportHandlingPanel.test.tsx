@@ -12,6 +12,15 @@ import {
 
 setupTests();
 describe('本票进口服务维护', () => {
+  it('进口服务说明通过操作行的提示图标展示', async () => {
+    renderPanel();
+    const description =
+      '按本票承接范围分别维护，允许并行办理；运输到达与本票服务完成分别记录。';
+    expect(screen.queryByText(description)).not.toBeInTheDocument();
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '进口服务说明' }));
+    expect(await screen.findByText(description)).toBeInTheDocument();
+  });
+
   it.each([
     OrderBusinessType.BUSINESS_TYPE_SI,
     OrderBusinessType.BUSINESS_TYPE_AI,

@@ -38,7 +38,6 @@ import { OrderFormTemplate } from '@/components/ui/order-template/OrderFormTempl
 import type {
   OrderFormTemplateActions,
   OrderFormTemplateProps,
-  OrderFormTemplateSection,
 } from '@/components/ui/order-template/types';
 import {
   OrderAllowedAction,
@@ -62,7 +61,11 @@ import {
 } from './common';
 import { buildOrderRecordsSection } from './components/detail/OrderAuditTimelineSection';
 import OrderDetailHeader from './components/detail/OrderDetailHeader';
-import { buildOrderStatusSection } from './components/detail/OrderStatusSection';
+import {
+  buildOrderStatusExtra,
+  buildOrderStatusSection,
+  type OrderStatusSectionActions,
+} from './components/detail/OrderStatusSection';
 import AttachmentModal, {
   type AttachmentModalRef,
 } from './components/dialogs/AttachmentModal';
@@ -1224,74 +1227,72 @@ export default function OrderDetailPage() {
     : !hasServerAction(OrderAllowedAction.ORDER_ALLOWED_ACTION_TRANSITION_FLOW)
       ? '当前账号无状态流转权限'
       : lockWritePolicy.reason;
-  const prependSections: OrderFormTemplateSection[] = [
-    buildOrderStatusSection(order, {
-      transitionFlow: canUseAction(
-        OrderAllowedAction.ORDER_ALLOWED_ACTION_TRANSITION_FLOW,
-      )
-        ? confirmFlow
-        : undefined,
-      flowDisabled: businessWritesDisabled,
-      flowDisabledReason,
-      startTermination: canUseAction(
-        OrderAllowedAction.ORDER_ALLOWED_ACTION_START_TERMINATION,
-      )
-        ? {
-            onClick: () =>
-              confirmTermination(
-                OrderTerminationStatus.ORDER_TERMINATION_STATUS_TERMINATING,
-              ),
-            disabled: businessWritesDisabled,
-            disabledReason: lockWritePolicy.reason,
-          }
-        : undefined,
-      completeTermination: canUseAction(
-        OrderAllowedAction.ORDER_ALLOWED_ACTION_COMPLETE_TERMINATION,
-      )
-        ? {
-            onClick: () =>
-              confirmTermination(
-                OrderTerminationStatus.ORDER_TERMINATION_STATUS_TERMINATED,
-              ),
-          }
-        : undefined,
-      cancelTermination: canUseAction(
-        OrderAllowedAction.ORDER_ALLOWED_ACTION_CANCEL_TERMINATION,
-      )
-        ? {
-            onClick: () =>
-              confirmTermination(
-                OrderTerminationStatus.ORDER_TERMINATION_STATUS_ACTIVE,
-              ),
-          }
-        : undefined,
-      close: canUseAction(OrderAllowedAction.ORDER_ALLOWED_ACTION_CLOSE)
-        ? {
-            onClick: () =>
-              confirmClosure(OrderClosureStatus.ORDER_CLOSURE_STATUS_CLOSED),
-            disabled: order.feeReview?.hasPendingChange === true,
-            disabledReason:
-              order.feeReview?.hasPendingChange === true
-                ? '存在待审费用变更，请先处理后再完结'
-                : undefined,
-          }
-        : undefined,
-      closureDisabledReason: canOperateOrderWorkspace
-        ? order.feeReview?.hasPendingChange === true
-          ? '存在待审费用变更，请先处理后再完结'
-          : '当前订单暂不可完结'
-        : '请切换至订单所属分公司工作台办理',
-      reopenDisabledReason: reopenBlockedReason,
-      reopen: canUseAction(OrderAllowedAction.ORDER_ALLOWED_ACTION_REOPEN)
-        ? {
-            onClick: () =>
-              confirmClosure(OrderClosureStatus.ORDER_CLOSURE_STATUS_OPEN),
-            disabled: Boolean(reopenBlockedReason),
-            disabledReason: reopenBlockedReason,
-          }
-        : undefined,
-    }),
-  ];
+  const statusActions: OrderStatusSectionActions = {
+    transitionFlow: canUseAction(
+      OrderAllowedAction.ORDER_ALLOWED_ACTION_TRANSITION_FLOW,
+    )
+      ? confirmFlow
+      : undefined,
+    flowDisabled: businessWritesDisabled,
+    flowDisabledReason,
+    startTermination: canUseAction(
+      OrderAllowedAction.ORDER_ALLOWED_ACTION_START_TERMINATION,
+    )
+      ? {
+          onClick: () =>
+            confirmTermination(
+              OrderTerminationStatus.ORDER_TERMINATION_STATUS_TERMINATING,
+            ),
+          disabled: businessWritesDisabled,
+          disabledReason: lockWritePolicy.reason,
+        }
+      : undefined,
+    completeTermination: canUseAction(
+      OrderAllowedAction.ORDER_ALLOWED_ACTION_COMPLETE_TERMINATION,
+    )
+      ? {
+          onClick: () =>
+            confirmTermination(
+              OrderTerminationStatus.ORDER_TERMINATION_STATUS_TERMINATED,
+            ),
+        }
+      : undefined,
+    cancelTermination: canUseAction(
+      OrderAllowedAction.ORDER_ALLOWED_ACTION_CANCEL_TERMINATION,
+    )
+      ? {
+          onClick: () =>
+            confirmTermination(
+              OrderTerminationStatus.ORDER_TERMINATION_STATUS_ACTIVE,
+            ),
+        }
+      : undefined,
+    close: canUseAction(OrderAllowedAction.ORDER_ALLOWED_ACTION_CLOSE)
+      ? {
+          onClick: () =>
+            confirmClosure(OrderClosureStatus.ORDER_CLOSURE_STATUS_CLOSED),
+          disabled: order.feeReview?.hasPendingChange === true,
+          disabledReason:
+            order.feeReview?.hasPendingChange === true
+              ? '存在待审费用变更，请先处理后再完结'
+              : undefined,
+        }
+      : undefined,
+    closureDisabledReason: canOperateOrderWorkspace
+      ? order.feeReview?.hasPendingChange === true
+        ? '存在待审费用变更，请先处理后再完结'
+        : '当前订单暂不可完结'
+      : '请切换至订单所属分公司工作台办理',
+    reopenDisabledReason: reopenBlockedReason,
+    reopen: canUseAction(OrderAllowedAction.ORDER_ALLOWED_ACTION_REOPEN)
+      ? {
+          onClick: () =>
+            confirmClosure(OrderClosureStatus.ORDER_CLOSURE_STATUS_OPEN),
+          disabled: Boolean(reopenBlockedReason),
+          disabledReason: reopenBlockedReason,
+        }
+      : undefined,
+  };
 
   // 类型详情扩展以同一订单身份重挂载：扩展持有自己的请求与本地状态，
   // 只通过 context 读取业务输入与通用刷新命令。
@@ -1435,7 +1436,7 @@ export default function OrderDetailPage() {
               actionsRef={templateActionsRef}
               initialValues={initialValues}
               onFinish={handleSaveEdit}
-              submitter={definition.transportMode === 'sea' ? false : undefined}
+              submitter={false}
               header={
                 <OrderDetailHeader
                   kind={definition.kind}
@@ -1493,14 +1494,14 @@ export default function OrderDetailPage() {
                   onSynchronizeLockChange={synchronizeLockChange}
                 />
               }
-              prependSections={[
-                ...prependSections,
-                ...(definition.tradeDirection ===
+              prependSections={
+                definition.tradeDirection ===
                 TradeDirection.TRADE_DIRECTION_IMPORT
                   ? [
                       {
                         key: 'importHandling',
                         title: '进口服务',
+                        extra: buildOrderStatusExtra(order, statusActions),
                         content: (
                           <ImportHandlingPanel
                             order={order}
@@ -1561,8 +1562,8 @@ export default function OrderDetailPage() {
                         ),
                       },
                     ]
-                  : []),
-              ]}
+                  : [buildOrderStatusSection(order, statusActions)]
+              }
               sections={
                 features.actualContainers ||
                 features.sharedVoyageMaintenance ||

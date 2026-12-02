@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { OrderBusinessType } from '@/enums.generated';
+import { OrderBusinessType, OrderFlowStatus } from '@/enums.generated';
 import {
   bundle,
   getPortSaveState,
@@ -41,6 +41,7 @@ beforeEach(() => {
   state.order = {
     ...state.order,
     businessType: OrderBusinessType.BUSINESS_TYPE_SI,
+    flowStatus: OrderFlowStatus.ORDER_FLOW_STATUS_IMPORT_IN_PROGRESS,
     seaMasterBill: {
       ...state.order.seaMasterBill,
       transportExecutionId: 'voyage',
@@ -54,6 +55,12 @@ describe('SI独立服务保存与整票编辑输入', () => {
   it('本人服务保存仅推进确切Order版本，不清未保存业务字段和主单内容基线', async () => {
     renderDetail();
     expect(screen.getByText('本票进口服务')).toBeVisible();
+    const importSection = screen
+      .getByText('本票进口服务')
+      .closest<HTMLElement>('[data-section-key="importHandling"]');
+    expect(importSection).toBeVisible();
+    expect(importSection).toContainElement(screen.getByText('当前：进行中'));
+    expect(screen.queryByText('订单状态')).not.toBeInTheDocument();
     expect(
       screen
         .getByText('本票进口服务')

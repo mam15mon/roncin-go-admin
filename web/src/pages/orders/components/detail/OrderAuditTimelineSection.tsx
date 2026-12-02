@@ -33,7 +33,7 @@ export function OrderAuditTimelineContent({ order }: { order?: API.Order }) {
                     marginTop: 2,
                   }}
                 >
-                  {formatDate(order?.createdAt)}
+                  {formatDate(order?.createdAt, 'datetime')}
                 </div>
               </div>
             ),
@@ -43,8 +43,8 @@ export function OrderAuditTimelineContent({ order }: { order?: API.Order }) {
             content: (
               <div>
                 <Space>
-                  <Text strong>业务信息与配舱已录入</Text>
-                  <Tag color="processing">主操作员</Tag>
+                  <Text strong>订单资料最近更新</Text>
+                  <Tag color="processing">系统记录</Tag>
                 </Space>
                 <div
                   style={{
@@ -53,7 +53,7 @@ export function OrderAuditTimelineContent({ order }: { order?: API.Order }) {
                     marginTop: 2,
                   }}
                 >
-                  {formatDate(order?.updatedAt)}
+                  {formatDate(order?.updatedAt, 'datetime')}
                 </div>
               </div>
             ),

@@ -126,19 +126,34 @@ const BADGE_TONES = {
   neutral: {
     backgroundColor: '#f1f5f9',
     color: '#475569',
-    dot: '⚪',
+    dotColor: '#94a3b8',
   },
   danger: {
     backgroundColor: '#fee2e2',
     color: '#ef4444',
-    dot: '🔴',
+    dotColor: '#ef4444',
   },
   success: {
     backgroundColor: '#dcfce7',
     color: '#16a34a',
-    dot: '🟢',
+    dotColor: '#16a34a',
   },
 } as const;
+
+function StatusDot({ tone }: { tone: ActionBadgeProps['tone'] }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        display: 'inline-block',
+        width: 6,
+        height: 6,
+        borderRadius: '50%',
+        backgroundColor: BADGE_TONES[tone].dotColor,
+      }}
+    />
+  );
+}
 
 function ActionBadge({
   label,
@@ -174,7 +189,7 @@ function ActionBadge({
         >
           <span>
             <Button aria-label={ariaLabel} disabled style={badgeStyle}>
-              <span style={{ fontSize: 10 }}>{toneStyle.dot}</span>
+              <StatusDot tone={tone} />
               <span>{label}</span>
             </Button>
           </span>
@@ -188,7 +203,7 @@ function ActionBadge({
         disabledReason={disabledReason}
       >
         <span style={{ ...badgeStyle, cursor: 'help' }}>
-          <span style={{ fontSize: 10 }}>{toneStyle.dot}</span>
+          <StatusDot tone={tone} />
           <span>{label}</span>
         </span>
       </StatusPopover>
@@ -209,7 +224,7 @@ function ActionBadge({
           onClick={action.onClick}
           style={badgeStyle}
         >
-          <span style={{ fontSize: 10 }}>{toneStyle.dot}</span>
+          <StatusDot tone={tone} />
           <span>{label}</span>
         </Button>
       </span>
@@ -281,7 +296,7 @@ function buildTerminationBadge(
                 boxShadow: 'none',
               }}
             >
-              <span style={{ fontSize: 10 }}>🔴</span>
+              <StatusDot tone="danger" />
               退关中
               <DownOutlined style={{ fontSize: 9 }} />
             </Button>
@@ -349,6 +364,30 @@ function buildClosureBadge(
   );
 }
 
+export function buildOrderStatusExtra(
+  order?: API.Order,
+  actions: OrderStatusSectionActions = {},
+) {
+  const label = `当前：${getOrderFlowStatusText(order?.flowStatus, order?.businessType)}`;
+  const status =
+    STEPS.find((step) => step.value === order?.flowStatus)?.status ?? 'DRAFT';
+  const record = order?.statusRecords?.find(
+    (item) => item.dimension === 'FLOW' && item.status === status,
+  );
+
+  return (
+    <Space size={12} align="center" wrap>
+      <StatusPopover label={label} record={record}>
+        <Tag color="blue" style={{ cursor: 'help' }}>
+          {label}
+        </Tag>
+      </StatusPopover>
+      {buildTerminationBadge(order, actions)}
+      {buildClosureBadge(order, actions)}
+    </Space>
+  );
+}
+
 export function buildOrderStatusSection(
   order?: API.Order,
   actions: OrderStatusSectionActions = {},
@@ -373,27 +412,7 @@ export function buildOrderStatusSection(
   return {
     key: 'orderStatusSection',
     title: '订单状态',
-    extra: (
-      <Space size={12} align="center" wrap>
-        <StatusPopover
-          label={`当前：${getOrderFlowStatusText(order?.flowStatus, order?.businessType)}`}
-          record={order?.statusRecords?.find(
-            (item) =>
-              item.dimension === 'FLOW' &&
-              item.status ===
-                (steps.find((step) => step.value === order?.flowStatus)
-                  ?.status ?? 'DRAFT'),
-          )}
-        >
-          <Tag color="blue" style={{ cursor: 'help' }}>
-            当前：
-            {getOrderFlowStatusText(order?.flowStatus, order?.businessType)}
-          </Tag>
-        </StatusPopover>
-        {buildTerminationBadge(order, actions)}
-        {buildClosureBadge(order, actions)}
-      </Space>
-    ),
+    extra: buildOrderStatusExtra(order, actions),
     content: isImport ? (
       <Col span={24}>
         进口操作进度由本票承接服务的完成事实自动汇总，请在进口服务区维护。
@@ -402,7 +421,7 @@ export function buildOrderStatusSection(
       <Col span={24}>
         <div
           style={{
-            padding: '20px 40px 12px',
+            padding: '12px 32px 6px',
             position: 'relative',
             display: 'flex',
             alignItems: 'center',
@@ -412,7 +431,7 @@ export function buildOrderStatusSection(
           <div
             style={{
               position: 'absolute',
-              top: 30,
+              top: 22,
               left: 60,
               right: 60,
               height: 1,

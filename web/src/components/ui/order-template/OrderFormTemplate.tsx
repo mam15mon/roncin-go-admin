@@ -104,11 +104,7 @@ export function OrderFormTemplate<T>({
   const [sectionErrors, setSectionErrors] = useState<Record<string, number>>(
     {},
   );
-  // 表单导航展开时内容区按导航宽度与间隙预留右侧空间，避免遮挡输入控件；
-  // 窄屏（<1500px）默认折叠，仍预留迷你浮标空间，避免遮挡分节操作。
-  const [navCollapsed, setNavCollapsed] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth < 1500,
-  );
+  const [navCollapsed, setNavCollapsed] = useState(true);
   const innerFormRef = useRef<ProFormInstance | undefined>(undefined);
   const resolvedFormRef = formRef ?? innerFormRef;
   const formId = useId();
@@ -165,9 +161,7 @@ export function OrderFormTemplate<T>({
     title: section.title,
   }));
 
-  // 导航是否实际渲染：只读、加载中或分节不足时不渲染，也不预留右侧空间
-  const anchorNavVisible =
-    showAnchorNav && !loading && !readonly && anchorItems.length > 1;
+  const anchorNavVisible = showAnchorNav && !loading && anchorItems.length > 1;
 
   // 完整草稿身份（tabKey + draftPathname + draftScope）只能由调用方显式提供；
   // 任一缺失时不生成草稿键，也不读写持久草稿。
@@ -383,14 +377,7 @@ export function OrderFormTemplate<T>({
           disabled={readonly || editingDisabled}
           grid
           layout="vertical"
-          style={{
-            paddingRight: !anchorNavVisible
-              ? 0
-              : navCollapsed
-                ? 'calc(var(--roncin-form-navigator-collapsed-width) + var(--roncin-form-navigator-content-gap))'
-                : 'calc(var(--roncin-form-navigator-width) + var(--roncin-form-navigator-content-gap))',
-            transition: 'padding-right 0.25s ease',
-          }}
+          style={{ paddingRight: 0 }}
           initialValues={initialValues}
           onValuesChange={(changedValues, allValues) => {
             editRevisionRef.current += 1;

@@ -25,6 +25,7 @@ import { useAccess } from '@/app/access';
 import {
   FormRow,
   GuardedModalForm,
+  HintTip,
   ProFormSearchableSelect,
   ReasonButton,
   ResponsiveProTable,
@@ -492,10 +493,11 @@ export default function ImportHandlingPanel({
           >
             维护承接与完成情况
           </ReasonButton>
+          <HintTip
+            label="进口服务说明"
+            content="按本票承接范围分别维护，允许并行办理；运输到达与本票服务完成分别记录。"
+          />
         </Space>
-        <Typography.Paragraph type="secondary">
-          按本票承接范围分别维护，允许并行办理；运输到达与本票服务完成分别记录。
-        </Typography.Paragraph>
         {query.isError ? (
           <Alert type="error" showIcon title="进口服务加载失败，请重试" />
         ) : query.data ? (

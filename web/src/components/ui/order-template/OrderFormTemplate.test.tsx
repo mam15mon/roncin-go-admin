@@ -90,6 +90,28 @@ describe('OrderFormTemplate Component', () => {
     expect(container.querySelector('form')).toBeInTheDocument();
   });
 
+  it('只读表单默认折叠导航，展开后仍铺满内容区', () => {
+    const { container } = render(
+      <OrderFormTemplate
+        readonly
+        sections={[
+          { key: 'basic', title: '业务信息', content: <div>订单资料</div> },
+          { key: 'cargo', title: '货物信息', content: <div>货物资料</div> },
+        ]}
+      />,
+    );
+
+    const form = container.querySelector('form');
+    expect(form).toHaveStyle({ paddingRight: '0px' });
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'ordered-list' }));
+    expect(
+      screen.getByRole('navigation', { name: '表单分节大纲' }),
+    ).toHaveTextContent('货物信息');
+    expect(form).toHaveStyle({ paddingRight: '0px' });
+  });
+
   it('表单输入内容发生修改时，注册 tabCloseGuard 为 dirty', async () => {
     render(
       <OrderFormTemplate
