@@ -1,5 +1,11 @@
 import { renderWithClient as render } from '@root/tests/queryClientTestUtils';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import type { FormInstance } from 'antd';
 import { expect, it, vi } from 'vitest';
 import { buildSeaExportCreateDefaults } from '../order-kinds/sea-export/form-adapter';
@@ -38,6 +44,12 @@ it('新建统一初始化条款，恢复草稿与用户清空后切换主分单�
     await waitFor(() =>
       expect(screen.getByRole('tab', { name: /分单 \(HBL\)/ })).toBeVisible(),
     );
+    const clauses = within(
+      screen.getByTestId('sea-notes-seaHouseBill.content.clauses'),
+    );
+    const clausesLabel = '提单特别条款 (Clauses)';
+    expect(clauses.getByText(`点击添加${clausesLabel}`)).toBeVisible();
+    expect(clauses.getByLabelText(clausesLabel)).not.toBeVisible();
     const prefixes = [['seaMasterBillContent'], ['seaHouseBill', 'content']];
     expect(form.getFieldValue('paymentTerm')).toBe(1);
     for (const prefix of prefixes) {
@@ -58,7 +70,11 @@ it('新建统一初始化条款，恢复草稿与用户清空后切换主分单�
           billForm: null,
         },
         seaHouseBill: {
-          content: { transportTerms: 'CFS - CFS', releaseType: '' },
+          content: {
+            transportTerms: 'CFS - CFS',
+            releaseType: '',
+            clauses: '草稿中的特别条款',
+          },
         },
       });
       form.setFieldValue(['seaMasterBillContent', 'releaseType'], undefined);
@@ -74,6 +90,11 @@ it('新建统一初始化条款，恢复草稿与用户清空后切换主分单�
     );
     fireEvent.click(screen.getByRole('radio', { name: '有货代分单（HOUSE）' }));
     fireEvent.click(await screen.findByRole('tab', { name: /分单 \(HBL\)/ }));
+    const restoredClauses = within(
+      screen.getByTestId('sea-notes-seaHouseBill.content.clauses'),
+    ).getByRole('textbox', { name: clausesLabel });
+    expect(restoredClauses).toHaveValue('草稿中的特别条款');
+    expect(restoredClauses).toHaveAttribute('maxlength', '1000');
     expect(form.getFieldValue('paymentTerm')).toBe(2);
     expect(form.getFieldValue(['seaMasterBillContent', 'freightTerms'])).toBe(
       'FREIGHT COLLECT',

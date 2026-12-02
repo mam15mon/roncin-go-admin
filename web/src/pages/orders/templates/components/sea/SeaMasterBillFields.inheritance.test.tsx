@@ -178,6 +178,7 @@ describe('共享主单航程继承', () => {
       { isDetail: true },
     );
     await waitFor(() => expect(screen.getByLabelText('船名')).toBeDisabled());
+    expect(screen.getByPlaceholderText('请输入主单号')).toBeDisabled();
     expect(screen.getByLabelText('航次')).toBeDisabled();
     expect(screen.getByText('共用主单 MBL123，共 2 票')).toBeInTheDocument();
     expect(screen.getByText(/最终目的港由本票独立维护/)).toBeInTheDocument();

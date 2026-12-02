@@ -33,6 +33,8 @@ describe('主单候选身份与异常路径', () => {
     });
     await waitFor(() => expect(match).toHaveBeenCalledOnce());
     expect(match.mock.calls[0][0]).toMatchObject({
+      shippingLineId: 'carrier-1',
+      masterNo: 'MBL123',
       vesselName: 'EVER GIVEN',
       voyageNo: '001W',
     });

@@ -147,6 +147,15 @@ describe('SE 新建与详情五卡片合同', () => {
     expect(cargoSection).toHaveTextContent('委托件数');
     expect(cargoSection).toHaveTextContent('委托毛重');
     expect(cargoSection).toHaveTextContent('委托体积');
+    expect(within(cargoSection).getByLabelText('货值')).toHaveAttribute(
+      'placeholder',
+      '金额',
+    );
+    expect(within(cargoSection).getByLabelText('保费')).toHaveAttribute(
+      'placeholder',
+      '金额',
+    );
+    expect(within(cargoSection).getAllByText('币种')).toHaveLength(2);
     // 提单卡保留实际件重尺标题；委托摘要不重复注册编辑字段。
     fireEvent.click(screen.getByRole('tab', { name: /主单 \(MBL\)/ }));
     await waitFor(() =>
@@ -158,10 +167,14 @@ describe('SE 新建与详情五卡片合同', () => {
     await act(async () => {});
   });
 
-  it('散杂托运在货物与商业卡展示散杂计费吨提示', async () => {
+  it('散杂托运展示计费吨且已有箱量计划需显式清理', async () => {
+    let form!: FormInstance;
+    const containerRequests = [{ containerSpecId: 'spec-40hq', quantity: 1 }];
     render(
       <SectionCards
-        exposeForm={() => {}}
+        exposeForm={(value) => {
+          form = value;
+        }}
         sectionKeys={[
           'businessCustomer',
           'cargoCommercial',
@@ -171,7 +184,7 @@ describe('SE 新建与详情五卡片合同', () => {
           shipmentType: 3,
           totalGrossWeightKg: 2500,
           totalVolumeCbm: 1.8,
-          containerRequests: [],
+          containerRequests,
         }}
       />,
     );
@@ -179,6 +192,15 @@ describe('SE 新建与详情五卡片合同', () => {
     expect(
       screen.getByText('散杂货不使用箱型箱量、箱号或封号配置'),
     ).toBeVisible();
+    expect(screen.queryByText('计划箱型箱量')).not.toBeInTheDocument();
+    expect(form.getFieldValue('containerRequests')).toEqual(containerRequests);
+    fireEvent.click(screen.getByRole('button', { name: '清空箱量计划' }));
+    expect(form.getFieldValue('containerRequests')).toEqual([]);
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: '清空箱量计划' }),
+      ).not.toBeInTheDocument(),
+    );
     const business = screen.getByRole('region', { name: '业务与客户' });
     const fieldOrder = within(business).getAllByText(
       /^(委托单位|委托单位代码|托运类型|订单编号|客户业务编号|企业内部编号|订单编号时间)$/,
@@ -192,6 +214,14 @@ describe('SE 新建与详情五卡片合同', () => {
       '企业内部编号',
       '订单编号时间',
     ]);
+    const internalRef = within(business).getByText('企业内部编号');
+    const bookingNo = within(
+      screen.getByRole('region', { name: '订舱与运输' }),
+    ).getByText('订舱号');
+    expect(
+      internalRef.compareDocumentPosition(bookingNo) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     await act(async () => {});
   });
 });

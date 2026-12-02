@@ -20,7 +20,7 @@ import dayjs from 'dayjs';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAccess } from '@/app/access';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
-import { FormCell, FormRow, HintTip } from '@/components/ui';
+import { HintTip } from '@/components/ui';
 import {
   OrderBusinessType,
   OrderReleasePodStatus,
@@ -68,7 +68,6 @@ export { SeaCreateDocumentModeField } from './SeaCreateDocumentModeField';
 export * from './seaDocumentSectionConstants';
 
 const { Text } = Typography;
-const DENSE_ROW = { rowGap: 4 } as const;
 
 const useDocumentTabsStyles = createStyles(({ css }) => ({
   tabs: css`
@@ -572,45 +571,52 @@ export function SeaDocumentSectionComponent({
     children: (
       <div>
         {isDetail && mblDetail ? (
-          <FormRow cols={4} style={{ ...DENSE_ROW, marginBottom: 16 }}>
-            <div>
-              <Text type="secondary">主单号：</Text>
-              <Text strong>{mblDetail.masterNo}</Text>
-            </div>
-            <div>
-              <Text type="secondary">共享订单数：</Text>
-              <Tag color="blue">{mblDetail.memberCount ?? 1} 票</Tag>
-            </div>
-            <div>
-              <Text type="secondary">主单版本：</Text>
-              <Tag>v{mblDetail.version}</Tag>
-            </div>
-            <FormCell span="full">
-              <div style={{ textAlign: 'right' }}>
-                <SeaDocumentHistoryActions
-                  businessType={businessType}
-                  orderId={orderId}
-                  orderVersion={String(orderVersion ?? '')}
-                  documentType={SeaDocumentType.SEA_DOCUMENT_TYPE_MASTER_BILL}
-                  documentId={mblDetail.id ?? ''}
-                  documentNo={mblDetail.masterNo ?? ''}
-                  documentVersion={String(mblDetail.version ?? '')}
-                  currentVersionId={mblDetail.currentVersionId}
-                  documentStatus={mblDetail.status}
-                  getAmendmentInput={() => ({
-                    masterBillContent: (form.getFieldValue(
-                      'seaMasterBillContent',
-                    ) ?? {}) as API.SeaBillContent,
-                  })}
-                  disabled={disabled}
-                  onSuccess={async () => {
-                    await onOrderDataChanged?.('master');
-                    await loadOrderDocuments();
-                  }}
-                />
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 8,
+              marginBottom: 16,
+            }}
+          >
+            <Space wrap>
+              <div>
+                <Text type="secondary">主单号：</Text>
+                <Text strong>{mblDetail.masterNo}</Text>
               </div>
-            </FormCell>
-          </FormRow>
+              <div>
+                <Text type="secondary">共享订单数：</Text>
+                <Tag color="blue">{mblDetail.memberCount ?? 1} 票</Tag>
+              </div>
+              <div>
+                <Text type="secondary">主单版本：</Text>
+                <Tag>v{mblDetail.version}</Tag>
+              </div>
+            </Space>
+            <SeaDocumentHistoryActions
+              businessType={businessType}
+              orderId={orderId}
+              orderVersion={String(orderVersion ?? '')}
+              documentType={SeaDocumentType.SEA_DOCUMENT_TYPE_MASTER_BILL}
+              documentId={mblDetail.id ?? ''}
+              documentNo={mblDetail.masterNo ?? ''}
+              documentVersion={String(mblDetail.version ?? '')}
+              currentVersionId={mblDetail.currentVersionId}
+              documentStatus={mblDetail.status}
+              getAmendmentInput={() => ({
+                masterBillContent: (form.getFieldValue(
+                  'seaMasterBillContent',
+                ) ?? {}) as API.SeaBillContent,
+              })}
+              disabled={disabled}
+              onSuccess={async () => {
+                await onOrderDataChanged?.('master');
+                await loadOrderDocuments();
+              }}
+            />
+          </div>
         ) : null}
         {creatingWithSharedMasterBill ? (
           <Typography.Text type="secondary">

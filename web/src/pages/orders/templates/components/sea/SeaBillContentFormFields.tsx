@@ -158,6 +158,7 @@ const useVerticalFormStyles = createStyles(({ css }) => ({
 import { partnerServiceGetPartner } from '@/services/roncin/partnerService';
 import { trimDecimal } from '@/utils/format';
 
+import { SeaCollapsibleNotesField } from './SeaCollapsibleNotesField';
 import {
   SEA_BILL_FORM_OPTIONS,
   SEA_FREIGHT_TERM_OPTIONS,
@@ -866,7 +867,7 @@ export function SeaBillContentFormFields({
                     fontWeight: 'normal',
                   }}
                 >
-                  从订单国外代理带入
+                  从国外代理带入
                 </Button>
               )}
             </div>
@@ -912,7 +913,7 @@ export function SeaBillContentFormFields({
               tabIndex={-1}
               style={{ padding: 0 }}
             >
-              从订单货物信息带入 (复制委托数据)
+              从订单货物信息带入
             </Button>
           )}
         </div>
@@ -1429,22 +1430,13 @@ export function SeaBillContentFormFields({
         </FormRow>
       </div>
 
-      {/* 提单特别条款：row-2 对半取左格，右格空置 */}
-      <div>
-        <FormRow cols={2}>
-          <ProFormTextArea
-            name={[...namePathPrefix, 'clauses']}
-            label="提单特别条款 (Clauses)"
-            placeholder="选填，请输入提单特别条款"
-            disabled={disabled || undefined}
-            fieldProps={{
-              maxLength: 1000,
-              showCount: true,
-              autoSize: { minRows: 3, maxRows: 6 },
-            }}
-          />
-        </FormRow>
-      </div>
+      <SeaCollapsibleNotesField
+        name={[...namePathPrefix, 'clauses']}
+        label="提单特别条款 (Clauses)"
+        placeholder="选填，请输入提单特别条款"
+        disabled={disabled || undefined}
+        maxLength={1000}
+      />
     </div>
   );
 }

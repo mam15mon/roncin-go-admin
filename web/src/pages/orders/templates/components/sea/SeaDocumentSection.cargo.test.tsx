@@ -144,7 +144,7 @@ describe('SeaDocumentSectionComponent', () => {
     );
 
     const importCargoBtn = screen.getByRole('button', {
-      name: /从订单货物信息带入/,
+      name: /从订单货物信息带入$/,
     });
     expect(importCargoBtn).toBeInTheDocument();
     fireEvent.click(importCargoBtn);

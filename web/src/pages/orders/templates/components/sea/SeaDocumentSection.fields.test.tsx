@@ -163,7 +163,7 @@ describe('SeaDocumentSectionComponent', () => {
     expect(await screen.findByDisplayValue('独立主单草稿')).toBeVisible();
   });
 
-  it('支持通知人与第二通知人切换，并支持从订单国外代理带入抬头与地址', async () => {
+  it('支持通知人与第二通知人切换，并支持从国外代理带入抬头与地址', async () => {
     let capturedForm: FormInstance | undefined;
     getPartner.mockResolvedValue({
       data: {
@@ -217,9 +217,8 @@ describe('SeaDocumentSectionComponent', () => {
       expect(screen.getByText('已填写')).toBeInTheDocument();
     });
 
-    // 点击从订单国外代理带入
     const importBtn = screen.getByRole('button', {
-      name: /从订单国外代理带入/,
+      name: /从国外代理带入$/,
     });
     fireEvent.click(importBtn);
 
