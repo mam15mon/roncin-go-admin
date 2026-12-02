@@ -20,7 +20,6 @@ import {
 import type { Rule } from 'antd/es/form';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import {
-  FormCell,
   FormRow,
   GuardedModalForm,
   HintTip,
@@ -153,67 +152,58 @@ export default function AirWeightPanel({
             title="请填写正除数与有效分泡比例（0 ≤ 分子 ≤ 分母，分母为正整数）"
           />
         )}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 8,
-          }}
-        >
-          <Radio.Group
-            aria-label="重量货量来源"
-            name={`${ruleId}-source`}
-            value={source}
-            onChange={(event) => setSource(event.target.value)}
-            options={[
-              { label: '实际货物明细', value: 'ACTUAL' },
-              { label: '订单委托货量', value: 'PLANNED' },
-            ]}
-          />
-          <Space wrap>
+        <Space wrap style={{ width: '100%', justifyContent: 'flex-end' }}>
+          <Button disabled={!validRule} onClick={() => void preview.refetch()}>
+            重新核对
+          </Button>
+          {canUpdate && data && (
             <Button
-              disabled={!validRule}
-              onClick={() => void preview.refetch()}
+              type="primary"
+              disabled={unsavedCargo}
+              onClick={() => {
+                revision.current += 1;
+                setConfirmation({
+                  input: { ...input },
+                  data: structuredClone(data),
+                });
+              }}
             >
-              重新核对
+              确认或调整计费重
             </Button>
-            {canUpdate && data && (
-              <Button
-                type="primary"
-                disabled={unsavedCargo}
-                onClick={() => {
-                  revision.current += 1;
-                  setConfirmation({
-                    input: { ...input },
-                    data: structuredClone(data),
-                  });
-                }}
-              >
-                确认或调整计费重
-              </Button>
-            )}
-          </Space>
-        </div>
+          )}
+        </Space>
         <FormRow cols={4} style={DENSE_ROW}>
-          <FormCell span={2}>
-            <Form.Item
-              layout="vertical"
-              label="体积重除数（cm³/kg）"
-              htmlFor={`${ruleId}-divisor`}
-            >
-              <InputNumber
-                id={`${ruleId}-divisor`}
-                aria-label="体积重除数"
-                stringMode
-                min="0.001"
-                value={divisor}
-                onChange={(value) => setDivisor(value || '')}
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
-          </FormCell>
+          <Form.Item
+            layout="vertical"
+            label="货量来源"
+            style={{ marginBottom: 0 }}
+          >
+            <Radio.Group
+              aria-label="重量货量来源"
+              name={`${ruleId}-source`}
+              value={source}
+              onChange={(event) => setSource(event.target.value)}
+              options={[
+                { label: '实际货物明细', value: 'ACTUAL' },
+                { label: '订单委托货量', value: 'PLANNED' },
+              ]}
+            />
+          </Form.Item>
+          <Form.Item
+            layout="vertical"
+            label="体积重除数（cm³/kg）"
+            htmlFor={`${ruleId}-divisor`}
+          >
+            <InputNumber
+              id={`${ruleId}-divisor`}
+              aria-label="体积重除数"
+              stringMode
+              min="0.001"
+              value={divisor}
+              onChange={(value) => setDivisor(value || '')}
+              style={{ width: '100%' }}
+            />
+          </Form.Item>
           <Form.Item
             layout="vertical"
             label="分泡比例（分子）"

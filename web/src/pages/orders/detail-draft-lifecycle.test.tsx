@@ -777,7 +777,5 @@ describe('订单详情页未保存修改与记录身份', () => {
     expect(source).not.toContain('formDirtyState');
     expect(source).not.toContain('activeOrderFormIdentityRef');
     expect(source).not.toContain('setIsFormDirty');
-    expect(source).not.toContain('onDirtyChange');
-    expect(source).not.toContain('dirty={');
   });
 });

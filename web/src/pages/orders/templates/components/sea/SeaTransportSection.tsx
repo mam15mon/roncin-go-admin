@@ -125,7 +125,7 @@ export function SeaMasterBillFields({
 
   return (
     <>
-      <FormCell span={2}>
+      <FormCell span={1}>
         <Form.Item
           name="seaMasterBillMasterNo"
           label="MBL 主单号"
@@ -181,9 +181,7 @@ export function SeaMasterBillFields({
           />
         </Form.Item>
       </FormCell>
-      <FormCell span={2}>
-        <SeaAssociatedHouseBillsField isDetail={isDetail} disabled={disabled} />
-      </FormCell>
+      <SeaAssociatedHouseBillsField isDetail={isDetail} disabled={disabled} />
       {state.isSingleMemberCorrection && (
         <FormCell span={2}>
           <ProFormText

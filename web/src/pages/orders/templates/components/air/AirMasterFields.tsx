@@ -451,6 +451,54 @@ export function AirMasterTransportSection({ props }: { props: TemplateProps }) {
     masterNoValidator: candidateState.validate,
     master: candidateState.linked ? candidateState.candidate : undefined,
   });
+  const documentModeField = (
+    <Form.Item
+      name="airDocumentMode"
+      label="航空单证模式"
+      htmlFor={AIR_DOCUMENT_MODE_OUTPUT_ID}
+      rules={[{ required: true, message: '请选择航空单证模式' }]}
+    >
+      {props.isDetail ? (
+        <AirDocumentModeValue direct={direct} />
+      ) : (
+        <Radio.Group
+          id={AIR_DOCUMENT_MODE_OUTPUT_ID}
+          aria-label="航空单证模式"
+          disabled={props.readonly}
+          options={[
+            { label: '主分单（HOUSE）', value: 'HOUSE' },
+            { label: '直单（DIRECT，无 HAWB）', value: 'DIRECT' },
+          ]}
+        />
+      )}
+    </Form.Item>
+  );
+  const bookingNoField = (
+    <ProFormText name="bookingNo" label="订舱号" disabled={props.readonly} />
+  );
+  const houseNoField = direct ? (
+    <Form.Item label="关联分运单号" htmlFor="airHouseNoDisplay">
+      <output
+        id="airHouseNoDisplay"
+        style={{ display: 'flex', alignItems: 'center', height: 32 }}
+      >
+        <Tag color="success" style={{ margin: 0 }}>
+          直单，无 HAWB
+        </Tag>
+      </output>
+    </Form.Item>
+  ) : (
+    <ProFormText
+      name="airHouseNo"
+      label="本票分运单号（HAWB）"
+      rules={[
+        { required: true, whitespace: true, message: '请输入本票分运单号' },
+      ]}
+      disabled={props.readonly || props.isDetail}
+      fieldProps={{ maxLength: 64 }}
+      tooltip="同一主单内不允许重号，不同主单可重复；号码会统一大写。"
+    />
+  );
   return (
     <div style={{ display: 'grid', gap: 12, width: '100%' }}>
       {preselected.isError && (
@@ -502,76 +550,30 @@ export function AirMasterTransportSection({ props }: { props: TemplateProps }) {
         <Form.Item name="airMasterExpectedVersion" hidden>
           <span />
         </Form.Item>
-        <FormRow cols={4} style={DENSE_ROW}>
-          <FormCell span={2}>
-            <Form.Item
-              name="airDocumentMode"
-              label="航空单证模式"
-              htmlFor={AIR_DOCUMENT_MODE_OUTPUT_ID}
-              rules={[{ required: true, message: '请选择航空单证模式' }]}
-            >
-              {props.isDetail ? (
-                <AirDocumentModeValue direct={direct} />
-              ) : (
-                <Radio.Group
-                  id={AIR_DOCUMENT_MODE_OUTPUT_ID}
-                  aria-label="航空单证模式"
-                  disabled={props.readonly}
-                  options={[
-                    { label: '主分单（HOUSE）', value: 'HOUSE' },
-                    { label: '直单（DIRECT，无 HAWB）', value: 'DIRECT' },
-                  ]}
-                />
-              )}
-            </Form.Item>
-          </FormCell>
-          {commercial.agents}
-        </FormRow>
-        <FormRow cols={4} style={DENSE_ROW}>
-          {isCreate && route.airline}
-          <FormCell span={props.isDetail ? 2 : 1}>
-            <ProFormText
-              name="bookingNo"
-              label="订舱号"
-              disabled={props.readonly}
+        {props.isDetail ? (
+          <FormRow cols={5} style={DENSE_ROW}>
+            {documentModeField}
+            {bookingNoField}
+            {houseNoField}
+            {commercial.agents}
+          </FormRow>
+        ) : (
+          <>
+            <FormRow cols={4} style={DENSE_ROW}>
+              <FormCell span={2}>{documentModeField}</FormCell>
+              {commercial.agents}
+            </FormRow>
+            <FormRow cols={4} style={DENSE_ROW}>
+              {route.airline}
+              <FormCell span={1}>{bookingNoField}</FormCell>
+              {route.masterNo}
+              <FormCell span={1}>{houseNoField}</FormCell>
+            </FormRow>
+            <AirMasterCandidatePanel
+              state={candidateState}
+              documentMode={documentMode}
             />
-          </FormCell>
-          {isCreate && route.masterNo}
-          <FormCell span={props.isDetail ? 2 : 1}>
-            {direct ? (
-              <Form.Item label="关联分运单号" htmlFor="airHouseNoDisplay">
-                <output
-                  id="airHouseNoDisplay"
-                  style={{ display: 'flex', alignItems: 'center', height: 32 }}
-                >
-                  <Tag color="success" style={{ margin: 0 }}>
-                    直单，无 HAWB
-                  </Tag>
-                </output>
-              </Form.Item>
-            ) : (
-              <ProFormText
-                name="airHouseNo"
-                label="本票分运单号（HAWB）"
-                rules={[
-                  {
-                    required: true,
-                    whitespace: true,
-                    message: '请输入本票分运单号',
-                  },
-                ]}
-                disabled={props.readonly || props.isDetail}
-                fieldProps={{ maxLength: 64 }}
-                tooltip="同一主单内不允许重号，不同主单可重复；号码会统一大写。"
-              />
-            )}
-          </FormCell>
-        </FormRow>
-        {isCreate && (
-          <AirMasterCandidatePanel
-            state={candidateState}
-            documentMode={documentMode}
-          />
+          </>
         )}
       </TemplateFieldGroup>
       {isCreate && (

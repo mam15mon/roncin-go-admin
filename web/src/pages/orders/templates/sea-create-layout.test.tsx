@@ -76,6 +76,7 @@ describe('SE 新建与详情五卡片合同', () => {
         exposeForm={(value) => {
           _form = value;
         }}
+        initialValues={{ seaDocumentStructure: HOUSE }}
         sectionKeys={['bookingTransport']}
       />,
     );
@@ -93,11 +94,23 @@ describe('SE 新建与详情五卡片合同', () => {
     );
     expect(bookingSection).not.toHaveTextContent('操作补充');
     expect(within(bookingSection).getAllByText('操作备注')).toHaveLength(1);
-    // 订舱号、船公司、MBL 主单号、提单模式同在第一小节。
-    expect(bookingSection).toHaveTextContent('订舱号');
-    expect(bookingSection).toHaveTextContent('船公司');
-    expect(bookingSection).toHaveTextContent('MBL 主单号');
-    expect(bookingSection).toHaveTextContent('提单模式');
+    const modeRow = within(bookingSection)
+      .getByText('提单模式', { exact: true })
+      .closest('[style*="row-gap: 4px"]');
+    const masterRow = modeRow?.nextElementSibling;
+    expect(modeRow?.children).toHaveLength(3);
+    expect(modeRow?.children[0]).toHaveStyle({ gridColumn: 'span 2' });
+    expect(modeRow?.children[1]).toHaveTextContent('订舱代理');
+    expect(modeRow?.children[2]).toHaveTextContent('国外代理');
+    expect(masterRow?.children).toHaveLength(5);
+    ['船公司', '船代', '订舱号', 'MBL 主单号', '分单号 (HBL No.)'].forEach(
+      (label, index) => {
+        expect(masterRow?.children[index]).toHaveTextContent(label);
+        expect(masterRow?.children[index]).not.toHaveStyle({
+          gridColumn: 'span 2',
+        });
+      },
+    );
     const ports = ['起运港', '中转港', '卸货港', '最终目的港'];
     const portLabels = within(bookingSection).getAllByText(
       /^(起运港|中转港|卸货港|最终目的港)$/,

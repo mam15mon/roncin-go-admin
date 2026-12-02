@@ -81,11 +81,12 @@ export function getSeaTemplateSections(
               <FormCell span={2}>
                 <SeaDocumentModeDisplayField props={props} />
               </FormCell>
-              {basic.booking}
-              {basic.shippingAgent}
-              <FormCell span={2}>{basic.carrier}</FormCell>
               {basic.agents}
-              {/* 主单字段置于行尾：核对提示、新增分单入口等整行内容紧跟其后，不打断代理行。 */}
+            </FormRow>
+            <FormRow cols={5} style={DENSE_ROW}>
+              {basic.carrier}
+              {basic.shippingAgent}
+              {basic.booking}
               {transport.master}
             </FormRow>
           </TemplateFieldGroup>

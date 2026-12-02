@@ -487,7 +487,7 @@ describe('SeaExportDetailFeatures', () => {
             <div>
               {
                 buildOrderRecordsSection(
-                  { id: 'ord-1' } as API.Order,
+                  { id: 'ord-1', createdAt: '2026-09-01T08:00:00Z' },
                   features.appendTabs,
                 ).content
               }
@@ -502,7 +502,7 @@ describe('SeaExportDetailFeatures', () => {
       'aria-selected',
       'true',
     );
-    expect(screen.getByText('初始建单成功')).toBeVisible();
+    expect(screen.getByText('初始建单')).toBeVisible();
     expect(screen.getByRole('tab', { name: /同批订单/ })).toBeVisible();
     expect(screen.getByRole('tab', { name: /拆票与改配记录/ })).toBeVisible();
 

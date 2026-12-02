@@ -49,6 +49,19 @@ describe('空运重量参考与人工确认', () => {
     confirm.mockResolvedValue({ success: true, data: { id: 'new' } });
     renderWithApp(<AirWeightPanel scope="ORDER" targetId="order" canUpdate />);
     expect(await screen.findByText('确认依据已变化')).toBeInTheDocument();
+    const ruleRow = screen
+      .getByRole('radiogroup', { name: '重量货量来源' })
+      .closest('[style*="row-gap: 4px"]');
+    expect(ruleRow?.children).toHaveLength(4);
+    expect(ruleRow?.children[0]).toHaveTextContent('货量来源');
+    ['体积重除数', '分泡分子', '分泡分母'].forEach((name, index) => {
+      expect(ruleRow?.children[index + 1]).toContainElement(
+        screen.getByRole('spinbutton', { name }),
+      );
+      expect(ruleRow?.children[index + 1]).not.toHaveStyle({
+        gridColumn: 'span 2',
+      });
+    });
     expect(screen.getByText('125')).toBeInTheDocument();
     expect(screen.getAllByText('200').length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: '确认或调整计费重' }));

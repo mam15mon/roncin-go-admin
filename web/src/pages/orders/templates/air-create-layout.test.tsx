@@ -180,21 +180,20 @@ describe('AE 新建与详情五卡片合同', () => {
     expect(business).not.toHaveTextContent('本票分运单号');
 
     const booking = screen.getByRole('region', { name: '订舱与运输' });
-    const airline = within(booking).getByText('航空公司', { exact: true });
-    const bookingNo = within(booking).getByRole('textbox', { name: '订舱号' });
-    const master = within(booking).getByRole('textbox', {
-      name: '主运单号（MAWB）',
-    });
-    const house = within(booking).getByRole('textbox', {
-      name: /^本票分运单号（HAWB）/,
-    });
-    const fields = [airline, bookingNo, master, house];
-    for (const [index, field] of fields.slice(1).entries()) {
-      expect(
-        fields[index].compareDocumentPosition(field) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-    }
+    const modeRow = within(booking)
+      .getByRole('radiogroup', { name: '航空单证模式' })
+      .closest('[style*="row-gap: 4px"]');
+    const masterRow = modeRow?.nextElementSibling;
+    expect(modeRow?.children).toHaveLength(3);
+    expect(modeRow?.children[0]).toHaveStyle({ gridColumn: 'span 2' });
+    expect(modeRow?.children[1]).toHaveTextContent('订舱代理');
+    expect(modeRow?.children[2]).toHaveTextContent('国外代理');
+    expect(masterRow?.children).toHaveLength(4);
+    ['航空公司', '订舱号', '主运单号（MAWB）', '本票分运单号（HAWB）'].forEach(
+      (label, index) => {
+        expect(masterRow?.children[index]).toHaveTextContent(label);
+      },
+    );
     await act(async () => {
       await expect(form.validateFields(['airHouseNo'])).rejects.toMatchObject({
         errorFields: [{ name: ['airHouseNo'], errors: ['请输入本票分运单号'] }],
@@ -233,7 +232,22 @@ describe('AE 新建与详情五卡片合同', () => {
     expect(
       within(booking).getByRole('button', { name: '查看主单与成员' }),
     ).toBeEnabled();
-    expect(booking).toHaveTextContent('订舱号');
+    const masterRow = within(booking)
+      .getByLabelText('当前航空单证模式')
+      .closest('[style*="row-gap: 4px"]');
+    expect(masterRow?.children).toHaveLength(5);
+    [
+      '航空单证模式',
+      '订舱号',
+      '本票分运单号（HAWB）',
+      '订舱代理',
+      '国外代理',
+    ].forEach((label, index) => {
+      expect(masterRow?.children[index]).toHaveTextContent(label);
+      expect(masterRow?.children[index]).not.toHaveStyle({
+        gridColumn: 'span 2',
+      });
+    });
     expect(booking).not.toHaveTextContent('主单关联方式');
     expect(booking).toHaveTextContent('主运单号（MAWB）');
     expect(booking).toHaveTextContent('共同航线与班期');
