@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"testing"
 
@@ -94,6 +95,29 @@ func TestWithinTransactionReusesTransactionForNestedRepository(t *testing.T) {
 	}
 	if err := mock.ExpectationsWereMet(); err != nil {
 		t.Fatalf("共享事务不应重复开启或提交: %v", err)
+	}
+}
+
+func TestWithinTransactionRejectsNestedSQLTx(t *testing.T) {
+	data, mock := setupTransactionData(t)
+	mock.ExpectBegin()
+	mock.ExpectRollback()
+
+	called := false
+	err := data.WithinTransaction(context.Background(), func(ctx context.Context) error {
+		return data.withSQLTx(ctx, func(*sql.Tx) error {
+			called = true
+			return nil
+		})
+	})
+	if !errors.Is(err, errSQLTxInSharedTransaction) {
+		t.Fatalf("嵌套原生 SQL 事务错误 = %v，期望 %v", err, errSQLTxInSharedTransaction)
+	}
+	if called {
+		t.Fatal("拒绝嵌套事务时不应执行原生 SQL 事务回调")
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatalf("拒绝嵌套事务后共享事务未回滚: %v", err)
 	}
 }
 

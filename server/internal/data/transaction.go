@@ -12,6 +12,7 @@ import (
 
 var errTransactionContextClosed = errors.New("事务上下文已经结束")
 var errReadSnapshotRequired = errors.New("一致性快照查询必须在写事务提交后执行")
+var errSQLTxInSharedTransaction = errors.New("原生 SQL 事务不可嵌套在共享事务内")
 
 type transactionContextKey struct{}
 
@@ -114,6 +115,9 @@ func transactionFromContext(ctx context.Context) (*transactionContext, bool) {
 }
 
 func (d *Data) withSQLTx(ctx context.Context, operation func(*sql.Tx) error) error {
+	if _, ok := transactionFromContext(ctx); ok {
+		return errSQLTxInSharedTransaction
+	}
 	return runTransaction(func() (*sql.Tx, error) {
 		return d.sqlDB.BeginTx(ctx, nil)
 	}, operation)

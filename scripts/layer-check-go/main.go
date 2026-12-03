@@ -197,11 +197,14 @@ func (c *checker) checkFile(rel string, src []byte) ([]Violation, int, error) {
 
 func (c *checker) collectDataDBSelectors(rel string, file *ast.File) {
 	c.dataFiles = append(c.dataFiles, file)
-	if rel == "internal/data/data.go" || rel == "internal/data/transaction.go" || ast.IsGenerated(file) {
+	if rel == "internal/data/data.go" || rel == "internal/data/transaction.go" {
 		return
 	}
+	checkEntDB := !ast.IsGenerated(file)
+	checkSQLDB := rel != "internal/data/background_task_scheduler.go"
 	ast.Inspect(file, func(node ast.Node) bool {
-		if selector, ok := node.(*ast.SelectorExpr); ok && selector.Sel.Name == "db" {
+		if selector, ok := node.(*ast.SelectorExpr); ok &&
+			((checkEntDB && selector.Sel.Name == "db") || (checkSQLDB && selector.Sel.Name == "sqlDB")) {
 			c.dataDBSelectors = append(c.dataDBSelectors, selector)
 		}
 		return true
@@ -220,19 +223,28 @@ func (c *checker) checkDataDBAccess() []Violation {
 	if !ok {
 		return nil
 	}
-	obj, index, _ := types.LookupFieldOrMethod(dataType.Type(), false, pkg, "db")
-	field, ok := obj.(*types.Var)
-	if !ok || len(index) != 1 {
-		return nil
+	fields := map[string]*types.Var{}
+	for _, name := range []string{"db", "sqlDB"} {
+		obj, index, _ := types.LookupFieldOrMethod(dataType.Type(), false, pkg, name)
+		if field, ok := obj.(*types.Var); ok && len(index) == 1 {
+			fields[name] = field
+		}
 	}
 	var violations []Violation
 	for _, selector := range c.dataDBSelectors {
-		if selection := info.Selections[selector]; selection != nil && selection.Obj() == field {
-			pos := c.fset.PositionFor(selector.Sel.Pos(), false)
-			violations = append(violations, Violation{Path: pos.Filename, Line: pos.Line,
-				Rule:   "internal/data 绕过事务客户端",
-				Detail: types.ExprString(selector) + " 直接访问 Data.db；请通过 client(ctx) 获取 Ent 客户端，开启事务请使用 WithTx。"})
+		field := fields[selector.Sel.Name]
+		selection := info.Selections[selector]
+		if field == nil || selection == nil || selection.Obj() != field {
+			continue
 		}
+		guidance := "请通过 client(ctx) 获取 Ent 客户端，开启事务请使用 WithTx。"
+		if field.Name() == "sqlDB" {
+			guidance = "开启原生 SQL 事务请使用 withSQLTx。"
+		}
+		pos := c.fset.PositionFor(selector.Sel.Pos(), false)
+		violations = append(violations, Violation{Path: pos.Filename, Line: pos.Line,
+			Rule:   "internal/data 绕过事务客户端",
+			Detail: types.ExprString(selector) + " 直接访问 Data." + field.Name() + "；" + guidance})
 	}
 	return violations
 }
