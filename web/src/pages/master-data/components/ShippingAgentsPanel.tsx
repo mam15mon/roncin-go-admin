@@ -1,4 +1,4 @@
-import { GlobalOutlined } from '@ant-design/icons';
+import { TeamOutlined } from '@ant-design/icons';
 import React from 'react';
 import { useAccess } from '@/app/access';
 import {
@@ -22,7 +22,6 @@ type ShippingAgentFormValues = {
   code: string;
   name: string;
   nameEn?: string;
-  sortOrder: number;
 };
 
 const kind = MasterDataKind.MASTER_DATA_KIND_SHIPPING_AGENT;
@@ -61,7 +60,7 @@ export default function ShippingAgentsPanel() {
         name: values.name.trim(),
         nameEn: values.nameEn?.trim() ?? '',
         source: 'manual',
-        sortOrder: values.sortOrder,
+        sortOrder: 100,
       });
       if (!isWriteResponse(response, true)) return undefined;
       return { data: requireMasterDataResponse(response) };
@@ -75,7 +74,7 @@ export default function ShippingAgentsPanel() {
           name: values.name.trim(),
           nameEn: values.nameEn?.trim() ?? '',
           source: record.source,
-          sortOrder: values.sortOrder,
+          sortOrder: record.sortOrder,
           enabled,
         },
       );
@@ -87,8 +86,8 @@ export default function ShippingAgentsPanel() {
   return (
     <MasterDataTemplate<PersistedMasterDataItem, ShippingAgentFormValues>
       title="船代管理"
-      subtitle="统一维护海运订单使用的船代名称、编码、排序与启用状态"
-      icon={<GlobalOutlined />}
+      subtitle="统一维护海运订单使用的船代名称、编码与启用状态"
+      icon={<TeamOutlined />}
       codeLabel="船代编码"
       items={data}
       loading={loading}
@@ -97,26 +96,17 @@ export default function ShippingAgentsPanel() {
       hasLoadedData={hasData}
       onRefresh={reload}
       searchPlaceholder="搜索船代编码 / 中文名称 / 英文名称..."
-      extraColumns={[
-        { title: '排序', dataIndex: 'sortOrder', key: 'sortOrder', width: 80 },
-      ]}
       formFields={[
         {
           name: 'code',
           label: '船代编码',
+          span: 12,
           required: true,
           disabledOnEdit: true,
           placeholder: '请输入唯一船代编码',
         },
-        { name: 'name', label: '中文名称', required: true },
-        { name: 'nameEn', label: '英文名称' },
-        {
-          name: 'sortOrder',
-          label: '排序',
-          type: 'number',
-          required: true,
-          initialValue: 100,
-        },
+        { name: 'name', label: '中文名称', span: 12, required: true },
+        { name: 'nameEn', label: '英文名称', span: 24 },
       ]}
       onCreate={canCreate ? handleCreate : undefined}
       onUpdate={canUpdate ? handleUpdate : undefined}

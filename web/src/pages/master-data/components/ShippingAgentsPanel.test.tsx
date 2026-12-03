@@ -65,6 +65,7 @@ describe('船代公共主数据维护', () => {
     };
     renderPanel();
     expect(await screen.findByText('HGJ-1')).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: '操作' })).toBeNull();
     expect(screen.queryByRole('button', { name: /新增船代/ })).toBeNull();
     expect(screen.queryByText('编辑')).toBeNull();
     expect(screen.queryByText('停用')).toBeNull();
@@ -87,9 +88,11 @@ describe('船代公共主数据维护', () => {
       })),
     });
     renderPanel();
-    expect(await screen.findByText('HGJ-10')).toBeInTheDocument();
+    expect(await screen.findByText('HGJ-20')).toBeInTheDocument();
     expect(screen.getByText('HGJ-1')).toBeInTheDocument();
-    fireEvent.click(screen.getByTitle('3'));
+    expect(screen.queryByText('HGJ-21')).not.toBeInTheDocument();
+    expect(screen.queryByTitle('3')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTitle('2'));
     expect(await screen.findByText('HGJ-29')).toBeInTheDocument();
     expect(screen.getByText('船代29')).toBeInTheDocument();
     const lastRow = screen.getByText('HGJ-29').closest('tr');
@@ -100,6 +103,9 @@ describe('船代公共主数据维护', () => {
       {
         target: { value: 'HGJ-29' },
       },
+    );
+    await waitFor(() =>
+      expect(screen.queryByText('HGJ-28')).not.toBeInTheDocument(),
     );
     expect(await screen.findByText('HGJ-29')).toBeInTheDocument();
     expect(state.list).toHaveBeenCalledExactlyOnceWith(
@@ -125,8 +131,10 @@ describe('船代公共主数据维护', () => {
     state.create.mockResolvedValueOnce(undefined);
     renderPanel();
     await screen.findByText('HGJ-1');
+    expect(screen.queryByRole('columnheader', { name: '排序' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /新增船代/ }));
     const modal = await screen.findByRole('dialog');
+    expect(within(modal).queryByLabelText('排序')).toBeNull();
     fireEvent.change(within(modal).getByLabelText('船代编码'), {
       target: { value: 'NEW-1' },
     });
@@ -151,12 +159,13 @@ describe('船代公共主数据维护', () => {
     expect(state.list).toHaveBeenCalledTimes(2);
   });
 
-  it('编辑与启停保持来源和原编码，刷新后显示更新值', async () => {
+  it('编辑与启停保持来源、原编码和排序，刷新后显示更新值', async () => {
     renderPanel();
     await screen.findByText('HGJ-1');
     fireEvent.click(screen.getByText('编辑'));
     const modal = await screen.findByRole('dialog');
     expect(within(modal).getByLabelText('船代编码')).toBeDisabled();
+    expect(within(modal).queryByLabelText('排序')).toBeNull();
     fireEvent.change(within(modal).getByLabelText('中文名称'), {
       target: { value: '修改船代' },
     });
@@ -191,6 +200,7 @@ describe('船代公共主数据维护', () => {
         name: '修改船代',
         enabled: false,
         source: 'seed',
+        sortOrder: 10,
       }),
     );
     expect(await screen.findByText('启用')).toBeInTheDocument();

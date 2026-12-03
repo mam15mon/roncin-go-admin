@@ -64,6 +64,11 @@ describe('CurrenciesPanel Component', () => {
 
     renderWithClient(<CurrenciesPanel />);
 
+    const baseCurrencyStat = screen
+      .getByText('组织本位币')
+      .closest('.ant-statistic');
+    expect(baseCurrencyStat).toHaveTextContent('组织本位币-');
+
     await waitFor(() => {
       expect(mockListCurrencies).toHaveBeenCalledWith({ enabledOnly: false });
     });
@@ -71,8 +76,13 @@ describe('CurrenciesPanel Component', () => {
     expect(await screen.findByText('人民币')).toBeInTheDocument();
     expect(screen.getByText('美元')).toBeInTheDocument();
     expect(screen.getByText('阿富汗尼')).toBeInTheDocument();
+    expect(
+      screen.getByRole('columnheader', { name: '货币名称' }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('cell', { name: '2 位小数' })).toHaveLength(3);
 
     // 本位币锁定标签
     expect(screen.getByText('本位币 (锁定)')).toBeInTheDocument();
+    expect(baseCurrencyStat).toHaveTextContent('组织本位币CNY');
   });
 });

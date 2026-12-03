@@ -1,4 +1,4 @@
-import { CompassOutlined } from '@ant-design/icons';
+import { EnvironmentOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { Tag } from 'antd';
 import React, { useMemo } from 'react';
@@ -77,8 +77,11 @@ export default function CitiesPanel() {
     <MasterDataTemplate<RegionItem>
       title="城市与行政区划管理"
       subtitle="中国民政部 12 位标准行政区划代码、省市县区层级与货代基础地理数据"
-      icon={<CompassOutlined />}
+      icon={<EnvironmentOutlined />}
       codeLabel="12位行政区划代码"
+      codeWidth={175}
+      nameLabel="区划名称"
+      showUpdatedAt={false}
       items={displayedData}
       loading={query.isFetching}
       error={query.error}
@@ -137,22 +140,17 @@ export default function CitiesPanel() {
           dataIndex: 'parentCode',
           key: 'parentCode',
           width: 220,
-          render: (pCode: string, record: RegionItem) =>
-            pCode ? (
-              <span>
-                <Tag
-                  style={{ fontFamily: 'monospace', margin: 0, marginRight: 6 }}
-                >
-                  {pCode}
-                </Tag>
-                {record.parentName && (
-                  <span style={{ fontSize: 12, color: '#595959' }}>
-                    {record.parentName}
-                  </span>
+          render: (parentCode: string | undefined, { parentName }) =>
+            parentCode || parentName ? (
+              <span style={{ color: '#595959' }}>
+                {parentCode && (
+                  <span style={{ fontFamily: 'monospace' }}>{parentCode}</span>
                 )}
+                {parentCode && parentName && ' '}
+                {parentName}
               </span>
             ) : (
-              <span style={{ color: '#bfbfbf' }}>-</span>
+              <span style={{ color: '#8c8c8c' }}>-</span>
             ),
         },
       ]}

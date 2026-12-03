@@ -156,6 +156,7 @@ describe('公共主数据按工作台控制维护入口', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /新增国家与地区/ })).toBeNull();
     expect(screen.queryByText('编辑')).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: '操作' })).toBeNull();
   });
 
   it('国家与地区按大洲在本地筛选，统计仍使用全量数据', async () => {
@@ -253,6 +254,7 @@ describe('公共主数据按工作台控制维护入口', () => {
     await waitFor(() => expect(screen.getByText('CN')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: /新增国家与地区/ })).toBeNull();
     expect(screen.queryByText('编辑')).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: '操作' })).toBeNull();
   });
 
   it('公司只读共享港口，不显示新增或编辑入口', async () => {
@@ -268,6 +270,7 @@ describe('公共主数据按工作台控制维护入口', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /新增海运港口/ })).toBeNull();
     expect(screen.queryByText('编辑')).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: '操作' })).toBeNull();
     expect(screen.queryByText('归属')).toBeNull();
   });
 

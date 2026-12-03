@@ -1,5 +1,4 @@
 import { GlobalOutlined } from '@ant-design/icons';
-import { Tag } from 'antd';
 import React from 'react';
 import { useAccess } from '@/app/access';
 import {
@@ -159,29 +158,29 @@ export default function CountriesPanel() {
           dataIndex: 'continent',
           key: 'continent',
           width: 110,
-          render: (continent: string) => (
-            <Tag color="blue">{continent || '-'}</Tag>
-          ),
+          render: (continent: string | undefined) =>
+            continent || <span style={{ color: '#8c8c8c' }}>-</span>,
         },
         {
           title: '官方货币',
           dataIndex: 'currencyCode',
           key: 'currencyCode',
           width: 100,
-          render: (curr: string) => (
-            <Tag
-              color="gold"
-              style={{ fontFamily: 'monospace', fontWeight: 600 }}
-            >
-              {curr || '-'}
-            </Tag>
-          ),
+          render: (currencyCode: string | undefined) =>
+            currencyCode ? (
+              <span style={{ fontFamily: 'monospace', color: '#595959' }}>
+                {currencyCode}
+              </span>
+            ) : (
+              <span style={{ color: '#8c8c8c' }}>-</span>
+            ),
         },
       ]}
       formFields={[
         {
           name: 'code',
           label: 'ISO 二字码',
+          span: 12,
           placeholder: '例如：CN、US、DE (2位字母代码)',
           required: true,
           disabledOnEdit: true,
@@ -194,20 +193,9 @@ export default function CountriesPanel() {
           ],
         },
         {
-          name: 'name',
-          label: '中文国名',
-          placeholder: '例如：中国、美国、德国',
-          required: true,
-        },
-        {
-          name: 'nameEn',
-          label: '英文国名',
-          placeholder: '例如：China, United States, Germany',
-          required: true,
-        },
-        {
           name: 'continent',
           label: '所属大洲',
+          span: 12,
           type: 'select',
           required: true,
           initialValue: '亚洲',
@@ -221,8 +209,23 @@ export default function CountriesPanel() {
           ],
         },
         {
+          name: 'name',
+          label: '中文国名',
+          span: 12,
+          placeholder: '例如：中国、美国、德国',
+          required: true,
+        },
+        {
+          name: 'nameEn',
+          label: '英文国名',
+          span: 12,
+          placeholder: '例如：China, United States, Germany',
+          required: true,
+        },
+        {
           name: 'currencyCode',
           label: '主要结算货币',
+          span: 12,
           placeholder: '例如：CNY, USD, EUR (3位货币代码)',
           required: true,
           initialValue: 'USD',

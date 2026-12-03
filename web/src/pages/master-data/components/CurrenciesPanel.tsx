@@ -87,7 +87,7 @@ export default function CurrenciesPanel() {
     return undefined;
   };
 
-  const baseCurrencyCode = data.find((c) => c.isBaseCurrency)?.code || 'CNY';
+  const baseCurrencyCode = data.find((c) => c.isBaseCurrency)?.code || '-';
   const enabledCount = data.filter((c) => c.enabled).length;
   const disabledCount = data.filter((c) => !c.enabled).length;
 
@@ -97,6 +97,8 @@ export default function CurrenciesPanel() {
       subtitle="统一维护国际标准化组织 ISO 4217 货币代码、符号及结算小数精度。分公司按需启用业务币种，本位币默认锁定启用。"
       icon={<DollarOutlined />}
       codeLabel="ISO 4217 代码"
+      codeWidth={210}
+      nameLabel="货币名称"
       items={data}
       loading={query.isFetching}
       error={query.error}
@@ -194,19 +196,8 @@ export default function CurrenciesPanel() {
           dataIndex: 'minorUnit',
           key: 'minorUnit',
           width: 110,
-          render: (unit: number) => (
-            <Tag
-              variant="filled"
-              style={{
-                color: '#595959',
-                backgroundColor: '#f5f5f5',
-                fontSize: 12,
-                borderRadius: 4,
-                margin: 0,
-              }}
-            >
-              {unit ?? 2} 位小数
-            </Tag>
+          render: (unit: number | undefined) => (
+            <span style={{ color: '#595959' }}>{unit ?? 2} 位小数</span>
           ),
         },
       ]}
