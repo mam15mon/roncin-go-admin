@@ -58,8 +58,7 @@ export function useRegionOptions({
   return {
     provinceOptions: active ? (provinces.data ?? []) : [],
     cityOptions: active && provinceCode ? (cities.data ?? []) : [],
-    districtOptions:
-      active && Boolean(districtParentCode) ? (districts.data ?? []) : [],
+    districtOptions: active && districtParentCode ? (districts.data ?? []) : [],
     hasNoCities,
   };
 }

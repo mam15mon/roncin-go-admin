@@ -56,63 +56,61 @@ export default function FeeTemplatesPanel() {
     },
   ];
   return (
-    <>
-      <SettingTableTemplate<TemplateRow, API.FeeSettingTemplateInput>
-        entityName="初始费用目录"
-        hint="新公司创建时使用此目录初始化费用科目与开票项目；后续修改不影响已有公司配置。"
-        columns={columns}
-        pagination={{ pageSize: 20 }}
-        modalWidth={840}
-        grid
-        canCreate={access.isSystemWorkspace && access.canCreateFeeSettings}
-        canUpdate={access.isSystemWorkspace && access.canUpdateFeeSettings}
-        query={async (params) => {
-          const response = await feeCatalogServiceListFeeSettingTemplates({
-            page: Number(params?.current ?? 1),
-            pageSize: Number(params?.pageSize ?? 20),
-          });
-          return {
-            ...response,
-            data: unwrapList(response).map((row) => ({
-              ...row.input,
-              id: row.id,
-            })),
-          };
-        }}
-        createItem={(input) =>
-          feeCatalogServiceCreateFeeSettingTemplate({ input })
+    <SettingTableTemplate<TemplateRow, API.FeeSettingTemplateInput>
+      entityName="初始费用目录"
+      hint="新公司创建时使用此目录初始化费用科目与开票项目；后续修改不影响已有公司配置。"
+      columns={columns}
+      pagination={{ pageSize: 20 }}
+      modalWidth={840}
+      grid
+      canCreate={access.isSystemWorkspace && access.canCreateFeeSettings}
+      canUpdate={access.isSystemWorkspace && access.canUpdateFeeSettings}
+      query={async (params) => {
+        const response = await feeCatalogServiceListFeeSettingTemplates({
+          page: Number(params?.current ?? 1),
+          pageSize: Number(params?.pageSize ?? 20),
+        });
+        return {
+          ...response,
+          data: unwrapList(response).map((row) => ({
+            ...row.input,
+            id: row.id,
+          })),
+        };
+      }}
+      createItem={(input) =>
+        feeCatalogServiceCreateFeeSettingTemplate({ input })
+      }
+      updateItem={(row, input) => {
+        if (!row.id) throw new Error('费用目录缺少标识');
+        return feeCatalogServiceUpdateFeeSettingTemplate(
+          { id: row.id },
+          { id: row.id, input },
+        );
+      }}
+      initialValues={(row) =>
+        row ?? {
+          enabled: true,
+          sortOrder: 100,
+          defaultCurrency: 'CNY',
+          taxRate: '0',
+          taxableServiceDefaultTaxRate: '0',
         }
-        updateItem={(row, input) => {
-          if (!row.id) throw new Error('费用目录缺少标识');
-          return feeCatalogServiceUpdateFeeSettingTemplate(
-            { id: row.id },
-            { id: row.id, input },
-          );
-        }}
-        initialValues={(row) =>
-          row ?? {
-            enabled: true,
-            sortOrder: 100,
-            defaultCurrency: 'CNY',
-            taxRate: '0',
-            taxableServiceDefaultTaxRate: '0',
+      }
+      renderFormItems={(row) => (
+        <FeeSettingFields
+          template
+          editing={Boolean(row)}
+          billingUnits={options?.billingUnits ?? []}
+          currencies={options?.currencies ?? []}
+          abnormalCases={
+            options?.items.filter(
+              (item) =>
+                item.kind === MasterDataKind.MASTER_DATA_KIND_ABNORMAL_CASE,
+            ) ?? []
           }
-        }
-        renderFormItems={(row) => (
-          <FeeSettingFields
-            template
-            editing={Boolean(row)}
-            billingUnits={options?.billingUnits ?? []}
-            currencies={options?.currencies ?? []}
-            abnormalCases={
-              options?.items.filter(
-                (item) =>
-                  item.kind === MasterDataKind.MASTER_DATA_KIND_ABNORMAL_CASE,
-              ) ?? []
-            }
-          />
-        )}
-      />
-    </>
+        />
+      )}
+    />
   );
 }

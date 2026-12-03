@@ -99,109 +99,107 @@ export function BillingUnitsPanel() {
   ];
 
   return (
-    <>
-      <SettingTableTemplate<API.BillingUnit, BillingUnitFormValues>
-        hint={
-          isSystemWorkspace
-            ? undefined
-            : '计费单位为系统公共基础资料，由系统管理员统一维护与共享，本组织只读'
-        }
-        entityName="计费单位"
-        columns={columns}
-        modalWidth={560}
-        labelWidth={145}
-        query={feeCatalogServiceListBillingUnits}
-        canCreate={access.canCreateFeeSettings && isSystemWorkspace}
-        canUpdate={access.canUpdateFeeSettings && isSystemWorkspace}
-        rowSelection={{
-          selectedRowKeys,
-          onChange: (keys) => setSelectedRowKeys(keys),
-        }}
-        createItem={async (values): Promise<false | undefined> => {
-          const response = await feeCatalogServiceCreateBillingUnit({
+    <SettingTableTemplate<API.BillingUnit, BillingUnitFormValues>
+      hint={
+        isSystemWorkspace
+          ? undefined
+          : '计费单位为系统公共基础资料，由系统管理员统一维护与共享，本组织只读'
+      }
+      entityName="计费单位"
+      columns={columns}
+      modalWidth={560}
+      labelWidth={145}
+      query={feeCatalogServiceListBillingUnits}
+      canCreate={access.canCreateFeeSettings && isSystemWorkspace}
+      canUpdate={access.canUpdateFeeSettings && isSystemWorkspace}
+      rowSelection={{
+        selectedRowKeys,
+        onChange: (keys) => setSelectedRowKeys(keys),
+      }}
+      createItem={async (values): Promise<false | undefined> => {
+        const response = await feeCatalogServiceCreateBillingUnit({
+          code: values.code.trim().toUpperCase(),
+          name: values.name.trim(),
+          isContainerUnit: values.isContainerUnit,
+          quantityMustBeInteger: values.quantityMustBeInteger,
+          sortOrder: values.sortOrder ?? 100,
+        });
+        if (!isWriteResponse(response, true)) return false;
+        if (!response) throw new Error('创建计费单位失败');
+        await queryClient.invalidateQueries({
+          queryKey: ['orders', 'fee-options'],
+        });
+
+        return undefined;
+      }}
+      updateItem={async (record, values) => {
+        if (!record.id) return Promise.resolve();
+        const response = await feeCatalogServiceUpdateBillingUnit(
+          { id: record.id },
+          {
+            id: record.id,
             code: values.code.trim().toUpperCase(),
             name: values.name.trim(),
             isContainerUnit: values.isContainerUnit,
             quantityMustBeInteger: values.quantityMustBeInteger,
             sortOrder: values.sortOrder ?? 100,
-          });
-          if (!isWriteResponse(response, true)) return false;
-          if (!response) throw new Error('创建计费单位失败');
-          await queryClient.invalidateQueries({
-            queryKey: ['orders', 'fee-options'],
-          });
-
-          return undefined;
-        }}
-        updateItem={async (record, values) => {
-          if (!record.id) return Promise.resolve();
-          const response = await feeCatalogServiceUpdateBillingUnit(
-            { id: record.id },
-            {
-              id: record.id,
-              code: values.code.trim().toUpperCase(),
-              name: values.name.trim(),
-              isContainerUnit: values.isContainerUnit,
-              quantityMustBeInteger: values.quantityMustBeInteger,
-              sortOrder: values.sortOrder ?? 100,
-              enabled: values.enabled,
-            },
-          );
-          if (!isWriteResponse(response, true)) return false;
-          if (!response) throw new Error('更新计费单位失败');
-          await queryClient.invalidateQueries({
-            queryKey: ['orders', 'fee-options'],
-          });
-        }}
-        initialValues={(editing) =>
-          editing
-            ? {
-                code: editing.code,
-                name: editing.name,
-                isContainerUnit: editing.isContainerUnit ?? false,
-                quantityMustBeInteger: editing.quantityMustBeInteger ?? false,
-                sortOrder: editing.sortOrder ?? 100,
-                enabled: editing.enabled ?? true,
-              }
-            : {
-                isContainerUnit: false,
-                quantityMustBeInteger: false,
-                sortOrder: 100,
-                enabled: true,
-              }
-        }
-        renderFormItems={(editing) => (
-          <>
-            <ProFormText
-              name="code"
-              label="单位代码"
-              disabled={Boolean(editing)}
-              rules={[
-                { required: true, message: '请输入单位代码' },
-                {
-                  pattern: codePattern,
-                  message: '请输入 2–32 位大写字母、数字或下划线',
-                },
-              ]}
-            />
-            <ProFormText
-              name="name"
-              label="单位名称"
-              rules={[{ required: true, message: '请输入单位名称' }]}
-              fieldProps={{ maxLength: 64 }}
-            />
-            <ProFormDigit
-              name="sortOrder"
-              label="排序权重"
-              min={0}
-              fieldProps={{ precision: 0 }}
-            />
-            <BillingUnitRuleFields editing={Boolean(editing)} />
-            {editing && <ProFormSwitch name="enabled" label="启用状态" />}
-          </>
-        )}
-      />
-    </>
+            enabled: values.enabled,
+          },
+        );
+        if (!isWriteResponse(response, true)) return false;
+        if (!response) throw new Error('更新计费单位失败');
+        await queryClient.invalidateQueries({
+          queryKey: ['orders', 'fee-options'],
+        });
+      }}
+      initialValues={(editing) =>
+        editing
+          ? {
+              code: editing.code,
+              name: editing.name,
+              isContainerUnit: editing.isContainerUnit ?? false,
+              quantityMustBeInteger: editing.quantityMustBeInteger ?? false,
+              sortOrder: editing.sortOrder ?? 100,
+              enabled: editing.enabled ?? true,
+            }
+          : {
+              isContainerUnit: false,
+              quantityMustBeInteger: false,
+              sortOrder: 100,
+              enabled: true,
+            }
+      }
+      renderFormItems={(editing) => (
+        <>
+          <ProFormText
+            name="code"
+            label="单位代码"
+            disabled={Boolean(editing)}
+            rules={[
+              { required: true, message: '请输入单位代码' },
+              {
+                pattern: codePattern,
+                message: '请输入 2–32 位大写字母、数字或下划线',
+              },
+            ]}
+          />
+          <ProFormText
+            name="name"
+            label="单位名称"
+            rules={[{ required: true, message: '请输入单位名称' }]}
+            fieldProps={{ maxLength: 64 }}
+          />
+          <ProFormDigit
+            name="sortOrder"
+            label="排序权重"
+            min={0}
+            fieldProps={{ precision: 0 }}
+          />
+          <BillingUnitRuleFields editing={Boolean(editing)} />
+          {editing && <ProFormSwitch name="enabled" label="启用状态" />}
+        </>
+      )}
+    />
   );
 }
 

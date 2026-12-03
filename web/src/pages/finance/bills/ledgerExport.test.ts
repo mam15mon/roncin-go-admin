@@ -84,7 +84,7 @@ describe('bills 台账导出字段', () => {
         column.value({ ...row, exchangeRateSource: 'DERIVED' }),
       ]),
     );
-    expect(derivedValues['汇率来源']).toBe('加权');
+    expect(derivedValues.汇率来源).toBe('加权');
 
     const baseValues = Object.fromEntries(
       billExportColumns.map((column) => [
@@ -97,6 +97,6 @@ describe('bills 台账导出字段', () => {
         }),
       ]),
     );
-    expect(baseValues['汇率来源']).toBe('本币');
+    expect(baseValues.汇率来源).toBe('本币');
   });
 });

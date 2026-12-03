@@ -54,13 +54,11 @@ describe('buildUserColumns 按页签隐藏操作列', () => {
     const renderColumn = getUserRoleColumnRender(baseDeps);
 
     render(
-      <>
-        {renderColumn?.({
-          id: 'user-2',
-          roleCodes: ['role_te22ck559e', 'operator'],
-          roleNames: ['财务', '调度操作员'],
-        } as API.AdminUser)}
-      </>,
+      renderColumn?.({
+        id: 'user-2',
+        roleCodes: ['role_te22ck559e', 'operator'],
+        roleNames: ['财务', '调度操作员'],
+      } as API.AdminUser),
     );
 
     expect(screen.getByText('财务')).toBeInTheDocument();
@@ -75,12 +73,10 @@ describe('buildUserColumns 按页签隐藏操作列', () => {
     });
 
     render(
-      <>
-        {renderColumn?.({
-          id: 'user-3',
-          roleCodes: ['operator', 'role_unknown'],
-        } as API.AdminUser)}
-      </>,
+      renderColumn?.({
+        id: 'user-3',
+        roleCodes: ['operator', 'role_unknown'],
+      } as API.AdminUser),
     );
 
     expect(screen.getByText('调度操作员')).toBeInTheDocument();
