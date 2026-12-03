@@ -1,5 +1,8 @@
-import { SendOutlined } from '@ant-design/icons';
-import { Tag } from 'antd';
+import {
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  SendOutlined,
+} from '@ant-design/icons';
 import React from 'react';
 import { useAccess } from '@/app/access';
 import {
@@ -50,6 +53,12 @@ export const mapAirport = (item: API.Airport): AirportItem => {
     cityNameEn: item.cityNameEn,
     countryCode: item.countryCode,
   };
+};
+
+const codeTextStyle = {
+  fontFamily: 'monospace',
+  fontWeight: 500,
+  color: '#434343',
 };
 
 export default function AirportsPanel() {
@@ -127,8 +136,18 @@ export default function AirportsPanel() {
       searchPlaceholder="搜索三字码(如 PVG) / 四字码(如 ZSPD) / 机场中英文名..."
       customStats={[
         { label: '筛选结果机场', value: total, color: '#1677ff' },
-        { label: '全目录启用中', value: activeTotal, color: '#52c41a' },
-        { label: '全目录已停用', value: disabledTotal, color: '#8c8c8c' },
+        {
+          label: '全目录启用中',
+          value: activeTotal,
+          color: '#52c41a',
+          prefix: <CheckCircleOutlined style={{ fontSize: 14 }} />,
+        },
+        {
+          label: '全目录已停用',
+          value: disabledTotal,
+          color: '#8c8c8c',
+          prefix: <CloseCircleOutlined style={{ fontSize: 14 }} />,
+        },
       ]}
       extraColumns={[
         {
@@ -136,51 +155,56 @@ export default function AirportsPanel() {
           dataIndex: 'icaoCode',
           key: 'icaoCode',
           width: 120,
-          render: (icao: string) =>
-            icao ? (
-              <Tag
-                style={{
-                  fontFamily: 'monospace',
-                  fontWeight: 600,
-                  color: '#722ed1',
-                  backgroundColor: '#f9f0ff',
-                  borderColor: '#d3adf7',
-                  margin: 0,
-                }}
-              >
-                {icao}
-              </Tag>
+          render: (_, { icaoCode }) =>
+            icaoCode ? (
+              <span style={codeTextStyle}>{icaoCode}</span>
             ) : (
-              <span style={{ color: '#bfbfbf' }}>-</span>
+              <span style={{ color: '#8c8c8c' }}>-</span>
             ),
         },
         {
           title: '所在城市',
           dataIndex: 'cityName',
           key: 'cityName',
-          width: 100,
-          render: (city: string) => (
-            <span style={{ fontWeight: 500 }}>{city || '-'}</span>
-          ),
+          width: 160,
+          render: (_, { cityName, cityNameEn }) => {
+            if (!cityName && !cityNameEn) {
+              return <span style={{ color: '#8c8c8c' }}>-</span>;
+            }
+
+            return (
+              <div>
+                <div
+                  style={{ fontWeight: 600, fontSize: 13, color: '#262626' }}
+                >
+                  {cityName || cityNameEn}
+                </div>
+                {cityName && cityNameEn && cityNameEn !== cityName && (
+                  <div style={{ fontSize: 11, color: '#8c8c8c' }}>
+                    {cityNameEn}
+                  </div>
+                )}
+              </div>
+            );
+          },
         },
         {
           title: '所属国家',
           dataIndex: 'countryCode',
           key: 'countryCode',
           width: 100,
-          render: (cc: string) => (
-            <Tag
-              color="cyan"
-              style={{ fontFamily: 'monospace', fontWeight: 600 }}
-            >
-              {cc}
-            </Tag>
-          ),
+          render: (_, { countryCode }) =>
+            countryCode ? (
+              <span style={codeTextStyle}>{countryCode}</span>
+            ) : (
+              <span style={{ color: '#8c8c8c' }}>-</span>
+            ),
         },
       ]}
       formFields={[
         {
           name: 'code',
+          span: 12,
           label: 'IATA 三字码',
           placeholder: '例如：PVG、LAX (3位字母代码)',
           required: true,
@@ -195,6 +219,7 @@ export default function AirportsPanel() {
         },
         {
           name: 'icaoCode',
+          span: 12,
           label: 'ICAO 四字码',
           placeholder: '例如：ZSPD、KLAX (4位民航代码)',
           rules: [
@@ -206,6 +231,7 @@ export default function AirportsPanel() {
         },
         {
           name: 'name',
+          span: 12,
           label: '中文机场名',
           placeholder: '例如：上海浦东国际机场',
           required: true,
@@ -213,12 +239,14 @@ export default function AirportsPanel() {
         },
         {
           name: 'nameEn',
+          span: 12,
           label: '英文机场名',
           placeholder: '例如：Shanghai Pudong International Airport',
           required: true,
         },
         {
           name: 'cityName',
+          span: 12,
           label: '所在城市中文名',
           placeholder: '例如：上海、洛杉矶',
           required: true,
@@ -226,11 +254,13 @@ export default function AirportsPanel() {
         },
         {
           name: 'cityNameEn',
+          span: 12,
           label: '所在城市英文名',
           placeholder: '例如：Shanghai、Los Angeles',
         },
         {
           name: 'countryCode',
+          span: 12,
           label: '所属国家代码',
           placeholder: '例如：CN、US (2位代码)',
           required: true,

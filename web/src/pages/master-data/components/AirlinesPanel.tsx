@@ -1,4 +1,8 @@
-import { RocketOutlined } from '@ant-design/icons';
+import {
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  RocketOutlined,
+} from '@ant-design/icons';
 import { Tag } from 'antd';
 import React from 'react';
 import { useAccess } from '@/app/access';
@@ -50,6 +54,12 @@ export const mapAirline = (item: API.Airline): AirlineItem => {
     countryCode: item.countryCode,
     isCargoOnly: item.cargoOnly ?? false,
   };
+};
+
+const codeTextStyle = {
+  fontFamily: 'monospace',
+  fontWeight: 500,
+  color: '#434343',
 };
 
 export default function AirlinesPanel() {
@@ -130,8 +140,18 @@ export default function AirlinesPanel() {
       searchPlaceholder="搜索二字码(如 CA) / 运单前缀(如 999) / 航司中英文名..."
       customStats={[
         { label: '筛选结果航司', value: total, color: '#1677ff' },
-        { label: '全目录启用中', value: activeTotal, color: '#52c41a' },
-        { label: '全目录已停用', value: disabledTotal, color: '#8c8c8c' },
+        {
+          label: '全目录启用中',
+          value: activeTotal,
+          color: '#52c41a',
+          prefix: <CheckCircleOutlined style={{ fontSize: 14 }} />,
+        },
+        {
+          label: '全目录已停用',
+          value: disabledTotal,
+          color: '#8c8c8c',
+          prefix: <CloseCircleOutlined style={{ fontSize: 14 }} />,
+        },
       ]}
       extraColumns={[
         {
@@ -139,28 +159,24 @@ export default function AirlinesPanel() {
           dataIndex: 'icaoCode',
           key: 'icaoCode',
           width: 110,
-          render: (code: string) => <Tag color="purple">{code || '-'}</Tag>,
+          render: (_, { icaoCode }) =>
+            icaoCode ? (
+              <span style={codeTextStyle}>{icaoCode}</span>
+            ) : (
+              <span style={{ color: '#8c8c8c' }}>-</span>
+            ),
         },
         {
           title: '运单前缀 (AWB Prefix)',
           dataIndex: 'awbPrefix',
           key: 'awbPrefix',
           width: 160,
-          render: (prefix: string) => (
-            <Tag
-              style={{
-                fontFamily: 'monospace',
-                fontWeight: 600,
-                color: '#d4380d',
-                backgroundColor: '#fff2e8',
-                borderColor: '#ffbb96',
-                margin: 0,
-                fontSize: 12,
-              }}
-            >
-              {prefix ? `${prefix}-` : '-'}
-            </Tag>
-          ),
+          render: (_, { awbPrefix }) =>
+            awbPrefix ? (
+              <span style={codeTextStyle}>{awbPrefix}-</span>
+            ) : (
+              <span style={{ color: '#8c8c8c' }}>-</span>
+            ),
         },
         {
           title: '类型',
@@ -169,9 +185,13 @@ export default function AirlinesPanel() {
           width: 100,
           render: (isCargo: boolean) =>
             isCargo ? (
-              <Tag color="orange">全货机 (Cargo)</Tag>
+              <Tag color="orange" variant="filled">
+                全货机 (Cargo)
+              </Tag>
             ) : (
-              <Tag color="blue">客货混装 (Pax/Cargo)</Tag>
+              <Tag color="blue" variant="filled">
+                客货混装 (Pax/Cargo)
+              </Tag>
             ),
         },
         {
@@ -179,19 +199,18 @@ export default function AirlinesPanel() {
           dataIndex: 'countryCode',
           key: 'countryCode',
           width: 100,
-          render: (cc: string) => (
-            <Tag
-              color="cyan"
-              style={{ fontFamily: 'monospace', fontWeight: 600 }}
-            >
-              {cc}
-            </Tag>
-          ),
+          render: (_, { countryCode }) =>
+            countryCode ? (
+              <span style={codeTextStyle}>{countryCode}</span>
+            ) : (
+              <span style={{ color: '#8c8c8c' }}>-</span>
+            ),
         },
       ]}
       formFields={[
         {
           name: 'code',
+          span: 12,
           label: 'IATA 二字码',
           placeholder: '例如：CA、MU、LH (2位字母/数字代码)',
           required: true,
@@ -205,14 +224,8 @@ export default function AirlinesPanel() {
           ],
         },
         {
-          name: 'awbPrefix',
-          label: '运单结算前缀 (3位)',
-          placeholder: '例如：999 (国航)、112 (东航)、784 (南航)（可选）',
-          required: false,
-          rules: [{ pattern: /^\d{3}$/, message: '运单前缀必须为3位纯数字' }],
-        },
-        {
           name: 'icaoCode',
+          span: 12,
           label: 'ICAO 三字码',
           placeholder: '例如：CCA、CES、DLH',
           rules: [
@@ -223,26 +236,38 @@ export default function AirlinesPanel() {
           ],
         },
         {
-          name: 'name',
-          label: '航司中文简称',
-          placeholder: '例如：中国国际航空、德国汉莎航空（可选）',
+          name: 'awbPrefix',
+          span: 12,
+          label: '运单结算前缀 (3位)',
+          placeholder: '例如：999 (国航)、112 (东航)、784 (南航)（可选）',
           required: false,
-        },
-        {
-          name: 'nameEn',
-          label: '航司英文全称',
-          placeholder: '例如：Air China, Lufthansa Cargo',
-          required: true,
+          rules: [{ pattern: /^\d{3}$/, message: '运单前缀必须为3位纯数字' }],
         },
         {
           name: 'countryCode',
+          span: 12,
           label: '所属国家代码',
           placeholder: '例如：CN、DE (2位代码)',
           required: true,
           initialValue: 'CN',
         },
         {
+          name: 'name',
+          span: 12,
+          label: '航司中文简称',
+          placeholder: '例如：中国国际航空、德国汉莎航空（可选）',
+          required: false,
+        },
+        {
+          name: 'nameEn',
+          span: 12,
+          label: '航司英文全称',
+          placeholder: '例如：Air China, Lufthansa Cargo',
+          required: true,
+        },
+        {
           name: 'isCargoOnly',
+          span: 24,
           label: '承运类型',
           type: 'radio',
           initialValue: false,

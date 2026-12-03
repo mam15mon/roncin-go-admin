@@ -1,5 +1,10 @@
-import { GlobalOutlined, LinkOutlined } from '@ant-design/icons';
-import { Button, Tag, Tooltip } from 'antd';
+import {
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  ClusterOutlined,
+  LinkOutlined,
+} from '@ant-design/icons';
+import { Button, Space, Tag, Tooltip } from 'antd';
 import React from 'react';
 import { useAccess } from '@/app/access';
 import {
@@ -60,6 +65,17 @@ const parseContainerPrefixes = (value?: string) =>
     ?.split(/[,，\s]+/)
     .map((item) => item.trim().toUpperCase())
     .filter(Boolean) ?? [];
+
+const visiblePrefixLimit = 3;
+const prefixTagStyle = {
+  fontFamily: 'monospace',
+  fontSize: 11,
+  lineHeight: '18px',
+  color: '#262626',
+  backgroundColor: '#f5f5f5',
+  paddingInline: 4,
+  margin: 0,
+};
 
 export default function ShippingLinesPanel() {
   const access = useAccess();
@@ -131,7 +147,7 @@ export default function ShippingLinesPanel() {
     <MasterDataTemplate<ShippingLineItem, ShippingLineFormValues>
       title="船公司管理"
       subtitle="维护全球主要班轮船公司 SMDG / SCAC 代码、联盟分类与官方货柜轨迹追踪入口"
-      icon={<GlobalOutlined />}
+      icon={<ClusterOutlined />}
       codeLabel="SMDG / SCAC 代码"
       items={data}
       loading={loading}
@@ -145,8 +161,18 @@ export default function ShippingLinesPanel() {
       searchPlaceholder="搜索 SMDG / SCAC（如 G2O、MAEU）/ BIC 箱主前缀（如 MSKU）/ 船司中英文名称..."
       customStats={[
         { label: '筛选结果船司', value: total, color: '#1677ff' },
-        { label: '全目录启用中', value: activeTotal, color: '#52c41a' },
-        { label: '全目录已停用', value: disabledTotal, color: '#8c8c8c' },
+        {
+          label: '全目录启用中',
+          value: activeTotal,
+          color: '#52c41a',
+          prefix: <CheckCircleOutlined style={{ fontSize: 14 }} />,
+        },
+        {
+          label: '全目录已停用',
+          value: disabledTotal,
+          color: '#8c8c8c',
+          prefix: <CloseCircleOutlined style={{ fontSize: 14 }} />,
+        },
       ]}
       extraColumns={[
         {
@@ -154,33 +180,64 @@ export default function ShippingLinesPanel() {
           dataIndex: 'containerPrefixes',
           key: 'containerPrefixes',
           width: 180,
-          render: (prefixes: string[]) => (
-            <Tag
-              style={{
-                fontFamily: 'monospace',
-                fontWeight: 600,
-                color: '#0958d9',
-                backgroundColor: '#e6f4ff',
-                margin: 0,
-              }}
-            >
-              {prefixes?.join(', ') || '-'}
-            </Tag>
-          ),
+          render: (_, { containerPrefixes: prefixes }) => {
+            if (prefixes.length === 0) {
+              return <span style={{ color: '#8c8c8c' }}>-</span>;
+            }
+
+            const remainingCount = prefixes.length - visiblePrefixLimit;
+            return (
+              <Space size={4}>
+                {prefixes.slice(0, visiblePrefixLimit).map((prefix) => (
+                  <Tag key={prefix} variant="filled" style={prefixTagStyle}>
+                    {prefix}
+                  </Tag>
+                ))}
+                {remainingCount > 0 && (
+                  <Tooltip
+                    title={prefixes.join(', ')}
+                    trigger={['hover', 'focus']}
+                  >
+                    <Tag tabIndex={0} variant="filled" style={prefixTagStyle}>
+                      +{remainingCount}
+                    </Tag>
+                  </Tooltip>
+                )}
+              </Space>
+            );
+          },
         },
         {
           title: '航运联盟',
           dataIndex: 'alliance',
           key: 'alliance',
           width: 140,
-          render: (alliance: string) => {
-            if (alliance === 'Ocean Alliance')
-              return <Tag color="blue">Ocean Alliance</Tag>;
-            if (alliance === 'Gemini') return <Tag color="purple">Gemini</Tag>;
-            if (alliance === 'Premier Alliance')
-              return <Tag color="cyan">Premier Alliance</Tag>;
-            return <Tag color="default">{alliance || '-'}</Tag>;
-          },
+          render: (_, { alliance }) =>
+            alliance ? (
+              <Tag variant="filled">{alliance}</Tag>
+            ) : (
+              <span style={{ color: '#8c8c8c' }}>-</span>
+            ),
+        },
+        {
+          title: '所属国家',
+          dataIndex: 'countryCode',
+          key: 'countryCode',
+          width: 100,
+          render: (_, { countryCode }) =>
+            countryCode ? (
+              <span
+                style={{
+                  fontFamily: 'monospace',
+                  fontWeight: 500,
+                  color: '#434343',
+                }}
+              >
+                {countryCode}
+              </span>
+            ) : (
+              <span style={{ color: '#8c8c8c' }}>-</span>
+            ),
         },
         {
           title: '轨迹追踪',
@@ -208,6 +265,7 @@ export default function ShippingLinesPanel() {
       formFields={[
         {
           name: 'code',
+          span: 12,
           label: 'SMDG / SCAC 代码',
           placeholder: '例如：COS、G2O、TI2、MAEU',
           required: true,
@@ -221,31 +279,30 @@ export default function ShippingLinesPanel() {
           ],
         },
         {
-          name: 'containerPrefixesText',
-          label: 'BIC 箱主前缀',
-          placeholder: '例如：MSKU, MRSU（多个使用逗号分隔）',
-          rules: [
-            {
-              pattern:
-                /^\s*$|^[A-Za-z]{3}[UJZujz](\s*[,，]\s*[A-Za-z]{3}[UJZujz])*$/,
-              message: '每个箱主前缀应为3位字母加 U/J/Z，并用逗号分隔',
-            },
-          ],
+          name: 'countryCode',
+          span: 12,
+          label: '总部国家代码',
+          placeholder: '例如：DK、CN、FR、CH (2位代码)',
+          required: true,
+          initialValue: 'CN',
         },
         {
           name: 'name',
+          span: 12,
           label: '船司中文简称',
           placeholder: '例如：马士基航运、中远海运集运',
           required: true,
         },
         {
           name: 'nameEn',
+          span: 12,
           label: '船司英文全称',
           placeholder: '例如：Maersk Line, COSCO SHIPPING Lines',
           required: true,
         },
         {
           name: 'alliance',
+          span: 12,
           label: '所属联盟',
           type: 'select',
           required: true,
@@ -270,16 +327,23 @@ export default function ShippingLinesPanel() {
           ],
         },
         {
-          name: 'trackingUrl',
-          label: '官方追踪网址',
-          placeholder: '例如：https://www.maersk.com/tracking/',
+          name: 'containerPrefixesText',
+          span: 12,
+          label: 'BIC 箱主前缀',
+          placeholder: '例如：MSKU, MRSU（多个使用逗号分隔）',
+          rules: [
+            {
+              pattern:
+                /^\s*$|^[A-Za-z]{3}[UJZujz](\s*[,，]\s*[A-Za-z]{3}[UJZujz])*$/,
+              message: '每个箱主前缀应为3位字母加 U/J/Z，并用逗号分隔',
+            },
+          ],
         },
         {
-          name: 'countryCode',
-          label: '总部国家代码',
-          placeholder: '例如：DK、CN、FR、CH (2位代码)',
-          required: true,
-          initialValue: 'CN',
+          name: 'trackingUrl',
+          span: 24,
+          label: '官方追踪网址',
+          placeholder: '例如：https://www.maersk.com/tracking/',
         },
       ]}
       onCreate={canCreate ? handleCreate : undefined}

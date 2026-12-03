@@ -1,4 +1,8 @@
-import { CompassOutlined } from '@ant-design/icons';
+import {
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  CompassOutlined,
+} from '@ant-design/icons';
 import { Space, Tag } from 'antd';
 import React from 'react';
 import { useAccess } from '@/app/access';
@@ -124,8 +128,18 @@ export default function PortsPanel() {
       searchPlaceholder="搜索五字码(如 CNSHG) / 港口中英文名..."
       customStats={[
         { label: '筛选结果港口', value: total, color: '#1677ff' },
-        { label: '全目录启用中', value: activeTotal, color: '#52c41a' },
-        { label: '全目录已停用', value: disabledTotal, color: '#8c8c8c' },
+        {
+          label: '全目录启用中',
+          value: activeTotal,
+          color: '#52c41a',
+          prefix: <CheckCircleOutlined style={{ fontSize: 14 }} />,
+        },
+        {
+          label: '全目录已停用',
+          value: disabledTotal,
+          color: '#8c8c8c',
+          prefix: <CloseCircleOutlined style={{ fontSize: 14 }} />,
+        },
       ]}
       extraColumns={[
         {
@@ -133,14 +147,20 @@ export default function PortsPanel() {
           dataIndex: 'countryCode',
           key: 'countryCode',
           width: 110,
-          render: (cc: string) => (
-            <Tag
-              color="cyan"
-              style={{ fontFamily: 'monospace', fontWeight: 600 }}
-            >
-              {cc}
-            </Tag>
-          ),
+          render: (_, { countryCode }) =>
+            countryCode ? (
+              <span
+                style={{
+                  fontFamily: 'monospace',
+                  fontWeight: 500,
+                  color: '#434343',
+                }}
+              >
+                {countryCode}
+              </span>
+            ) : (
+              <span style={{ color: '#8c8c8c' }}>-</span>
+            ),
         },
         {
           title: '枢纽运输类型',
@@ -155,6 +175,7 @@ export default function PortsPanel() {
                   <Tag
                     key={m}
                     color={conf.color}
+                    variant="filled"
                     style={{ fontSize: 11, padding: '0 4px', margin: 0 }}
                   >
                     {conf.label}
@@ -168,6 +189,7 @@ export default function PortsPanel() {
       formFields={[
         {
           name: 'code',
+          span: 12,
           label: 'UN/LOCODE 五字码',
           placeholder: '例如：CNSHG、USLAX (5位标准码)',
           required: true,
@@ -181,7 +203,16 @@ export default function PortsPanel() {
           ],
         },
         {
+          name: 'countryCode',
+          span: 12,
+          label: '所属国家代码',
+          placeholder: '例如：CN、US、NL (2位ISO代码)',
+          required: true,
+          initialValue: 'CN',
+        },
+        {
           name: 'name',
+          span: 12,
           label: '中文港口名',
           placeholder: '例如：上海港、洛杉矶港',
           required: true,
@@ -189,19 +220,14 @@ export default function PortsPanel() {
         },
         {
           name: 'nameEn',
+          span: 12,
           label: '英文港口名',
           placeholder: '例如：SHANGHAI, LOS ANGELES',
           required: true,
         },
         {
-          name: 'countryCode',
-          label: '所属国家代码',
-          placeholder: '例如：CN、US、NL (2位ISO代码)',
-          required: true,
-          initialValue: 'CN',
-        },
-        {
           name: 'modes',
+          span: 24,
           label: '枢纽类型',
           type: 'checkboxGroup',
           initialValue: ['SEA'],

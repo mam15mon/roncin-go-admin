@@ -97,4 +97,46 @@ describe('服务端分页主数据面板', () => {
     expect(await screen.findByText('CNSHG')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+
+  it('船司没有 BIC 前缀和联盟时显示灰色占位文本', async () => {
+    listShippingLines.mockResolvedValue({
+      data: [{ ...shippingLine, containerPrefixes: [], alliance: undefined }],
+      total: 1,
+    });
+    renderWithApp(<ShippingLinesPanel />, { motion: false });
+
+    const row = await screen.findByRole('row', { name: /COSU/ });
+    const cells = within(row).getAllByRole('cell');
+    const headings = screen.getAllByRole('columnheader');
+    for (const title of ['BIC 箱主前缀', '航运联盟']) {
+      const column = headings.indexOf(
+        screen.getByRole('columnheader', { name: title }),
+      );
+      const placeholder = within(cells[column]).getByText('-');
+      expect(placeholder).toHaveStyle({ color: '#8c8c8c' });
+      expect(placeholder).not.toHaveAttribute('class');
+    }
+  });
+
+  it('船司只在表格展示前三个 BIC 前缀，可通过提示查看全部', async () => {
+    const containerPrefixes = ['CBHU', 'CCLU', 'CSLU', 'CXDU', 'CSNU'];
+    listShippingLines.mockResolvedValue({
+      data: [{ ...shippingLine, containerPrefixes }],
+      total: 1,
+    });
+    renderWithApp(<ShippingLinesPanel />, { motion: false });
+
+    const row = within(await screen.findByRole('row', { name: /COSU/ }));
+    for (const prefix of containerPrefixes.slice(0, 3)) {
+      expect(row.getByText(prefix)).toBeVisible();
+    }
+    for (const prefix of containerPrefixes.slice(3)) {
+      expect(row.queryByText(prefix)).not.toBeInTheDocument();
+    }
+
+    fireEvent.mouseEnter(row.getByText('+2'));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      containerPrefixes.join(', '),
+    );
+  });
 });
