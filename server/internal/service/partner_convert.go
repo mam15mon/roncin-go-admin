@@ -288,20 +288,6 @@ func partnerContactsToAPI(items []*biz.PartnerContact) []*v1.PartnerContact {
 	return contacts
 }
 
-// partnerExportItemToAPI 把导出档案转换为契约条目：携带完整角色（含启停与
-// 拉黑状态）、联系人列表与更新时间，供前端导出列渲染。
-func partnerExportItemToAPI(value *biz.Partner, includeSettlementRule bool) *v1.PartnerExportItem {
-	roles := make([]*v1.PartnerRole, 0, len(value.Roles))
-	for _, role := range value.Roles {
-		roles = append(roles, partnerRoleToAPI(role, includeSettlementRule))
-	}
-	return &v1.PartnerExportItem{
-		Code: value.Code, LegalName: value.LegalName, UnifiedSocialCreditCode: value.UnifiedSocialCreditCode,
-		RegisteredAddress: value.RegisteredAddress, Enabled: value.Enabled,
-		Roles: roles, Contacts: partnerContactsToAPI(value.Contacts), UpdatedAt: value.UpdatedAt.Format(time.RFC3339),
-	}
-}
-
 func partnerProfileToAPI(value *biz.PartnerProfile) *v1.PartnerProfile {
 	if value == nil {
 		return nil

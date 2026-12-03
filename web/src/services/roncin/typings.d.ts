@@ -2075,6 +2075,16 @@ declare namespace API {
     traceId?: string;
   };
 
+  type DownloadPartnerImportTemplateResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    fileName?: string;
+    contentType?: string;
+    content?: string;
+    traceId?: string;
+  };
+
   type EnterpriseResource = {
     id?: string;
     resourceType?: number;
@@ -2552,7 +2562,10 @@ declare namespace API {
     success?: boolean;
     code?: number;
     message?: string;
-    data?: PartnerExportItem[];
+    fileName?: string;
+    contentType?: string;
+    content?: string;
+    exportedCount?: number;
     traceId?: string;
   };
 
@@ -6127,6 +6140,20 @@ declare namespace API {
     kind?: number;
   };
 
+  type ParsePartnerImportExcelRequest = {
+    fileName: string;
+    fileContent: string;
+  };
+
+  type ParsePartnerImportExcelResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    items?: PartnerImportItemInput[];
+    errors?: string[];
+    traceId?: string;
+  };
+
   type Partner = {
     id?: string;
     organizationId?: string;
@@ -6287,17 +6314,6 @@ declare namespace API {
     addressDetail?: string;
   };
 
-  type PartnerExportItem = {
-    code?: string;
-    legalName?: string;
-    unifiedSocialCreditCode?: string;
-    registeredAddress?: string;
-    enabled?: boolean;
-    roles?: PartnerRole[];
-    contacts?: PartnerContact[];
-    updatedAt?: string;
-  };
-
   type PartnerImportItemInput = {
     code: string;
     legalName: string;
@@ -6400,6 +6416,8 @@ declare namespace API {
     blacklisted?: boolean;
     /** 与列表共用合作类型筛选，散客页签只导出散客。 */
     isCasual?: boolean;
+    /** 用于文件名和工作表名，为空时使用「往来单位」。 */
+    viewTitle?: string;
   };
 
   type PartnerServiceGetPartnerParams = {

@@ -63,7 +63,7 @@ export async function partnerServiceCreatePartner(
   });
 }
 
-/** 此处后端没有提供注释 GET /api/v1/partners/${param0} */
+/** 静态下载路由必须先注册，避免文件路径被识别为往来单位 ID。 GET /api/v1/partners/${param0} */
 export async function partnerServiceGetPartner(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
   params: API.PartnerServiceGetPartnerParams,
@@ -581,4 +581,35 @@ export async function partnerServiceImportPartners(
     data: body,
     ...(options || {}),
   });
+}
+
+/** 此处后端没有提供注释 GET /api/v1/partners/import-template */
+export async function partnerServiceDownloadPartnerImportTemplate(options?: {
+  [key: string]: any;
+}) {
+  return request<API.DownloadPartnerImportTemplateResponse>(
+    "/api/v1/partners/import-template",
+    {
+      method: "GET",
+      ...(options || {}),
+    }
+  );
+}
+
+/** 此处后端没有提供注释 POST /api/v1/partners/import/parse */
+export async function partnerServiceParsePartnerImportExcel(
+  body: API.ParsePartnerImportExcelRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.ParsePartnerImportExcelResponse>(
+    "/api/v1/partners/import/parse",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
 }

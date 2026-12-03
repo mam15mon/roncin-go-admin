@@ -9,11 +9,6 @@ import "google/api/field_behavior.proto";
 option go_package = "github.com/roncin/roncin-go-admin/server/api/partner/v1;v1";
 
 service PartnerService {
-  rpc GetPartner(GetPartnerRequest) returns (GetPartnerResponse) {
-    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.partner.read" scope: DATA_SCOPE_ORGANIZATION};
-    option (google.api.http) = {get: "/api/v1/partners/{id}"};
-  }
-
   rpc ListPartners(ListPartnersRequest) returns (ListPartnersResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.partner.read" scope: DATA_SCOPE_ORGANIZATION};
     option (google.api.http) = {get: "/api/v1/partners"};
@@ -157,6 +152,19 @@ service PartnerService {
     };
   }
 
+  rpc DownloadPartnerImportTemplate(DownloadPartnerImportTemplateRequest) returns (DownloadPartnerImportTemplateResponse) {
+    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.partner.import" scope: DATA_SCOPE_ORGANIZATION};
+    option (google.api.http) = {get: "/api/v1/partners/import-template"};
+  }
+
+  rpc ParsePartnerImportExcel(ParsePartnerImportExcelRequest) returns (ParsePartnerImportExcelResponse) {
+    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.partner.import" scope: DATA_SCOPE_ORGANIZATION};
+    option (google.api.http) = {
+      post: "/api/v1/partners/import/parse"
+      body: "*"
+    };
+  }
+
   rpc ImportPartners(ImportPartnersRequest) returns (ImportPartnersResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.partner.import" scope: DATA_SCOPE_ORGANIZATION};
     option (google.api.http) = {
@@ -168,6 +176,12 @@ service PartnerService {
   rpc ExportPartners(ExportPartnersRequest) returns (ExportPartnersResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.partner.export" scope: DATA_SCOPE_ORGANIZATION};
     option (google.api.http) = {get: "/api/v1/partners/export"};
+  }
+
+  // 静态下载路由必须先注册，避免文件路径被识别为往来单位 ID。
+  rpc GetPartner(GetPartnerRequest) returns (GetPartnerResponse) {
+    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "business.partner.read" scope: DATA_SCOPE_ORGANIZATION};
+    option (google.api.http) = {get: "/api/v1/partners/{id}"};
   }
 
   rpc ListPartnerShippingPresets(ListPartnerShippingPresetsRequest) returns (ListPartnerShippingPresetsResponse) {
@@ -488,6 +502,32 @@ message PartnerImportItemInput {
   repeated PartnerAssignmentInput assignments = 9;
 }
 
+message DownloadPartnerImportTemplateRequest {}
+
+message DownloadPartnerImportTemplateResponse {
+  bool success = 1;
+  int32 code = 2;
+  string message = 3;
+  string file_name = 4;
+  string content_type = 5;
+  bytes content = 6;
+  string trace_id = 7;
+}
+
+message ParsePartnerImportExcelRequest {
+  string file_name = 1 [(google.api.field_behavior) = REQUIRED];
+  bytes file_content = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+message ParsePartnerImportExcelResponse {
+  bool success = 1;
+  int32 code = 2;
+  string message = 3;
+  repeated PartnerImportItemInput items = 4;
+  repeated string errors = 5;
+  string trace_id = 6;
+}
+
 message ImportPartnersRequest {
   string source = 1 [(google.api.field_behavior) = REQUIRED];
   PartnerImportMode mode = 2 [(google.api.field_behavior) = REQUIRED];
@@ -513,25 +553,19 @@ message ExportPartnersRequest {
   optional bool blacklisted = 4;
   // 与列表共用合作类型筛选，散客页签只导出散客。
   optional bool is_casual = 5;
-}
-
-message PartnerExportItem {
-  string code = 1;
-  string legal_name = 2;
-  string unified_social_credit_code = 3;
-  string registered_address = 4;
-  bool enabled = 5;
-  repeated PartnerRole roles = 6;
-  repeated PartnerContact contacts = 7;
-  string updated_at = 8;
+  // 用于文件名和工作表名，为空时使用「往来单位」。
+  optional string view_title = 6;
 }
 
 message ExportPartnersResponse {
   bool success = 1;
   int32 code = 2;
   string message = 3;
-  repeated PartnerExportItem data = 4;
-  string trace_id = 5;
+  string file_name = 4;
+  string content_type = 5;
+  bytes content = 6;
+  int32 exported_count = 7;
+  string trace_id = 8;
 }
 
 enum PartnerShippingPresetType {

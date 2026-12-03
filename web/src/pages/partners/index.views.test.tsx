@@ -15,16 +15,8 @@ const routeState = vi.hoisted(() => ({
   pathname: '/partners/customers',
 }));
 
-const xlsxMock = vi.hoisted(() => ({
-  utils: {
-    aoa_to_sheet: vi.fn(() => ({})),
-    book_new: vi.fn(() => ({})),
-    book_append_sheet: vi.fn(),
-  },
-  writeFile: vi.fn(),
-}));
-
-vi.mock('xlsx', () => xlsxMock);
+const downloadPartnerExcel = vi.hoisted(() => vi.fn());
+vi.mock('./partnerExcelDownload', () => ({ downloadPartnerExcel }));
 
 vi.mock('@/router/history', () => ({
   history: {
@@ -70,7 +62,12 @@ describe('Partners 页签与黑名单交互', () => {
       total: 0,
     });
     vi.mocked(partnerServiceExportPartners).mockResolvedValue({
-      data: [{ code: 'CASUAL-1', legalName: '散客导出公司' }],
+      success: true,
+      content: 'UEs=',
+      contentType:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      fileName: '散客档案列表.xlsx',
+      exportedCount: 1,
     });
     render(
       <App>
@@ -105,9 +102,11 @@ describe('Partners 页签与黑名单交互', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /导出 Excel/ }));
     await waitFor(() =>
-      expect(xlsxMock.writeFile).toHaveBeenCalledWith(
-        expect.anything(),
-        '散客档案列表.xlsx',
+      expect(downloadPartnerExcel).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fileName: '散客档案列表.xlsx',
+          content: 'UEs=',
+        }),
       ),
     );
     expect(partnerServiceExportPartners).toHaveBeenLastCalledWith({
@@ -116,6 +115,7 @@ describe('Partners 页签与黑名单交互', () => {
       enabled: undefined,
       isCasual: true,
       blacklisted: false,
+      viewTitle: '散客',
     });
 
     fireEvent.click(screen.getByRole('button', { name: /重置/ }));

@@ -19,7 +19,6 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	PartnerService_GetPartner_FullMethodName                     = "/partner.v1.PartnerService/GetPartner"
 	PartnerService_ListPartners_FullMethodName                   = "/partner.v1.PartnerService/ListPartners"
 	PartnerService_ListPartnerAssignmentOptions_FullMethodName   = "/partner.v1.PartnerService/ListPartnerAssignmentOptions"
 	PartnerService_SearchPartnerAssignmentOptions_FullMethodName = "/partner.v1.PartnerService/SearchPartnerAssignmentOptions"
@@ -42,8 +41,11 @@ const (
 	PartnerService_UpdatePartnerSettlementRule_FullMethodName    = "/partner.v1.PartnerService/UpdatePartnerSettlementRule"
 	PartnerService_ListPartnerAttachments_FullMethodName         = "/partner.v1.PartnerService/ListPartnerAttachments"
 	PartnerService_RegisterPartnerAttachment_FullMethodName      = "/partner.v1.PartnerService/RegisterPartnerAttachment"
+	PartnerService_DownloadPartnerImportTemplate_FullMethodName  = "/partner.v1.PartnerService/DownloadPartnerImportTemplate"
+	PartnerService_ParsePartnerImportExcel_FullMethodName        = "/partner.v1.PartnerService/ParsePartnerImportExcel"
 	PartnerService_ImportPartners_FullMethodName                 = "/partner.v1.PartnerService/ImportPartners"
 	PartnerService_ExportPartners_FullMethodName                 = "/partner.v1.PartnerService/ExportPartners"
+	PartnerService_GetPartner_FullMethodName                     = "/partner.v1.PartnerService/GetPartner"
 	PartnerService_ListPartnerShippingPresets_FullMethodName     = "/partner.v1.PartnerService/ListPartnerShippingPresets"
 	PartnerService_ListPartnerAuditLogs_FullMethodName           = "/partner.v1.PartnerService/ListPartnerAuditLogs"
 	PartnerService_CreatePartnerShippingPreset_FullMethodName    = "/partner.v1.PartnerService/CreatePartnerShippingPreset"
@@ -55,7 +57,6 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type PartnerServiceClient interface {
-	GetPartner(ctx context.Context, in *GetPartnerRequest, opts ...grpc.CallOption) (*GetPartnerResponse, error)
 	ListPartners(ctx context.Context, in *ListPartnersRequest, opts ...grpc.CallOption) (*ListPartnersResponse, error)
 	ListPartnerAssignmentOptions(ctx context.Context, in *ListPartnerAssignmentOptionsRequest, opts ...grpc.CallOption) (*ListPartnerAssignmentOptionsResponse, error)
 	SearchPartnerAssignmentOptions(ctx context.Context, in *SearchPartnerAssignmentOptionsRequest, opts ...grpc.CallOption) (*SearchPartnerAssignmentOptionsResponse, error)
@@ -78,8 +79,12 @@ type PartnerServiceClient interface {
 	UpdatePartnerSettlementRule(ctx context.Context, in *UpdatePartnerSettlementRuleRequest, opts ...grpc.CallOption) (*UpdatePartnerSettlementRuleResponse, error)
 	ListPartnerAttachments(ctx context.Context, in *ListPartnerAttachmentsRequest, opts ...grpc.CallOption) (*ListPartnerAttachmentsResponse, error)
 	RegisterPartnerAttachment(ctx context.Context, in *RegisterPartnerAttachmentRequest, opts ...grpc.CallOption) (*RegisterPartnerAttachmentResponse, error)
+	DownloadPartnerImportTemplate(ctx context.Context, in *DownloadPartnerImportTemplateRequest, opts ...grpc.CallOption) (*DownloadPartnerImportTemplateResponse, error)
+	ParsePartnerImportExcel(ctx context.Context, in *ParsePartnerImportExcelRequest, opts ...grpc.CallOption) (*ParsePartnerImportExcelResponse, error)
 	ImportPartners(ctx context.Context, in *ImportPartnersRequest, opts ...grpc.CallOption) (*ImportPartnersResponse, error)
 	ExportPartners(ctx context.Context, in *ExportPartnersRequest, opts ...grpc.CallOption) (*ExportPartnersResponse, error)
+	// 静态下载路由必须先注册，避免文件路径被识别为往来单位 ID。
+	GetPartner(ctx context.Context, in *GetPartnerRequest, opts ...grpc.CallOption) (*GetPartnerResponse, error)
 	ListPartnerShippingPresets(ctx context.Context, in *ListPartnerShippingPresetsRequest, opts ...grpc.CallOption) (*ListPartnerShippingPresetsResponse, error)
 	ListPartnerAuditLogs(ctx context.Context, in *ListPartnerAuditLogsRequest, opts ...grpc.CallOption) (*ListPartnerAuditLogsResponse, error)
 	CreatePartnerShippingPreset(ctx context.Context, in *CreatePartnerShippingPresetRequest, opts ...grpc.CallOption) (*CreatePartnerShippingPresetResponse, error)
@@ -93,16 +98,6 @@ type partnerServiceClient struct {
 
 func NewPartnerServiceClient(cc grpc.ClientConnInterface) PartnerServiceClient {
 	return &partnerServiceClient{cc}
-}
-
-func (c *partnerServiceClient) GetPartner(ctx context.Context, in *GetPartnerRequest, opts ...grpc.CallOption) (*GetPartnerResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetPartnerResponse)
-	err := c.cc.Invoke(ctx, PartnerService_GetPartner_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
 }
 
 func (c *partnerServiceClient) ListPartners(ctx context.Context, in *ListPartnersRequest, opts ...grpc.CallOption) (*ListPartnersResponse, error) {
@@ -325,6 +320,26 @@ func (c *partnerServiceClient) RegisterPartnerAttachment(ctx context.Context, in
 	return out, nil
 }
 
+func (c *partnerServiceClient) DownloadPartnerImportTemplate(ctx context.Context, in *DownloadPartnerImportTemplateRequest, opts ...grpc.CallOption) (*DownloadPartnerImportTemplateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DownloadPartnerImportTemplateResponse)
+	err := c.cc.Invoke(ctx, PartnerService_DownloadPartnerImportTemplate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *partnerServiceClient) ParsePartnerImportExcel(ctx context.Context, in *ParsePartnerImportExcelRequest, opts ...grpc.CallOption) (*ParsePartnerImportExcelResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ParsePartnerImportExcelResponse)
+	err := c.cc.Invoke(ctx, PartnerService_ParsePartnerImportExcel_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *partnerServiceClient) ImportPartners(ctx context.Context, in *ImportPartnersRequest, opts ...grpc.CallOption) (*ImportPartnersResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ImportPartnersResponse)
@@ -339,6 +354,16 @@ func (c *partnerServiceClient) ExportPartners(ctx context.Context, in *ExportPar
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ExportPartnersResponse)
 	err := c.cc.Invoke(ctx, PartnerService_ExportPartners_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *partnerServiceClient) GetPartner(ctx context.Context, in *GetPartnerRequest, opts ...grpc.CallOption) (*GetPartnerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPartnerResponse)
+	err := c.cc.Invoke(ctx, PartnerService_GetPartner_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -399,7 +424,6 @@ func (c *partnerServiceClient) UnlinkPartnerShippingPreset(ctx context.Context, 
 // All implementations must embed UnimplementedPartnerServiceServer
 // for forward compatibility.
 type PartnerServiceServer interface {
-	GetPartner(context.Context, *GetPartnerRequest) (*GetPartnerResponse, error)
 	ListPartners(context.Context, *ListPartnersRequest) (*ListPartnersResponse, error)
 	ListPartnerAssignmentOptions(context.Context, *ListPartnerAssignmentOptionsRequest) (*ListPartnerAssignmentOptionsResponse, error)
 	SearchPartnerAssignmentOptions(context.Context, *SearchPartnerAssignmentOptionsRequest) (*SearchPartnerAssignmentOptionsResponse, error)
@@ -422,8 +446,12 @@ type PartnerServiceServer interface {
 	UpdatePartnerSettlementRule(context.Context, *UpdatePartnerSettlementRuleRequest) (*UpdatePartnerSettlementRuleResponse, error)
 	ListPartnerAttachments(context.Context, *ListPartnerAttachmentsRequest) (*ListPartnerAttachmentsResponse, error)
 	RegisterPartnerAttachment(context.Context, *RegisterPartnerAttachmentRequest) (*RegisterPartnerAttachmentResponse, error)
+	DownloadPartnerImportTemplate(context.Context, *DownloadPartnerImportTemplateRequest) (*DownloadPartnerImportTemplateResponse, error)
+	ParsePartnerImportExcel(context.Context, *ParsePartnerImportExcelRequest) (*ParsePartnerImportExcelResponse, error)
 	ImportPartners(context.Context, *ImportPartnersRequest) (*ImportPartnersResponse, error)
 	ExportPartners(context.Context, *ExportPartnersRequest) (*ExportPartnersResponse, error)
+	// 静态下载路由必须先注册，避免文件路径被识别为往来单位 ID。
+	GetPartner(context.Context, *GetPartnerRequest) (*GetPartnerResponse, error)
 	ListPartnerShippingPresets(context.Context, *ListPartnerShippingPresetsRequest) (*ListPartnerShippingPresetsResponse, error)
 	ListPartnerAuditLogs(context.Context, *ListPartnerAuditLogsRequest) (*ListPartnerAuditLogsResponse, error)
 	CreatePartnerShippingPreset(context.Context, *CreatePartnerShippingPresetRequest) (*CreatePartnerShippingPresetResponse, error)
@@ -439,9 +467,6 @@ type PartnerServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedPartnerServiceServer struct{}
 
-func (UnimplementedPartnerServiceServer) GetPartner(context.Context, *GetPartnerRequest) (*GetPartnerResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetPartner not implemented")
-}
 func (UnimplementedPartnerServiceServer) ListPartners(context.Context, *ListPartnersRequest) (*ListPartnersResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListPartners not implemented")
 }
@@ -508,11 +533,20 @@ func (UnimplementedPartnerServiceServer) ListPartnerAttachments(context.Context,
 func (UnimplementedPartnerServiceServer) RegisterPartnerAttachment(context.Context, *RegisterPartnerAttachmentRequest) (*RegisterPartnerAttachmentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RegisterPartnerAttachment not implemented")
 }
+func (UnimplementedPartnerServiceServer) DownloadPartnerImportTemplate(context.Context, *DownloadPartnerImportTemplateRequest) (*DownloadPartnerImportTemplateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DownloadPartnerImportTemplate not implemented")
+}
+func (UnimplementedPartnerServiceServer) ParsePartnerImportExcel(context.Context, *ParsePartnerImportExcelRequest) (*ParsePartnerImportExcelResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ParsePartnerImportExcel not implemented")
+}
 func (UnimplementedPartnerServiceServer) ImportPartners(context.Context, *ImportPartnersRequest) (*ImportPartnersResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ImportPartners not implemented")
 }
 func (UnimplementedPartnerServiceServer) ExportPartners(context.Context, *ExportPartnersRequest) (*ExportPartnersResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ExportPartners not implemented")
+}
+func (UnimplementedPartnerServiceServer) GetPartner(context.Context, *GetPartnerRequest) (*GetPartnerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPartner not implemented")
 }
 func (UnimplementedPartnerServiceServer) ListPartnerShippingPresets(context.Context, *ListPartnerShippingPresetsRequest) (*ListPartnerShippingPresetsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListPartnerShippingPresets not implemented")
@@ -548,24 +582,6 @@ func RegisterPartnerServiceServer(s grpc.ServiceRegistrar, srv PartnerServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&PartnerService_ServiceDesc, srv)
-}
-
-func _PartnerService_GetPartner_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetPartnerRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PartnerServiceServer).GetPartner(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: PartnerService_GetPartner_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PartnerServiceServer).GetPartner(ctx, req.(*GetPartnerRequest))
-	}
-	return interceptor(ctx, in, info, handler)
 }
 
 func _PartnerService_ListPartners_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -964,6 +980,42 @@ func _PartnerService_RegisterPartnerAttachment_Handler(srv interface{}, ctx cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PartnerService_DownloadPartnerImportTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DownloadPartnerImportTemplateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PartnerServiceServer).DownloadPartnerImportTemplate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PartnerService_DownloadPartnerImportTemplate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PartnerServiceServer).DownloadPartnerImportTemplate(ctx, req.(*DownloadPartnerImportTemplateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PartnerService_ParsePartnerImportExcel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ParsePartnerImportExcelRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PartnerServiceServer).ParsePartnerImportExcel(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PartnerService_ParsePartnerImportExcel_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PartnerServiceServer).ParsePartnerImportExcel(ctx, req.(*ParsePartnerImportExcelRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _PartnerService_ImportPartners_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ImportPartnersRequest)
 	if err := dec(in); err != nil {
@@ -996,6 +1048,24 @@ func _PartnerService_ExportPartners_Handler(srv interface{}, ctx context.Context
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(PartnerServiceServer).ExportPartners(ctx, req.(*ExportPartnersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PartnerService_GetPartner_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPartnerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PartnerServiceServer).GetPartner(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PartnerService_GetPartner_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PartnerServiceServer).GetPartner(ctx, req.(*GetPartnerRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1098,10 +1168,6 @@ var PartnerService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*PartnerServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "GetPartner",
-			Handler:    _PartnerService_GetPartner_Handler,
-		},
-		{
 			MethodName: "ListPartners",
 			Handler:    _PartnerService_ListPartners_Handler,
 		},
@@ -1190,12 +1256,24 @@ var PartnerService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _PartnerService_RegisterPartnerAttachment_Handler,
 		},
 		{
+			MethodName: "DownloadPartnerImportTemplate",
+			Handler:    _PartnerService_DownloadPartnerImportTemplate_Handler,
+		},
+		{
+			MethodName: "ParsePartnerImportExcel",
+			Handler:    _PartnerService_ParsePartnerImportExcel_Handler,
+		},
+		{
 			MethodName: "ImportPartners",
 			Handler:    _PartnerService_ImportPartners_Handler,
 		},
 		{
 			MethodName: "ExportPartners",
 			Handler:    _PartnerService_ExportPartners_Handler,
+		},
+		{
+			MethodName: "GetPartner",
+			Handler:    _PartnerService_GetPartner_Handler,
 		},
 		{
 			MethodName: "ListPartnerShippingPresets",

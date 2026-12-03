@@ -15,16 +15,20 @@ import {
   Upload,
 } from 'antd';
 import type { UploadFile } from 'antd/es/upload/interface';
-import React, { useState } from 'react';
-import * as XLSX from 'xlsx';
+import React, { useRef, useState } from 'react';
 import { useUnsavedChangesGuard } from '@/components/layout/useUnsavedChangesGuard';
 import { ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
 import { PartnerImportMode, PartnerRoleType } from '@/enums.generated';
-import { partnerServiceImportPartners } from '@/services/roncin/partnerService';
+import {
+  partnerServiceDownloadPartnerImportTemplate,
+  partnerServiceImportPartners,
+  partnerServiceParsePartnerImportExcel,
+} from '@/services/roncin/partnerService';
 import { isWriteResponse } from '@/utils/api';
 import { getErrorMessage } from '@/utils/errorMessage';
 import { longRequestOptions } from '@/utils/requestTimeout';
+import { downloadPartnerExcel } from '../partnerExcelDownload';
 
 const { Text } = Typography;
 
@@ -37,11 +41,28 @@ interface PartnerExcelImportModalProps {
   canOverwrite: boolean;
 }
 
-const ROLE_NAME_TO_TYPE: Record<string, number> = {
-  客户: PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER,
-  供应商: PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER,
-  国外代理: PartnerRoleType.PARTNER_ROLE_TYPE_FOREIGN_AGENT,
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+const roleLabels: Partial<Record<number, string>> = {
+  [PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER]: '客户',
+  [PartnerRoleType.PARTNER_ROLE_TYPE_SUPPLIER]: '供应商',
+  [PartnerRoleType.PARTNER_ROLE_TYPE_FOREIGN_AGENT]: '国外代理',
 };
+
+function readExcelBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        reject(new Error('读取 Excel 文件发生错误'));
+        return;
+      }
+      resolve(reader.result.slice(reader.result.indexOf(',') + 1));
+    };
+    reader.onerror = () => reject(new Error('读取 Excel 文件发生错误'));
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function PartnerExcelImportModal({
   open,
@@ -58,6 +79,9 @@ export default function PartnerExcelImportModal({
   const { message } = App.useApp();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [importing, setImporting] = useState(false);
+  const [parsing, setParsing] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const parseController = useRef<AbortController | null>(null);
   const [importMode, setImportMode] = useState<PartnerImportMode>(
     PartnerImportMode.PARTNER_IMPORT_MODE_CREATE_ONLY,
   );
@@ -69,6 +93,8 @@ export default function PartnerExcelImportModal({
   const [parseErrors, setParseErrors] = useState<string[]>([]);
 
   const reset = () => {
+    parseController.current?.abort();
+    setParsing(false);
     resetDirty();
     setFileList([]);
     setParsedItems([]);
@@ -82,163 +108,44 @@ export default function PartnerExcelImportModal({
     onClose();
   };
 
-  const handleDownloadTemplate = () => {
-    const headers = [
-      '单位编码*',
-      '企业名称*',
-      '统一社会信用代码',
-      '业务角色(如: 客户;供应商)',
-      '注册地址',
-      '主要联系人',
-      '联系电话',
-      '电子邮箱',
-    ];
-
-    const sampleRows = [
-      [
-        'CUST001',
-        '上海示例供应链管理有限公司',
-        '91310000XXXXXXXXXX',
-        '客户;供应商',
-        '上海市黄浦区中山东一路1号',
-        '张经理',
-        '13800000000',
-        'contact@example.com',
-      ],
-      [
-        'AGT001',
-        'Pacific Logistics Global Ltd.',
-        '',
-        '国外代理',
-        '100 Wall Street, New York, NY',
-        'John Smith',
-        '+1-212-555-0188',
-        'john@pacificlogistics.com',
-      ],
-    ];
-
-    const ws = XLSX.utils.aoa_to_sheet([headers, ...sampleRows]);
-    // 设置列宽
-    ws['!cols'] = [
-      { wch: 14 },
-      { wch: 30 },
-      { wch: 24 },
-      { wch: 28 },
-      { wch: 35 },
-      { wch: 14 },
-      { wch: 18 },
-      { wch: 26 },
-    ];
-
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, '往来单位导入模板');
-    XLSX.writeFile(wb, '往来单位导入模板.xlsx');
-    message.success('导入模板下载成功');
+  const handleDownloadTemplate = async () => {
+    setDownloading(true);
+    try {
+      const response = await partnerServiceDownloadPartnerImportTemplate();
+      if (!response?.success) return;
+      downloadPartnerExcel(response);
+      message.success('导入模板下载成功');
+    } catch (error) {
+      message.error(getErrorMessage(error, '下载导入模板失败'));
+    } finally {
+      setDownloading(false);
+    }
   };
 
   const parseExcelFile = async (file: File) => {
+    parseController.current?.abort();
+    const controller = new AbortController();
+    parseController.current = controller;
+    setParsing(true);
+    setParsedItems([]);
+    setParseErrors([]);
     try {
-      const buffer = await file.arrayBuffer();
-      const wb = XLSX.read(buffer, { type: 'array' });
-      const firstSheetName = wb.SheetNames[0];
-      if (!firstSheetName) {
-        setParseErrors(['Excel 工作表为空']);
+      const fileContent = await readExcelBase64(file);
+      if (controller.signal.aborted) return;
+      const response = await partnerServiceParsePartnerImportExcel(
+        { fileName: file.name, fileContent },
+        { ...longRequestOptions, signal: controller.signal },
+      );
+      if (controller.signal.aborted) return;
+      if (!response) {
+        setParseErrors(['解析 Excel 文件失败，请确认文件格式为有效 .xlsx']);
         return;
       }
-
-      const ws = wb.Sheets[firstSheetName];
-      const rawRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws, {
-        defval: '',
-      });
-
-      if (rawRows.length === 0) {
-        setParseErrors(['未在 Excel 中解析到任何有效数据行']);
-        return;
+      if (!response.success) {
+        throw new Error(response.message || '解析 Excel 文件失败');
       }
-
-      const errors: string[] = [];
-      const items: API.PartnerImportItemInput[] = [];
-
-      rawRows.forEach((row, index) => {
-        const rowNum = index + 2; // 第一行为表头
-
-        // 容错匹配列名
-        const getVal = (keys: string[]): string => {
-          for (const key of Object.keys(row)) {
-            const cleanKey = key.replace(/[*（）()]/g, '').trim();
-            if (
-              keys.some(
-                (k) =>
-                  cleanKey.includes(k) || key.toLowerCase() === k.toLowerCase(),
-              )
-            ) {
-              return String(row[key] ?? '').trim();
-            }
-          }
-          return '';
-        };
-
-        const code = getVal(['单位编码', '编码', 'code']);
-        const legalName = getVal([
-          '企业名称',
-          '名称',
-          'legalName',
-          'legal_name',
-        ]);
-        const uscc = getVal(['统一社会信用代码', '信用代码', '税号', 'uscc']);
-        const rolesStr = getVal(['业务角色', '角色', 'roles']);
-        const address = getVal(['注册地址', '地址', 'address']);
-        const contactName = getVal(['联系人', '主要联系人', 'contact']);
-        const phone = getVal(['联系电话', '电话', '手机', 'phone']);
-        const email = getVal(['电子邮箱', '邮箱', 'email']);
-
-        if (!code) {
-          errors.push(`第 ${rowNum} 行: 单位编码缺失`);
-          return;
-        }
-        if (!legalName) {
-          errors.push(`第 ${rowNum} 行: 企业名称缺失`);
-          return;
-        }
-
-        // 解析角色
-        const parsedRoles: API.PartnerRoleInput[] = [];
-        if (rolesStr) {
-          const roleParts = rolesStr.split(/[,;；，]/).map((s) => s.trim());
-          roleParts.forEach((part) => {
-            const roleVal = ROLE_NAME_TO_TYPE[part];
-            if (roleVal && !parsedRoles.some((r) => r.type === roleVal)) {
-              parsedRoles.push({ type: roleVal, enabled: true });
-            }
-          });
-        }
-
-        if (rolesStr && parsedRoles.length === 0) {
-          errors.push(`第 ${rowNum} 行: 未识别到有效业务角色`);
-          return;
-        }
-
-        // 联系人
-        const contacts: API.PartnerContactInput[] = [];
-        if (contactName || phone || email) {
-          contacts.push({
-            name: contactName || undefined,
-            phone: phone || undefined,
-            email: email || undefined,
-            isPrimary: true,
-          });
-        }
-
-        items.push({
-          code,
-          legalName,
-          unifiedSocialCreditCode: uscc || undefined,
-          registeredAddress: address || undefined,
-          roles: parsedRoles,
-          contacts,
-        });
-      });
-
+      const items = response.items ?? [];
+      const errors = response.errors ?? [];
       if (items.length) markDirty();
       setParsedItems(items);
       setParseErrors(errors);
@@ -251,9 +158,15 @@ export default function PartnerExcelImportModal({
       } else {
         message.success(`成功解析 ${items.length} 条数据`);
       }
-    } catch (e) {
-      setParseErrors([getErrorMessage(e, '读取 Excel 文件发生错误')]);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setParseErrors([getErrorMessage(error, '读取 Excel 文件发生错误')]);
       message.error('解析 Excel 文件失败，请确认文件格式为有效 .xlsx');
+    } finally {
+      if (!controller.signal.aborted) {
+        parseController.current = null;
+        setParsing(false);
+      }
     }
   };
 
@@ -326,8 +239,7 @@ export default function PartnerExcelImportModal({
       render: (roles?: API.PartnerRoleInput[]) => (
         <Space size={4} wrap>
           {(roles ?? []).map((r) => {
-            const label =
-              r.type === 1 ? '客户' : r.type === 2 ? '供应商' : '国外代理';
+            const label = roleLabels[r.type ?? 0] ?? '未知';
             return (
               <Tag key={r.type} color="blue">
                 {label}
@@ -371,11 +283,13 @@ export default function PartnerExcelImportModal({
           type="primary"
           onClick={handleImport}
           loading={importing}
-          disabled={parsedItems.length === 0}
+          disabled={parsing || parsedItems.length === 0}
         >
           {importing
             ? '正在导入...'
-            : `确认导入 (${parsedItems.length} 条数据)`}
+            : parsing
+              ? '正在解析...'
+              : `确认导入 (${parsedItems.length} 条数据)`}
         </Button>,
       ]}
     >
@@ -404,7 +318,11 @@ export default function PartnerExcelImportModal({
               条数据。新建档案未填写角色时，默认归入「{currentRoleLabel}」。
             </div>
           </div>
-          <Button icon={<DownloadOutlined />} onClick={handleDownloadTemplate}>
+          <Button
+            icon={<DownloadOutlined />}
+            loading={downloading}
+            onClick={handleDownloadTemplate}
+          >
             下载 Excel 导入模板
           </Button>
         </div>
@@ -453,15 +371,17 @@ export default function PartnerExcelImportModal({
         </div>
 
         <Upload.Dragger
-          accept=".xlsx, .xls"
+          accept=".xlsx"
+          disabled={importing}
           fileList={fileList}
-          onChange={(info) => {
-            setFileList(info.fileList);
-          }}
           beforeUpload={(file) => {
-            if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
-              message.error('只支持上传 .xlsx 或 .xls 格式的 Excel 文件');
-              return false;
+            if (!file.name.toLowerCase().endsWith('.xlsx')) {
+              message.error('只支持上传 .xlsx 格式的 Excel 文件');
+              return Upload.LIST_IGNORE;
+            }
+            if (file.size > MAX_FILE_BYTES) {
+              message.error('Excel 文件大小不得超过 10 MB');
+              return Upload.LIST_IGNORE;
             }
             setFileList([file]);
             void parseExcelFile(file);

@@ -7579,6 +7579,11 @@ paths:
                   description: 与列表共用合作类型筛选，散客页签只导出散客。
                   schema:
                     type: boolean
+                - name: viewTitle
+                  in: query
+                  description: 用于文件名和工作表名，为空时使用「往来单位」。
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -7604,10 +7609,41 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/partner.v1.ImportPartnersResponse'
+    /api/v1/partners/import-template:
+        get:
+            tags:
+                - PartnerService
+            operationId: PartnerService_DownloadPartnerImportTemplate
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/partner.v1.DownloadPartnerImportTemplateResponse'
+    /api/v1/partners/import/parse:
+        post:
+            tags:
+                - PartnerService
+            operationId: PartnerService_ParsePartnerImportExcel
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/partner.v1.ParsePartnerImportExcelRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/partner.v1.ParsePartnerImportExcelResponse'
     /api/v1/partners/{id}:
         get:
             tags:
                 - PartnerService
+            description: 静态下载路由必须先注册，避免文件路径被识别为往来单位 ID。
             operationId: PartnerService_GetPartner
             parameters:
                 - name: id
@@ -23340,6 +23376,25 @@ components:
                     $ref: '#/components/schemas/partner.v1.PartnerShippingPreset'
                 traceId:
                     type: string
+        partner.v1.DownloadPartnerImportTemplateResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                code:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                fileName:
+                    type: string
+                contentType:
+                    type: string
+                content:
+                    type: string
+                    format: bytes
+                traceId:
+                    type: string
         partner.v1.ExportPartnersResponse:
             type: object
             properties:
@@ -23350,10 +23405,16 @@ components:
                     format: int32
                 message:
                     type: string
-                data:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/partner.v1.PartnerExportItem'
+                fileName:
+                    type: string
+                contentType:
+                    type: string
+                content:
+                    type: string
+                    format: bytes
+                exportedCount:
+                    type: integer
+                    format: int32
                 traceId:
                     type: string
         partner.v1.GetPartnerResponse:
@@ -23577,6 +23638,37 @@ components:
                 pageSize:
                     type: integer
                     format: int32
+                traceId:
+                    type: string
+        partner.v1.ParsePartnerImportExcelRequest:
+            required:
+                - fileName
+                - fileContent
+            type: object
+            properties:
+                fileName:
+                    type: string
+                fileContent:
+                    type: string
+                    format: bytes
+        partner.v1.ParsePartnerImportExcelResponse:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                code:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/partner.v1.PartnerImportItemInput'
+                errors:
+                    type: array
+                    items:
+                        type: string
                 traceId:
                     type: string
         partner.v1.Partner:
@@ -23883,29 +23975,6 @@ components:
                 districtCode:
                     type: string
                 addressDetail:
-                    type: string
-        partner.v1.PartnerExportItem:
-            type: object
-            properties:
-                code:
-                    type: string
-                legalName:
-                    type: string
-                unifiedSocialCreditCode:
-                    type: string
-                registeredAddress:
-                    type: string
-                enabled:
-                    type: boolean
-                roles:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/partner.v1.PartnerRole'
-                contacts:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/partner.v1.PartnerContact'
-                updatedAt:
                     type: string
         partner.v1.PartnerImportItemInput:
             required:

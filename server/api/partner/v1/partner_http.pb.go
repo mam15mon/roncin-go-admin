@@ -23,6 +23,7 @@ const OperationPartnerServiceCreatePartnerContract = "/partner.v1.PartnerService
 const OperationPartnerServiceCreatePartnerInvoiceProfile = "/partner.v1.PartnerService/CreatePartnerInvoiceProfile"
 const OperationPartnerServiceCreatePartnerSettlementRule = "/partner.v1.PartnerService/CreatePartnerSettlementRule"
 const OperationPartnerServiceCreatePartnerShippingPreset = "/partner.v1.PartnerService/CreatePartnerShippingPreset"
+const OperationPartnerServiceDownloadPartnerImportTemplate = "/partner.v1.PartnerService/DownloadPartnerImportTemplate"
 const OperationPartnerServiceExportPartners = "/partner.v1.PartnerService/ExportPartners"
 const OperationPartnerServiceGetPartner = "/partner.v1.PartnerService/GetPartner"
 const OperationPartnerServiceImportPartners = "/partner.v1.PartnerService/ImportPartners"
@@ -35,6 +36,7 @@ const OperationPartnerServiceListPartnerInvoiceProfiles = "/partner.v1.PartnerSe
 const OperationPartnerServiceListPartnerSettlementRules = "/partner.v1.PartnerService/ListPartnerSettlementRules"
 const OperationPartnerServiceListPartnerShippingPresets = "/partner.v1.PartnerService/ListPartnerShippingPresets"
 const OperationPartnerServiceListPartners = "/partner.v1.PartnerService/ListPartners"
+const OperationPartnerServiceParsePartnerImportExcel = "/partner.v1.PartnerService/ParsePartnerImportExcel"
 const OperationPartnerServiceRegisterPartnerAttachment = "/partner.v1.PartnerService/RegisterPartnerAttachment"
 const OperationPartnerServiceSearchPartnerAssignmentOptions = "/partner.v1.PartnerService/SearchPartnerAssignmentOptions"
 const OperationPartnerServiceSetPartnerEnabled = "/partner.v1.PartnerService/SetPartnerEnabled"
@@ -55,7 +57,9 @@ type PartnerServiceHTTPServer interface {
 	CreatePartnerInvoiceProfile(context.Context, *CreatePartnerInvoiceProfileRequest) (*CreatePartnerInvoiceProfileResponse, error)
 	CreatePartnerSettlementRule(context.Context, *CreatePartnerSettlementRuleRequest) (*CreatePartnerSettlementRuleResponse, error)
 	CreatePartnerShippingPreset(context.Context, *CreatePartnerShippingPresetRequest) (*CreatePartnerShippingPresetResponse, error)
+	DownloadPartnerImportTemplate(context.Context, *DownloadPartnerImportTemplateRequest) (*DownloadPartnerImportTemplateResponse, error)
 	ExportPartners(context.Context, *ExportPartnersRequest) (*ExportPartnersResponse, error)
+	// GetPartner 静态下载路由必须先注册，避免文件路径被识别为往来单位 ID。
 	GetPartner(context.Context, *GetPartnerRequest) (*GetPartnerResponse, error)
 	ImportPartners(context.Context, *ImportPartnersRequest) (*ImportPartnersResponse, error)
 	ListPartnerAccounts(context.Context, *ListPartnerAccountsRequest) (*ListPartnerAccountsResponse, error)
@@ -67,6 +71,7 @@ type PartnerServiceHTTPServer interface {
 	ListPartnerSettlementRules(context.Context, *ListPartnerSettlementRulesRequest) (*ListPartnerSettlementRulesResponse, error)
 	ListPartnerShippingPresets(context.Context, *ListPartnerShippingPresetsRequest) (*ListPartnerShippingPresetsResponse, error)
 	ListPartners(context.Context, *ListPartnersRequest) (*ListPartnersResponse, error)
+	ParsePartnerImportExcel(context.Context, *ParsePartnerImportExcelRequest) (*ParsePartnerImportExcelResponse, error)
 	RegisterPartnerAttachment(context.Context, *RegisterPartnerAttachmentRequest) (*RegisterPartnerAttachmentResponse, error)
 	SearchPartnerAssignmentOptions(context.Context, *SearchPartnerAssignmentOptionsRequest) (*SearchPartnerAssignmentOptionsResponse, error)
 	SetPartnerEnabled(context.Context, *SetPartnerEnabledRequest) (*SetPartnerEnabledResponse, error)
@@ -83,7 +88,6 @@ type PartnerServiceHTTPServer interface {
 
 func RegisterPartnerServiceHTTPServer(s *http.Server, srv PartnerServiceHTTPServer) {
 	r := s.Route("/")
-	r.Handle("GET", "/api/v1/partners/{id}", _PartnerService_GetPartner0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/partners", _PartnerService_ListPartners0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/partner-assignment-options", _PartnerService_ListPartnerAssignmentOptions0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/partner-assignment-options/search", _PartnerService_SearchPartnerAssignmentOptions0_HTTP_Handler(srv))
@@ -106,35 +110,16 @@ func RegisterPartnerServiceHTTPServer(s *http.Server, srv PartnerServiceHTTPServ
 	r.Handle("PUT", "/api/v1/partners/{partner_id}/roles/{role_type}/settlement-rules/{id}", _PartnerService_UpdatePartnerSettlementRule0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/partners/{partner_id}/attachments", _PartnerService_ListPartnerAttachments0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/partners/{partner_id}/attachments", _PartnerService_RegisterPartnerAttachment0_HTTP_Handler(srv))
+	r.Handle("GET", "/api/v1/partners/import-template", _PartnerService_DownloadPartnerImportTemplate0_HTTP_Handler(srv))
+	r.Handle("POST", "/api/v1/partners/import/parse", _PartnerService_ParsePartnerImportExcel0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/partners/import", _PartnerService_ImportPartners0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/partners/export", _PartnerService_ExportPartners0_HTTP_Handler(srv))
+	r.Handle("GET", "/api/v1/partners/{id}", _PartnerService_GetPartner0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/partners/{partner_id}/shipping-presets", _PartnerService_ListPartnerShippingPresets0_HTTP_Handler(srv))
 	r.Handle("GET", "/api/v1/partners/{partner_id}/audit-logs", _PartnerService_ListPartnerAuditLogs0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/partners/{partner_id}/shipping-presets", _PartnerService_CreatePartnerShippingPreset0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/partners/{partner_id}/shipping-presets/{id}", _PartnerService_UpdatePartnerShippingPreset0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/api/v1/partners/{partner_id}/shipping-presets/{id}", _PartnerService_UnlinkPartnerShippingPreset0_HTTP_Handler(srv))
-}
-
-func _PartnerService_GetPartner0_HTTP_Handler(srv PartnerServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetPartnerRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationPartnerServiceGetPartner)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetPartner(ctx, req.(*GetPartnerRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetPartnerResponse)
-		return ctx.Result(200, reply)
-	}
 }
 
 func _PartnerService_ListPartners0_HTTP_Handler(srv PartnerServiceHTTPServer) func(ctx http.Context) error {
@@ -609,6 +594,44 @@ func _PartnerService_RegisterPartnerAttachment0_HTTP_Handler(srv PartnerServiceH
 	}
 }
 
+func _PartnerService_DownloadPartnerImportTemplate0_HTTP_Handler(srv PartnerServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DownloadPartnerImportTemplateRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPartnerServiceDownloadPartnerImportTemplate)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DownloadPartnerImportTemplate(ctx, req.(*DownloadPartnerImportTemplateRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*DownloadPartnerImportTemplateResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PartnerService_ParsePartnerImportExcel0_HTTP_Handler(srv PartnerServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ParsePartnerImportExcelRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPartnerServiceParsePartnerImportExcel)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ParsePartnerImportExcel(ctx, req.(*ParsePartnerImportExcelRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ParsePartnerImportExcelResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _PartnerService_ImportPartners0_HTTP_Handler(srv PartnerServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ImportPartnersRequest
@@ -643,6 +666,28 @@ func _PartnerService_ExportPartners0_HTTP_Handler(srv PartnerServiceHTTPServer) 
 			return err
 		}
 		reply := out.(*ExportPartnersResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PartnerService_GetPartner0_HTTP_Handler(srv PartnerServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetPartnerRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPartnerServiceGetPartner)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetPartner(ctx, req.(*GetPartnerRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GetPartnerResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -764,7 +809,9 @@ type PartnerServiceHTTPClient interface {
 	CreatePartnerInvoiceProfile(ctx context.Context, req *CreatePartnerInvoiceProfileRequest, opts ...http.CallOption) (rsp *CreatePartnerInvoiceProfileResponse, err error)
 	CreatePartnerSettlementRule(ctx context.Context, req *CreatePartnerSettlementRuleRequest, opts ...http.CallOption) (rsp *CreatePartnerSettlementRuleResponse, err error)
 	CreatePartnerShippingPreset(ctx context.Context, req *CreatePartnerShippingPresetRequest, opts ...http.CallOption) (rsp *CreatePartnerShippingPresetResponse, err error)
+	DownloadPartnerImportTemplate(ctx context.Context, req *DownloadPartnerImportTemplateRequest, opts ...http.CallOption) (rsp *DownloadPartnerImportTemplateResponse, err error)
 	ExportPartners(ctx context.Context, req *ExportPartnersRequest, opts ...http.CallOption) (rsp *ExportPartnersResponse, err error)
+	// GetPartner 静态下载路由必须先注册，避免文件路径被识别为往来单位 ID。
 	GetPartner(ctx context.Context, req *GetPartnerRequest, opts ...http.CallOption) (rsp *GetPartnerResponse, err error)
 	ImportPartners(ctx context.Context, req *ImportPartnersRequest, opts ...http.CallOption) (rsp *ImportPartnersResponse, err error)
 	ListPartnerAccounts(ctx context.Context, req *ListPartnerAccountsRequest, opts ...http.CallOption) (rsp *ListPartnerAccountsResponse, err error)
@@ -776,6 +823,7 @@ type PartnerServiceHTTPClient interface {
 	ListPartnerSettlementRules(ctx context.Context, req *ListPartnerSettlementRulesRequest, opts ...http.CallOption) (rsp *ListPartnerSettlementRulesResponse, err error)
 	ListPartnerShippingPresets(ctx context.Context, req *ListPartnerShippingPresetsRequest, opts ...http.CallOption) (rsp *ListPartnerShippingPresetsResponse, err error)
 	ListPartners(ctx context.Context, req *ListPartnersRequest, opts ...http.CallOption) (rsp *ListPartnersResponse, err error)
+	ParsePartnerImportExcel(ctx context.Context, req *ParsePartnerImportExcelRequest, opts ...http.CallOption) (rsp *ParsePartnerImportExcelResponse, err error)
 	RegisterPartnerAttachment(ctx context.Context, req *RegisterPartnerAttachmentRequest, opts ...http.CallOption) (rsp *RegisterPartnerAttachmentResponse, err error)
 	SearchPartnerAssignmentOptions(ctx context.Context, req *SearchPartnerAssignmentOptionsRequest, opts ...http.CallOption) (rsp *SearchPartnerAssignmentOptionsResponse, err error)
 	SetPartnerEnabled(ctx context.Context, req *SetPartnerEnabledRequest, opts ...http.CallOption) (rsp *SetPartnerEnabledResponse, err error)
@@ -900,6 +948,22 @@ func (c *PartnerServiceHTTPClientImpl) CreatePartnerShippingPreset(ctx context.C
 	return &out, nil
 }
 
+func (c *PartnerServiceHTTPClientImpl) DownloadPartnerImportTemplate(ctx context.Context, in *DownloadPartnerImportTemplateRequest, opts ...http.CallOption) (*DownloadPartnerImportTemplateResponse, error) {
+	var out DownloadPartnerImportTemplateResponse
+	pattern := "/api/v1/partners/import-template"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationPartnerServiceDownloadPartnerImportTemplate),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *PartnerServiceHTTPClientImpl) ExportPartners(ctx context.Context, in *ExportPartnersRequest, opts ...http.CallOption) (*ExportPartnersResponse, error) {
 	var out ExportPartnersResponse
 	pattern := "/api/v1/partners/export"
@@ -916,6 +980,7 @@ func (c *PartnerServiceHTTPClientImpl) ExportPartners(ctx context.Context, in *E
 	return &out, nil
 }
 
+// GetPartner 静态下载路由必须先注册，避免文件路径被识别为往来单位 ID。
 func (c *PartnerServiceHTTPClientImpl) GetPartner(ctx context.Context, in *GetPartnerRequest, opts ...http.CallOption) (*GetPartnerResponse, error) {
 	var out GetPartnerResponse
 	pattern := "/api/v1/partners/{id}"
@@ -1087,6 +1152,23 @@ func (c *PartnerServiceHTTPClientImpl) ListPartners(ctx context.Context, in *Lis
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *PartnerServiceHTTPClientImpl) ParsePartnerImportExcel(ctx context.Context, in *ParsePartnerImportExcelRequest, opts ...http.CallOption) (*ParsePartnerImportExcelResponse, error) {
+	var out ParsePartnerImportExcelResponse
+	pattern := "/api/v1/partners/import/parse"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationPartnerServiceParsePartnerImportExcel),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

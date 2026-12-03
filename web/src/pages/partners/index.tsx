@@ -26,7 +26,6 @@ import {
 } from 'antd';
 import React, { useRef, useState } from 'react';
 import { useLocation } from 'react-router';
-import * as XLSX from 'xlsx';
 import { useAccess } from '@/app/access';
 import {
   ResponsiveProTable as ProTable,
@@ -42,11 +41,12 @@ import {
   partnerServiceSetPartnerEnabled,
   partnerServiceSetPartnerRoleBlacklist,
 } from '@/services/roncin/partnerService';
-import { isWriteResponse, toTableRequest, unwrapList } from '@/utils/api';
+import { isWriteResponse, toTableRequest } from '@/utils/api';
 import { getErrorMessage } from '@/utils/errorMessage';
 import PartnerExcelImportModal from './components/PartnerExcelImportModal';
 import RoleSwitchModal from './components/RoleSwitchModal';
 import PartnerSecondary from './partner-secondary';
+import { downloadPartnerExcel } from './partnerExcelDownload';
 
 const { Text } = Typography;
 
@@ -184,65 +184,18 @@ function PartnersContent() {
   const handleExport = async () => {
     try {
       setExporting(true);
-      const response = await partnerServiceExportPartners(getRequestFilters());
-      const data = unwrapList(response);
-      if (data.length === 0) {
+      const response = await partnerServiceExportPartners({
+        ...getRequestFilters(),
+        viewTitle: listViewTitle,
+      });
+      if (!response?.success) return;
+      const count = response.exportedCount ?? 0;
+      if (count === 0) {
         message.warning('没有可导出的数据');
         return;
       }
-      const headers = [
-        '单位编码',
-        '企业名称',
-        '统一社会信用代码',
-        '注册地址',
-        '启用状态',
-        '业务角色',
-        '主要联系人',
-        '更新时间',
-      ];
-      const formatRolesForExcel = (roles?: API.PartnerRole[]): string => {
-        if (!roles || roles.length === 0) return '';
-        return roles
-          .map((r) => {
-            const label = roleLabels[r.type ?? 0] ?? '未知';
-            const statusSuffix = !r.enabled
-              ? '(停用)'
-              : r.blacklisted
-                ? '(黑名单)'
-                : '';
-            return `${label}${statusSuffix}`;
-          })
-          .join(';');
-      };
-      const rows = data.map((item) => [
-        item.code ?? '',
-        item.legalName ?? '',
-        item.unifiedSocialCreditCode ?? '',
-        item.registeredAddress ?? '',
-        item.enabled ? '启用' : '停用',
-        formatRolesForExcel(item.roles),
-        (item.contacts ?? [])
-          .map((c) => `${c.name || ''}${c.phone ? `(${c.phone})` : ''}`)
-          .filter(Boolean)
-          .join('; ') || '',
-        item.updatedAt ? new Date(item.updatedAt).toLocaleString() : '',
-      ]);
-
-      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-      ws['!cols'] = [
-        { wch: 14 },
-        { wch: 28 },
-        { wch: 22 },
-        { wch: 32 },
-        { wch: 10 },
-        { wch: 20 },
-        { wch: 24 },
-        { wch: 20 },
-      ];
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, `${listViewTitle}档案`);
-      XLSX.writeFile(wb, `${listViewTitle}档案列表.xlsx`);
-      message.success(`成功导出 ${data.length} 条数据至 Excel`);
+      downloadPartnerExcel(response);
+      message.success(`成功导出 ${count} 条数据至 Excel`);
     } catch (err) {
       message.error(getErrorMessage(err, '导出 Excel 失败'));
     } finally {

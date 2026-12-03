@@ -65,5 +65,10 @@
   },
   "devDependencies": {
     "@sentry/cli": "^3.7.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "follow-redirects": "^1.16.2"
+    }
   }
 }

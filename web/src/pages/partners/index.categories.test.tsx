@@ -13,16 +13,8 @@ const routeState = vi.hoisted(() => ({
   pathname: '/partners/customers',
 }));
 
-const xlsxMock = vi.hoisted(() => ({
-  utils: {
-    aoa_to_sheet: vi.fn(() => ({})),
-    book_new: vi.fn(() => ({})),
-    book_append_sheet: vi.fn(),
-  },
-  writeFile: vi.fn(),
-}));
-
-vi.mock('xlsx', () => xlsxMock);
+const downloadPartnerExcel = vi.hoisted(() => vi.fn());
+vi.mock('./partnerExcelDownload', () => ({ downloadPartnerExcel }));
 
 vi.mock('@/router/history', () => ({
   history: {
@@ -91,9 +83,16 @@ describe('企业资源往来单位的互斥分类', () => {
           return { data, total: data.length };
         },
       );
-      vi.mocked(partnerServiceExportPartners).mockResolvedValue({
-        data: [{ code: 'EXPORT-1', legalName: '导出档案' }],
-      });
+      vi.mocked(partnerServiceExportPartners).mockImplementation(
+        async ({ viewTitle }) => ({
+          success: true,
+          content: 'UEs=',
+          contentType:
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          fileName: `${viewTitle}档案列表.xlsx`,
+          exportedCount: 1,
+        }),
+      );
       render(
         <App>
           <Partners />
@@ -101,9 +100,11 @@ describe('企业资源往来单位的互斥分类', () => {
       );
 
       expect(screen.getByRole('radio', { name: regularView })).toBeChecked();
+      const roleTitle = regularView.replace(/^正式/, '');
       const views = [
         {
           name: regularView,
+          viewTitle: regularView,
           blacklisted: false,
           isCasual: false,
           partner: regular,
@@ -111,14 +112,27 @@ describe('企业资源往来单位的互斥分类', () => {
         },
         {
           name: '单次合作',
+          viewTitle: `单次合作${roleTitle}`,
           blacklisted: false,
           isCasual: true,
           partner: casual,
           tag: '单次合作',
         },
-        { name: '黑名单', blacklisted: true, isCasual: undefined },
+        {
+          name: '黑名单',
+          viewTitle: `黑名单${roleTitle}`,
+          blacklisted: true,
+          isCasual: undefined,
+        },
       ];
-      for (const { name, blacklisted, isCasual, partner, tag } of views) {
+      for (const {
+        name,
+        viewTitle,
+        blacklisted,
+        isCasual,
+        partner,
+        tag,
+      } of views) {
         if (name !== regularView) {
           fireEvent.click(screen.getByRole('radio', { name }));
         }
@@ -140,16 +154,20 @@ describe('企业资源往来单位的互斥分类', () => {
           ).toBe(partnerName.closest('tr'));
         }
         vi.mocked(partnerServiceExportPartners).mockClear();
+        downloadPartnerExcel.mockClear();
         const exportButton = screen.getByRole('button', { name: /导出 Excel/ });
         fireEvent.click(exportButton);
         await waitFor(() =>
           expect(partnerServiceExportPartners).toHaveBeenCalledExactlyOnceWith(
-            expect.objectContaining(filters),
+            expect.objectContaining({ ...filters, viewTitle }),
           ),
         );
-        await waitFor(() =>
-          expect(exportButton).not.toHaveClass('ant-btn-loading'),
-        );
+        await waitFor(() => {
+          expect(downloadPartnerExcel).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ fileName: `${viewTitle}档案列表.xlsx` }),
+          );
+          expect(exportButton).not.toHaveClass('ant-btn-loading');
+        });
       }
 
       fireEvent.click(screen.getByRole('radio', { name: regularView }));

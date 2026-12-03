@@ -14,16 +14,8 @@ const routeState = vi.hoisted(() => ({
   pathname: '/partners/customers',
 }));
 
-const xlsxMock = vi.hoisted(() => ({
-  utils: {
-    aoa_to_sheet: vi.fn(() => ({})),
-    book_new: vi.fn(() => ({})),
-    book_append_sheet: vi.fn(),
-  },
-  writeFile: vi.fn(),
-}));
-
-vi.mock('xlsx', () => xlsxMock);
+const downloadPartnerExcel = vi.hoisted(() => vi.fn());
+vi.mock('./partnerExcelDownload', () => ({ downloadPartnerExcel }));
 
 vi.mock('@/router/history', () => ({
   history: {
@@ -183,7 +175,12 @@ describe('往来单位黑名单归类与恢复', () => {
       }),
     );
     vi.mocked(partnerServiceExportPartners).mockResolvedValue({
-      data: partners,
+      success: true,
+      content: 'UEs=',
+      contentType:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      fileName: '黑名单客户档案列表.xlsx',
+      exportedCount: 2,
     });
     render(
       <App>
@@ -204,13 +201,19 @@ describe('往来单位黑名单归类与恢复', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /导出 Excel/ }));
     await waitFor(() =>
-      expect(xlsxMock.writeFile).toHaveBeenCalledWith(
-        expect.anything(),
-        '黑名单客户档案列表.xlsx',
+      expect(downloadPartnerExcel).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fileName: '黑名单客户档案列表.xlsx',
+          content: 'UEs=',
+        }),
       ),
     );
     expect(partnerServiceExportPartners).toHaveBeenLastCalledWith(
-      expect.objectContaining({ blacklisted: true, isCasual: undefined }),
+      expect.objectContaining({
+        blacklisted: true,
+        isCasual: undefined,
+        viewTitle: '黑名单客户',
+      }),
     );
   });
 });

@@ -23,17 +23,6 @@ const routeState = vi.hoisted(() => ({
   canUpdate: true,
 }));
 
-const xlsxMock = vi.hoisted(() => ({
-  utils: {
-    aoa_to_sheet: vi.fn(() => ({})),
-    book_new: vi.fn(() => ({})),
-    book_append_sheet: vi.fn(),
-  },
-  writeFile: vi.fn(),
-}));
-
-vi.mock('xlsx', () => xlsxMock);
-
 vi.mock('@/router/history', () => ({
   history: {
     get location() {
@@ -419,7 +408,7 @@ describe('Partners 列表页', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('导出走 ExportPartners 接口且列头不变，黑名单视图导出携带 blacklisted', async () => {
+  it('导出按当前视图请求并下载后端 Excel 文件', async () => {
     vi.mocked(partnerServiceListPartners).mockResolvedValue({
       data: [
         {
@@ -437,24 +426,29 @@ describe('Partners 列表页', () => {
       ],
       total: 1,
     } as never);
-    vi.mocked(partnerServiceExportPartners).mockResolvedValue({
-      data: [
-        {
-          code: 'CUST-EXP',
-          legalName: '导出测试公司',
-          enabled: true,
-          roles: [
-            {
-              type: PartnerRoleType.PARTNER_ROLE_TYPE_CUSTOMER,
-              enabled: false,
-              blacklisted: true,
-            },
-          ],
-          contacts: [{ name: '王联系', phone: '13800000000' }],
-          updatedAt: '2026-09-20T08:00:00Z',
-        },
-      ],
-    } as never);
+    const fileType =
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    vi.mocked(partnerServiceExportPartners).mockImplementation(
+      async ({ viewTitle }) => ({
+        success: true,
+        content: 'UEs=',
+        contentType: fileType,
+        fileName: `${viewTitle}档案列表.xlsx`,
+        exportedCount: 1,
+      }),
+    );
+    const downloadedNames: string[] = [];
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        downloadedNames.push(this.download);
+      });
+    const create = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockReturnValue('blob:partner-export');
+    const revoke = vi
+      .spyOn(URL, 'revokeObjectURL')
+      .mockImplementation(() => {});
 
     render(
       <App>
@@ -473,6 +467,7 @@ describe('Partners 列表页', () => {
         enabled: undefined,
         blacklisted: false,
         isCasual: false,
+        viewTitle: '正式客户',
       });
     });
     expect(
@@ -484,25 +479,11 @@ describe('Partners 列表页', () => {
         200,
       );
     }
-    // 导出列头与文件名保持现状
-    expect(xlsxMock.utils.aoa_to_sheet).toHaveBeenCalledTimes(1);
-    const [aoa] = xlsxMock.utils.aoa_to_sheet.mock.calls[0] as unknown as [
-      string[][],
-    ];
-    expect(aoa[0]).toEqual([
-      '单位编码',
-      '企业名称',
-      '统一社会信用代码',
-      '注册地址',
-      '启用状态',
-      '业务角色',
-      '主要联系人',
-      '更新时间',
-    ]);
-    expect(xlsxMock.writeFile).toHaveBeenLastCalledWith(
-      expect.anything(),
-      '正式客户档案列表.xlsx',
-    );
+    expect(downloadedNames).toEqual(['正式客户档案列表.xlsx']);
+    const blob = create.mock.calls[0][0] as Blob;
+    expect(blob.type).toBe(fileType);
+    expect(await blob.text()).toBe('PK');
+    expect(revoke).toHaveBeenCalledWith('blob:partner-export');
 
     // 切到黑名单视图导出：携带 blacklisted: true，文件名带黑名单前缀
     fireEvent.click(screen.getByRole('radio', { name: '黑名单' }));
@@ -519,14 +500,18 @@ describe('Partners 列表页', () => {
         enabled: undefined,
         blacklisted: true,
         isCasual: undefined,
+        viewTitle: '黑名单客户',
       });
     });
     expect(
       await screen.findByText('成功导出 1 条数据至 Excel'),
     ).toBeInTheDocument();
-    expect(xlsxMock.writeFile).toHaveBeenLastCalledWith(
-      expect.anything(),
+    expect(downloadedNames).toEqual([
+      '正式客户档案列表.xlsx',
       '黑名单客户档案列表.xlsx',
-    );
+    ]);
+    click.mockRestore();
+    create.mockRestore();
+    revoke.mockRestore();
   });
 });

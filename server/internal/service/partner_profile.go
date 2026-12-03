@@ -284,21 +284,25 @@ func (s *PartnerService) ExportPartners(ctx context.Context, request *v1.ExportP
 	if err != nil {
 		return nil, err
 	}
-	items := make([]*v1.PartnerExportItem, 0)
+	items := make([]*biz.Partner, 0)
 	for {
 		result, err := s.usecase.List(ctx, organizationIDs, options)
 		if err != nil {
 			return nil, err
 		}
-		for _, item := range result.Items {
-			items = append(items, partnerExportItemToAPI(item, principal.CanAccessOrganizationForPermission(access.PartnerSettlementRuleRead, item.OrganizationID, false)))
-		}
+		items = append(items, result.Items...)
 		if len(result.Items) == 0 || len(items) >= result.Total {
 			break
 		}
 		options.Page++
 	}
-	return ok(ctx, &v1.ExportPartnersResponse{Data: items}), nil
+	fileName, content, err := buildPartnerExportWorkbook(request.GetViewTitle(), items)
+	if err != nil {
+		return nil, err
+	}
+	return ok(ctx, &v1.ExportPartnersResponse{
+		FileName: fileName, ContentType: partnerExcelContentType, Content: content, ExportedCount: int32(len(items)),
+	}), nil
 }
 
 func (s *PartnerService) ListPartnerAuditLogs(ctx context.Context, request *v1.ListPartnerAuditLogsRequest) (*v1.ListPartnerAuditLogsResponse, error) {

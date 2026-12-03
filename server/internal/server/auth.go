@@ -110,6 +110,8 @@ func requestPartner(ctx context.Context, request any, partnerUsecase *biz.Partne
 	switch value := request.(type) {
 	case *partnerv1.ListPartnersRequest,
 		*partnerv1.CreatePartnerRequest,
+		*partnerv1.DownloadPartnerImportTemplateRequest,
+		*partnerv1.ParsePartnerImportExcelRequest,
 		*partnerv1.ImportPartnersRequest,
 		*partnerv1.ExportPartnersRequest,
 		*partnerv1.ListPartnerAssignmentOptionsRequest,

@@ -118,13 +118,6 @@ func TestPartnerAggregateSettlementReadAccess(t *testing.T) {
 					}
 					return r.Data.Roles, nil
 				},
-				"Export": func() ([]*v1.PartnerRole, error) {
-					r, e := service.ExportPartners(ctx, &v1.ExportPartnersRequest{})
-					if e != nil {
-						return nil, e
-					}
-					return r.Data[0].Roles, nil
-				},
 			}
 			for name, call := range calls {
 				t.Run(name+"/"+resultCompanyID.String()+"/read="+map[bool]string{true: "true", false: "false"}[readable], func(t *testing.T) {
