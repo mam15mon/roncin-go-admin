@@ -1,9 +1,12 @@
 import {
+  ClusterOutlined,
   CompassOutlined,
   DollarOutlined,
+  EnvironmentOutlined,
   GlobalOutlined,
   RocketOutlined,
   SendOutlined,
+  TeamOutlined,
 } from '@ant-design/icons';
 import React from 'react';
 import { useAccess } from '@/app/access';
@@ -55,7 +58,7 @@ export default function MasterDataPage() {
     {
       key: 'shipping-lines',
       label: '船公司',
-      icon: <GlobalOutlined />,
+      icon: <ClusterOutlined />,
       visible: isWorkspaceTabVisible('/master-data', 'shipping-lines', access),
       tooltip: '维护船司标准载体代码 (SCAC)、英文缩写及订舱跟踪信息',
       children: <ShippingLinesPanel />,
@@ -63,7 +66,7 @@ export default function MasterDataPage() {
     {
       key: 'shipping-agents',
       label: '船代',
-      icon: <GlobalOutlined />,
+      icon: <TeamOutlined />,
       visible: isWorkspaceTabVisible('/master-data', 'shipping-agents', access),
       tooltip: '维护各公司共享的船代名称、编码与启用状态',
       children: <ShippingAgentsPanel />,
@@ -80,7 +83,7 @@ export default function MasterDataPage() {
     {
       key: 'cities',
       label: '城市区划',
-      icon: <CompassOutlined />,
+      icon: <EnvironmentOutlined />,
       visible: isWorkspaceTabVisible('/master-data', 'cities', access),
       tooltip: '维护行政区划代码、城市中英文名称、所属省州与时区基础数据',
       children: <CitiesPanel />,

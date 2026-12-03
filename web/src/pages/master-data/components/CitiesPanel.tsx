@@ -1,10 +1,12 @@
 import { CompassOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Tag } from 'antd';
+import { Tag } from 'antd';
 import React, { useMemo } from 'react';
 import { useAccess } from '@/app/access';
-import { MasterDataTemplate } from '@/components/ui/master-data-template/MasterDataTemplate';
-import type { BaseMasterDataItem } from '@/components/ui/master-data-template/types';
+import {
+  type BaseMasterDataItem,
+  MasterDataTemplate,
+} from '@/components/ui/master-data-template';
 import { masterDataServiceListAdministrativeRegions } from '@/services/roncin/masterDataService';
 import { ensureListResponse, unwrapList } from '@/utils/api';
 
@@ -71,18 +73,6 @@ export default function CitiesPanel() {
     [data, namesByCode],
   );
 
-  if (query.isError && !query.data) {
-    return (
-      <Alert
-        type="error"
-        showIcon
-        title="行政区划数据加载失败"
-        description={query.error.message}
-        action={<Button onClick={() => void query.refetch()}>重试</Button>}
-      />
-    );
-  }
-
   return (
     <MasterDataTemplate<RegionItem>
       title="城市与行政区划管理"
@@ -91,13 +81,12 @@ export default function CitiesPanel() {
       codeLabel="12位行政区划代码"
       items={displayedData}
       loading={query.isFetching}
+      error={query.error}
+      errorTitle="行政区划数据加载失败"
+      hasLoadedData={query.data !== undefined}
       onRefresh={fetchServerData}
       notice={
-        query.isError
-          ? '行政区划刷新失败，请重试。当前显示上次读取的内容。'
-          : access.isSystemWorkspace
-            ? undefined
-            : '由系统管理员统一维护与共享'
+        access.isSystemWorkspace ? undefined : '由系统管理员统一维护与共享'
       }
       searchPlaceholder="搜索12位区划代码(如 310115000000) / 城市区划名称..."
       extraStats={[

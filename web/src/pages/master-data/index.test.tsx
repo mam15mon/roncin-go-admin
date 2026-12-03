@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MasterDataPage from './index';
@@ -78,14 +78,21 @@ describe('MasterDataPage (主数据中心多Tab模板)', () => {
       ),
     ).toBeInTheDocument();
 
-    expect(screen.getByText('海运港口')).toBeInTheDocument();
-    expect(screen.getByText('空运机场')).toBeInTheDocument();
-    expect(screen.getByText('航空公司')).toBeInTheDocument();
-    expect(screen.getByText('船公司')).toBeInTheDocument();
-    expect(screen.getByText('船代')).toBeInTheDocument();
-    expect(screen.getByText('国家与地区')).toBeInTheDocument();
-    expect(screen.getByText('城市区划')).toBeInTheDocument();
-    expect(screen.getByText('货币币种')).toBeInTheDocument();
+    const tabs = [
+      ['海运港口', 'compass'],
+      ['空运机场', 'send'],
+      ['航空公司', 'rocket'],
+      ['船公司', 'cluster'],
+      ['船代', 'team'],
+      ['国家与地区', 'global'],
+      ['城市区划', 'environment'],
+      ['货币币种', 'dollar'],
+    ];
+    expect(screen.getAllByRole('tab')).toHaveLength(tabs.length);
+    for (const [label, icon] of tabs) {
+      const tab = screen.getByRole('tab', { name: new RegExp(label) });
+      expect(within(tab).getByRole('img', { name: icon })).toBeInTheDocument();
+    }
 
     // 默认展示 ports
     expect(screen.getByTestId('ports-panel')).toBeInTheDocument();

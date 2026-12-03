@@ -32,7 +32,7 @@ vi.mock('@/services/roncin/masterDataService', () => ({
   }),
   masterDataServiceSetCurrencyEnabled: update,
 }));
-vi.mock('@/components/ui/master-data-template/MasterDataTemplate', () => ({
+vi.mock('@/components/ui/master-data-template', () => ({
   MasterDataTemplate: ({
     items,
     onToggleActive,

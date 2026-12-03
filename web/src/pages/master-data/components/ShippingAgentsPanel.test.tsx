@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MasterDataKind } from '@/enums.generated';
 import ShippingAgentsPanel from './ShippingAgentsPanel';
 
 const state = vi.hoisted(() => ({
@@ -101,7 +102,23 @@ describe('船代公共主数据维护', () => {
       },
     );
     expect(await screen.findByText('HGJ-29')).toBeInTheDocument();
-    expect(state.list).toHaveBeenCalledExactlyOnceWith({ kind: 11 });
+    expect(state.list).toHaveBeenCalledExactlyOnceWith(
+      { kind: MasterDataKind.MASTER_DATA_KIND_SHIPPING_AGENT },
+      { signal: expect.any(AbortSignal), skipErrorHandler: true },
+    );
+  });
+
+  it('首次加载失败显示错误并允许重试', async () => {
+    state.list.mockRejectedValueOnce(new Error('船代目录暂不可用'));
+    renderPanel();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('船代主数据加载失败');
+    expect(alert).toHaveTextContent('船代目录暂不可用');
+    fireEvent.click(within(alert).getByRole('button', { name: /重\s*试/ }));
+    expect(await screen.findByText('HGJ-1')).toBeInTheDocument();
+    expect(alert).not.toBeInTheDocument();
+    expect(state.list).toHaveBeenCalledTimes(2);
   });
 
   it('新增失败保留弹窗与输入，成功后刷新全量列表', async () => {
@@ -148,6 +165,7 @@ describe('船代公共主数据维护', () => {
     await waitFor(() => expect(state.list).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(await screen.findByText('修改船代')).toBeInTheDocument();
+    expect(state.list).toHaveBeenCalledTimes(2);
     expect(state.update).toHaveBeenCalledWith(
       { id: 'agent-1' },
       {
@@ -164,7 +182,8 @@ describe('船代公共主数据维护', () => {
     state.list.mockResolvedValue({
       data: [{ ...agent, name: '修改船代', enabled: false }],
     });
-    fireEvent.click(await screen.findByRole('button', { name: /确.*定/ }));
+    const confirm = await screen.findByRole('button', { name: /确.*定/ });
+    fireEvent.click(confirm);
     await waitFor(() => expect(state.update).toHaveBeenCalledTimes(2));
     expect(state.update).toHaveBeenLastCalledWith(
       { id: 'agent-1' },
@@ -175,5 +194,7 @@ describe('船代公共主数据维护', () => {
       }),
     );
     expect(await screen.findByText('启用')).toBeInTheDocument();
+    await waitFor(() => expect(confirm).not.toBeVisible());
+    expect(state.list).toHaveBeenCalledTimes(3);
   });
 });

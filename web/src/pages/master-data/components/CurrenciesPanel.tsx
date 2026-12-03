@@ -4,11 +4,13 @@ import {
   DollarOutlined,
 } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, App, Badge, Button, Space, Tag } from 'antd';
+import { App, Badge, Space, Tag } from 'antd';
 import React from 'react';
 import { useAccess } from '@/app/access';
-import { MasterDataTemplate } from '@/components/ui/master-data-template/MasterDataTemplate';
-import type { BaseMasterDataItem } from '@/components/ui/master-data-template/types';
+import {
+  type BaseMasterDataItem,
+  MasterDataTemplate,
+} from '@/components/ui/master-data-template';
 import {
   CURRENCY_QUERY_PREFIX,
   currencyQueryOptions,
@@ -89,18 +91,6 @@ export default function CurrenciesPanel() {
   const enabledCount = data.filter((c) => c.enabled).length;
   const disabledCount = data.filter((c) => !c.enabled).length;
 
-  if (query.isError && !query.data) {
-    return (
-      <Alert
-        type="error"
-        showIcon
-        title="货币主数据加载失败"
-        description={query.error.message}
-        action={<Button onClick={() => void query.refetch()}>重试</Button>}
-      />
-    );
-  }
-
   return (
     <MasterDataTemplate<CurrencyItem>
       title="国际货币与币种管理"
@@ -109,12 +99,10 @@ export default function CurrenciesPanel() {
       codeLabel="ISO 4217 代码"
       items={data}
       loading={query.isFetching}
+      error={query.error}
+      errorTitle="货币主数据加载失败"
+      hasLoadedData={query.data !== undefined}
       onRefresh={fetchCurrencies}
-      notice={
-        query.isError
-          ? '货币数据刷新失败，请重试。当前显示上次读取的内容。'
-          : undefined
-      }
       onToggleActive={
         access.canUpdateMasterDataCurrencies ? handleToggleActive : undefined
       }
@@ -222,42 +210,7 @@ export default function CurrenciesPanel() {
           ),
         },
       ]}
-      formFields={[
-        {
-          name: 'code',
-          label: '货币代码 (ISO 4217)',
-          placeholder: '例如：USD、CNY、EUR (3位字母代码)',
-          required: true,
-          disabledOnEdit: true,
-          rules: [
-            { required: true, message: '请输入3位ISO货币代码' },
-            {
-              pattern: /^[A-Za-z]{3}$/,
-              message: '请输入3位字母的ISO 4217货币代码',
-            },
-          ],
-        },
-        {
-          name: 'name',
-          label: '货币名称',
-          placeholder: '例如：美元、人民币、欧元',
-          required: true,
-        },
-        {
-          name: 'symbol',
-          label: '货币符号',
-          placeholder: '例如：$、¥、€',
-          required: false,
-        },
-        {
-          name: 'minorUnit',
-          label: '小数精度位数',
-          type: 'number',
-          placeholder: '例如：2',
-          required: true,
-          initialValue: 2,
-        },
-      ]}
+      formFields={[]}
     />
   );
 }

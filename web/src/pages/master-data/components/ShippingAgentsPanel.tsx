@@ -1,15 +1,17 @@
 import { GlobalOutlined } from '@ant-design/icons';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { useAccess } from '@/app/access';
-import { MasterDataTemplate } from '@/components/ui';
+import {
+  MasterDataTemplate,
+  useMasterDataAllCrud,
+} from '@/components/ui/master-data-template';
 import { MasterDataKind } from '@/enums.generated';
 import {
   masterDataServiceCreateItem,
   masterDataServiceListAllItems,
   masterDataServiceUpdateItem,
 } from '@/services/roncin/masterDataService';
-import { ensureListResponse, isWriteResponse, unwrapList } from '@/utils/api';
+import { isWriteResponse } from '@/utils/api';
 import {
   mapPersistedMasterDataItem,
   type PersistedMasterDataItem,
@@ -28,50 +30,59 @@ const queryKey = ['master-data', 'shipping-agents'];
 
 export default function ShippingAgentsPanel() {
   const access = useAccess();
-  const queryClient = useQueryClient();
   const canCreate = access.isSystemWorkspace && access.canCreateMasterDataItems;
   const canUpdate = access.isSystemWorkspace && access.canUpdateMasterDataItems;
-  const query = useQuery({
+  const {
+    data,
+    loading,
+    error,
+    hasData,
+    reload,
+    handleCreate,
+    handleUpdate,
+    handleToggleActive,
+  } = useMasterDataAllCrud<
+    PersistedMasterDataItem,
+    API.MasterDataItem,
+    ShippingAgentFormValues
+  >({
+    entityName: '船代',
     queryKey,
-    queryFn: async () => {
-      const response = await masterDataServiceListAllItems({ kind });
-      if (response?.success === false) throw new Error('船代主数据加载失败');
-      return unwrapList(
-        ensureListResponse(response, '船代主数据加载失败，请稍后重试'),
-      ).map(mapPersistedMasterDataItem);
+    fetchAll: (signal) =>
+      masterDataServiceListAllItems(
+        { kind },
+        { signal, skipErrorHandler: true },
+      ),
+    mapItem: mapPersistedMasterDataItem,
+    createItem: async (values) => {
+      const response = await masterDataServiceCreateItem({
+        kind,
+        code: values.code.trim(),
+        name: values.name.trim(),
+        nameEn: values.nameEn?.trim() ?? '',
+        source: 'manual',
+        sortOrder: values.sortOrder,
+      });
+      if (!isWriteResponse(response, true)) return undefined;
+      return { data: requireMasterDataResponse(response) };
     },
-    meta: { errorMessage: '船代主数据加载失败' },
+    updateItem: async (id, values, enabled, record) => {
+      const response = await masterDataServiceUpdateItem(
+        { id },
+        {
+          id,
+          kind,
+          name: values.name.trim(),
+          nameEn: values.nameEn?.trim() ?? '',
+          source: record.source,
+          sortOrder: values.sortOrder,
+          enabled,
+        },
+      );
+      if (!isWriteResponse(response, true)) return undefined;
+      return { data: requireMasterDataResponse(response) };
+    },
   });
-  const createMutation = useMutation({
-    mutationFn: (body: API.CreateItemRequest) =>
-      masterDataServiceCreateItem(body),
-    meta: { silent: true },
-  });
-  const updateMutation = useMutation({
-    mutationFn: (body: API.UpdateItemRequest) =>
-      masterDataServiceUpdateItem({ id: body.id }, body),
-    meta: { silent: true },
-  });
-  const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey });
-  };
-  const update = async (
-    record: PersistedMasterDataItem,
-    values: ShippingAgentFormValues,
-    enabled: boolean,
-  ) => {
-    const response = await updateMutation.mutateAsync({
-      id: record.id,
-      kind,
-      name: values.name.trim(),
-      nameEn: values.nameEn?.trim() ?? '',
-      source: record.source,
-      sortOrder: values.sortOrder,
-      enabled,
-    });
-    if (!isWriteResponse(response, true)) return false;
-    return requireMasterDataResponse(response);
-  };
 
   return (
     <MasterDataTemplate<PersistedMasterDataItem, ShippingAgentFormValues>
@@ -79,9 +90,12 @@ export default function ShippingAgentsPanel() {
       subtitle="统一维护海运订单使用的船代名称、编码、排序与启用状态"
       icon={<GlobalOutlined />}
       codeLabel="船代编码"
-      items={query.data ?? []}
-      loading={query.isFetching}
-      onRefresh={refresh}
+      items={data}
+      loading={loading}
+      error={error}
+      errorTitle="船代主数据加载失败"
+      hasLoadedData={hasData}
+      onRefresh={reload}
       searchPlaceholder="搜索船代编码 / 中文名称 / 英文名称..."
       extraColumns={[
         { title: '排序', dataIndex: 'sortOrder', key: 'sortOrder', width: 80 },
@@ -104,41 +118,9 @@ export default function ShippingAgentsPanel() {
           initialValue: 100,
         },
       ]}
-      onCreate={
-        canCreate
-          ? async (values) => {
-              const response = await createMutation.mutateAsync({
-                kind,
-                code: values.code.trim(),
-                name: values.name.trim(),
-                nameEn: values.nameEn?.trim() ?? '',
-                source: 'manual',
-                sortOrder: values.sortOrder,
-              });
-              if (!isWriteResponse(response, true)) return false;
-              return requireMasterDataResponse(response);
-            }
-          : undefined
-      }
-      onUpdate={
-        canUpdate
-          ? async (id, values) => {
-              const record = query.data?.find((item) => item.id === id);
-              if (!record) throw new Error('船代记录不存在，请刷新后重试');
-              return update(record, values, record.enabled);
-            }
-          : undefined
-      }
-      onToggleActive={
-        canUpdate
-          ? async (record) => {
-              const response = await update(record, record, !record.enabled);
-              if (response === false) return false;
-              await refresh();
-              return true;
-            }
-          : undefined
-      }
+      onCreate={canCreate ? handleCreate : undefined}
+      onUpdate={canUpdate ? handleUpdate : undefined}
+      onToggleActive={canUpdate ? handleToggleActive : undefined}
       notice={
         access.isSystemWorkspace ? undefined : '由系统管理员统一维护与共享'
       }

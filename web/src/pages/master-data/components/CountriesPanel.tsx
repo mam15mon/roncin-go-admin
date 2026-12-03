@@ -4,11 +4,12 @@ import React from 'react';
 import { useAccess } from '@/app/access';
 import {
   MasterDataTemplate,
-  useMasterDataCrud,
+  useMasterDataAllCrud,
 } from '@/components/ui/master-data-template';
+import { MasterDataKind } from '@/enums.generated';
 import {
   masterDataServiceCreateItem,
-  masterDataServiceListItems,
+  masterDataServiceListAllItems,
   masterDataServiceUpdateItem,
 } from '@/services/roncin/masterDataService';
 import { isWriteResponse } from '@/utils/api';
@@ -23,6 +24,16 @@ export interface CountryItem extends PersistedMasterDataItem {
   currencyCode?: string;
 }
 
+type CountryFormValues = {
+  code: string;
+  name: string;
+  nameEn: string;
+  continent: string;
+  currencyCode: string;
+};
+
+const kind = MasterDataKind.MASTER_DATA_KIND_COUNTRY;
+
 const mapCountry = (item: API.MasterDataItem): CountryItem => ({
   ...mapPersistedMasterDataItem(item),
   continent: item.attributes?.continent,
@@ -35,31 +46,27 @@ export default function CountriesPanel() {
   // RequireGlobalMasterDataWrite 同口径；非系统管理只读并提示由系统管理统一维护。
   const canCreate = access.isSystemWorkspace && access.canCreateMasterDataItems;
   const canUpdate = access.isSystemWorkspace && access.canUpdateMasterDataItems;
-  const fetchCountries = React.useCallback(
-    (
-      query: import('@/components/ui/master-data-template').MasterDataListQuery,
-    ) => masterDataServiceListItems({ ...query, kind: 2 }),
-    [],
-  );
   const {
     data,
     loading,
-    total,
-    activeTotal,
-    disabledTotal,
-    query,
-    setQuery,
+    error,
+    hasData,
     reload,
     handleCreate,
     handleUpdate,
     handleToggleActive,
-  } = useMasterDataCrud<CountryItem, API.MasterDataItem>({
+  } = useMasterDataAllCrud<CountryItem, API.MasterDataItem, CountryFormValues>({
     entityName: '国家',
-    fetchList: fetchCountries,
+    queryKey: ['master-data', 'countries'],
+    fetchAll: (signal) =>
+      masterDataServiceListAllItems(
+        { kind },
+        { signal, skipErrorHandler: true },
+      ),
     mapItem: mapCountry,
     createItem: async (values) => {
       const res = await masterDataServiceCreateItem({
-        kind: 2,
+        kind,
         code: values.code.toUpperCase().trim(),
         name: values.name.trim(),
         nameEn: values.nameEn.trim(),
@@ -78,15 +85,15 @@ export default function CountriesPanel() {
         { id },
         {
           id: record.id,
-          kind: 2,
+          kind,
           name: values.name.trim(),
-          nameEn: values.nameEn.trim(),
+          nameEn: values.nameEn?.trim(),
           source: record.source,
           sortOrder: record.sortOrder,
           enabled,
           attributes: {
             continent: values.continent,
-            currencyCode: values.currencyCode.toUpperCase().trim(),
+            currencyCode: values.currencyCode?.toUpperCase().trim(),
           },
         },
       );
@@ -96,18 +103,16 @@ export default function CountriesPanel() {
   });
 
   return (
-    <MasterDataTemplate<CountryItem>
+    <MasterDataTemplate<CountryItem, CountryFormValues>
       title="国家与地区管理"
       subtitle="维护全球国家/地区 ISO 二字码、所属大洲、官方货币及单证对应属性"
       icon={<GlobalOutlined />}
       codeLabel="ISO 二字码"
       items={data}
       loading={loading}
-      total={total}
-      activeTotal={activeTotal}
-      disabledTotal={disabledTotal}
-      query={query}
-      onQueryChange={setQuery}
+      error={error}
+      errorTitle="国家与地区主数据加载失败"
+      hasLoadedData={hasData}
       onRefresh={reload}
       searchPlaceholder="搜索国家代码(如 CN) / 国家中英文名称..."
       extraStats={[

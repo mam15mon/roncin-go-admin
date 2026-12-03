@@ -10,7 +10,7 @@ vi.mock('@/services/roncin/masterDataService', () => ({
 vi.mock('@/app/access', () => ({
   useAccess: () => ({ isSystemWorkspace: true }),
 }));
-vi.mock('@/components/ui/master-data-template/MasterDataTemplate', () => ({
+vi.mock('@/components/ui/master-data-template', () => ({
   MasterDataTemplate: ({
     items,
   }: {
