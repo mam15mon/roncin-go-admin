@@ -2,6 +2,7 @@ package server
 
 import (
 	"log/slog"
+	nethttp "net/http"
 
 	"github.com/go-kratos/kratos/contrib/otel/v3/tracing"
 	"github.com/go-kratos/kratos/v3/transport/http"
@@ -32,6 +33,7 @@ func NewHTTPServer(
 ) *http.Server {
 	var opts = []http.ServerOption{
 		http.ResponseEncoder(encodeResponse),
+		http.Filter(securityHeaders),
 		http.Middleware(
 			Recovery(logger),
 			tracing.Server(),
@@ -89,6 +91,14 @@ func NewHTTPServer(
 	registerHealthHandlers(srv, readiness)
 	srv.HandlePrefix("/", webassets.Handler(services.Auth.DingTalkLoginBootstrap))
 	return srv
+}
+
+func securityHeaders(next nethttp.Handler) nethttp.Handler {
+	return nethttp.HandlerFunc(func(response nethttp.ResponseWriter, request *nethttp.Request) {
+		response.Header().Set("X-Content-Type-Options", "nosniff")
+		response.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		next.ServeHTTP(response, request)
+	})
 }
 
 // 共享箱集合使用 /orders 下的静态路径，必须先于订单详情 /orders/{id} 注册。

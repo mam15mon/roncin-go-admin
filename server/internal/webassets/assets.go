@@ -8,11 +8,15 @@ import (
 	"io/fs"
 	"net/http"
 	"path"
+	"regexp"
 	"strings"
 )
 
 //go:embed all:dist
 var embedded embed.FS
+
+// Vite 默认用 8 位 URL 安全字符作为文件名中的内容哈希。
+var hashedAssetName = regexp.MustCompile(`-[A-Za-z0-9_-]{8}\.[^.]+$`)
 
 type handler struct {
 	files       fs.FS
@@ -50,6 +54,11 @@ func (h *handler) ServeHTTP(response http.ResponseWriter, request *http.Request)
 		return
 	}
 	if info, err := fs.Stat(h.files, assetPath); err == nil && !info.IsDir() {
+		if assetPath == "index.html" {
+			response.Header().Set("Cache-Control", "no-cache")
+		} else if strings.HasPrefix(assetPath, "assets/") && hashedAssetName.MatchString(path.Base(assetPath)) {
+			response.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		}
 		h.fileServer.ServeHTTP(response, request)
 		return
 	}
@@ -61,9 +70,15 @@ func (h *handler) ServeHTTP(response http.ResponseWriter, request *http.Request)
 }
 
 func (h *handler) serveEntry(response http.ResponseWriter, request *http.Request) {
-	if request.Method == http.MethodGet && request.URL.Path == "/user/login" {
-		h.serveLoginEntry(response, request)
-		return
+	if request.URL.Path == "/user/login" {
+		response.Header().Set("Cache-Control", "no-store")
+		response.Header().Set("Pragma", "no-cache")
+		if request.Method == http.MethodGet {
+			h.serveLoginEntry(response, request)
+			return
+		}
+	} else {
+		response.Header().Set("Cache-Control", "no-cache")
 	}
 	entryRequest := request.Clone(request.Context())
 	entryRequest.URL.Path = "/"
@@ -71,8 +86,6 @@ func (h *handler) serveEntry(response http.ResponseWriter, request *http.Request
 }
 
 func (h *handler) serveLoginEntry(response http.ResponseWriter, request *http.Request) {
-	response.Header().Set("Cache-Control", "no-store")
-	response.Header().Set("Pragma", "no-cache")
 	entry, err := fs.ReadFile(h.files, "index.html")
 	if err != nil || !bytes.Contains(entry, []byte("</head>")) || !bytes.Contains(entry, []byte("</body>")) {
 		http.Error(response, "登录页面加载失败", http.StatusInternalServerError)

@@ -14,10 +14,48 @@ import (
 
 func newTestHandler(provider func(context.Context) (json.RawMessage, *http.Cookie, error)) http.Handler {
 	files := fstest.MapFS{
-		"index.html":    {Data: []byte("<!doctype html><html><head><title>登录</title></head><body><div id=\"root\"></div></body></html>")},
-		"assets/app.js": {Data: []byte("window.applicationLoaded=true")},
+		"index.html":             {Data: []byte("<!doctype html><html><head><title>登录</title></head><body><div id=\"root\"></div></body></html>")},
+		"assets/app.js":          {Data: []byte("window.applicationLoaded=true")},
+		"assets/app-D3q12_-Z.js": {Data: []byte("window.applicationLoaded=true")},
 	}
 	return &handler{files: files, fileServer: http.FileServer(http.FS(files)), loginConfig: provider}
+}
+
+func TestAssetCacheControl(t *testing.T) {
+	h := newTestHandler(func(context.Context) (json.RawMessage, *http.Cookie, error) {
+		return json.RawMessage(`{}`), nil, nil
+	})
+	for _, tt := range []struct {
+		method, path string
+		status       int
+		cacheControl string
+		pragma       string
+	}{
+		{http.MethodGet, "/assets/app-D3q12_-Z.js", http.StatusOK, "public, max-age=31536000, immutable", ""},
+		{http.MethodGet, "/assets/app.js", http.StatusOK, "", ""},
+		{http.MethodGet, "/assets/missing-D3q12_-Z.js", http.StatusNotFound, "", ""},
+		{http.MethodGet, "/", http.StatusOK, "no-cache", ""},
+		{http.MethodGet, "/index.html", http.StatusMovedPermanently, "no-cache", ""},
+		{http.MethodGet, "/orders/sea", http.StatusOK, "no-cache", ""},
+		{http.MethodGet, "/user/login", http.StatusOK, "no-store", "no-cache"},
+		{http.MethodHead, "/user/login", http.StatusOK, "no-store", "no-cache"},
+	} {
+		t.Run(tt.method+" "+tt.path, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			h.ServeHTTP(response, httptest.NewRequest(tt.method, tt.path, nil))
+			result := response.Result()
+			defer result.Body.Close()
+			if result.StatusCode != tt.status {
+				t.Fatalf("状态码 = %d，期望 %d", result.StatusCode, tt.status)
+			}
+			if got := result.Header.Get("Cache-Control"); got != tt.cacheControl {
+				t.Errorf("Cache-Control = %q，期望 %q", got, tt.cacheControl)
+			}
+			if got := result.Header.Get("Pragma"); got != tt.pragma {
+				t.Errorf("Pragma = %q，期望 %q", got, tt.pragma)
+			}
+		})
+	}
 }
 
 func TestSourceMapRequestsAreRejectedEvenWhenFilesExist(t *testing.T) {

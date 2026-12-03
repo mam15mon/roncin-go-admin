@@ -81,6 +81,52 @@ func TestProductionConfigUsesSafeDefaults(t *testing.T) {
 	}
 }
 
+func TestProductionConfigResolvesListenAddresses(t *testing.T) {
+	t.Setenv("DATABASE_SOURCE", "postgres://example.invalid/roncin")
+	for _, tt := range []struct {
+		name                            string
+		override                        bool
+		httpAddr, grpcAddr, metricsAddr string
+	}{
+		{name: "默认地址", httpAddr: "0.0.0.0:8000", grpcAddr: "127.0.0.1:9000", metricsAddr: "127.0.0.1:9100"},
+		{name: "环境变量覆盖", override: true, httpAddr: "127.0.0.1:8001", grpcAddr: "127.0.0.1:9001", metricsAddr: "127.0.0.1:9101"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			addresses := []struct{ key, want string }{
+				{"HTTP_ADDR", tt.httpAddr},
+				{"GRPC_ADDR", tt.grpcAddr},
+				{"METRICS_ADDR", tt.metricsAddr},
+			}
+			for _, address := range addresses {
+				if tt.override {
+					t.Setenv(address.key, address.want)
+				} else {
+					unsetEnv(t, address.key)
+				}
+			}
+			c := newRuntimeConfig("../../configs/config.production.yaml")
+			t.Cleanup(func() { _ = c.Close() })
+			if err := c.Load(); err != nil {
+				t.Fatalf("加载生产配置失败: %v", err)
+			}
+			var bootstrap conf.Bootstrap
+			if err := c.Scan(&bootstrap); err != nil {
+				t.Fatalf("解析生产配置失败: %v", err)
+			}
+			server := bootstrap.GetServer()
+			if got := server.GetHttp().GetAddr(); got != tt.httpAddr {
+				t.Errorf("HTTP 地址 = %q，期望 %q", got, tt.httpAddr)
+			}
+			if got := server.GetGrpc().GetAddr(); got != tt.grpcAddr {
+				t.Errorf("gRPC 地址 = %q，期望 %q", got, tt.grpcAddr)
+			}
+			if got := server.GetMetrics().GetAddr(); got != tt.metricsAddr {
+				t.Errorf("指标地址 = %q，期望 %q", got, tt.metricsAddr)
+			}
+		})
+	}
+}
+
 func TestInvalidTrustedProxyStopsStartup(t *testing.T) {
 	const startupProbe = "RONCIN_TEST_TRUSTED_PROXY_STARTUP"
 	if os.Getenv(startupProbe) == "1" {
