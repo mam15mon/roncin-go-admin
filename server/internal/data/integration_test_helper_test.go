@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -19,6 +20,11 @@ import (
 )
 
 func getIntegrationData(t *testing.T) (*Data, func()) {
+	t.Helper()
+	return getIntegrationDataWithSearchPath(t, "public")
+}
+
+func getIntegrationDataWithSearchPath(t *testing.T, additionalSchemas ...string) (*Data, func()) {
 	t.Helper()
 	source := os.Getenv("RONCIN_INTEGRATION_DATABASE_SOURCE")
 	if source == "" {
@@ -62,14 +68,7 @@ func getIntegrationData(t *testing.T) (*Data, func()) {
 		t.Fatalf("解析 PostgreSQL 集成测试连接串失败: %v", err)
 	}
 	pgxConfig.RuntimeParams["search_path"] = schemaName + ",public"
-	isolatedSource := stdlib.RegisterConnConfig(pgxConfig)
-	t.Cleanup(func() {
-		stdlib.UnregisterConnConfig(isolatedSource)
-	})
-	migrationDB, err := sql.Open("pgx", isolatedSource)
-	if err != nil {
-		t.Fatalf("打开隔离迁移连接失败: %v", err)
-	}
+	migrationDB := stdlib.OpenDB(*pgxConfig)
 	migrationDB.SetMaxOpenConns(1)
 	if err := migration.Apply(ctx, migrationDB, filepath.Join("..", "..", "migrations")); err != nil {
 		_ = migrationDB.Close()
@@ -79,6 +78,11 @@ func getIntegrationData(t *testing.T) (*Data, func()) {
 		t.Fatalf("关闭隔离迁移连接失败: %v", err)
 	}
 
+	pgxConfig.RuntimeParams["search_path"] = strings.Join(append([]string{schemaName}, additionalSchemas...), ",")
+	isolatedSource := stdlib.RegisterConnConfig(pgxConfig)
+	t.Cleanup(func() {
+		stdlib.UnregisterConnConfig(isolatedSource)
+	})
 	data, cleanup, err := NewData(&conf.Data{Database: &conf.Data_Database{
 		Driver:             "postgres",
 		Source:             isolatedSource,

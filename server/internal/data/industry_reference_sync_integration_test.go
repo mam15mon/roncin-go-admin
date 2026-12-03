@@ -305,7 +305,8 @@ func TestIndustryReferenceSyncBulkPostgres(t *testing.T) {
 }
 
 func TestIndustryReferenceSyncRequiresMigrationPostgres(t *testing.T) {
-	d, cleanup := getIntegrationData(t)
+	// 只搜索隔离 Schema，避免删表后读到 public 中的同名表。
+	d, cleanup := getIntegrationDataWithSearchPath(t)
 	t.Cleanup(cleanup)
 	ctx := t.Context()
 	if _, err := d.sqlDB.ExecContext(ctx, "DROP TABLE industry_reference_sync_runs"); err != nil {
