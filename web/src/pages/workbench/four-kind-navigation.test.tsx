@@ -2,8 +2,11 @@ import { renderWithApp } from '@root/tests/renderWithApp';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { orderDetailPath, orderListPath } from '@/features/orders/navigation';
+import ActionCenterCard from './ActionCenterCard';
 import { workbenchOrderPath } from './display';
-import { QuickEntriesCard, TodosCard } from './WorkbenchSideCards';
+import { useWorkbenchTodoAccess } from './useWorkbenchTodoAccess';
+import { QuickEntriesCard } from './WorkbenchSideCards';
+import { getWorkbenchActions } from './workbenchActions';
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock('@/router/history', () => ({ history: { push } }));
@@ -11,6 +14,20 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
+
+function TestActionCenter({ onOpen }: { onOpen: (kind: string) => void }) {
+  const todoAccess = useWorkbenchTodoAccess();
+  const actions = getWorkbenchActions(
+    {
+      hasCommissionEligibility: false,
+      todos: { unbilledFeeCount: 2, openAbnormalCount: 3 },
+    },
+    todoAccess,
+    false,
+    false,
+  );
+  return <ActionCenterCard actions={actions} onOpen={onOpen} />;
+}
 
 describe('四类工作台导航与真实类型权限', () => {
   it.each([
@@ -48,10 +65,7 @@ describe('四类工作台导航与真实类型权限', () => {
       renderWithApp(
         <>
           <QuickEntriesCard />
-          <TodosCard
-            todos={{ unbilledFeeCount: 2, openAbnormalCount: 3 }}
-            onOpen={onOpen}
-          />
+          <TestActionCenter onOpen={onOpen} />
         </>,
         { user },
       );
@@ -67,21 +81,15 @@ describe('四类工作台导航与真实类型权限', () => {
   );
 
   it('只有进口订单read而缺费用/异常read不展示对应待办按钮', () => {
-    renderWithApp(
-      <TodosCard
-        todos={{ unbilledFeeCount: 2, openAbnormalCount: 3 }}
-        onOpen={vi.fn()}
-      />,
-      {
-        user: {
-          id: 'u',
-          currentOrganization: { id: 'company', kind: 2 },
-          permissionCapabilities: [
-            { key: 'business.order.ai.read', dataScope: 'organization' },
-          ],
-        },
+    renderWithApp(<TestActionCenter onOpen={vi.fn()} />, {
+      user: {
+        id: 'u',
+        currentOrganization: { id: 'company', kind: 2 },
+        permissionCapabilities: [
+          { key: 'business.order.ai.read', dataScope: 'organization' },
+        ],
       },
-    );
+    });
     expect(
       screen.queryByRole('button', { name: '查看明细' }),
     ).not.toBeInTheDocument();

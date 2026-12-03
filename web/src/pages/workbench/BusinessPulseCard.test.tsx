@@ -1,5 +1,5 @@
 import { renderWithApp } from '@root/tests/renderWithApp';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AuthOrganizationKind } from '@/enums.generated';
 import BusinessPulseCard from './BusinessPulseCard';
@@ -43,7 +43,7 @@ afterEach(() => {
 
 it('公司工作区缺报表权限时不展示或请求', () => {
   renderWithApp(<BusinessPulseCard organizationId="company-1" />, { user });
-  expect(screen.queryByText('管理层经营脉搏')).toBeNull();
+  expect(screen.queryByText('本月经营概览')).toBeNull();
   expect(requests.profit).not.toHaveBeenCalled();
   expect(requests.aging).not.toHaveBeenCalled();
 });
@@ -65,7 +65,7 @@ it('按上海业务月请求权威汇总，并在各本位币内计算逾期', a
         baseCurrency: 'USD',
         receivableAmount: '30',
         payableAmount: '20',
-        profitAmount: '10',
+        profitAmount: '-10',
       },
     ],
   });
@@ -92,16 +92,31 @@ it('按上海业务月请求权威汇总，并在各本位币内计算逾期', a
       ],
     },
   });
-  expect(await screen.findByText('应收 2,600.50')).toBeVisible();
-  expect(screen.getByText('12')).toBeVisible();
-  expect(screen.getByText('应付 1,000.00')).toBeVisible();
-  expect(screen.getByText('毛利 1,600.50')).toBeVisible();
-  expect(screen.getByText('毛利 10.00')).toBeVisible();
-  expect(screen.getByText(/另有 2 票缺少业务日期/)).toBeVisible();
-  expect(await screen.findByText('逾期合计 57.50')).toBeVisible();
-  expect(screen.getByText('逾期合计 1.55')).toBeVisible();
-  expect(screen.getByText('未到期 210.00')).toBeVisible();
-  expect(screen.getByText('90天以上 17.50')).toBeVisible();
+  expect(await screen.findByText('2,600.50')).toBeVisible();
+  expect(
+    screen.getByText('已统计 12 票 · 2 票缺少业务日期，未纳入统计'),
+  ).toBeVisible();
+  const cnyProfit = screen.getByText('2,600.50').closest('dl');
+  if (!cnyProfit) throw new Error('缺少本月利润网格');
+  expect(within(cnyProfit).getAllByRole('term')).toHaveLength(3);
+  expect(within(cnyProfit).getByText('本月应收')).toHaveTextContent(
+    '本月应收 CNY',
+  );
+  expect(within(cnyProfit).getByText('1,000.00')).toBeVisible();
+  expect(within(cnyProfit).getByText('1,600.50')).toBeVisible();
+  expect(screen.getByText('-10.00')).toHaveClass('workbench-danger');
+  expect(await screen.findByText('逾期合计 57.50 CNY')).toHaveClass(
+    'workbench-warning',
+  );
+  expect(screen.getByText('逾期合计 1.55 USD')).toBeVisible();
+  const cnyAging = screen.getByText('210.00').closest('dl');
+  if (!cnyAging) throw new Error('缺少应收账龄网格');
+  expect(within(cnyAging).getAllByRole('term')).toHaveLength(5);
+  expect(within(cnyAging).getByText('未到期')).toBeVisible();
+  expect(within(cnyAging).getByText('17.50')).toHaveClass('workbench-danger');
+  expect(within(cnyAging).getByText('0.00')).not.toHaveClass(
+    'workbench-warning',
+  );
   expect(requests.profit).toHaveBeenCalledWith({
     organizationId: 'company-1',
     dateFrom: '2026-02-01',

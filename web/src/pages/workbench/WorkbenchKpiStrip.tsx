@@ -1,16 +1,19 @@
 import { ArrowRightOutlined } from '@ant-design/icons';
-import { Space } from 'antd';
 import type { ReactNode } from 'react';
-import { SectionCard } from '@/components/ui';
+import type { useMyReceivables } from './MyReceivables';
 import type { WorkbenchTodoKind } from './useWorkbenchTodoAccess';
+import type { WorkbenchActions } from './workbenchActions';
 
 type Props = {
   overview?: API.GetWorkbenchOverviewData;
   canReadOrders: boolean;
-  todoAccess: { fees: boolean; abnormal: boolean };
-  receivables?: { total: number; data: API.WorkbenchMyReceivable[] };
+  actions: WorkbenchActions;
+  receivables?: ReturnType<typeof useMyReceivables>['data'];
+  showReceivables: boolean;
   onOrders: () => void;
+  onSchedules: () => void;
   onTodos: (kind: WorkbenchTodoKind) => void;
+  onApprovals: () => void;
   onReceivables: () => void;
 };
 
@@ -27,64 +30,67 @@ function Metric({
   priority?: boolean;
   onClick?: () => void;
 }) {
-  return (
-    <div
-      className={
-        onClick ? 'workbench-kpi workbench-kpi-action' : 'workbench-kpi'
-      }
-    >
-      <SectionCard
-        title={title}
-        extra={onClick && <ArrowRightOutlined aria-hidden="true" />}
+  const content = (
+    <>
+      <span className="workbench-kpi-title">
+        {title}
+        {onClick && <ArrowRightOutlined aria-hidden="true" />}
+      </span>
+      <span
+        className={`workbench-kpi-value${priority ? ' workbench-warning' : ''}`}
       >
-        <div
-          className={
-            priority
-              ? 'workbench-kpi-value workbench-warning'
-              : 'workbench-kpi-value'
-          }
-        >
-          {value ?? '-'}
-        </div>
-        <div className="workbench-secondary">{detail}</div>
-      </SectionCard>
-      {onClick && (
-        <button
-          type="button"
-          className="workbench-kpi-hitarea"
-          aria-label={title}
-          onClick={onClick}
-        />
-      )}
-    </div>
+        {value ?? '-'}
+      </span>
+      <span className="workbench-secondary">{detail}</span>
+    </>
+  );
+  return onClick ? (
+    <button
+      type="button"
+      className="workbench-kpi"
+      aria-label={title}
+      onClick={onClick}
+    >
+      {content}
+    </button>
+  ) : (
+    <div className="workbench-kpi">{content}</div>
   );
 }
 
 export default function WorkbenchKpiStrip({
   overview,
   canReadOrders,
-  todoAccess,
+  actions,
   receivables,
+  showReceivables,
   onOrders,
+  onSchedules,
   onTodos,
+  onApprovals,
   onReceivables,
 }: Props) {
   const orders = overview?.orderOverview;
   const active = overview ? (orders?.activeOrderCount ?? 0) : undefined;
   const unlocked = overview ? (orders?.unlockedOrderCount ?? 0) : '-';
   const schedules = overview ? (orders?.upcomingScheduleCount ?? 0) : undefined;
-  const fees = todoAccess.fees ? (overview?.todos?.unbilledFeeCount ?? 0) : 0;
-  const abnormal = todoAccess.abnormal
-    ? (overview?.todos?.openAbnormalCount ?? 0)
-    : 0;
-  const finance = overview?.finance;
-  const corrections = finance?.pendingCorrectionApprovalCount ?? 0;
-  const commissions = finance?.canReadCommission
-    ? (finance.pendingCommissionApplicationCount ?? 0)
-    : 0;
+  const { operationsTotal, approvalsTotal, showOperations, showApprovals } =
+    actions;
+  const actionDetail = [
+    showOperations ? `作业 ${overview ? operationsTotal : '-'}` : undefined,
+    showApprovals ? `审批 ${overview ? approvalsTotal : '-'}` : undefined,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const overdue = receivables?.data.filter(
     (bill) => (bill.overdueDays ?? 0) > 0,
   ).length;
+  let openActions: (() => void) | undefined;
+  if (approvalsTotal > 0) {
+    openActions = onApprovals;
+  } else if (operationsTotal > 0) {
+    openActions = () => onTodos(actions.fees > 0 ? 'fees' : 'abnormal');
+  }
 
   return (
     <div className="workbench-kpis">
@@ -97,55 +103,28 @@ export default function WorkbenchKpiStrip({
             onClick={onOrders}
           />
           <Metric
-            title="7天内船期/航班"
+            title="7天内临期航次"
             value={schedules}
-            detail="临期离港/到港"
+            detail="离港 ETD / 到港 ETA"
             priority={(schedules ?? 0) > 0}
+            onClick={onSchedules}
           />
         </>
       )}
-      {(todoAccess.fees || todoAccess.abnormal) && (
+      {(showOperations || showApprovals) && (
         <Metric
-          title="我的作业待办"
-          value={overview ? fees + abnormal : undefined}
-          detail={
-            <Space size={[8, 0]} wrap>
-              {todoAccess.fees && (
-                <span>未建账 {overview ? fees : '-'} 笔</span>
-              )}
-              {todoAccess.abnormal && (
-                <span>异常 {overview ? abnormal : '-'} 件</span>
-              )}
-            </Space>
-          }
-          onClick={
-            fees + abnormal > 0
-              ? () => onTodos(fees > 0 ? 'fees' : 'abnormal')
-              : undefined
-          }
+          title="待办与审批"
+          value={overview ? operationsTotal + approvalsTotal : undefined}
+          detail={actionDetail}
+          onClick={openActions}
         />
       )}
-      {(finance?.canReadCommission || corrections > 0) && (
+      {showReceivables && (
         <Metric
-          title="财务与审批待办"
-          value={corrections + commissions}
-          detail={
-            <Space size={[8, 0]} wrap>
-              <span>补审 {corrections} 条</span>
-              {finance?.canReadCommission && (
-                <span>提成待审 {commissions} 份</span>
-              )}
-            </Space>
-          }
-        />
-      )}
-      {((receivables?.total ?? 0) > 0 ||
-        overview?.hasCommissionEligibility) && (
-        <Metric
-          title="我的待回款账单"
+          title="我的待回款"
           value={receivables?.total}
           detail={
-            <span className={overdue ? 'workbench-warning' : undefined}>
+            <span className={overdue ? 'workbench-danger' : undefined}>
               {receivables && receivables.total > receivables.data.length
                 ? '本页逾期'
                 : '逾期'}{' '}

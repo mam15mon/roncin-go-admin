@@ -42,53 +42,156 @@ function businessMonth() {
   };
 }
 
+function ReportMetric({
+  label,
+  currency,
+  value,
+  tone,
+}: {
+  label: string;
+  currency?: string;
+  value?: string;
+  tone?: 'warning' | 'danger';
+}) {
+  return (
+    <div className="workbench-report-metric">
+      <dt>
+        {label}
+        {currency && (
+          <span className="workbench-report-currency"> {currency}</span>
+        )}
+      </dt>
+      <dd className={tone ? `workbench-${tone}` : undefined}>
+        {formatAmount(value ?? '0')}
+      </dd>
+    </div>
+  );
+}
+
 function ProfitSummary({ report }: { report: API.ListProfitReportResponse }) {
   return (
-    <Space orientation="vertical" size={6}>
-      <Text>
-        本月已统计订单 <Text strong>{report.orderCount ?? '0'}</Text> 票
-      </Text>
-      {report.totals?.map((amount) => (
-        <div className="workbench-amounts" key={amount.baseCurrency}>
-          <Text strong>{amount.baseCurrency}</Text>
-          <Text>应收 {formatAmount(amount.receivableAmount ?? '0')}</Text>
-          <Text>应付 {formatAmount(amount.payableAmount ?? '0')}</Text>
-          <Text strong>毛利 {formatAmount(amount.profitAmount ?? '0')}</Text>
-        </div>
-      ))}
-      {Number(report.undatedOrderCount ?? 0) > 0 && (
-        <Text type="secondary">
-          另有 {report.undatedOrderCount} 票缺少业务日期，未纳入本月统计。
-        </Text>
+    <>
+      <div className="workbench-report-heading">
+        <h3>本月利润</h3>
+        <span className="workbench-secondary">
+          已统计 {report.orderCount ?? '0'} 票
+          {Number(report.undatedOrderCount ?? 0) > 0 && (
+            <> · {report.undatedOrderCount} 票缺少业务日期，未纳入统计</>
+          )}
+        </span>
+      </div>
+      {report.totals?.length ? (
+        report.totals.map((amount) => (
+          <dl
+            className="workbench-report-grid workbench-profit-grid"
+            key={amount.baseCurrency}
+          >
+            <ReportMetric
+              label="本月应收"
+              currency={amount.baseCurrency}
+              value={amount.receivableAmount}
+            />
+            <ReportMetric
+              label="本月应付"
+              currency={amount.baseCurrency}
+              value={amount.payableAmount}
+            />
+            <ReportMetric
+              label="本月毛利"
+              currency={amount.baseCurrency}
+              value={amount.profitAmount}
+              tone={
+                new Decimal(amount.profitAmount ?? '0').isNegative()
+                  ? 'danger'
+                  : undefined
+              }
+            />
+          </dl>
+        ))
+      ) : (
+        <p className="workbench-empty-line">本月暂无利润数据</p>
       )}
-    </Space>
+    </>
   );
 }
 
 function AgingSummary({ totals }: { totals?: API.AgingReportBucketAmount[] }) {
-  if (!totals?.length)
-    return <Text type="secondary">当前暂无应收账龄数据</Text>;
-  return totals.map((amount) => {
-    const overdue = Decimal.sum(
-      ...AGING_BUCKETS.slice(1).map(([key]) => amount[key] ?? '0'),
-    );
-    return (
-      <div className="workbench-amounts" key={amount.currency}>
-        <Text strong>{amount.currency}</Text>
-        {AGING_BUCKETS.map(([key, label]) => (
-          <Text key={key}>
-            {label} {formatAmount(amount[key] ?? '0')}
-          </Text>
-        ))}
-        <Text
-          strong
-          className={overdue.gt(0) ? 'workbench-warning' : undefined}
-        >
-          逾期合计 {formatAmount(overdue.toFixed())}
-        </Text>
+  const amounts =
+    totals?.map((amount) => ({
+      amount,
+      overdue: Decimal.sum(
+        ...AGING_BUCKETS.slice(1).map(([key]) => amount[key] ?? '0'),
+      ),
+    })) ?? [];
+  return (
+    <>
+      <div className="workbench-report-heading">
+        <h3>当前应收账龄</h3>
+        <div className="workbench-aging-overdue">
+          {amounts.map(({ amount, overdue }) => (
+            <span
+              key={amount.currency}
+              className={
+                overdue.gt(0) ? 'workbench-warning' : 'workbench-secondary'
+              }
+            >
+              逾期合计 {formatAmount(overdue.toFixed())} {amount.currency}
+            </span>
+          ))}
+        </div>
       </div>
-    );
-  });
+      {amounts.length === 0 ? (
+        <p className="workbench-empty-line">当前暂无应收账龄数据</p>
+      ) : (
+        amounts.map(({ amount }) => (
+          <dl
+            className="workbench-report-grid workbench-aging-grid"
+            key={amount.currency}
+            aria-label={amount.currency}
+          >
+            {AGING_BUCKETS.map(([key, label]) => {
+              const value = amount[key];
+              const isOverdue =
+                key !== 'notDue' && !new Decimal(value ?? '0').isZero();
+              return (
+                <ReportMetric
+                  key={key}
+                  label={label}
+                  value={value}
+                  tone={
+                    isOverdue
+                      ? key === 'over90'
+                        ? 'danger'
+                        : 'warning'
+                      : undefined
+                  }
+                />
+              );
+            })}
+          </dl>
+        ))
+      )}
+    </>
+  );
+}
+
+function ReportStatus({
+  title,
+  error,
+  children,
+}: {
+  title: string;
+  error: boolean;
+  children: string;
+}) {
+  return (
+    <>
+      <div className="workbench-report-heading">
+        <h3>{title}</h3>
+      </div>
+      <Text type={error ? 'danger' : 'secondary'}>{children}</Text>
+    </>
+  );
 }
 
 export default function BusinessPulseCard({
@@ -136,12 +239,13 @@ export default function BusinessPulseCard({
   if (!enabled) return null;
   return (
     <SectionCard
-      title="管理层经营脉搏"
+      title="本月经营概览"
       extra={
-        <Space wrap size={[4, 3]}>
+        <Space wrap size={[2, 3]}>
           {REPORT_LINKS.map(([route, label]) => (
             <Button
               key={route}
+              className="workbench-report-link"
               size="small"
               type="link"
               onClick={() => history.push(`/finance/reports/${route}`)}
@@ -152,27 +256,25 @@ export default function BusinessPulseCard({
         </Space>
       }
     >
-      <div className="workbench-columns">
-        <div className="workbench-report">
-          <Text strong>本月利润</Text>
-          {profit.isError ? (
-            <Text type="danger">本月利润加载失败</Text>
-          ) : profit.data ? (
+      <div className="workbench-report">
+        <section className="workbench-report-section">
+          {profit.data && !profit.isError ? (
             <ProfitSummary report={profit.data} />
           ) : (
-            <Text type="secondary">正在加载本月利润…</Text>
+            <ReportStatus title="本月利润" error={profit.isError}>
+              {profit.isError ? '本月利润加载失败' : '正在加载本月利润…'}
+            </ReportStatus>
           )}
-        </div>
-        <div className="workbench-report">
-          <Text strong>当前应收账龄</Text>
-          {aging.isError ? (
-            <Text type="danger">应收账龄加载失败</Text>
-          ) : aging.data ? (
+        </section>
+        <section className="workbench-report-section">
+          {aging.data && !aging.isError ? (
             <AgingSummary totals={aging.data.baseTotals} />
           ) : (
-            <Text type="secondary">正在加载应收账龄…</Text>
+            <ReportStatus title="当前应收账龄" error={aging.isError}>
+              {aging.isError ? '应收账龄加载失败' : '正在加载应收账龄…'}
+            </ReportStatus>
           )}
-        </div>
+        </section>
       </div>
     </SectionCard>
   );

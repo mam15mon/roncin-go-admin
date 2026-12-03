@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Button, Listy, Space, Typography } from 'antd';
+import { Button, Typography } from 'antd';
 import { useAccess } from '@/app/access';
 import { SectionCard } from '@/components/ui';
 import { history } from '@/router/history';
@@ -60,44 +60,51 @@ export default function ExchangeRatesCard({
   });
   if (!enabled) return null;
   const active = currentRates(rates.data ?? [], Date.now());
+  const openRates = () => history.push('/finance/exchange-rates');
   return (
     <SectionCard
       title="本周生效汇率"
       extra={
-        <Button
-          size="small"
-          onClick={() => history.push('/finance/exchange-rates')}
-        >
-          汇率管理
-        </Button>
+        active.length > 0 &&
+        !rates.isError && (
+          <Button type="link" size="small" onClick={openRates}>
+            去维护
+          </Button>
+        )
       }
     >
       {rates.isError ? (
         <Typography.Text type="danger">汇率加载失败</Typography.Text>
       ) : !rates.data ? (
-        <Typography.Text type="secondary">正在加载汇率…</Typography.Text>
+        <p className="workbench-empty-line">正在加载汇率…</p>
       ) : active.length === 0 ? (
-        <Typography.Text type="secondary">本周尚未配置生效汇率</Typography.Text>
+        <div className="workbench-action-row">
+          <span className="workbench-secondary">本周尚未配置生效汇率</span>
+          <Button size="small" type="link" onClick={openRates}>
+            去维护
+          </Button>
+        </div>
       ) : (
-        <Listy
-          rowKey={(rate) => rate.fromCurrency ?? ''}
-          items={active}
-          itemRender={(rate) => (
-            <div className="workbench-row">
-              <Typography.Text strong>
-                {rate.fromCurrency} → {rate.toCurrency || '-'}
-              </Typography.Text>
-              <Space size={12} wrap>
-                <Typography.Text>
-                  应收 {trimDecimal(rate.arRate)}
-                </Typography.Text>
-                <Typography.Text>
-                  应付 {trimDecimal(rate.apRate)}
-                </Typography.Text>
-              </Space>
-            </div>
-          )}
-        />
+        <table className="workbench-rates">
+          <thead>
+            <tr>
+              <th scope="col">币种</th>
+              <th scope="col">应收</th>
+              <th scope="col">应付</th>
+            </tr>
+          </thead>
+          <tbody>
+            {active.map((rate) => (
+              <tr key={rate.fromCurrency}>
+                <th scope="row">
+                  {rate.fromCurrency} → {rate.toCurrency || '-'}
+                </th>
+                <td>{trimDecimal(rate.arRate)}</td>
+                <td>{trimDecimal(rate.apRate)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </SectionCard>
   );

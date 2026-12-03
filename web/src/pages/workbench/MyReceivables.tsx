@@ -1,7 +1,6 @@
 import type { ProColumns } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Listy, Space, Tag, Typography } from 'antd';
-import { SectionCard } from '@/components/ui';
+import { Tag } from 'antd';
 import { workbenchServiceListMyReceivables } from '@/services/roncin/workbenchService';
 import { ensureListResponse, unwrapPage } from '@/utils/api';
 import { formatDate } from '@/utils/format';
@@ -31,7 +30,7 @@ export function useMyReceivables(
   });
 }
 
-function OverdueTag({ days = 0 }: { days?: number }) {
+export function OverdueTag({ days = 0 }: { days?: number }) {
   return days > 0 ? <Tag color="error">逾期 {days} 天</Tag> : <Tag>未逾期</Tag>;
 }
 
@@ -66,49 +65,5 @@ export function MyReceivablesModal({ onClose }: { onClose: () => void }) {
       request={requestReceivables}
       onClose={onClose}
     />
-  );
-}
-
-export default function MyReceivablesCard({
-  bills,
-  onOpen,
-}: {
-  bills?: API.WorkbenchMyReceivable[];
-  onOpen: () => void;
-}) {
-  if (!bills?.length) return null;
-  return (
-    <SectionCard
-      title="我的待回款账单"
-      extra={
-        <Button size="small" onClick={onOpen}>
-          查看全部
-        </Button>
-      }
-    >
-      <Listy
-        rowKey="billId"
-        items={bills.slice(0, 5)}
-        itemRender={(bill) => (
-          <div className="workbench-row">
-            <Space size={[6, 3]} wrap>
-              <Typography.Text strong>{bill.billNo || '-'}</Typography.Text>
-              <Typography.Text>
-                {bill.settlementPartyName || '-'}
-              </Typography.Text>
-              <Typography.Text type="secondary">
-                到期 {formatDate(bill.dueDate, 'date')}
-              </Typography.Text>
-            </Space>
-            <Space size={[6, 3]} wrap>
-              <Typography.Text strong>
-                {amountWithCurrency(bill.unverifiedAmount, bill.currency)}
-              </Typography.Text>
-              <OverdueTag days={bill.overdueDays} />
-            </Space>
-          </div>
-        )}
-      />
-    </SectionCard>
   );
 }

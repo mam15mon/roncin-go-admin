@@ -67,9 +67,12 @@ it('仅显示当前生效汇率，按外币保留最新记录和实际精度', a
     ],
   });
   renderWithApp(<ExchangeRatesCard organizationId="company-1" />, { user });
-  expect(await screen.findByText('应收 6.7183')).toBeVisible();
-  expect(screen.getByText('应付 6.73125')).toBeVisible();
-  expect(screen.getByText('EUR → CNY')).toBeVisible();
+  expect(await screen.findByRole('cell', { name: '6.7183' })).toBeVisible();
+  expect(screen.getByRole('cell', { name: '6.73125' })).toBeVisible();
+  expect(screen.getByRole('rowheader', { name: 'EUR → CNY' })).toBeVisible();
+  expect(
+    screen.getAllByRole('columnheader').map((cell) => cell.textContent),
+  ).toEqual(['币种', '应收', '应付']);
   expect(screen.queryByText(/6\.18|GBP|JPY|AUD/)).toBeNull();
   expect(request).toHaveBeenCalledWith({ page: 1, pageSize: 50 });
 });
@@ -78,6 +81,6 @@ it('没有生效汇率时提示并可跳转汇率管理', async () => {
   request.mockResolvedValue({ success: true });
   renderWithApp(<ExchangeRatesCard organizationId="company-1" />, { user });
   expect(await screen.findByText('本周尚未配置生效汇率')).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: '汇率管理' }));
+  fireEvent.click(screen.getByRole('button', { name: '去维护' }));
   expect(push).toHaveBeenCalledWith('/finance/exchange-rates');
 });

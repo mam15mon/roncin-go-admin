@@ -1,14 +1,23 @@
 import { renderWithApp } from '@root/tests/renderWithApp';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { AccountBoundaryCard, TodosCard } from './WorkbenchSideCards';
+import AccountInfoModal from './AccountInfoModal';
+import ActionCenterCard from './ActionCenterCard';
+import { useWorkbenchTodoAccess } from './useWorkbenchTodoAccess';
+import { getWorkbenchActions } from './workbenchActions';
+
+const push = vi.hoisted(() => vi.fn());
+vi.mock('@/router/history', () => ({ history: { push } }));
 
 describe('工作台账号与角色摘要', () => {
-  it('展示角色和组织编码，省略重复的当前公司名与数据范围', () => {
+  it('弹窗展示账号、组织编码、角色和授权数', async () => {
     renderWithApp(
-      <AccountBoundaryCard
+      <AccountInfoModal
+        open
+        onClose={vi.fn()}
         user={{
           username: 'operator',
+          displayName: '王五',
           currentOrganization: { name: '上海公司', code: 'SH01' },
           roleScopes: [
             { roleCode: 'operator', roleName: '操作员' },
@@ -17,25 +26,51 @@ describe('工作台账号与角色摘要', () => {
           permissions: ['system.platform.access'],
         }}
       />,
+      { motion: false },
     );
 
-    expect(screen.queryByText('上海公司')).not.toBeInTheDocument();
-    expect(screen.getByText('已分配角色')).toBeInTheDocument();
-    expect(screen.getByText('操作员')).toBeInTheDocument();
-    expect(screen.getByText('reviewer')).toBeInTheDocument();
-    expect(screen.getByText('1 项')).toBeInTheDocument();
-    expect(
-      screen.queryByText(/数据授权范围|数据范围:/),
-    ).not.toBeInTheDocument();
+    const dialog = within(
+      await screen.findByRole('dialog', { name: '账号与数据边界' }),
+    );
+    for (const label of [
+      'operator',
+      '王五',
+      'SH01',
+      '已分配角色',
+      '操作员',
+      'reviewer',
+      '1 项',
+    ]) {
+      expect(dialog.getByText(label)).toBeInTheDocument();
+    }
+    expect(dialog.queryByText('上海公司')).toBeNull();
   });
 
-  it('无角色时显示明确空态', () => {
-    renderWithApp(<AccountBoundaryCard user={{ roleScopes: [] }} />);
-    expect(screen.getByText('暂无已分配角色')).toBeInTheDocument();
+  it('无角色时显示明确空态', async () => {
+    renderWithApp(<AccountInfoModal open onClose={vi.fn()} />, {
+      motion: false,
+    });
+    expect(await screen.findByText('暂无已分配角色')).toBeInTheDocument();
   });
 });
 
-describe('工作台待办摘要入口', () => {
+function TestActionCenter({
+  overview,
+  onOpen,
+}: {
+  overview: API.GetWorkbenchOverviewData;
+  onOpen: (kind: string) => void;
+}) {
+  const access = useWorkbenchTodoAccess();
+  return (
+    <ActionCenterCard
+      actions={getWorkbenchActions(overview, access, false, false)}
+      onOpen={onOpen}
+    />
+  );
+}
+
+describe('统一待办与审批', () => {
   const user: API.CurrentUser = {
     currentOrganization: { kind: 2 },
     permissionCapabilities: [
@@ -48,8 +83,11 @@ describe('工作台待办摘要入口', () => {
   it('分别打开费用和异常明细，笔数与件数保持独立', () => {
     const onOpen = vi.fn();
     renderWithApp(
-      <TodosCard
-        todos={{ unbilledFeeCount: 2, openAbnormalCount: 3 }}
+      <TestActionCenter
+        overview={{
+          hasCommissionEligibility: false,
+          todos: { unbilledFeeCount: 2, openAbnormalCount: 3 },
+        }}
         onOpen={onOpen}
       />,
       { user },
@@ -63,10 +101,13 @@ describe('工作台待办摘要入口', () => {
     expect(onOpen).toHaveBeenLastCalledWith('abnormal');
   });
 
-  it('只有审核权限无法看到费用计数或入口，无异常读取权限也隐藏异常', () => {
+  it('只有审核权限时忽略无权限的费用和异常计数，显示零待办状态', () => {
     renderWithApp(
-      <TodosCard
-        todos={{ unbilledFeeCount: 99, openAbnormalCount: 88 }}
+      <TestActionCenter
+        overview={{
+          hasCommissionEligibility: false,
+          todos: { unbilledFeeCount: 99, openAbnormalCount: 88 },
+        }}
         onOpen={vi.fn()}
       />,
       {
@@ -79,13 +120,29 @@ describe('工作台待办摘要入口', () => {
         },
       },
     );
-    expect(screen.queryByTestId('todos-card')).not.toBeInTheDocument();
-    expect(screen.queryByText('99 笔')).not.toBeInTheDocument();
-    expect(screen.queryByText('88 件')).not.toBeInTheDocument();
+    expect(screen.getByTestId('action-center-card')).toBeVisible();
+    expect(screen.getByText('当前暂无待处理事项')).toBeVisible();
+    expect(screen.queryByText('99 笔')).toBeNull();
+    expect(screen.queryByText('88 件')).toBeNull();
+    expect(screen.queryByRole('button', { name: '查看明细' })).toBeNull();
   });
 
-  it('两类待办均为空时隐藏卡片', () => {
-    renderWithApp(<TodosCard todos={{}} onOpen={vi.fn()} />, { user });
-    expect(screen.queryByTestId('todos-card')).not.toBeInTheDocument();
+  it('提成仅有读取权限且无待审时保留查看入口', () => {
+    renderWithApp(
+      <TestActionCenter
+        overview={{
+          hasCommissionEligibility: false,
+          finance: { canReadCommission: true },
+        }}
+        onOpen={vi.fn()}
+      />,
+      { user },
+    );
+    expect(screen.getByText('月度提成申请')).toBeVisible();
+    expect(screen.getByText('暂无待审')).toBeVisible();
+    expect(screen.getByText('当前暂无待处理事项')).toBeVisible();
+    expect(screen.queryByText('提成台账读取权限')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '查看' }));
+    expect(push).toHaveBeenLastCalledWith('/finance/commissions');
   });
 });

@@ -133,7 +133,7 @@ describe('工作台待办刷新与身份隔离', () => {
       expect(mocks.overview).toHaveBeenCalledTimes(beforeReturn + 1),
     );
     await waitFor(() =>
-      expect(screen.queryByTestId('todos-card')).not.toBeInTheDocument(),
+      expect(screen.getByText('当前暂无待处理事项')).toBeInTheDocument(),
     );
   });
 
@@ -149,7 +149,7 @@ describe('工作台待办刷新与身份隔离', () => {
     mocks.overview.mockReturnValueOnce(nextOverview.promise);
     fireEvent.click(screen.getByRole('button', { name: '切换公司' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('todos-card')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('action-center-card')).not.toBeInTheDocument();
     await act(async () => {
       nextOverview.resolve({
         success: true,

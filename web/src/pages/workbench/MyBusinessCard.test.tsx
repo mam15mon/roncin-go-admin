@@ -1,14 +1,38 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { renderWithClient } from '@root/tests/queryClientTestUtils';
+import { fireEvent, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import UpcomingSchedulesCard from './UpcomingSchedulesCard';
+import MyBusinessCard, { type MyBusinessTab } from './MyBusinessCard';
+import { useMyReceivables } from './MyReceivables';
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock('@/router/history', () => ({ history: { push } }));
 
+function TestBusinessCard({
+  orderOverview,
+  selectedTab,
+}: {
+  orderOverview: API.WorkbenchOrderOverview;
+  selectedTab?: MyBusinessTab;
+}) {
+  const receivables = useMyReceivables(undefined, false);
+  return (
+    <MyBusinessCard
+      overview={{ hasCommissionEligibility: false, orderOverview }}
+      receivables={receivables}
+      orderListPaths={['/orders/air-import']}
+      selectedTab={selectedTab}
+      showReceivables={false}
+      onTabChange={vi.fn()}
+      onOpenOrders={vi.fn()}
+      onOpenReceivables={vi.fn()}
+    />
+  );
+}
+
 it('按真实品类、临期天数和航期日期展示，并直达进口订单', () => {
-  render(
-    <UpcomingSchedulesCard
-      overview={{
+  renderWithClient(
+    <TestBusinessCard
+      orderOverview={{
         upcomingScheduleCount: 9,
         upcomingSchedules: [
           {
@@ -42,7 +66,7 @@ it('按真实品类、临期天数和航期日期展示，并直达进口订单'
     />,
   );
   for (const label of [
-    '9 票',
+    '9',
     '仅展示最近 4 票',
     'AI',
     'AI-01',
@@ -60,6 +84,8 @@ it('按真实品类、临期天数和航期日期展示，并直达进口订单'
 });
 
 it('航期为空时说明查询范围', () => {
-  render(<UpcomingSchedulesCard overview={{}} />);
+  renderWithClient(
+    <TestBusinessCard orderOverview={{}} selectedTab="schedules" />,
+  );
   expect(screen.getByText('未来 7 天内暂无临期离港或到港订单')).toBeVisible();
 });

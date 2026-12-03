@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AuthOrganizationKind } from '@/enums.generated';
 import NewOrderAction from './NewOrderAction';
 import WorkbenchKpiStrip from './WorkbenchKpiStrip';
+import { getWorkbenchActions } from './workbenchActions';
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock('@/router/history', () => ({ history: { push } }));
@@ -60,53 +61,100 @@ describe('新建订单操作', () => {
 });
 
 describe('首屏 KPI', () => {
-  it('等待概览时展示占位，成功后只合计有权待办并提供相应操作', () => {
+  const overview: API.GetWorkbenchOverviewData = {
+    hasCommissionEligibility: false,
+    orderOverview: {
+      activeOrderCount: 12,
+      unlockedOrderCount: 7,
+      upcomingScheduleCount: 2,
+    },
+    todos: { unbilledFeeCount: 99, openAbnormalCount: 3 },
+    finance: {
+      pendingCorrectionApprovalCount: 4,
+      canReadCommission: true,
+      pendingCommissionApplicationCount: 5,
+    },
+  };
+  const todoAccess = { fees: false, abnormal: true };
+
+  it('等待概览时展示占位，四张卡合计有权待办并提供相应操作', () => {
     const props = {
       canReadOrders: true,
-      todoAccess: { fees: false, abnormal: true },
+      showReceivables: false,
       onOrders: vi.fn(),
+      onSchedules: vi.fn(),
       onTodos: vi.fn(),
+      onApprovals: vi.fn(),
       onReceivables: vi.fn(),
     };
-    const { rerender } = render(<WorkbenchKpiStrip {...props} />);
+    const { rerender } = render(
+      <WorkbenchKpiStrip
+        {...props}
+        actions={getWorkbenchActions(undefined, todoAccess, false, false)}
+      />,
+    );
     expect(screen.getByText('未锁定 - 票')).toBeInTheDocument();
-    expect(screen.getByText('异常 - 件')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '我的作业待办' })).toBeNull();
+    expect(screen.getByText('作业 -')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '待办与审批' })).toBeNull();
+
     rerender(
       <WorkbenchKpiStrip
         {...props}
-        overview={{
-          hasCommissionEligibility: true,
-          orderOverview: {
-            activeOrderCount: 12,
-            unlockedOrderCount: 7,
-            upcomingScheduleCount: 2,
-          },
-          todos: { unbilledFeeCount: 99, openAbnormalCount: 3 },
-          finance: {
-            pendingCorrectionApprovalCount: 4,
-            pendingCommissionApplicationCount: 99,
-          },
-        }}
-        receivables={{
-          total: 24,
-          data: [{ billId: 'a', overdueDays: 7 }],
-        }}
+        overview={overview}
+        actions={getWorkbenchActions(overview, todoAccess, false, true)}
+        showReceivables
+        receivables={{ total: 24, data: [{ billId: 'a', overdueDays: 7 }] }}
       />,
     );
-    expect(screen.getByText('未锁定 7 票')).toBeInTheDocument();
-    expect(screen.getByText('12')).toBeInTheDocument();
-    expect(screen.getByText('异常 3 件')).toBeInTheDocument();
-    expect(screen.getByText('3')).toBeInTheDocument();
-    expect(screen.getByText('4')).toBeInTheDocument();
-    expect(screen.getByText('24')).toBeInTheDocument();
-    expect(screen.getByText('本页逾期 1 笔')).toBeInTheDocument();
-    expect(screen.queryByText(/未建账|提成待审|99/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '进行中协作订单' }));
-    fireEvent.click(screen.getByRole('button', { name: '我的作业待办' }));
-    fireEvent.click(screen.getByRole('button', { name: '我的待回款账单' }));
+    expect(screen.getAllByRole('button')).toHaveLength(4);
+    expect(screen.queryByText('99')).toBeNull();
+    const orders = screen.getByRole('button', { name: '进行中协作订单' });
+    expect(within(orders).getByText('12')).toBeVisible();
+    expect(within(orders).getByText('未锁定 7 票')).toBeVisible();
+    const schedules = screen.getByRole('button', { name: '7天内临期航次' });
+    expect(within(schedules).getByText('2')).toHaveClass('workbench-warning');
+    const actions = screen.getByRole('button', { name: '待办与审批' });
+    expect(within(actions).getByText('作业 3 · 审批 9')).toBeVisible();
+    expect(within(actions).getByText('12')).toBeVisible();
+    const receivables = screen.getByRole('button', { name: '我的待回款' });
+    expect(within(receivables).getByText('24')).toBeVisible();
+    expect(within(receivables).getByText('本页逾期 1 笔')).toHaveClass(
+      'workbench-danger',
+    );
+
+    for (const metric of [orders, schedules, actions, receivables]) {
+      fireEvent.click(metric);
+    }
     expect(props.onOrders).toHaveBeenCalledOnce();
-    expect(props.onTodos).toHaveBeenCalledWith('abnormal');
+    expect(props.onSchedules).toHaveBeenCalledOnce();
+    expect(props.onApprovals).toHaveBeenCalledOnce();
     expect(props.onReceivables).toHaveBeenCalledOnce();
+    expect(props.onTodos).not.toHaveBeenCalled();
+  });
+
+  it('无可见审批待办时直接打开有权作业分类', () => {
+    const data = {
+      ...overview,
+      finance: { pendingCommissionApplicationCount: 99 },
+    };
+    const onTodos = vi.fn();
+    render(
+      <WorkbenchKpiStrip
+        overview={data}
+        canReadOrders={false}
+        showReceivables={false}
+        actions={getWorkbenchActions(data, todoAccess, false, false)}
+        onOrders={vi.fn()}
+        onSchedules={vi.fn()}
+        onTodos={onTodos}
+        onApprovals={vi.fn()}
+        onReceivables={vi.fn()}
+      />,
+    );
+    const actions = screen.getByRole('button', { name: '待办与审批' });
+    expect(within(actions).getByText('作业 3')).toBeVisible();
+    expect(screen.queryByText(/审批 99/)).toBeNull();
+    fireEvent.click(actions);
+    expect(onTodos).toHaveBeenCalledWith('abnormal');
   });
 });

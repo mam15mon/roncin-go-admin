@@ -1,8 +1,8 @@
-import { ReloadOutlined } from '@ant-design/icons';
+import { ReloadOutlined, UserOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import { Alert, Avatar, Button, Skeleton, Space, Typography } from 'antd';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useInitialState } from '@/app/AppProvider';
 import { useAccess } from '@/app/access';
 import {
@@ -10,30 +10,24 @@ import {
   useMyCommissionAccess,
 } from '@/features/finance/commission-monthly';
 import { ORDER_BUSINESS_ROUTES } from '@/features/orders/navigation';
+import AccountInfoModal from './AccountInfoModal';
+import ActionCenterCard from './ActionCenterCard';
 import BusinessPulseCard from './BusinessPulseCard';
 import ExchangeRatesCard from './ExchangeRatesCard';
-import FinanceSummaryCard from './FinanceSummaryCard';
-import MyReceivablesCard, {
-  MyReceivablesModal,
-  useMyReceivables,
-} from './MyReceivablesCard';
+import MyBusinessCard, { type MyBusinessTab } from './MyBusinessCard';
+import { MyReceivablesModal, useMyReceivables } from './MyReceivables';
 import MyRecentOrdersModal from './MyRecentOrdersModal';
 import MyTodosModal from './MyTodosModal';
 import NewOrderAction from './NewOrderAction';
 import SystemWorkbench from './SystemWorkbench';
-import UpcomingSchedulesCard from './UpcomingSchedulesCard';
 import { useWorkbenchOverview } from './useWorkbenchOverview';
 import {
   useWorkbenchTodoAccess,
   type WorkbenchTodoKind,
 } from './useWorkbenchTodoAccess';
 import WorkbenchKpiStrip from './WorkbenchKpiStrip';
-import {
-  AccountBoundaryCard,
-  QuickEntriesCard,
-  RecentOrdersCard,
-  TodosCard,
-} from './WorkbenchSideCards';
+import { QuickEntriesCard } from './WorkbenchSideCards';
+import { getWorkbenchActions } from './workbenchActions';
 import './workbench.css';
 
 const { Text, Title } = Typography;
@@ -43,11 +37,16 @@ function CompanyWorkbench({ user }: { user?: API.CurrentUser }) {
   const queryClient = useQueryClient();
   const organizationId = user?.currentOrganization?.id;
   const canOperate = access.canOperateBusiness && Boolean(organizationId);
-  const canReadOrders =
+  const orderTypes = Object.entries(ORDER_BUSINESS_ROUTES);
+  const orderListPaths = canOperate
+    ? orderTypes
+        .filter(([type]) => access.canOrder(Number(type), 'read'))
+        .map(([, route]) => `/orders/${route}`)
+    : [];
+  const canReadOrders = orderListPaths.length > 0;
+  const canReviewCorrections =
     canOperate &&
-    Object.keys(ORDER_BUSINESS_ROUTES).some((type) =>
-      access.canOrder(Number(type), 'read'),
-    );
+    orderTypes.some(([type]) => access.canOrder(Number(type), 'lock'));
   const displayName = user?.displayName || user?.username || '用户';
   const { loading, data, error, isFetching, reload } = useWorkbenchOverview(
     organizationId,
@@ -57,10 +56,23 @@ function CompanyWorkbench({ user }: { user?: API.CurrentUser }) {
   const refreshKey = ['workbench', organizationId];
   const isRefreshing = useIsFetching({ queryKey: refreshKey }) > 0;
   const todoAccess = useWorkbenchTodoAccess();
+  const actions = getWorkbenchActions(
+    data,
+    todoAccess,
+    canReviewCorrections,
+    access.canReadFinanceCommissions,
+  );
   const showCommission = useMyCommissionAccess() && canOperate;
+  const showReceivables =
+    canOperate &&
+    ((receivables.data?.total ?? 0) > 0 ||
+      data?.hasCommissionEligibility === true);
 
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [selectedTab, setSelectedTab] = useState<MyBusinessTab>();
   const [todoKind, setTodoKind] = useState<WorkbenchTodoKind>();
   const [list, setList] = useState<'orders' | 'receivables'>();
+  const actionCenterRef = useRef<HTMLElement>(null);
   const refresh = () =>
     Promise.all([
       reload(),
@@ -72,35 +84,53 @@ function CompanyWorkbench({ user }: { user?: API.CurrentUser }) {
   };
   const openOrders = () => setList('orders');
   const openReceivables = () => setList('receivables');
+  const focusApprovals = () => {
+    actionCenterRef.current?.focus({ preventScroll: true });
+    actionCenterRef.current?.scrollIntoView?.({ block: 'nearest' });
+  };
 
   return (
     <PageContainer
       title={
-        <Space size={12} align="center">
-          <Avatar size={44} src={user?.avatarUrl} className="workbench-avatar">
+        <Space size={10} align="center">
+          <Avatar size={38} src={user?.avatarUrl} className="workbench-avatar">
             {displayName.charAt(0).toUpperCase()}
           </Avatar>
           <div>
-            <Title level={4} style={{ margin: 0 }}>
+            <Title level={4} className="workbench-greeting">
               您好，{displayName}
             </Title>
-            <Text type="secondary">欢迎登录 Roncin 国际货代协同管理平台</Text>
+            <Text className="workbench-secondary">
+              Roncin 国际货代协同管理平台
+            </Text>
           </div>
         </Space>
       }
       extra={
-        canOperate && (
-          <Space wrap size={8}>
-            <NewOrderAction />
+        <Space wrap size={8}>
+          {canOperate && (
+            <>
+              <NewOrderAction />
+              <Button
+                aria-label="刷新"
+                icon={<ReloadOutlined aria-hidden="true" />}
+                loading={(isFetching || isRefreshing) && !loading}
+                onClick={() => void refresh()}
+              >
+                刷新
+              </Button>
+            </>
+          )}
+          {user && (
             <Button
-              icon={<ReloadOutlined aria-hidden="true" />}
-              loading={(isFetching || isRefreshing) && !loading}
-              onClick={() => void refresh()}
+              type="text"
+              icon={<UserOutlined aria-hidden="true" />}
+              onClick={() => setAccountOpen(true)}
             >
-              刷新
+              账号信息
             </Button>
-          </Space>
-        )
+          )}
+        </Space>
       }
     >
       <div className="workbench-stack">
@@ -120,10 +150,13 @@ function CompanyWorkbench({ user }: { user?: API.CurrentUser }) {
           <WorkbenchKpiStrip
             overview={data}
             canReadOrders={canReadOrders}
-            todoAccess={todoAccess}
+            actions={actions}
             receivables={receivables.data}
+            showReceivables={showReceivables}
             onOrders={openOrders}
+            onSchedules={() => setSelectedTab('schedules')}
             onTodos={openTodos}
+            onApprovals={focusApprovals}
             onReceivables={openReceivables}
           />
         )}
@@ -132,35 +165,45 @@ function CompanyWorkbench({ user }: { user?: API.CurrentUser }) {
             <Skeleton active paragraph={{ rows: 2 }} />
           </div>
         )}
-        <div className="workbench-columns">
-          <div className="workbench-stack">
-            {canReadOrders && data && (
-              <UpcomingSchedulesCard overview={data.orderOverview} />
-            )}
-            {canReadOrders && (
-              <RecentOrdersCard
-                orders={data?.recentOrders}
-                onOpen={openOrders}
-              />
-            )}
-            {showCommission && <MyCommissionCard />}
+        {canOperate && (
+          <div className="workbench-columns">
+            <div className="workbench-stack workbench-main">
+              {(data || showReceivables) && (
+                <MyBusinessCard
+                  overview={data}
+                  receivables={receivables}
+                  orderListPaths={orderListPaths}
+                  showReceivables={showReceivables}
+                  selectedTab={selectedTab}
+                  onTabChange={setSelectedTab}
+                  onOpenOrders={openOrders}
+                  onOpenReceivables={openReceivables}
+                />
+              )}
+              <BusinessPulseCard organizationId={organizationId} />
+              {showCommission && data?.hasCommissionEligibility === true && (
+                <MyCommissionCard />
+              )}
+            </div>
+            <div className="workbench-stack workbench-sidebar">
+              {data && (
+                <ActionCenterCard
+                  ref={actionCenterRef}
+                  actions={actions}
+                  onOpen={openTodos}
+                />
+              )}
+              <ExchangeRatesCard organizationId={organizationId} />
+              <QuickEntriesCard />
+            </div>
           </div>
-          <div className="workbench-stack">
-            {data && <TodosCard todos={data.todos} onOpen={openTodos} />}
-            {data?.finance && <FinanceSummaryCard finance={data.finance} />}
-            {canOperate && (
-              <MyReceivablesCard
-                bills={receivables.data?.data}
-                onOpen={openReceivables}
-              />
-            )}
-            <ExchangeRatesCard organizationId={organizationId} />
-          </div>
-        </div>
-        <BusinessPulseCard organizationId={organizationId} />
-        <QuickEntriesCard />
-        <AccountBoundaryCard user={user} defaultCollapsed />
+        )}
       </div>
+      <AccountInfoModal
+        user={user}
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
+      />
       {canOperate && todoKind && (
         <MyTodosModal
           initialKind={todoKind}
@@ -171,7 +214,7 @@ function CompanyWorkbench({ user }: { user?: API.CurrentUser }) {
       {canReadOrders && list === 'orders' && (
         <MyRecentOrdersModal onClose={() => setList(undefined)} />
       )}
-      {canOperate && list === 'receivables' && (
+      {showReceivables && list === 'receivables' && (
         <MyReceivablesModal onClose={() => setList(undefined)} />
       )}
     </PageContainer>

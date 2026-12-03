@@ -1,13 +1,14 @@
 import { renderWithClient } from '@root/tests/queryClientTestUtils';
 import { QueryClientProvider } from '@tanstack/react-query';
 import {
+  act,
   cleanup,
   fireEvent,
   screen,
   waitFor,
   within,
 } from '@testing-library/react';
-import { App } from 'antd';
+import { App, ConfigProvider } from 'antd';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -21,7 +22,7 @@ const serviceMocks = vi.hoisted(() => ({
   getMyApplication: vi.fn(),
 }));
 
-const umiState = vi.hoisted(() => ({
+const workspaceState = vi.hoisted(() => ({
   user: {
     id: 'user-1',
     displayName: '张三',
@@ -47,15 +48,17 @@ const umiState = vi.hoisted(() => ({
 }));
 
 vi.mock('@/app/AppProvider', () => ({
-  useInitialState: () => ({ initialState: { currentUser: umiState.user } }),
+  useInitialState: () => ({
+    initialState: { currentUser: workspaceState.user },
+  }),
 }));
 
 vi.mock('@/app/access', () => ({
-  useAccess: () => umiState.access,
+  useAccess: () => workspaceState.access,
 }));
 
 vi.mock('@/router/history', () => ({
-  history: { push: umiState.historyPush },
+  history: { push: workspaceState.historyPush },
 }));
 
 vi.mock('@ant-design/pro-components', async (importOriginal) => ({
@@ -140,9 +143,11 @@ function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
 
 function renderUi() {
   return (
-    <App>
-      <WorkbenchPage />
-    </App>
+    <ConfigProvider theme={{ token: { motion: false } }}>
+      <App>
+        <WorkbenchPage />
+      </App>
+    </ConfigProvider>
   );
 }
 
@@ -150,14 +155,14 @@ function renderPage() {
   return renderWithClient(renderUi());
 }
 
-function overviewResponse(data: API.GetWorkbenchOverviewData) {
+function overviewResponse(data: Partial<API.GetWorkbenchOverviewData>) {
   return { success: true, data };
 }
 
 beforeEach(() => {
   serviceMocks.listMyApplications.mockResolvedValue({ success: true });
   serviceMocks.listMyReceivables.mockResolvedValue({ success: true });
-  umiState.user.currentOrganization = {
+  workspaceState.user.currentOrganization = {
     id: 'org-1',
     name: '上海公司',
     code: 'SH01',
@@ -167,19 +172,18 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
-  umiState.access.canReadFinanceCommissions = false;
+  workspaceState.access.canReadFinanceCommissions = false;
 });
 
 describe('工作台提成门禁', () => {
-  it('未分配方案时显示简短提示，仍显示近期订单与待办', async () => {
+  it('资格未加载或未分配方案时隐藏提成，保留近期订单与待办', async () => {
     const pending = deferred<API.GetWorkbenchOverviewResponse>();
     serviceMocks.getOverview.mockReturnValue(pending.promise);
 
     renderPage();
 
-    // 资格加载中只展示提成卡标题和占位。
     expect(screen.getByTestId('workbench-loading')).toBeInTheDocument();
-    expect(screen.getByText('我的提成')).toBeInTheDocument();
+    expect(screen.queryByText('我的提成')).not.toBeInTheDocument();
     expect(screen.queryByText('在途回款')).not.toBeInTheDocument();
 
     pending.resolve(
@@ -203,35 +207,39 @@ describe('工作台提成门禁', () => {
       expect(screen.getByText('SE2026090001')).toBeInTheDocument(),
     );
     expect(
-      within(screen.getByTestId('todos-card')).getByText('我的作业待办'),
+      within(screen.getByTestId('action-center-card')).getByText('未建账费用'),
     ).toBeInTheDocument();
-    expect(screen.getByText('暂未配置岗位提成方案')).toBeInTheDocument();
+    expect(screen.queryByText('暂未配置岗位提成方案')).not.toBeInTheDocument();
+    expect(screen.queryByText('我的提成')).not.toBeInTheDocument();
     expect(serviceMocks.getOverview).toHaveBeenCalledTimes(1);
   });
 
-  it('门禁省略时展示无方案说明与工作台公共卡片', async () => {
-    const pending = deferred<API.GetWorkbenchOverviewResponse>();
-    serviceMocks.getOverview.mockReturnValue(pending.promise);
-
+  it('省略提成资格时隐藏提成，账号详情仅通过页头弹窗展示', async () => {
+    serviceMocks.getOverview.mockResolvedValue(overviewResponse({}));
     renderPage();
 
-    expect(screen.getByText('我的提成')).toBeInTheDocument();
-
-    pending.resolve(
-      overviewResponse({
-        hasCommissionEligibility: undefined as unknown as boolean,
-      }) as never,
-    );
-
-    await waitFor(() =>
-      expect(screen.getByText('账号与数据边界')).toBeInTheDocument(),
-    );
+    expect(await screen.findByText('暂无由您协作的近期订单')).toBeVisible();
+    expect(screen.getByText('常用入口')).toBeVisible();
+    const main = screen.getByText('我的业务').closest('.workbench-main');
+    const sidebar = screen
+      .getByTestId('action-center-card')
+      .closest('.workbench-sidebar');
+    expect(main).toBeInTheDocument();
+    expect(sidebar).toContainElement(screen.getByText('当前暂无待处理事项'));
+    expect(sidebar).toContainElement(screen.getByText('常用入口'));
+    expect(screen.queryByText('我的提成')).not.toBeInTheDocument();
+    expect(screen.queryByText('账号与数据边界')).not.toBeInTheDocument();
+    expect(screen.queryByText('SH01')).not.toBeInTheDocument();
+    const pageActions = within(screen.getByTestId('page-extra'));
+    fireEvent.click(pageActions.getByRole('button', { name: '账号信息' }));
+    const dialog = await screen.findByRole('dialog', {
+      name: '账号与数据边界',
+    });
+    expect(within(dialog).getByText('SH01')).toBeInTheDocument();
+    expect(within(dialog).getByText('zhangsan')).toBeInTheDocument();
     expect(screen.queryByText(/上海公司/)).not.toBeInTheDocument();
-    expect(screen.getByText('快捷入口')).toBeInTheDocument();
-    expect(screen.getByText('我的提成')).toBeInTheDocument();
-    expect(screen.queryByText('我负责的近期订单')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('todos-card')).not.toBeInTheDocument();
-    expect(screen.queryByText('财务与审批待办')).not.toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: /^关\s*闭$/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('门禁为 true 时展示月度预估与申请入口', async () => {
@@ -244,7 +252,56 @@ describe('工作台提成门禁', () => {
       await screen.findByRole('button', { name: '立即申请' }),
     ).toBeInTheDocument();
     expect(screen.queryByText('待财务确认')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /我的待回款/ }));
+    expect(await screen.findByText('当前暂无待回款账单')).toBeVisible();
   });
+});
+
+it('有临期航次时默认选中航期，保留手动选择，KPI 可切回航期', async () => {
+  serviceMocks.getOverview.mockResolvedValue(
+    overviewResponse({
+      recentOrders: [
+        {
+          orderId: 'order-1',
+          businessType: 'SI',
+          orderNo: 'SI-1',
+          customerName: '客户甲',
+          flowStatus: 'BOOKED',
+          orderDate: '2026-11-30',
+        },
+      ],
+      orderOverview: {
+        upcomingScheduleCount: 1,
+        upcomingSchedules: [
+          { orderId: 'order-1', businessType: 'SI', scheduleKind: 'ETA' },
+        ],
+      },
+    }),
+  );
+  renderPage();
+
+  const scheduleTab = await screen.findByRole('tab', { name: /7天离\/到港/ });
+  expect(scheduleTab).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByText('今日到港')).toBeVisible();
+  expect(screen.queryByRole('button', { name: '查看全部' })).toBeNull();
+  const ordersTab = screen.getByRole('tab', { name: /近期订单/ });
+  fireEvent.click(ordersTab);
+  expect(ordersTab).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByText('SI-1')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: '订单列表' }));
+  expect(workspaceState.historyPush).toHaveBeenLastCalledWith(
+    '/orders/sea-import',
+  );
+
+  const refresh = screen.getByRole('button', { name: '刷新' });
+  await waitFor(() => expect(refresh).not.toHaveClass('ant-btn-loading'));
+  fireEvent.click(refresh);
+  await waitFor(() =>
+    expect(serviceMocks.getOverview).toHaveBeenCalledTimes(2),
+  );
+  expect(ordersTab).toHaveAttribute('aria-selected', 'true');
+  fireEvent.click(screen.getByRole('button', { name: '7天内临期航次' }));
+  expect(scheduleTab).toHaveAttribute('aria-selected', 'true');
 });
 
 describe('工作台回款和财务待办', () => {
@@ -289,7 +346,11 @@ describe('工作台回款和财务待办', () => {
       page: 1,
       pageSize: 5,
     });
-    fireEvent.click(screen.getByRole('button', { name: '我的待回款账单' }));
+    fireEvent.click(screen.getByRole('tab', { name: /我的待回款/ }));
+    const panel = within(screen.getByRole('tabpanel'));
+    expect(panel.getByText('4,000.00 USD')).toBeVisible();
+    expect(panel.getByText('500.00 EUR')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: '查看全部' }));
     await waitFor(() =>
       expect(serviceMocks.listMyReceivables).toHaveBeenCalledWith({
         page: 1,
@@ -308,7 +369,7 @@ describe('工作台回款和财务待办', () => {
 });
 
 describe('工作台财务卡与组织切换', () => {
-  it('费用更正补审待办按实时资格出现，读取权限控制冲减与待发摘要', async () => {
+  it('费用更正补审待办按实时资格出现，KPI 聚焦右侧清单', async () => {
     serviceMocks.getOverview.mockResolvedValue(
       overviewResponse({
         hasCommissionEligibility: false,
@@ -337,20 +398,22 @@ describe('工作台财务卡与组织切换', () => {
     renderPage();
 
     expect(
-      within(await screen.findByTestId('finance-summary-card')).getByText(
-        '财务与审批待办',
+      within(await screen.findByTestId('action-center-card')).getByText(
+        '待办与审批',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText('1 条待审批')).toBeInTheDocument();
+    expect(screen.getByText('1 条待审')).toBeInTheDocument();
     expect(screen.getByText('SE2026090099')).toBeInTheDocument();
     expect(screen.queryByText('待执行提成冲减')).not.toBeInTheDocument();
     expect(
       screen.queryByText('已确认待发提成（组织范围）'),
     ).not.toBeInTheDocument();
 
-    // 前往处理跳转既有费用录入页，不发明新审批动作。
-    fireEvent.click(screen.getByRole('button', { name: '前往处理' }));
-    expect(umiState.historyPush).toHaveBeenCalledWith(
+    fireEvent.click(screen.getByRole('button', { name: '待办与审批' }));
+    const actionCenter = screen.getByRole('region', { name: '待办与审批' });
+    expect(actionCenter).toHaveFocus();
+    fireEvent.click(within(actionCenter).getByRole('button', { name: '处理' }));
+    expect(workspaceState.historyPush).toHaveBeenCalledWith(
       '/orders/sea-export/order-1/fees',
     );
   });
@@ -371,13 +434,15 @@ describe('工作台财务卡与组织切换', () => {
     renderPage();
 
     expect(
-      within(await screen.findByTestId('finance-summary-card')).getByText(
-        '财务与审批待办',
+      within(await screen.findByTestId('action-center-card')).getByText(
+        '待办与审批',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText('7 份待审批')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '处理月度提成申请' }));
-    expect(umiState.historyPush).toHaveBeenCalledWith('/finance/commissions');
+    expect(screen.getByText('7 份待审')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '处理' }));
+    expect(workspaceState.historyPush).toHaveBeenCalledWith(
+      '/finance/commissions',
+    );
   });
 
   it('组织切换迟到响应不覆盖当前页面', async () => {
@@ -390,7 +455,7 @@ describe('工作台财务卡与组织切换', () => {
     // 切换组织：旧请求作废，新请求发出。
     const org2 = deferred<API.GetWorkbenchOverviewResponse>();
     serviceMocks.getOverview.mockReturnValueOnce(org2.promise);
-    umiState.user.currentOrganization = {
+    workspaceState.user.currentOrganization = {
       id: 'org-2',
       name: '成都公司',
       code: 'CD01',
@@ -401,14 +466,6 @@ describe('工作台财务卡与组织切换', () => {
       </QueryClientProvider>,
     );
     expect(serviceMocks.getOverview).toHaveBeenCalledTimes(2);
-
-    // 旧组织响应迟到：携带提成与月度申请数据，但必须被丢弃。
-    org1.resolve(
-      overviewResponse({
-        hasCommissionEligibility: true,
-        baseCurrency: 'USD',
-      }) as never,
-    );
 
     // 新组织响应：门禁为假。
     org2.resolve(
@@ -429,10 +486,17 @@ describe('工作台财务卡与组织切换', () => {
     await waitFor(() =>
       expect(screen.getByText('SE-CD-001')).toBeInTheDocument(),
     );
+    await act(async () => {
+      org1.resolve({
+        success: true,
+        data: {
+          hasCommissionEligibility: true,
+          recentOrders: [{ orderId: 'old', orderNo: 'SE-SH-OLD' }],
+        },
+      });
+    });
+    expect(screen.queryByText('SE-SH-OLD')).not.toBeInTheDocument();
     expect(screen.queryByText(/成都公司/)).not.toBeInTheDocument();
-    expect(screen.getByText('我的提成')).toBeInTheDocument();
-    expect(screen.queryByText('99999.00')).not.toBeInTheDocument();
-    expect(screen.queryByText('月度申请')).not.toBeInTheDocument();
-    expect(screen.queryByText('88888.00')).not.toBeInTheDocument();
+    expect(screen.queryByText('我的提成')).not.toBeInTheDocument();
   });
 });
