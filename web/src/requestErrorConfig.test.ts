@@ -313,6 +313,11 @@ describe('请求层防重守卫', () => {
       },
     });
     releaseOnSuccess({
+      config: {
+        inflightWriteKey: 'PATCH /api/v1/orders {"customerId":"c-1"}',
+      },
+    });
+    releaseOnSuccess({
       config: { inflightWriteKey: 'PUT /api/v1/draft {"v":1}' },
     });
     releaseOnSuccess({
@@ -320,45 +325,46 @@ describe('请求层防重守卫', () => {
     });
   });
 
-  it('inflight 期间同 method+URL+体的第二次请求被拦截且不发后端', () => {
-    const first = write();
-    expect(first.inflightWriteKey).toBeTruthy();
+  it.each(['POST', 'PATCH'])(
+    '%s 请求在途期间拦截 URL 和请求体相同的第二次提交',
+    (method) => {
+      const first = write({ method });
+      expect(first.inflightWriteKey).toBeTruthy();
 
-    expect(() => write()).toThrow('操作正在提交中，请勿重复提交');
+      expect(() => write({ method })).toThrow(
+        expect.objectContaining({
+          name: 'DuplicateSubmitError',
+          data: {
+            success: false,
+            code: 409,
+            message: '操作正在提交中，请勿重复提交',
+            reason: 'DUPLICATE_SUBMIT',
+          },
+        }),
+      );
 
-    try {
-      write();
-    } catch (error: any) {
-      expect(error.name).toBe('DuplicateSubmitError');
-      expect(error.data).toEqual({
-        success: false,
-        code: 409,
-        message: '操作正在提交中，请勿重复提交',
-        reason: 'DUPLICATE_SUBMIT',
+      release(first);
+    },
+  );
+
+  it.each(['POST', 'PATCH'])(
+    '%s 请求成功或失败后立即放行重试',
+    async (method) => {
+      const first = write({ method });
+      expect(() => write({ method })).toThrow();
+
+      release(first);
+      const retried = write({ method });
+      expect(retried.inflightWriteKey).toBeTruthy();
+
+      await expect(releaseOnError({ config: retried })).rejects.toEqual({
+        config: retried,
       });
-    }
-
-    release(first);
-  });
-
-  it('请求完成（成功或失败）后立即放行合法重提', async () => {
-    const first = write();
-    expect(() => write()).toThrow();
-
-    release(first);
-    const retried = write();
-    expect(retried.inflightWriteKey).toBeTruthy();
-    release(retried);
-
-    // 失败路径同样释放。
-    const failed = write();
-    await expect(releaseOnError({ config: failed })).rejects.toEqual({
-      config: failed,
-    });
-    const retriedAgain = write();
-    expect(retriedAgain.inflightWriteKey).toBeTruthy();
-    release(retriedAgain);
-  });
+      const retriedAgain = write({ method });
+      expect(retriedAgain.inflightWriteKey).toBeTruthy();
+      release(retriedAgain);
+    },
+  );
 
   it('请求体不同时不视为重复提交', () => {
     const first = write();

@@ -60,6 +60,30 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: 'dist',
     sourcemap: mode === 'production',
+    rollupOptions: {
+      output: {
+        // 仅收录显式匹配的依赖，保留业务页面和其他依赖的自动拆包。
+        onlyExplicitManualChunks: true,
+        manualChunks(id) {
+          const dependencyPath = id.split('/node_modules/').pop();
+          if (dependencyPath === id || !dependencyPath) return undefined;
+
+          if (
+            /^(react|react-dom|react-router|scheduler)\//.test(dependencyPath)
+          ) {
+            return 'vendor-react';
+          }
+          // 共用的 Ant Design 底层组件放在一起，页面专用依赖保留按需拆分。
+          if (
+            /^@rc-component\/(?!listy\/|qrcode\/|upload\/)/.test(dependencyPath)
+          ) {
+            return 'vendor-antd';
+          }
+          if (dependencyPath.startsWith('@sentry/')) return 'vendor-sentry';
+          return undefined;
+        },
+      },
+    },
   },
   // test 段自 vitest.config.ts 平移（@@/.umi 痕迹别名已去除）；原先排除的
   // login.test.tsx 已在早期提交删除（登录页测试由 user/login/index.test.tsx 覆盖）。

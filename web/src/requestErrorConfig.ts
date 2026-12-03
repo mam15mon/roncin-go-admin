@@ -125,7 +125,7 @@ function isDuplicateSubmitError(rawError: unknown): boolean {
 // 命中时第二个请求不再发往后端，直接抛业务错误；请求完成（成功或失败）即移除
 // 记录，不做完成后的时间窗缓存，合法重提不受阻。
 // ---------------------------------------------------------------------------
-const WRITE_METHODS = new Set(['POST', 'PUT', 'DELETE']);
+const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const inflightWriteKeys = new Set<string>();
 
 function serializeWriteBody(data: unknown): string {
