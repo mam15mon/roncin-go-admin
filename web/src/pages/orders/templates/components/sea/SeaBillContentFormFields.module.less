@@ -1,0 +1,136 @@
+.measurementMatrix {
+  display: grid;
+  grid-template-columns: 40px repeat(3, minmax(0, 1fr));
+  column-gap: 16px;
+
+  :global(.measurement-column),
+  :global(.measurement-row-labels) {
+    display: grid;
+    grid-template-rows: 20px 24px minmax(32px, auto);
+    row-gap: 4px;
+    min-width: 0;
+  }
+  :global(.measurement-heading) {
+    font-size: 12px;
+    color: rgba(0, 0, 0, 0.65);
+    padding-inline-start: 12px;
+  }
+  :global(.measurement-cell) {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 21px;
+  }
+  output {
+    display: block;
+    margin: 0;
+    padding: 0 12px;
+    line-height: 21px;
+  }
+  output:global(.measurement-packages) {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+  }
+  :global(.measurement-package-count) {
+    flex: 1;
+    min-width: 0;
+    padding: 0 12px;
+  }
+  :global(.measurement-package-unit) {
+    flex: 0 0 104px;
+    box-sizing: border-box;
+    /* 连体 Select 与数字输入共用边框，单位文字起点比独立输入少 1px。 */
+    padding: 0 11px;
+  }
+  :global(.measurement-row-labels) {
+    align-items: center;
+    font-size: 13px;
+    line-height: 21px;
+    color: rgba(0, 0, 0, 0.45);
+  }
+  :global(.measurement-mobile-label) {
+    display: none;
+  }
+  :global(.measurement-input) {
+    flex: 1;
+    min-width: 0;
+  }
+  fieldset:global(.measurement-input) {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  :global(.ant-form-item) {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 992px) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+
+    :global(.measurement-row-labels) {
+      display: none;
+    }
+    :global(.measurement-mobile-label) {
+      display: inline-block;
+      flex: 0 0 40px;
+      color: rgba(0, 0, 0, 0.45);
+    }
+    :global(.measurement-heading) {
+      padding-inline-start: 60px;
+    }
+  }
+}
+
+.verticalFields {
+  :global(.ant-form-item) {
+    width: 100% !important;
+  }
+  :global(.ant-form-item-row) {
+    flex-direction: column !important;
+  }
+  :global(.ant-form-item-label),
+  :global(.ant-form-item-label.ant-form-item-label-right),
+  :global(.ant-form-item-label.ant-form-item-label-left) {
+    display: flex !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-bottom: 4px !important;
+  }
+  :global(.ant-form-item-label) > label {
+    height: auto !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: rgba(0, 0, 0, 0.88) !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    margin-left: 0 !important;
+  }
+  :global(.ant-form-item-label) > label::after {
+    display: none !important;
+  }
+  :global(.ant-form-item-control) {
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  :global(.ant-form-item-control-input) {
+    width: 100% !important;
+  }
+  :global(.ant-form-item-control-input-content) {
+    width: 100% !important;
+  }
+  :global(.ant-input),
+  :global(.ant-input-number),
+  :global(.ant-picker) {
+    width: 100% !important;
+  }
+}

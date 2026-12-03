@@ -1,0 +1,88 @@
+// ----------------------------------------
+// 全局高级按钮质感体系（微阴影 + 内高光 + 现代字重）
+// ----------------------------------------
+.ant-btn {
+  font-weight: 500;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1) !important;
+
+  // 主按钮：轻微微质感内高光，告别单薄大蓝块
+  &.ant-btn-primary:not(:disabled):not(.ant-btn-dangerous) {
+    box-shadow: 0 1px 2px 0 rgba(22, 119, 255, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.18) !important;
+
+    &:hover {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      box-shadow: 0 2px 4px 0 rgba(22, 119, 255, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.2) !important;
+    }
+
+    &:active {
+      background: #1d4ed8 !important;
+      border-color: #1d4ed8 !important;
+      transform: translateY(0.5px);
+    }
+  }
+
+  // 次级/默认按钮：纯净白底 + Slate-200 极细边框 + 微微下沉阴影
+  &.ant-btn-default:not(:disabled):not(.ant-btn-dangerous) {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #334155 !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03) !important;
+
+    &:hover {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05) !important;
+    }
+
+    &:active {
+      background: #f1f5f9 !important;
+      border-color: #94a3b8 !important;
+      transform: translateY(0.5px);
+    }
+  }
+
+  // 危险按钮：克制优雅红，无过激刺眼大红底
+  &.ant-btn-dangerous.ant-btn-primary:not(:disabled) {
+    box-shadow: 0 1px 2px 0 rgba(239, 68, 68, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.18) !important;
+  }
+}
+
+// ----------------------------------------
+// 表单与现代输入控件（现代精致外环 Ring + 极细 Slate 边框）
+// ----------------------------------------
+.ant-form {
+  .ant-form-item {
+    margin-bottom: 12px;
+
+    .ant-form-item-label > label {
+      font-size: 13px;
+      color: #334155;
+      font-weight: 500;
+    }
+  }
+}
+
+.roncin-order-form {
+  .ant-form-item:not(.ant-form-item-with-help) {
+    margin-bottom: 8px;
+  }
+
+  .ant-form-item-label {
+    padding: 0 0 2px !important;
+  }
+
+  &.ant-form .ant-form-item-label > label {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    color: #475569;
+  }
+
+  .roncin-section-card > .ant-card-body {
+    padding: 12px 16px !important;
+  }
+}
+
+// 控件背景、边框与交互状态统一由 config/theme.ts 管理，避免覆盖错误和禁用态。

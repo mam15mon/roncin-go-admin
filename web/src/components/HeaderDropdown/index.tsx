@@ -1,26 +1,16 @@
-import { Dropdown } from 'antd';
+import { Dropdown, theme } from 'antd';
 import type { DropDownProps } from 'antd/es/dropdown';
-import { createStyles } from 'antd-style';
 import { clsx } from 'clsx';
-import React, { useEffect, useRef, useState } from 'react';
+import React, {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import styles from './HeaderDropdown.module.less';
 
-const useStyles = createStyles(({ token }) => {
-  return {
-    dropdown: {
-      [`@media screen and (max-width: ${token.screenXS}px)`]: {
-        width: '100%',
-      },
-      '.ant-dropdown-menu-item .anticon, .ant-dropdown-menu-submenu-title .anticon':
-        {
-          display: 'inline-flex',
-          alignItems: 'center',
-        },
-      '.ant-dropdown-menu-submenu-title .anticon': {
-        color: token.colorTextSecondary,
-      },
-    },
-  };
-});
+const getServerSnapshot = () => false;
 
 export type HeaderDropdownProps = {
   /** 目标顶栏按钮显式启用键盘打开与焦点返回，其他消费者保持原行为。 */
@@ -97,12 +87,33 @@ const HeaderDropdown: React.FC<HeaderDropdownProps> = ({
   popupRender,
   ...restProps
 }) => {
-  const { styles } = useStyles();
+  const {
+    token: { screenXS },
+  } = theme.useToken();
+  // 媒体查询继续使用当前主题断点，窗口变化时更新浮层宽度。
+  const { subscribe, getSnapshot } = useMemo(() => {
+    const media =
+      typeof window === 'undefined'
+        ? undefined
+        : window.matchMedia(`screen and (max-width: ${screenXS}px)`);
+    return {
+      subscribe: (onChange: () => void) => {
+        media?.addEventListener('change', onChange);
+        return () => media?.removeEventListener('change', onChange);
+      },
+      getSnapshot: () => media?.matches ?? false,
+    };
+  }, [screenXS]);
+  const fullWidth = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
   const DropdownComponent = keyboardAccessible ? KeyboardDropdown : Dropdown;
   return (
     <DropdownComponent
       classNames={{
-        root: clsx(styles.dropdown, cls),
+        root: clsx(styles.dropdown, fullWidth && styles.fullWidth, cls),
       }}
       popupRender={popupRender ?? dropdownRender}
       {...restProps}

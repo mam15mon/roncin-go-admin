@@ -1,0 +1,205 @@
+// PageHeaderShell 单行纯白高密度吸顶页头：面包屑与标题合并为一行，标题为末级
+.roncin-page-header-shell {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: var(--roncin-page-section-gap);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 1px 2px -1px rgba(0, 0, 0, 0.02);
+  padding: 8px 16px;
+
+  .roncin-page-header-main-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 12px;
+    min-height: 32px;
+
+    .roncin-page-header-title-area {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+
+      .roncin-page-header-back-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 26px;
+        height: 26px;
+        padding: 0 !important;
+        border-radius: 4px;
+        color: rgba(0, 0, 0, 0.65);
+        transition: all 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+
+        &:hover {
+          color: #1677ff !important;
+          background: rgba(0, 0, 0, 0.05) !important;
+        }
+
+        &:active {
+          background: rgba(0, 0, 0, 0.08) !important;
+        }
+      }
+
+      // 上级面包屑：前级为可点链接，末级分隔符后接当前标题
+      .roncin-page-header-breadcrumbs {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+        line-height: 18px;
+        font-size: 12px;
+
+        .roncin-page-header-crumb-link {
+          display: inline-flex;
+          align-items: center;
+          color: rgba(0, 0, 0, 0.45);
+          padding: 1px 4px;
+          border-radius: 3px;
+          text-decoration: none;
+          transition: all 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+
+          &:hover {
+            color: #1677ff;
+            background: #e6f4ff;
+          }
+        }
+
+        .roncin-page-header-crumb-btn {
+          padding: 1px 4px !important;
+          height: auto !important;
+          font-size: 12px;
+          color: rgba(0, 0, 0, 0.45) !important;
+          line-height: inherit;
+          border-radius: 3px;
+          transition: all 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+
+          &:hover {
+            color: #1677ff !important;
+            background: #e6f4ff !important;
+          }
+        }
+
+        .roncin-page-header-crumb-text {
+          color: rgba(0, 0, 0, 0.45);
+          padding: 1px 2px;
+        }
+
+        .roncin-page-header-crumb-sep {
+          color: rgba(0, 0, 0, 0.25);
+          font-size: 11px;
+          margin: 0 3px;
+          user-select: none;
+        }
+      }
+
+      // 当前页标题：面包屑末级，窄屏可收缩省略
+      .roncin-page-header-heading-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: rgba(0, 0, 0, 0.88);
+        line-height: 24px;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .roncin-page-header-tags {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
+      .roncin-page-header-subtitle {
+        font-size: 12px;
+        color: rgba(0, 0, 0, 0.45);
+        line-height: 20px;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    .roncin-page-header-extra {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+  }
+
+  .roncin-page-header-actions-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding-top: 8px;
+    margin-top: 6px;
+    border-top: 1px solid #f0f0f0;
+  }
+}
+
+// 新建与详情页操作和标题同行，窄屏在页头内自然换行。
+.roncin-order-create-header .roncin-page-header-main-row,
+.roncin-order-detail-header .roncin-page-header-main-row {
+  flex-wrap: wrap;
+
+  .roncin-page-header-title-area {
+    flex: 1 1 280px;
+    flex-wrap: wrap;
+
+    .roncin-page-header-heading-title {
+      font-size: 18px;
+    }
+  }
+
+  .roncin-page-header-extra {
+    flex-wrap: wrap;
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+}
+
+// Card 紧凑高密度与清晰边框
+.ant-card {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 1px 2px -1px rgba(0, 0, 0, 0.02) !important;
+  background: #ffffff !important;
+
+  .ant-card-head {
+    min-height: 40px !important;
+    padding: 0 14px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #0f172a !important;
+
+    .ant-card-head-title {
+      padding: 9px 0 !important;
+    }
+  }
+
+  .ant-card-body {
+    padding: 14px 16px !important;
+  }
+}
+
+// 分节内整表展示：表格贴满卡片内容区，由分节边框统一包边，不再叠加内边距与表格外框
+.ant-card.roncin-section-card--flush > .ant-card-body {
+  padding: 0 !important;
+
+  .ant-table-wrapper .ant-table {
+    border: 0 !important;
+    border-radius: 0 0 8px 8px !important;
+  }
+}

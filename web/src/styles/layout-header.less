@@ -1,0 +1,99 @@
+// ----------------------------------------
+// 顶部紧凑浅色顶栏
+// ----------------------------------------
+.ant-pro-global-header,
+.ant-pro-top-nav-header,
+.ant-layout-header {
+  height: var(--roncin-header-height) !important;
+  line-height: var(--roncin-header-height) !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  padding: 0 var(--roncin-header-padding-inline) !important;
+  box-shadow: none !important;
+}
+
+.roncin-header-title {
+  display: flex;
+  align-items: center;
+  height: var(--roncin-header-height);
+  min-width: 0;
+
+  &-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.88);
+    letter-spacing: 0.1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.roncin-header-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--roncin-header-height);
+  min-width: 0;
+}
+
+.roncin-header-menu-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  height: 32px !important;
+  padding: 0 8px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: rgba(0, 0, 0, 0.65) !important;
+  border-radius: 6px !important;
+  transition: all 0.15s ease !important;
+
+  .roncin-header-menu-icon {
+    font-size: 10px !important;
+    color: rgba(0, 0, 0, 0.45) !important;
+    transition: color 0.15s ease !important;
+  }
+
+  &:hover {
+    color: #1677ff !important;
+    background: transparent !important;
+
+    .roncin-header-menu-icon {
+      color: #1677ff !important;
+    }
+  }
+
+  &.active {
+    color: #1677ff !important;
+    font-weight: 600 !important;
+
+    .roncin-header-menu-icon {
+      color: #1677ff !important;
+    }
+  }
+}
+
+// 清除 ProLayout 右侧 actionsRender 外层容器自带的整体灰色背景
+.ant-pro-global-header-right-content,
+.ant-pro-global-header-header-actions,
+.ant-pro-global-header-layout-mix {
+  .ant-pro-global-header-header-actions-item {
+    &:has(.roncin-header-menu-btn),
+    &:has(.roncin-avatar-trigger) {
+      background: transparent !important;
+      padding: 0 2px !important;
+
+      &:hover,
+      > *:hover {
+        background: transparent !important;
+      }
+    }
+  }
+}
+
+.roncin-avatar-trigger {
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+}

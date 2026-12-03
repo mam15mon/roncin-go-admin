@@ -1,0 +1,152 @@
+// ProTable 紧凑高密度覆盖
+.ant-pro-table {
+  // 搜索卡片
+  .ant-pro-table-search {
+    margin-bottom: 8px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    padding: 10px 14px 2px 14px !important;
+    background: #ffffff !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02) !important;
+
+    .ant-form-item {
+      margin-bottom: 8px !important;
+    }
+  }
+
+  // 工具栏
+  .ant-pro-table-list-toolbar {
+    padding: 0 0 8px 0 !important;
+    min-height: 36px !important;
+
+    .ant-pro-table-list-toolbar-title {
+      font-size: 14px !important;
+      font-weight: 600 !important;
+      color: #0f172a !important;
+    }
+  }
+}
+
+// Table 浅灰 Slate 表头与自适应多档密度支持（紧凑 / 中等 / 默认）
+.ant-table-wrapper {
+  .ant-table {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    overflow: hidden;
+
+    .ant-table-header .ant-table-thead > tr > th,
+    .ant-table-content .ant-table-thead > tr > th {
+      background: #f8fafc !important;
+      color: #475569 !important;
+      font-weight: 600 !important;
+      font-size: 12px !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      white-space: nowrap !important;
+      line-height: 1.3 !important;
+      letter-spacing: 0.15px;
+
+      &::before {
+        display: none !important;
+      }
+    }
+
+    .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+      font-size: 13px !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+      color: #0f172a !important;
+      white-space: nowrap !important;
+      line-height: 1.3 !important;
+      transition: background-color 0.15s ease;
+
+      // 结构列仅承载选择与展开控件，不能套用业务文本的省略样式。
+      &:not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    .ant-table-tbody > tr:hover > td {
+      background: #f8fafc !important;
+    }
+
+    .ant-table-tbody > tr.ant-table-row-selected > td {
+      background: #eff6ff !important;
+    }
+  }
+
+  // 1. 紧凑模式（small）
+  &.ant-table-wrapper-small .ant-table,
+  .ant-table-small {
+    .ant-table-header .ant-table-thead > tr > th,
+    .ant-table-content .ant-table-thead > tr > th,
+    .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+      padding-block: 6px !important;
+      &:not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell) {
+        padding-inline: 8px !important;
+      }
+    }
+  }
+
+  // 2. 中等模式（middle）
+  &.ant-table-wrapper-middle .ant-table,
+  .ant-table-middle {
+    .ant-table-header .ant-table-thead > tr > th,
+    .ant-table-content .ant-table-thead > tr > th,
+    .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+      padding-block: 10px !important;
+      &:not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell) {
+        padding-inline: 12px !important;
+      }
+    }
+  }
+
+  // 3. 默认宽松模式（large）
+  &:not(.ant-table-wrapper-small):not(.ant-table-wrapper-middle) .ant-table:not(.ant-table-small):not(.ant-table-middle) {
+    .ant-table-header .ant-table-thead > tr > th,
+    .ant-table-content .ant-table-thead > tr > th,
+    .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+      padding-block: 14px !important;
+      &:not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell) {
+        padding-inline: 16px !important;
+      }
+    }
+  }
+
+  // 各密度共用结构列横向留白，避免宽松模式的内边距挤压窄列控件。
+  .ant-table-thead > tr > th,
+  .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+    &.ant-table-selection-column,
+    &.ant-table-row-expand-icon-cell {
+      padding-inline: 8px !important;
+    }
+  }
+
+  // 4. 横向滚动的 content 与固定表头的 body 都有测量行，不参与业务行密度。
+  .ant-table-tbody > .ant-table-measure-row > td {
+    height: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    visibility: hidden !important;
+  }
+
+  // 只重置直属滚动表内的占位表头，保留展开行内嵌套表格的真实表头。
+  .ant-table-body {
+    > table > .ant-table-thead > tr > th,
+    > table > .ant-table-thead > tr {
+      height: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      font-size: 0 !important;
+      line-height: 0 !important;
+      visibility: hidden !important;
+    }
+  }
+
+  .ant-table-pagination.ant-pagination {
+    margin: 8px 0 0 0 !important;
+  }
+}

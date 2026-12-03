@@ -1,0 +1,52 @@
+@media (width < 768px) {
+  // 与ProLayout md断点对齐，768px保留桌面入口。
+  .roncin-header-menus {
+    display: none !important;
+  }
+
+  // 海运详情的单证操作另占一行，页签与更多菜单保留在首行。
+  .roncin-order-form #section-seaDocument .ant-tabs-nav:has(> .ant-tabs-extra-content) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+
+    > .ant-tabs-extra-content {
+      // 操作移到下一行后，页签组件测量首行时只计算页签与更多菜单。
+      display: contents;
+
+      > .ant-space {
+        grid-column: 1 / -1;
+        flex-wrap: wrap;
+      }
+    }
+  }
+
+  .roncin-sea-bill-heading,
+  .roncin-sea-bill-heading-label,
+  .roncin-container-plan-item {
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .roncin-sea-bill-heading-label {
+    flex: 1 1 auto;
+  }
+
+  .roncin-sea-notify-tabs {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .roncin-sea-notify-tab-item {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+  .roncin-sea-notify-tab-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .roncin-sea-notify-tab-content {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+}

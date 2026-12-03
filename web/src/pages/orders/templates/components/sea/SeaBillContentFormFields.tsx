@@ -6,7 +6,6 @@ import {
 } from '@ant-design/pro-components';
 import { useQueryClient } from '@tanstack/react-query';
 import { App, Button, Checkbox, Form, Segmented, Space, Tag } from 'antd';
-import { createStyles } from 'antd-style';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   FormRow,
@@ -14,146 +13,6 @@ import {
   ProFormSearchableSelect,
 } from '@/components/ui';
 import { defaultSelectFilterOption } from '@/components/ui/searchable-select/utils';
-
-const NON_GRID_CONTEXT = { grid: false };
-
-const useVerticalFormStyles = createStyles(({ css }) => ({
-  measurementMatrix: css`
-    display: grid;
-    grid-template-columns: 40px repeat(3, minmax(0, 1fr));
-    column-gap: 16px;
-
-    .measurement-column,
-    .measurement-row-labels {
-      display: grid;
-      grid-template-rows: 20px 24px minmax(32px, auto);
-      row-gap: 4px;
-      min-width: 0;
-    }
-    .measurement-heading {
-      font-size: 12px;
-      color: rgba(0, 0, 0, 0.65);
-      padding-inline-start: 12px;
-    }
-    .measurement-cell {
-      display: flex;
-      align-items: center;
-      min-width: 0;
-      gap: 8px;
-      font-size: 13px;
-      line-height: 21px;
-    }
-    output {
-      display: block;
-      margin: 0;
-      padding: 0 12px;
-      line-height: 21px;
-    }
-    output.measurement-packages {
-      display: flex;
-      flex: 1;
-      min-width: 0;
-      padding: 0;
-    }
-    .measurement-package-count {
-      flex: 1;
-      min-width: 0;
-      padding: 0 12px;
-    }
-    .measurement-package-unit {
-      flex: 0 0 104px;
-      box-sizing: border-box;
-      /* 连体 Select 与数字输入共用边框，单位文字起点比独立输入少 1px。 */
-      padding: 0 11px;
-    }
-    .measurement-row-labels {
-      align-items: center;
-      font-size: 13px;
-      line-height: 21px;
-      color: rgba(0, 0, 0, 0.45);
-    }
-    .measurement-mobile-label {
-      display: none;
-    }
-    .measurement-input {
-      flex: 1;
-      min-width: 0;
-    }
-    fieldset.measurement-input {
-      border: 0;
-      padding: 0;
-      margin: 0;
-    }
-    .ant-form-item {
-      margin-bottom: 0;
-    }
-
-    @media (max-width: 992px) {
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: 12px;
-
-      .measurement-row-labels {
-        display: none;
-      }
-      .measurement-mobile-label {
-        display: inline-block;
-        flex: 0 0 40px;
-        color: rgba(0, 0, 0, 0.45);
-      }
-      .measurement-heading {
-        padding-inline-start: 60px;
-      }
-    }
-  `,
-  verticalFields: css`
-    .ant-form-item {
-      width: 100% !important;
-    }
-    .ant-form-item-row {
-      flex-direction: column !important;
-    }
-    .ant-form-item-label,
-    .ant-form-item-label.ant-form-item-label-right,
-    .ant-form-item-label.ant-form-item-label-left {
-      display: flex !important;
-      text-align: left !important;
-      justify-content: flex-start !important;
-      align-items: center !important;
-      flex: 0 0 auto !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      padding-bottom: 4px !important;
-    }
-    .ant-form-item-label > label {
-      height: auto !important;
-      font-size: 13px !important;
-      font-weight: 500 !important;
-      color: rgba(0, 0, 0, 0.88) !important;
-      justify-content: flex-start !important;
-      text-align: left !important;
-      margin-left: 0 !important;
-    }
-    .ant-form-item-label > label::after {
-      display: none !important;
-    }
-    .ant-form-item-control {
-      flex: 1 1 100% !important;
-      max-width: 100% !important;
-      width: 100% !important;
-    }
-    .ant-form-item-control-input {
-      width: 100% !important;
-    }
-    .ant-form-item-control-input-content {
-      width: 100% !important;
-    }
-    .ant-input,
-    .ant-input-number,
-    .ant-picker {
-      width: 100% !important;
-    }
-  `,
-}));
 
 import { partnerServiceGetPartner } from '@/services/roncin/partnerService';
 import { trimDecimal } from '@/utils/format';
@@ -165,6 +24,9 @@ import {
   SEA_RELEASE_TYPE_OPTIONS,
   SEA_TRANSPORT_TERM_OPTIONS,
 } from './seaDocumentSectionConstants';
+import styles from './SeaBillContentFormFields.module.less';
+
+const NON_GRID_CONTEXT = { grid: false };
 
 type MeasurementCompareStatus =
   | 'match'
@@ -212,7 +74,6 @@ export function SeaBillContentFormFields({
   /** showCargoMeasurements=false 时的区块标题（默认 HBL 实际件重尺）。 */
   measurementsTitle?: string;
 }) {
-  const { styles } = useVerticalFormStyles();
   const form = Form.useFormInstance();
   const { message } = App.useApp();
   const [notifyTab, setNotifyTab] = useState<'notify' | 'secondNotify'>(

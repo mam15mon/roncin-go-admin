@@ -1,0 +1,26 @@
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 180ms ease,
+    opacity 180ms ease,
+    visibility 0s 180ms;
+
+  &[data-open='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+  :global(.reveal-clip) {
+    min-height: 0;
+    overflow: hidden;
+  }
+  :global(.dangerous-goods-content) {
+    padding-top: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

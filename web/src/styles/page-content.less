@@ -1,0 +1,78 @@
+// ----------------------------------------
+// 内容区域与高密度业务组件视觉覆盖
+// ----------------------------------------
+.roncin-layout-main {
+  flex: 1;
+  background: #f5f7fa;
+  padding: var(--roncin-content-padding-block) var(--roncin-content-padding-inline);
+  min-width: 0;
+}
+
+// PageContainer 紧凑覆盖
+.ant-pro-page-container {
+  .ant-pro-page-container-warp {
+    background: transparent;
+    padding: 0 0 6px 0;
+
+    .ant-page-header {
+      padding: 0 0 4px 0;
+
+      .ant-page-header-heading-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: rgba(0, 0, 0, 0.88);
+      }
+
+      .ant-page-header-heading-sub-title {
+        font-size: 12px;
+        color: rgba(0, 0, 0, 0.45);
+      }
+    }
+  }
+
+  .ant-pro-page-container-children-content {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+// 多Tab聚合中心模板样式规范（系统管理、主数据管理、费用设置）
+.roncin-multi-tab-center-template {
+  .roncin-multi-tab-center-tabs > .ant-tabs-nav {
+    margin-bottom: var(--roncin-page-section-gap) !important;
+
+    &::before,
+    .ant-tabs-ink-bar {
+      display: none !important;
+    }
+
+    .ant-tabs-nav-list {
+      gap: 4px;
+    }
+
+    .ant-tabs-tab {
+      margin: 0 !important;
+      padding: 6px 12px !important;
+      border-radius: 6px;
+      transition: background-color 150ms ease, color 150ms ease;
+
+      &:not(:where(.ant-tabs-tab-disabled)) {
+        color: #475569;
+
+        &:hover {
+          background-color: #f1f5f9;
+          color: #0f172a;
+        }
+      }
+
+      &.ant-tabs-tab-active {
+        background-color: #e6f4ff;
+
+        .ant-tabs-tab-btn {
+          color: #1677ff !important;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+}

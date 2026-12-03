@@ -1,0 +1,47 @@
+// ----------------------------------------
+// 长表单校验错误精准定位呼吸高亮动效
+// ----------------------------------------
+@keyframes roncin-form-error-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 77, 79, 0.7);
+    background-color: rgba(255, 77, 79, 0.1);
+  }
+  40% {
+    box-shadow: 0 0 0 8px rgba(255, 77, 79, 0);
+    background-color: rgba(255, 77, 79, 0.18);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 77, 79, 0);
+    background-color: transparent;
+  }
+}
+
+.roncin-form-error-pulse {
+  animation: roncin-form-error-pulse 1.4s ease-in-out 2;
+  border-radius: 6px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   全局多行文本域规范（ProFormTextArea / Input.TextArea）：
+   固定 240px 高度、禁止拖拽调整大小。
+   标签上置由各表单根 layout="vertical" 天然达成，不再需要
+   针对 OrderFormTemplate 横向 96px 钳制的 :has(textarea) 反制规则
+   （该钳制已随 OrderFormTemplate.less 删除，塌陷源同步消除）。
+   ============================================================ */
+textarea.ant-input {
+  height: 240px;
+  resize: none;
+}
+
+/* 字数计数器（如 0 / 1000）收入文本域右下角内部，不再悬挂在框外 */
+.ant-input-textarea.ant-input-textarea-show-count .ant-input-data-count,
+.ant-input-textarea-affix-wrapper.ant-input-textarea-show-count .ant-input-data-count {
+  bottom: 6px;
+  inset-inline-end: 11px;
+}
+
+/* 单证 Tabs 内的白色卡片容器：清零 body 内边距，内容与卡片内容区对齐 */
+.roncin-order-form .ant-tabs .ant-card-small > .ant-card-body {
+  padding: 0 !important;
+}

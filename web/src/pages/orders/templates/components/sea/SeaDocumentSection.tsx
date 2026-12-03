@@ -15,7 +15,6 @@ import {
   Tag,
   Typography,
 } from 'antd';
-import { createStyles } from 'antd-style';
 import dayjs from 'dayjs';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAccess } from '@/app/access';
@@ -57,6 +56,7 @@ import SeaDocumentHistoryActions from './SeaDocumentHistoryActions';
 import SeaExternalConfirmationFields, {
   buildSeaExternalConfirmation,
 } from './SeaExternalConfirmationFields';
+import styles from './SeaDocumentSection.module.less';
 
 export {
   HouseBillIdentityFields,
@@ -68,25 +68,6 @@ export { SeaCreateDocumentModeField } from './SeaCreateDocumentModeField';
 export * from './seaDocumentSectionConstants';
 
 const { Text } = Typography;
-
-const useDocumentTabsStyles = createStyles(({ css }) => ({
-  tabs: css`
-    &.ant-tabs {
-      .ant-tabs-switch-enter-active,
-      .ant-tabs-switch-leave-active {
-        transition-duration: 180ms;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .ant-tabs-switch-enter-active,
-        .ant-tabs-switch-leave-active,
-        .ant-tabs-ink-bar-animated {
-          transition: none;
-        }
-      }
-    }
-  `,
-}));
 
 export function SeaDocumentSectionComponent({
   disabled = false,
@@ -105,7 +86,6 @@ export function SeaDocumentSectionComponent({
     document?: 'master' | 'house' | 'mode',
   ) => Promise<void> | void;
 }) {
-  const { styles } = useDocumentTabsStyles();
   const form = Form.useFormInstance();
   const { message } = App.useApp();
   const access = useAccess();

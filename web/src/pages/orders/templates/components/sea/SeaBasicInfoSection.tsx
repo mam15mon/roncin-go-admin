@@ -7,7 +7,6 @@ import {
 } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Form, Input, Tooltip } from 'antd';
-import { createStyles } from 'antd-style';
 import React from 'react';
 import {
   CurrencyAmountInput,
@@ -33,6 +32,7 @@ import PartnerQuickAddSelect, {
 } from '../../../components/PartnerQuickAddSelect';
 import type { SelectOption, TemplateProps } from '../../types';
 import { TemplateControlGroup } from '../FieldGroup';
+import styles from './SeaBasicInfoSection.module.less';
 
 export function TooltipInput(props: React.ComponentProps<typeof Input>) {
   const [value, setValue] = React.useState(props.value || '');
@@ -115,37 +115,6 @@ export function SeaOrderReferenceField({
   );
 }
 
-const useRevealStyles = createStyles(({ css }) => ({
-  reveal: css`
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      grid-template-rows 180ms ease,
-      opacity 180ms ease,
-      visibility 0s 180ms;
-
-    &[data-open='true'] {
-      grid-template-rows: 1fr;
-      opacity: 1;
-      visibility: visible;
-      transition-delay: 0s;
-    }
-    .reveal-clip {
-      min-height: 0;
-      overflow: hidden;
-    }
-    .dangerous-goods-content {
-      padding-top: 12px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
-  `,
-}));
-
 export function SeaDangerousGoodsFields({
   options,
   disabled,
@@ -156,7 +125,6 @@ export function SeaDangerousGoodsFields({
   /** 仅空运出口需要包装类别（IATA DGR）；海运不传，渲染保持三字段不变。 */
   showPackingGroup?: boolean;
 }) {
-  const { styles } = useRevealStyles();
   const form = Form.useFormInstance();
   const cargoCategoryIds = (Form.useWatch('cargoCategoryIds') ??
     form?.getFieldValue('cargoCategoryIds')) as (string | number)[] | undefined;
@@ -205,6 +173,7 @@ export function SeaDangerousGoodsFields({
       data-open={isDangerousGoodsSelected}
       aria-hidden={!isDangerousGoodsSelected}
       inert={!isDangerousGoodsSelected}
+      style={{ visibility: isDangerousGoodsSelected ? 'visible' : 'hidden' }}
     >
       <div className="reveal-clip">
         <div className="dangerous-goods-content">
@@ -443,7 +412,6 @@ export function SeaCustomerField({
   personnelOptions?: Array<{ userId?: string; displayName?: string }>;
   onCustomerChange?: (option?: PartnerSelectOption) => void;
 }) {
-  const { styles } = useRevealStyles();
   const form = Form.useFormInstance();
   const [selection, setSelection] = React.useState<{
     id?: string;
@@ -551,6 +519,7 @@ export function SeaCustomerField({
             PartnerAssignmentRole.PARTNER_ASSIGNMENT_ROLE_CUSTOMER_SERVICE &&
           item.userId,
       ));
+  const showMissingStaff = Boolean(selection.id && !readonly && missingStaff);
   return (
     <div>
       <PartnerQuickAddSelect
@@ -604,9 +573,10 @@ export function SeaCustomerField({
       )}
       <div
         className={styles.reveal}
-        data-open={Boolean(selection.id && !readonly && missingStaff)}
-        aria-hidden={!selection.id || readonly || !missingStaff}
-        inert={!selection.id || readonly || !missingStaff}
+        data-open={showMissingStaff}
+        aria-hidden={!showMissingStaff}
+        inert={!showMissingStaff}
+        style={{ visibility: showMissingStaff ? 'visible' : 'hidden' }}
       >
         <div className="reveal-clip">
           <Alert

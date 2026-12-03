@@ -1,0 +1,68 @@
+// ----------------------------------------
+// 全局现代软质标签（Soft Badges / Tags）
+// 告别传统 1px 生硬亮框，采用 Linear / Stripe 级低饱和胶囊色调
+// ----------------------------------------
+.ant-tag {
+  border-radius: 4px !important;
+  border: 1px solid transparent !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 18px !important;
+  padding: 1px 8px !important;
+  margin-inline-end: 6px !important;
+
+  // 蓝色 / 进行中 / 默认预设
+  &.ant-tag-blue,
+  &.ant-tag-processing {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border-color: #dbeafe !important;
+  }
+
+  // 绿色 / 成功 / 已完成
+  &.ant-tag-green,
+  &.ant-tag-success {
+    background: #ecfdf5 !important;
+    color: #047857 !important;
+    border-color: #d1fae5 !important;
+  }
+
+  // 红色 / 异常 / 拒绝
+  &.ant-tag-red,
+  &.ant-tag-error {
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+    border-color: #fee2e2 !important;
+  }
+
+  // 橙黄色 / 待办 / 警告
+  &.ant-tag-orange,
+  &.ant-tag-warning,
+  &.ant-tag-gold {
+    background: #fffbeb !important;
+    color: #b45309 !important;
+    border-color: #fef3c7 !important;
+  }
+
+  // 紫色 / 极客蓝
+  &.ant-tag-purple,
+  &.ant-tag-geekblue {
+    background: #f5f3ff !important;
+    color: #6d28d9 !important;
+    border-color: #ede9fe !important;
+  }
+
+  // 青色 / Cyan
+  &.ant-tag-cyan {
+    background: #ecfeff !important;
+    color: #0e7490 !important;
+    border-color: #cffafe !important;
+  }
+
+  // 默认 / 浅灰 / 草稿 / 待生效
+  &:not([class*='ant-tag-']):not(.ant-tag-checkable) {
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    border-color: #e2e8f0 !important;
+  }
+}

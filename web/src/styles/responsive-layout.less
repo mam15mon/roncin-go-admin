@@ -1,0 +1,107 @@
+// 移动端顶栏跟随 ProLayout 的 < 768px 断点，避免桌面侧栏与顶栏错位。
+@media (max-width: 767px) {
+  .ant-pro-layout,
+  .ant-pro-layout-mix {
+    .ant-pro-layout-header {
+      left: 0 !important;
+      width: 100% !important;
+    }
+
+    .ant-pro-global-header {
+      padding: 0 var(--roncin-mobile-header-padding-inline) !important;
+    }
+  }
+}
+
+// 响应式
+@media (max-width: 768px) {
+  // 移动端顶栏标题弹性自适应，禁止单字竖排折行溢出
+  .roncin-header-content {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    gap: 8px !important;
+  }
+
+  .roncin-header-title {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+
+    &-text {
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      max-width: 180px;
+      display: block;
+    }
+  }
+
+
+  // 移动端顶栏操作区紧凑对齐
+  .ant-pro-global-header-header-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .roncin-layout-main {
+    padding: 8px;
+  }
+
+  .roncin-tags-view {
+    padding: 0 8px;
+  }
+
+  .ant-table {
+    width: 100%;
+    &-thead > tr,
+    &-tbody > tr {
+      > th,
+      > td {
+        white-space: nowrap;
+      }
+    }
+  }
+}
+
+// 极窄屏（如手机竖屏 <= 480px）优化：收起用户文字名仅保留头像徽标
+@media (max-width: 480px) {
+  .roncin-avatar-name {
+    display: none !important;
+  }
+
+  .roncin-avatar-trigger {
+    padding: 4px 4px !important;
+  }
+
+  .roncin-header-title-text {
+    max-width: 130px;
+  }
+}
+
+// 5 列等宽自适应栅格辅助类
+.col-5 {
+  flex: 0 0 20% !important;
+  max-width: 20% !important;
+
+  @media (max-width: 1440px) {
+    flex: 0 0 25% !important;
+    max-width: 25% !important;
+  }
+
+  @media (max-width: 1200px) {
+    flex: 0 0 33.3333% !important;
+    max-width: 33.3333% !important;
+  }
+
+  @media (max-width: 768px) {
+    flex: 0 0 50% !important;
+    max-width: 50% !important;
+  }
+
+  @media (max-width: 576px) {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+  }
+}

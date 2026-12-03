@@ -1,6 +1,7 @@
 import { GridContext } from '@ant-design/pro-components';
-import { createStyles } from 'antd-style';
+import { clsx } from 'clsx';
 import React from 'react';
+import styles from './FormRow.module.less';
 
 /**
  * FormRow 表单行模板（纯白高密度企业级视觉规范）。
@@ -15,61 +16,6 @@ import React from 'react';
  * 子元素按顺序直接落入网格（字段组件自带 Form.Item，无需再包 Row/Col）；
  * 992px 以下自动降级为单列。
  */
-const useStyles = createStyles(({ css }) => ({
-  grid: css`
-    display: grid;
-    width: 100%;
-    /* 行间距 12 / 列间距 16 */
-    gap: 12px 16px;
-    @media (max-width: 992px) {
-      & > * {
-        grid-column: auto !important;
-      }
-    }
-  `,
-  // row-2 对半
-  row2: css`
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    @media (max-width: 992px) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  `,
-  // row-3 三分
-  row3: css`
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    @media (max-width: 992px) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  `,
-  // row-4 四分
-  row4: css`
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    @media (max-width: 992px) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  `,
-  // row-5 五分
-  row5: css`
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    @media (max-width: 1200px) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    @media (max-width: 992px) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  `,
-  // row-6 六分
-  row6: css`
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    @media (max-width: 1200px) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    @media (max-width: 992px) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  `,
-}));
-
 export interface FormRowProps {
   /** 列数：2 对半 / 3 三分 / 4 四分 / 5 五分 / 6 六分，默认 4 */
   cols?: 2 | 3 | 4 | 5 | 6;
@@ -91,17 +37,11 @@ const COLS_CLASS_MAP = {
 // Row 的 gutter 内边距造成 8px 错位。
 const NON_GRID_CONTEXT = { grid: false };
 
-export function FormRow({
-  cols = 4,
-  className,
-  style,
-  children,
-}: FormRowProps) {
-  const { styles, cx } = useStyles();
+export function FormRow({ cols = 4, className, style, children }: FormRowProps) {
   return (
     <GridContext.Provider value={NON_GRID_CONTEXT}>
       <div
-        className={cx(styles.grid, styles[COLS_CLASS_MAP[cols]], className)}
+        className={clsx(styles[COLS_CLASS_MAP[cols]], className)}
         style={style}
       >
         {children}

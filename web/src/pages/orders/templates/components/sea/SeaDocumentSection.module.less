@@ -1,0 +1,16 @@
+.tabs {
+  &:global(.ant-tabs) {
+    :global(.ant-tabs-switch-enter-active),
+    :global(.ant-tabs-switch-leave-active) {
+      transition-duration: 180ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :global(.ant-tabs-switch-enter-active),
+      :global(.ant-tabs-switch-leave-active),
+      :global(.ant-tabs-ink-bar-animated) {
+        transition: none;
+      }
+    }
+  }
+}
