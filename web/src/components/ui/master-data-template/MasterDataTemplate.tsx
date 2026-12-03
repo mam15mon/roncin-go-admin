@@ -1,54 +1,20 @@
-import {
-  CheckCircleOutlined,
-  CloseCircleOutlined,
-  CloudDownloadOutlined,
-  CloudSyncOutlined,
-  CopyOutlined,
-  EditOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-  SearchOutlined,
-} from '@ant-design/icons';
-import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import {
-  ProFormCheckbox,
-  ProFormDigit,
-  ProFormRadio,
-  ProFormText,
-  ProFormTextArea,
-} from '@ant-design/pro-components';
+import type { ProColumns } from '@ant-design/pro-components';
 import { paginationSizeChanger } from '@root/config/pagination';
-import {
-  App,
-  Badge,
-  Button,
-  Card,
-  Col,
-  Form,
-  Input,
-  Select,
-  Space,
-  Tag,
-  Tooltip,
-  Typography,
-} from 'antd';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { GuardedModalForm } from '@/components/ui/GuardedModalForm';
-import { ProFormSearchableSelect } from '@/components/ui/searchable-select/SearchableSelect';
-import { formatDate } from '@/utils/format';
+import { Alert, App, Button, Card } from 'antd';
+import { useCallback, useMemo, useState } from 'react';
+import { getErrorMessage } from '@/utils/errorMessage';
 import { matchesSearch } from '@/utils/search';
-import { AsyncPopconfirm } from '../async-popconfirm';
 import { useColumnSettings } from '../column-settings';
-import { HintTip } from '../hint-tip';
 import { ResponsiveProTable } from '../responsive-table';
-import { StatCardGrid } from '../stat-card-grid';
-import type {
-  BaseMasterDataItem,
-  MasterDataStatItem,
-  MasterDataTemplateProps,
-} from './types';
-
-const { Text } = Typography;
+import { buildMasterDataColumns } from './buildMasterDataColumns';
+import { MasterDataFormModal } from './MasterDataFormModal';
+import { MasterDataStatistics } from './MasterDataStatistics';
+import {
+  emptyMasterDataFilters,
+  MasterDataToolbar,
+  renderMasterDataToolbarActions,
+} from './MasterDataToolbar';
+import type { BaseMasterDataItem, MasterDataTemplateProps } from './types';
 
 export function MasterDataTemplate<
   T extends BaseMasterDataItem = BaseMasterDataItem,
@@ -64,20 +30,21 @@ export function MasterDataTemplate<
   total,
   activeTotal,
   disabledTotal,
+  error,
+  errorTitle,
+  hasLoadedData,
   query,
   onQueryChange,
   onRefresh,
   searchPlaceholder = '输入代码或名称搜索...',
-  filterOptions = [],
+  filterOptions,
   formFields,
-  extraColumns = [],
+  extraColumns,
   onCreate,
   onUpdate,
   onToggleActive,
-  onSync,
-  onExport,
   customStats,
-  extraStats = [],
+  extraStats,
   showStats = true,
   nameWidth,
   renderCode,
@@ -87,425 +54,114 @@ export function MasterDataTemplate<
   showUpdatedAt = true,
   style,
   className,
-  request,
-  actionRef: externalActionRef,
 }: MasterDataTemplateProps<T, TFormValues>) {
   const { message } = App.useApp();
-  const isRequestMode = typeof request === 'function';
-  const serverMode =
-    !isRequestMode && query !== undefined && onQueryChange !== undefined;
-  const internalActionRef = useRef<ActionType | undefined>(undefined);
-  const actionRef = externalActionRef || internalActionRef;
-
-  // Search & Filter state
-  const [search, setSearch] = useState('');
-  const [filterValues, setFilterValues] = useState<Record<string, unknown>>({});
-  const [activeFilter, setActiveFilter] = useState<'all' | 'true' | 'false'>(
-    'all',
-  );
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [requestTotal, setRequestTotal] = useState(0);
-
-  useEffect(() => {
-    if (!serverMode || search === (query.keyword ?? '')) return;
-    const timer = window.setTimeout(() => {
-      onQueryChange({ ...query, page: 1, keyword: search || undefined });
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [onQueryChange, query, search, serverMode]);
-
-  // Request mode search trigger
-  useEffect(() => {
-    if (!isRequestMode) return;
-    const timer = window.setTimeout(() => {
-      actionRef.current?.reload();
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [actionRef, isRequestMode, search, activeFilter]);
-
-  // Syncing state
-  const [syncing, setSyncing] = useState(false);
-
-  // Dialog state
+  const entityName = title.replace(/管理|维护/g, '');
+  const resolvedErrorTitle = errorTitle ?? `${entityName}数据加载失败`;
+  const errorMessage = typeof error === 'string' ? error : error?.message;
+  const serverMode = query !== undefined && onQueryChange !== undefined;
+  const [clientFilters, setClientFilters] = useState(emptyMasterDataFilters);
+  const { search, enabled, filterValues } = clientFilters;
+  const [pagination, setPagination] = useState({ page: 1, pageSize: 10 });
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<T | null>(null);
-  const [form] = Form.useForm();
 
-  // Filter items in clientMode
   const filteredItems = useMemo(() => {
-    if (isRequestMode || serverMode || !items) return items ?? [];
+    if (serverMode || !items) return items ?? [];
     return items.filter((item) => {
+      if (enabled !== undefined && item.enabled !== enabled) return false;
       if (!matchesSearch(search, ...Object.values(item))) return false;
-
-      // 2. Active status filter
-      if (activeFilter === 'true' && !item.enabled) return false;
-      if (activeFilter === 'false' && item.enabled) return false;
-
-      // 3. Custom dynamic filters
-      for (const [key, val] of Object.entries(filterValues)) {
-        if (val !== undefined && val !== 'all' && val !== '') {
-          if (Array.isArray(item[key])) {
-            if (!item[key].includes(val)) return false;
-          } else if (item[key] !== val) {
-            return false;
-          }
-        }
-      }
-
-      return true;
+      return Object.entries(filterValues).every(([key, value]) => {
+        if (value === undefined || value === 'all' || value === '') return true;
+        const field = item[key];
+        return Array.isArray(field) ? field.includes(value) : field === value;
+      });
     });
-  }, [items, search, activeFilter, filterValues, serverMode]);
+  }, [items, search, enabled, filterValues, serverMode]);
+  const { page, pageSize } = serverMode ? query : pagination;
+  const dataSource = useMemo(
+    () =>
+      serverMode
+        ? filteredItems
+        : filteredItems.slice((page - 1) * pageSize, page * pageSize),
+    [serverMode, filteredItems, page, pageSize],
+  );
+  const filteredTotal = serverMode ? (total ?? 0) : filteredItems.length;
 
-  // Client pagination
-  const displayDataSource = useMemo(() => {
-    if (serverMode) return filteredItems;
-    const start = (page - 1) * pageSize;
-    return filteredItems.slice(start, start + pageSize);
-  }, [serverMode, filteredItems, page, pageSize]);
-
-  // Totals for statistics
-  const totalCount =
-    total !== undefined
-      ? total
-      : isRequestMode
-        ? requestTotal
-        : filteredItems.length;
-  const activeCount =
-    activeTotal !== undefined
-      ? activeTotal
-      : filteredItems.filter((i) => i.enabled).length;
-  const disabledCount =
-    disabledTotal !== undefined
-      ? disabledTotal
-      : filteredItems.filter((i) => !i.enabled).length;
-  const filteredTotal = isRequestMode
-    ? (total ?? requestTotal)
-    : serverMode
-      ? (total ?? 0)
-      : filteredItems.length;
-  const currentSearch = search;
-  const currentActiveFilter = serverMode
-    ? query.enabled === undefined
-      ? 'all'
-      : String(query.enabled)
-    : activeFilter;
-  const currentPage = serverMode ? query.page : page;
-  const currentPageSize = serverMode ? query.pageSize : pageSize;
-
-  // Copy code to clipboard
-  const handleCopyCode = async (code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      message.success(`已复制：${code}`);
-    } catch {
-      message.error('复制失败，请手动选择复制');
-    }
-  };
-
-  // Open Create Dialog
-  const handleOpenCreate = () => {
-    setEditingItem(null);
-    form.resetFields();
-    const initialVals: Record<string, unknown> = {};
-    for (const f of formFields) {
-      if (f.initialValue !== undefined) {
-        initialVals[f.name] = f.initialValue;
-      }
-    }
-    form.setFieldsValue(initialVals);
-    setModalOpen(true);
-  };
-
-  // Open Edit Dialog
-  const handleOpenEdit = (record: T) => {
+  const openForm = useCallback((record: T | null) => {
     setEditingItem(record);
-    form.resetFields();
-    form.setFieldsValue({ ...record });
     setModalOpen(true);
-  };
-
-  // Handle Form Submit
-  const handleFormFinish = async (values: TFormValues) => {
-    try {
-      if (editingItem && onUpdate) {
-        if ((await onUpdate(editingItem.id, values)) === false) return false;
-        message.success('更新成功');
-      } else if (onCreate) {
-        if ((await onCreate(values)) === false) return false;
-        message.success('创建成功');
-      }
-      setModalOpen(false);
-      if (isRequestMode) {
-        actionRef.current?.reload();
-      }
-      if (onRefresh) await onRefresh();
-      return true;
-    } catch (err) {
-      message.error((err as { message?: string }).message || '操作失败');
-      return false;
-    }
-  };
-
-  // Handle Sync
-  const handleSyncTrigger = async () => {
-    if (!onSync) return;
-    setSyncing(true);
-    try {
-      await onSync();
-      actionRef.current?.reload();
-    } finally {
-      setSyncing(false);
-    }
-  };
-
+  }, []);
   const handleRefresh = async () => {
-    if (!onRefresh) return;
     try {
-      await onRefresh();
-      actionRef.current?.reload();
+      await onRefresh?.();
     } catch (err) {
-      message.error((err as { message?: string })?.message || '刷新失败');
+      message.error(getErrorMessage(err, '刷新失败'));
     }
   };
-
-  const handleReset = () => {
-    setSearch('');
-    if (serverMode) {
-      onQueryChange({ page: 1, pageSize: query.pageSize });
-    } else {
-      setActiveFilter('all');
-      setFilterValues({});
-      setPage(1);
-      void onRefresh?.();
-    }
-  };
-
-  const handleToggleActive = async (record: T) => {
-    if (!onToggleActive) return false;
-    try {
-      if ((await onToggleActive(record)) === false) return false;
-      if (isRequestMode) {
-        actionRef.current?.reload();
-      }
-    } catch (err) {
-      message.error((err as { message?: string })?.message || '状态切换失败');
-      return false;
-    }
-    return true;
-  };
-
-  // Build Columns
-  const proColumns: ProColumns<T>[] = useMemo(
-    () => [
-      {
-        title: codeLabel,
-        dataIndex: 'code',
-        key: 'code',
-        width: 140,
-        render: (_, record) => {
-          const defaultDom = (
-            <Space size={4}>
-              <Tag
-                style={{
-                  fontFamily: 'monospace',
-                  fontWeight: 600,
-                  color: '#1677ff',
-                  backgroundColor: '#e6f4ff',
-                  borderColor: '#91caff',
-                  margin: 0,
-                  fontSize: 12,
-                  padding: '1px 6px',
-                }}
-              >
-                {record.code}
-              </Tag>
-              <Tooltip title={`复制${codeLabel}`}>
-                <Button
-                  type="text"
-                  size="small"
-                  icon={
-                    <CopyOutlined style={{ fontSize: 11, color: '#8c8c8c' }} />
-                  }
-                  onClick={() => handleCopyCode(record.code)}
-                  style={{ width: 20, height: 20, padding: 0 }}
-                />
-              </Tooltip>
-            </Space>
-          );
-          return renderCode ? renderCode(record, defaultDom) : defaultDom;
-        },
-      },
-      {
-        title: '名称 (中/英文)',
-        dataIndex: 'name',
-        key: 'name',
-        width: nameWidth ?? (extraColumns.length > 0 ? 240 : undefined),
-        render: (_, record) => {
-          const primaryName = record.name || record.nameEn || '-';
-          const secondaryName =
-            record.name && record.nameEn ? record.nameEn : '';
-          return (
-            <div>
-              <div style={{ fontWeight: 600, fontSize: 13, color: '#262626' }}>
-                {primaryName}
-              </div>
-              {secondaryName && (
-                <div
-                  style={{
-                    fontSize: 11,
-                    color: '#8c8c8c',
-                    fontFamily: 'sans-serif',
-                  }}
-                >
-                  {secondaryName}
-                </div>
-              )}
-            </div>
-          );
-        },
-      },
-      ...(extraColumns as ProColumns<T>[]),
-      {
-        title: '状态',
-        dataIndex: 'enabled',
-        key: 'enabled',
-        width: 100,
-        render: (_, record) => {
-          const defaultDom = (
-            <Badge
-              status={record.enabled ? 'success' : 'default'}
-              text={record.enabled ? '启用' : '停用'}
-            />
-          );
-          return renderStatus ? renderStatus(record, defaultDom) : defaultDom;
-        },
-      },
-      ...(showUpdatedAt
-        ? [
-            {
-              title: '更新时间',
-              dataIndex: 'updatedAt',
-              key: 'updatedAt',
-              width: 160,
-              render: (_: unknown, record: T) => (
-                <Text type="secondary" style={{ fontSize: 12 }}>
-                  {formatDate(record.updatedAt)}
-                </Text>
-              ),
-            } as ProColumns<T>,
-          ]
-        : []),
-      {
-        title: '操作',
-        key: 'action',
-        width: 130,
-        align: 'right',
-        fixed: 'right',
-        render: (_, record) => {
-          // B 型基线行对非系统管理禁用编辑：不渲染编辑与停用/启用入口。
-          const canEditRow = !canEditRecord || canEditRecord(record);
-          return (
-            <Space size={6}>
-              {onUpdate && canEditRow && (
-                <Button
-                  type="link"
-                  size="small"
-                  icon={<EditOutlined />}
-                  style={{ padding: 0 }}
-                  onClick={() => handleOpenEdit(record)}
-                >
-                  编辑
-                </Button>
-              )}
-              {onToggleActive && canEditRow && (
-                <AsyncPopconfirm
-                  title={`确定要${record.enabled ? '停用' : '启用'}【${record.name || record.code}】吗？`}
-                  onConfirm={() => handleToggleActive(record)}
-                  okText="确定"
-                  cancelText="取消"
-                >
-                  <Button
-                    type="link"
-                    size="small"
-                    danger={record.enabled}
-                    style={{ padding: 0 }}
-                  >
-                    {record.enabled ? '停用' : '启用'}
-                  </Button>
-                </AsyncPopconfirm>
-              )}
-            </Space>
-          );
-        },
-      },
-    ],
+  const columns = useMemo(
+    () =>
+      buildMasterDataColumns({
+        codeLabel,
+        extraColumns,
+        nameWidth,
+        renderCode,
+        renderStatus,
+        showUpdatedAt,
+        canEditRecord,
+        message,
+        onEdit: onUpdate ? openForm : undefined,
+        onToggleActive,
+      }),
     [
       codeLabel,
       extraColumns,
-      onUpdate,
-      onToggleActive,
-      canEditRecord,
-      showUpdatedAt,
       nameWidth,
       renderCode,
       renderStatus,
+      showUpdatedAt,
+      canEditRecord,
+      message,
+      onUpdate,
+      openForm,
+      onToggleActive,
     ],
   );
-
-  // 统一列设置：表格标识默认由页面标题派生（业务视图级，不含实体 ID）。
   const columnSettings = useColumnSettings<ProColumns<T>>({
     tableKey: columnSettingsKey ?? `master-data:${title}`,
-    columns: proColumns,
+    columns,
     structuralKeys: ['action'],
   });
 
-  // Unified Statistics Items (Custom or Base + Extra)
-  const allStats: MasterDataStatItem[] = useMemo(() => {
-    if (customStats && customStats.length > 0) {
-      return customStats;
-    }
-    const list: MasterDataStatItem[] = [
-      {
-        label: `全部${title.replace(/管理|维护/g, '')}`,
-        value: totalCount,
-        color: '#262626',
-      },
-      {
-        label: '启用中',
-        value: activeCount,
-        color: '#52c41a',
-        prefix: <CheckCircleOutlined style={{ fontSize: 14 }} />,
-      },
-      {
-        label: '已停用',
-        value: disabledCount,
-        color: '#ff4d4f',
-        prefix: <CloseCircleOutlined style={{ fontSize: 14 }} />,
-      },
-    ];
-    if (extraStats && extraStats.length > 0) {
-      list.push(...extraStats);
-    }
-    return list;
-  }, [customStats, title, totalCount, activeCount, disabledCount, extraStats]);
+  if (error && !(hasLoadedData ?? Boolean(items?.length))) {
+    return (
+      <Alert
+        type="error"
+        showIcon
+        title={resolvedErrorTitle}
+        description={errorMessage}
+        action={
+          onRefresh ? (
+            <Button onClick={() => void onRefresh()}>重试</Button>
+          ) : undefined
+        }
+      />
+    );
+  }
 
   return (
     <div style={{ minHeight: '100%' }}>
-      {/* 1. 统计卡：全站统一 StatCardGrid，按卡片数平分铺满一行 */}
-      {showStats && allStats.length > 0 && (
-        <StatCardGrid
-          items={allStats.map((stat, idx) => ({
-            key: stat.label || String(idx),
-            title: stat.label,
-            value: stat.value,
-            prefix: stat.prefix,
-            valueColor: stat.color,
-          }))}
+      {showStats && (
+        <MasterDataStatistics
+          entityName={entityName}
+          items={filteredItems}
+          total={total}
+          activeTotal={activeTotal}
+          disabledTotal={disabledTotal}
+          customStats={customStats}
+          extraStats={extraStats}
         />
       )}
-
-      {/* 2. Unified ProTable Card: Integrated Filters, Actions, and High-Density Table */}
       <Card
         variant="borderless"
         className={`roncin-master-data-template ${className || ''}`}
@@ -519,30 +175,9 @@ export function MasterDataTemplate<
         styles={{ body: { padding: '12px 16px' } }}
       >
         <ResponsiveProTable<T>
-          actionRef={actionRef}
           rowKey="id"
           columns={columnSettings.columns}
-          dataSource={isRequestMode ? undefined : displayDataSource}
-          request={
-            isRequestMode
-              ? async (params, sort, filter) => {
-                  const res = await request({
-                    ...params,
-                    keyword: search || undefined,
-                    enabled:
-                      activeFilter === 'all'
-                        ? undefined
-                        : activeFilter === 'true',
-                    ...sort,
-                    ...filter,
-                  });
-                  if (res.total !== undefined) {
-                    setRequestTotal(res.total);
-                  }
-                  return res;
-                }
-              : undefined
-          }
+          dataSource={dataSource}
           loading={loading}
           cardProps={false}
           tableAlertRender={false}
@@ -550,330 +185,69 @@ export function MasterDataTemplate<
           search={false}
           scroll={{ x: 'max-content' }}
           headerTitle={
-            <Space wrap size={8} align="center">
-              {icon && (
-                <span
-                  style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 6,
-                    backgroundColor: '#e6f4ff',
-                    color: '#1677ff',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: 15,
-                    flexShrink: 0,
-                  }}
-                >
-                  {icon}
-                </span>
-              )}
-              <Tooltip title={subtitle}>
-                <Text
-                  strong
-                  style={{
-                    fontSize: 15,
-                    color: '#1f1f1f',
-                    marginRight: 4,
-                    cursor: subtitle ? 'help' : 'default',
-                  }}
-                >
-                  {title.replace(/管理|维护/g, '')}
-                </Text>
-              </Tooltip>
-              {/* 组织治理说明（A 型只读 / B 型基线+本地）以 ⓘ 悬停显示，不铺横幅。 */}
-              {notice && <HintTip label="维护范围说明" content={notice} />}
-              <Input
-                placeholder={searchPlaceholder}
-                prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-                value={currentSearch}
-                onChange={(e) => {
-                  if (serverMode) {
-                    setSearch(e.target.value);
-                  } else {
-                    setSearch(e.target.value);
-                    setPage(1);
-                  }
-                }}
-                style={{ width: 220 }}
-                allowClear
-              />
-              <Select
-                value={currentActiveFilter}
-                onChange={(val) => {
-                  if (serverMode) {
-                    onQueryChange({
-                      ...query,
-                      page: 1,
-                      enabled: val === 'all' ? undefined : val === 'true',
-                    });
-                  } else {
-                    setActiveFilter(val as 'all' | 'true' | 'false');
-                    setPage(1);
-                  }
-                }}
-                options={[
-                  { label: '全部状态', value: 'all' },
-                  { label: '仅启用', value: 'true' },
-                  { label: '仅停用', value: 'false' },
-                ]}
-                style={{ width: 100 }}
-              />
-              {!serverMode &&
-                filterOptions.map((opt) => (
-                  <Select
-                    key={opt.key}
-                    placeholder={opt.placeholder || opt.label}
-                    value={filterValues[opt.key] ?? 'all'}
-                    onChange={(val) => {
-                      setFilterValues({ ...filterValues, [opt.key]: val });
-                      setPage(1);
-                    }}
-                    options={opt.options}
-                    style={{ width: opt.width || 120 }}
-                    allowClear
-                  />
-                ))}
-              <Button icon={<ReloadOutlined />} onClick={handleReset}>
-                重置
-              </Button>
-            </Space>
+            <MasterDataToolbar
+              title={entityName}
+              subtitle={subtitle}
+              icon={icon}
+              notice={notice}
+              refreshError={
+                error
+                  ? errorMessage || '当前显示上次读取的内容，请重试。'
+                  : undefined
+              }
+              query={query}
+              onQueryChange={onQueryChange}
+              searchPlaceholder={searchPlaceholder}
+              clientFilters={clientFilters}
+              filterOptions={filterOptions}
+              onClientFiltersChange={(next) => {
+                setClientFilters(next);
+                setPagination((previous) => ({ ...previous, page: 1 }));
+              }}
+            />
           }
           toolBarRender={() =>
-            [
-              <Tag
-                key="total"
-                color="blue"
-                style={{
-                  borderRadius: 10,
-                  margin: 0,
-                  padding: '2px 8px',
-                  fontSize: 12,
-                  fontWeight: 500,
-                }}
-              >
-                共 {filteredTotal} 条
-              </Tag>,
-              columnSettings.entry,
-              onSync && (
-                <Button
-                  key="sync"
-                  icon={<CloudSyncOutlined />}
-                  loading={syncing}
-                  onClick={handleSyncTrigger}
-                >
-                  同步官方数据
-                </Button>
-              ),
-              onExport && (
-                <Button
-                  key="export"
-                  icon={<CloudDownloadOutlined />}
-                  onClick={onExport}
-                >
-                  导出数据
-                </Button>
-              ),
-              onCreate && (
-                <Button
-                  key="create"
-                  type="primary"
-                  icon={<PlusOutlined />}
-                  onClick={handleOpenCreate}
-                  style={{ fontWeight: 500 }}
-                >
-                  新增{title.replace(/管理|维护/g, '')}
-                </Button>
-              ),
-            ].filter(Boolean)
+            renderMasterDataToolbarActions({
+              entityName,
+              total: filteredTotal,
+              columnSettingsEntry: columnSettings.entry,
+              onCreate: onCreate ? () => openForm(null) : undefined,
+            })
           }
           options={{
-            reload: () => {
-              if (isRequestMode) {
-                actionRef.current?.reload();
-              } else if (onRefresh) {
-                handleRefresh();
-              }
-            },
+            reload: handleRefresh,
             density: true,
             fullScreen: true,
             setting: false,
           }}
-          pagination={
-            isRequestMode
-              ? {
-                  defaultPageSize: 10,
-                  showSizeChanger: paginationSizeChanger,
-                  pageSizeOptions: ['10', '20', '50', '100'],
-                  showTotal: (t) => `共 ${t} 条`,
-                }
-              : {
-                  current: currentPage,
-                  pageSize: currentPageSize,
-                  total: filteredTotal,
-                  showSizeChanger: paginationSizeChanger,
-                  pageSizeOptions: ['10', '20', '50', '100'],
-                  showTotal: (t) => `共 ${t} 条`,
-                  onChange: (p, ps) => {
-                    if (serverMode) {
-                      onQueryChange({ ...query, page: p, pageSize: ps });
-                    } else {
-                      setPage(p);
-                      setPageSize(ps);
-                    }
-                  },
-                }
-          }
+          pagination={{
+            current: page,
+            pageSize,
+            total: filteredTotal,
+            showSizeChanger: paginationSizeChanger,
+            pageSizeOptions: ['10', '20', '50', '100'],
+            showTotal: (count) => `共 ${count} 条`,
+            onChange: (nextPage, nextPageSize) => {
+              if (serverMode)
+                onQueryChange({
+                  ...query,
+                  page: nextPage,
+                  pageSize: nextPageSize,
+                });
+              else setPagination({ page: nextPage, pageSize: nextPageSize });
+            },
+          }}
         />
       </Card>
-
-      {/* 3. Dynamic Create / Edit Modal Form */}
-      <GuardedModalForm
-        guardIdentity={editingItem?.id}
-        title={
-          editingItem
-            ? `编辑${title.replace(/管理|维护/g, '')} - ${editingItem.code}`
-            : `新增${title.replace(/管理|维护/g, '')}`
-        }
+      <MasterDataFormModal
+        entityName={entityName}
+        fields={formFields}
+        editingItem={editingItem}
         open={modalOpen}
-        form={form}
         onOpenChange={setModalOpen}
-        onFinish={handleFormFinish}
-        modalProps={{
-          destroyOnHidden: true,
-          mask: { closable: false },
-          width: 520,
-        }}
-        layout="vertical"
-        grid
-      >
-        {formFields.map((field) => {
-          const disabled = editingItem ? field.disabledOnEdit : false;
-          const span = field.span || 24;
-
-          if (field.type === 'select') {
-            return (
-              <Col span={span} key={field.name}>
-                <ProFormSearchableSelect
-                  name={field.name}
-                  label={field.label}
-                  options={field.options}
-                  placeholder={field.placeholder || `请选择${field.label}`}
-                  rules={
-                    field.rules ||
-                    (field.required
-                      ? [{ required: true, message: `请选择${field.label}` }]
-                      : undefined)
-                  }
-                  disabled={disabled}
-                  extra={field.extra}
-                />
-              </Col>
-            );
-          }
-
-          if (field.type === 'number') {
-            return (
-              <Col span={span} key={field.name}>
-                <ProFormDigit
-                  name={field.name}
-                  label={field.label}
-                  placeholder={field.placeholder || `请输入${field.label}`}
-                  rules={
-                    field.rules ||
-                    (field.required
-                      ? [{ required: true, message: `请输入${field.label}` }]
-                      : undefined)
-                  }
-                  disabled={disabled}
-                  extra={field.extra}
-                />
-              </Col>
-            );
-          }
-
-          if (field.type === 'textarea') {
-            return (
-              <Col span={span} key={field.name}>
-                <ProFormTextArea
-                  name={field.name}
-                  label={field.label}
-                  placeholder={field.placeholder || `请输入${field.label}`}
-                  rules={
-                    field.rules ||
-                    (field.required
-                      ? [{ required: true, message: `请输入${field.label}` }]
-                      : undefined)
-                  }
-                  fieldProps={{ rows: 3 }}
-                  disabled={disabled}
-                  extra={field.extra}
-                />
-              </Col>
-            );
-          }
-
-          if (field.type === 'checkboxGroup') {
-            return (
-              <Col span={span} key={field.name}>
-                <ProFormCheckbox.Group
-                  name={field.name}
-                  label={field.label}
-                  options={field.options}
-                  rules={
-                    field.rules ||
-                    (field.required
-                      ? [{ required: true, message: `请选择${field.label}` }]
-                      : undefined)
-                  }
-                  disabled={disabled}
-                  extra={field.extra}
-                />
-              </Col>
-            );
-          }
-
-          if (field.type === 'radio') {
-            return (
-              <Col span={span} key={field.name}>
-                <ProFormRadio.Group
-                  name={field.name}
-                  label={field.label}
-                  options={field.options}
-                  rules={
-                    field.rules ||
-                    (field.required
-                      ? [{ required: true, message: `请选择${field.label}` }]
-                      : undefined)
-                  }
-                  disabled={disabled}
-                  extra={field.extra}
-                />
-              </Col>
-            );
-          }
-
-          // Default: Text input
-          return (
-            <Col span={span} key={field.name}>
-              <ProFormText
-                name={field.name}
-                label={field.label}
-                placeholder={field.placeholder || `请输入${field.label}`}
-                rules={
-                  field.rules ||
-                  (field.required
-                    ? [{ required: true, message: `请输入${field.label}` }]
-                    : undefined)
-                }
-                disabled={disabled}
-                extra={field.extra}
-              />
-            </Col>
-          );
-        })}
-      </GuardedModalForm>
+        onCreate={onCreate}
+        onUpdate={onUpdate}
+      />
     </div>
   );
 }

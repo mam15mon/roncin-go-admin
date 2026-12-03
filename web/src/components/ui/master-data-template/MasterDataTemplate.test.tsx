@@ -1,4 +1,6 @@
+import { renderWithApp } from '@root/tests/renderWithApp';
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -51,6 +53,7 @@ describe('MasterDataTemplate (紧凑一体化 ProTable 模板与单行6卡片)',
 
   afterEach(() => {
     cleanup();
+    vi.useRealTimers();
   });
 
   it('正确渲染单行6个指标统计卡片 (span=4 / md=4 lg=4 xl=4)', () => {
@@ -87,13 +90,15 @@ describe('MasterDataTemplate (紧凑一体化 ProTable 模板与单行6卡片)',
     expect(screen.getByText('洛杉矶港')).toBeInTheDocument();
   });
 
-  it('支持在客户端模式下进行关键字过滤', () => {
+  it('客户端模式下关键字过滤和重置只处理已加载数据', () => {
+    const onRefresh = vi.fn();
     render(
       <MasterDataTemplate<TestItem>
         title="海运港口管理"
         items={mockItems}
         formFields={[]}
         searchPlaceholder="搜索代码或名称"
+        onRefresh={onRefresh}
       />,
     );
 
@@ -102,6 +107,10 @@ describe('MasterDataTemplate (紧凑一体化 ProTable 模板与单行6卡片)',
 
     expect(screen.getByText('CNSHG')).toBeInTheDocument();
     expect(screen.queryByText('USLAX')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /重\s*置/ }));
+    expect(input).toHaveValue('');
+    expect(screen.getByText('USLAX')).toBeInTheDocument();
+    expect(onRefresh).not.toHaveBeenCalled();
   });
 
   it('点击新增按钮能正确唤起模态弹窗', () => {
@@ -192,42 +201,173 @@ describe('MasterDataTemplate (紧凑一体化 ProTable 模板与单行6卡片)',
     expect(screen.getAllByText('编辑')).toHaveLength(mockItems.length);
   });
 
-  it('支持 Ant Design Pro 官方 request 模式：自动分页与关键字检索', async () => {
-    const mockRequest = vi.fn(
-      async (_params: {
-        current?: number;
-        pageSize?: number;
-        keyword?: string;
-      }) => {
-        return {
-          data: [
-            {
-              id: 'item-req',
-              code: 'REQ01',
-              name: '请求测试项',
-              enabled: true,
-            },
-          ],
-          success: true,
-          total: 100,
-        };
-      },
+  it('首次加载失败时仅展示错误与重试，重试成功后展示列表', async () => {
+    const onRefresh = vi.fn();
+    const props = {
+      title: '海运港口管理',
+      formFields: [],
+      onRefresh,
+    };
+    const { rerender } = render(
+      <MasterDataTemplate {...props} error={new Error('网关超时')} />,
     );
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('海运港口数据加载失败');
+    expect(alert).toHaveTextContent('网关超时');
+    expect(screen.queryByText('全部海运港口')).not.toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
 
-    render(
-      <MasterDataTemplate<TestItem>
-        title="测试管理"
-        request={mockRequest}
+    fireEvent.click(within(alert).getByRole('button', { name: /重\s*试/ }));
+    expect(onRefresh).toHaveBeenCalledOnce();
+    rerender(<MasterDataTemplate {...props} items={mockItems} />);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('CNSHG')).toBeInTheDocument();
+  });
+
+  it('已有数据刷新失败时保留旧表格和统计，单独提示刷新错误', async () => {
+    const { rerender } = render(
+      <MasterDataTemplate
+        title="海运港口管理"
+        items={mockItems}
+        error="网关超时"
         formFields={[]}
       />,
     );
+    expect(screen.getByText('CNSHG')).toBeInTheDocument();
+    expect(screen.getByText('全部海运港口')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '数据刷新失败' }));
+    expect(await screen.findByText('网关超时')).toBeInTheDocument();
 
-    await waitFor(() => expect(screen.getByText('REQ01')).toBeInTheDocument());
-    expect(mockRequest).toHaveBeenCalledWith(
-      expect.objectContaining({
-        current: 1,
-        pageSize: 10,
-      }),
+    rerender(
+      <MasterDataTemplate
+        title="海运港口管理"
+        items={[]}
+        hasLoadedData
+        error="网关超时"
+        formFields={[]}
+        notice="由系统管理员统一维护与共享"
+      />,
     );
+    expect(screen.getAllByRole('table').length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole('img', { name: '维护范围说明' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: '数据刷新失败' }),
+    ).toBeInTheDocument();
+  });
+
+  it('创建与编辑成功后关闭弹窗，且不重复触发列表刷新', async () => {
+    const onCreate = vi.fn(async () => true).mockResolvedValueOnce(false);
+    const onUpdate = vi.fn(async () => true);
+    const onRefresh = vi.fn();
+    renderWithApp(
+      <MasterDataTemplate
+        title="海运港口管理"
+        items={mockItems}
+        formFields={[
+          {
+            name: 'code',
+            label: '港口代码',
+            required: true,
+            initialValue: 'CNSZX',
+          },
+        ]}
+        onCreate={onCreate}
+        onUpdate={onUpdate}
+        onRefresh={onRefresh}
+      />,
+      { motion: false },
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /新增海运港口/ }));
+    const createInput = await screen.findByPlaceholderText('请输入港口代码');
+    expect(createInput).toHaveValue('CNSZX');
+    await act(async () => fireEvent.click(screen.getByText(/确\s*[定认]/)));
+    expect(onCreate).toHaveBeenCalledExactlyOnceWith({ code: 'CNSZX' });
+    expect(createInput).toBeInTheDocument();
+    expect(onRefresh).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText(/确\s*[定认]/));
+    await waitFor(() => expect(createInput).not.toBeInTheDocument());
+    expect(onCreate).toHaveBeenCalledTimes(2);
+    expect(await screen.findByText('创建成功')).toBeInTheDocument();
+
+    const row = screen.getByText('CNSHG').closest('tr') as HTMLElement;
+    fireEvent.click(within(row).getByText('编辑'));
+    const editInput = await screen.findByPlaceholderText('请输入港口代码');
+    expect(editInput).toHaveValue('CNSHG');
+    fireEvent.change(editInput, { target: { value: 'CNSHA' } });
+    fireEvent.click(screen.getByText(/确\s*[定认]/));
+    await waitFor(() => expect(editInput).not.toBeInTheDocument());
+    expect(onUpdate).toHaveBeenCalledExactlyOnceWith('1', { code: 'CNSHA' });
+    expect(await screen.findByText('更新成功')).toBeInTheDocument();
+    expect(onRefresh).not.toHaveBeenCalled();
+  });
+
+  it('服务端搜索防抖沿用最新筛选条件，外部清空和重置按钮取消待提交关键词', () => {
+    vi.useFakeTimers();
+    const onQueryChange = vi.fn();
+    const latestOnQueryChange = vi.fn();
+    const props = {
+      title: '海运港口管理',
+      items: mockItems,
+      total: 42,
+      formFields: [],
+    };
+    const { rerender } = render(
+      <MasterDataTemplate
+        {...props}
+        query={{ page: 2, pageSize: 10, keyword: '上海' }}
+        onQueryChange={onQueryChange}
+      />,
+    );
+    const search = screen.getByPlaceholderText('输入代码或名称搜索...');
+    expect(search).toHaveValue('上海');
+    fireEvent.change(search, { target: { value: '宁' } });
+    act(() => vi.advanceTimersByTime(150));
+    fireEvent.change(search, { target: { value: '宁波' } });
+    act(() => vi.advanceTimersByTime(150));
+    rerender(
+      <MasterDataTemplate
+        {...props}
+        query={{ page: 3, pageSize: 20, keyword: '上海', enabled: false }}
+        onQueryChange={latestOnQueryChange}
+      />,
+    );
+    expect(latestOnQueryChange).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(150));
+    expect(onQueryChange).not.toHaveBeenCalled();
+    expect(latestOnQueryChange).toHaveBeenCalledExactlyOnceWith({
+      page: 1,
+      pageSize: 20,
+      keyword: '宁波',
+      enabled: false,
+    });
+    // 搜索交由服务端处理，本页记录不在模板中二次过滤。
+    expect(screen.getByText('CNSHG')).toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: '北仑' } });
+    rerender(
+      <MasterDataTemplate
+        {...props}
+        query={{ page: 1, pageSize: 20 }}
+        onQueryChange={latestOnQueryChange}
+      />,
+    );
+    expect(search).toHaveValue('');
+    act(() => vi.advanceTimersByTime(300));
+    expect(latestOnQueryChange).toHaveBeenCalledTimes(1);
+
+    fireEvent.change(search, { target: { value: '北仑' } });
+    fireEvent.click(screen.getByRole('button', { name: /重\s*置/ }));
+    expect(search).toHaveValue('');
+    act(() => vi.advanceTimersByTime(300));
+    expect(latestOnQueryChange).toHaveBeenCalledTimes(2);
+    expect(latestOnQueryChange).toHaveBeenLastCalledWith({
+      page: 1,
+      pageSize: 20,
+    });
   });
 });

@@ -1,4 +1,3 @@
-import type { ActionType } from '@ant-design/pro-components';
 import type { FormRule } from 'antd';
 import type { ReactNode } from 'react';
 
@@ -65,15 +64,11 @@ export interface MasterDataTemplateProps<
 
   // Data & State
   items?: T[];
-  request?: (params: {
-    pageSize?: number;
-    current?: number;
-    keyword?: string;
-    enabled?: boolean;
-    [key: string]: unknown;
-  }) => Promise<{ data?: T[]; success?: boolean; total?: number }>;
-  actionRef?: React.MutableRefObject<ActionType | undefined>;
   loading?: boolean;
+  error?: Error | string | null;
+  errorTitle?: string;
+  /** 区分加载失败与已成功加载（包括空列表）后的刷新失败。 */
+  hasLoadedData?: boolean;
   total?: number;
   activeTotal?: number;
   disabledTotal?: number;
@@ -105,8 +100,6 @@ export interface MasterDataTemplateProps<
   onCreate?: (values: TFormValues) => Promise<unknown>;
   onUpdate?: (id: string, values: TFormValues) => Promise<unknown>;
   onToggleActive?: (record: T) => Promise<unknown> | undefined;
-  onSync?: () => Promise<void> | void;
-  onExport?: () => void;
 
   /** 统一列设置表格标识（业务视图级）；缺省由页面标题派生。 */
   columnSettingsKey?: string;

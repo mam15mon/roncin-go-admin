@@ -9,17 +9,10 @@ import { ensureListResponse, isWriteResponse, unwrapPage } from '@/utils/api';
 import { getErrorMessage } from '@/utils/errorMessage';
 import type { BaseMasterDataItem, MasterDataListQuery } from './types';
 
-/**
- * TFormValues 默认保留 any 的权衡：主数据面板的表单存在「表单选填但服务端
- * 契约标记必填」的存量缺口（如机场 cityNameZh、港口 nameZh），收紧为
- * Record<string, unknown> 会在这些提交点暴露契约不一致，需先对齐契约才能收紧；
- * 需要强类型的调用方可显式传入 TFormValues。
- */
 export interface UseMasterDataCrudOptions<
   TItem extends BaseMasterDataItem,
   TApiItem = unknown,
-  // biome-ignore lint/suspicious/noExplicitAny: 表单选填与服务端必填契约存在存量缺口，见上方注释
-  TFormValues = any,
+  TFormValues = Record<string, unknown>,
 > {
   entityName: string;
   fetchList: (
@@ -29,9 +22,10 @@ export interface UseMasterDataCrudOptions<
   createItem: (
     values: TFormValues,
   ) => Promise<{ data?: TApiItem; success?: boolean } | undefined>;
+  /** 编辑传入表单值，启停传入原记录。 */
   updateItem: (
     id: string,
-    values: TFormValues,
+    values: TFormValues | TItem,
     enabled: boolean,
     currentRecord: TItem,
   ) => Promise<{ data?: TApiItem; success?: boolean } | undefined>;
@@ -75,25 +69,21 @@ interface UpdateMutationVariables<TItem, TFormValues> {
 export function useMasterDataCrud<
   TItem extends BaseMasterDataItem,
   TApiItem = unknown,
-  // biome-ignore lint/suspicious/noExplicitAny: 表单选填与服务端必填契约存在存量缺口，见上方注释
-  TFormValues = any,
+  TFormValues = Record<string, unknown>,
 >({
   entityName,
   fetchList,
   mapItem,
   createItem,
   updateItem,
-}: UseMasterDataCrudOptions<TItem, TApiItem>) {
+}: UseMasterDataCrudOptions<TItem, TApiItem, TFormValues>) {
   const queryClient = useQueryClient();
   const [query, setQuery] = useState<MasterDataListQuery>({
     page: 1,
     pageSize: 10,
   });
 
-  // 列表 query：翻页/搜索期间保留旧内容（keepPreviousData），错误文案按
-  // 动态文案惯例在 queryFn 内包装 Error（服务端明细透出，兜底
-  // 「XX主数据加载失败」），由全局 onError 展示，与原 reload catch 的
-  // message.error 一致。
+  // 翻页或搜索期间保留旧内容，列表错误交给页面展示并保留服务端明细。
   const listQuery = useQuery({
     queryKey: ['master-data', entityName, query],
     queryFn: async (): Promise<MasterDataPage<TItem>> => {
@@ -113,6 +103,7 @@ export function useMasterDataCrud<
       }
     },
     placeholderData: keepPreviousData,
+    meta: { silent: true },
   });
 
   // 启停统计 query：保持原 reloadStats 的 Promise.all 形态（enabled
@@ -145,8 +136,7 @@ export function useMasterDataCrud<
   });
 
   // 写操作成功后按域前缀失效：列表与统计一起重查（原 reload + reloadStats）。
-  // invalidateQueries 的重查失败不会拒绝本 promise（错误进 query 状态并由
-  // 全局 onError 提示），与原 reload 内部 catch 吞掉刷新失败保持一致。
+  // 重查失败留在各自的 query 状态里，已成功的写入仍返回成功。
   const invalidateMasterData = useCallback(
     () =>
       queryClient.invalidateQueries({ queryKey: ['master-data', entityName] }),
@@ -258,6 +248,9 @@ export function useMasterDataCrud<
     setData,
     // isFetching 覆盖首次加载与重查，与原 loading（reload 前后置位）一致。
     loading: listQuery.isFetching,
+    isError: listQuery.isError,
+    error: listQuery.error,
+    hasData: listQuery.data !== undefined,
     total: listQuery.data?.total ?? 0,
     activeTotal: statsQuery.data?.activeTotal ?? 0,
     disabledTotal: statsQuery.data?.disabledTotal ?? 0,

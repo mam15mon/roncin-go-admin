@@ -2,7 +2,7 @@ import { createTestQueryClient } from '@root/tests/queryClientTestUtils';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { useMasterDataCrud } from './useMasterDataCrud';
 
 type Item = {
@@ -39,6 +39,8 @@ function createHookWrapper() {
 
 describe('useMasterDataCrud', () => {
   it('写入消费失败、失败信封或缺ID时返回失败且不失效列表，完整实体才刷新', async () => {
+    type FormValues = { displayName: string };
+    const values = { displayName: '宁波港' };
     const fetchList = vi.fn(async () => ({ data: [item1], total: 1 }));
     const createItem = vi.fn();
     const updateItem = vi.fn();
@@ -46,7 +48,7 @@ describe('useMasterDataCrud', () => {
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
     const { result } = renderHook(
       () =>
-        useMasterDataCrud<Item, Item>({
+        useMasterDataCrud<Item, Item, FormValues>({
           entityName: '港口',
           fetchList,
           createItem,
@@ -55,6 +57,12 @@ describe('useMasterDataCrud', () => {
         }),
       { wrapper },
     );
+    expectTypeOf(result.current.handleCreate)
+      .parameter(0)
+      .toEqualTypeOf<FormValues>();
+    expectTypeOf(result.current.handleUpdate)
+      .parameter(1)
+      .toEqualTypeOf<FormValues>();
     await waitFor(() => expect(result.current.data).toEqual([item1]));
     for (const response of [
       undefined,
@@ -64,16 +72,18 @@ describe('useMasterDataCrud', () => {
       createItem.mockResolvedValueOnce(response);
       updateItem.mockResolvedValueOnce(response);
       await act(async () => {
-        expect(await result.current.handleCreate({})).toBe(false);
-        expect(await result.current.handleUpdate('item-1', {})).toBe(false);
+        expect(await result.current.handleCreate(values)).toBe(false);
+        expect(await result.current.handleUpdate('item-1', values)).toBe(false);
       });
       expect(invalidate).not.toHaveBeenCalled();
       expect(result.current.data).toEqual([item1]);
     }
     createItem.mockResolvedValueOnce({ success: true, data: item2 });
     await act(async () =>
-      expect(await result.current.handleCreate({})).toBe(true),
+      expect(await result.current.handleCreate(values)).toBe(true),
     );
+    expect(createItem).toHaveBeenLastCalledWith(values);
+    expect(updateItem).toHaveBeenLastCalledWith('item-1', values, true, item1);
     expect(invalidate).toHaveBeenCalledOnce();
   });
 
@@ -106,6 +116,9 @@ describe('useMasterDataCrud', () => {
 
     await waitFor(() => expect(result.current.data[0]?.code).toBe('CNSHG'));
     expect(result.current.total).toBe(250);
+    expect(result.current.hasData).toBe(true);
+    expect(result.current.isError).toBe(false);
+    expect(result.current.error).toBeNull();
     expect(result.current.activeTotal).toBe(180);
     expect(result.current.disabledTotal).toBe(70);
 
@@ -216,14 +229,16 @@ describe('useMasterDataCrud', () => {
       { wrapper },
     );
 
-    // 动态文案包装惯例：服务端明细透出到 query 状态（全局 onError 消费）
-    await waitFor(() => {
-      const hasListError = queryClient
-        .getQueryCache()
-        .findAll({ queryKey: ['master-data', '港口'] })
-        .some((query) => query.state.error?.message === '网关超时');
-      expect(hasListError).toBe(true);
-    });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.error).toBeInstanceOf(Error);
+    expect(result.current.error?.message).toBe('网关超时');
+    expect(result.current.hasData).toBe(false);
+    expect(
+      queryClient.getQueryCache().find({
+        queryKey: ['master-data', '港口', { page: 1, pageSize: 10 }],
+        exact: true,
+      })?.meta,
+    ).toEqual({ silent: true });
     // 失败后列表保持空数据、loading 归零（原 catch 后不再 setData）
     expect(result.current.data).toEqual([]);
     expect(result.current.loading).toBe(false);
