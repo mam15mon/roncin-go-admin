@@ -1,5 +1,6 @@
 // layer-check 按 .trellis/spec/server/backend/directory-structure.md 的分层规则
-// 检查 server/internal 各层的 import 边界；只读源码，不执行产品代码。
+// 检查 server/internal 各层的 import 边界和数据层的事务客户端访问。
+// 只读源码，不执行产品代码。
 // 违规或解析失败输出明细并退出非 0，零违规退出 0。
 package main
 
@@ -8,7 +9,9 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"go/types"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -119,10 +122,12 @@ func packageDir(serverRoot, module, importPath string) string {
 }
 
 type checker struct {
-	serverRoot string
-	module     string
-	fset       *token.FileSet
-	pkgNames   map[string]string
+	serverRoot      string
+	module          string
+	fset            *token.FileSet
+	pkgNames        map[string]string
+	dataFiles       []*ast.File
+	dataDBSelectors []*ast.SelectorExpr
 }
 
 func (c *checker) checkFile(rel string, src []byte) ([]Violation, int, error) {
@@ -131,9 +136,17 @@ func (c *checker) checkFile(rel string, src []byte) ([]Violation, int, error) {
 		return []Violation{{Path: rel, Rule: "未登记层级",
 			Detail: "internal 下新增顶层包必须先在 layer-check 规则表登记层级与允许依赖"}}, 0, nil
 	}
-	file, err := parser.ParseFile(c.fset, rel, src, 0)
+	isDataPackage := path.Dir(rel) == "internal/data"
+	var mode parser.Mode
+	if isDataPackage {
+		mode = parser.ParseComments // ast.IsGenerated 需要文件注释。
+	}
+	file, err := parser.ParseFile(c.fset, rel, src, mode)
 	if err != nil {
 		return nil, 0, fmt.Errorf("解析失败: %w", err)
+	}
+	if isDataPackage && file.Name.Name == "data" {
+		c.collectDataDBSelectors(rel, file)
 	}
 	var violations []Violation
 	apiLocals := map[string]string{} // 本文件内 api 包标识符 -> import 路径
@@ -180,6 +193,48 @@ func (c *checker) checkFile(rel string, src []byte) ([]Violation, int, error) {
 		})
 	}
 	return violations, importCount, nil
+}
+
+func (c *checker) collectDataDBSelectors(rel string, file *ast.File) {
+	c.dataFiles = append(c.dataFiles, file)
+	if rel == "internal/data/data.go" || rel == "internal/data/transaction.go" || ast.IsGenerated(file) {
+		return
+	}
+	ast.Inspect(file, func(node ast.Node) bool {
+		if selector, ok := node.(*ast.SelectorExpr); ok && selector.Sel.Name == "db" {
+			c.dataDBSelectors = append(c.dataDBSelectors, selector)
+		}
+		return true
+	})
+}
+
+func (c *checker) checkDataDBAccess() []Violation {
+	if len(c.dataDBSelectors) == 0 {
+		return nil
+	}
+	// 只解析 data 包内的字段绑定。允许依赖包未加载，以便继续分析本包声明。
+	info := &types.Info{Selections: map[*ast.SelectorExpr]*types.Selection{}}
+	config := types.Config{Error: func(error) {}}
+	pkg, _ := config.Check(c.module+"/internal/data", c.fset, c.dataFiles, info)
+	dataType, ok := pkg.Scope().Lookup("Data").(*types.TypeName)
+	if !ok {
+		return nil
+	}
+	obj, index, _ := types.LookupFieldOrMethod(dataType.Type(), false, pkg, "db")
+	field, ok := obj.(*types.Var)
+	if !ok || len(index) != 1 {
+		return nil
+	}
+	var violations []Violation
+	for _, selector := range c.dataDBSelectors {
+		if selection := info.Selections[selector]; selection != nil && selection.Obj() == field {
+			pos := c.fset.PositionFor(selector.Sel.Pos(), false)
+			violations = append(violations, Violation{Path: pos.Filename, Line: pos.Line,
+				Rule:   "internal/data 绕过事务客户端",
+				Detail: types.ExprString(selector) + " 直接访问 Data.db；请通过 client(ctx) 获取 Ent 客户端，开启事务请使用 WithTx。"})
+		}
+	}
+	return violations
 }
 
 func (c *checker) localName(spec *ast.ImportSpec) string {
@@ -245,6 +300,7 @@ func CheckServer(serverRoot string) ([]Violation, Stats, error) {
 		stats.Files++
 		stats.Imports += imports
 	}
+	violations = append(violations, c.checkDataDBAccess()...)
 	sort.Slice(violations, func(i, j int) bool {
 		if violations[i].Path != violations[j].Path {
 			return violations[i].Path < violations[j].Path
