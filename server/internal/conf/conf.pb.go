@@ -219,6 +219,7 @@ type Server struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Http          *Server_HTTP           `protobuf:"bytes,1,opt,name=http,proto3" json:"http,omitempty"`
 	Grpc          *Server_GRPC           `protobuf:"bytes,2,opt,name=grpc,proto3" json:"grpc,omitempty"`
+	Metrics       *Server_Metrics        `protobuf:"bytes,3,opt,name=metrics,proto3" json:"metrics,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -263,6 +264,13 @@ func (x *Server) GetHttp() *Server_HTTP {
 func (x *Server) GetGrpc() *Server_GRPC {
 	if x != nil {
 		return x.Grpc
+	}
+	return nil
+}
+
+func (x *Server) GetMetrics() *Server_Metrics {
+	if x != nil {
+		return x.Metrics
 	}
 	return nil
 }
@@ -508,6 +516,58 @@ func (x *Server_GRPC) GetTimeout() *durationpb.Duration {
 	return nil
 }
 
+type Server_Metrics struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Network       string                 `protobuf:"bytes,1,opt,name=network,proto3" json:"network,omitempty"`
+	Addr          string                 `protobuf:"bytes,2,opt,name=addr,proto3" json:"addr,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Server_Metrics) Reset() {
+	*x = Server_Metrics{}
+	mi := &file_conf_v1_conf_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Server_Metrics) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Server_Metrics) ProtoMessage() {}
+
+func (x *Server_Metrics) ProtoReflect() protoreflect.Message {
+	mi := &file_conf_v1_conf_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Server_Metrics.ProtoReflect.Descriptor instead.
+func (*Server_Metrics) Descriptor() ([]byte, []int) {
+	return file_conf_v1_conf_proto_rawDescGZIP(), []int{3, 2}
+}
+
+func (x *Server_Metrics) GetNetwork() string {
+	if x != nil {
+		return x.Network
+	}
+	return ""
+}
+
+func (x *Server_Metrics) GetAddr() string {
+	if x != nil {
+		return x.Addr
+	}
+	return ""
+}
+
 type Data_Database struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The platform database dialect. Roncin requires "postgres".
@@ -528,7 +588,7 @@ type Data_Database struct {
 
 func (x *Data_Database) Reset() {
 	*x = Data_Database{}
-	mi := &file_conf_v1_conf_proto_msgTypes[8]
+	mi := &file_conf_v1_conf_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -540,7 +600,7 @@ func (x *Data_Database) String() string {
 func (*Data_Database) ProtoMessage() {}
 
 func (x *Data_Database) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_v1_conf_proto_msgTypes[8]
+	mi := &file_conf_v1_conf_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -620,7 +680,7 @@ type Data_OSS struct {
 
 func (x *Data_OSS) Reset() {
 	*x = Data_OSS{}
-	mi := &file_conf_v1_conf_proto_msgTypes[9]
+	mi := &file_conf_v1_conf_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -632,7 +692,7 @@ func (x *Data_OSS) String() string {
 func (*Data_OSS) ProtoMessage() {}
 
 func (x *Data_OSS) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_v1_conf_proto_msgTypes[9]
+	mi := &file_conf_v1_conf_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -702,7 +762,7 @@ type Security_Session struct {
 
 func (x *Security_Session) Reset() {
 	*x = Security_Session{}
-	mi := &file_conf_v1_conf_proto_msgTypes[10]
+	mi := &file_conf_v1_conf_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -714,7 +774,7 @@ func (x *Security_Session) String() string {
 func (*Security_Session) ProtoMessage() {}
 
 func (x *Security_Session) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_v1_conf_proto_msgTypes[10]
+	mi := &file_conf_v1_conf_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -774,7 +834,7 @@ type Security_DingTalk struct {
 
 func (x *Security_DingTalk) Reset() {
 	*x = Security_DingTalk{}
-	mi := &file_conf_v1_conf_proto_msgTypes[11]
+	mi := &file_conf_v1_conf_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -786,7 +846,7 @@ func (x *Security_DingTalk) String() string {
 func (*Security_DingTalk) ProtoMessage() {}
 
 func (x *Security_DingTalk) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_v1_conf_proto_msgTypes[11]
+	mi := &file_conf_v1_conf_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -870,7 +930,7 @@ type Security_Passkey struct {
 
 func (x *Security_Passkey) Reset() {
 	*x = Security_Passkey{}
-	mi := &file_conf_v1_conf_proto_msgTypes[12]
+	mi := &file_conf_v1_conf_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -882,7 +942,7 @@ func (x *Security_Passkey) String() string {
 func (*Security_Passkey) ProtoMessage() {}
 
 func (x *Security_Passkey) ProtoReflect() protoreflect.Message {
-	mi := &file_conf_v1_conf_proto_msgTypes[12]
+	mi := &file_conf_v1_conf_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -943,10 +1003,11 @@ const file_conf_v1_conf_proto_rawDesc = "" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x1a\n" +
 	"\bendpoint\x18\x02 \x01(\tR\bendpoint\x12\x1a\n" +
 	"\binsecure\x18\x03 \x01(\bR\binsecure\x12!\n" +
-	"\fsample_ratio\x18\x04 \x01(\x01R\vsampleRatio\"\xdc\x02\n" +
+	"\fsample_ratio\x18\x04 \x01(\x01R\vsampleRatio\"\xc8\x03\n" +
 	"\x06Server\x12(\n" +
 	"\x04http\x18\x01 \x01(\v2\x14.conf.v1.Server.HTTPR\x04http\x12(\n" +
-	"\x04grpc\x18\x02 \x01(\v2\x14.conf.v1.Server.GRPCR\x04grpc\x1a\x92\x01\n" +
+	"\x04grpc\x18\x02 \x01(\v2\x14.conf.v1.Server.GRPCR\x04grpc\x121\n" +
+	"\ametrics\x18\x03 \x01(\v2\x17.conf.v1.Server.MetricsR\ametrics\x1a\x92\x01\n" +
 	"\x04HTTP\x12\x18\n" +
 	"\anetwork\x18\x01 \x01(\tR\anetwork\x12\x12\n" +
 	"\x04addr\x18\x02 \x01(\tR\x04addr\x123\n" +
@@ -955,7 +1016,10 @@ const file_conf_v1_conf_proto_rawDesc = "" +
 	"\x04GRPC\x12\x18\n" +
 	"\anetwork\x18\x01 \x01(\tR\anetwork\x12\x12\n" +
 	"\x04addr\x18\x02 \x01(\tR\x04addr\x123\n" +
-	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\"\xf7\x04\n" +
+	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\x1a7\n" +
+	"\aMetrics\x12\x18\n" +
+	"\anetwork\x18\x01 \x01(\tR\anetwork\x12\x12\n" +
+	"\x04addr\x18\x02 \x01(\tR\x04addr\"\xf7\x04\n" +
 	"\x04Data\x122\n" +
 	"\bdatabase\x18\x01 \x01(\v2\x16.conf.v1.Data.DatabaseR\bdatabase\x12#\n" +
 	"\x03oss\x18\x05 \x01(\v2\x11.conf.v1.Data.OSSR\x03oss\x1a\xaa\x02\n" +
@@ -1014,7 +1078,7 @@ func file_conf_v1_conf_proto_rawDescGZIP() []byte {
 	return file_conf_v1_conf_proto_rawDescData
 }
 
-var file_conf_v1_conf_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_conf_v1_conf_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_conf_v1_conf_proto_goTypes = []any{
 	(*Bootstrap)(nil),           // 0: conf.v1.Bootstrap
 	(*Logging)(nil),             // 1: conf.v1.Logging
@@ -1024,12 +1088,13 @@ var file_conf_v1_conf_proto_goTypes = []any{
 	(*Security)(nil),            // 5: conf.v1.Security
 	(*Server_HTTP)(nil),         // 6: conf.v1.Server.HTTP
 	(*Server_GRPC)(nil),         // 7: conf.v1.Server.GRPC
-	(*Data_Database)(nil),       // 8: conf.v1.Data.Database
-	(*Data_OSS)(nil),            // 9: conf.v1.Data.OSS
-	(*Security_Session)(nil),    // 10: conf.v1.Security.Session
-	(*Security_DingTalk)(nil),   // 11: conf.v1.Security.DingTalk
-	(*Security_Passkey)(nil),    // 12: conf.v1.Security.Passkey
-	(*durationpb.Duration)(nil), // 13: google.protobuf.Duration
+	(*Server_Metrics)(nil),      // 8: conf.v1.Server.Metrics
+	(*Data_Database)(nil),       // 9: conf.v1.Data.Database
+	(*Data_OSS)(nil),            // 10: conf.v1.Data.OSS
+	(*Security_Session)(nil),    // 11: conf.v1.Security.Session
+	(*Security_DingTalk)(nil),   // 12: conf.v1.Security.DingTalk
+	(*Security_Passkey)(nil),    // 13: conf.v1.Security.Passkey
+	(*durationpb.Duration)(nil), // 14: google.protobuf.Duration
 }
 var file_conf_v1_conf_proto_depIdxs = []int32{
 	3,  // 0: conf.v1.Bootstrap.server:type_name -> conf.v1.Server
@@ -1039,20 +1104,21 @@ var file_conf_v1_conf_proto_depIdxs = []int32{
 	1,  // 4: conf.v1.Bootstrap.logging:type_name -> conf.v1.Logging
 	6,  // 5: conf.v1.Server.http:type_name -> conf.v1.Server.HTTP
 	7,  // 6: conf.v1.Server.grpc:type_name -> conf.v1.Server.GRPC
-	8,  // 7: conf.v1.Data.database:type_name -> conf.v1.Data.Database
-	9,  // 8: conf.v1.Data.oss:type_name -> conf.v1.Data.OSS
-	10, // 9: conf.v1.Security.session:type_name -> conf.v1.Security.Session
-	11, // 10: conf.v1.Security.dingtalk:type_name -> conf.v1.Security.DingTalk
-	12, // 11: conf.v1.Security.passkey:type_name -> conf.v1.Security.Passkey
-	13, // 12: conf.v1.Server.HTTP.timeout:type_name -> google.protobuf.Duration
-	13, // 13: conf.v1.Server.GRPC.timeout:type_name -> google.protobuf.Duration
-	13, // 14: conf.v1.Data.Database.connection_max_lifetime:type_name -> google.protobuf.Duration
-	13, // 15: conf.v1.Security.Session.ttl:type_name -> google.protobuf.Duration
-	16, // [16:16] is the sub-list for method output_type
-	16, // [16:16] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	8,  // 7: conf.v1.Server.metrics:type_name -> conf.v1.Server.Metrics
+	9,  // 8: conf.v1.Data.database:type_name -> conf.v1.Data.Database
+	10, // 9: conf.v1.Data.oss:type_name -> conf.v1.Data.OSS
+	11, // 10: conf.v1.Security.session:type_name -> conf.v1.Security.Session
+	12, // 11: conf.v1.Security.dingtalk:type_name -> conf.v1.Security.DingTalk
+	13, // 12: conf.v1.Security.passkey:type_name -> conf.v1.Security.Passkey
+	14, // 13: conf.v1.Server.HTTP.timeout:type_name -> google.protobuf.Duration
+	14, // 14: conf.v1.Server.GRPC.timeout:type_name -> google.protobuf.Duration
+	14, // 15: conf.v1.Data.Database.connection_max_lifetime:type_name -> google.protobuf.Duration
+	14, // 16: conf.v1.Security.Session.ttl:type_name -> google.protobuf.Duration
+	17, // [17:17] is the sub-list for method output_type
+	17, // [17:17] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_conf_v1_conf_proto_init() }
@@ -1066,7 +1132,7 @@ func file_conf_v1_conf_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_conf_v1_conf_proto_rawDesc), len(file_conf_v1_conf_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

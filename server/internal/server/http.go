@@ -5,7 +5,6 @@ import (
 
 	"github.com/go-kratos/kratos/contrib/otel/v3/tracing"
 	"github.com/go-kratos/kratos/v3/transport/http"
-	"github.com/prometheus/client_golang/prometheus/promhttp"
 	adminv1 "github.com/roncin/roncin-go-admin/server/api/admin/v1"
 	authv1 "github.com/roncin/roncin-go-admin/server/api/auth/v1"
 	enterpriseresourcev1 "github.com/roncin/roncin-go-admin/server/api/enterprise_resource/v1"
@@ -75,7 +74,6 @@ func NewHTTPServer(c *conf.Server, clientIPResolver requestmeta.ClientIPResolver
 	workbenchv1.RegisterWorkbenchServiceHTTPServer(srv, workbench)
 	registerDingTalkApprovalCallback(srv, approvalUsecase, logger)
 	registerHealthHandlers(srv, readiness)
-	srv.Handle("/metrics", promhttp.Handler())
 	srv.HandlePrefix("/", webassets.Handler(auth.DingTalkLoginBootstrap))
 	return srv
 }

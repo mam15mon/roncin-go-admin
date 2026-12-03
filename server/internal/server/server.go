@@ -5,4 +5,4 @@ import (
 )
 
 // ProviderSet is server providers.
-var ProviderSet = wire.NewSet(NewSessionPolicy, NewGRPCServer, NewHTTPServer, NewNotificationWorker, NewExchangeRateReminderWorker, NewDingTalkApprovalWorker, NewObjectDeletionWorker, NewDingTalkDirectoryWorker)
+var ProviderSet = wire.NewSet(NewSessionPolicy, NewGRPCServer, NewHTTPServer, NewMetricsServer, NewNotificationWorker, NewExchangeRateReminderWorker, NewDingTalkApprovalWorker, NewObjectDeletionWorker, NewDingTalkDirectoryWorker)

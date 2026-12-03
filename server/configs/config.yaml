@@ -5,6 +5,8 @@ server:
   grpc:
     addr: 0.0.0.0:9000
     timeout: 1s
+  metrics:
+    addr: ${METRICS_ADDR:127.0.0.1:9100}
 logging:
   level: ${LOG_LEVEL:debug}
 data:

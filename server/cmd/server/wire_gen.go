@@ -194,6 +194,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, security *conf.Securi
 	}
 	dingTalkApprovalUsecase := biz.NewDingTalkApprovalUsecase(backgroundTaskUsecase, dingTalkApprovalRepo, dingTalkApprovalGateway, dingTalkApprovalCallbackCodec)
 	httpServer := server.NewHTTPServer(confServer, clientIPResolver, enterpriseResourceService, authService, passkeyService, partnerService, adminService, masterDataService, airExportService, airWeightService, orderService, orderLockService, orderAttachmentService, orderPersonnelService, backgroundTaskService, orderContainerService, orderCargoItemService, orderShippingDocumentService, seaDocumentService, seaSharedContainerService, seaOrderChangeService, orderAbnormalCaseService, orderReleasePodService, exchangeRateService, feeCatalogService, orderFeeService, settlementService, financeReportService, workbenchService, authUsecase, orderUsecase, partnerUsecase, airExportUsecase, dingTalkApprovalUsecase, sessionPolicy, dataData, logger)
+	metricsServer := server.NewMetricsServer(confServer, logger)
 	notificationRepo := data.NewNotificationRepo(dataData)
 	notificationUsecase := biz.NewNotificationUsecase(backgroundTaskUsecase, notificationRepo, dingTalkIdentityProvider)
 	backgroundTaskScheduler := data.NewBackgroundTaskScheduler(dataData, logger)
@@ -207,7 +208,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, security *conf.Securi
 	exchangeRateReminderUsecase := biz.NewExchangeRateReminderUsecase(exchangeRateReminderRepo)
 	exchangeRateReminderWorker := server.NewExchangeRateReminderWorker(exchangeRateReminderUsecase, logger)
 	dingTalkDirectoryWorker := server.NewDingTalkDirectoryWorker(dingTalkDirectoryUsecase, logger, backgroundTaskScheduler)
-	app := newApp(logger, grpcServer, httpServer, notificationWorker, dingTalkApprovalWorker, objectDeletionWorker, exchangeRateReminderWorker, dingTalkDirectoryWorker, backgroundTaskScheduler)
+	app := newApp(logger, grpcServer, httpServer, metricsServer, notificationWorker, dingTalkApprovalWorker, objectDeletionWorker, exchangeRateReminderWorker, dingTalkDirectoryWorker, backgroundTaskScheduler)
 	return app, func() {
 		cleanup()
 	}, nil

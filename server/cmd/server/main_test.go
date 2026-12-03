@@ -120,6 +120,40 @@ func TestDevelopmentConfigSupportsExternalIdentityLogin(t *testing.T) {
 	}
 }
 
+func TestDevelopmentConfigResolvesMetricsAddress(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		env  string
+		set  bool
+		want string
+	}{
+		{name: "默认回环地址", want: "127.0.0.1:9100"},
+		{name: "自定义地址", env: "127.0.0.1:9200", set: true, want: "127.0.0.1:9200"},
+		{name: "显式留空", set: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("DATABASE_SOURCE", "postgres://example.invalid/roncin")
+			if tt.set {
+				t.Setenv("METRICS_ADDR", tt.env)
+			} else {
+				unsetEnv(t, "METRICS_ADDR")
+			}
+			c := newRuntimeConfig("../../configs/config.yaml")
+			t.Cleanup(func() { _ = c.Close() })
+			if err := c.Load(); err != nil {
+				t.Fatalf("加载开发配置失败: %v", err)
+			}
+			var bootstrap conf.Bootstrap
+			if err := c.Scan(&bootstrap); err != nil {
+				t.Fatalf("解析开发配置失败: %v", err)
+			}
+			if got := bootstrap.GetServer().GetMetrics().GetAddr(); got != tt.want {
+				t.Fatalf("指标地址 = %q，期望 %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestParseLogLevel(t *testing.T) {
 	tests := []struct {
 		value string
