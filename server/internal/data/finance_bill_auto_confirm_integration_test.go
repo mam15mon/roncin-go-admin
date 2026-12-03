@@ -3,18 +3,11 @@ package data
 import (
 	"context"
 	"errors"
-	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
-
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
-	auditlogent "github.com/roncin/roncin-go-admin/server/internal/data/ent/auditlog"
-	financebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/financebill"
-	"github.com/roncin/roncin-go-admin/server/internal/platform/migration"
 )
 
 // TestFinanceBillCreationPostgres 验证账单创建人和对冲后的账单字段保护。
@@ -85,145 +78,4 @@ func TestFinanceBillCreationPostgres(t *testing.T) {
 		}
 	})
 
-}
-
-const financeBillAutoConfirmMigration = "20261114100000"
-
-// TestFinanceBillAutoConfirmMigrationPostgres 在正式迁移前态构造草稿账单，验证迁移把草稿转为已确认，
-// 确认人按批次创建人或最早成功建账审计回填、确认时间取创建时间；非草稿账单保持不变，重复执行不再写入。
-func TestFinanceBillAutoConfirmMigrationPostgres(t *testing.T) {
-	data, cleanup := getIntegrationDataBeforeMigration(t, financeBillAutoConfirmMigration)
-	t.Cleanup(cleanup)
-	ctx := context.Background()
-	client := data.db
-	org, partner, batchCreator, auditCreator, laterActor := seedAutoConfirmMigrationBase(t, data, "OK")
-
-	// 迁移前态的批次头仍含后续迁移删除的汇总列，当前 Ent Schema 已不声明这些列，故以正式前态列直接写入。
-	batchID := uuid.New()
-	if _, err := data.sqlDB.ExecContext(ctx, `INSERT INTO "finance_bill_batches"("id","created_at","updated_at","organization_id","batch_no","idempotency_key","request_hash","fee_count","bill_count","total_base_amount","base_currency","created_by") VALUES ($1,now(),now(),$2,'BG-AUTO',$3,$4,1,1,100,'CNY',$5)`,
-		batchID, org, uuid.NewString(), strings.Repeat("a", 64), batchCreator); err != nil {
-		t.Fatal(err)
-	}
-	batchBill := createAutoConfirmMigrationBill(t, data, org, partner, "BATCH", "DRAFT", &batchID, nil)
-	auditBill := createAutoConfirmMigrationBill(t, data, org, partner, "AUDIT", "DRAFT", nil, nil)
-	for _, item := range []struct {
-		actor  uuid.UUID
-		result auditlogent.Result
-		at     time.Time
-	}{{laterActor, auditlogent.ResultSuccess, time.Now().Add(-time.Minute)}, {auditCreator, auditlogent.ResultSuccess, time.Now().Add(-time.Hour)}, {laterActor, auditlogent.ResultFailure, time.Now().Add(-2 * time.Hour)}} {
-		if _, err := client.AuditLog.Create().SetOrganizationID(org).SetUserID(item.actor).SetAction("finance.bill.create").SetResult(item.result).
-			SetResourceType("finance_bill").SetResourceID(auditBill.ID.String()).SetCreatedAt(item.at).Save(ctx); err != nil {
-			t.Fatal(err)
-		}
-	}
-	confirmedBill := createAutoConfirmMigrationBill(t, data, org, partner, "CONFIRMED", "CONFIRMED", nil, nil)
-
-	migrationDir := integrationMigrationDirBefore(t, financeBillBatchHeadMigration)
-	for attempt := 0; attempt < 2; attempt++ {
-		if err := migration.Apply(ctx, data.sqlDB, migrationDir); err != nil {
-			t.Fatalf("第 %d 次执行迁移失败: %v", attempt+1, err)
-		}
-		for _, expected := range []struct {
-			name  string
-			bill  uuid.UUID
-			actor uuid.UUID
-		}{{"批次账单", batchBill.ID, batchCreator}, {"单张账单", auditBill.ID, auditCreator}} {
-			var status string
-			var confirmedBy *uuid.UUID
-			var confirmedAt *time.Time
-			var createdAt time.Time
-			var version uint64
-			if err := data.sqlDB.QueryRowContext(ctx, `SELECT status, confirmed_by, confirmed_at, created_at, version FROM finance_bills WHERE id=$1`, expected.bill).
-				Scan(&status, &confirmedBy, &confirmedAt, &createdAt, &version); err != nil {
-				t.Fatal(err)
-			}
-			if status != "CONFIRMED" || confirmedBy == nil || *confirmedBy != expected.actor || confirmedAt == nil || !confirmedAt.Equal(createdAt) || version != 2 {
-				t.Fatalf("%s 回填错误（第 %d 次）: status=%s, confirmed_by=%v, confirmed_at=%v, version=%d", expected.name, attempt+1, status, confirmedBy, confirmedAt, version)
-			}
-		}
-		var version uint64
-		var confirmedBy *uuid.UUID
-		var updatedAt time.Time
-		if err := data.sqlDB.QueryRowContext(ctx, `SELECT version, confirmed_by, updated_at FROM finance_bills WHERE id=$1`, confirmedBill.ID).
-			Scan(&version, &confirmedBy, &updatedAt); err != nil {
-			t.Fatal(err)
-		}
-		if version != confirmedBill.Version || confirmedBy != nil || !updatedAt.Equal(confirmedBill.UpdatedAt) {
-			t.Fatalf("非草稿账单不得改写: version=%d, confirmed_by=%v, updated_at=%s", version, confirmedBy, updatedAt)
-		}
-	}
-}
-
-// TestFinanceBillAutoConfirmMigrationRejectsUnknownCreatorPostgres 验证无法确定创建人时迁移显式失败并整体回滚。
-func TestFinanceBillAutoConfirmMigrationRejectsUnknownCreatorPostgres(t *testing.T) {
-	data, cleanup := getIntegrationDataBeforeMigration(t, financeBillAutoConfirmMigration)
-	t.Cleanup(cleanup)
-	ctx := context.Background()
-	org, partner, _, _, failedActor := seedAutoConfirmMigrationBase(t, data, "MISSING")
-	orphan := createAutoConfirmMigrationBill(t, data, org, partner, "ORPHAN", "DRAFT", nil, nil)
-	// 失败审计不能作为创建人依据。
-	if _, err := data.db.AuditLog.Create().SetOrganizationID(org).SetUserID(failedActor).SetAction("finance.bill.create").SetResult(auditlogent.ResultFailure).
-		SetResourceType("finance_bill").SetResourceID(orphan.ID.String()).Save(ctx); err != nil {
-		t.Fatal(err)
-	}
-	err := migration.Apply(ctx, data.sqlDB, filepath.Join("..", "..", "migrations"))
-	if err == nil || !strings.Contains(err.Error(), "无法确定创建人") {
-		t.Fatalf("无法回填创建人时迁移必须失败，实际 %v", err)
-	}
-	var status string
-	var confirmedBy *uuid.UUID
-	var version uint64
-	getErr := data.sqlDB.QueryRowContext(ctx, `SELECT status,confirmed_by,version FROM finance_bills WHERE id=$1`, orphan.ID).Scan(&status, &confirmedBy, &version)
-	if getErr != nil || status != "DRAFT" || confirmedBy != nil || version != orphan.Version {
-		t.Fatalf("迁移失败后草稿账单必须保持原样: status=%s confirmedBy=%v version=%d err=%v", status, confirmedBy, version, getErr)
-	}
-}
-
-func seedAutoConfirmMigrationBase(t *testing.T, data *Data, code string) (org, partner, batchCreator, auditCreator, otherActor uuid.UUID) {
-	t.Helper()
-	ctx := context.Background()
-	organization, err := data.db.Organization.Create().SetCode("AUTO-" + code).SetName("账单免确认迁移-" + code).SetKind("company").SetBaseCurrency("CNY").Save(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	counterparty, err := data.db.Partner.Create().SetOrganizationID(organization.ID).SetCode("AUTO-" + code).SetLegalName("免确认客户-" + code).SetNormalizedName("免确认客户-" + code).Save(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	users := make([]uuid.UUID, 0, 3)
-	for _, name := range []string{"批次创建人", "单张创建人", "其他操作人"} {
-		user, err := data.db.User.Create().SetDisplayName(name + "-" + code).Save(ctx)
-		if err != nil {
-			t.Fatal(err)
-		}
-		users = append(users, user.ID)
-	}
-	return organization.ID, counterparty.ID, users[0], users[1], users[2]
-}
-
-func createAutoConfirmMigrationBill(t *testing.T, data *Data, org, partner uuid.UUID, key, status string, batchID, confirmedBy *uuid.UUID) *entFinanceBillSnapshot {
-	t.Helper()
-	ctx := context.Background()
-	create := withTestFinanceBillSettlementAccountSnapshot(data.db.FinanceBill.Create(), uuid.New(), "CNY").
-		SetOrganizationID(org).SetBillNo("AUTO-" + key).SetIdempotencyKey(uuid.NewString()).SetDirection(financebillent.DirectionRECEIVABLE).
-		SetSettlementPartyID(partner).SetSettlementPartyName("免确认客户").SetCurrency("CNY").SetBaseCurrency("CNY").
-		SetExchangeRate("1").SetExchangeRateSource(financebillent.ExchangeRateSourceSYSTEM).SetExchangeRateDate(financeBillIntegrationDate).
-		SetTotalAmount("100").SetNetAmount("100").SetTaxAmount("0").SetBaseCurrencyAmount("100").SetFeeCount(1).SetBillDate(financeBillIntegrationDate).
-		SetNillableBatchID(batchID).SetVersion(1).SetCreatedAt(time.Now().Add(-24 * time.Hour).Truncate(time.Microsecond))
-	bill, err := insertMigrationFixture[ent.FinanceBill](ctx, data, "finance_bills", create.Mutation())
-	if err != nil {
-		t.Fatalf("创建迁移前态账单 %s: %v", key, err)
-	}
-	// 旧状态和确认人由历史 Schema 的夹具直接写入。
-	if _, err := data.sqlDB.ExecContext(ctx, `UPDATE finance_bills SET status=$2, confirmed_by=$3,
-		confirmed_at=CASE WHEN $3::uuid IS NOT NULL THEN created_at END WHERE id=$1`, bill.ID, status, confirmedBy); err != nil {
-		t.Fatalf("设置迁移前态账单状态 %s: %v", key, err)
-	}
-	return &entFinanceBillSnapshot{ID: bill.ID, Version: bill.Version, UpdatedAt: bill.UpdatedAt}
-}
-
-type entFinanceBillSnapshot struct {
-	ID        uuid.UUID
-	Version   uint64
-	UpdatedAt time.Time
 }

@@ -3,8 +3,6 @@ package data
 import (
 	"context"
 	"database/sql"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -194,75 +192,4 @@ func TestCommissionRuleAssignmentSchemaPostgres(t *testing.T) {
 		}
 	})
 
-	// 旧角色规则停用迁移：恢复迁移前状态（无分配表、无标记列）后重放迁移文件，
-	// 断言没有任何员工分配的启用规则被置为停用并标记历史只读。
-	t.Run("停用迁移真实改写存量旧规则", func(t *testing.T) {
-		suffix := strings.ReplaceAll(uuid.NewString(), "-", "")[:12]
-		org, err := data.db.Organization.Create().
-			SetCode("CRL-" + suffix).
-			SetName("旧规则停用测试组织-" + suffix).
-			SetKind("system").
-			SetBaseCurrency("CNY").
-			Save(ctx)
-		if err != nil {
-			t.Fatalf("创建测试组织: %v", err)
-		}
-		// 恢复迁移前 Schema 状态并按完整迁移名删除记录，准备重放。
-		if _, err = data.sqlDB.ExecContext(ctx,
-			`DROP TABLE finance_commission_rule_assignments;
-			     ALTER TABLE finance_commission_rules DROP COLUMN legacy_readonly;
-			     DELETE FROM schema_migrations WHERE version = '20260918150000_commission_rule_assignments';`); err != nil {
-			t.Fatalf("恢复迁移前状态失败: %v", err)
-		}
-		legacyRuleID := uuid.New()
-		legacyWithDatesID := uuid.New()
-		stmt := `INSERT INTO finance_commission_rules
-			("id","created_at","updated_at","organization_id","name","personnel_role",
-			 "calculation_basis","rate_percent","effective_from","effective_to","enabled","version")
-			VALUES ($1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,$2,$3,'SALES','REALIZED_PROFIT','5',$4,$5,true,1)`
-		if _, err = data.sqlDB.ExecContext(ctx, stmt, legacyRuleID, org.ID, "旧规则-"+suffix, nil, nil); err != nil {
-			t.Fatalf("插入无起始日旧规则失败: %v", err)
-		}
-		if _, err = data.sqlDB.ExecContext(ctx, stmt, legacyWithDatesID, org.ID, "旧规则带区间-"+suffix, "2026-01-01", nil); err != nil {
-			t.Fatalf("插入带起始日旧规则失败: %v", err)
-		}
-		// 重放真实迁移文件：读取迁移内容，在已恢复的迁移前状态上执行，断言其真实
-		// 改写效果。不走 migration.Apply——隔离库随后会随迁移链增长应用更晚版本，
-		// 框架的线性与完整性守卫会拦截这类定点补放；本用例验证的是迁移 DDL 本身。
-		content, err := os.ReadFile(filepath.Join("..", "..", "migrations",
-			"20260918150000_commission_rule_assignments.sql"))
-		if err != nil {
-			t.Fatalf("读取迁移文件失败: %v", err)
-		}
-		if _, err = data.sqlDB.ExecContext(ctx, string(content)); err != nil {
-			t.Fatalf("重放迁移失败: %v", err)
-		}
-		rows, err := data.sqlDB.QueryContext(ctx,
-			`SELECT id, enabled, legacy_readonly FROM finance_commission_rules WHERE organization_id = $1`, org.ID)
-		if err != nil {
-			t.Fatalf("查询旧规则状态失败: %v", err)
-		}
-		defer rows.Close()
-		seen := 0
-		for rows.Next() {
-			var id uuid.UUID
-			var enabled, legacyReadonly bool
-			if scanErr := rows.Scan(&id, &enabled, &legacyReadonly); scanErr != nil {
-				t.Fatalf("读取旧规则状态失败: %v", scanErr)
-			}
-			seen++
-			if enabled {
-				t.Errorf("旧规则 %s 应被迁移停用", id)
-			}
-			if !legacyReadonly {
-				t.Errorf("旧规则 %s 应被标记历史只读", id)
-			}
-		}
-		if err := rows.Err(); err != nil {
-			t.Fatalf("遍历旧规则失败: %v", err)
-		}
-		if seen != 2 {
-			t.Fatalf("应断言 2 条旧规则，实际 %d 条", seen)
-		}
-	})
 }

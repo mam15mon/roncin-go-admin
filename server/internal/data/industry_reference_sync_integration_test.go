@@ -305,10 +305,13 @@ func TestIndustryReferenceSyncBulkPostgres(t *testing.T) {
 }
 
 func TestIndustryReferenceSyncRequiresMigrationPostgres(t *testing.T) {
-	d, cleanup := getIntegrationDataBeforeMigration(t, "20261203090000")
+	d, cleanup := getIntegrationData(t)
 	t.Cleanup(cleanup)
-	store := NewIndustryReferenceSyncStore(d)
 	ctx := t.Context()
+	if _, err := d.sqlDB.ExecContext(ctx, "DROP TABLE industry_reference_sync_runs"); err != nil {
+		t.Fatal(err)
+	}
+	store := NewIndustryReferenceSyncStore(d)
 	if _, err := store.GetIndustryReferenceStatus(ctx); err == nil || !strings.Contains(err.Error(), "请先执行") {
 		t.Fatalf("缺少同步元数据迁移时应清晰报错: %v", err)
 	}

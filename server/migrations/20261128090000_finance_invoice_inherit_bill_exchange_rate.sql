@@ -1,2 +1,0 @@
-ALTER TABLE "finance_invoices" DROP CONSTRAINT "finance_invoices_exchange_snapshot_consistency";
-ALTER TABLE "finance_invoices" ADD CONSTRAINT "finance_invoices_exchange_snapshot_consistency" CHECK ((status = 'CANCELLED' AND exchange_rate IS NULL AND exchange_rate_source IS NULL AND exchange_rate_date IS NULL AND base_currency_amount IS NULL) OR (exchange_rate IS NOT NULL AND exchange_rate_source IS NOT NULL AND base_currency_amount IS NOT NULL));

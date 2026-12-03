@@ -20,13 +20,6 @@ import (
 
 func getIntegrationData(t *testing.T) (*Data, func()) {
 	t.Helper()
-	return getIntegrationDataBeforeMigration(t, "")
-}
-
-// getIntegrationDataBeforeMigration 通过正式 SQL 前缀构造历史前态；空版本表示最新态。
-// 不删除现行约束来强塞旧夹具，也不依赖 Ent 运行期建表。
-func getIntegrationDataBeforeMigration(t *testing.T, beforeVersion string) (*Data, func()) {
-	t.Helper()
 	source := os.Getenv("RONCIN_INTEGRATION_DATABASE_SOURCE")
 	if source == "" {
 		t.Skip("未配置专用 RONCIN_INTEGRATION_DATABASE_SOURCE")
@@ -78,7 +71,7 @@ func getIntegrationDataBeforeMigration(t *testing.T, beforeVersion string) (*Dat
 		t.Fatalf("打开隔离迁移连接失败: %v", err)
 	}
 	migrationDB.SetMaxOpenConns(1)
-	if err := migration.Apply(ctx, migrationDB, integrationMigrationDirBefore(t, beforeVersion)); err != nil {
+	if err := migration.Apply(ctx, migrationDB, filepath.Join("..", "..", "migrations")); err != nil {
 		_ = migrationDB.Close()
 		t.Fatalf("在隔离 Schema 执行迁移失败: %v", err)
 	}
@@ -97,32 +90,6 @@ func getIntegrationDataBeforeMigration(t *testing.T, beforeVersion string) (*Dat
 		t.Fatalf("无法连接集成测试数据库: %v", err)
 	}
 	return data, cleanup
-}
-
-func integrationMigrationDirBefore(t *testing.T, beforeVersion string) string {
-	t.Helper()
-	source := filepath.Join("..", "..", "migrations")
-	if beforeVersion == "" {
-		return source
-	}
-	files, err := filepath.Glob(filepath.Join(source, "*.sql"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	dir := t.TempDir()
-	for _, file := range files {
-		if filepath.Base(file) >= beforeVersion {
-			continue
-		}
-		contents, err := os.ReadFile(file)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(dir, filepath.Base(file)), contents, 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	return dir
 }
 
 // withTestFinanceBillSettlementAccountSnapshot 为直接创建账单的集成夹具补齐本期必填快照。

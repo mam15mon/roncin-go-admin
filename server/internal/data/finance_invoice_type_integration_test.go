@@ -2,15 +2,13 @@ package data
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"path/filepath"
 	"testing"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
-	"github.com/roncin/roncin-go-admin/server/internal/platform/migration"
 )
 
 func TestFinanceInvoiceTypeRegistrationAndRevisionPostgres(t *testing.T) {
@@ -58,58 +56,29 @@ func TestFinanceInvoiceTypeRegistrationAndRevisionPostgres(t *testing.T) {
 	}
 }
 
-func TestFinanceInvoiceTypeMigrationPostgres(t *testing.T) {
-	d, cleanup := getIntegrationDataBeforeMigration(t, "20261115120000")
-	defer cleanup()
-	ctx := context.Background()
-	expectedInvoices := map[uuid.UUID]string{}
-	expectedProfiles := map[uuid.UUID]string{}
-	for _, legacy := range []string{"NORMAL", "SPECIAL"} {
-		f := newFinanceInvoiceMigrationFixture(t, d)
-		invoiceID, _, _ := oldRegistrationInvoice(t, d, f, "ISSUED")
-		if _, err := d.sqlDB.ExecContext(ctx, `UPDATE finance_invoices SET invoice_type=$1 WHERE id=$2`, legacy, invoiceID); err != nil {
-			t.Fatal(err)
-		}
-		profileID := uuid.New()
-		expectedInvoices[invoiceID] = "DIGITAL_" + legacy
-		expectedProfiles[profileID] = "DIGITAL_" + legacy
-		if _, err := d.sqlDB.ExecContext(ctx, `INSERT INTO partner_invoice_profiles(id,created_at,updated_at,organization_id,partner_id,invoice_title,taxpayer_identification_no,default_invoice_type,is_default,enabled,version) VALUES($1,NOW(),NOW(),$2,$3,$4,$4,$4,false,true,1)`, profileID, f.organizationID, f.partnerID, legacy); err != nil {
-			t.Fatal(err)
-		}
-		before := json.RawMessage(`{"invoiceType":"` + legacy + `","totalAmount":"40.00000000"}`)
-		after := json.RawMessage(`{"invoiceType":"` + legacy + `","totalAmount":"50.00000000"}`)
-		d.db.FinanceInvoiceRevision.Create().SetInvoiceID(invoiceID).SetActorID(f.actorID).SetCommandID(uuid.New()).SetRevisionNumber(2).SetReason("迁移前修订").SetBeforeSnapshot(before).SetAfterSnapshot(after).SaveX(ctx)
+func TestFinanceInvoiceTypeDatabaseConstraintsPostgres(t *testing.T) {
+	d, cleanup := getIntegrationData(t)
+	t.Cleanup(cleanup)
+	ctx := t.Context()
+	f := newRegistrationFixture(t, d)
+	bill := f.createConfirmedBill("type-constraint")
+	issued, err := f.register("type-constraint", f.record(bill, "TYPE-CONSTRAINT", "40", "4"))
+	if err != nil || len(issued) != 1 {
+		t.Fatalf("创建合法票种夹具失败: %v", err)
 	}
-	if err := migration.Apply(ctx, d.sqlDB, filepath.Join("..", "..", "migrations")); err != nil {
-		t.Fatal(err)
-	}
-	for id, expected := range expectedInvoices {
-		if got := d.db.FinanceInvoice.GetX(ctx, id).InvoiceType; string(got) != expected {
-			t.Fatalf("原票种须按普专分别映射: %s != %s", got, expected)
+	for _, check := range []struct {
+		query, constraint string
+		id                uuid.UUID
+	}{
+		{"UPDATE finance_invoices SET invoice_type=$1 WHERE id=$2", "finance_invoices_type_check", issued[0].ID},
+		{"UPDATE partner_invoice_profiles SET default_invoice_type=$1 WHERE id=$2", "partner_invoice_profile_type_check", f.profile.ID},
+	} {
+		for _, invalid := range []string{"NORMAL", "SPECIAL"} {
+			_, err := d.sqlDB.ExecContext(ctx, check.query, invalid, check.id)
+			var pgErr *pgconn.PgError
+			if !errors.As(err, &pgErr) || pgErr.Code != "23514" || pgErr.ConstraintName != check.constraint {
+				t.Errorf("数据库未通过 %s 拒绝非法票种 %s: %v", check.constraint, invalid, err)
+			}
 		}
-	}
-	for id, expected := range expectedProfiles {
-		if got := d.db.PartnerInvoiceProfile.GetX(ctx, id).DefaultInvoiceType; string(got) != expected {
-			t.Fatalf("抬头默认票种须按普专分别映射: %s != %s", got, expected)
-		}
-	}
-	var invalid int
-	if err := d.sqlDB.QueryRowContext(ctx, `SELECT (SELECT count(*) FROM finance_invoices WHERE invoice_type NOT IN ('DIGITAL_NORMAL','DIGITAL_SPECIAL')) + (SELECT count(*) FROM partner_invoice_profiles WHERE default_invoice_type NOT IN ('DIGITAL_NORMAL','DIGITAL_SPECIAL')) + (SELECT count(*) FROM finance_invoice_revisions WHERE before_snapshot->>'invoiceType' NOT IN ('DIGITAL_NORMAL','DIGITAL_SPECIAL') OR after_snapshot->>'invoiceType' NOT IN ('DIGITAL_NORMAL','DIGITAL_SPECIAL'))`).Scan(&invalid); err != nil || invalid != 0 {
-		t.Fatalf("票据、抬头及修订历史必须一次性迁移为数电票种: %d %v", invalid, err)
-	}
-	for _, revision := range d.db.FinanceInvoiceRevision.Query().AllX(ctx) {
-		var before, after map[string]string
-		if err := json.Unmarshal(revision.BeforeSnapshot, &before); err != nil {
-			t.Fatal(err)
-		}
-		if err := json.Unmarshal(revision.AfterSnapshot, &after); err != nil {
-			t.Fatal(err)
-		}
-		if before["invoiceType"] != expectedInvoices[revision.InvoiceID] || after["invoiceType"] != expectedInvoices[revision.InvoiceID] || before["totalAmount"] != "40.00000000" || after["totalAmount"] != "50.00000000" {
-			t.Fatal("票种迁移不得改动历史经济事实")
-		}
-	}
-	if _, err := d.sqlDB.ExecContext(ctx, `UPDATE finance_invoices SET invoice_type='NORMAL'`); err == nil {
-		t.Fatal("迁移后数据库应拒绝旧票种")
 	}
 }

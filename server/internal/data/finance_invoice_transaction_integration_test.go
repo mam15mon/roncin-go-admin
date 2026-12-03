@@ -34,16 +34,9 @@ type financeInvoicePostgresFixture struct {
 	orderID        uuid.UUID
 	actorID        uuid.UUID
 	suffix         string
-	beforePinyin   bool
 }
 
 func newFinanceInvoicePostgresFixture(t *testing.T, data *Data) *financeInvoicePostgresFixture {
-	return newFinanceInvoiceFixture(t, data, false)
-}
-func newFinanceInvoiceMigrationFixture(t *testing.T, data *Data) *financeInvoicePostgresFixture {
-	return newFinanceInvoiceFixture(t, data, true)
-}
-func newFinanceInvoiceFixture(t *testing.T, data *Data, beforePinyin bool) *financeInvoicePostgresFixture {
 	t.Helper()
 	ctx := context.Background()
 	suffix := strings.ReplaceAll(uuid.NewString(), "-", "")[:12]
@@ -74,12 +67,7 @@ func newFinanceInvoiceFixture(t *testing.T, data *Data, beforePinyin bool) *fina
 		SetTradeDirection(orderent.TradeDirectionExport).
 		SetTradeTerm(orderent.TradeTermFOB).
 		SetPaymentTerm(orderent.PaymentTermPREPAID)
-	var order *ent.Order
-	if beforePinyin {
-		order, err = insertMigrationFixture[ent.Order](ctx, data, "orders", orderCreate.Mutation())
-	} else {
-		order, err = orderCreate.Save(ctx)
-	}
+	order, err := orderCreate.Save(ctx)
 	if err != nil {
 		t.Fatalf("创建测试订单: %v", err)
 	}
@@ -91,7 +79,7 @@ func newFinanceInvoiceFixture(t *testing.T, data *Data, beforePinyin bool) *fina
 	}
 	return &financeInvoicePostgresFixture{
 		t: t, data: data, organizationID: organization.ID, partnerID: partner.ID,
-		orderID: order.ID, actorID: actor.ID, suffix: suffix, beforePinyin: beforePinyin,
+		orderID: order.ID, actorID: actor.ID, suffix: suffix,
 	}
 }
 
@@ -143,15 +131,7 @@ func (f *financeInvoicePostgresFixture) createConfirmedBill(key string) *ent.Fin
 		SetFeeCount(1).
 		SetBillDate(financeInvoiceIntegrationDate)
 	billCreate = withTestFinanceBillSettlementAccountSnapshot(billCreate, uuid.New(), "CNY")
-	var bill *ent.FinanceBill
-	if f.beforePinyin {
-		bill, err = insertMigrationFixture[ent.FinanceBill](ctx, f.data, "finance_bills", billCreate.Mutation())
-		if err == nil {
-			_, err = f.data.sqlDB.ExecContext(ctx, "UPDATE finance_bills SET status='CONFIRMED', confirmed_by=$1, confirmed_at=created_at WHERE id=$2", f.actorID, bill.ID)
-		}
-	} else {
-		bill, err = billCreate.SetCreatedBy(f.actorID).Save(ctx)
-	}
+	bill, err := billCreate.SetCreatedBy(f.actorID).Save(ctx)
 	if err != nil {
 		f.t.Fatalf("创建测试账单: %v", err)
 	}
@@ -171,11 +151,9 @@ func (f *financeInvoicePostgresFixture) createConfirmedBill(key string) *ent.Fin
 		SetExchangeRate("1.00000000").
 		SetBaseCurrencyAmount("100.00000000").
 		SetBaseCurrency("CNY").
-		SetActive(true)
-	if !f.beforePinyin {
-		lineCreate.SetExchangeRateSource(financebilllineent.ExchangeRateSourceSYSTEM).
-			SetExchangeRateDate(financeInvoiceIntegrationDate)
-	}
+		SetActive(true).
+		SetExchangeRateSource(financebilllineent.ExchangeRateSourceSYSTEM).
+		SetExchangeRateDate(financeInvoiceIntegrationDate)
 	if _, err = lineCreate.Save(ctx); err != nil {
 		f.t.Fatalf("创建测试账单明细: %v", err)
 	}

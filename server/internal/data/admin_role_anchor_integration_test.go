@@ -157,12 +157,9 @@ func TestAdminRoleAnchorPostgres(t *testing.T) {
 	}
 }
 
-// TestRoleWorkspaceAnchorBackfillPostgres 覆盖迁移期存量归一的幂等性与失败语义（验收 A4）：
-// 部门/团队锚定角色改挂到最近的工作台祖先；重复执行结果不变；断链与唯一索引冲突
-// 都必须报错终止迁移，不静默跳过、不改名停用。
+// 验证迁移后步骤归一部门和团队角色的锚点，并拒绝组织树成环和同编码冲突。
 func TestRoleWorkspaceAnchorBackfillPostgres(t *testing.T) {
-	// 断链旧组织只可能存在于组织根节点 CHECK 引入之前；从正式迁移前缀构造。
-	data, cleanup := getIntegrationDataBeforeMigration(t, "20260922100000")
+	data, cleanup := getIntegrationData(t)
 	t.Cleanup(cleanup)
 
 	ctx := context.Background()
@@ -246,32 +243,27 @@ func TestRoleWorkspaceAnchorBackfillPostgres(t *testing.T) {
 		t.Fatalf("重复归一后部门角色所属组织 = %v, want %v", repeatedDepartmentRole.OrganizationID, company.ID)
 	}
 
-	// 断链：部门没有上级组织时无法解析工作台，归一必须报错终止。
-	orphan, err := data.db.Organization.Create().
-		SetCode("ORPHAN-" + suffix).
-		SetName("断链部门-" + suffix).
-		SetKind("department").
-		Save(ctx)
-	if err != nil {
-		t.Fatalf("创建断链部门: %v", err)
+	// 部门与团队都有上级，但相互引用时无法解析到工作台。
+	if _, err := data.sqlDB.ExecContext(ctx, "UPDATE organizations SET parent_id=$1 WHERE id=$2", team.ID, department.ID); err != nil {
+		t.Fatalf("构造成环组织失败: %v", err)
 	}
-	orphanRole, err := data.db.Role.Create().
-		SetOrganizationID(orphan.ID).
-		SetCode("backfill_orphan_" + suffix).
-		SetName("断链部门角色-" + suffix).
+	cycleRole, err := data.db.Role.Create().
+		SetOrganizationID(department.ID).
+		SetCode("backfill_cycle_" + suffix).
+		SetName("成环部门角色-" + suffix).
 		SetEnabled(true).
 		Save(ctx)
 	if err != nil {
-		t.Fatalf("创建断链部门角色: %v", err)
+		t.Fatalf("创建成环部门角色失败: %v", err)
 	}
 	if err := BackfillRoleWorkspaceAnchors(ctx, data.sqlDB); err == nil || !strings.Contains(err.Error(), "无法解析出工作台") {
-		t.Fatalf("断链部门归一错误 = %v, want 包含「无法解析出工作台」", err)
+		t.Fatalf("成环部门归一错误 = %v, 期望包含「无法解析出工作台」", err)
 	}
-	if err := data.db.Role.DeleteOneID(orphanRole.ID).Exec(ctx); err != nil {
-		t.Fatalf("清理断链部门角色失败: %v", err)
+	if err := data.db.Role.DeleteOneID(cycleRole.ID).Exec(ctx); err != nil {
+		t.Fatalf("清理成环部门角色失败: %v", err)
 	}
-	if err := data.db.Organization.DeleteOneID(orphan.ID).Exec(ctx); err != nil {
-		t.Fatalf("清理断链部门失败: %v", err)
+	if _, err := data.sqlDB.ExecContext(ctx, "UPDATE organizations SET parent_id=$1 WHERE id=$2", company.ID, department.ID); err != nil {
+		t.Fatalf("恢复部门所属公司失败: %v", err)
 	}
 
 	// 唯一索引冲突：目标工作台已存在同编码角色时不静默改名，而是报错等待人工确认。

@@ -27,6 +27,8 @@ func TestMigrationManifestCoversEntSchema(t *testing.T) {
 
 	created := make(map[string]int)
 	seen := make(map[string]bool)
+	// 行业参考同步状态由原生 SQL 仓储维护。
+	operationalTables := map[string]int{"industry_reference_sync_runs": 0}
 	for _, file := range files {
 		content, err := os.ReadFile(file)
 		if err != nil {
@@ -52,6 +54,9 @@ func TestMigrationManifestCoversEntSchema(t *testing.T) {
 			if match := createTablePattern.FindStringSubmatch(statement); match != nil {
 				created[match[1]]++
 				seen[match[1]] = true
+				if _, ok := operationalTables[match[1]]; ok {
+					operationalTables[match[1]]++
+				}
 			}
 			for _, match := range referencePattern.FindAllStringSubmatch(statement, -1) {
 				if !seen[match[1]] {
@@ -67,7 +72,13 @@ func TestMigrationManifestCoversEntSchema(t *testing.T) {
 		}
 		delete(created, table.Name)
 	}
+	for table, count := range operationalTables {
+		if count != 1 || created[table] != 1 {
+			t.Errorf("运维表 %s 应创建一次并保留至终态，实际创建 %d 次，终态计数 %d", table, count, created[table])
+		}
+		delete(created, table)
+	}
 	for table, count := range created {
-		t.Errorf("迁移链包含 Ent Schema 之外的表 %s，创建 %d 次", table, count)
+		t.Errorf("迁移链包含未登记的表 %s，创建 %d 次", table, count)
 	}
 }

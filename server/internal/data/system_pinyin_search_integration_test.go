@@ -2,7 +2,6 @@ package data
 
 import (
 	"context"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -13,7 +12,6 @@ import (
 	cash "github.com/roncin/roncin-go-admin/server/internal/data/ent/financecashflow"
 	financeinvoice "github.com/roncin/roncin-go-admin/server/internal/data/ent/financeinvoice"
 	feeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
-	"github.com/roncin/roncin-go-admin/server/internal/platform/migration"
 	"github.com/roncin/roncin-go-admin/server/internal/platform/searchtext"
 )
 
@@ -118,11 +116,11 @@ func TestSystemPinyinFinanceSnapshotsPostgres(t *testing.T) {
 
 }
 
-func TestSystemPinyinMigrationBackfillPostgres(t *testing.T) {
-	d, cleanup := getIntegrationDataBeforeMigration(t, "20261116180000")
+func TestSystemPinyinBackfillPostgres(t *testing.T) {
+	d, cleanup := getIntegrationData(t)
 	defer cleanup()
 	ctx := context.Background()
-	org, party, _, _, _ := seedAutoConfirmMigrationBase(t, d, "PINYIN-UPGRADE")
+	org, party, _ := seedFinanceSearchScope(t, d, "PINYIN-BACKFILL")
 	ruleID, contactID, orderID := uuid.New(), uuid.New(), uuid.New()
 	for _, q := range []struct {
 		query string
@@ -137,9 +135,6 @@ func TestSystemPinyinMigrationBackfillPostgres(t *testing.T) {
 		}
 	}
 	for range 2 {
-		if err := migration.Apply(ctx, d.sqlDB, filepath.Join("..", "..", "migrations")); err != nil {
-			t.Fatal(err)
-		}
 		if err := BackfillSelectorSearchKeywords(ctx, d.sqlDB); err != nil {
 			t.Fatal(err)
 		}
@@ -189,7 +184,7 @@ func TestSystemPinyinResourceUpdatesPostgres(t *testing.T) {
 	d, cleanup := getIntegrationData(t)
 	defer cleanup()
 	ctx := context.Background()
-	org, party, actor, _, _ := seedAutoConfirmMigrationBase(t, d, "PINYIN-RESOURCE")
+	org, party, actor := seedFinanceSearchScope(t, d, "PINYIN-RESOURCE")
 	contact := d.db.PartnerContact.Create().SetPartnerID(party).SetName("张三").SaveX(ctx)
 	repo := NewEnterpriseResourceRepo(d)
 	for _, keyword := range []string{"zhangsan", "zs"} {

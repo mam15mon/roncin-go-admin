@@ -3,70 +3,15 @@ package data
 import (
 	"context"
 	"encoding/json"
-	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	auditlogent "github.com/roncin/roncin-go-admin/server/internal/data/ent/auditlog"
 	organizationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
-	"github.com/roncin/roncin-go-admin/server/internal/platform/migration"
 )
-
-func TestCompanyNameEnMigrationPostgres(t *testing.T) {
-	data, cleanup := getIntegrationDataBeforeMigration(t, "20261104100000")
-	t.Cleanup(cleanup)
-	ctx := context.Background()
-	bj, cd, department := uuid.New(), uuid.New(), uuid.New()
-	stamp := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
-	_, err := data.sqlDB.ExecContext(ctx, `INSERT INTO organizations (id,created_at,updated_at,code,name,kind,parent_id,base_currency,search_keywords) VALUES ($1,$4,$4,'BJ','北京公司','company',NULL,'CNY','BEIJING'),($2,$4,$4,'CD','成都公司','company',NULL,'CNY','CHENGDU'),($3,$4,$4,'DEPT','部门','department',$1,NULL,'BUMEN')`, bj, cd, department, stamp)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = migration.Apply(ctx, data.sqlDB, filepath.Join("..", "..", "migrations")); err != nil {
-		t.Fatal(err)
-	}
-	if err := BackfillSelectorSearchKeywords(ctx, data.sqlDB); err != nil {
-		t.Fatal(err)
-	}
-	beforeRepeat := map[uuid.UUID]time.Time{}
-	for _, id := range []uuid.UUID{bj, cd, department} {
-		item, err := data.db.Organization.Get(ctx, id)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if id == bj || id == cd {
-			expected := "RONCIN (BEIJING) SUPPLY CHAIN MANAGEMENT CO., LTD"
-			if id == cd {
-				expected = "RONCIN (CHENGDU) SUPPLY CHAIN MANAGEMENT CO., LTD"
-			}
-			if item.NameEn == nil || *item.NameEn != expected || !strings.Contains(item.SearchKeywords, expected) {
-				t.Fatalf("公司回填或检索失败: %#v", item)
-			}
-		} else if item.NameEn != nil {
-			t.Fatalf("不应为部门填写公司英文名: %#v", item)
-		}
-		if !item.UpdatedAt.Equal(stamp) {
-			t.Fatalf("迁移改变原业务更新时间: %#v", item)
-		}
-		beforeRepeat[id] = item.UpdatedAt
-	}
-	if err = migration.Apply(ctx, data.sqlDB, filepath.Join("..", "..", "migrations")); err != nil {
-		t.Fatal(err)
-	}
-	if err := BackfillSelectorSearchKeywords(ctx, data.sqlDB); err != nil {
-		t.Fatal(err)
-	}
-	for id, stamp := range beforeRepeat {
-		item, err := data.db.Organization.Get(ctx, id)
-		if err != nil || !item.UpdatedAt.Equal(stamp) {
-			t.Fatalf("重复迁移不幂等: %#v %v", item, err)
-		}
-	}
-}
 
 func TestCompanyNameEnAdminRoundTripPostgres(t *testing.T) {
 	data, cleanup := getIntegrationData(t)

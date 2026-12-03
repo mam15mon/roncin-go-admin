@@ -2,7 +2,6 @@ package data
 
 import (
 	"context"
-	"path/filepath"
 	"testing"
 
 	"github.com/google/uuid"
@@ -10,30 +9,20 @@ import (
 
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/numberrule"
-	"github.com/roncin/roncin-go-admin/server/internal/platform/migration"
 )
 
-func TestFinanceCashflowHalfEvenMigrationPostgres(t *testing.T) {
-	d, cleanup := getIntegrationDataBeforeMigration(t, "20261130100000")
+func TestFinanceCashflowRoundingPostgres(t *testing.T) {
+	d, cleanup := getIntegrationData(t)
 	t.Cleanup(cleanup)
 	ctx := context.Background()
 	f := newVerificationPostgresFixture(t, d)
 	if _, err := d.sqlDB.ExecContext(ctx, `UPDATE finance_cashflows SET amount = 100.00005, exchange_rate = 1.0001,
-		base_amount = 100.01005001 WHERE id = $1`, f.cashflowID); err != nil {
+		base_amount = 100.01005001, legacy_half_away_base_amount = true WHERE id = $1`, f.cashflowID); err != nil {
 		t.Fatal(err)
 	}
 	d.db.FinanceBill.UpdateOneID(f.billID).SetTotalAmount("200").SetNetAmount("200").SetBaseCurrencyAmount("1440").ExecX(ctx)
 	d.db.NumberRule.Create().SetOrganizationID(f.organizationID).SetDocumentType(numberrule.DocumentTypeReceiptPayment).
 		SetPrefix("CF-").SetDateFormat(numberrule.DateFormatNone).SetSequenceLength(4).SetResetPolicy(numberrule.ResetPolicyNever).SetEnabled(true).SaveX(ctx)
-	if err := migration.Apply(ctx, d.sqlDB, filepath.Join("..", "..", "migrations")); err != nil {
-		t.Fatal(err)
-	}
-	var oldBase string
-	var legacy bool
-	err := d.sqlDB.QueryRowContext(ctx, "SELECT base_amount, legacy_half_away_base_amount FROM finance_cashflows WHERE id = $1", f.cashflowID).Scan(&oldBase, &legacy)
-	if err != nil || oldBase != "100.01005001" || !legacy {
-		t.Fatalf("旧流水折算事实应原样保留: %s %t %v", oldBase, legacy, err)
-	}
 	for _, tc := range []struct{ input, expected string }{
 		{"100.010050005", "100.01005000"},
 		{"-100.010050005", "-100.01005000"},

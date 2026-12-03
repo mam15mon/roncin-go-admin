@@ -14,7 +14,6 @@ import (
 	"context"
 	"errors"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -29,9 +28,6 @@ import (
 	seahousebillversionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seahousebillversion"
 	seamasterbillorderlinkent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seamasterbillorderlink"
 )
-
-const seaHouseBillBatchNoUniqueIndex = `idx_sea_house_bills_batch_no_unique`
-const seaHouseBillBatchNoUniqueMigration = `20260916100000_sea_house_bill_batch_no_unique.sql`
 
 func TestSeaMasterBillBatchRulesPostgres(t *testing.T) {
 	if os.Getenv("RONCIN_INTEGRATION_DATABASE_SOURCE") == "" {
@@ -319,57 +315,6 @@ func TestSeaMasterBillBatchRulesPostgres(t *testing.T) {
 		}
 	})
 
-	t.Run("T5_存量重号迁移预检终止与干净库迁移成功", func(t *testing.T) {
-		// 独立隔离 Schema：本测试自身的 getIntegrationData 已经从零执行完整迁移链
-		// （含新唯一索引迁移），即干净库迁移成功路径。数据清理必须在夹具行级
-		// 清理之后执行，因此以 t.Cleanup 注册而非 defer。
-		data5, cleanup5 := getIntegrationData(t)
-		t.Cleanup(cleanup5)
-		fixture := newOrderPostgresFixture(t, data5)
-		usecase := fixture.newUsecase()
-		masterNo := "COSCOMIG" + strings.ToUpper(fixture.suffix[:8])
-		dupNo := "HBLMIG" + strings.ToUpper(fixture.suffix[:6])
-
-		input1 := fixture.validInput()
-		input1.SeaMasterBillInput.MasterNo = masterNo
-		input1.SeaDocumentInput.HouseBill.HouseNo = dupNo
-		if _, err := usecase.Create(ctx, fixture.organizationID, fixture.actorID, input1); err != nil {
-			t.Fatalf("创建迁移首票失败: %v", err)
-		}
-		match, err := usecase.MatchSeaMasterBillCandidate(ctx, fixture.organizationID, fixture.shippingLineID, masterNo, nil, biz.OrderBusinessSE)
-		if err != nil || !match.Matched {
-			t.Fatalf("匹配候选失败: %v", err)
-		}
-		order2, err := createOrderConfirmCandidate(ctx, fixture, usecase, masterNo, match.Candidate.ID, match.Candidate.Version, nil)
-		if err != nil {
-			t.Fatalf("创建迁移第二票失败: %v", err)
-		}
-
-		// 模拟迁移前存量：删除唯一索引并把第二票分单号改写为与首票相同
-		// （同批次跨签发主体重号）。
-		if _, err := data5.sqlDB.ExecContext(ctx, `DROP INDEX "`+seaHouseBillBatchNoUniqueIndex+`"`); err != nil {
-			t.Fatalf("删除批次唯一索引失败: %v", err)
-		}
-		if _, err := data5.sqlDB.ExecContext(
-			ctx,
-			`UPDATE "sea_house_bills" SET "house_no" = $1, "normalized_house_no" = $1 WHERE "order_id" = $2`,
-			dupNo, order2.ID,
-		); err != nil {
-			t.Fatalf("改写存量分单号失败: %v", err)
-		}
-
-		migrationSQL, err := os.ReadFile(filepath.Join("..", "..", "migrations", seaHouseBillBatchNoUniqueMigration))
-		if err != nil {
-			t.Fatalf("读取迁移文件失败: %v", err)
-		}
-		_, err = data5.sqlDB.ExecContext(ctx, string(migrationSQL))
-		if err == nil {
-			t.Fatalf("存量同批次重号必须使迁移失败终止")
-		}
-		if !strings.Contains(err.Error(), "批次排重迁移已停止") || !strings.Contains(err.Error(), dupNo) {
-			t.Fatalf("迁移失败应输出中文重号明细: %v", err)
-		}
-	})
 }
 
 // createOrderConfirmCandidate 以候选确认参数创建 HOUSE 订单。

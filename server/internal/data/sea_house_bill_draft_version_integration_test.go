@@ -3,7 +3,6 @@ package data
 import (
 	"context"
 	"errors"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -14,10 +13,7 @@ import (
 	seadocumentmodechangeeventent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seadocumentmodechangeevent"
 	seahousebillent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seahousebill"
 	seahousebillversionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seahousebillversion"
-	"github.com/roncin/roncin-go-admin/server/internal/platform/migration"
 )
-
-const seaHouseBillDraftVersionMigration = "20261106090000_sea_house_bill_draft_versions.sql"
 
 func TestSeaHouseBillDraftVersionLifecyclePostgres(t *testing.T) {
 	ctx := context.Background()
@@ -194,35 +190,20 @@ func TestSeaHouseBillDraftVersionSourceMetadata(t *testing.T) {
 	}
 }
 
-func TestSeaHouseBillDraftVersionMigrationUpgradePostgres(t *testing.T) {
+func TestSeaHouseBillDraftVersionColdStartPostgres(t *testing.T) {
 	ctx := context.Background()
-	data, cleanup := getIntegrationDataBeforeMigration(t, seaHouseBillDraftVersionMigration)
+	data, cleanup := getIntegrationData(t)
 	t.Cleanup(cleanup)
-	constraint := func() string {
-		t.Helper()
-		var value string
-		if err := data.sqlDB.QueryRowContext(ctx, `SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid='sea_house_bill_versions'::regclass AND conname='sea_house_bill_versions_source_check'`).Scan(&value); err != nil {
-			t.Fatal(err)
-		}
-		return value
+	var constraint string
+	if err := data.sqlDB.QueryRowContext(ctx, `SELECT pg_get_constraintdef(oid) FROM pg_constraint
+	    WHERE conrelid='sea_house_bill_versions'::regclass AND conname='sea_house_bill_versions_source_check'`).Scan(&constraint); err != nil {
+		t.Fatal(err)
 	}
-	if strings.Contains(constraint(), "DRAFT_SAVE") {
-		t.Fatal("升级前基线不应接受新增来源")
-	}
-	for range 2 {
-		if err := migration.Apply(ctx, data.sqlDB, filepath.Join("..", "..", "migrations")); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if !strings.Contains(constraint(), "DRAFT_SAVE") {
-		t.Fatal("正式升级未扩展版本来源 CHECK")
-	}
-	var count int
-	if err := data.sqlDB.QueryRowContext(ctx, `SELECT count(*) FROM schema_migrations WHERE version=$1`, strings.TrimSuffix(seaHouseBillDraftVersionMigration, ".sql")).Scan(&count); err != nil || count != 1 {
-		t.Fatalf("正式迁移重复执行应只有一条 revision: %d %v", count, err)
+	if !strings.Contains(constraint, "DRAFT_SAVE") {
+		t.Fatal("基线未安装草稿来源 CHECK")
 	}
 	fixture := newOrderPostgresFixture(t, data)
 	if _, err := fixture.newUsecase().Create(ctx, fixture.organizationID, fixture.actorID, fixture.validInput()); err != nil {
-		t.Fatalf("升级后正常创建路径不能写入草稿来源: %v", err)
+		t.Fatalf("冷启动正常创建路径不能写入草稿来源: %v", err)
 	}
 }

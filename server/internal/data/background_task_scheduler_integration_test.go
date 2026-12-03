@@ -289,18 +289,11 @@ func TestBackgroundTaskSchedulerPostgres(t *testing.T) {
 	})
 }
 
-func TestBackgroundTaskSchedulerMigrationUpgrade(t *testing.T) {
-	d, cleanup := getIntegrationDataBeforeMigration(t, "20261016090000_background_task_notify.sql")
-	defer cleanup()
+func TestBackgroundTaskSchedulerMigrationColdStart(t *testing.T) {
+	d, cleanup := getIntegrationData(t)
+	t.Cleanup(cleanup)
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	var before int
-	if err := d.sqlDB.QueryRowContext(ctx, `SELECT count(*) FROM pg_trigger WHERE tgrelid IN ('background_tasks'::regclass,'ding_talk_approval_inbox_events'::regclass) AND NOT tgisinternal`).Scan(&before); err != nil {
-		t.Fatal(err)
-	}
-	if before != 0 {
-		t.Fatalf("前态通知触发器=%d", before)
-	}
 	for attempt := 0; attempt < 2; attempt++ {
 		if err := migration.Apply(ctx, d.sqlDB, "../../migrations"); err != nil {
 			t.Fatal(err)
@@ -310,7 +303,7 @@ func TestBackgroundTaskSchedulerMigrationUpgrade(t *testing.T) {
 	if err := d.sqlDB.QueryRowContext(ctx, `SELECT count(*) FROM pg_trigger WHERE tgrelid IN ('background_tasks'::regclass,'ding_talk_approval_inbox_events'::regclass) AND NOT tgisinternal`).Scan(&triggers); err != nil {
 		t.Fatal(err)
 	}
-	if err := d.sqlDB.QueryRowContext(ctx, `SELECT count(*) FROM schema_migrations WHERE version='20261016090000_background_task_notify'`).Scan(&revisions); err != nil {
+	if err := d.sqlDB.QueryRowContext(ctx, `SELECT count(*) FROM schema_migrations WHERE version='20261203000000_baseline'`).Scan(&revisions); err != nil {
 		t.Fatal(err)
 	}
 	if triggers != 2 || revisions != 1 {

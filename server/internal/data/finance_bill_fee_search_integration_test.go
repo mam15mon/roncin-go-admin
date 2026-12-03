@@ -3,7 +3,6 @@ package data
 import (
 	"context"
 	"errors"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -15,7 +14,6 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/migrate"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	orderfeeent "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderfee"
-	"github.com/roncin/roncin-go-admin/server/internal/platform/migration"
 	"github.com/roncin/roncin-go-admin/server/internal/platform/searchtext"
 )
 
@@ -31,11 +29,20 @@ type billFeeSearchFixture struct {
 }
 
 // 检索用例仅验证正式迁移后的查询与名称维护，数据由隔离 Schema 整体清理。
+func seedFinanceSearchScope(t *testing.T, data *Data, code string) (organizationID, partnerID, actorID uuid.UUID) {
+	t.Helper()
+	ctx := t.Context()
+	organization := data.db.Organization.Create().SetCode(code).SetName("财务检索公司").SetKind("company").SetBaseCurrency("CNY").SaveX(ctx)
+	partner := data.db.Partner.Create().SetOrganizationID(organization.ID).SetCode(code).SetLegalName("财务检索客户").SetNormalizedName("财务检索客户").SaveX(ctx)
+	actor := data.db.User.Create().SetDisplayName("财务检索操作人").SaveX(ctx)
+	return organization.ID, partner.ID, actor.ID
+}
+
 func newBillFeeSearchFixture(t *testing.T, data *Data) *billFeeSearchFixture {
 	t.Helper()
 	ctx := context.Background()
 	suffix := uuid.NewString()[:8]
-	organizationID, partyID, actorID, _, _ := seedAutoConfirmMigrationBase(t, data, "SEARCH-"+suffix)
+	organizationID, partyID, actorID := seedFinanceSearchScope(t, data, "SEARCH-"+suffix)
 	order, err := data.db.Order.Create().SetOrganizationID(organizationID).SetCustomerID(partyID).
 		SetOrderNo("SE-SEARCH-" + suffix).SetIdempotencyKey(uuid.NewString()).SetBusinessType(orderent.BusinessTypeSE).
 		SetTradeDirection(orderent.TradeDirectionExport).SetPaymentTerm(orderent.PaymentTermPREPAID).Save(ctx)
@@ -237,14 +244,14 @@ func TestFinanceBillFeeOverrideSearchPostgres(t *testing.T) {
 	}
 }
 
-func TestOrderFeeSearchKeywordsMigrationPostgres(t *testing.T) {
-	data, cleanup := getIntegrationDataBeforeMigration(t, "20261114130000")
+func TestOrderFeeSearchKeywordsBackfillPostgres(t *testing.T) {
+	data, cleanup := getIntegrationData(t)
 	t.Cleanup(cleanup)
 	ctx := context.Background()
-	organizationID, partyID, _, _, _ := seedAutoConfirmMigrationBase(t, data, "SEARCH-UPGRADE")
-	order := mustMigrationFixture(insertMigrationFixture[ent.Order](ctx, data, "orders", data.db.Order.Create().SetOrganizationID(organizationID).SetCustomerID(partyID).
-		SetOrderNo("SE-SEARCH-UPGRADE").SetIdempotencyKey(uuid.NewString()).SetBusinessType(orderent.BusinessTypeSE).
-		SetTradeDirection(orderent.TradeDirectionExport).SetPaymentTerm(orderent.PaymentTermPREPAID).Mutation()))
+	organizationID, partyID, _ := seedFinanceSearchScope(t, data, "SEARCH-BACKFILL")
+	order := data.db.Order.Create().SetOrganizationID(organizationID).SetCustomerID(partyID).
+		SetOrderNo("SE-SEARCH-BACKFILL").SetIdempotencyKey(uuid.NewString()).SetBusinessType(orderent.BusinessTypeSE).
+		SetTradeDirection(orderent.TradeDirectionExport).SetPaymentTerm(orderent.PaymentTermPREPAID).SaveX(ctx)
 	feeID := uuid.New()
 	if _, err := data.sqlDB.ExecContext(ctx, `INSERT INTO order_fees
 		(id,created_at,updated_at,order_id,settlement_party_id,idempotency_key,direction,fee_code,fee_name,fee_name_en,billing_unit,
@@ -262,15 +269,12 @@ func TestOrderFeeSearchKeywordsMigrationPostgres(t *testing.T) {
 	}
 	before := readBusinessSnapshot()
 	for attempt := 0; attempt < 2; attempt++ {
-		if err := migration.Apply(ctx, data.sqlDB, filepath.Join("..", "..", "migrations")); err != nil {
-			t.Fatal(err)
-		}
 		if err := BackfillSelectorSearchKeywords(ctx, data.sqlDB); err != nil {
 			t.Fatal(err)
 		}
 		stored := data.db.OrderFee.GetX(ctx, feeID)
 		if stored.SearchKeywords != searchtext.Build("仓储操作费", "Storage Handling") || readBusinessSnapshot() != before {
-			t.Fatalf("第%d次升级/回填须补键且保留金额、名称、版本和时间: %#v", attempt+1, stored)
+			t.Fatalf("第%d次回填须补键且保留金额、名称、版本和时间: %#v", attempt+1, stored)
 		}
 	}
 	var indexDefinition string
