@@ -106,6 +106,28 @@ message GetWorkbenchOverviewData {
   repeated WorkbenchRecentOrder recent_orders = 5;
   WorkbenchTodoSummary todos = 6;
   WorkbenchFinanceSummary finance = 7;
+  WorkbenchOrderOverview order_overview = 9;
+}
+
+message WorkbenchOrderOverview {
+  int32 active_order_count = 1;
+  int32 unlocked_order_count = 2;
+  repeated WorkbenchScheduleReminder upcoming_schedules = 3;
+  int32 upcoming_schedule_count = 4;
+}
+
+message WorkbenchScheduleReminder {
+  string order_id = 1;
+  string order_no = 2;
+  string business_type = 3;
+  string customer_name = 4;
+  string flow_status = 5;
+  // 出口为 ETD，进口为 ETA。
+  string schedule_kind = 6;
+  // 上海业务时区日期（YYYY-MM-DD）。
+  string schedule_date = 7;
+  // 距离业务日期的自然日数（0 为今日，1 至 7 为未来天数）。
+  int32 days_until = 8;
 }
 
 // WorkbenchCommissionApplicationStatus 是本人月度提成申请状态；与财务侧申请

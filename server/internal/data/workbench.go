@@ -41,9 +41,7 @@ type workbenchStatusAmountRow struct {
 	Total  string `json:"total"`
 }
 
-// GetOverview 聚合模块门禁、本人提成状态汇总、近期订单、可靠作业待办与
-// 财务/审批摘要。查询顺序：门禁 → 近期订单与待办 → 财务摘要 → 提成汇总
-// （仅门禁为真时查询），保证无资格用户不产生提成金额读取。
+// GetOverview 聚合模块门禁、本人近期订单、活跃订单与临期航期、作业待办及财务审批摘要。
 func (r *workbenchRepo) GetOverview(ctx context.Context, scope biz.WorkbenchScope) (*biz.WorkbenchOverview, error) {
 	client, err := r.data.client(ctx)
 	if err != nil {
@@ -70,8 +68,7 @@ func (r *workbenchRepo) GetOverview(ctx context.Context, scope biz.WorkbenchScop
 	overview.Eligible = eligible
 	overview.NextEffectiveDate = nextEffectiveDate
 
-	// 近期订单与作业待办共享同一个「本人协作 ∩ 当前组织」订单 ID 集合，一次
-	// 解析后分别按订单主键与 order_id 索引驱动查询。
+	// 近期订单、订单态势与作业待办共用本人协作、当前组织且有权读取的订单 ID。
 	myOrderIDs, err := r.workbenchMyOrderIDs(ctx, client, scope)
 	if err != nil {
 		return nil, err
@@ -81,6 +78,11 @@ func (r *workbenchRepo) GetOverview(ctx context.Context, scope biz.WorkbenchScop
 		return nil, err
 	}
 	overview.RecentOrders = recentOrders
+
+	overview.OrderOverview, err = r.workbenchOrderOverview(ctx, client, scope, myOrderIDs)
+	if err != nil {
+		return nil, err
+	}
 
 	todos, err := r.workbenchTodoSummary(ctx, client, scope, myOrderIDs)
 	if err != nil {
@@ -224,6 +226,71 @@ func (r *workbenchRepo) workbenchMyOrderIDs(ctx context.Context, client *ent.Cli
 		orderIDs = append(orderIDs, item.ID)
 	}
 	return orderIDs, nil
+}
+
+type workbenchOrderOverviewRow struct {
+	biz.WorkbenchScheduleReminder
+	ActiveOrderCount      int
+	UnlockedOrderCount    int
+	UpcomingScheduleCount int
+}
+
+// workbenchOrderOverview 在同一次读取中聚合活跃订单计数和临期航期，提醒只返回前八条。
+func (r *workbenchRepo) workbenchOrderOverview(ctx context.Context, client *ent.Client, scope biz.WorkbenchScope, myOrderIDs []uuid.UUID) (biz.WorkbenchOrderOverview, error) {
+	result := biz.WorkbenchOrderOverview{UpcomingSchedules: []biz.WorkbenchScheduleReminder{}}
+	if len(myOrderIDs) == 0 {
+		return result, nil
+	}
+	from, through, err := biz.WorkbenchUpcomingScheduleRange(scope.Today)
+	if err != nil {
+		return result, err
+	}
+	query := `WITH active_orders AS (
+ SELECT o.id, o.order_no, o.business_type, o.customer_id, o.flow_status, o.locked_at,
+        CASE o.trade_direction WHEN 'export' THEN 'ETD' WHEN 'import' THEN 'ETA' END AS schedule_kind,
+        ` + reportBusinessDateSQL() + ` AS schedule_date
+ FROM orders o
+ WHERE o.organization_id = $1 AND o.id = ANY($2::uuid[])
+   AND o.closure_status = 'OPEN' AND o.termination_status = 'ACTIVE'
+), counts AS (
+ SELECT COUNT(*) AS active_count, COUNT(*) FILTER (WHERE locked_at IS NULL) AS unlocked_count
+ FROM active_orders
+), upcoming AS (
+ SELECT id, order_no, business_type, customer_id, flow_status, schedule_kind, schedule_date,
+        COUNT(*) OVER () AS upcoming_count
+ FROM active_orders
+ WHERE schedule_date BETWEEN $3 AND $4
+ ORDER BY schedule_date, order_no, id
+ LIMIT $5
+)
+SELECT counts.active_count AS activeordercount, counts.unlocked_count AS unlockedordercount,
+       COALESCE(u.upcoming_count, 0) AS upcomingschedulecount, u.id AS orderid, u.order_no AS orderno,
+       u.business_type AS businesstype, p.legal_name AS customername, u.flow_status AS flowstatus,
+       u.schedule_kind AS schedulekind, u.schedule_date AS scheduledate
+FROM counts LEFT JOIN upcoming u ON TRUE
+LEFT JOIN partners p ON p.id = u.customer_id AND p.organization_id = $1
+ORDER BY u.schedule_date, u.order_no, u.id`
+	rows, err := financeReportScan[workbenchOrderOverviewRow](ctx, client, query,
+		[]any{scope.OrganizationID, myOrderIDs, from, through, biz.WorkbenchUpcomingScheduleLimit})
+	if err != nil {
+		return result, err
+	}
+	// counts 至少返回一行，即使没有匹配的临期航期。
+	result.ActiveOrderCount = rows[0].ActiveOrderCount
+	result.UnlockedOrderCount = rows[0].UnlockedOrderCount
+	result.UpcomingScheduleCount = rows[0].UpcomingScheduleCount
+	for _, row := range rows {
+		if row.ScheduleDate == "" {
+			break
+		}
+		reminder := row.WorkbenchScheduleReminder
+		reminder.DaysUntil, err = biz.WorkbenchScheduleDaysUntil(from, reminder.ScheduleDate)
+		if err != nil {
+			return result, err
+		}
+		result.UpcomingSchedules = append(result.UpcomingSchedules, reminder)
+	}
+	return result, nil
 }
 
 // workbenchRecentOrders 查询本人真实协作且有权读取的近期四类订单（OrderPersonnel 归属）。

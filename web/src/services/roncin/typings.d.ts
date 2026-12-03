@@ -3742,6 +3742,7 @@ declare namespace API {
     recentOrders?: WorkbenchRecentOrder[];
     todos?: WorkbenchTodoSummary;
     finance?: WorkbenchFinanceSummary;
+    orderOverview?: WorkbenchOrderOverview;
   };
 
   type GetWorkbenchOverviewResponse = {
@@ -9720,6 +9721,13 @@ declare namespace API {
     businessWriteBlockedReason?: string;
   };
 
+  type WorkbenchOrderOverview = {
+    activeOrderCount?: number;
+    unlockedOrderCount?: number;
+    upcomingSchedules?: WorkbenchScheduleReminder[];
+    upcomingScheduleCount?: number;
+  };
+
   type WorkbenchRecentOrder = {
     orderId?: string;
     orderNo?: string;
@@ -9729,6 +9737,20 @@ declare namespace API {
     terminationStatus?: string;
     orderDate?: string;
     createdAt?: string;
+  };
+
+  type WorkbenchScheduleReminder = {
+    orderId?: string;
+    orderNo?: string;
+    businessType?: string;
+    customerName?: string;
+    flowStatus?: string;
+    /** 出口为 ETD，进口为 ETA。 */
+    scheduleKind?: string;
+    /** 上海业务时区日期（YYYY-MM-DD）。 */
+    scheduleDate?: string;
+    /** 距离业务日期的自然日数（0 为今日，1 至 7 为未来天数）。 */
+    daysUntil?: number;
   };
 
   type WorkbenchServiceDeleteMyCommissionApplicationParams = {

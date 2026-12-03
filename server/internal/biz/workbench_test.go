@@ -121,6 +121,43 @@ func TestWorkbenchPaidPeriodRange(t *testing.T) {
 	}
 }
 
+func TestWorkbenchUpcomingScheduleRange(t *testing.T) {
+	for _, tt := range []struct{ today, through string }{
+		{"2026-12-29", "2027-01-05"},
+		{"2028-02-25", "2028-03-03"},
+	} {
+		from, through, err := WorkbenchUpcomingScheduleRange(tt.today)
+		if err != nil || from != tt.today || through != tt.through {
+			t.Fatalf("业务日期 %s 的闭区间错误: %s 至 %s, %v", tt.today, from, through, err)
+		}
+	}
+	if _, _, err := WorkbenchUpcomingScheduleRange("2026-02-29"); err == nil {
+		t.Fatal("临期区间接受了无效业务日期")
+	}
+}
+
+func TestWorkbenchScheduleDaysUntil(t *testing.T) {
+	const today = "2026-12-29"
+	for _, tt := range []struct {
+		date string
+		want int32
+	}{
+		{"2026-12-28", -1},
+		{today, 0},
+		{"2026-12-30", 1},
+		{"2027-01-05", 7},
+		{"2027-01-06", 8},
+	} {
+		got, err := WorkbenchScheduleDaysUntil(today, tt.date)
+		if err != nil || got != tt.want {
+			t.Fatalf("从 %s 到 %s 的自然日数 = %d, %v，期望 %d", today, tt.date, got, err, tt.want)
+		}
+	}
+	if _, err := WorkbenchScheduleDaysUntil(today, "2027-01-05T00:00:00Z"); err == nil {
+		t.Fatal("自然日数接受了含时刻的航期")
+	}
+}
+
 // stubWorkbenchRepo 记录委托调用的最小桩仓储。
 type stubWorkbenchRepo struct {
 	overviewErr error

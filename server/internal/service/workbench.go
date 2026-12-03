@@ -95,6 +95,7 @@ func workbenchOverviewToAPI(overview *biz.WorkbenchOverview) *workbenchv1.GetWor
 			UnbilledFeeCount:  int32(overview.Todos.UnbilledFeeCount),
 			OpenAbnormalCount: int32(overview.Todos.OpenAbnormalCount),
 		},
+		OrderOverview: workbenchOrderOverviewToAPI(overview.OrderOverview),
 	}
 	for _, item := range overview.RecentOrders {
 		data.RecentOrders = append(data.RecentOrders, workbenchRecentOrderToAPI(item))
@@ -103,6 +104,28 @@ func workbenchOverviewToAPI(overview *biz.WorkbenchOverview) *workbenchv1.GetWor
 		data.Finance = workbenchFinanceSummaryToAPI(overview.Finance)
 	}
 	return data
+}
+
+func workbenchOrderOverviewToAPI(overview biz.WorkbenchOrderOverview) *workbenchv1.WorkbenchOrderOverview {
+	result := &workbenchv1.WorkbenchOrderOverview{
+		ActiveOrderCount:      int32(overview.ActiveOrderCount),
+		UnlockedOrderCount:    int32(overview.UnlockedOrderCount),
+		UpcomingScheduleCount: int32(overview.UpcomingScheduleCount),
+		UpcomingSchedules:     make([]*workbenchv1.WorkbenchScheduleReminder, 0, len(overview.UpcomingSchedules)),
+	}
+	for _, item := range overview.UpcomingSchedules {
+		result.UpcomingSchedules = append(result.UpcomingSchedules, &workbenchv1.WorkbenchScheduleReminder{
+			OrderId:      item.OrderID.String(),
+			OrderNo:      item.OrderNo,
+			BusinessType: item.BusinessType,
+			CustomerName: item.CustomerName,
+			FlowStatus:   item.FlowStatus,
+			ScheduleKind: item.ScheduleKind,
+			ScheduleDate: item.ScheduleDate,
+			DaysUntil:    item.DaysUntil,
+		})
+	}
+	return result
 }
 
 func workbenchRecentOrderToAPI(item *biz.WorkbenchRecentOrder) *workbenchv1.WorkbenchRecentOrder {

@@ -3,7 +3,9 @@ package data
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -480,6 +482,122 @@ func (f *workbenchIntegrationFixture) scope(userID uuid.UUID, mutate func(*biz.W
 		mutate(&scope)
 	}
 	return scope
+}
+
+func TestWorkbenchOrderOverviewPostgres(t *testing.T) {
+	f := newWorkbenchIntegrationFixture(t)
+	ctx := t.Context()
+	db := f.data.db
+	employee := f.newEmployee("schedule")
+	f.addPersonnel(employee, orderpersonnelent.RoleOPERATOR)
+	assign := func(order *ent.Order, userID uuid.UUID, role orderpersonnelent.Role) {
+		t.Helper()
+		db.OrderPersonnel.Create().SetOrderID(order.ID).SetOrganizationID(order.OrganizationID).SetUserID(userID).SetRole(role).ExecX(ctx)
+	}
+	newOrder := func(no string, business orderent.BusinessType, etd, eta string) *ent.OrderCreate {
+		q := db.Order.Create().SetOrganizationID(f.organizationID).SetCustomerID(f.customerID).
+			SetOrderNo(no).SetIdempotencyKey(uuid.NewString()).SetBusinessType(business).
+			SetTradeDirection(orderent.TradeDirectionExport).SetPaymentTerm(orderent.PaymentTermPREPAID).
+			SetEtd(etd).SetEta(eta)
+		if business == orderent.BusinessTypeSI || business == orderent.BusinessTypeAI {
+			q.SetTradeDirection(orderent.TradeDirectionImport).SetFlowStatus(orderent.FlowStatusIMPORT_NOT_STARTED)
+		}
+		return q
+	}
+	const todayUTC = "2026-05-31T16:00:00Z"
+	const lastDayUTC = "2026-06-08T15:59:59Z"
+	assign(newOrder("B-TODAY", orderent.BusinessTypeSE, todayUTC, "").SaveX(ctx), employee, orderpersonnelent.RoleOPERATOR)
+	todayOrder := newOrder("A-TODAY", orderent.BusinessTypeSE, todayUTC, "").
+		SetLockedAt(time.Now()).SetLockedBy(f.actorID).SetLockGeneration(1).SaveX(ctx)
+	assign(todayOrder, employee, orderpersonnelent.RoleOPERATOR)
+	assign(todayOrder, employee, orderpersonnelent.RoleSALES)
+	imported := newOrder("D-IMPORT", orderent.BusinessTypeSI, "2026-06-10T00:00:00Z", lastDayUTC).SaveX(ctx)
+	assign(imported, employee, orderpersonnelent.RoleOPERATOR)
+	for i := range 6 {
+		item := newOrder(fmt.Sprintf("Z-%d", i), orderent.BusinessTypeSE, lastDayUTC, "").SaveX(ctx)
+		assign(item, employee, orderpersonnelent.RoleOPERATOR)
+	}
+	airExport := newOrder("C-AIR", orderent.BusinessTypeAE, "2026-06-12T00:00:00Z", "").SaveX(ctx)
+	assign(airExport, employee, orderpersonnelent.RoleOPERATOR)
+	airline := db.Airline.Create().SetIataCode("WZ").SetNameZh("工作台航空").SetNameEn("Workbench Airline").SetCountryCode("CN").SaveX(ctx)
+	airport := db.Airport.Create().SetIataCode("WZZ").SetIcaoCode("WZZZ").SetNameEn("Workbench Airport").SetCountryCode("CN").SaveX(ctx)
+	newMaster := func(no, etd string) *ent.AirMasterWaybill {
+		return db.AirMasterWaybill.Create().SetBusinessType("AE").SetOrganizationID(f.organizationID).SetMasterNo(no).
+			SetAirlineID(airline.ID).SetOriginAirportID(airport.ID).SetDestinationAirportID(airport.ID).SetEtd(etd).SaveX(ctx)
+	}
+	oldMaster := newMaster("99912345678", todayUTC)
+	currentMaster := newMaster("99912345679", "2026-06-01T16:00:00Z")
+	linkedAt := time.Date(2026, 5, 20, 0, 0, 0, 0, time.UTC)
+	db.AirMasterWaybillOrderLink.Create().SetOrganizationID(f.organizationID).SetOrderID(airExport.ID).SetMasterWaybillID(oldMaster.ID).
+		SetDocumentMode("DIRECT").SetStartedAt(linkedAt.AddDate(0, 0, -1)).SetStatus("ENDED").SetEndedAt(linkedAt).SetEndedReason("改配").ExecX(ctx)
+	db.AirMasterWaybillOrderLink.Create().SetOrganizationID(f.organizationID).SetOrderID(airExport.ID).SetMasterWaybillID(currentMaster.ID).
+		SetDocumentMode("DIRECT").SetStartedAt(linkedAt).ExecX(ctx)
+
+	assign(newOrder("YESTERDAY", orderent.BusinessTypeSE, "2026-05-31T15:59:59Z", "").SaveX(ctx), employee, orderpersonnelent.RoleOPERATOR)
+	assign(newOrder("DAY-8", orderent.BusinessTypeSE, "2026-06-08T16:00:00Z", "").SaveX(ctx), employee, orderpersonnelent.RoleOPERATOR)
+	assign(newOrder("CLOSED", orderent.BusinessTypeSE, todayUTC, "").SetClosureStatus(orderent.ClosureStatusCLOSED).
+		SetClosureReason("已结案").SetClosedAt(linkedAt).SetClosedBy(f.actorID).SaveX(ctx), employee, orderpersonnelent.RoleOPERATOR)
+	assign(newOrder("TERMINATED", orderent.BusinessTypeSE, todayUTC, "").SetTerminationStatus(orderent.TerminationStatusTERMINATED).
+		SetTerminationType(orderent.TerminationTypeCUSTOMS_RETURN).SetTerminationReason("已退关").
+		SetTerminatedAt(linkedAt).SetTerminatedBy(f.actorID).SaveX(ctx), employee, orderpersonnelent.RoleOPERATOR)
+	assign(newOrder("NO-PERMISSION", orderent.BusinessTypeAI, "", todayUTC).SaveX(ctx), employee, orderpersonnelent.RoleOPERATOR)
+	assign(newOrder("OTHER-EMPLOYEE", orderent.BusinessTypeSE, todayUTC, "").SaveX(ctx), f.actorID, orderpersonnelent.RoleOPERATOR)
+	otherOrg := db.Organization.Create().SetCode("WB-OTHER-" + f.suffix).SetName("另一公司").
+		SetKind("company").SetBaseCurrency("CNY").SaveX(ctx)
+	otherCustomer := db.Partner.Create().SetOrganizationID(otherOrg.ID).SetCode("OTHER").SetLegalName("另一公司客户").SetNormalizedName("另一公司客户").SaveX(ctx)
+	db.Membership.Create().SetOrganizationID(otherOrg.ID).SetUserID(employee).SetEnabled(true).ExecX(ctx)
+	assign(newOrder("OTHER-ORG", orderent.BusinessTypeSE, todayUTC, "").SetOrganizationID(otherOrg.ID).
+		SetCustomerID(otherCustomer.ID).SaveX(ctx), employee, orderpersonnelent.RoleOPERATOR)
+
+	scope := f.scope(employee, func(s *biz.WorkbenchScope) {
+		s.Today = "2026-06-01"
+		s.ReadableOrderBusinessTypes = []biz.OrderBusinessType{biz.OrderBusinessSE, biz.OrderBusinessSI, biz.OrderBusinessAE}
+	})
+	read := func(scope biz.WorkbenchScope) biz.WorkbenchOrderOverview {
+		t.Helper()
+		overview, err := f.repo().GetOverview(ctx, scope)
+		if err != nil {
+			t.Fatalf("读取工作台订单态势: %v", err)
+		}
+		return overview.OrderOverview
+	}
+	got := read(scope)
+	if got.ActiveOrderCount != 13 || got.UnlockedOrderCount != 12 || got.UpcomingScheduleCount != 10 {
+		t.Fatalf("活跃、未锁或临期全量计数不符: %+v", got)
+	}
+	var orderNos []string
+	for _, reminder := range got.UpcomingSchedules {
+		orderNos = append(orderNos, reminder.OrderNo)
+	}
+	if !slices.Equal(orderNos, []string{"A-TODAY", "B-TODAY", "C-AIR", "D-IMPORT", "Z-0", "Z-1", "Z-2", "Z-3"}) {
+		t.Fatalf("提醒顺序或上限不符: %v", orderNos)
+	}
+	for _, expected := range []struct {
+		index      int
+		order      *ent.Order
+		kind, date string
+		days       int32
+	}{
+		{0, todayOrder, "ETD", "2026-06-01", 0},
+		{2, airExport, "ETD", "2026-06-02", 1},
+		{3, imported, "ETA", "2026-06-08", 7},
+	} {
+		item := got.UpcomingSchedules[expected.index]
+		if item.OrderID != expected.order.ID || item.BusinessType != string(expected.order.BusinessType) ||
+			item.FlowStatus != string(expected.order.FlowStatus) || item.CustomerName != "工作台测试客户-"+f.suffix ||
+			item.ScheduleKind != expected.kind || item.ScheduleDate != expected.date || item.DaysUntil != expected.days {
+			t.Fatalf("临期航期投影不符: %+v", item)
+		}
+	}
+	withoutSchedules := scope
+	withoutSchedules.Today = "2026-07-01"
+	if got := read(withoutSchedules); got.ActiveOrderCount != 13 || got.UnlockedOrderCount != 12 || got.UpcomingScheduleCount != 0 || len(got.UpcomingSchedules) != 0 {
+		t.Fatalf("无临期航期时应保留活跃订单计数: %+v", got)
+	}
+	scope.ReadableOrderBusinessTypes = nil
+	if got := read(scope); got.ActiveOrderCount != 0 || got.UnlockedOrderCount != 0 || got.UpcomingScheduleCount != 0 || got.UpcomingSchedules == nil || len(got.UpcomingSchedules) != 0 {
+		t.Fatalf("无可读协作范围应返回零值与空切片: %+v", got)
+	}
 }
 
 // TestWorkbenchOverviewGateMatrixPostgres 覆盖门禁矩阵：无分配无历史、未来方案

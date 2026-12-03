@@ -24720,6 +24720,8 @@ components:
                     $ref: '#/components/schemas/workbench.v1.WorkbenchTodoSummary'
                 finance:
                     $ref: '#/components/schemas/workbench.v1.WorkbenchFinanceSummary'
+                orderOverview:
+                    $ref: '#/components/schemas/workbench.v1.WorkbenchOrderOverview'
         workbench.v1.GetWorkbenchOverviewResponse:
             type: object
             properties:
@@ -25066,6 +25068,22 @@ components:
                 businessWriteBlockedReason:
                     type: string
             description: WorkbenchOpenAbnormalCase 的名称包含停用类型，业务只读原因不改变待办事实。
+        workbench.v1.WorkbenchOrderOverview:
+            type: object
+            properties:
+                activeOrderCount:
+                    type: integer
+                    format: int32
+                unlockedOrderCount:
+                    type: integer
+                    format: int32
+                upcomingSchedules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/workbench.v1.WorkbenchScheduleReminder'
+                upcomingScheduleCount:
+                    type: integer
+                    format: int32
         workbench.v1.WorkbenchRecentOrder:
             type: object
             properties:
@@ -25085,6 +25103,29 @@ components:
                     type: string
                 createdAt:
                     type: string
+        workbench.v1.WorkbenchScheduleReminder:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                orderNo:
+                    type: string
+                businessType:
+                    type: string
+                customerName:
+                    type: string
+                flowStatus:
+                    type: string
+                scheduleKind:
+                    type: string
+                    description: 出口为 ETD，进口为 ETA。
+                scheduleDate:
+                    type: string
+                    description: 上海业务时区日期（YYYY-MM-DD）。
+                daysUntil:
+                    type: integer
+                    description: 距离业务日期的自然日数（0 为今日，1 至 7 为未来天数）。
+                    format: int32
         workbench.v1.WorkbenchTodoSummary:
             type: object
             properties:

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"reflect"
 	"testing"
 	"time"
@@ -11,12 +12,20 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/access"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 )
 
 type workbenchTodoRepoStub struct {
 	biz.WorkbenchRepo
-	scope  biz.WorkbenchScope
-	filter biz.WorkbenchTodoFilter
+	scope         biz.WorkbenchScope
+	filter        biz.WorkbenchTodoFilter
+	orderOverview biz.WorkbenchOrderOverview
+}
+
+func (s *workbenchTodoRepoStub) GetOverview(_ context.Context, scope biz.WorkbenchScope) (*biz.WorkbenchOverview, error) {
+	s.scope = scope
+	return &biz.WorkbenchOverview{OrderOverview: s.orderOverview}, nil
 }
 
 func (s *workbenchTodoRepoStub) ListMyUnbilledFees(_ context.Context, scope biz.WorkbenchScope, f biz.WorkbenchTodoFilter) (*biz.PagedList[*biz.WorkbenchUnbilledFee], error) {
@@ -79,6 +88,48 @@ func TestWorkbenchTodoServiceScope(t *testing.T) {
 	}
 	if _, err := service.ListMyOpenAbnormalCases(t.Context(), &v1.ListMyOpenAbnormalCasesRequest{}); err == nil {
 		t.Fatal("缺失会话未拒绝")
+	}
+}
+
+func TestWorkbenchOverviewScheduleService(t *testing.T) {
+	orderID, org := uuid.New(), uuid.New()
+	stub := &workbenchTodoRepoStub{}
+	service := NewWorkbenchService(biz.NewWorkbenchUsecase(stub), nil)
+	ctx := commissionApplicationPrincipalContext(access.OrderPermission(access.OrderBusinessSI, access.OrderRead), org)
+	request := &v1.GetWorkbenchOverviewRequest{}
+	empty, err := service.GetWorkbenchOverview(ctx, request)
+	if err != nil || empty.GetData().GetOrderOverview() == nil {
+		t.Fatalf("空态势缺少订单态势字段: %v, %v", empty, err)
+	}
+	if stub.scope.OrganizationID != org || !reflect.DeepEqual(stub.scope.ReadableOrderBusinessTypes, []biz.OrderBusinessType{biz.OrderBusinessSI}) {
+		t.Fatalf("态势读取范围不符: %+v", stub.scope)
+	}
+	wire, err := protojson.Marshal(empty.GetData())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(wire, &payload); err != nil || string(payload["orderOverview"]) != "{}" {
+		t.Fatalf("零值态势应序列化为空对象: %s, %v", wire, err)
+	}
+
+	stub.orderOverview = biz.WorkbenchOrderOverview{
+		ActiveOrderCount: 12, UnlockedOrderCount: 10, UpcomingScheduleCount: 9,
+		UpcomingSchedules: []biz.WorkbenchScheduleReminder{{
+			OrderID: orderID, OrderNo: "SI-001", BusinessType: "SI", CustomerName: "客户甲",
+			FlowStatus: "IMPORT_NOT_STARTED", ScheduleKind: "ETA", ScheduleDate: "2026-12-08", DaysUntil: 7,
+		}},
+	}
+	response, err := service.GetWorkbenchOverview(ctx, request)
+	want := &v1.WorkbenchOrderOverview{
+		ActiveOrderCount: 12, UnlockedOrderCount: 10, UpcomingScheduleCount: 9,
+		UpcomingSchedules: []*v1.WorkbenchScheduleReminder{{
+			OrderId: orderID.String(), OrderNo: "SI-001", BusinessType: "SI", CustomerName: "客户甲",
+			FlowStatus: "IMPORT_NOT_STARTED", ScheduleKind: "ETA", ScheduleDate: "2026-12-08", DaysUntil: 7,
+		}},
+	}
+	if err != nil || !proto.Equal(response.GetData().GetOrderOverview(), want) {
+		t.Fatalf("订单态势或临期航期投影错误: %v, %v", response, err)
 	}
 }
 

@@ -17,6 +17,10 @@ var ErrWorkbenchInvalid = errors.BadRequest("WORKBENCH_INVALID_ARGUMENT", "工�
 const (
 	// WorkbenchOverviewRecentOrderLimit 是 Overview 内置的近期订单条数上限。
 	WorkbenchOverviewRecentOrderLimit = 5
+	// WorkbenchUpcomingScheduleLimit 是概览内置的临期航期条数上限。
+	WorkbenchUpcomingScheduleLimit = 8
+	// WorkbenchUpcomingScheduleWindowDays 是从业务日期起向后包含的自然日数。
+	WorkbenchUpcomingScheduleWindowDays = 7
 	// WorkbenchEstimatedScanLimit 是「预计可计提」候选来源的有界扫描上限：
 	// 超出部分不参与金额合计，只以 HasMore 标记金额为不完整下界。
 	WorkbenchEstimatedScanLimit = 20
@@ -121,6 +125,28 @@ func WorkbenchPaidPeriodRange(now time.Time) (yearStart, monthStart time.Time) {
 	return yearStart, monthStart
 }
 
+// WorkbenchUpcomingScheduleRange 返回上海业务日期起至第七天的闭区间。
+func WorkbenchUpcomingScheduleRange(today string) (from, through string, err error) {
+	start, err := time.Parse(time.DateOnly, today)
+	if err != nil {
+		return "", "", err
+	}
+	return today, start.AddDate(0, 0, WorkbenchUpcomingScheduleWindowDays).Format(time.DateOnly), nil
+}
+
+// WorkbenchScheduleDaysUntil 计算两个上海业务日期间的自然日差。
+func WorkbenchScheduleDaysUntil(today, scheduleDate string) (int32, error) {
+	start, err := time.Parse(time.DateOnly, today)
+	if err != nil {
+		return 0, err
+	}
+	schedule, err := time.Parse(time.DateOnly, scheduleDate)
+	if err != nil {
+		return 0, err
+	}
+	return int32((schedule.Unix() - start.Unix()) / int64(24*time.Hour/time.Second)), nil
+}
+
 // WorkbenchOverview 是 Overview 接口的领域投影。
 type WorkbenchOverview struct {
 	Eligible          bool
@@ -128,10 +154,31 @@ type WorkbenchOverview struct {
 	BaseCurrency      string
 	// CommissionSummary 仅在门禁为真时由仓储填充；为假时保持 nil，
 	// 服务端不返回提成金额模块。
-	RecentOrders []*WorkbenchRecentOrder
-	Todos        WorkbenchTodoSummary
+	RecentOrders  []*WorkbenchRecentOrder
+	Todos         WorkbenchTodoSummary
+	OrderOverview WorkbenchOrderOverview
 	// Finance 仅在当前用户对当前组织具备财务提成读取权限时由仓储填充。
 	Finance *WorkbenchFinanceSummary
+}
+
+// WorkbenchOrderOverview 汇总本人有权读取的活跃协作订单与临期航期。
+type WorkbenchOrderOverview struct {
+	ActiveOrderCount      int
+	UnlockedOrderCount    int
+	UpcomingSchedules     []WorkbenchScheduleReminder
+	UpcomingScheduleCount int
+}
+
+// WorkbenchScheduleReminder 是出口预计离港或进口预计到港提醒。
+type WorkbenchScheduleReminder struct {
+	OrderID      uuid.UUID
+	OrderNo      string
+	BusinessType string
+	CustomerName string
+	FlowStatus   string
+	ScheduleKind string
+	ScheduleDate string
+	DaysUntil    int32
 }
 
 // WorkbenchRecentOrder 是本人真实协作且有权读取的近期四类订单投影。
