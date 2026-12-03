@@ -1,7 +1,7 @@
 import { AuditOutlined, FileDoneOutlined } from '@ant-design/icons';
-import { ProCard } from '@ant-design/pro-components';
 import { Button, Listy, Space, Tag, Typography } from 'antd';
 import React from 'react';
+import { SectionCard } from '@/components/ui';
 import { history } from '@/router/history';
 import { formatDate } from '@/utils/format';
 import { amountWithCurrency, workbenchOrderPath } from './display';
@@ -32,100 +32,103 @@ export default function FinanceSummaryCard({ finance }: Props) {
   }
 
   return (
-    <ProCard
-      title={
-        <Space size={8}>
-          <AuditOutlined style={{ color: '#1677ff' }} />
-          <span>财务与审批待办</span>
-          {canRead ? <Tag color="blue">提成台账读取权限</Tag> : null}
-        </Space>
-      }
-      headerBordered
-      variant="outlined"
-      data-testid="finance-summary-card"
-    >
-      <Space orientation="vertical" size={16} style={{ width: '100%' }}>
-        {hasApprovals ? (
-          <div>
-            <Space size={8} style={{ marginBottom: 8 }}>
-              <FileDoneOutlined style={{ color: '#faad14' }} />
-              <Text strong>锁后费用更正补审</Text>
-              <Tag color="warning">{approvalCount} 条待审批</Tag>
-            </Space>
-            {finance.correctionApprovalsTruncated === true ? (
-              <Text
-                type="secondary"
-                style={{ display: 'block', fontSize: 12, marginBottom: 8 }}
-              >
-                待审批数量超出服务端扫描上限，以上计数仅为部分统计。
-              </Text>
-            ) : null}
-            <Listy
-              rowKey="requestId"
-              items={approvals.slice(0, 5)}
-              itemRender={(item) => (
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 8,
-                    flexWrap: 'wrap',
-                  }}
+    <div data-testid="finance-summary-card">
+      <SectionCard
+        title={
+          <Space size={8}>
+            <AuditOutlined style={{ color: '#1677ff' }} />
+            <span>财务与审批待办</span>
+            {canRead ? <Tag color="blue">提成台账读取权限</Tag> : null}
+          </Space>
+        }
+      >
+        <Space orientation="vertical" size={16} style={{ width: '100%' }}>
+          {hasApprovals ? (
+            <div>
+              <Space size={8} style={{ marginBottom: 8 }}>
+                <FileDoneOutlined style={{ color: '#faad14' }} />
+                <Text strong>锁后费用更正补审</Text>
+                <Tag color="warning">{approvalCount} 条待审批</Tag>
+              </Space>
+              {finance.correctionApprovalsTruncated === true ? (
+                <Text
+                  type="secondary"
+                  style={{ display: 'block', fontSize: 12, marginBottom: 8 }}
                 >
-                  <Space size={8} wrap>
-                    <Text strong>{item.orderNo || '-'}</Text>
-                    <Text>{item.feeName || item.feeCode || '-'}</Text>
-                    <Text>
-                      {amountWithCurrency(item.amount, item.currency)}
-                    </Text>
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                      {item.requestedByName || '-'} 申请于{' '}
-                      {formatDate(item.requestedAt, 'minute')}
-                    </Text>
-                  </Space>
-                  <Button
-                    key="open"
-                    type="link"
-                    size="small"
-                    disabled={
-                      !workbenchOrderPath(item.businessType, item.orderId, true)
-                    }
-                    onClick={() => {
-                      const path = workbenchOrderPath(
-                        item.businessType,
-                        item.orderId,
-                        true,
-                      );
-                      if (path) history.push(path);
+                  待审批数量超出服务端扫描上限，以上计数仅为部分统计。
+                </Text>
+              ) : null}
+              <Listy
+                rowKey="requestId"
+                items={approvals.slice(0, 5)}
+                itemRender={(item) => (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                      flexWrap: 'wrap',
                     }}
                   >
-                    前往处理
-                  </Button>
-                </div>
-              )}
-            />
-            {approvals.length === 0 ? (
-              <Text type="secondary" style={{ fontSize: 12 }}>
-                请进入对应订单的费用录入页处理待审批申请。
-              </Text>
-            ) : null}
-          </div>
-        ) : null}
+                    <Space size={8} wrap>
+                      <Text strong>{item.orderNo || '-'}</Text>
+                      <Text>{item.feeName || item.feeCode || '-'}</Text>
+                      <Text>
+                        {amountWithCurrency(item.amount, item.currency)}
+                      </Text>
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        {item.requestedByName || '-'} 申请于{' '}
+                        {formatDate(item.requestedAt, 'minute')}
+                      </Text>
+                    </Space>
+                    <Button
+                      key="open"
+                      type="link"
+                      size="small"
+                      disabled={
+                        !workbenchOrderPath(
+                          item.businessType,
+                          item.orderId,
+                          true,
+                        )
+                      }
+                      onClick={() => {
+                        const path = workbenchOrderPath(
+                          item.businessType,
+                          item.orderId,
+                          true,
+                        );
+                        if (path) history.push(path);
+                      }}
+                    >
+                      前往处理
+                    </Button>
+                  </div>
+                )}
+              />
+              {approvals.length === 0 ? (
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  请进入对应订单的费用录入页处理待审批申请。
+                </Text>
+              ) : null}
+            </div>
+          ) : null}
 
-        {canRead ? (
-          <Space size={8} wrap>
-            <Button onClick={() => history.push('/finance/commissions')}>
-              {canManage ? '处理月度提成申请' : '查看月度提成申请'}
-            </Button>
-            {(finance.pendingCommissionApplicationCount ?? 0) > 0 ? (
-              <Tag color="warning">
-                {finance.pendingCommissionApplicationCount} 份待审批
-              </Tag>
-            ) : null}
-          </Space>
-        ) : null}
-      </Space>
-    </ProCard>
+          {canRead ? (
+            <Space size={8} wrap>
+              <Button onClick={() => history.push('/finance/commissions')}>
+                {canManage ? '处理月度提成申请' : '查看月度提成申请'}
+              </Button>
+              {(finance.pendingCommissionApplicationCount ?? 0) > 0 ? (
+                <Tag color="warning">
+                  {finance.pendingCommissionApplicationCount} 份待审批
+                </Tag>
+              ) : null}
+            </Space>
+          ) : null}
+        </Space>
+      </SectionCard>
+    </div>
   );
 }

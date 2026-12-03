@@ -1,0 +1,113 @@
+.workbench-stack,
+.workbench-report {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.workbench-stack:empty,
+.workbench-kpis:empty,
+.workbench-columns:not(:has(> :not(:empty))) {
+  display: none;
+}
+
+.workbench-stack .roncin-section-card {
+  margin-bottom: 0;
+}
+
+.workbench-columns,
+.workbench-kpis,
+.workbench-system-grid {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+
+.workbench-columns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+}
+
+.workbench-kpis {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr));
+  align-items: stretch;
+}
+
+.workbench-system-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: stretch;
+}
+
+.workbench-avatar {
+  background: #1677ff;
+  font-weight: 600;
+}
+
+.workbench-kpi {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.workbench-kpi-value {
+  color: #0f172a;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.workbench-warning {
+  color: #ad4e00;
+}
+
+.workbench-secondary {
+  margin-top: 4px;
+  color: #5b6b82;
+  font-size: 12px;
+}
+
+.workbench-kpi-hitarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.workbench-kpi-action:hover .workbench-kpi-hitarea,
+.workbench-kpi-hitarea:focus-visible {
+  border-color: #69b1ff;
+  background: rgb(22 119 255 / 4%);
+}
+
+.workbench-row,
+.workbench-entry-group,
+.workbench-amounts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.workbench-row {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.workbench-report {
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.workbench-system-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

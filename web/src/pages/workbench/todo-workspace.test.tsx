@@ -10,6 +10,7 @@ import Workbench from './index';
 
 const mocks = vi.hoisted(() => ({
   overview: vi.fn(),
+  receivables: vi.fn().mockResolvedValue({ success: true }),
   fees: vi.fn(),
   abnormal: vi.fn(),
 }));
@@ -19,6 +20,7 @@ vi.mock('@/services/roncin/workbenchService', async (importOriginal) => ({
     typeof import('@/services/roncin/workbenchService')
   >()),
   workbenchServiceGetWorkbenchOverview: mocks.overview,
+  workbenchServiceListMyReceivables: mocks.receivables,
   workbenchServiceListMyUnbilledFees: mocks.fees,
   workbenchServiceListMyOpenAbnormalCases: mocks.abnormal,
 }));
@@ -118,7 +120,7 @@ describe('工作台待办刷新与身份隔离', () => {
     mocks.fees.mockResolvedValue({ success: true, total: '0', data: [] });
     fireEvent.click(screen.getAllByRole('button', { name: '查看明细' })[0]);
     expect(await screen.findByText('当前没有此类待办')).toBeInTheDocument();
-    expect(mocks.fees).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(mocks.fees).toHaveBeenCalledTimes(2));
     fireEvent.click(screen.getByRole('button', { name: '关闭' }));
     fireEvent.click(screen.getByRole('link', { name: '模拟费用办理' }));
     expect(
