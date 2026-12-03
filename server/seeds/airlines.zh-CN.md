@@ -1,7 +1,7 @@
 # 航空公司中文对照数据编制说明
 
 编制日期：2026-11-16。配套底表为仓库当前 `airlines.dat` 与
-`server/cmd/sync-airlines/dict.go` 的重点航司补充规则。
+`server/cmd/roncin-seed/internal/seed/airlines_dict.go` 的重点航司补充规则。
 
 ## 覆盖与身份
 
@@ -26,7 +26,7 @@ OpenFlights 中既有历史航司、虚拟航司，也有铁路、分销服务�
 
 | 来源 | 条数 | 采用方式 |
 | --- | ---: | --- |
-| 项目重点航司中文词典 | 136 | 完整保留 `server/cmd/sync-airlines/dict.go` 的中文名称，包括国航、东航、南航、美国航空、加拿大航空及主要货运航司；词典同时维护的英文身份、运单前缀等规则保持不变。 |
+| 项目重点航司中文词典 | 136 | 完整保留 `server/cmd/roncin-seed/internal/seed/airlines_dict.go` 的中文名称，包括国航、东航、南航、美国航空、加拿大航空及主要货运航司；词典同时维护的英文身份、运单前缀等规则保持不变。 |
 | [Wikidata](https://www.wikidata.org/) | 315 | 按 P229 IATA 代码及英文标签共同核对；只采用对应代码与英文名一致、无歧义的实体中文标签，逐行保留实体 URL。繁体字转为简体；未凭代码单独认领中文名。结构化数据采用 [CC0](https://www.wikidata.org/wiki/Wikidata:Licensing)。 |
 | 本次编制或修订 | 537 | 按英文品牌、地名意译或音译。初始长尾候选由 [Argos Translate en→zh 1.9](https://github.com/argosopentech/argospm-index) 离线模型生成，随后逐项审阅、修订明显误译、纯英文和只有通用航空词的候选；部分 Wikidata 标签经核查不适合直接采用，也归入本类。 |
 
@@ -61,13 +61,13 @@ OpenFlights 中既有历史航司、虚拟航司，也有铁路、分销服务�
 
 ```bash
 # 仓库根目录：读取固定归档，完整离线校验，不写库
-go -C server run ./cmd/sync-airlines
+go -C server run ./cmd/roncin-seed sync -only airlines
 
 # 配置 DATABASE_SOURCE 后显式写入，根脚本本身包含 -apply
 pnpm run sync:airlines
 
 # 自定义版本须同时提供其完整中文对照；先预览，再显式 -apply
-go -C server run ./cmd/sync-airlines -source /path/to/airlines.dat -chinese-source /path/to/airlines.zh-CN.csv
+go -C server run ./cmd/roncin-seed sync -only airlines -source /path/to/airlines.dat -chinese-source /path/to/airlines.zh-CN.csv
 ```
 
 日常同步只读取归档与 CSV，不联网抓中文或运行翻译。默认归档缺失会直接报错，
@@ -77,8 +77,8 @@ go -C server run ./cmd/sync-airlines -source /path/to/airlines.dat -chinese-sour
 
 写库前严格校验表头、UTF-8、代码格式与唯一性、集合覆盖、英文身份、有效中文、
 类别和来源。缺行、多行、错版、英文加“航空公司”占位等均明确失败，禁止在线
-补译或静默跳过。有数据库配置时再检查同码来源冲突；无数据库配置只可预览，
-`-apply` 必须有连接。同步新建与同来源更新都写入中文并刷新全拼、首字母检索键，
+补译或静默跳过。预览仅校验源文件，`-apply` 连接数据库并在写入时核对同码来源冲突。
+同步新建与同来源更新都写入中文并刷新全拼、首字母检索键，
 重复运行保留 ID，既有单据引用不变。
 
 ## 本版验证

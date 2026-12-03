@@ -44,16 +44,16 @@
 
 ```bash
 # 仓库根目录：离线完整校验，不写库
-go -C server run ./cmd/sync-unlocode
+go -C server run ./cmd/roncin-seed sync -only ports
 
 # 配置 DATABASE_SOURCE 后显式写入；根命令本身包含 -apply
 pnpm run sync:unlocode
 
 # 自定义配套版本：先预览，确认后加 -apply
-go -C server run ./cmd/sync-unlocode -source /path/to/loc252csv.zip -chinese-source /path/to/ports.zh-CN.csv -release 2025-2
+go -C server run ./cmd/roncin-seed sync -only ports -source /path/to/loc252csv.zip -chinese-source /path/to/ports.zh-CN.csv -release 2025-2
 ```
 
-日常同步只读取 ZIP 与 CSV，不联网获取字典或调用翻译。代码集合、英文身份、中文有效性、类别与来源全部校验成功后才检查数据库。新增及同来源更新都写入中文并刷新全拼、首字母检索；重复同步保留记录 ID，其他来源同码冲突明确失败。
+日常同步只读取 ZIP 与 CSV，不联网获取字典或调用翻译。预览校验代码集合、英文身份、中文有效性、类别和来源。应用时由存储层检查数据库冲突。新增及同来源更新都写入中文并刷新全拼、首字母检索；重复同步保留记录 ID，`dev-seed` 记录可被官方来源接管，其他来源同码冲突明确失败。
 
 升级官方发布包时同步处理中文表的新增、撤销及英文更名；仅替换 ZIP 会因不配套而报错。已有名称修订不需要 Schema 迁移或前端生成。ZIP 和 CSV 摘要分别打印，`source_hash` 为两个摘要的固定格式联合指纹，中文修订也能追溯。
 

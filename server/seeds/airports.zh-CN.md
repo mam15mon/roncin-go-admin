@@ -67,19 +67,18 @@ OurAirports 2026-10-27 快照，原缓存文件名为
 
 ```bash
 # 仓库根目录：离线核对全部底表与中文集合，不写库
-go -C server run ./cmd/sync-airports
+go -C server run ./cmd/roncin-seed sync -only airports
 
 # 配置 DATABASE_SOURCE 后显式写入；根命令包含 -apply
 pnpm run sync:airports
 
 # 自定义配套快照：先预览，确认后加 -apply
-go -C server run ./cmd/sync-airports -source /path/to/airports.csv -chinese-source /path/to/airports.zh-CN.csv -release 2026-11-16
+go -C server run ./cmd/roncin-seed sync -only airports -source /path/to/airports.csv -chinese-source /path/to/airports.zh-CN.csv -release 2026-11-16
 ```
 
 默认读取仓库两份配套文件；自定义 `-source` 未指定中文路径时，读取底表同目录的
 `airports.zh-CN.csv`。自定义底表未指定 `-release` 时以底表摘要作为稳定版本。
-没有数据库配置的预览完整校验源文件，并明确提示未检查数据库冲突；写入必须有
-`DATABASE_SOURCE` 并显式指定 `-apply`。
+预览完整校验两份源文件。写入时提供 `DATABASE_SOURCE` 并显式指定 `-apply`，由存储层核对同码冲突。
 
 中文 CSV 必须是 UTF-8，表头固定。集合缺失、多余、重复，代码、国别或英文身份不符，
 空名、超长名、占位名、非法类别或空来源均在写库前失败。升级快照时同步维护中文表的
@@ -94,7 +93,7 @@ go -C server run ./cmd/sync-airports -source /path/to/airports.csv -chinese-sour
 
 ## 验证入口
 
-- `cmd/sync-airports` 测试核对全量 9,053 机场的身份、中文覆盖、常用机场名称，覆盖
+- `cmd/roncin-seed/internal/seed` 的机场测试核对全量 9,053 机场的身份、中文覆盖、常用机场名称，覆盖
   缺行、多行、重复、错版、错国别、英文城市错配、非法中文、类别及来源失败矩阵。
 - 指纹测试核对底表与中文表任一变化都会改变联合摘要；离线预览及自定义配对路径测试
   验证无数据库连接也可验源，显式写入缺配置时拒绝执行。

@@ -48,7 +48,7 @@
 pnpm run migrate:server
 
 # 完整离线校验，不要求数据库连接
-go -C server run ./cmd/sync-shipping-lines
+go -C server run ./cmd/roncin-seed sync -only shipping-lines
 
 # 新环境导入或已有同来源记录补中文，同时刷新全拼、首字母检索键
 pnpm run sync:shipping-lines
@@ -57,7 +57,7 @@ pnpm run sync:shipping-lines
 pnpm run sync:all
 
 # 自定义底表必须同时提供与之匹配的完整中文表；预览后加 -apply 写库
-go -C server run ./cmd/sync-shipping-lines -source /path/to/liners.xlsx -chinese-source /path/to/shipping-lines.zh-CN.csv
+go -C server run ./cmd/roncin-seed sync -only shipping-lines -source /path/to/liners.xlsx -chinese-source /path/to/shipping-lines.zh-CN.csv
 ```
 
 中文表默认取 Excel 同目录的 `shipping-lines.zh-CN.csv`，不需要手工导入中文或额外参数。
@@ -67,8 +67,8 @@ go -C server run ./cmd/sync-shipping-lines -source /path/to/liners.xlsx -chinese
 
 同步只读取归档文件，不联网翻译。缺行、多行、重复代码、英文身份不符、无效中文、
 非法名称类别或来源为空都会在连接数据库前失败，不再把英文复制到中文字段。
-预览显示中文覆盖、两类数量、Excel 与 CSV 各自的 SHA-256；船公司 Schema 目前不持久化文件指纹。
-无数据库配置时只验源并明确提示未检查数据库冲突；`-apply` 必须提供数据库连接。
+预览显示中文覆盖、两类数量、Excel 与 CSV 各自的 SHA-256 和联合摘要。
+`-apply` 需要数据库连接，写入时校验同码冲突，并在同步元数据中记录版本与联合摘要。
 
 升级底表时必须同步维护中文表的新增、撤销和英文更名；业务人员修订编译名时修改 CSV 并保留依据，
 再运行原 seed 命令即可；后续仅修订中文表无需新增 Schema 迁移或生成前端客户端。

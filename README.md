@@ -62,9 +62,7 @@ roncin-go-admin/
 │   │   ├── server/             # 主服务入口
 │   │   ├── bootstrap-admin/    # 超级管理员与权限初始化 CLI
 │   │   ├── migrate/            # 数据库版本迁移执行器（迁移后自动同步权限清单）
-│   │   ├── sync-unlocode/      # 联合国港口代码同步 CLI
-│   │   ├── sync-airports/      # 全球机场代码同步 CLI
-│   │   ├── sync-regions/       # 全国行政区划同步 CLI
+│   │   ├── roncin-seed/        # 行业种子离线预览、同步与状态查询
 │   │   ├── export-permission-manifest/  # 导出权限码清单供前端权限键生成
 │   │   └── generate-access-rules/       # 由 Proto 契约生成接口权限规则
 │   ├── configs/                # 配置文件 (config.yaml, config.production.yaml)
@@ -176,29 +174,28 @@ pnpm run dev:server
 
 ## 🌐 行业公共主数据同步
 
-系统初始化时已预置标准箱型、服务类型、货类与国家等基础字典。行业资料可用
-`pnpm run sync:all` 一键同步，也可按需执行以下命令。港口默认读取仓库归档包，机场
-默认从 OurAirports 下载；具体来源与参数以对应 `server/cmd/sync-*` 入口为准。
-
-船代可单独执行 `pnpm run sync:shipping-agents`，离线读取 `server/seeds/` 中的 29 条快照，
-只补齐缺失记录；重复执行不覆盖系统管理员修改的名称、排序、启用状态，也不自动停用已有船代。
+迁移完成后，统一工具 `roncin-seed` 按船代、船公司、海港、航司、机场、行政区划的顺序
+读取 `server/seeds/` 中的文件。船代快照共 29 条，只补缺失记录，保留管理员维护结果。
 
 ```bash
-# 1. 同步民政部全国 12 位五级行政区划 (省市区县街道)
-pnpm run sync:regions
+# 完整离线预览并打印版本和 SHA-256
+go -C server run ./cmd/roncin-seed sync
 
-# 2. 同步 OurAirports 全球机场数据 (仅导入含合法 IATA 代码的记录，直接联网下载)
-pnpm run sync:airports
+# 写入全部公共资料，随后查看本地快照与数据库的同步状态
+pnpm run sync:all
+pnpm run sync:status
 
-# 3. 同步 UNECE UN/LOCODE 海港数据（默认读取 server/seeds/loc251csv.zip）
-pnpm run sync:unlocode
+# 仅写入海港和机场
+go -C server run ./cmd/roncin-seed sync -only ports,airports -apply
 
-# 4. 同步船代快照（只补缺失记录）
-pnpm run sync:shipping-agents
-
-# 换包时同时提供匹配的中文对照；参数直接附在脚本名后
+# 换版时同时提供 ZIP 和配套中文表
 pnpm run sync:unlocode -source /path/to/loc252csv.zip -chinese-source /path/to/ports.zh-CN.csv -release 2025-2
 ```
+
+源码脚本会加载 `.env.local`。直接执行时，`status` 和 `sync -apply` 需要为进程提供
+`DATABASE_SOURCE`。未变更且同源条数吻合的数据集会跳过，必要时以 `-force` 重同步。
+行政区划默认读取 `china-regions.json`，可通过 `-only regions -fetch-regions -write-regions-snapshot` 联网刷新文件。
+单独构建工具使用 `pnpm run build:seed`。各来源、版本及参数见[种子说明](server/seeds/README.md)。
 
 ---
 
@@ -288,11 +285,12 @@ pnpm install --frozen-lockfile
 pnpm run build
 ```
 
-从同一次构建交付 `server/bin/roncin-server`、`server/bin/roncin-migrate` 和完整的
-`server/migrations/`（放在两个二进制旁的 `migrations/`）。两个二进制均以
+同一次构建产出 `server/bin/roncin-server`、`server/bin/roncin-migrate` 和
+`server/bin/roncin-seed`，均以
 `CGO_ENABLED=0` 构建。前端资源已嵌入服务二进制，暂存步骤会排除 `.map`。
 `web/dist/` 是构建机上的中间产物，包含可供 Sentry 上传的 source map。
-运行配置以 [生产配置模板](server/configs/config.production.yaml) 为起点，凭据从环境变量注入。
+交付服务时携带同提交的 `server/migrations/`。使用种子工具时同时携带归档种子目录，
+通过 `-seeds-dir` 指定位置。运行配置以 [生产配置模板](server/configs/config.production.yaml) 为起点，凭据从环境变量注入。
 
 ### 上线、升级与回滚
 

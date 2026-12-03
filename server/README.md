@@ -13,9 +13,7 @@ cmd/                  入口指令
   server/               主服务入口
   bootstrap-admin/      按正式迁移创建唯一初始管理员或补齐其工作台授权；--sync-permissions 手工同步权限
   migrate/              版本化迁移执行器（迁移后自动同步权限清单）
-  sync-airports/        OurAirports 机场同步 CLI
-  sync-regions/         全国行政区划同步 CLI
-  sync-unlocode/        UN/LOCODE 海港同步 CLI（默认读取 seeds 归档包及中文表）
+  roncin-seed/          公共行业种子预览、写入和状态查询
   export-permission-manifest/   导出权限码清单供前端权限键生成
   generate-access-rules/        由 Proto 契约生成接口权限规则
 configs/              运行配置（config.yaml、config.production.yaml 等，不含凭据）
@@ -101,9 +99,14 @@ govulncheck。扫描由 `scripts/check-server-vuln.mjs` 统一执行；脚本仅
 ## 构建与部署
 
 在仓库根目录执行 `pnpm run build`，先构建前端并暂存静态资源，再调用
-`make -C server build` 产出 `server/bin/roncin-server` 和 `server/bin/roncin-migrate`，
-两个二进制均使用 `CGO_ENABLED=0`。前端资源已暂存时，可单独运行
-`pnpm run build:server` 构建服务，或用 `pnpm run build:migrate` 仅构建迁移工具。
+`make -C server build`，以 `CGO_ENABLED=0` 构建 `server/bin/roncin-server`、
+`server/bin/roncin-migrate` 和 `server/bin/roncin-seed`。
+`pnpm run build:server` 需要前端资源已暂存，`pnpm run build:migrate` 和
+`pnpm run build:seed` 可直接构建各自的工具。
+
+行业资料同步从 [归档目录](seeds/README.md) 读取文件。使用
+`go -C server run ./cmd/roncin-seed sync` 预览六项数据，正式迁移后用 `pnpm run sync:all`
+导入，再用 `pnpm run sync:status` 核对版本、同步时间和计数。
 
 发布时携带同一提交的 `server/migrations/`，先用 `roncin-migrate -dir ./migrations`
 严格迁移 PostgreSQL，再由 systemd 启动 `roncin-server`，通过 HTTPS 反代同域提供

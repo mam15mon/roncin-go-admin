@@ -24,9 +24,9 @@ api:
 	buf generate --template buf.gen.yaml
 	go generate ./internal/server/access_rules.go
 
-.PHONY: build build-server build-migrate
-# 构建静态服务和独立迁移工具
-build: build-server build-migrate
+.PHONY: build build-server build-migrate build-seed
+# 构建静态服务、独立迁移工具和行业种子工具
+build: build-server build-migrate build-seed
 
 # 构建服务，完整生产发布须先暂存前端静态资源
 build-server: | bin
@@ -35,6 +35,10 @@ build-server: | bin
 # 构建独立迁移工具
 build-migrate: | bin
 	CGO_ENABLED=0 go build -mod=readonly -trimpath -o bin/roncin-migrate ./cmd/migrate
+
+# 构建行业主数据种子工具
+build-seed: | bin
+	CGO_ENABLED=0 go build -mod=readonly -trimpath -o bin/roncin-seed ./cmd/roncin-seed
 
 bin:
 	mkdir -p $@

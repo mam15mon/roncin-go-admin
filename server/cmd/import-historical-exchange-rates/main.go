@@ -34,7 +34,7 @@ var currencyCols = []struct {
 }
 
 func main() {
-	filePath := flag.String("file", "/tmp/dinotty/汇率更新表-26.3.2-汇率，每周一更新12：00之前更新(1)(1).xlsx", "历史汇率 Excel 文件路径")
+	filePath := flag.String("file", "", "历史汇率 Excel 文件路径，必填")
 	apply := flag.Bool("apply", false, "是否真正写入数据库（默认 false，仅执行解析校验与预览）")
 	companyID := flag.String("company-id", "", "目标分公司 UUID，必填")
 	flag.Parse()
@@ -46,6 +46,9 @@ func main() {
 }
 
 func run(filePath string, apply bool, companyIDText string) error {
+	if strings.TrimSpace(filePath) == "" {
+		return fmt.Errorf("必须通过 -file 指定历史汇率 Excel 文件路径")
+	}
 	companyID, err := uuid.Parse(strings.TrimSpace(companyIDText))
 	if err != nil || companyID == uuid.Nil {
 		return fmt.Errorf("必须通过 -company-id 指定合法目标分公司 UUID")

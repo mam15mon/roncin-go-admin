@@ -130,32 +130,34 @@ curl http://127.0.0.1:8000/health/ready
 
 ## 行业主数据同步
 
-机场、港口、航司、船公司等同步到全局公共目录，不按公司复制，也不读取
-`BOOTSTRAP_ORGANIZATION_CODE` 作为同步目标。系统工作台负责公共维护，各公司按权限消费。
+`roncin-seed` 从归档快照同步船代、船公司、海港、航司、机场和行政区划到全局目录，
+系统工作台负责维护，各公司按权限消费。
 
 ```bash
-# 一次同步全部公共资料；这些根目录脚本已带 -apply，会写库
-pnpm run sync:all
+# 离线预览，完成六项底表及中文对照校验
+go -C server run ./cmd/roncin-seed sync
 
-# 单独同步机场（默认下载 OurAirports CSV）
+# 正式迁移完成后写库，然后查询同步状态
+pnpm run sync:all
+pnpm run sync:status
+
+# 单独写入机场及配套中文表
 pnpm run sync:airports
 
-# 单独同步海港（默认读取仓库归档 ZIP 与配套中文对照）
+# 单独写入海港及配套中文表
 pnpm run sync:unlocode
 ```
 
-若先预览，直接使用不带 `-apply` 的 Go CLI，不能将根目录同步脚本当只读预览：
+写入在事务内校验同码来源，同来源本版缺失的目录记录停用，`dev-seed` 记录可被官方来源
+接管，其他来源同码冲突会报错。机场名称使用配套中文表，已维护的中文城市名保留。
+海港换版时须同时提供匹配的 ZIP、中文 CSV 和必要的版本参数。
+见[机场港口同步](airport-port-sync.md)和[归档种子说明](../server/seeds/README.md)。
+
+历史汇率使用独立命令，必须提供工作簿完整路径与目标公司 UUID：
 
 ```bash
-node --env-file-if-exists=.env.local scripts/run-with-env.mjs \
-  go -C server run ./cmd/sync-unlocode
+pnpm run sync:exchange-rates-history -file /path/to/rates.xlsx -company-id "$COMPANY_ID"
 ```
-
-机场以 IATA、港口以 UN/LOCODE 全局匹配。解析、冲突预检通过后才在事务内写入，
-写事务中再次校验；同来源本版缺失记录停用，异来源同码冲突拒绝，不抢占人工记录。
-机场同步保留人工中文名；港口同步采用配套中文对照，更新时会写入对照值，不适用
-“所有同步永不覆盖中文”的说法。换用其他港口版本时须同时提供匹配的 ZIP、中文 CSV
-及必要版本参数，见[机场港口同步](airport-port-sync.md)和[归档数据说明](../server/seeds/README.md)。
 
 ## 数据库服务管理
 
@@ -173,7 +175,7 @@ sudo service postgresql start
 
 ## 生产构建与部署
 
-仓库根目录的 `pnpm run build` 产出内嵌前端的静态 `server/bin/roncin-server`
-和独立的 `server/bin/roncin-migrate`。生产机使用同一提交的二进制与
+仓库根目录的 `pnpm run build` 产出内嵌前端的静态 `server/bin/roncin-server`、
+独立的 `server/bin/roncin-migrate` 和 `server/bin/roncin-seed`。生产机使用同一提交的二进制与
 `server/migrations/`，先备份并严格迁移，再通过 systemd 启动服务，完成 HTTPS 同域
 冒烟后切流。运行依赖、反代示例和回滚步骤见[生产部署](../README.md#-生产构建与独立部署)。
