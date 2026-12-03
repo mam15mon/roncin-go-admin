@@ -3,7 +3,7 @@ import {
   ReloadOutlined,
   SearchOutlined,
 } from '@ant-design/icons';
-import { Button, Input, Select, Space, Tag, Tooltip, Typography } from 'antd';
+import { Button, Input, Select, Space } from 'antd';
 import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
 import { HintTip } from '../hint-tip';
 import type { MasterDataFilterOption, MasterDataListQuery } from './types';
@@ -22,9 +22,6 @@ export const emptyMasterDataFilters: MasterDataClientFilters = {
 };
 
 interface MasterDataToolbarProps {
-  title: string;
-  subtitle?: string;
-  icon?: ReactNode;
   notice?: string;
   refreshError?: string;
   query?: MasterDataListQuery;
@@ -36,9 +33,6 @@ interface MasterDataToolbarProps {
 }
 
 export function MasterDataToolbar({
-  title,
-  subtitle,
-  icon,
   notice,
   refreshError,
   query,
@@ -83,41 +77,6 @@ export function MasterDataToolbar({
 
   return (
     <Space wrap size={8} align="center">
-      {icon && (
-        <span
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: 6,
-            backgroundColor: '#e6f4ff',
-            color: '#1677ff',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 15,
-            flexShrink: 0,
-          }}
-        >
-          {icon}
-        </span>
-      )}
-      <Tooltip title={subtitle}>
-        <Typography.Text
-          strong
-          style={{
-            fontSize: 15,
-            color: '#1f1f1f',
-            marginRight: 4,
-            cursor: subtitle ? 'help' : 'default',
-          }}
-        >
-          {title}
-        </Typography.Text>
-      </Tooltip>
-      {notice && <HintTip label="维护范围说明" content={notice} />}
-      {refreshError && (
-        <HintTip title="数据刷新失败" content={refreshError} tone="warning" />
-      )}
       <Input
         placeholder={searchPlaceholder}
         prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
@@ -184,35 +143,24 @@ export function MasterDataToolbar({
       >
         重置
       </Button>
+      {notice && <HintTip label="维护范围说明" content={notice} />}
+      {refreshError && (
+        <HintTip title="数据刷新失败" content={refreshError} tone="warning" />
+      )}
     </Space>
   );
 }
 
 export function renderMasterDataToolbarActions({
   entityName,
-  total,
   columnSettingsEntry,
   onCreate,
 }: {
   entityName: string;
-  total: number;
   columnSettingsEntry: ReactNode;
   onCreate?: () => void;
 }) {
   return [
-    <Tag
-      key="total"
-      color="blue"
-      style={{
-        borderRadius: 10,
-        margin: 0,
-        padding: '2px 8px',
-        fontSize: 12,
-        fontWeight: 500,
-      }}
-    >
-      共 {total} 条
-    </Tag>,
     columnSettingsEntry,
     onCreate && (
       <Button

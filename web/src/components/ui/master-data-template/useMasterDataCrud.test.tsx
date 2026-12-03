@@ -115,6 +115,7 @@ describe('useMasterDataCrud', () => {
     );
 
     await waitFor(() => expect(result.current.data[0]?.code).toBe('CNSHG'));
+    expect(fetchList).toHaveBeenCalledWith({ page: 1, pageSize: 20 });
     expect(result.current.total).toBe(250);
     expect(result.current.hasData).toBe(true);
     expect(result.current.isError).toBe(false);
@@ -123,11 +124,11 @@ describe('useMasterDataCrud', () => {
     expect(result.current.disabledTotal).toBe(70);
 
     act(() => {
-      result.current.setQuery({ page: 2, pageSize: 10 });
+      result.current.setQuery({ ...result.current.query, page: 2 });
     });
 
     await waitFor(() => expect(result.current.data[0]?.code).toBe('CNNGB'));
-    expect(fetchList).toHaveBeenCalledWith({ page: 2, pageSize: 10 });
+    expect(fetchList).toHaveBeenCalledWith({ page: 2, pageSize: 20 });
   });
 
   it('外部回调引用不稳定不再触发重取（原 ref 稳定方案的无限重取回归等价断言）', async () => {
@@ -191,7 +192,7 @@ describe('useMasterDataCrud', () => {
     await waitFor(() => expect(result.current.data[0]?.code).toBe('CNSHG'));
 
     act(() => {
-      result.current.setQuery({ page: 2, pageSize: 10 });
+      result.current.setQuery({ ...result.current.query, page: 2 });
     });
     await act(async () => {});
 
@@ -235,7 +236,7 @@ describe('useMasterDataCrud', () => {
     expect(result.current.hasData).toBe(false);
     expect(
       queryClient.getQueryCache().find({
-        queryKey: ['master-data', '港口', { page: 1, pageSize: 10 }],
+        queryKey: ['master-data', '港口', { page: 1, pageSize: 20 }],
         exact: true,
       })?.meta,
     ).toEqual({ silent: true });
@@ -307,7 +308,7 @@ describe('useMasterDataCrud', () => {
         queryClient.getQueryState([
           'master-data',
           '港口',
-          { page: 1, pageSize: 10 },
+          { page: 1, pageSize: 20 },
         ])?.error?.message,
       ).toBe('港口主数据加载失败'),
     );

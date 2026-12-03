@@ -22,9 +22,9 @@ export function MasterDataTemplate<
 >({
   title,
   columnSettingsKey,
-  subtitle,
-  icon,
   codeLabel = '代码',
+  codeWidth,
+  nameLabel,
   items,
   loading = false,
   total,
@@ -59,10 +59,12 @@ export function MasterDataTemplate<
   const entityName = title.replace(/管理|维护/g, '');
   const resolvedErrorTitle = errorTitle ?? `${entityName}数据加载失败`;
   const errorMessage = typeof error === 'string' ? error : error?.message;
+  const dataLoaded = hasLoadedData ?? Boolean(items?.length);
+  const hasActions = Boolean(onUpdate || onToggleActive);
   const serverMode = query !== undefined && onQueryChange !== undefined;
   const [clientFilters, setClientFilters] = useState(emptyMasterDataFilters);
   const { search, enabled, filterValues } = clientFilters;
-  const [pagination, setPagination] = useState({ page: 1, pageSize: 10 });
+  const [pagination, setPagination] = useState({ page: 1, pageSize: 20 });
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<T | null>(null);
 
@@ -103,7 +105,9 @@ export function MasterDataTemplate<
     () =>
       buildMasterDataColumns({
         codeLabel,
+        codeWidth,
         extraColumns,
+        nameLabel,
         nameWidth,
         renderCode,
         renderStatus,
@@ -115,7 +119,9 @@ export function MasterDataTemplate<
       }),
     [
       codeLabel,
+      codeWidth,
       extraColumns,
+      nameLabel,
       nameWidth,
       renderCode,
       renderStatus,
@@ -130,10 +136,10 @@ export function MasterDataTemplate<
   const columnSettings = useColumnSettings<ProColumns<T>>({
     tableKey: columnSettingsKey ?? `master-data:${title}`,
     columns,
-    structuralKeys: ['action'],
+    structuralKeys: hasActions ? ['action'] : [],
   });
 
-  if (error && !(hasLoadedData ?? Boolean(items?.length))) {
+  if (error && !dataLoaded) {
     return (
       <Alert
         type="error"
@@ -154,7 +160,8 @@ export function MasterDataTemplate<
       {showStats && (
         <MasterDataStatistics
           entityName={entityName}
-          items={filteredItems}
+          items={items ?? []}
+          pending={loading && !dataLoaded}
           total={total}
           activeTotal={activeTotal}
           disabledTotal={disabledTotal}
@@ -186,9 +193,6 @@ export function MasterDataTemplate<
           scroll={{ x: 'max-content' }}
           headerTitle={
             <MasterDataToolbar
-              title={entityName}
-              subtitle={subtitle}
-              icon={icon}
               notice={notice}
               refreshError={
                 error
@@ -209,7 +213,6 @@ export function MasterDataTemplate<
           toolBarRender={() =>
             renderMasterDataToolbarActions({
               entityName,
-              total: filteredTotal,
               columnSettingsEntry: columnSettings.entry,
               onCreate: onCreate ? () => openForm(null) : undefined,
             })

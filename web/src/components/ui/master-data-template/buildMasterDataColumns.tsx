@@ -10,7 +10,9 @@ const { Text } = Typography;
 
 type MasterDataColumnOptions<T extends BaseMasterDataItem> = Pick<
   MasterDataTemplateProps<T>,
+  | 'codeWidth'
   | 'extraColumns'
+  | 'nameLabel'
   | 'nameWidth'
   | 'renderCode'
   | 'renderStatus'
@@ -25,7 +27,9 @@ type MasterDataColumnOptions<T extends BaseMasterDataItem> = Pick<
 
 export function buildMasterDataColumns<T extends BaseMasterDataItem>({
   codeLabel,
+  codeWidth,
   extraColumns,
+  nameLabel,
   nameWidth,
   renderCode,
   renderStatus,
@@ -53,15 +57,15 @@ export function buildMasterDataColumns<T extends BaseMasterDataItem>({
     }
   };
 
-  return [
+  const columns: ProColumns<T>[] = [
     {
       title: codeLabel,
       dataIndex: 'code',
       key: 'code',
-      width: 140,
+      width: codeWidth ?? 140,
       render: (_, record) => {
         const defaultDom = (
-          <Space size={4}>
+          <Space size={4} wrap={false}>
             <Tag
               style={{
                 fontFamily: 'monospace',
@@ -93,7 +97,7 @@ export function buildMasterDataColumns<T extends BaseMasterDataItem>({
       },
     },
     {
-      title: '名称 (中/英文)',
+      title: nameLabel ?? '名称 (中/英文)',
       dataIndex: 'name',
       key: 'name',
       width: nameWidth ?? (extraColumns?.length ? 240 : undefined),
@@ -151,48 +155,52 @@ export function buildMasterDataColumns<T extends BaseMasterDataItem>({
           } as ProColumns<T>,
         ]
       : []),
-    {
-      title: '操作',
-      key: 'action',
-      width: 130,
-      align: 'right',
-      fixed: 'right',
-      render: (_, record) => {
-        // B 型基线行对非系统管理禁用编辑：不渲染编辑与停用/启用入口。
-        const canEditRow = !canEditRecord || canEditRecord(record);
-        return (
-          <Space size={6}>
-            {onEdit && canEditRow && (
+  ];
+
+  if (!onEdit && !onToggleActive) return columns;
+
+  columns.push({
+    title: '操作',
+    key: 'action',
+    width: 130,
+    align: 'right',
+    fixed: 'right',
+    render: (_, record) => {
+      // B 型基线行对非系统管理禁用编辑：不渲染编辑与停用/启用入口。
+      const canEditRow = !canEditRecord || canEditRecord(record);
+      return (
+        <Space size={6}>
+          {onEdit && canEditRow && (
+            <Button
+              type="link"
+              size="small"
+              icon={<EditOutlined />}
+              style={{ padding: 0 }}
+              onClick={() => onEdit(record)}
+            >
+              编辑
+            </Button>
+          )}
+          {onToggleActive && canEditRow && (
+            <AsyncPopconfirm
+              title={`确定要${record.enabled ? '停用' : '启用'}【${record.name || record.code}】吗？`}
+              onConfirm={() => toggleActive(record)}
+              okText="确定"
+              cancelText="取消"
+            >
               <Button
                 type="link"
                 size="small"
-                icon={<EditOutlined />}
+                danger={record.enabled}
                 style={{ padding: 0 }}
-                onClick={() => onEdit(record)}
               >
-                编辑
+                {record.enabled ? '停用' : '启用'}
               </Button>
-            )}
-            {onToggleActive && canEditRow && (
-              <AsyncPopconfirm
-                title={`确定要${record.enabled ? '停用' : '启用'}【${record.name || record.code}】吗？`}
-                onConfirm={() => toggleActive(record)}
-                okText="确定"
-                cancelText="取消"
-              >
-                <Button
-                  type="link"
-                  size="small"
-                  danger={record.enabled}
-                  style={{ padding: 0 }}
-                >
-                  {record.enabled ? '停用' : '启用'}
-                </Button>
-              </AsyncPopconfirm>
-            )}
-          </Space>
-        );
-      },
+            </AsyncPopconfirm>
+          )}
+        </Space>
+      );
     },
-  ];
+  });
+  return columns;
 }

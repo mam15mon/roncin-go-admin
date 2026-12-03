@@ -56,12 +56,15 @@ describe('MasterDataTemplate (紧凑一体化 ProTable 模板与单行6卡片)',
     vi.useRealTimers();
   });
 
-  it('正确渲染单行6个指标统计卡片 (span=4 / md=4 lg=4 xl=4)', () => {
-    render(
+  it('渲染六张统计卡与可配置的只读表头，工具栏不重复显示标题和总数', () => {
+    const { container } = render(
       <MasterDataTemplate<TestItem>
         title="海运港口管理"
         subtitle="维护全球港口五字码"
+        icon={<span>港口图标</span>}
         codeLabel="UN/LOCODE"
+        codeWidth={175}
+        nameLabel="港口名称"
         items={mockItems}
         total={mockItems.length}
         activeTotal={1}
@@ -83,31 +86,62 @@ describe('MasterDataTemplate (紧凑一体化 ProTable 模板与单行6卡片)',
     expect(screen.getByText('铁路枢纽')).toBeInTheDocument();
     expect(screen.getByText('多式联运港')).toBeInTheDocument();
 
-    // 验证表格内容
+    expect(
+      screen.getByRole('columnheader', { name: 'UN/LOCODE' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('columnheader', { name: '港口名称' }),
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector<HTMLTableColElement>('colgroup col')?.style.width,
+    ).toBe('175px');
+    expect(
+      screen.queryByRole('columnheader', { name: '操作' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('海运港口')).not.toBeInTheDocument();
+    expect(screen.queryByText('港口图标')).not.toBeInTheDocument();
+    expect(screen.getAllByText('共 2 条')).toHaveLength(1);
+
     expect(screen.getByText('CNSHG')).toBeInTheDocument();
     expect(screen.getByText('上海港')).toBeInTheDocument();
     expect(screen.getByText('USLAX')).toBeInTheDocument();
     expect(screen.getByText('洛杉矶港')).toBeInTheDocument();
   });
 
-  it('客户端模式下关键字过滤和重置只处理已加载数据', () => {
+  it('客户端关键词只筛选表格，统计卡始终按全量计算', async () => {
     const onRefresh = vi.fn();
     render(
       <MasterDataTemplate<TestItem>
         title="海运港口管理"
         items={mockItems}
         formFields={[]}
+        extraStats={[{ label: '覆盖国家', value: 2 }]}
         searchPlaceholder="搜索代码或名称"
         onRefresh={onRefresh}
       />,
     );
 
     const input = screen.getByPlaceholderText('搜索代码或名称');
-    fireEvent.change(input, { target: { value: 'CNSHG' } });
+    await act(async () => {
+      fireEvent.change(input, { target: { value: 'CNSHG' } });
+    });
 
     expect(screen.getByText('CNSHG')).toBeInTheDocument();
     expect(screen.queryByText('USLAX')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /重\s*置/ }));
+    expect(screen.getByText('共 1 条')).toBeInTheDocument();
+    const stats = within(screen.getByTestId('stat-card-grid'));
+    for (const [label, value] of [
+      ['全部海运港口', '2'],
+      ['启用中', '1'],
+      ['已停用', '1'],
+      ['覆盖国家', '2'],
+    ]) {
+      const card = stats.getByText(label).closest('.ant-statistic');
+      expect(card).toHaveTextContent(new RegExp(`^${label}${value}$`));
+    }
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /重\s*置/ }));
+    });
     expect(input).toHaveValue('');
     expect(screen.getByText('USLAX')).toBeInTheDocument();
     expect(onRefresh).not.toHaveBeenCalled();
@@ -187,18 +221,42 @@ describe('MasterDataTemplate (紧凑一体化 ProTable 模板与单行6卡片)',
     ).toBeInTheDocument();
   });
 
-  it('未配置 canEditRecord 时所有行保持原有编辑入口', () => {
-    render(
-      <MasterDataTemplate<TestItem>
-        title="海运港口管理"
-        items={mockItems}
-        onUpdate={vi.fn()}
-        onToggleActive={vi.fn()}
-        formFields={[]}
-      />,
+  it('配置任一写回调时显示操作列及相应行操作', () => {
+    const props = { title: '海运港口管理', items: mockItems, formFields: [] };
+    const { rerender } = render(
+      <MasterDataTemplate {...props} onUpdate={vi.fn()} />,
     );
 
+    expect(
+      screen.getByRole('columnheader', { name: '操作' }),
+    ).toBeInTheDocument();
     expect(screen.getAllByText('编辑')).toHaveLength(mockItems.length);
+
+    rerender(<MasterDataTemplate {...props} onToggleActive={vi.fn()} />);
+    expect(
+      screen.getByRole('columnheader', { name: '操作' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '停用' })).toBeInTheDocument();
+    expect(screen.queryByText('编辑')).not.toBeInTheDocument();
+  });
+
+  it('首次加载期间所有统计卡显示占位，空目录加载成功后显示零值', () => {
+    const props = {
+      title: '海运港口管理',
+      formFields: [],
+      extraStats: [{ label: '覆盖国家', value: 0 }],
+    };
+    const { rerender } = render(<MasterDataTemplate {...props} loading />);
+
+    const stats = within(screen.getByTestId('stat-card-grid'));
+    expect(stats.getAllByText('-')).toHaveLength(4);
+    expect(stats.queryByText('0')).not.toBeInTheDocument();
+
+    rerender(
+      <MasterDataTemplate {...props} items={[]} hasLoadedData loading />,
+    );
+    expect(stats.getAllByText('0')).toHaveLength(4);
+    expect(stats.queryByText('-')).not.toBeInTheDocument();
   });
 
   it('首次加载失败时仅展示错误与重试，重试成功后展示列表', async () => {

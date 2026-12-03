@@ -8,11 +8,13 @@ type MasterDataStatisticsProps = Pick<
 > & {
   entityName: string;
   items: BaseMasterDataItem[];
+  pending?: boolean;
 };
 
 export function MasterDataStatistics({
   entityName,
   items,
+  pending,
   total,
   activeTotal,
   disabledTotal,
@@ -36,7 +38,7 @@ export function MasterDataStatistics({
         {
           label: '已停用',
           value: disabledTotal ?? items.filter((item) => !item.enabled).length,
-          color: '#ff4d4f',
+          color: '#8c8c8c',
           prefix: <CloseCircleOutlined style={{ fontSize: 14 }} />,
         },
         ...extraStats,
@@ -44,6 +46,7 @@ export function MasterDataStatistics({
 
   return (
     <StatCardGrid
+      pending={pending}
       items={stats.map((stat, index) => ({
         key: stat.label || String(index),
         title: stat.label,

@@ -110,6 +110,8 @@ export interface MasterDataTemplateProps<
   showStats?: boolean;
 
   // Custom Column Width & Render Hooks
+  codeWidth?: number;
+  nameLabel?: string;
   nameWidth?: number;
   renderCode?: (record: T, defaultDom: ReactNode) => ReactNode;
   renderStatus?: (record: T, defaultDom: ReactNode) => ReactNode;

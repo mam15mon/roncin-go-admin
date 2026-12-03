@@ -80,7 +80,7 @@ export function useMasterDataCrud<
   const queryClient = useQueryClient();
   const [query, setQuery] = useState<MasterDataListQuery>({
     page: 1,
-    pageSize: 10,
+    pageSize: 20,
   });
 
   // 翻页或搜索期间保留旧内容，列表错误交给页面展示并保留服务端明细。

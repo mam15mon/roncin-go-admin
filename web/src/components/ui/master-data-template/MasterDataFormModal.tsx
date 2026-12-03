@@ -120,10 +120,13 @@ export function MasterDataFormModal<TFormValues>({
       modalProps={{
         destroyOnHidden: true,
         mask: { closable: false },
-        width: 520,
+        width: fields.some((field) => field.span && field.span < 24)
+          ? 600
+          : 520,
       }}
       layout="vertical"
       grid
+      rowProps={{ gutter: [16, 0] }}
     >
       {fields.map((field) => (
         <Col span={field.span || 24} key={field.name}>
