@@ -130,12 +130,12 @@ curl http://127.0.0.1:8000/health/ready
 
 ## 行业主数据同步
 
-`roncin-seed` 从归档快照同步船代、船公司、海港、航司、机场和行政区划到全局目录，
+`roncin-ctl seed` 默认从内嵌快照同步船代、船公司、海港、航司、机场和行政区划到全局目录，
 系统工作台负责维护，各公司按权限消费。
 
 ```bash
 # 离线预览，完成六项底表及中文对照校验
-go -C server run ./cmd/roncin-seed sync
+go -C server run ./cmd/roncin-ctl seed sync
 
 # 正式迁移完成后写库，然后查询同步状态
 pnpm run sync:all
@@ -175,7 +175,10 @@ sudo service postgresql start
 
 ## 生产构建与部署
 
-仓库根目录的 `pnpm run build` 产出内嵌前端的静态 `server/bin/roncin-server`、
-独立的 `server/bin/roncin-migrate` 和 `server/bin/roncin-seed`。生产机使用同一提交的二进制与
-`server/migrations/`，先备份并严格迁移，再通过 systemd 启动服务，完成 HTTPS 同域
-冒烟后切流。运行依赖、反代示例和回滚步骤见[生产部署](../README.md#-生产构建与独立部署)。
+仓库根目录的 `pnpm run build` 产出两个静态二进制
+`server/bin/roncin-server` 和 `server/bin/roncin-ctl`。服务内嵌前端，运维工具内嵌 SQL 迁移与
+六类行业快照，生产发布包无需资源目录。准备好数据库和相应环境变量后，首次执行
+`./roncin-ctl init`，日常升级先备份再执行 `./roncin-ctl release`。使用
+`./roncin-ctl status` 检查状态，然后通过 systemd 启动服务、完成 HTTPS 同域冒烟并切流。
+更新 SQL 迁移或行业快照后重新构建交付，再执行发版命令。运行依赖、反代示例和回滚步骤见
+[生产部署](../README.md#-生产构建与独立部署)。

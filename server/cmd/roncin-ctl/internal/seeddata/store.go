@@ -1,4 +1,4 @@
-package data
+package seeddata
 
 import (
 	"context"
@@ -35,13 +35,17 @@ type DatasetStatus struct {
 	RecordedCount int
 }
 
-// ReadStatus 在同一个只读快照中补查存储接口未返回的上次记录条数，避免同步并发提交导致误报。
+// ReadStatus 在同一个只读快照中检查同步记录表并读取状态。尚无记录表时返回 nil。
 func (s *Store) ReadStatus(ctx context.Context) ([]DatasetStatus, error) {
 	var result []DatasetStatus
 	err := s.data.WithinTransaction(ctx, func(txCtx context.Context) error {
 		return s.data.WithTx(txCtx, func(tx *ent.Tx) error {
 			if _, err := tx.ExecContext(txCtx, "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"); err != nil {
 				return fmt.Errorf("建立同步状态只读快照失败: %w", err)
+			}
+			exists, err := syncTableExists(txCtx, tx)
+			if err != nil || !exists {
+				return err
 			}
 			statuses, err := s.GetIndustryReferenceStatus(txCtx)
 			if err != nil {
@@ -58,6 +62,21 @@ func (s *Store) ReadStatus(ctx context.Context) ([]DatasetStatus, error) {
 		})
 	})
 	return result, err
+}
+
+func syncTableExists(ctx context.Context, tx *ent.Tx) (bool, error) {
+	rows, err := tx.QueryContext(ctx, "SELECT to_regclass(quote_ident(current_schema()) || '.industry_reference_sync_runs') IS NOT NULL")
+	if err != nil {
+		return false, fmt.Errorf("检查行业主数据同步记录表: %w", err)
+	}
+	defer rows.Close()
+	var exists bool
+	if rows.Next() {
+		if err := rows.Scan(&exists); err != nil {
+			return false, fmt.Errorf("读取行业主数据同步记录表检查结果: %w", err)
+		}
+	}
+	return exists, rows.Err()
 }
 
 func readRecordedCounts(ctx context.Context, tx *ent.Tx) (map[string]int, error) {

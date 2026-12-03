@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"regexp"
 	"sort"
 	"strings"
@@ -41,34 +40,22 @@ type airlineParseSummary struct {
 	TranslatedNames int
 }
 
-func loadAirlineSource(ctx context.Context, source string) ([]byte, string, error) {
-	if strings.TrimSpace(source) == "" {
-		return nil, "", fmt.Errorf("未找到仓库归档 airlines.dat，不自动下载替代源")
-	}
-	if !strings.HasPrefix(source, "http://") && !strings.HasPrefix(source, "https://") {
-		raw, err := os.ReadFile(source)
-		return raw, source, err
-	}
-	url := source
+func fetchAirlineSource(ctx context.Context, url string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return nil, "", err
+		return nil, err
 	}
 	req.Header.Set("User-Agent", "roncin-go-admin-airline-sync/1.0")
 	client := &http.Client{Timeout: httpTimeout}
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, "", err
+		return nil, err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, "", fmt.Errorf("下载 OpenFlights 返回 HTTP %d", resp.StatusCode)
+		return nil, fmt.Errorf("下载 OpenFlights 返回 HTTP %d", resp.StatusCode)
 	}
-	raw, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, "", err
-	}
-	return raw, url, nil
+	return io.ReadAll(resp.Body)
 }
 
 type candidateAirline struct {

@@ -48,7 +48,7 @@ func loadRegions(ctx context.Context, out io.Writer, in input) (prepared, error)
 		}
 		raw, err = marshalRegionSnapshot(rows, version, time.Now())
 	} else {
-		raw, err = os.ReadFile(in.source)
+		raw, err = in.source.read()
 	}
 	if err != nil {
 		return prepared{}, fmt.Errorf("准备行政区划快照失败: %w", err)
@@ -61,14 +61,14 @@ func loadRegions(ctx context.Context, out io.Writer, in input) (prepared, error)
 	for i := range rows {
 		rows[i].SourceVersion = version
 	}
-	if in.writeSnapshot {
-		if err := writeRegionSnapshot(in.source, raw); err != nil {
+	if in.snapshotPath != "" {
+		if err := writeRegionSnapshot(in.snapshotPath, raw); err != nil {
 			return prepared{}, fmt.Errorf("写出行政区划快照失败: %w", err)
 		}
-		fmt.Fprintf(out, "已更新行政区划快照：%s\n", in.source)
+		fmt.Fprintf(out, "已更新行政区划快照：%s\n", in.snapshotPath)
 	}
 	hash := sourceFingerprint(raw)
-	from := in.source
+	from := in.source.String()
 	if in.fetchRegions {
 		from = mcaRegionsURL
 	}

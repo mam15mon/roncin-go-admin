@@ -156,7 +156,7 @@ func TestBundledChineseAirlinesCoverParsedRelease(t *testing.T) {
 	}
 }
 
-func TestAirlineSourceResolutionRequiresBundledArchive(t *testing.T) {
+func TestAirlineDefaultsToEmbeddedArchive(t *testing.T) {
 	root := t.TempDir()
 	work := filepath.Join(root, "work")
 	archiveDir := filepath.Join(work, "server", "seeds")
@@ -170,23 +170,20 @@ func TestAirlineSourceResolutionRequiresBundledArchive(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Chdir(work)
-	if got, err := resolveSeedsDir(""); err == nil {
-		t.Fatalf("缺少归档不得使用其他缓存：%s", got)
-	}
-	if _, _, err := loadAirlineSource(context.Background(), ""); err == nil || !strings.Contains(err.Error(), "归档") {
-		t.Fatalf("未找到归档必须报错，不得自动下载：%v", err)
-	}
-	if _, err := runTestCLI("sync", "-only", "airlines"); err == nil || !strings.Contains(err.Error(), "归档") {
-		t.Fatalf("默认路径缺档必须先报错：%v", err)
+	if output, err := runTestCLI("sync", "-only", "airlines"); err != nil || !strings.Contains(output, "内嵌/airlines.dat") {
+		t.Fatalf("无外部归档时应使用内嵌快照：%s，%v", output, err)
 	}
 	if err := os.MkdirAll(archiveDir, 0700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(archiveDir, "airlines.dat"), []byte("bundled"), 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(archiveDir, "airlines.dat"), []byte("invalid override"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := resolveSeedsDir(""); err != nil || datasets[3].resolveInput(got, input{}).source != filepath.Join("server", "seeds", "airlines.dat") {
-		t.Fatalf("根目录运行应定位仓库固定归档：%s，%v", got, err)
+	if output, err := runTestCLI("sync", "-only", "airlines"); err != nil || !strings.Contains(output, "内嵌/airlines.dat") {
+		t.Fatalf("本地同名目录不应覆盖内嵌快照：%s，%v", output, err)
+	}
+	if _, err := runTestCLI("sync", "-only", "airlines", "-seeds-dir", archiveDir); err == nil {
+		t.Fatal("外部目录校验失败时应明确报错")
 	}
 	var requests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
@@ -197,8 +194,8 @@ func TestAirlineSourceResolutionRequiresBundledArchive(t *testing.T) {
 	if _, err := runTestCLI("sync", "-only", "airlines", "-source", server.URL); err == nil || !strings.Contains(err.Error(), "chinese-source") || requests.Load() != 0 {
 		t.Fatalf("远程源缺配套中文表应在联网前拒绝：requests=%d err=%v", requests.Load(), err)
 	}
-	raw, label, err := loadAirlineSource(context.Background(), server.URL)
-	if err != nil || string(raw) != "explicit source" || label != server.URL || requests.Load() != 1 {
-		t.Fatalf("只有显式 URL 才能下载：raw=%q label=%s requests=%d err=%v", raw, label, requests.Load(), err)
+	raw, err := fetchAirlineSource(context.Background(), server.URL)
+	if err != nil || string(raw) != "explicit source" || requests.Load() != 1 {
+		t.Fatalf("只有显式 URL 才能下载：raw=%q requests=%d err=%v", raw, requests.Load(), err)
 	}
 }

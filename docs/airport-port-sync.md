@@ -1,6 +1,6 @@
 # 机场与港口主数据同步
 
-> 本文描述统一 `roncin-seed` 的当前行为。文末保留早期验收记录。
+> 本文描述统一运维工具的 `roncin-ctl seed` 命令 的当前行为。文末保留早期验收记录。
 
 机场与海港属于全局公共目录，所有公司消费同一份标准资料，系统工作台按权限维护。
 同步命令不再接受 `-org-code`，也不以 `BOOTSTRAP_ORGANIZATION_CODE` 决定目标公司。
@@ -10,10 +10,10 @@
 
 | 主数据 | 当前数据源及入口 | 中文与维护边界 |
 | --- | --- | --- |
-| 机场 | OurAirports CSV + 配套中文 CSV，`roncin-seed sync -only airports` | 机场名随配套表更新，保留已维护的中文城市名 |
-| 海港 | UNECE UN/LOCODE ZIP + 配套中文 CSV，`roncin-seed sync -only ports` | 只导海港；中文对照必须完整且匹配当前英文身份 |
-| 航司 | OpenFlights 归档及配套中文 CSV，`roncin-seed sync -only airlines` | 保留重点航司字典对运单前缀等字段的补充 |
-| 船公司 | SMDG 归档及配套中文 CSV，`roncin-seed sync -only shipping-lines` | 代码与英文身份须匹配配套中文表 |
+| 机场 | OurAirports CSV + 配套中文 CSV，`roncin-ctl seed sync -only airports` | 机场名随配套表更新，保留已维护的中文城市名 |
+| 海港 | UNECE UN/LOCODE ZIP + 配套中文 CSV，`roncin-ctl seed sync -only ports` | 只导海港；中文对照必须完整且匹配当前英文身份 |
+| 航司 | OpenFlights 归档及配套中文 CSV，`roncin-ctl seed sync -only airlines` | 保留重点航司字典对运单前缀等字段的补充 |
+| 船公司 | SMDG 归档及配套中文 CSV，`roncin-ctl seed sync -only shipping-lines` | 代码与英文身份须匹配配套中文表 |
 
 归档版本、授权与中文资料来源见[种子说明](../server/seeds/README.md)、
 [港口中文对照](../server/seeds/ports.zh-CN.md)和[船公司对照](../server/seeds/shipping-lines.zh-CN.md)。
@@ -30,14 +30,14 @@ pnpm run sync:unlocode
 pnpm run sync:all
 ```
 
-CLI 默认预览与校验本地文件。写入需提供 `DATABASE_SOURCE` 并追加 `-apply`。
+CLI 默认预览与校验内嵌快照，可传 `-seeds-dir` 使用外部目录。写入需提供 `DATABASE_SOURCE` 并追加 `-apply`。
 在仓库根目录预览并查看记录的同步状态：
 
 ```bash
-go -C server run ./cmd/roncin-seed sync -only airports,ports
+go -C server run ./cmd/roncin-ctl seed sync -only airports,ports
 
 # 预览配套的自定义机场快照
-go -C server run ./cmd/roncin-seed sync -only airports \
+go -C server run ./cmd/roncin-ctl seed sync -only airports \
   -source /path/to/airports.csv -chinese-source /path/to/airports.zh-CN.csv -release 2026-11-16
 
 pnpm run sync:status
@@ -53,7 +53,7 @@ pnpm run sync:status
 
 ## 机场规则
 
-默认从种子目录读取 `airports.csv` 和 `airports.zh-CN.csv`。自定义 `-source`
+默认从内嵌资源读取 `airports.csv` 和 `airports.zh-CN.csv`。自定义 `-source`
 时默认使用同目录的中文表，也可显式传 `-chinese-source`。自定义底表未指定
 `-release` 时使用底表摘要。
 
@@ -72,7 +72,7 @@ pnpm run sync:status
 
 CLI 参数为 `-apply`、`-source`、`-chinese-source`、`-release`：
 
-- 默认寻找 `server/seeds/loc251csv.zip` 归档包及同目录 `ports.zh-CN.csv`。
+- 默认读取内嵌的 `loc251csv.zip` 归档包和配套的 `ports.zh-CN.csv`。
 - ZIP 发布版本优先从分片文件名前缀识别；无法识别时必须显式提供 `-release`。
 - 更换 ZIP 时同时提供匹配的中文对照，不能沿用错版 CSV，也不联网临时补译。
 - 中文 CSV 的代码集合必须与当前海港集合完全一致，逐条核对英文身份、合法中文名、

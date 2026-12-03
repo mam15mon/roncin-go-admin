@@ -43,12 +43,14 @@
 
 仓库根目录执行：
 
+默认预览使用 `roncin-ctl` 内嵌的快照。更新底表及中文对照后重新构建并交付，生产用 `./roncin-ctl release` 同步。
+
 ```bash
 # 本次新增含数字 SMDG 代码的数据库约束迁移，首次使用前执行
 pnpm run migrate:server
 
 # 完整离线校验，不要求数据库连接
-go -C server run ./cmd/roncin-seed sync -only shipping-lines
+go -C server run ./cmd/roncin-ctl seed sync -only shipping-lines
 
 # 新环境导入或已有同来源记录补中文，同时刷新全拼、首字母检索键
 pnpm run sync:shipping-lines
@@ -57,7 +59,7 @@ pnpm run sync:shipping-lines
 pnpm run sync:all
 
 # 自定义底表必须同时提供与之匹配的完整中文表；预览后加 -apply 写库
-go -C server run ./cmd/roncin-seed sync -only shipping-lines -source /path/to/liners.xlsx -chinese-source /path/to/shipping-lines.zh-CN.csv
+go -C server run ./cmd/roncin-ctl seed sync -only shipping-lines -source /path/to/liners.xlsx -chinese-source /path/to/shipping-lines.zh-CN.csv
 ```
 
 中文表默认取 Excel 同目录的 `shipping-lines.zh-CN.csv`，不需要手工导入中文或额外参数。

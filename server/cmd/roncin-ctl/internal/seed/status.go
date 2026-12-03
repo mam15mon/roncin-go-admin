@@ -10,28 +10,36 @@ import (
 	"strings"
 	"unicode"
 
-	seeddata "github.com/roncin/roncin-go-admin/server/cmd/roncin-seed/internal/data"
+	seeddata "github.com/roncin/roncin-go-admin/server/cmd/roncin-ctl/internal/seeddata"
 	"github.com/roncin/roncin-go-admin/server/internal/data"
 	"golang.org/x/text/width"
 )
 
 func runStatus(ctx context.Context, args []string, out, stderr io.Writer) error {
-	flags := flag.NewFlagSet("roncin-seed status", flag.ContinueOnError)
+	flags := flag.NewFlagSet("roncin-ctl seed status", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	dir := flags.String("seeds-dir", "", "种子目录，默认探测 seeds 或 server/seeds")
+	dir := flags.String("seeds-dir", "", "种子目录，默认使用内嵌资源")
 	if err := parseFlags(flags, args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return nil
 		}
 		return err
 	}
-	seedsDir, err := resolveSeedsDir(*dir)
-	if err != nil {
-		return err
+	return PrintStatus(ctx, out, *dir, true, nil)
+}
+
+// PrintStatus 输出行业主数据状态，迁移表缺失时无需查询种子存储。
+func PrintStatus(ctx context.Context, out io.Writer, dir string, initialized bool, batch *Batch) error {
+	seedsDir := resolveSourcePath(dir)
+	if seedsDir == "" {
+		fmt.Fprintln(out, "来源：内嵌")
+	} else {
+		fmt.Fprintf(out, "来源：目录 %s\n", seedsDir)
 	}
-	entries, err := loadDatasets(ctx, io.Discard, datasets, seedsDir, input{})
-	if err != nil {
-		return err
+	const initializeHint = "请先执行 roncin-ctl init 或 roncin-ctl release。"
+	if !initialized {
+		fmt.Fprintln(out, initializeHint)
+		return nil
 	}
 	store, cleanup, err := seeddata.OpenStore()
 	if err != nil {
@@ -42,15 +50,25 @@ func runStatus(ctx context.Context, args []string, out, stderr io.Writer) error 
 	if err != nil {
 		return err
 	}
+	if statuses == nil {
+		fmt.Fprintln(out, initializeHint)
+		return nil
+	}
+	if batch == nil {
+		batch, err = PrepareAll(ctx, dir, io.Discard)
+		if err != nil {
+			return err
+		}
+	}
 	var directoryArg string
-	if strings.TrimSpace(*dir) != "" {
-		path, err := filepath.Abs(seedsDir)
+	if batch.archive.dir != "" {
+		path, err := filepath.Abs(batch.archive.dir)
 		if err != nil {
 			return err
 		}
 		directoryArg = " -seeds-dir '" + strings.ReplaceAll(path, "'", "'\"'\"'") + "'"
 	}
-	return printStatuses(out, entries, statuses, directoryArg)
+	return printStatuses(out, batch.entries, statuses, directoryArg)
 }
 
 func datasetState(local prepared, status seeddata.DatasetStatus) (label string, force bool) {
@@ -98,10 +116,10 @@ func printStatuses(out io.Writer, entries []prepared, statuses []seeddata.Datase
 	}
 	printTable(out, table)
 	if len(pending) > 0 {
-		fmt.Fprintf(out, "\n建议执行 roncin-seed sync%s -only %s -apply\n", directoryArg, strings.Join(pending, ","))
+		fmt.Fprintf(out, "\n建议执行 roncin-ctl seed sync%s -only %s -apply\n", directoryArg, strings.Join(pending, ","))
 	}
 	if len(force) > 0 {
-		fmt.Fprintf(out, "\n版本不同而哈希相同，建议执行 roncin-seed sync%s -only %s -apply -force\n", directoryArg, strings.Join(force, ","))
+		fmt.Fprintf(out, "\n版本不同而哈希相同，建议执行 roncin-ctl seed sync%s -only %s -apply -force\n", directoryArg, strings.Join(force, ","))
 	}
 	return nil
 }

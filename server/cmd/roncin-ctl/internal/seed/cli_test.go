@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	seeddata "github.com/roncin/roncin-go-admin/server/cmd/roncin-seed/internal/data"
+	seeddata "github.com/roncin/roncin-go-admin/server/cmd/roncin-ctl/internal/seeddata"
 	"github.com/roncin/roncin-go-admin/server/internal/data"
 )
 

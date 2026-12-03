@@ -25,8 +25,10 @@
 
 ## 🚀 快速使用指南
 
-统一工具 `roncin-seed` 负责解析种子文件和调用批量同步存储，可用 `pnpm run build:seed`
-单独构建。工具默认从当前目录探测 `seeds` 或 `server/seeds`，也可传 `-seeds-dir`。
+`roncin-ctl` 内嵌六类行业快照和 SQL 迁移，可用 `pnpm run build:ctl` 单独构建。
+生产只交付 `roncin-server` 和 `roncin-ctl` 两个静态二进制，首次运行 `./roncin-ctl init`，
+日常运行 `./roncin-ctl release`，用 `./roncin-ctl status` 体检。CLI 默认读取内嵌快照，
+预览与同步可传 `-seeds-dir` 显式选用外部目录。
 
 ### 1. 预览、写入与查看状态
 
@@ -34,7 +36,7 @@
 
 ```bash
 # 读取归档文件并完整校验，输出各数据集的版本、条数和 SHA-256
-go -C server run ./cmd/roncin-seed sync
+go -C server run ./cmd/roncin-ctl seed sync
 
 # 正式迁移后按船代、船公司、海港、航司、机场、行政区划的顺序写入
 pnpm run sync:all
@@ -43,7 +45,7 @@ pnpm run sync:all
 pnpm run sync:status
 
 # 也可以使用构建好的二进制选择数据集
-./server/bin/roncin-seed sync -only shipping-lines,ports -apply
+./server/bin/roncin-ctl seed sync -only shipping-lines,ports -apply
 ```
 
 `-only` 可选 `shipping-agents`、`shipping-lines`、`ports`（别名 `unlocode`）、
@@ -62,15 +64,16 @@ pnpm run sync:status
 
 ```bash
 # 预览外部 UN/LOCODE 版本，再显式追加 -apply 写入
-go -C server run ./cmd/roncin-seed sync -only ports \
+go -C server run ./cmd/roncin-ctl seed sync -only ports \
   -source /path/to/loc252csv.zip -chinese-source /path/to/ports.zh-CN.csv -release 2025-2
 
 # 联网抓取民政部数据并更新本地 JSON，供审阅和后续离线同步
-go -C server run ./cmd/roncin-seed sync -only regions -fetch-regions -write-regions-snapshot
+go -C server run ./cmd/roncin-ctl seed sync -only regions -fetch-regions -write-regions-snapshot
 ```
 
-行政区划默认直接读 `china-regions.json`。联网抓取模式会将记录按 12 位编码排序并序列化，
-其 SHA-256 与同次抓取写出的快照一致。若仅刷新快照，省略 `-apply`。
+行政区划默认读内嵌的 `china-regions.json`。联网抓取会将记录按 12 位编码排序并写入
+`-seeds-dir` 指定的位置，未指定时探测当前的 `seeds/` 或 `server/seeds/`。
+写出的快照与同次抓取的 SHA-256 一致。若仅刷新快照，省略 `-apply`。
 
 ---
 
@@ -96,7 +99,7 @@ go -C server run ./cmd/roncin-seed sync -only regions -fetch-regions -write-regi
 - **同步写入**：新建与同来源已有行都写入中文并更新拼音检索键，重复运行保持 ID；中文表与原始文件共同参与 `source_hash`。数据库字段仍允许手工资料不填写中文或 AWB 前缀，不额外更改 Schema。
 
 ### 4. 机场主数据 (`airports.csv` + `airports.zh-CN.csv`)
-- **固定快照**：默认读取本目录的 OurAirports 原始快照和配套中文表；日常执行 `pnpm run sync:airports` 无需联网下载或翻译。原始快照保留机场状态与英文名称，闭场记录沿用停用语义。
+- **固定快照**：默认读取内嵌的 OurAirports 原始快照和配套中文表；日常执行 `pnpm run sync:airports` 无需联网下载或翻译。原始快照保留机场状态与英文名称，闭场记录沿用停用语义。
 - **全量中文**：当前解析口径的 9,053 个有效 IATA 机场全部附中文名，按 IATA、ICAO、国家、机场英文名及城市英文身份配对。中文表标注逐行来源与编译类别，错版、缺行或非法中文先于数据库写入失败。
 - **三字码索引**：严格校验 IATA 3 字码与 ICAO 4 字码唯一性，支持按中英文及拼音联想检索。
 - **同步写入**：已有同来源英文机场会补齐中文并刷新检索键，记录 ID 与既有订单引用保持不变；原始快照与中文 CSV 共同参与源摘要。升级时显式提供配套 `-source` 与 `-chinese-source`，不得只换英文底表。
@@ -111,17 +114,16 @@ go -C server run ./cmd/roncin-seed sync -only regions -fetch-regions -write-regi
 2. **更新替换步骤**：
    - 从上方官方链接下载最新文件。
    - 替换本目录下的对应文件（如将 `loc251csv.zip` 升级为 `loc252csv.zip`）。
-   - 按新版本解析后的代码和英文名更新完整中文表；新增、撤销、英文更名必须一起核对，保持一码一行。
+   - 如果归档文件名变更，同步更新 `embed.go` 的归档清单和 CLI 的默认文件名。
+   - 按新版本解析后的代码和英文名更新完整中文表，核对新增、撤销及英文更名，保持一码一行。
    - 先执行预览命令核对发布包和配套中文表：
-     `go -C server run ./cmd/roncin-seed sync -only ports -source seeds/loc252csv.zip -chinese-source seeds/ports.zh-CN.csv -release 2025-2`
-   - 执行带 `-apply` 落库，系统记录源文件 SHA-256，并按同来源代码更新、补缺及停用；`dev-seed` 记录可由官方目录接管，其他来源的同码占用会拒绝写入。
-   - 随同业务代码或单测提交 Git。
+     `go -C server run ./cmd/roncin-ctl seed sync -only ports -source /path/to/loc252csv.zip -chinese-source /path/to/ports.zh-CN.csv -release 2025-2`
+   - 提交并重新构建交付，生产运行 `./roncin-ctl release` 同步并核对摘要。系统记录源文件 SHA-256，并按同来源代码更新、补缺及停用。`dev-seed` 记录可由官方目录接管，其他来源的同码占用会拒绝写入。
 
 
 ## 船代公共目录
 
-新环境先执行正式迁移，再执行 `pnpm run sync:all`，其中已包含
-`pnpm run sync:shipping-agents`。船代种子只由该离线同步入口写入，SQL 迁移只维护
+新环境的 `./roncin-ctl init` 会同步船代，也可用 `pnpm run sync:shipping-agents` 单独同步。船代种子只由该离线同步入口写入，SQL 迁移只维护
 类型、约束及旧引用检查。单独离线预览可运行
-`go -C server run ./cmd/roncin-seed sync -only shipping-agents`，不要求数据库连接。
+`go -C server run ./cmd/roncin-ctl seed sync -only shipping-agents`，不要求数据库连接。
 重复执行按 `(kind,code)` 补缺，不覆盖管理员维护结果，不自动停用现有行。

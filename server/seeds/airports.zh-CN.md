@@ -65,15 +65,17 @@ OurAirports 2026-10-27 快照，原缓存文件名为
 
 ## 同步与维护
 
+默认预览使用 `roncin-ctl` 内嵌的快照。更新底表及中文对照后重新构建并交付，生产用 `./roncin-ctl release` 同步。
+
 ```bash
 # 仓库根目录：离线核对全部底表与中文集合，不写库
-go -C server run ./cmd/roncin-seed sync -only airports
+go -C server run ./cmd/roncin-ctl seed sync -only airports
 
 # 配置 DATABASE_SOURCE 后显式写入；根命令包含 -apply
 pnpm run sync:airports
 
 # 自定义配套快照：先预览，确认后加 -apply
-go -C server run ./cmd/roncin-seed sync -only airports -source /path/to/airports.csv -chinese-source /path/to/airports.zh-CN.csv -release 2026-11-16
+go -C server run ./cmd/roncin-ctl seed sync -only airports -source /path/to/airports.csv -chinese-source /path/to/airports.zh-CN.csv -release 2026-11-16
 ```
 
 默认读取仓库两份配套文件；自定义 `-source` 未指定中文路径时，读取底表同目录的
@@ -93,7 +95,7 @@ go -C server run ./cmd/roncin-seed sync -only airports -source /path/to/airports
 
 ## 验证入口
 
-- `cmd/roncin-seed/internal/seed` 的机场测试核对全量 9,053 机场的身份、中文覆盖、常用机场名称，覆盖
+- `cmd/roncin-ctl/internal/seed` 的机场测试核对全量 9,053 机场的身份、中文覆盖、常用机场名称，覆盖
   缺行、多行、重复、错版、错国别、英文城市错配、非法中文、类别及来源失败矩阵。
 - 指纹测试核对底表与中文表任一变化都会改变联合摘要；离线预览及自定义配对路径测试
   验证无数据库连接也可验源，显式写入缺配置时拒绝执行。

@@ -736,7 +736,7 @@ async function runStageA() {
     const { connectionSource } = resource;
 
     console.log('[Stage 1] 执行数据库迁移');
-    await runCommand('go', ['-C', 'server', 'run', './cmd/migrate', '-dir', 'migrations'], {
+    await runCommand('go', ['-C', 'server', 'run', './cmd/roncin-ctl', 'migrate', '-dir', 'migrations'], {
       env: { ...process.env, DATABASE_SOURCE: connectionSource },
     });
 
@@ -768,7 +768,7 @@ async function runStageA() {
     }
 
     console.log('[Stage 1] 初始化系统管理员');
-    await runCommand('go', ['-C', 'server', 'run', './cmd/bootstrap-admin'], {
+    await runCommand('go', ['-C', 'server', 'run', './cmd/roncin-ctl', 'bootstrap'], {
       env: {
         ...process.env,
         DATABASE_SOURCE: connectionSource,
@@ -856,12 +856,12 @@ async function runStageB() {
     const { connectionSource } = resource;
 
     console.log('[Stage 2] 执行数据库迁移');
-    await runCommand('go', ['-C', 'server', 'run', './cmd/migrate', '-dir', 'migrations'], {
+    await runCommand('go', ['-C', 'server', 'run', './cmd/roncin-ctl', 'migrate', '-dir', 'migrations'], {
       env: { ...process.env, DATABASE_SOURCE: connectionSource },
     });
 
     console.log('[Stage 2] 初始化系统管理员');
-    await runCommand('go', ['-C', 'server', 'run', './cmd/bootstrap-admin'], {
+    await runCommand('go', ['-C', 'server', 'run', './cmd/roncin-ctl', 'bootstrap'], {
       env: {
         ...process.env,
         DATABASE_SOURCE: connectionSource,

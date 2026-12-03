@@ -11,9 +11,7 @@ Go 工具链版本以 [go.mod](go.mod) 为准。行业资料来源和同步参�
 api/                  Protobuf 契约与生成的绑定代码（唯一契约真相源）
 cmd/                  入口指令
   server/               主服务入口
-  bootstrap-admin/      按正式迁移创建唯一初始管理员或补齐其工作台授权；--sync-permissions 手工同步权限
-  migrate/              版本化迁移执行器（迁移后自动同步权限清单）
-  roncin-seed/          公共行业种子预览、写入和状态查询
+  roncin-ctl/           初始化、发版、体检及按需迁移、管理员引导、行业资料同步
   export-permission-manifest/   导出权限码清单供前端权限键生成
   generate-access-rules/        由 Proto 契约生成接口权限规则
 configs/              运行配置（config.yaml、config.production.yaml 等，不含凭据）
@@ -99,16 +97,17 @@ govulncheck。扫描由 `scripts/check-server-vuln.mjs` 统一执行；脚本仅
 ## 构建与部署
 
 在仓库根目录执行 `pnpm run build`，先构建前端并暂存静态资源，再调用
-`make -C server build`，以 `CGO_ENABLED=0` 构建 `server/bin/roncin-server`、
-`server/bin/roncin-migrate` 和 `server/bin/roncin-seed`。
-`pnpm run build:server` 需要前端资源已暂存，`pnpm run build:migrate` 和
-`pnpm run build:seed` 可直接构建各自的工具。
+`make -C server build`。生产交付只有同一构建的两个静态二进制
+`server/bin/roncin-server` 和 `server/bin/roncin-ctl`。前端资源、SQL 迁移和六类行业快照均已内嵌，
+发布包无需资源目录。`pnpm run build:server` 需要先暂存前端资源，运维工具可用
+`pnpm run build:ctl` 单独构建。
 
-行业资料同步从 [归档目录](seeds/README.md) 读取文件。使用
-`go -C server run ./cmd/roncin-seed sync` 预览六项数据，正式迁移后用 `pnpm run sync:all`
-导入，再用 `pnpm run sync:status` 核对版本、同步时间和计数。
+向运维进程注入目标库的 `DATABASE_SOURCE`。首次准备好创建管理员所需的环境变量后执行
+`./roncin-ctl init`，需要补齐 BJ/CD 时加 `-with-branches`。日常升级执行
+`./roncin-ctl release`，严格迁移并同步有变化的行业资料。执行
+`./roncin-ctl status` 可只读核对迁移、管理入口、组织和行业资料状态。随后由 systemd 启动
+`roncin-server`，并通过 HTTPS 反代同域提供 `/api/*`、健康检查和前端页面。
 
-发布时携带同一提交的 `server/migrations/`，先用 `roncin-migrate -dir ./migrations`
-严格迁移 PostgreSQL，再由 systemd 启动 `roncin-server`，通过 HTTPS 反代同域提供
-`/api/*`、健康检查与嵌入的 React 静态资源。依赖、备份和回滚步骤见
-[生产构建与独立部署](../README.md#-生产构建与独立部署)。
+更新迁移或行业资料时，在源码修改正式 SQL 迁移或[归档文件](seeds/README.md)，重新构建并交付，
+再执行 `./roncin-ctl release`。行业资料可用 `./roncin-ctl seed sync` 离线预览。
+备份、运行依赖和回滚步骤见[生产构建与独立部署](../README.md#-生产构建与独立部署)。

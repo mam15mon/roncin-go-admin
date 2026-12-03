@@ -184,4 +184,21 @@ func TestFetchRegionsWritesCanonicalSnapshotWithoutDatabase(t *testing.T) {
 	if err != nil || !strings.Contains(out, digest) || !strings.Contains(offline, digest) {
 		t.Fatalf("抓取快照与离线导入必须使用相同 SHA-256：%s\n%s\n%v", out, offline, err)
 	}
+
+	t.Chdir(t.TempDir())
+	t.Setenv("INIT_CWD", "")
+	args := []string{"sync", "-only", "regions", "-fetch-regions", "-write-regions-snapshot"}
+	if _, err := runTestCLI(args...); err == nil || !strings.Contains(err.Error(), "请指定 -seeds-dir") {
+		t.Fatalf("没有可写的种子目录时应提示显式传参：%v", err)
+	}
+	detected := filepath.Join("server", "seeds")
+	if err := os.MkdirAll(detected, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runTestCLI(args...); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(detected, regionSnapshotFile)); err != nil {
+		t.Fatalf("应将快照写入自动探测到的目录：%v", err)
+	}
 }

@@ -19,19 +19,19 @@
 
 ## 离线同步
 
-统一种子工具 `roncin-seed` 接入且数据库迁移完成后，在仓库根目录执行以下任一命令，将本地快照同步到数据库。同步过程无需联网访问民政部平台。
+数据库迁移完成后运行以下任一命令，将内嵌快照同步到数据库。二进制可以在任意目录执行，`pnpm` 脚本从仓库根目录执行。
 
 ```bash
-roncin-seed sync -only regions -apply
+./roncin-ctl seed sync -only regions -apply
 pnpm run sync:regions
 ```
 
 ## 联网刷新
 
-从民政部平台重新抓取数据并更新快照文件时执行以下命令。该命令只刷新文件，数据库同步使用上面的离线命令。
+从民政部平台重新抓取数据并更新快照文件时执行以下命令。指定 `-seeds-dir` 时写入该目录，否则探测 `seeds/` 或 `server/seeds/`。刷新并审阅归档后重新构建运维工具，部署时使用 `./roncin-ctl release` 同步入库。
 
 ```bash
-roncin-seed sync -only regions -fetch-regions -write-regions-snapshot
+./roncin-ctl seed sync -only regions -fetch-regions -write-regions-snapshot
 ```
 
 刷新后核对 JSON 的条数、编码唯一性与父子关系，并同步更新本说明中的生成时间、统计和 SHA-256。可在仓库根目录执行 `sha256sum server/seeds/china-regions.json` 计算文件摘要。

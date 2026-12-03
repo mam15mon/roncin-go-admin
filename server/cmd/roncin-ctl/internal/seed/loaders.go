@@ -5,14 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"strings"
 
 	"github.com/roncin/roncin-go-admin/server/internal/data"
 )
 
 func loadShippingAgents(_ context.Context, out io.Writer, in input) (prepared, error) {
-	raw, err := os.ReadFile(in.source)
+	raw, err := in.source.read()
 	if err != nil {
 		return prepared{}, fmt.Errorf("读取船代快照失败: %w", err)
 	}
@@ -31,7 +30,7 @@ func loadShippingAgents(_ context.Context, out io.Writer, in input) (prepared, e
 }
 
 func loadShippingLines(_ context.Context, out io.Writer, in input) (prepared, error) {
-	raw, err := os.ReadFile(in.source)
+	raw, err := in.source.read()
 	if err != nil {
 		return prepared{}, fmt.Errorf("读取 SMDG 船公司数据文件失败: %w", err)
 	}
@@ -58,7 +57,7 @@ func loadShippingLines(_ context.Context, out io.Writer, in input) (prepared, er
 }
 
 func loadPorts(_ context.Context, out io.Writer, in input) (prepared, error) {
-	raw, err := os.ReadFile(in.source)
+	raw, err := in.source.read()
 	if err != nil {
 		return prepared{}, fmt.Errorf("读取 UN/LOCODE 发布包失败: %w", err)
 	}
@@ -93,10 +92,16 @@ func loadPorts(_ context.Context, out io.Writer, in input) (prepared, error) {
 }
 
 func loadAirlines(ctx context.Context, out io.Writer, in input) (prepared, error) {
-	if in.chineseSource == "" {
+	if in.chineseSource.path == "" {
 		return prepared{}, errors.New("缺少航司中文对照路径：远程源须显式指定 -chinese-source")
 	}
-	raw, _, err := loadAirlineSource(ctx, in.source)
+	var raw []byte
+	var err error
+	if isRemote(in.source.path) {
+		raw, err = fetchAirlineSource(ctx, in.source.path)
+	} else {
+		raw, err = in.source.read()
+	}
 	if err != nil {
 		return prepared{}, fmt.Errorf("读取 OpenFlights 航司数据失败: %w", err)
 	}
@@ -121,7 +126,7 @@ func loadAirlines(ctx context.Context, out io.Writer, in input) (prepared, error
 }
 
 func loadAirports(_ context.Context, out io.Writer, in input) (prepared, error) {
-	raw, err := os.ReadFile(in.source)
+	raw, err := in.source.read()
 	if err != nil {
 		return prepared{}, fmt.Errorf("读取 OurAirports 数据失败: %w", err)
 	}
@@ -170,8 +175,8 @@ func versionOr(version, detected string) string {
 	return detected
 }
 
-func readChinese(path string) ([]byte, error) {
-	raw, err := os.ReadFile(path)
+func readChinese(file seedFile) ([]byte, error) {
+	raw, err := file.read()
 	if err != nil {
 		return nil, fmt.Errorf("读取中文对照失败: %w", err)
 	}

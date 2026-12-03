@@ -171,10 +171,13 @@ func TestAirportSeedChineseCoverage(t *testing.T) {
 
 func TestAirportOptionsAndOfflinePreview(t *testing.T) {
 	t.Setenv("DATABASE_SOURCE", "")
-	seedsDir := bundledSeedsDir(t)
-	defaultInput := datasets[4].resolveInput(seedsDir, input{})
+	archives, err := resolveArchive("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defaultInput := datasets[4].resolveInput(archives, input{})
 	entry, err := loadAirports(context.Background(), io.Discard, defaultInput)
-	if err != nil || entry.version != archivedAirportRelease || filepath.Base(defaultInput.source) != "airports.csv" || filepath.Base(defaultInput.chineseSource) != "airports.zh-CN.csv" {
+	if err != nil || entry.version != archivedAirportRelease || defaultInput.source.path != "airports.csv" || defaultInput.chineseSource.path != "airports.zh-CN.csv" {
 		t.Fatalf("默认应读取配套归档与版本: %+v %v", defaultInput, err)
 	}
 	dir := t.TempDir()

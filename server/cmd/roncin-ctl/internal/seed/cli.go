@@ -6,13 +6,15 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 
-	seeddata "github.com/roncin/roncin-go-admin/server/cmd/roncin-seed/internal/data"
+	seeddata "github.com/roncin/roncin-go-admin/server/cmd/roncin-ctl/internal/seeddata"
 	"github.com/roncin/roncin-go-admin/server/internal/data"
+	"github.com/roncin/roncin-go-admin/server/seeds"
 )
 
 type dataset struct {
@@ -30,9 +32,40 @@ var datasets = []dataset{
 }
 
 type input struct {
-	source, chineseSource, release string
-	fetchRegions, writeSnapshot    bool
-	customSource                   bool
+	source, chineseSource seedFile
+	release, snapshotPath string
+	fetchRegions          bool
+	customSource          bool
+}
+
+type archive struct {
+	files fs.FS
+	dir   string
+}
+
+type seedFile struct {
+	files fs.FS
+	path  string
+	label string
+}
+
+func (f seedFile) read() ([]byte, error) {
+	if f.files == nil {
+		return os.ReadFile(f.path)
+	}
+	return fs.ReadFile(f.files, f.path)
+}
+
+func (f seedFile) String() string {
+	return versionOr(f.label, f.path)
+}
+
+func (a archive) file(name string) seedFile {
+	label := "内嵌/" + name
+	if a.dir != "" {
+		label = filepath.Join(a.dir, name)
+	}
+	return seedFile{files: a.files, path: name, label: label}
 }
 
 type prepared struct {
@@ -40,13 +73,20 @@ type prepared struct {
 	apply                 func(context.Context, *data.IndustryReferenceSyncStore, data.IndustryReferenceSyncOptions) (data.IndustryReferenceSyncResult, error)
 }
 
+// Batch 保留已校验的输入，发版后的状态检查复用这批数据的版本和摘要。
+type Batch struct {
+	archive  archive
+	datasets []dataset
+	entries  []prepared
+}
+
 func Run(ctx context.Context, args []string, out, stderr io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("用法：roncin-seed <sync|status> [参数]，使用 -h 查看帮助")
+		return errors.New("用法：roncin-ctl seed <sync|status> [参数]，使用 -h 查看帮助")
 	}
 	switch args[0] {
 	case "-h", "--help", "help":
-		fmt.Fprintln(out, "用法：roncin-seed <sync|status> [参数]，使用子命令 -h 查看帮助")
+		fmt.Fprintln(out, "用法：roncin-ctl seed <sync|status> [参数]，使用子命令 -h 查看帮助")
 		return nil
 	case "sync":
 		return runSync(ctx, args[1:], out, stderr)
@@ -68,9 +108,9 @@ func parseFlags(flags *flag.FlagSet, args []string) error {
 }
 
 func runSync(ctx context.Context, args []string, out, stderr io.Writer) error {
-	flags := flag.NewFlagSet("roncin-seed sync", flag.ContinueOnError)
+	flags := flag.NewFlagSet("roncin-ctl seed sync", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	seedsDir := flags.String("seeds-dir", "", "种子目录，默认探测 seeds 或 server/seeds")
+	seedsDir := flags.String("seeds-dir", "", "种子目录，默认使用内嵌资源")
 	only := flags.String("only", "", "逗号分隔的目录：shipping-agents,shipping-lines,ports,airlines,airports,regions（unlocode 等同 ports）")
 	apply := flags.Bool("apply", false, "写入数据库；默认只预览")
 	force := flags.Bool("force", false, "忽略已记录的内容哈希，重新比对并写入")
@@ -106,17 +146,25 @@ func runSync(ctx context.Context, args []string, out, stderr io.Writer) error {
 	if *fetch && provided["source"] {
 		return errors.New("-fetch-regions 从民政部读取，不能同时指定 -source")
 	}
+	archives, err := resolveArchive(*seedsDir)
+	if err != nil {
+		return err
+	}
 	request := input{
-		source: resolveSourcePath(*source), chineseSource: resolveSourcePath(*chineseSource),
-		release: strings.TrimSpace(*release), fetchRegions: *fetch, writeSnapshot: *writeSnapshot,
+		source: seedFile{path: resolveSourcePath(*source)}, chineseSource: seedFile{path: resolveSourcePath(*chineseSource)},
+		release: strings.TrimSpace(*release), fetchRegions: *fetch,
 	}
-	if strings.TrimSpace(*seedsDir) != "" || (request.source == "" && (len(selected) > 1 || !*fetch || *writeSnapshot)) {
-		*seedsDir, err = resolveSeedsDir(*seedsDir)
-		if err != nil {
-			return err
+	if *writeSnapshot {
+		dir := archives.dir
+		if dir == "" {
+			dir, err = findSnapshotDir()
+			if err != nil {
+				return err
+			}
 		}
+		request.snapshotPath = filepath.Join(dir, regionSnapshotFile)
 	}
-	entries, err := loadDatasets(ctx, out, selected, *seedsDir, request)
+	batch, err := loadDatasets(ctx, out, selected, archives, request)
 	if err != nil {
 		return err
 	}
@@ -124,14 +172,27 @@ func runSync(ctx context.Context, args []string, out, stderr io.Writer) error {
 		fmt.Fprintln(out, "预览完成。使用 -apply 写入数据库。")
 		return nil
 	}
+	return batch.Apply(ctx, out, *force)
+}
+
+// PrepareAll 读取并校验全部行业主数据。
+func PrepareAll(ctx context.Context, dir string, out io.Writer) (*Batch, error) {
+	archives, err := resolveArchive(dir)
+	if err != nil {
+		return nil, err
+	}
+	return loadDatasets(ctx, out, datasets, archives, input{})
+}
+
+func (b *Batch) Apply(ctx context.Context, out io.Writer, force bool) error {
 	store, cleanup, err := seeddata.OpenStore()
 	if err != nil {
 		return fmt.Errorf("初始化同步存储失败: %w", err)
 	}
 	defer cleanup()
-	for i, entry := range entries {
-		d := selected[i]
-		result, err := entry.apply(ctx, store.IndustryReferenceSyncStore, data.IndustryReferenceSyncOptions{Force: *force})
+	for i, entry := range b.entries {
+		d := b.datasets[i]
+		result, err := entry.apply(ctx, store.IndustryReferenceSyncStore, data.IndustryReferenceSyncOptions{Force: force})
 		if err != nil {
 			return fmt.Errorf("%s同步失败: %w", d.name, err)
 		}
@@ -176,25 +237,31 @@ func selectDatasets(only string) ([]dataset, error) {
 	return selected, nil
 }
 
-func resolveSeedsDir(dir string) (string, error) {
-	if dir = strings.TrimSpace(dir); dir != "" {
-		dir = resolveSourcePath(dir)
-		info, err := os.Stat(dir)
-		if err != nil {
-			return "", fmt.Errorf("读取种子目录失败: %w", err)
-		}
-		if !info.IsDir() {
-			return "", fmt.Errorf("种子路径 %s 不是目录", dir)
-		}
-		return dir, nil
+func resolveArchive(dir string) (archive, error) {
+	dir = resolveSourcePath(dir)
+	if dir == "" {
+		return archive{files: seeds.FS}, nil
 	}
-	for _, path := range []string{"seeds", filepath.Join("server", "seeds")} {
-		info, err := os.Stat(path)
-		if err == nil && info.IsDir() {
-			return path, nil
+	info, err := os.Stat(dir)
+	if err != nil {
+		return archive{}, fmt.Errorf("读取种子目录失败: %w", err)
+	}
+	if !info.IsDir() {
+		return archive{}, fmt.Errorf("种子路径 %s 不是目录", dir)
+	}
+	return archive{files: os.DirFS(dir), dir: dir}, nil
+}
+
+func findSnapshotDir() (string, error) {
+	for _, root := range []string{".", strings.TrimSpace(os.Getenv("INIT_CWD"))} {
+		for _, subdir := range []string{"seeds", filepath.Join("server", "seeds")} {
+			path := filepath.Join(root, subdir)
+			if info, err := os.Stat(path); err == nil && info.IsDir() {
+				return path, nil
+			}
 		}
 	}
-	return "", errors.New("未找到归档种子目录 seeds 或 server/seeds，请指定 -seeds-dir")
+	return "", errors.New("未找到可写入快照的种子目录 seeds 或 server/seeds，请指定 -seeds-dir")
 }
 
 func resolveSourcePath(source string) string {
@@ -209,25 +276,29 @@ func isRemote(source string) bool {
 	return strings.HasPrefix(source, "http://") || strings.HasPrefix(source, "https://")
 }
 
-func (d dataset) resolveInput(dir string, request input) input {
-	request.customSource = request.source != ""
+func (d dataset) resolveInput(archives archive, request input) input {
+	request.customSource = request.source.path != ""
 	if !request.customSource {
-		request.source = filepath.Join(dir, d.sourceFile)
+		request.source = archives.file(d.sourceFile)
 	}
-	if d.chineseFile != "" && request.chineseSource == "" && !isRemote(request.source) {
-		request.chineseSource = filepath.Join(filepath.Dir(request.source), d.chineseFile)
+	if d.chineseFile != "" && request.chineseSource.path == "" && !isRemote(request.source.path) {
+		if request.customSource {
+			request.chineseSource = seedFile{path: filepath.Join(filepath.Dir(request.source.path), d.chineseFile)}
+		} else {
+			request.chineseSource = archives.file(d.chineseFile)
+		}
 	}
 	return request
 }
 
-func loadDatasets(ctx context.Context, out io.Writer, selected []dataset, dir string, request input) ([]prepared, error) {
+func loadDatasets(ctx context.Context, out io.Writer, selected []dataset, archives archive, request input) (*Batch, error) {
 	entries := make([]prepared, 0, len(selected))
 	for _, d := range selected {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		in := d.resolveInput(dir, request)
-		if isRemote(in.source) && d.key != data.DatasetAirlines {
+		in := d.resolveInput(archives, request)
+		if isRemote(in.source.path) && d.key != data.DatasetAirlines {
 			return nil, fmt.Errorf("%s的 -source 必须为本地文件", d.name)
 		}
 		entry, err := d.load(ctx, out, in)
@@ -236,5 +307,5 @@ func loadDatasets(ctx context.Context, out io.Writer, selected []dataset, dir st
 		}
 		entries = append(entries, entry)
 	}
-	return entries, nil
+	return &Batch{archive: archives, datasets: selected, entries: entries}, nil
 }

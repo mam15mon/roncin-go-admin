@@ -60,9 +60,7 @@ roncin-go-admin/
 │   ├── api/                    # Protobuf 定义及生成的 gRPC / HTTP 代码
 │   ├── cmd/                    # 入口指令
 │   │   ├── server/             # 主服务入口
-│   │   ├── bootstrap-admin/    # 超级管理员与权限初始化 CLI
-│   │   ├── migrate/            # 数据库版本迁移执行器（迁移后自动同步权限清单）
-│   │   ├── roncin-seed/        # 行业种子离线预览、同步与状态查询
+│   │   ├── roncin-ctl/        # 初始化、发版、体检及按需运维命令
 │   │   ├── export-permission-manifest/  # 导出权限码清单供前端权限键生成
 │   │   └── generate-access-rules/       # 由 Proto 契约生成接口权限规则
 │   ├── configs/                # 配置文件 (config.yaml, config.production.yaml)
@@ -143,8 +141,9 @@ pnpm run sync:all
 后台新建公司要求初始管理员完整有效的系统成员、管理员角色及绑定，缺失时先执行 bootstrap；
 公司与其管理员成员/绑定在同一事务建立。系统工作台必须唯一；角色数据范围字段已退役，正式迁移停用的旧 `self` 角色不会由初始化重新启用。公司资格停用时跳过，系统资格失效则整次拒绝。后来手工授予
 系统管理员角色的其他账号不会自动加入。部门/团队复用所属公司工作台，不重复加入。
-默认分公司种子仅包含北京（`BJ`）和成都（`CD`），初始化不会补建上海或重庆公司；
-自建启用公司也在补齐范围。仅补默认公司可用 `pnpm run bootstrap:admin --seed-branches`。
+`bootstrap:admin` 会补齐北京（`BJ`）和成都（`CD`）两家默认分公司，自建启用公司也在补齐授权范围。
+一键初始化可用 `pnpm run ctl:init`，需要同时补齐默认分公司时加 `-with-branches`。
+已完成管理员引导后，可用 `pnpm run bootstrap:admin --seed-branches` 单独补齐默认分公司。
 
 公共港口、机场、船公司、船代等行业资料在迁移完成后通过 `pnpm run sync:all` 导入。系统管理员在
 “系统管理”工作台维护公共资料及公司授权；初始管理员通过真实公司成员关系进入公司，使用该公司权限。
@@ -174,19 +173,19 @@ pnpm run dev:server
 
 ## 🌐 行业公共主数据同步
 
-迁移完成后，统一工具 `roncin-seed` 按船代、船公司、海港、航司、机场、行政区划的顺序
-读取 `server/seeds/` 中的文件。船代快照共 29 条，只补缺失记录，保留管理员维护结果。
+`roncin-ctl seed` 按船代、船公司、海港、航司、机场、行政区划的顺序读取内嵌快照。
+源码归档位于 `server/seeds/`，可用 `-seeds-dir` 显式指定外部目录。船代快照共 29 条，只补缺失记录，保留管理员维护结果。
 
 ```bash
 # 完整离线预览并打印版本和 SHA-256
-go -C server run ./cmd/roncin-seed sync
+go -C server run ./cmd/roncin-ctl seed sync
 
 # 写入全部公共资料，随后查看本地快照与数据库的同步状态
 pnpm run sync:all
 pnpm run sync:status
 
 # 仅写入海港和机场
-go -C server run ./cmd/roncin-seed sync -only ports,airports -apply
+go -C server run ./cmd/roncin-ctl seed sync -only ports,airports -apply
 
 # 换版时同时提供 ZIP 和配套中文表
 pnpm run sync:unlocode -source /path/to/loc252csv.zip -chinese-source /path/to/ports.zh-CN.csv -release 2025-2
@@ -194,8 +193,8 @@ pnpm run sync:unlocode -source /path/to/loc252csv.zip -chinese-source /path/to/p
 
 源码脚本会加载 `.env.local`。直接执行时，`status` 和 `sync -apply` 需要为进程提供
 `DATABASE_SOURCE`。未变更且同源条数吻合的数据集会跳过，必要时以 `-force` 重同步。
-行政区划默认读取 `china-regions.json`，可通过 `-only regions -fetch-regions -write-regions-snapshot` 联网刷新文件。
-单独构建工具使用 `pnpm run build:seed`。各来源、版本及参数见[种子说明](server/seeds/README.md)。
+行政区划默认读取内嵌的 `china-regions.json`，可通过 `-only regions -fetch-regions -write-regions-snapshot` 联网刷新源码快照。
+单独构建工具使用 `pnpm run build:ctl`。各来源、版本及参数见[种子说明](server/seeds/README.md)。
 
 ---
 
@@ -285,29 +284,26 @@ pnpm install --frozen-lockfile
 pnpm run build
 ```
 
-同一次构建产出 `server/bin/roncin-server`、`server/bin/roncin-migrate` 和
-`server/bin/roncin-seed`，均以
-`CGO_ENABLED=0` 构建。前端资源已嵌入服务二进制，暂存步骤会排除 `.map`。
-`web/dist/` 是构建机上的中间产物，包含可供 Sentry 上传的 source map。
-交付服务时携带同提交的 `server/migrations/`。使用种子工具时同时携带归档种子目录，
-通过 `-seeds-dir` 指定位置。运行配置以 [生产配置模板](server/configs/config.production.yaml) 为起点，凭据从环境变量注入。
+生产只交付同一次构建的 `server/bin/roncin-server` 和 `server/bin/roncin-ctl` 两个
+静态二进制，均以 `CGO_ENABLED=0` 构建。前端资源内嵌在服务中，SQL 迁移与六类行业种子内嵌在
+运维工具中，发布包无需附带资源目录。`web/dist/` 是构建机上的中间产物，包含可供 Sentry 上传的
+source map，服务暂存步骤会排除 `.map` 文件。运行配置以
+[生产配置模板](server/configs/config.production.yaml) 为起点，凭据从环境变量注入。
 
 ### 上线、升级与回滚
 
 1. **备份数据库。** 升级时将入口置于维护状态并停止旧应用进程，避免旧 worker 和业务请求
    在备份或迁移期间写库。取得并确认可恢复的迁移前备份，保留旧发布目录和配置版本。
-2. **严格迁移。** 使用新版本同一提交构建的 `roncin-migrate` 和随包 SQL。在新发布目录
-   向迁移进程注入目标库的 `DATABASE_SOURCE` 后执行：
+2. **初始化或升级。** 在新发布目录为运维进程注入目标库的 `DATABASE_SOURCE`。
 
-   ```bash
-   ./roncin-migrate -dir ./migrations
-   ```
+   - 首次上线向进程提供 `BOOTSTRAP_ADMIN_USERNAME`、`BOOTSTRAP_ADMIN_DISPLAY_NAME` 和
+     `BOOTSTRAP_ADMIN_PASSWORD`，执行 `./roncin-ctl init`。同时补齐北京、成都默认分公司时加 `-with-branches`。
+   - 日常升级执行 `./roncin-ctl release`。命令严格校验并应用迁移、执行迁移后同步、更新行业主数据，
+     数据集内容与同源计数吻合时跳过。
+   - 随时执行 `./roncin-ctl status` 只读检查迁移版本和校验和、系统工作台、管理员、分公司及六类行业数据。
 
-   校验和差异、迁移错误或后续权限同步失败均应中止发布。生产禁止使用
-   `-allow-checksum-repair`。首次上线的空库同样执行完整迁移，随后按
-   [管理员初始化说明](server/README.md#本地运行) 初始化首个管理员。可在构建机预编译
-   `server/cmd/bootstrap-admin`，在受控运维环境从含 `migrations/` 的发布目录运行，
-   并注入同一目标库及初始化变量。
+   初始化或升级失败时中止发布。迁移和行业快照有新版本时，更新源码归档后重新构建并交付两个二进制，
+   再执行 `./roncin-ctl release`。需要显式使用外部资源时传 `-dir`（迁移）或 `-seeds-dir`（种子）。
 3. **启动新版本。** 将 `/opt/roncin/current` 指向新发布目录，确认配置中
    `data.database.auto_migrate: false`，再通过 systemd 启动服务。
 4. **冒烟。** 检查 `/health/live` 和 `/health/ready` 返回 HTTP 200；验证首页 `/`、

@@ -21,6 +21,8 @@ type BootstrapAdministratorInput struct {
 	Username, DisplayName, PlainPassword, OrganizationCode, OrganizationName string
 	// HashPassword 由命令层提供，只有首次创建路径调用，数据层不依赖密码算法。
 	HashPassword func(string) (string, error)
+	// SkipDefaultBranchCompanies 跳过默认分公司种子，仍为实际存在的工作台补齐初始管理员授权。
+	SkipDefaultBranchCompanies bool
 }
 
 type AdministratorProvisioningSkip struct {
@@ -248,13 +250,16 @@ func BootstrapAdministrator(ctx context.Context, tx *ent.Tx, input BootstrapAdmi
 	if err := CreateDefaultCountries(ctx, tx); err != nil {
 		return nil, err
 	}
-	created, err := createDefaultBranchCompanyRecords(ctx, tx)
-	if err != nil {
-		return nil, err
-	}
-	summary := &AdministratorProvisioningSummary{Username: account.Username, AccountCreated: !hasUsers, CompaniesCreated: len(created)}
-	for _, item := range created {
-		plans = append(plans, &administratorWorkspacePlan{organization: item})
+	summary := &AdministratorProvisioningSummary{Username: account.Username, AccountCreated: !hasUsers}
+	if !input.SkipDefaultBranchCompanies {
+		created, err := createDefaultBranchCompanyRecords(ctx, tx)
+		if err != nil {
+			return nil, err
+		}
+		summary.CompaniesCreated = len(created)
+		for _, item := range created {
+			plans = append(plans, &administratorWorkspacePlan{organization: item})
+		}
 	}
 	for _, plan := range plans {
 		if err := provisionAdministratorPlan(ctx, client, account, plan, "bootstrap-admin", &account.ID, summary); err != nil {

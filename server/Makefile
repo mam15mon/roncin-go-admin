@@ -24,21 +24,17 @@ api:
 	buf generate --template buf.gen.yaml
 	go generate ./internal/server/access_rules.go
 
-.PHONY: build build-server build-migrate build-seed
-# 构建静态服务、独立迁移工具和行业种子工具
-build: build-server build-migrate build-seed
+.PHONY: build build-server build-ctl
+# 构建静态服务和内嵌迁移及种子的运维工具
+build: build-server build-ctl
 
 # 构建服务，完整生产发布须先暂存前端静态资源
 build-server: | bin
 	CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags "-X main.Version=$(VERSION)" -o bin/roncin-server ./cmd/server
 
-# 构建独立迁移工具
-build-migrate: | bin
-	CGO_ENABLED=0 go build -mod=readonly -trimpath -o bin/roncin-migrate ./cmd/migrate
-
-# 构建行业主数据种子工具
-build-seed: | bin
-	CGO_ENABLED=0 go build -mod=readonly -trimpath -o bin/roncin-seed ./cmd/roncin-seed
+# 构建统一运维工具
+build-ctl: | bin
+	CGO_ENABLED=0 go build -mod=readonly -trimpath -o bin/roncin-ctl ./cmd/roncin-ctl
 
 bin:
 	mkdir -p $@
