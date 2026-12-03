@@ -10,6 +10,7 @@
 | [项目说明](../README.md) | 当前能力、技术栈、初始化、开发和同域部署入口 |
 | [协作约束](../AGENTS.md) | 分层、生成、依赖、权限、事务、验证及按组提交要求 |
 | [本地开发](local-development.md) | PostgreSQL、环境变量、幂等初始化、热重载与隔离集成库 |
+| [roncin-ctl 使用手册](roncin-ctl-guide.md) | 首次建库、发版、体检、迁移与行业主数据同步 |
 | [服务端说明](../server/README.md) | Go 开发、生成与服务入口 |
 | [前端说明](../web/README.md) | Vite/React Router 开发、目录与最小验证 |
 | [主数据同步](airport-port-sync.md) | 全局机场/海港目录、源文件和中文对照、预览与写入区别 |
