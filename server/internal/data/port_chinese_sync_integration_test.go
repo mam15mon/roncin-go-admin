@@ -73,7 +73,7 @@ func TestPortChineseSyncPostgres(t *testing.T) {
 
 	t.Run("重复同步保持ID与目录规模", func(t *testing.T) {
 		result, err := store.ApplyPorts(ctx, source, "2025-1", "combined-hash", rows)
-		if err != nil || result.Created != 0 || result.Updated != 2 || result.Disabled != 1 {
+		if err != nil || result != (IndustryReferenceSyncResult{Skipped: true, Unchanged: 3}) {
 			t.Fatalf("重复同步统计异常：%+v err=%v", result, err)
 		}
 		if client.Port.Query().CountX(ctx) != 4 || client.Port.Query().Where(port.UnLocodeEQ("CNSHG")).OnlyX(ctx).ID != old.ID || client.Port.Query().Where(port.UnLocodeEQ("USLAX")).OnlyX(ctx).ID != losAngeles.ID {

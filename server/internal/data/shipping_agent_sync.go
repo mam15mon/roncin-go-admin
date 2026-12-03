@@ -2,11 +2,13 @@ package data
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent/masterdataitem"
+	"github.com/roncin/roncin-go-admin/server/internal/platform/searchtext"
 )
 
 const ShippingAgentSnapshotSource = "HGJ_SHIPPING_AGENTS_20261027"
@@ -21,32 +23,49 @@ type ShippingAgentSyncRecord struct {
 
 func (r ShippingAgentSyncRecord) Code() string { return fmt.Sprintf("HGJ-%d", r.SourceID) }
 
-// ApplyShippingAgents 只补缺；唯一索引解决并发重复导入，已有行从不被更新或停用。
+// ApplyShippingAgents 只补缺；唯一索引解决并发重复导入，已存在的船代由管理员维护。
 func (s *IndustryReferenceSyncStore) ApplyShippingAgents(ctx context.Context, rows []ShippingAgentSyncRecord) (int, error) {
-	created := 0
-	err := s.data.WithTx(ctx, func(tx *ent.Tx) error {
-		builders := make([]*ent.MasterDataItemCreate, 0, len(rows))
-		ids := make([]uuid.UUID, 0, len(rows))
+	result, err := s.ApplyShippingAgentsWithMeta(ctx, "", "", rows)
+	return result.Created, err
+}
+
+const shippingAgentSyncColumns = "code text, kind text, name text, name_en text, sort_order bigint, source text, enabled bool, search_keywords text"
+
+func (s *IndustryReferenceSyncStore) ApplyShippingAgentsWithMeta(ctx context.Context, sourceVersion, sourceHash string, rows []ShippingAgentSyncRecord, opts ...IndustryReferenceSyncOptions) (IndustryReferenceSyncResult, error) {
+	meta := referenceSyncMeta{ShippingAgentSnapshotSource, sourceVersion, sourceHash}
+	return s.syncReferenceDataset(ctx, shippingAgentDataset, meta, opts, func(tx *ent.Tx) (IndustryReferenceSyncResult, error) {
+		existingCodes, err := tx.MasterDataItem.Query().Where(masterdataitem.KindEQ(masterdataitem.KindShippingAgent)).
+			Select(masterdataitem.FieldCode).Strings(ctx)
+		if err != nil {
+			return IndustryReferenceSyncResult{}, fmt.Errorf("查询现有船代失败: %w", err)
+		}
+		existing := make(map[string]struct{}, len(existingCodes))
+		for _, code := range existingCodes {
+			existing[code] = struct{}{}
+		}
+		toCreate := make([]referenceBatchRow, 0, len(rows))
+		seen := make(map[string]struct{}, len(rows))
 		for _, row := range rows {
-			id := uuid.Must(uuid.NewV7())
-			ids = append(ids, id)
-			builders = append(builders, tx.MasterDataItem.Create().SetID(id).
-				SetKind(masterdataitem.KindShippingAgent).SetCode(row.Code()).
-				SetName(row.Name).SetNameEn(row.NameEN).SetSortOrder(row.SortOrder).
-				SetSource(ShippingAgentSnapshotSource).SetEnabled(true))
+			code := row.Code()
+			if _, duplicate := seen[code]; duplicate {
+				continue
+			}
+			seen[code] = struct{}{}
+			if _, exists := existing[code]; exists {
+				continue
+			}
+			if err := errors.Join(masterdataitem.NameValidator(row.Name), masterdataitem.NameEnValidator(row.NameEN)); err != nil {
+				return IndustryReferenceSyncResult{}, fmt.Errorf("船代 %s 名称无效: %w", code, err)
+			}
+			values := []any{string(masterdataitem.KindShippingAgent), row.Name, row.NameEN, row.SortOrder, meta.source, true,
+				searchtext.Build(row.Name, row.NameEN)}
+			toCreate = append(toCreate, referenceBatchRow{uuid.Must(uuid.NewV7()), code, values})
 		}
-		if len(builders) == 0 {
-			return nil
+		query := referenceBatchInsert(masterdataitem.Table, shippingAgentSyncColumns) + " ON CONFLICT (kind, code) DO NOTHING"
+		created, err := execReferenceBatch(ctx, tx, query, shippingAgentSyncColumns, toCreate)
+		if err != nil {
+			return IndustryReferenceSyncResult{}, fmt.Errorf("补齐船代公共主数据失败: %w", err)
 		}
-		if err := tx.MasterDataItem.CreateBulk(builders...).OnConflictColumns(masterdataitem.FieldKind, masterdataitem.FieldCode).DoNothing().Exec(ctx); err != nil {
-			return fmt.Errorf("补齐船代公共主数据失败: %w", err)
-		}
-		var err error
-		created, err = tx.MasterDataItem.Query().Where(masterdataitem.IDIn(ids...)).Count(ctx)
-		return err
+		return IndustryReferenceSyncResult{Created: created, Unchanged: len(seen) - created}, nil
 	})
-	if err != nil {
-		return 0, err
-	}
-	return created, nil
 }

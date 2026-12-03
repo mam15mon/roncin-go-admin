@@ -40,13 +40,17 @@ func TestAirReferenceChineseSyncPostgres(t *testing.T) {
 		{IATACode: "AA", ICAOCode: optionalString("AAL"), AWBPrefix: optionalString("001"), NameZH: optionalString("美国航空"), NameEN: "American Airlines", CountryCode: "US", Enabled: true},
 	}
 	store := NewIndustryReferenceSyncStore(d)
+	want := []IndustryReferenceSyncResult{
+		{Created: 1, Updated: 1, Disabled: 1},
+		{Skipped: true, Unchanged: 3},
+	}
 	for iteration := 0; iteration < 2; iteration++ {
 		airportResult, err := store.ApplyAirports(ctx, airportSource, "zh-test", "airport-combined-hash", airports)
-		if err != nil || airportResult.Created != 1-iteration || airportResult.Updated != 1+iteration || airportResult.Disabled != 1 {
+		if err != nil || airportResult != want[iteration] {
 			t.Fatalf("第 %d 次机场同步统计异常：%+v err=%v", iteration+1, airportResult, err)
 		}
 		airlineResult, err := store.ApplyAirlines(ctx, airlineSource, "zh-test", "airline-combined-hash", airlines)
-		if err != nil || airlineResult.Created != 1-iteration || airlineResult.Updated != 1+iteration || airlineResult.Disabled != 1 {
+		if err != nil || airlineResult != want[iteration] {
 			t.Fatalf("第 %d 次航司同步统计异常：%+v err=%v", iteration+1, airlineResult, err)
 		}
 		pvg := client.Airport.GetX(ctx, oldAirport.ID)

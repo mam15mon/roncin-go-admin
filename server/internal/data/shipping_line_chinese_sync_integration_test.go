@@ -33,9 +33,9 @@ func TestShippingLineChineseSyncPostgres(t *testing.T) {
 		{SCACCode: "TI2", NameEN: "Ti2 Container lines pte ltd", NameZH: "TI2集装箱航运", CountryCode: "SG", Enabled: true},
 	}
 	store := NewIndustryReferenceSyncStore(d)
-	for iteration := 0; iteration < 2; iteration++ {
+	for iteration, want := range []IndustryReferenceSyncResult{{Created: 3, Updated: 1}, {Unchanged: 4}} {
 		result, err := store.ApplyShippingLines(ctx, source, rows)
-		if err != nil || result.Created != 3*(1-iteration) || result.Updated != 1+3*iteration || result.Disabled != 0 {
+		if err != nil || result != want {
 			t.Fatalf("第 %d 次同步统计异常：%+v err=%v", iteration+1, result, err)
 		}
 		updated := client.ShippingLine.GetX(ctx, old.ID)
