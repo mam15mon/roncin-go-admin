@@ -175,7 +175,7 @@ describe('公共主数据按工作台控制维护入口', () => {
     expect(screen.queryByText('CN')).not.toBeInTheDocument();
     expect(screen.getByText('US')).toBeInTheDocument();
     expect(
-      screen.getByText('亚洲国家与地区').closest('.ant-statistic'),
+      screen.getByText('亚洲国家与地区').closest('.roncin-stat-card'),
     ).toHaveTextContent('亚洲国家与地区1');
     expect(mockListAllItems).toHaveBeenCalledExactlyOnceWith(
       { kind: MasterDataKind.MASTER_DATA_KIND_COUNTRY },

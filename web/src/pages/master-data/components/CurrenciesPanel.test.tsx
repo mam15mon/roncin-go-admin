@@ -66,7 +66,7 @@ describe('CurrenciesPanel Component', () => {
 
     const baseCurrencyStat = screen
       .getByText('组织本位币')
-      .closest('.ant-statistic');
+      .closest('.roncin-stat-card');
     expect(baseCurrencyStat).toHaveTextContent('组织本位币-');
 
     await waitFor(() => {

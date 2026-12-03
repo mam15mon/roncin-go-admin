@@ -136,7 +136,7 @@ describe('MasterDataTemplate (紧凑一体化 ProTable 模板与单行6卡片)',
       ['已停用', '1'],
       ['覆盖国家', '2'],
     ]) {
-      const card = stats.getByText(label).closest('.ant-statistic');
+      const card = stats.getByText(label).closest('.roncin-stat-card');
       expect(card).toHaveTextContent(new RegExp(`^${label}${value}$`));
     }
     await act(async () => {

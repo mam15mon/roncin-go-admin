@@ -101,7 +101,7 @@ export default function MasterDataPage() {
   return (
     <MultiTabCenterTemplate
       title="货代主数据管理中心"
-      subTitle="统一维护全球港口五字码、机场三字码、航司二字码、船司 SCAC、船代、国家城市及货币币种基础资料"
+      subTitle="集中维护全球运输网络、地理区划与结算币种基础资料"
       items={tabItems}
       defaultActiveKey="ports"
       syncUrlQuery

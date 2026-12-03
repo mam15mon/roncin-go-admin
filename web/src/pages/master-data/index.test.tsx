@@ -73,9 +73,7 @@ describe('MasterDataPage (主数据中心多Tab模板)', () => {
 
     expect(screen.getByText('货代主数据管理中心')).toBeInTheDocument();
     expect(
-      screen.getByText(
-        '统一维护全球港口五字码、机场三字码、航司二字码、船司 SCAC、船代、国家城市及货币币种基础资料',
-      ),
+      screen.getByText('集中维护全球运输网络、地理区划与结算币种基础资料'),
     ).toBeInTheDocument();
 
     const tabs = [

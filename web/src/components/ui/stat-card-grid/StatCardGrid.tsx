@@ -1,5 +1,5 @@
-import { Card, Statistic } from 'antd';
 import type { CSSProperties, ReactNode } from 'react';
+import './StatCardGrid.css';
 
 export interface StatCardItem {
   key: string;
@@ -25,6 +25,20 @@ const GAP = 12;
 /** 统计卡基准宽度：宽屏时恰好 count 张平分一行，不足最小宽度时换行。 */
 export function statCardBasis(count: number) {
   return `max(${MIN_CARD_WIDTH}px, calc((100% - ${(count - 1) * GAP}px) / ${count}))`;
+}
+
+function formatStatCardValue(
+  { value, precision }: StatCardItem,
+  pending: boolean,
+) {
+  if (pending) return '-';
+  if (typeof value === 'string') return value;
+
+  const options =
+    precision === undefined
+      ? undefined
+      : { minimumFractionDigits: precision, maximumFractionDigits: precision };
+  return new Intl.NumberFormat('en-US', options).format(value);
 }
 
 /**
@@ -53,29 +67,27 @@ export function StatCardGrid({
       }}
     >
       {items.map((item) => (
-        <Card
+        <div
           key={item.key}
-          size="small"
-          style={{
-            flex: `1 1 ${basis}`,
-            minWidth: 0,
-            borderRadius: 8,
-            border: '1px solid #f0f0f0',
-          }}
+          className="roncin-stat-card"
+          style={{ flex: `1 1 ${basis}` }}
         >
-          <Statistic
-            title={item.title}
-            value={pending ? '-' : item.value}
-            precision={pending ? undefined : item.precision}
-            prefix={item.prefix}
-            suffix={item.suffix}
-            styles={
-              item.valueColor
-                ? { content: { color: item.valueColor } }
-                : undefined
-            }
-          />
-        </Card>
+          <div className="roncin-stat-card-title">{item.title}</div>
+          <div
+            className="roncin-stat-card-value-row"
+            style={{ color: item.valueColor || undefined }}
+          >
+            {item.prefix != null && (
+              <span className="roncin-stat-card-prefix">{item.prefix}</span>
+            )}
+            <span className="roncin-stat-card-value">
+              {formatStatCardValue(item, pending)}
+            </span>
+            {item.suffix != null && (
+              <span className="roncin-stat-card-suffix">{item.suffix}</span>
+            )}
+          </div>
+        </div>
       ))}
     </div>
   );

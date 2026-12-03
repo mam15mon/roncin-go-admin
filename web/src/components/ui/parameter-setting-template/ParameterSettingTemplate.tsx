@@ -95,7 +95,6 @@ export const MultiTabCenterTemplate: React.FC<MultiTabCenterTemplateProps> = ({
             alignItems: 'center',
             gap: 6,
             fontSize: 14,
-            fontWeight: 500,
           }}
         >
           {item.icon}
@@ -139,6 +138,7 @@ export const MultiTabCenterTemplate: React.FC<MultiTabCenterTemplateProps> = ({
       {visibleItems.length > 0 ? (
         <div style={{ marginTop: 0 }}>
           <Tabs
+            className="roncin-multi-tab-center-tabs"
             type={tabType}
             destroyOnHidden
             activeKey={currentActiveKey}
@@ -150,10 +150,10 @@ export const MultiTabCenterTemplate: React.FC<MultiTabCenterTemplateProps> = ({
               zIndex: 'var(--roncin-layer-page-header)',
               marginBottom: 'var(--roncin-page-section-gap)',
               backgroundColor: '#ffffff',
-              padding: '0 16px',
+              padding: '6px 10px',
               borderRadius: 8,
-              border: '1px solid #f0f0f0',
-              boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)',
+              border: '1px solid #e6ebf2',
+              boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)',
             }}
           />
         </div>

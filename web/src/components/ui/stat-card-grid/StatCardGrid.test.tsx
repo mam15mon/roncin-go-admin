@@ -26,4 +26,45 @@ describe('StatCardGrid', () => {
     rerender(<StatCardGrid items={[]} />);
     expect(screen.queryByTestId('stat-card-grid')).not.toBeInTheDocument();
   });
+
+  it('对数字添加千分位并按精度四舍五入，字符串按原样显示', () => {
+    render(
+      <StatCardGrid
+        items={[
+          { key: 'count', title: '条目数', value: 17524 },
+          { key: 'amount', title: '金额', value: 1234.567, precision: 2 },
+          { key: 'rate', title: '比率', value: 0.5, precision: 2 },
+          { key: 'text', title: '文本', value: '00124.50', precision: 0 },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('17,524')).toBeInTheDocument();
+    expect(screen.getByText('1,234.57')).toBeInTheDocument();
+    expect(screen.getByText('0.50')).toBeInTheDocument();
+    expect(screen.getByText('00124.50')).toBeInTheDocument();
+  });
+
+  it('用独立卡片容器和前后缀元素呈现指标', () => {
+    render(
+      <StatCardGrid
+        items={[
+          {
+            key: 'amount',
+            title: '金额',
+            value: 40,
+            prefix: '¥',
+            suffix: '元',
+          },
+        ]}
+      />,
+    );
+
+    const card = screen.getByTestId('stat-card-grid').firstElementChild;
+    expect(card).toHaveClass('roncin-stat-card');
+    expect(card).not.toHaveClass('ant-card-small');
+    expect(screen.getByText('¥')).toHaveClass('roncin-stat-card-prefix');
+    expect(screen.getByText('40')).toHaveClass('roncin-stat-card-value');
+    expect(screen.getByText('元')).toHaveClass('roncin-stat-card-suffix');
+  });
 });
