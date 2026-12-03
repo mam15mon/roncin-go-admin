@@ -3,6 +3,7 @@ import { Button, Tag, Tooltip } from 'antd';
 import React from 'react';
 import { useAccess } from '@/app/access';
 import {
+  type MasterDataListQuery,
   MasterDataTemplate,
   useMasterDataCrud,
 } from '@/components/ui/master-data-template';
@@ -17,12 +18,23 @@ import {
 } from './masterDataMapper';
 
 export interface ShippingLineItem extends PersistedMasterDataItem {
+  nameEn: string;
   containerPrefixes: string[];
   containerPrefixesText: string;
   trackingUrl?: string;
   countryCode: string;
   countryName?: string;
   alliance?: string;
+}
+
+interface ShippingLineFormValues {
+  code: string;
+  name: string;
+  nameEn: string;
+  countryCode: string;
+  alliance: string;
+  trackingUrl?: string;
+  containerPrefixesText?: string;
 }
 
 export const mapShippingLine = (item: API.ShippingLine): ShippingLineItem => {
@@ -58,14 +70,14 @@ export default function ShippingLinesPanel() {
   const canUpdate =
     access.isSystemWorkspace && access.canUpdateMasterDataShippingLines;
   const fetchShippingLines = React.useCallback(
-    (
-      query: import('@/components/ui/master-data-template').MasterDataListQuery,
-    ) => masterDataServiceListShippingLines(query),
+    (query: MasterDataListQuery) => masterDataServiceListShippingLines(query),
     [],
   );
   const {
     data,
     loading,
+    error,
+    hasData,
     total,
     activeTotal,
     disabledTotal,
@@ -75,7 +87,11 @@ export default function ShippingLinesPanel() {
     handleCreate,
     handleUpdate,
     handleToggleActive,
-  } = useMasterDataCrud<ShippingLineItem, API.ShippingLine>({
+  } = useMasterDataCrud<
+    ShippingLineItem,
+    API.ShippingLine,
+    ShippingLineFormValues
+  >({
     entityName: '船司',
     fetchList: fetchShippingLines,
     mapItem: mapShippingLine,
@@ -112,57 +128,25 @@ export default function ShippingLinesPanel() {
   });
 
   return (
-    <MasterDataTemplate<ShippingLineItem>
+    <MasterDataTemplate<ShippingLineItem, ShippingLineFormValues>
       title="船公司管理"
       subtitle="维护全球主要班轮船公司 SMDG / SCAC 代码、联盟分类与官方货柜轨迹追踪入口"
       icon={<GlobalOutlined />}
       codeLabel="SMDG / SCAC 代码"
       items={data}
       loading={loading}
+      error={error}
+      errorTitle="船公司主数据加载失败"
+      hasLoadedData={hasData}
       total={total}
-      activeTotal={activeTotal}
-      disabledTotal={disabledTotal}
       query={query}
       onQueryChange={setQuery}
       onRefresh={reload}
       searchPlaceholder="搜索 SMDG / SCAC（如 G2O、MAEU）/ BIC 箱主前缀（如 MSKU）/ 船司中英文名称..."
-      extraStats={[
-        {
-          label: '三大班轮联盟',
-          value: data.filter((s) => s.alliance && s.alliance !== 'Independent')
-            .length,
-          color: '#1677ff',
-        },
-        {
-          label: '独立/近洋船司',
-          value: data.filter(
-            (s) =>
-              !s.alliance ||
-              s.alliance === 'Independent' ||
-              s.alliance === 'Intra-Asia',
-          ).length,
-          color: '#52c41a',
-        },
-        {
-          label: '配备标准代码',
-          value: data.filter((s) => Boolean(s.scacCode)).length,
-          color: '#722ed1',
-        },
-      ]}
-      filterOptions={[
-        {
-          key: 'alliance',
-          label: '联盟分类',
-          placeholder: '所属联盟',
-          options: [
-            { label: '全部联盟', value: 'all' },
-            { label: 'Ocean Alliance (海洋联盟)', value: 'Ocean Alliance' },
-            { label: 'Gemini (双子星联盟)', value: 'Gemini' },
-            { label: 'Premier Alliance (卓越联盟)', value: 'Premier Alliance' },
-            { label: 'Independent (独立经营)', value: 'Independent' },
-          ],
-          width: 170,
-        },
+      customStats={[
+        { label: '筛选结果船司', value: total, color: '#1677ff' },
+        { label: '全目录启用中', value: activeTotal, color: '#52c41a' },
+        { label: '全目录已停用', value: disabledTotal, color: '#8c8c8c' },
       ]}
       extraColumns={[
         {

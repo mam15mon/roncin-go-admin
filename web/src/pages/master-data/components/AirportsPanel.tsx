@@ -3,6 +3,7 @@ import { Tag } from 'antd';
 import React from 'react';
 import { useAccess } from '@/app/access';
 import {
+  type MasterDataListQuery,
   MasterDataTemplate,
   useMasterDataCrud,
 } from '@/components/ui/master-data-template';
@@ -17,11 +18,22 @@ import {
 } from './masterDataMapper';
 
 export interface AirportItem extends PersistedMasterDataItem {
+  nameEn: string;
   icaoCode: string;
   cityName: string;
   cityNameEn?: string;
   countryCode: string;
   countryName?: string;
+}
+
+interface AirportFormValues {
+  code: string;
+  name: string;
+  nameEn: string;
+  icaoCode?: string;
+  cityName: string;
+  cityNameEn?: string;
+  countryCode: string;
 }
 
 export const mapAirport = (item: API.Airport): AirportItem => {
@@ -48,14 +60,14 @@ export default function AirportsPanel() {
   const canUpdate =
     access.isSystemWorkspace && access.canUpdateMasterDataAirports;
   const fetchAirports = React.useCallback(
-    (
-      query: import('@/components/ui/master-data-template').MasterDataListQuery,
-    ) => masterDataServiceListAirports(query),
+    (query: MasterDataListQuery) => masterDataServiceListAirports(query),
     [],
   );
   const {
     data,
     loading,
+    error,
+    hasData,
     total,
     activeTotal,
     disabledTotal,
@@ -65,17 +77,17 @@ export default function AirportsPanel() {
     handleCreate,
     handleUpdate,
     handleToggleActive,
-  } = useMasterDataCrud<AirportItem, API.Airport>({
+  } = useMasterDataCrud<AirportItem, API.Airport, AirportFormValues>({
     entityName: '机场',
     fetchList: fetchAirports,
     mapItem: mapAirport,
     createItem: (values) =>
       masterDataServiceCreateAirport({
         iataCode: values.code.toUpperCase().trim(),
-        nameZh: values.name?.trim() || undefined,
+        nameZh: values.name.trim(),
         nameEn: values.nameEn.trim(),
         icaoCode: values.icaoCode?.toUpperCase().trim() || undefined,
-        cityNameZh: values.cityName?.trim() || undefined,
+        cityNameZh: values.cityName.trim(),
         cityNameEn: values.cityNameEn?.trim() || undefined,
         countryCode: values.countryCode.toUpperCase().trim(),
         sortOrder: 100,
@@ -85,10 +97,10 @@ export default function AirportsPanel() {
         { id },
         {
           id,
-          nameZh: values.name?.trim() || undefined,
+          nameZh: values.name.trim(),
           nameEn: values.nameEn.trim(),
           icaoCode: values.icaoCode?.toUpperCase().trim() || undefined,
-          cityNameZh: values.cityName?.trim() || undefined,
+          cityNameZh: values.cityName.trim(),
           cityNameEn: values.cityNameEn?.trim() || undefined,
           countryCode: values.countryCode.toUpperCase().trim(),
           sortOrder: record.sortOrder,
@@ -98,56 +110,25 @@ export default function AirportsPanel() {
   });
 
   return (
-    <MasterDataTemplate<AirportItem>
+    <MasterDataTemplate<AirportItem, AirportFormValues>
       title="空运机场管理"
       subtitle="维护全球主要货运/客运机场 IATA 三字码、ICAO 四字码与地理枢纽属性"
       icon={<SendOutlined />}
       codeLabel="IATA 三字码"
       items={data}
       loading={loading}
+      error={error}
+      errorTitle="空运机场主数据加载失败"
+      hasLoadedData={hasData}
       total={total}
-      activeTotal={activeTotal}
-      disabledTotal={disabledTotal}
       query={query}
       onQueryChange={setQuery}
       onRefresh={reload}
       searchPlaceholder="搜索三字码(如 PVG) / 四字码(如 ZSPD) / 机场中英文名..."
-      extraStats={[
-        {
-          label: '国内机场',
-          value: data.filter((a) => ['CN', 'HK', 'TW'].includes(a.countryCode))
-            .length,
-          color: '#1677ff',
-        },
-        {
-          label: '国际机场',
-          value: data.filter((a) => !['CN', 'HK', 'TW'].includes(a.countryCode))
-            .length,
-          color: '#722ed1',
-        },
-        {
-          label: '配备ICAO四字码',
-          value: data.filter((a) => Boolean(a.icaoCode)).length,
-          color: '#13c2c2',
-        },
-      ]}
-      filterOptions={[
-        {
-          key: 'countryCode',
-          label: '国家筛选',
-          placeholder: '所属国家',
-          options: [
-            { label: '全部国家', value: 'all' },
-            { label: '🇨🇳 中国 (CN)', value: 'CN' },
-            { label: '🇭🇰 中国香港 (HK)', value: 'HK' },
-            { label: '🇺🇸 美国 (US)', value: 'US' },
-            { label: '🇩🇪 德国 (DE)', value: 'DE' },
-            { label: '🇬🇧 英国 (GB)', value: 'GB' },
-            { label: '🇯🇵 日本 (JP)', value: 'JP' },
-            { label: '🇸🇬 新加坡 (SG)', value: 'SG' },
-          ],
-          width: 140,
-        },
+      customStats={[
+        { label: '筛选结果机场', value: total, color: '#1677ff' },
+        { label: '全目录启用中', value: activeTotal, color: '#52c41a' },
+        { label: '全目录已停用', value: disabledTotal, color: '#8c8c8c' },
       ]}
       extraColumns={[
         {

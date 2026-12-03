@@ -3,6 +3,7 @@ import { Space, Tag } from 'antd';
 import React from 'react';
 import { useAccess } from '@/app/access';
 import {
+  type MasterDataListQuery,
   MasterDataTemplate,
   useMasterDataCrud,
 } from '@/components/ui/master-data-template';
@@ -17,9 +18,18 @@ import {
 } from './masterDataMapper';
 
 export interface PortItem extends PersistedMasterDataItem {
+  nameEn: string;
   countryCode: string;
   countryName?: string;
   modes: string[];
+}
+
+interface PortFormValues {
+  code: string;
+  name: string;
+  nameEn: string;
+  countryCode: string;
+  modes?: string[];
 }
 
 const MODE_LABELS: Record<string, { label: string; color: string }> = {
@@ -51,14 +61,14 @@ export default function PortsPanel() {
   const canCreate = access.isSystemWorkspace && access.canCreateMasterDataPorts;
   const canUpdate = access.isSystemWorkspace && access.canUpdateMasterDataPorts;
   const fetchPorts = React.useCallback(
-    (
-      query: import('@/components/ui/master-data-template').MasterDataListQuery,
-    ) => masterDataServiceListPorts(query),
+    (query: MasterDataListQuery) => masterDataServiceListPorts(query),
     [],
   );
   const {
     data,
     loading,
+    error,
+    hasData,
     total,
     activeTotal,
     disabledTotal,
@@ -68,14 +78,14 @@ export default function PortsPanel() {
     handleCreate,
     handleUpdate,
     handleToggleActive,
-  } = useMasterDataCrud<PortItem, API.Port>({
+  } = useMasterDataCrud<PortItem, API.Port, PortFormValues>({
     entityName: '港口',
     fetchList: fetchPorts,
     mapItem: mapPort,
     createItem: (values) =>
       masterDataServiceCreatePort({
         unLocode: values.code.toUpperCase().trim(),
-        nameZh: values.name?.trim() || undefined,
+        nameZh: values.name.trim(),
         nameEn: values.nameEn.trim().toUpperCase(),
         sortOrder: 100,
         countryCode: values.countryCode.toUpperCase().trim(),
@@ -86,7 +96,7 @@ export default function PortsPanel() {
         { id },
         {
           id,
-          nameZh: values.name?.trim() || undefined,
+          nameZh: values.name.trim(),
           nameEn: values.nameEn.trim().toUpperCase(),
           sortOrder: record.sortOrder,
           enabled,
@@ -97,16 +107,17 @@ export default function PortsPanel() {
   });
 
   return (
-    <MasterDataTemplate<PortItem>
+    <MasterDataTemplate<PortItem, PortFormValues>
       title="海运港口管理"
       subtitle="维护全球海运港口 UN/LOCODE 五字码及运输枢纽属性"
       icon={<CompassOutlined />}
       codeLabel="UN/LOCODE 五字码"
       items={data}
       loading={loading}
+      error={error}
+      errorTitle="海运港口主数据加载失败"
+      hasLoadedData={hasData}
       total={total}
-      activeTotal={activeTotal}
-      disabledTotal={disabledTotal}
       query={query}
       onQueryChange={setQuery}
       onRefresh={reload}
@@ -115,39 +126,6 @@ export default function PortsPanel() {
         { label: '筛选结果港口', value: total, color: '#1677ff' },
         { label: '全目录启用中', value: activeTotal, color: '#52c41a' },
         { label: '全目录已停用', value: disabledTotal, color: '#8c8c8c' },
-        {
-          label: '本页海港枢纽',
-          value: data.filter((p) => p.modes.includes('SEA')).length,
-          color: '#1677ff',
-        },
-        {
-          label: '本页铁路联运枢纽',
-          value: data.filter((p) => p.modes.includes('RAIL')).length,
-          color: '#fa8c16',
-        },
-        {
-          label: '本页多式联运港',
-          value: data.filter((p) => p.modes.length > 1).length,
-          color: '#722ed1',
-        },
-      ]}
-      filterOptions={[
-        {
-          key: 'countryCode',
-          label: '国家筛选',
-          placeholder: '所属国家',
-          options: [
-            { label: '全部国家', value: 'all' },
-            { label: '🇨🇳 中国 (CN)', value: 'CN' },
-            { label: '🇺🇸 美国 (US)', value: 'US' },
-            { label: '🇳🇱 荷兰 (NL)', value: 'NL' },
-            { label: '🇩🇪 德国 (DE)', value: 'DE' },
-            { label: '🇸🇬 新加坡 (SG)', value: 'SG' },
-            { label: '🇯🇵 日本 (JP)', value: 'JP' },
-            { label: '🇦🇪 阿联酋 (AE)', value: 'AE' },
-          ],
-          width: 140,
-        },
       ]}
       extraColumns={[
         {

@@ -3,6 +3,7 @@ import { Tag } from 'antd';
 import React from 'react';
 import { useAccess } from '@/app/access';
 import {
+  type MasterDataListQuery,
   MasterDataTemplate,
   useMasterDataCrud,
 } from '@/components/ui/master-data-template';
@@ -17,10 +18,21 @@ import {
 } from './masterDataMapper';
 
 export interface AirlineItem extends PersistedMasterDataItem {
+  nameEn: string;
   awbPrefix?: string;
   icaoCode?: string;
   countryCode: string;
   countryName?: string;
+  isCargoOnly?: boolean;
+}
+
+interface AirlineFormValues {
+  code: string;
+  name?: string;
+  nameEn: string;
+  awbPrefix?: string;
+  icaoCode?: string;
+  countryCode: string;
   isCargoOnly?: boolean;
 }
 
@@ -49,14 +61,14 @@ export default function AirlinesPanel() {
   const canUpdate =
     access.isSystemWorkspace && access.canUpdateMasterDataAirlines;
   const fetchAirlines = React.useCallback(
-    (
-      query: import('@/components/ui/master-data-template').MasterDataListQuery,
-    ) => masterDataServiceListAirlines(query),
+    (query: MasterDataListQuery) => masterDataServiceListAirlines(query),
     [],
   );
   const {
     data,
     loading,
+    error,
+    hasData,
     total,
     activeTotal,
     disabledTotal,
@@ -66,7 +78,7 @@ export default function AirlinesPanel() {
     handleCreate,
     handleUpdate,
     handleToggleActive,
-  } = useMasterDataCrud<AirlineItem, API.Airline>({
+  } = useMasterDataCrud<AirlineItem, API.Airline, AirlineFormValues>({
     entityName: '航司',
     fetchList: fetchAirlines,
     mapItem: mapAirline,
@@ -101,55 +113,25 @@ export default function AirlinesPanel() {
   });
 
   return (
-    <MasterDataTemplate<AirlineItem>
+    <MasterDataTemplate<AirlineItem, AirlineFormValues>
       title="航空公司管理"
       subtitle="维护空运承运人 IATA 二字码、3位运单结算代码前缀(AWB Prefix)及全货机属性"
       icon={<RocketOutlined />}
       codeLabel="IATA 二字码"
       items={data}
       loading={loading}
+      error={error}
+      errorTitle="航空公司主数据加载失败"
+      hasLoadedData={hasData}
       total={total}
-      activeTotal={activeTotal}
-      disabledTotal={disabledTotal}
       query={query}
       onQueryChange={setQuery}
       onRefresh={reload}
       searchPlaceholder="搜索二字码(如 CA) / 运单前缀(如 999) / 航司中英文名..."
-      extraStats={[
-        {
-          label: '中国国内航司',
-          value: data.filter((a) => ['CN', 'HK', 'TW'].includes(a.countryCode))
-            .length,
-          color: '#1677ff',
-        },
-        {
-          label: '全货机航司',
-          value: data.filter((a) => a.isCargoOnly).length,
-          color: '#fa8c16',
-        },
-        {
-          label: '配备AWB运单前缀',
-          value: data.filter((a) => Boolean(a.awbPrefix)).length,
-          color: '#722ed1',
-        },
-      ]}
-      filterOptions={[
-        {
-          key: 'countryCode',
-          label: '国家筛选',
-          placeholder: '所属国家',
-          options: [
-            { label: '全部国家', value: 'all' },
-            { label: '🇨🇳 中国 (CN)', value: 'CN' },
-            { label: '🇭🇰 中国香港 (HK)', value: 'HK' },
-            { label: '🇺🇸 美国 (US)', value: 'US' },
-            { label: '🇩🇪 德国 (DE)', value: 'DE' },
-            { label: '🇦🇪 阿联酋 (AE)', value: 'AE' },
-            { label: '🇸🇬 新加坡 (SG)', value: 'SG' },
-            { label: '🇯🇵 日本 (JP)', value: 'JP' },
-          ],
-          width: 140,
-        },
+      customStats={[
+        { label: '筛选结果航司', value: total, color: '#1677ff' },
+        { label: '全目录启用中', value: activeTotal, color: '#52c41a' },
+        { label: '全目录已停用', value: disabledTotal, color: '#8c8c8c' },
       ]}
       extraColumns={[
         {
