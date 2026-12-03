@@ -120,41 +120,12 @@ func TestMetricsServerServesAndStops(t *testing.T) {
 func TestBusinessHTTPServerDoesNotExposeMetrics(t *testing.T) {
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	srv := NewHTTPServer(
-		&conf.Server{Http: &conf.Server_HTTP{}}, requestmeta.ClientIPResolver{},
-		nil, // enterpriseResource
-		&service.AuthService{},
-		nil, // passkey
-		nil, // partner
-		nil, // admin
-		nil, // masterData
-		nil, // airExport
-		nil, // airWeight
-		nil, // order
-		nil, // orderLock
-		nil, // orderAttachment
-		nil, // orderPersonnel
-		nil, // backgroundTask
-		nil, // orderContainer
-		nil, // orderCargoItem
-		nil, // shippingDocument
-		nil, // seaDocument
-		nil, // seaSharedContainer
-		nil, // seaOrderChange
-		nil, // abnormalCase
-		nil, // releasePod
-		nil, // exchangeRate
-		nil, // feeCatalog
-		nil, // orderFee
-		nil, // settlement
-		nil, // financeReport
-		nil, // workbench
-		nil, // authUsecase
-		nil, // orderUsecase
-		nil, // partnerUsecase
-		nil, // airUsecase
-		nil, // approvalUsecase
-		nil, // policy
-		nil, // readiness
+		&conf.Server{Http: &conf.Server_HTTP{}},
+		requestmeta.ClientIPResolver{},
+		RegisteredServices{Auth: &service.AuthService{}},
+		AuthDependencies{},
+		nil,
+		nil,
 		logger,
 	)
 	entry := httptest.NewRecorder()

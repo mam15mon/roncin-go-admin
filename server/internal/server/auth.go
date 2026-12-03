@@ -90,7 +90,7 @@ func Authorization(usecase *biz.AuthUsecase, policy *biz.SessionPolicy, orderUse
 				// 无效或未上线的品类没有可办理的开单权限。仅向在当前公司有开单权限的主体返回参数错误。
 				if create, ok := request.(*orderv1.CreateOrderRequest); ok && rule.orderOperation == access.OrderCreate {
 					accessType, _ := orderBusinessTypeFromAPI(create.GetBusinessType())
-					businessType, _ := orderBusinessTypeToBiz(accessType)
+					businessType, _ := biz.OrderBusinessTypeFromAccess(accessType)
 					if err := biz.ValidateOrderWriteBusinessType(businessType); err != nil && hasAnyOrderPermissionInCurrentOrganization(principal, access.OrderCreate, true) {
 						return nil, err
 					}
@@ -383,7 +383,7 @@ func orderOrganizationScopes(principal *biz.Principal, operation access.OrderOpe
 		if len(organizationIDs) == 0 {
 			continue
 		}
-		mapped, ok := orderBusinessTypeToBiz(businessType)
+		mapped, ok := biz.OrderBusinessTypeFromAccess(businessType)
 		if !ok {
 			continue
 		}
@@ -398,25 +398,6 @@ func currentOrganizationInOrderScope(principal *biz.Principal, businessType acce
 		return false
 	}
 	return principal.CanAccessOrganizationForPermission(permission, principal.Organization.ID, writable)
-}
-
-func orderBusinessTypeToBiz(value access.OrderBusinessType) (biz.OrderBusinessType, bool) {
-	switch value {
-	case access.OrderBusinessSE:
-		return biz.OrderBusinessSE, true
-	case access.OrderBusinessSI:
-		return biz.OrderBusinessSI, true
-	case access.OrderBusinessAE:
-		return biz.OrderBusinessAE, true
-	case access.OrderBusinessAI:
-		return biz.OrderBusinessAI, true
-	case access.OrderBusinessLand:
-		return biz.OrderBusinessLand, true
-	case access.OrderBusinessRail:
-		return biz.OrderBusinessRail, true
-	default:
-		return "", false
-	}
 }
 
 func orderBusinessTypeFromAPI(value orderv1.BusinessType) (access.OrderBusinessType, bool) {
@@ -489,8 +470,9 @@ func authorizeAirTarget(ctx context.Context, p *biz.Principal, uc *biz.AirExport
 	if err != nil || !kind.IsAir() {
 		return false
 	}
-	if !currentOrganizationInOrderScope(p, access.OrderBusinessType(kind), op, orderOperationWrites(op)) {
+	accessType, ok := biz.OrderBusinessTypeToAccess(kind)
+	if !ok || !currentOrganizationInOrderScope(p, accessType, op, orderOperationWrites(op)) {
 		return false
 	}
-	return !target.transition || currentOrganizationInOrderScope(p, access.OrderBusinessType(kind), access.OrderTransition, true)
+	return !target.transition || currentOrganizationInOrderScope(p, accessType, access.OrderTransition, true)
 }

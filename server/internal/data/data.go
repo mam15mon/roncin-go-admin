@@ -20,7 +20,6 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
-// ProviderSet is data providers.
 var dingTalkProviderSet = wire.NewSet(
 	NewDingTalkIdentityProvider,
 	NewDingTalkApprovalGateway,
@@ -32,7 +31,93 @@ var dingTalkProviderSet = wire.NewSet(
 	wire.Bind(new(biz.DingTalkDirectoryGateway), new(*dingTalkIdentityProvider)),
 )
 
-var ProviderSet = wire.NewSet(NewPasskeyRepo, NewPasswordResetRepo, NewData, NewEnterpriseImageStorage, NewOrderAttachmentStorage, NewObjectStorageDeleter, NewEnterpriseResourceRepo, NewAuthRepo, dingTalkProviderSet, NewPartnerRepo, NewPartnerAccountRepo, NewPartnerContractRepo, NewPartnerSettlementRuleRepo, NewPartnerAttachmentRepo, NewPartnerShippingPresetRepo, NewPartnerInvoiceProfileRepo, NewAdminRepo, NewMasterDataRepo, NewIndustryReferenceRepo, NewReferenceDataRepo, NewOrderConfigRepo, NewAirExportRepo, NewAirWeightRepo, NewOrderRepo, NewOrderLockRepo, NewSeaMasterBillRepo, NewSeaDocumentRepo, NewSeaDocumentChangeRepo, NewSeaSharedContainerRepo, NewSeaOrderChangeRepo, NewOrderAttachmentRepo, NewOrderPersonnelRepo, NewOrderContainerRepo, NewOrderCargoItemRepo, NewOrderShippingDocumentRepo, NewOrderReleasePodRepo, NewOrderAbnormalCaseRepo, NewExchangeRateRepo, NewExchangeRateQuoteProvider, NewExchangeRateReminderRepo, NewFeeCatalogRepo, NewOrderFeeRepo, NewOrderFeeReviewRepo, NewOrderFeeSupplementRepo, NewOrderFeeCorrectionRepo, NewSettlementRepo, NewFinanceReportRepo, NewFinanceCustomSettingRepo, NewFinanceBillRepo, NewFinanceInvoiceRepo, NewFinanceCashflowRepo, NewVerificationRepo, NewFinanceNettingRepo, NewCommissionRepo, NewBackgroundTaskRepo, NewBackgroundTaskScheduler, NewNotificationRepo, NewDingTalkApprovalRepo, NewObjectDeletionRepo, NewWorkbenchRepo, NewFinanceCommissionApplicationRepo, wire.Bind(new(biz.PartnerCreditRepo), new(biz.FinanceBillRepo)), wire.Bind(new(biz.Transactor), new(*Data)))
+// ProviderSet 汇集数据仓储与基础设施的装配入口。
+var ProviderSet = wire.NewSet(
+	// 数据库与对象存储。
+	wire.NewSet(
+		NewData,
+		wire.Bind(new(biz.Transactor), new(*Data)),
+		NewEnterpriseImageStorage,
+		NewOrderAttachmentStorage,
+		NewObjectStorageDeleter,
+	),
+	// 认证与组织治理。
+	wire.NewSet(
+		NewAuthRepo,
+		NewPasskeyRepo,
+		NewPasswordResetRepo,
+		NewAdminRepo,
+	),
+	// 主数据与订单配置。
+	wire.NewSet(
+		NewMasterDataRepo,
+		NewIndustryReferenceRepo,
+		NewReferenceDataRepo,
+		NewOrderConfigRepo,
+	),
+	// 往来单位与企业资源。
+	wire.NewSet(
+		NewPartnerRepo,
+		NewPartnerAccountRepo,
+		NewPartnerContractRepo,
+		NewPartnerSettlementRuleRepo,
+		NewPartnerAttachmentRepo,
+		NewPartnerShippingPresetRepo,
+		NewPartnerInvoiceProfileRepo,
+		NewEnterpriseResourceRepo,
+	),
+	// 订单与海空业务。
+	wire.NewSet(
+		NewOrderRepo,
+		NewOrderLockRepo,
+		NewOrderAttachmentRepo,
+		NewOrderPersonnelRepo,
+		NewOrderContainerRepo,
+		NewOrderCargoItemRepo,
+		NewOrderShippingDocumentRepo,
+		NewOrderReleasePodRepo,
+		NewOrderAbnormalCaseRepo,
+		NewAirExportRepo,
+		NewAirWeightRepo,
+		NewSeaMasterBillRepo,
+		NewSeaDocumentRepo,
+		NewSeaDocumentChangeRepo,
+		NewSeaSharedContainerRepo,
+		NewSeaOrderChangeRepo,
+	),
+	// 费用与财务。
+	wire.NewSet(
+		NewExchangeRateRepo,
+		NewExchangeRateQuoteProvider,
+		NewExchangeRateReminderRepo,
+		NewFeeCatalogRepo,
+		NewOrderFeeRepo,
+		NewOrderFeeReviewRepo,
+		NewOrderFeeSupplementRepo,
+		NewOrderFeeCorrectionRepo,
+		NewSettlementRepo,
+		NewFinanceReportRepo,
+		NewFinanceCustomSettingRepo,
+		NewFinanceBillRepo,
+		NewFinanceInvoiceRepo,
+		NewFinanceCashflowRepo,
+		NewVerificationRepo,
+		NewFinanceNettingRepo,
+		NewCommissionRepo,
+		NewFinanceCommissionApplicationRepo,
+		wire.Bind(new(biz.PartnerCreditRepo), new(biz.FinanceBillRepo)),
+	),
+	// 后台任务、钉钉与工作台。
+	wire.NewSet(
+		dingTalkProviderSet,
+		NewBackgroundTaskRepo,
+		NewBackgroundTaskScheduler,
+		NewNotificationRepo,
+		NewDingTalkApprovalRepo,
+		NewObjectDeletionRepo,
+		NewWorkbenchRepo,
+	),
+)
 
 // Data holds the long-lived storage clients shared by repos.
 type Data struct {

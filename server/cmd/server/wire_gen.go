@@ -184,7 +184,43 @@ func wireApp(confServer *conf.Server, confData *conf.Data, security *conf.Securi
 	workbenchRepo := data.NewWorkbenchRepo(dataData)
 	workbenchUsecase := biz.NewWorkbenchUsecase(workbenchRepo)
 	workbenchService := service.NewWorkbenchService(workbenchUsecase, financeCommissionApplicationUsecase)
-	grpcServer := server.NewGRPCServer(confServer, enterpriseResourceService, authService, passkeyService, partnerService, adminService, masterDataService, airExportService, airWeightService, orderService, orderLockService, orderAttachmentService, orderPersonnelService, backgroundTaskService, orderContainerService, orderCargoItemService, orderShippingDocumentService, seaDocumentService, seaSharedContainerService, seaOrderChangeService, orderAbnormalCaseService, orderReleasePodService, exchangeRateService, feeCatalogService, orderFeeService, settlementService, financeReportService, workbenchService, authUsecase, orderUsecase, partnerUsecase, airExportUsecase, sessionPolicy, logger)
+	registeredServices := server.RegisteredServices{
+		EnterpriseResource:    enterpriseResourceService,
+		Auth:                  authService,
+		Passkey:               passkeyService,
+		Partner:               partnerService,
+		Admin:                 adminService,
+		MasterData:            masterDataService,
+		AirExport:             airExportService,
+		AirWeight:             airWeightService,
+		Order:                 orderService,
+		OrderLock:             orderLockService,
+		OrderAttachment:       orderAttachmentService,
+		OrderPersonnel:        orderPersonnelService,
+		BackgroundTask:        backgroundTaskService,
+		OrderContainer:        orderContainerService,
+		OrderCargoItem:        orderCargoItemService,
+		OrderShippingDocument: orderShippingDocumentService,
+		SeaDocument:           seaDocumentService,
+		SeaSharedContainer:    seaSharedContainerService,
+		SeaOrderChange:        seaOrderChangeService,
+		OrderAbnormalCase:     orderAbnormalCaseService,
+		OrderReleasePod:       orderReleasePodService,
+		ExchangeRate:          exchangeRateService,
+		FeeCatalog:            feeCatalogService,
+		OrderFee:              orderFeeService,
+		Settlement:            settlementService,
+		FinanceReport:         financeReportService,
+		Workbench:             workbenchService,
+	}
+	authDependencies := server.AuthDependencies{
+		AuthUsecase:      authUsecase,
+		OrderUsecase:     orderUsecase,
+		PartnerUsecase:   partnerUsecase,
+		AirExportUsecase: airExportUsecase,
+		SessionPolicy:    sessionPolicy,
+	}
+	grpcServer := server.NewGRPCServer(confServer, registeredServices, authDependencies, logger)
 	dingTalkApprovalRepo := data.NewDingTalkApprovalRepo(dataData)
 	dingTalkApprovalGateway := data.NewDingTalkApprovalGateway(dingTalkIdentityProvider)
 	dingTalkApprovalCallbackCodec, err := data.NewDingTalkApprovalCallbackCodec(security)
@@ -193,7 +229,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, security *conf.Securi
 		return nil, nil, err
 	}
 	dingTalkApprovalUsecase := biz.NewDingTalkApprovalUsecase(backgroundTaskUsecase, dingTalkApprovalRepo, dingTalkApprovalGateway, dingTalkApprovalCallbackCodec)
-	httpServer := server.NewHTTPServer(confServer, clientIPResolver, enterpriseResourceService, authService, passkeyService, partnerService, adminService, masterDataService, airExportService, airWeightService, orderService, orderLockService, orderAttachmentService, orderPersonnelService, backgroundTaskService, orderContainerService, orderCargoItemService, orderShippingDocumentService, seaDocumentService, seaSharedContainerService, seaOrderChangeService, orderAbnormalCaseService, orderReleasePodService, exchangeRateService, feeCatalogService, orderFeeService, settlementService, financeReportService, workbenchService, authUsecase, orderUsecase, partnerUsecase, airExportUsecase, dingTalkApprovalUsecase, sessionPolicy, dataData, logger)
+	httpServer := server.NewHTTPServer(confServer, clientIPResolver, registeredServices, authDependencies, dingTalkApprovalUsecase, dataData, logger)
 	metricsServer := server.NewMetricsServer(confServer, logger)
 	notificationRepo := data.NewNotificationRepo(dataData)
 	notificationUsecase := biz.NewNotificationUsecase(backgroundTaskUsecase, notificationRepo, dingTalkIdentityProvider)

@@ -17,12 +17,19 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/conf"
 	"github.com/roncin/roncin-go-admin/server/internal/platform/requestmeta"
-	"github.com/roncin/roncin-go-admin/server/internal/service"
 	"github.com/roncin/roncin-go-admin/server/internal/webassets"
 )
 
-// NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, clientIPResolver requestmeta.ClientIPResolver, enterpriseResource *service.EnterpriseResourceService, auth *service.AuthService, passkey *service.PasskeyService, partner *service.PartnerService, admin *service.AdminService, masterData *service.MasterDataService, airExport *service.AirExportService, airWeight *service.AirWeightService, order *service.OrderService, orderLock *service.OrderLockService, orderAttachment *service.OrderAttachmentService, orderPersonnel *service.OrderPersonnelService, backgroundTask *service.BackgroundTaskService, orderContainer *service.OrderContainerService, orderCargoItem *service.OrderCargoItemService, shippingDocument *service.OrderShippingDocumentService, seaDocument *service.SeaDocumentService, seaSharedContainer *service.SeaSharedContainerService, seaOrderChange *service.SeaOrderChangeService, abnormalCase *service.OrderAbnormalCaseService, releasePod *service.OrderReleasePodService, exchangeRate *service.ExchangeRateService, feeCatalog *service.FeeCatalogService, orderFee *service.OrderFeeService, settlement *service.SettlementService, financeReport *service.FinanceReportService, workbench *service.WorkbenchService, authUsecase *biz.AuthUsecase, orderUsecase *biz.OrderUsecase, partnerUsecase *biz.PartnerUsecase, airUsecase *biz.AirExportUsecase, approvalUsecase *biz.DingTalkApprovalUsecase, policy *biz.SessionPolicy, readiness ReadinessChecker, logger *slog.Logger) *http.Server {
+// NewHTTPServer 创建业务 HTTP 服务。
+func NewHTTPServer(
+	c *conf.Server,
+	clientIPResolver requestmeta.ClientIPResolver,
+	services RegisteredServices,
+	authDeps AuthDependencies,
+	approvalUsecase *biz.DingTalkApprovalUsecase,
+	readiness ReadinessChecker,
+	logger *slog.Logger,
+) *http.Server {
 	var opts = []http.ServerOption{
 		http.ResponseEncoder(encodeResponse),
 		http.Middleware(
@@ -31,7 +38,13 @@ func NewHTTPServer(c *conf.Server, clientIPResolver requestmeta.ClientIPResolver
 			clientIPResolver.Middleware(),
 			requestmeta.Metrics(),
 			requestmeta.Logging(logger),
-			Authorization(authUsecase, policy, orderUsecase, partnerUsecase, airUsecase),
+			Authorization(
+				authDeps.AuthUsecase,
+				authDeps.SessionPolicy,
+				authDeps.OrderUsecase,
+				authDeps.PartnerUsecase,
+				authDeps.AirExportUsecase,
+			),
 			RequiredFieldsValidator(),
 		),
 	}
@@ -46,35 +59,35 @@ func NewHTTPServer(c *conf.Server, clientIPResolver requestmeta.ClientIPResolver
 	}
 	opts = append(opts, http.ErrorEncoder(encodeError))
 	srv := http.NewServer(opts...)
-	enterpriseresourcev1.RegisterEnterpriseResourceServiceHTTPServer(srv, enterpriseResource)
-	authv1.RegisterAuthServiceHTTPServer(srv, auth)
-	authv1.RegisterPasskeyServiceHTTPServer(srv, passkey)
-	partnerv1.RegisterPartnerServiceHTTPServer(srv, partner)
-	adminv1.RegisterAdminServiceHTTPServer(srv, admin)
-	masterdatav1.RegisterMasterDataServiceHTTPServer(srv, masterData)
-	registerOrderAndSharedContainerHTTPServices(srv, order, seaSharedContainer)
-	orderv1.RegisterAirExportServiceHTTPServer(srv, airExport)
-	orderv1.RegisterAirWeightServiceHTTPServer(srv, airWeight)
-	orderv1.RegisterOrderLockServiceHTTPServer(srv, orderLock)
-	orderv1.RegisterOrderAttachmentServiceHTTPServer(srv, orderAttachment)
-	orderv1.RegisterOrderPersonnelServiceHTTPServer(srv, orderPersonnel)
-	taskv1.RegisterBackgroundTaskServiceHTTPServer(srv, backgroundTask)
-	orderv1.RegisterOrderContainerServiceHTTPServer(srv, orderContainer)
-	orderv1.RegisterOrderCargoItemServiceHTTPServer(srv, orderCargoItem)
-	orderv1.RegisterOrderShippingDocumentServiceHTTPServer(srv, shippingDocument)
-	orderv1.RegisterSeaDocumentServiceHTTPServer(srv, seaDocument)
-	orderv1.RegisterSeaOrderChangeServiceHTTPServer(srv, seaOrderChange)
-	orderv1.RegisterOrderAbnormalCaseServiceHTTPServer(srv, abnormalCase)
-	orderv1.RegisterOrderReleasePodServiceHTTPServer(srv, releasePod)
-	financev1.RegisterExchangeRateServiceHTTPServer(srv, exchangeRate)
-	financev1.RegisterFeeCatalogServiceHTTPServer(srv, feeCatalog)
-	orderv1.RegisterOrderFeeServiceHTTPServer(srv, orderFee)
-	financev1.RegisterSettlementServiceHTTPServer(srv, settlement)
-	financev1.RegisterFinanceReportServiceHTTPServer(srv, financeReport)
-	workbenchv1.RegisterWorkbenchServiceHTTPServer(srv, workbench)
+	enterpriseresourcev1.RegisterEnterpriseResourceServiceHTTPServer(srv, services.EnterpriseResource)
+	authv1.RegisterAuthServiceHTTPServer(srv, services.Auth)
+	authv1.RegisterPasskeyServiceHTTPServer(srv, services.Passkey)
+	partnerv1.RegisterPartnerServiceHTTPServer(srv, services.Partner)
+	adminv1.RegisterAdminServiceHTTPServer(srv, services.Admin)
+	masterdatav1.RegisterMasterDataServiceHTTPServer(srv, services.MasterData)
+	registerOrderAndSharedContainerHTTPServices(srv, services.Order, services.SeaSharedContainer)
+	orderv1.RegisterAirExportServiceHTTPServer(srv, services.AirExport)
+	orderv1.RegisterAirWeightServiceHTTPServer(srv, services.AirWeight)
+	orderv1.RegisterOrderLockServiceHTTPServer(srv, services.OrderLock)
+	orderv1.RegisterOrderAttachmentServiceHTTPServer(srv, services.OrderAttachment)
+	orderv1.RegisterOrderPersonnelServiceHTTPServer(srv, services.OrderPersonnel)
+	taskv1.RegisterBackgroundTaskServiceHTTPServer(srv, services.BackgroundTask)
+	orderv1.RegisterOrderContainerServiceHTTPServer(srv, services.OrderContainer)
+	orderv1.RegisterOrderCargoItemServiceHTTPServer(srv, services.OrderCargoItem)
+	orderv1.RegisterOrderShippingDocumentServiceHTTPServer(srv, services.OrderShippingDocument)
+	orderv1.RegisterSeaDocumentServiceHTTPServer(srv, services.SeaDocument)
+	orderv1.RegisterSeaOrderChangeServiceHTTPServer(srv, services.SeaOrderChange)
+	orderv1.RegisterOrderAbnormalCaseServiceHTTPServer(srv, services.OrderAbnormalCase)
+	orderv1.RegisterOrderReleasePodServiceHTTPServer(srv, services.OrderReleasePod)
+	financev1.RegisterExchangeRateServiceHTTPServer(srv, services.ExchangeRate)
+	financev1.RegisterFeeCatalogServiceHTTPServer(srv, services.FeeCatalog)
+	orderv1.RegisterOrderFeeServiceHTTPServer(srv, services.OrderFee)
+	financev1.RegisterSettlementServiceHTTPServer(srv, services.Settlement)
+	financev1.RegisterFinanceReportServiceHTTPServer(srv, services.FinanceReport)
+	workbenchv1.RegisterWorkbenchServiceHTTPServer(srv, services.Workbench)
 	registerDingTalkApprovalCallback(srv, approvalUsecase, logger)
 	registerHealthHandlers(srv, readiness)
-	srv.HandlePrefix("/", webassets.Handler(auth.DingTalkLoginBootstrap))
+	srv.HandlePrefix("/", webassets.Handler(services.Auth.DingTalkLoginBootstrap))
 	return srv
 }
 

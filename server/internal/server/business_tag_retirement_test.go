@@ -20,45 +20,36 @@ import (
 func TestBusinessTagRetirementRegistrations(t *testing.T) {
 	configuration := &conf.Server{Http: &conf.Server_HTTP{}, Grpc: &conf.Server_GRPC{}}
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	httpServer := NewHTTPServer(
-		configuration,                           // c
-		requestmeta.ClientIPResolver{},          // clientIPResolver
-		&service.EnterpriseResourceService{},    // enterpriseResource
-		&service.AuthService{},                  // auth
-		&service.PasskeyService{},               // passkey
-		&service.PartnerService{},               // partner
-		&service.AdminService{},                 // admin
-		&service.MasterDataService{},            // masterData
-		&service.AirExportService{},             // airExport
-		&service.AirWeightService{},             // airWeight
-		&service.OrderService{},                 // order
-		&service.OrderLockService{},             // orderLock
-		&service.OrderAttachmentService{},       // orderAttachment
-		&service.OrderPersonnelService{},        // orderPersonnel
-		&service.BackgroundTaskService{},        // backgroundTask
-		&service.OrderContainerService{},        // orderContainer
-		&service.OrderCargoItemService{},        // orderCargoItem
-		&service.OrderShippingDocumentService{}, // shippingDocument
-		&service.SeaDocumentService{},           // seaDocument
-		&service.SeaSharedContainerService{},    // seaSharedContainer
-		&service.SeaOrderChangeService{},        // seaOrderChange
-		&service.OrderAbnormalCaseService{},     // abnormalCase
-		&service.OrderReleasePodService{},       // releasePod
-		&service.ExchangeRateService{},          // exchangeRate
-		&service.FeeCatalogService{},            // feeCatalog
-		&service.OrderFeeService{},              // orderFee
-		&service.SettlementService{},            // settlement
-		&service.FinanceReportService{},         // financeReport
-		&service.WorkbenchService{},             // workbench
-		nil,                                     // authUsecase
-		nil,                                     // orderUsecase
-		nil,                                     // partnerUsecase
-		nil,                                     // airUsecase
-		nil,                                     // approvalUsecase
-		nil,                                     // policy
-		nil,                                     // readiness
-		logger,                                  // logger
-	)
+	services := RegisteredServices{
+		EnterpriseResource:    &service.EnterpriseResourceService{},
+		Auth:                  &service.AuthService{},
+		Passkey:               &service.PasskeyService{},
+		Partner:               &service.PartnerService{},
+		Admin:                 &service.AdminService{},
+		MasterData:            &service.MasterDataService{},
+		AirExport:             &service.AirExportService{},
+		AirWeight:             &service.AirWeightService{},
+		Order:                 &service.OrderService{},
+		OrderLock:             &service.OrderLockService{},
+		OrderAttachment:       &service.OrderAttachmentService{},
+		OrderPersonnel:        &service.OrderPersonnelService{},
+		BackgroundTask:        &service.BackgroundTaskService{},
+		OrderContainer:        &service.OrderContainerService{},
+		OrderCargoItem:        &service.OrderCargoItemService{},
+		OrderShippingDocument: &service.OrderShippingDocumentService{},
+		SeaDocument:           &service.SeaDocumentService{},
+		SeaSharedContainer:    &service.SeaSharedContainerService{},
+		SeaOrderChange:        &service.SeaOrderChangeService{},
+		OrderAbnormalCase:     &service.OrderAbnormalCaseService{},
+		OrderReleasePod:       &service.OrderReleasePodService{},
+		ExchangeRate:          &service.ExchangeRateService{},
+		FeeCatalog:            &service.FeeCatalogService{},
+		OrderFee:              &service.OrderFeeService{},
+		Settlement:            &service.SettlementService{},
+		FinanceReport:         &service.FinanceReportService{},
+		Workbench:             &service.WorkbenchService{},
+	}
+	httpServer := NewHTTPServer(configuration, requestmeta.ClientIPResolver{}, services, AuthDependencies{}, nil, nil, logger)
 	routes := map[string]bool{}
 	if err := httpServer.WalkRoute(func(route khttp.RouteInfo) error {
 		routes[route.Method+" "+route.Path] = true
@@ -77,42 +68,7 @@ func TestBusinessTagRetirementRegistrations(t *testing.T) {
 			t.Errorf("相邻业务 HTTP 入口缺失: %s", route)
 		}
 	}
-	grpcServer := NewGRPCServer(
-		configuration,                           // c
-		&service.EnterpriseResourceService{},    // enterpriseResource
-		&service.AuthService{},                  // auth
-		&service.PasskeyService{},               // passkey
-		&service.PartnerService{},               // partner
-		&service.AdminService{},                 // admin
-		&service.MasterDataService{},            // masterData
-		&service.AirExportService{},             // airExport
-		&service.AirWeightService{},             // airWeight
-		&service.OrderService{},                 // order
-		&service.OrderLockService{},             // orderLock
-		&service.OrderAttachmentService{},       // orderAttachment
-		&service.OrderPersonnelService{},        // orderPersonnel
-		&service.BackgroundTaskService{},        // backgroundTask
-		&service.OrderContainerService{},        // orderContainer
-		&service.OrderCargoItemService{},        // orderCargoItem
-		&service.OrderShippingDocumentService{}, // shippingDocument
-		&service.SeaDocumentService{},           // seaDocument
-		&service.SeaSharedContainerService{},    // seaSharedContainer
-		&service.SeaOrderChangeService{},        // seaOrderChange
-		&service.OrderAbnormalCaseService{},     // abnormalCase
-		&service.OrderReleasePodService{},       // releasePod
-		&service.ExchangeRateService{},          // exchangeRate
-		&service.FeeCatalogService{},            // feeCatalog
-		&service.OrderFeeService{},              // orderFee
-		&service.SettlementService{},            // settlement
-		&service.FinanceReportService{},         // financeReport
-		&service.WorkbenchService{},             // workbench
-		nil,                                     // authUsecase
-		nil,                                     // orderUsecase
-		nil,                                     // partnerUsecase
-		nil,                                     // airUsecase
-		nil,                                     // policy
-		logger,                                  // logger
-	)
+	grpcServer := NewGRPCServer(configuration, services, AuthDependencies{}, logger)
 	defer grpcServer.Server.Stop()
 	infos := grpcServer.GetServiceInfo()
 	if _, exists := infos["order.v1.OrderTagService"]; exists {

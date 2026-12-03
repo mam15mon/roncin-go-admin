@@ -292,7 +292,7 @@ func orderOrganizationScopesForOperation(principal *biz.Principal, operation acc
 	}
 	scopes := make([]biz.OrderOrganizationScope, 0, len(access.OrderBusinessTypes()))
 	for _, accessBusinessType := range access.OrderBusinessTypes() {
-		businessType, ok := orderBusinessTypeFromAccess(accessBusinessType)
+		businessType, ok := biz.OrderBusinessTypeFromAccess(accessBusinessType)
 		if !ok || onlyBusinessType != "" && businessType != onlyBusinessType {
 			continue
 		}
@@ -331,7 +331,7 @@ func canModifyOrder(principal *biz.Principal, order *biz.Order) bool {
 	if order == nil {
 		return false
 	}
-	accessBusinessType, ok := orderBusinessTypeToAccess(order.BusinessType)
+	accessBusinessType, ok := biz.OrderBusinessTypeToAccess(order.BusinessType)
 	if !ok {
 		return false
 	}
@@ -340,50 +340,12 @@ func canModifyOrder(principal *biz.Principal, order *biz.Order) bool {
 }
 
 func canOperateOrderInCurrentOrganization(principal *biz.Principal, businessType biz.OrderBusinessType, operation access.OrderOperation, writable bool) bool {
-	accessBusinessType, ok := orderBusinessTypeToAccess(businessType)
+	accessBusinessType, ok := biz.OrderBusinessTypeToAccess(businessType)
 	if !ok || principal == nil {
 		return false
 	}
 	permission := access.OrderPermission(accessBusinessType, operation)
 	return permission != "" && principal.CanAccessOrganizationForPermission(permission, principal.Organization.ID, writable)
-}
-
-func orderBusinessTypeFromAccess(value access.OrderBusinessType) (biz.OrderBusinessType, bool) {
-	switch value {
-	case access.OrderBusinessSE:
-		return biz.OrderBusinessSE, true
-	case access.OrderBusinessSI:
-		return biz.OrderBusinessSI, true
-	case access.OrderBusinessAE:
-		return biz.OrderBusinessAE, true
-	case access.OrderBusinessAI:
-		return biz.OrderBusinessAI, true
-	case access.OrderBusinessLand:
-		return biz.OrderBusinessLand, true
-	case access.OrderBusinessRail:
-		return biz.OrderBusinessRail, true
-	default:
-		return "", false
-	}
-}
-
-func orderBusinessTypeToAccess(value biz.OrderBusinessType) (access.OrderBusinessType, bool) {
-	switch value {
-	case biz.OrderBusinessSE:
-		return access.OrderBusinessSE, true
-	case biz.OrderBusinessSI:
-		return access.OrderBusinessSI, true
-	case biz.OrderBusinessAE:
-		return access.OrderBusinessAE, true
-	case biz.OrderBusinessAI:
-		return access.OrderBusinessAI, true
-	case biz.OrderBusinessLand:
-		return access.OrderBusinessLand, true
-	case biz.OrderBusinessRail:
-		return access.OrderBusinessRail, true
-	default:
-		return "", false
-	}
 }
 
 func (s *OrderService) CheckOrderReference(ctx context.Context, request *v1.CheckOrderReferenceRequest) (*v1.CheckOrderReferenceResponse, error) {
@@ -491,15 +453,16 @@ func (s *OrderService) ListSameBatchOrders(ctx context.Context, request *v1.List
 
 func orderToAPIForPrincipal(principal *biz.Principal, item *biz.Order) *v1.Order {
 	output := orderToAPI(item)
-	if !principal.CanAccessOrganizationForPermission(access.OrderPermission(access.OrderBusinessType(item.BusinessType), access.OrderContainerRead), item.OrganizationID, false) {
+	accessBusinessType, _ := biz.OrderBusinessTypeToAccess(item.BusinessType)
+	if !principal.CanAccessOrganizationForPermission(access.OrderPermission(accessBusinessType, access.OrderContainerRead), item.OrganizationID, false) {
 		output.ContainerNos = nil
 	}
-	if !principal.CanAccessOrganizationForPermission(access.OrderPermission(access.OrderBusinessType(item.BusinessType), access.OrderAttachmentRead), item.OrganizationID, false) {
+	if !principal.CanAccessOrganizationForPermission(access.OrderPermission(accessBusinessType, access.OrderAttachmentRead), item.OrganizationID, false) {
 		output.AttachmentCount = nil
 	}
 	output.CanModify = canModifyOrder(principal, item)
 	output.AllowedActions = orderAllowedActionsToAPI(principal.OrderActions(item))
-	if !principal.CanAccessOrganizationForPermission(access.OrderPermission(access.OrderBusinessType(item.BusinessType), access.OrderTransition), item.OrganizationID, true) {
+	if !principal.CanAccessOrganizationForPermission(access.OrderPermission(accessBusinessType, access.OrderTransition), item.OrganizationID, true) {
 		output.AllowedTargetFlowStatuses = nil
 	}
 	return output

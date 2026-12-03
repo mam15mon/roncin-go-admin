@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/roncin/roncin-go-admin/server/internal/access"
 )
 
 type OrderBusinessType string
@@ -19,6 +20,46 @@ const (
 
 func (v OrderBusinessType) Valid() bool {
 	return v == OrderBusinessSE || v == OrderBusinessSI || v == OrderBusinessAE || v == OrderBusinessAI || v == OrderBusinessLand || v == OrderBusinessRail
+}
+
+// OrderBusinessTypeFromAccess 将权限业务类型转换为订单领域类型。
+func OrderBusinessTypeFromAccess(value access.OrderBusinessType) (OrderBusinessType, bool) {
+	switch value {
+	case access.OrderBusinessSE:
+		return OrderBusinessSE, true
+	case access.OrderBusinessSI:
+		return OrderBusinessSI, true
+	case access.OrderBusinessAE:
+		return OrderBusinessAE, true
+	case access.OrderBusinessAI:
+		return OrderBusinessAI, true
+	case access.OrderBusinessLand:
+		return OrderBusinessLand, true
+	case access.OrderBusinessRail:
+		return OrderBusinessRail, true
+	default:
+		return "", false
+	}
+}
+
+// OrderBusinessTypeToAccess 将订单领域类型转换为权限业务类型。
+func OrderBusinessTypeToAccess(value OrderBusinessType) (access.OrderBusinessType, bool) {
+	switch value {
+	case OrderBusinessSE:
+		return access.OrderBusinessSE, true
+	case OrderBusinessSI:
+		return access.OrderBusinessSI, true
+	case OrderBusinessAE:
+		return access.OrderBusinessAE, true
+	case OrderBusinessAI:
+		return access.OrderBusinessAI, true
+	case OrderBusinessLand:
+		return access.OrderBusinessLand, true
+	case OrderBusinessRail:
+		return access.OrderBusinessRail, true
+	default:
+		return "", false
+	}
 }
 
 // DisplayName 返回审批表单和审计中使用的稳定业务类型名称。

@@ -87,11 +87,15 @@ func TestAuthHTTPClientIPRateLimitsAndRecords(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			handler := server.NewHTTPServer(&conf.Server{Http: &conf.Server_HTTP{}}, resolver,
-				nil, authService, nil, nil, nil, nil, nil, nil, nil, nil,
-				nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
-				nil, nil, nil, nil, nil, nil, nil,
-				auth, nil, nil, nil, nil, policy, fixture.data, logger)
+			handler := server.NewHTTPServer(
+				&conf.Server{Http: &conf.Server_HTTP{}},
+				resolver,
+				server.RegisteredServices{Auth: authService},
+				server.AuthDependencies{AuthUsecase: auth, SessionPolicy: policy},
+				nil,
+				fixture.data,
+				logger,
+			)
 
 			for attempt := 1; attempt <= 21; attempt++ {
 				remote := fmt.Sprintf("%s:%d", tt.peer, 10000+attempt)

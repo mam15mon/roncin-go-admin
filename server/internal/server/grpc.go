@@ -4,6 +4,7 @@ import (
 	"log/slog"
 
 	"github.com/go-kratos/kratos/contrib/otel/v3/tracing"
+	"github.com/go-kratos/kratos/v3/transport/grpc"
 	adminv1 "github.com/roncin/roncin-go-admin/server/api/admin/v1"
 	authv1 "github.com/roncin/roncin-go-admin/server/api/auth/v1"
 	enterpriseresourcev1 "github.com/roncin/roncin-go-admin/server/api/enterprise_resource/v1"
@@ -13,16 +14,12 @@ import (
 	partnerv1 "github.com/roncin/roncin-go-admin/server/api/partner/v1"
 	taskv1 "github.com/roncin/roncin-go-admin/server/api/task/v1"
 	workbenchv1 "github.com/roncin/roncin-go-admin/server/api/workbench/v1"
-	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/conf"
 	"github.com/roncin/roncin-go-admin/server/internal/platform/requestmeta"
-	"github.com/roncin/roncin-go-admin/server/internal/service"
-
-	"github.com/go-kratos/kratos/v3/transport/grpc"
 )
 
-// NewGRPCServer new a gRPC server.
-func NewGRPCServer(c *conf.Server, enterpriseResource *service.EnterpriseResourceService, auth *service.AuthService, passkey *service.PasskeyService, partner *service.PartnerService, admin *service.AdminService, masterData *service.MasterDataService, airExport *service.AirExportService, airWeight *service.AirWeightService, order *service.OrderService, orderLock *service.OrderLockService, orderAttachment *service.OrderAttachmentService, orderPersonnel *service.OrderPersonnelService, backgroundTask *service.BackgroundTaskService, orderContainer *service.OrderContainerService, orderCargoItem *service.OrderCargoItemService, shippingDocument *service.OrderShippingDocumentService, seaDocument *service.SeaDocumentService, seaSharedContainer *service.SeaSharedContainerService, seaOrderChange *service.SeaOrderChangeService, abnormalCase *service.OrderAbnormalCaseService, releasePod *service.OrderReleasePodService, exchangeRate *service.ExchangeRateService, feeCatalog *service.FeeCatalogService, orderFee *service.OrderFeeService, settlement *service.SettlementService, financeReport *service.FinanceReportService, workbench *service.WorkbenchService, authUsecase *biz.AuthUsecase, orderUsecase *biz.OrderUsecase, partnerUsecase *biz.PartnerUsecase, airUsecase *biz.AirExportUsecase, policy *biz.SessionPolicy, logger *slog.Logger) *grpc.Server {
+// NewGRPCServer 创建业务 gRPC 服务。
+func NewGRPCServer(c *conf.Server, services RegisteredServices, authDeps AuthDependencies, logger *slog.Logger) *grpc.Server {
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(
 			Recovery(logger),
@@ -30,7 +27,13 @@ func NewGRPCServer(c *conf.Server, enterpriseResource *service.EnterpriseResourc
 			requestmeta.Middleware(),
 			requestmeta.Metrics(),
 			requestmeta.Logging(logger),
-			Authorization(authUsecase, policy, orderUsecase, partnerUsecase, airUsecase),
+			Authorization(
+				authDeps.AuthUsecase,
+				authDeps.SessionPolicy,
+				authDeps.OrderUsecase,
+				authDeps.PartnerUsecase,
+				authDeps.AirExportUsecase,
+			),
 			RequiredFieldsValidator(),
 		),
 	}
@@ -44,32 +47,32 @@ func NewGRPCServer(c *conf.Server, enterpriseResource *service.EnterpriseResourc
 		opts = append(opts, grpc.Timeout(c.Grpc.Timeout.AsDuration()))
 	}
 	srv := grpc.NewServer(opts...)
-	enterpriseresourcev1.RegisterEnterpriseResourceServiceServer(srv, enterpriseResource)
-	authv1.RegisterAuthServiceServer(srv, auth)
-	authv1.RegisterPasskeyServiceServer(srv, passkey)
-	partnerv1.RegisterPartnerServiceServer(srv, partner)
-	adminv1.RegisterAdminServiceServer(srv, admin)
-	masterdatav1.RegisterMasterDataServiceServer(srv, masterData)
-	orderv1.RegisterOrderServiceServer(srv, order)
-	orderv1.RegisterAirExportServiceServer(srv, airExport)
-	orderv1.RegisterAirWeightServiceServer(srv, airWeight)
-	orderv1.RegisterOrderLockServiceServer(srv, orderLock)
-	orderv1.RegisterOrderAttachmentServiceServer(srv, orderAttachment)
-	orderv1.RegisterOrderPersonnelServiceServer(srv, orderPersonnel)
-	taskv1.RegisterBackgroundTaskServiceServer(srv, backgroundTask)
-	orderv1.RegisterOrderContainerServiceServer(srv, orderContainer)
-	orderv1.RegisterOrderCargoItemServiceServer(srv, orderCargoItem)
-	orderv1.RegisterOrderShippingDocumentServiceServer(srv, shippingDocument)
-	orderv1.RegisterSeaDocumentServiceServer(srv, seaDocument)
-	orderv1.RegisterSeaSharedContainerServiceServer(srv, seaSharedContainer)
-	orderv1.RegisterSeaOrderChangeServiceServer(srv, seaOrderChange)
-	orderv1.RegisterOrderAbnormalCaseServiceServer(srv, abnormalCase)
-	orderv1.RegisterOrderReleasePodServiceServer(srv, releasePod)
-	financev1.RegisterExchangeRateServiceServer(srv, exchangeRate)
-	financev1.RegisterFeeCatalogServiceServer(srv, feeCatalog)
-	orderv1.RegisterOrderFeeServiceServer(srv, orderFee)
-	financev1.RegisterSettlementServiceServer(srv, settlement)
-	financev1.RegisterFinanceReportServiceServer(srv, financeReport)
-	workbenchv1.RegisterWorkbenchServiceServer(srv, workbench)
+	enterpriseresourcev1.RegisterEnterpriseResourceServiceServer(srv, services.EnterpriseResource)
+	authv1.RegisterAuthServiceServer(srv, services.Auth)
+	authv1.RegisterPasskeyServiceServer(srv, services.Passkey)
+	partnerv1.RegisterPartnerServiceServer(srv, services.Partner)
+	adminv1.RegisterAdminServiceServer(srv, services.Admin)
+	masterdatav1.RegisterMasterDataServiceServer(srv, services.MasterData)
+	orderv1.RegisterOrderServiceServer(srv, services.Order)
+	orderv1.RegisterAirExportServiceServer(srv, services.AirExport)
+	orderv1.RegisterAirWeightServiceServer(srv, services.AirWeight)
+	orderv1.RegisterOrderLockServiceServer(srv, services.OrderLock)
+	orderv1.RegisterOrderAttachmentServiceServer(srv, services.OrderAttachment)
+	orderv1.RegisterOrderPersonnelServiceServer(srv, services.OrderPersonnel)
+	taskv1.RegisterBackgroundTaskServiceServer(srv, services.BackgroundTask)
+	orderv1.RegisterOrderContainerServiceServer(srv, services.OrderContainer)
+	orderv1.RegisterOrderCargoItemServiceServer(srv, services.OrderCargoItem)
+	orderv1.RegisterOrderShippingDocumentServiceServer(srv, services.OrderShippingDocument)
+	orderv1.RegisterSeaDocumentServiceServer(srv, services.SeaDocument)
+	orderv1.RegisterSeaSharedContainerServiceServer(srv, services.SeaSharedContainer)
+	orderv1.RegisterSeaOrderChangeServiceServer(srv, services.SeaOrderChange)
+	orderv1.RegisterOrderAbnormalCaseServiceServer(srv, services.OrderAbnormalCase)
+	orderv1.RegisterOrderReleasePodServiceServer(srv, services.OrderReleasePod)
+	financev1.RegisterExchangeRateServiceServer(srv, services.ExchangeRate)
+	financev1.RegisterFeeCatalogServiceServer(srv, services.FeeCatalog)
+	orderv1.RegisterOrderFeeServiceServer(srv, services.OrderFee)
+	financev1.RegisterSettlementServiceServer(srv, services.Settlement)
+	financev1.RegisterFinanceReportServiceServer(srv, services.FinanceReport)
+	workbenchv1.RegisterWorkbenchServiceServer(srv, services.Workbench)
 	return srv
 }
