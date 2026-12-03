@@ -5,15 +5,17 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
 )
 
 const advisoryLockKey int64 = 7_266_246_125_832_581_107
+const revisionTableExistsQuery = "SELECT to_regclass(quote_ident(current_schema()) || '.schema_migrations') IS NOT NULL"
 
 var migrationNamePattern = regexp.MustCompile(`^\d{14}_[a-z0-9_]+\.sql$`)
 
@@ -31,12 +33,31 @@ type Options struct {
 	ChecksumRepaired func(version, oldChecksum, newChecksum string)
 }
 
+// Status 汇总本地迁移文件与当前 Schema 的迁移记录。
+type Status struct {
+	Initialized        bool
+	Total              int
+	Applied            int
+	Pending            int
+	LatestApplied      string
+	LatestLocal        string
+	ChecksumMismatches []string
+	MissingLocal       []string
+}
+
 type file struct {
 	name     string
 	version  string
 	content  string
 	checksum string
 }
+
+type migrationDirError struct {
+	err error
+}
+
+func (e *migrationDirError) Error() string { return "读取迁移目录: " + e.err.Error() }
+func (e *migrationDirError) Unwrap() error { return e.err }
 
 // Apply 校验并顺序执行尚未应用的 PostgreSQL 迁移。
 func Apply(ctx context.Context, db *sql.DB, dir string) error {
@@ -45,7 +66,20 @@ func Apply(ctx context.Context, db *sql.DB, dir string) error {
 
 // ApplyWithOptions 按选项校验并顺序执行尚未应用的 PostgreSQL 迁移。
 func ApplyWithOptions(ctx context.Context, db *sql.DB, dir string, opts Options) error {
-	files, err := readFiles(dir)
+	err := ApplyFS(ctx, db, os.DirFS(dir), opts)
+	if dirErr, ok := err.(*migrationDirError); ok {
+		var pathErr *fs.PathError
+		if errors.As(dirErr, &pathErr) && pathErr.Path == "." {
+			// DirFS 用相对路径报告错误，目录入口仍应显示调用方传入的路径。
+			return &migrationDirError{err: &fs.PathError{Op: pathErr.Op, Path: dir, Err: pathErr.Err}}
+		}
+	}
+	return err
+}
+
+// ApplyFS 校验并顺序执行文件系统根目录中尚未应用的 PostgreSQL 迁移。
+func ApplyFS(ctx context.Context, db *sql.DB, fsys fs.FS, opts Options) error {
+	files, err := readFiles(fsys)
 	if err != nil {
 		return err
 	}
@@ -66,10 +100,7 @@ func ApplyWithOptions(ctx context.Context, db *sql.DB, dir string, opts Options)
 	if err != nil {
 		return err
 	}
-	local := make(map[string]file, len(files))
-	for _, migration := range files {
-		local[migration.version] = migration
-	}
+	local := filesByVersion(files)
 	latestApplied := ""
 	for _, version := range sortedVersions(applied) {
 		checksum := applied[version]
@@ -108,6 +139,60 @@ func ApplyWithOptions(ctx context.Context, db *sql.DB, dir string, opts Options)
 	return nil
 }
 
+// StatusFS 只读检查本地文件和迁移记录，支持尚未初始化的 Schema。
+func StatusFS(ctx context.Context, db *sql.DB, fsys fs.FS) (Status, error) {
+	files, err := readFiles(fsys)
+	if err != nil {
+		return Status{}, err
+	}
+	status := Status{Total: len(files), Pending: len(files)}
+	if len(files) > 0 {
+		status.LatestLocal = files[len(files)-1].version
+	}
+
+	conn, err := db.Conn(ctx)
+	if err != nil {
+		return Status{}, fmt.Errorf("获取迁移连接: %w", err)
+	}
+	defer conn.Close()
+	initialized, err := revisionTableExists(ctx, conn)
+	if err != nil {
+		return Status{}, err
+	}
+	if !initialized {
+		return status, nil
+	}
+
+	applied, err := readRevisions(ctx, conn)
+	if err != nil {
+		return Status{}, err
+	}
+	status.Initialized = true
+	status.Applied = len(applied)
+	local := filesByVersion(files)
+	for _, version := range sortedVersions(applied) {
+		status.LatestApplied = version
+		migration, ok := local[version]
+		if !ok {
+			status.MissingLocal = append(status.MissingLocal, version)
+			continue
+		}
+		status.Pending--
+		if applied[version] != migration.checksum {
+			status.ChecksumMismatches = append(status.ChecksumMismatches, migration.name)
+		}
+	}
+	return status, nil
+}
+
+func filesByVersion(files []file) map[string]file {
+	local := make(map[string]file, len(files))
+	for _, migration := range files {
+		local[migration.version] = migration
+	}
+	return local
+}
+
 func sortedVersions(applied map[string]string) []string {
 	versions := make([]string, 0, len(applied))
 	for version := range applied {
@@ -138,20 +223,20 @@ func repairChecksum(ctx context.Context, conn *sql.Conn, migration file, oldChec
 	return nil
 }
 
-func readFiles(dir string) ([]file, error) {
-	entries, err := os.ReadDir(dir)
+func readFiles(fsys fs.FS) ([]file, error) {
+	entries, err := fs.ReadDir(fsys, ".")
 	if err != nil {
-		return nil, fmt.Errorf("读取迁移目录: %w", err)
+		return nil, &migrationDirError{err: err}
 	}
 	files := make([]file, 0, len(entries))
 	for _, entry := range entries {
-		if entry.IsDir() || strings.EqualFold(entry.Name(), "README.md") {
+		if entry.IsDir() || entry.Name() == "embed.go" || strings.EqualFold(entry.Name(), "README.md") {
 			continue
 		}
 		if !migrationNamePattern.MatchString(entry.Name()) {
 			return nil, fmt.Errorf("迁移文件名不合法: %s", entry.Name())
 		}
-		content, err := os.ReadFile(filepath.Join(dir, entry.Name()))
+		content, err := fs.ReadFile(fsys, entry.Name())
 		if err != nil {
 			return nil, fmt.Errorf("读取迁移 %s: %w", entry.Name(), err)
 		}
@@ -163,14 +248,21 @@ func readFiles(dir string) ([]file, error) {
 			checksum: hex.EncodeToString(hash[:]),
 		})
 	}
-	sort.Slice(files, func(i, j int) bool { return files[i].name < files[j].name })
 	return files, nil
 }
 
-func ensureRevisionTable(ctx context.Context, conn *sql.Conn) error {
+func revisionTableExists(ctx context.Context, conn *sql.Conn) (bool, error) {
 	var exists bool
-	if err := conn.QueryRowContext(ctx, "SELECT to_regclass(current_schema() || '.schema_migrations') IS NOT NULL").Scan(&exists); err != nil {
-		return fmt.Errorf("检查迁移记录表: %w", err)
+	if err := conn.QueryRowContext(ctx, revisionTableExistsQuery).Scan(&exists); err != nil {
+		return false, fmt.Errorf("检查迁移记录表: %w", err)
+	}
+	return exists, nil
+}
+
+func ensureRevisionTable(ctx context.Context, conn *sql.Conn) error {
+	exists, err := revisionTableExists(ctx, conn)
+	if err != nil {
+		return err
 	}
 	if exists {
 		return nil
