@@ -131,7 +131,8 @@ go -C server run ./cmd/roncin-ctl seed sync -only airports -source /path/to/airp
 命令同时打印底表、中文表各自的摘要；落库 `source_hash` 为
 `SHA256("ourairports-zh-v1\n" + 底表摘要 + "\n" + 中文表摘要 + "\n")`，仅修订中文也会
 改变联合指纹。已有 ID、订单引用与中文城市保持原状态；同来源更新显式写入机场中文名，
-刷新拼音与首字母检索键。同步按本次输入新增或更新记录；数据库中的旧记录需要另行处理。
+刷新拼音与首字母检索键。存储层会自动将本次商业筛选结果中缺失的旧同源机场设为
+`enabled=false`，保留数据库记录和既有订单引用。
 
 ## 验证入口
 

@@ -1,6 +1,6 @@
 # Roncin 管理后台前端
 
-Roncin 货代后台的 React 应用。当前使用 React 19、Vite 7、React Router 8、React Query 5、Ant Design 6 和 ProComponents；依赖版本以 [package.json](./package.json) 与根目录锁文件为准。当前订单入口包含海运出口和空运出口；业务能力与验收边界见[项目说明](../README.md)。
+Roncin 货代后台的 React 应用。当前使用 React 19、Vite 7、React Router 8、React Query 5、Ant Design 6 和 ProComponents，依赖版本以 [package.json](./package.json) 与根目录锁文件为准。当前开放海运出口、海运进口、空运出口和空运进口四类订单。业务能力与验收边界见[项目说明](../README.md)。
 
 ## 开发入口
 

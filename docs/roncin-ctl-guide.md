@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 迁移内建字典 | 正式 SQL 创建表结构并填充币种、计费单位等系统字典。迁移后同步权限清单、补齐默认订单选项，回填工作台锚点和候选拼音检索键。 | `init`、`release` 或 `migrate` |
 | 管理员与组织引导 | 创建系统工作台和初始管理员，补齐其可用工作台的授权。按需补建北京 `BJ`、成都 `CD` 默认分公司。 | 首次上线用 `init`，后续定向补齐用 `bootstrap` |
-| 行业参考主数据 | 当前归档解析为 6 类、共 **31,167 条**：船代 29、船公司 360、海港 17,524、航司 988、机场 9,053、行政区划 3,213。此处统计归档有效记录，数据库状态另列库内总数与启用数。 | `init`、`release` 或 `seed sync -apply` |
+| 行业参考主数据 | 当前六类快照共同步 **12,156 条**，其中船代 29、船公司 360、商业海港 4,246、航司 988、商业机场 3,320、行政区划 3,213。数据库体检另列库内总数与启用数。 | `init`、`release` 或 `seed sync -apply` |
 | 开发演示数据 | 测试员工、客商、订单、费用、账单、核销及提成方案等演示数据。 | 仅开发库运行 `pnpm run sync:dev` |
 
 生产交付同一次构建的两个静态二进制。`roncin-server` 内嵌前端静态资源，`roncin-ctl` 内嵌正式 SQL 迁移和六类行业快照。常规初始化、发版和体检只需连接目标 PostgreSQL，发布包无需附带迁移、种子或前端资源目录，运维工具也无需访问外网或 `/tmp`。服务的运行配置和数据库凭据由目标环境提供。 [迁移内嵌清单](../server/migrations/embed.go) · [种子内嵌清单](../server/seeds/embed.go)
@@ -137,13 +137,15 @@ GOOS=linux GOARCH=arm64 make -C server build
 
 在 `server/seeds/` 更新下表的归档。四类配套中文 CSV 须按新底表解析后的代码和英文身份同步更新，保持完整覆盖。若改动归档文件名，同时修改内嵌清单和 CLI 默认文件名。机场和船代的归档版本标签由代码设定，换版时同步核对。 [底表与中文字段说明](../server/seeds/README.md) · [数据集清单](../server/cmd/roncin-ctl/internal/seed/cli.go) · [版本识别](../server/cmd/roncin-ctl/internal/seed/loaders.go)
 
-| `-only` 值 | 底表或快照 | 配套中文 CSV |
-| --- | --- | --- |
-| `ports` | `loc251csv.zip` | `ports.zh-CN.csv` |
-| `airports` | `airports.csv` | `airports.zh-CN.csv` |
-| `airlines` | `airlines.dat` | `airlines.zh-CN.csv` |
-| `shipping-lines` | `SMDG_Liner-codes-list-20260903.xlsx` | `shipping-lines.zh-CN.csv` |
-| `shipping-agents` | `shipping-agents.hgj.20261027.json` | 无，名称在 JSON 内 |
+| `-only` 值 | 底表或快照 | 配套中文 CSV | 当前同步条数 |
+| --- | --- | --- | ---: |
+| `ports` | `loc251csv.zip` | `ports.zh-CN.csv` | 4,246 |
+| `airports` | `airports.csv` | `airports.zh-CN.csv` | 3,320 |
+| `airlines` | `airlines.dat` | `airlines.zh-CN.csv` | 988 |
+| `shipping-lines` | `SMDG_Liner-codes-list-20260903.xlsx` | `shipping-lines.zh-CN.csv` | 360 |
+| `shipping-agents` | `shipping-agents.hgj.20261027.json` | 无，名称在 JSON 内 | 29 |
+
+海港和机场的条数以商业筛选结果为准。写入同步时，存储层会自动将本次筛选结果中缺失的旧同源记录设为 `enabled=false`，保留数据库记录和既有订单引用。
 
 在仓库根目录预览更新后的五类归档。`go -C server` 将工作目录切换到 `server/`，此处的 `seeds` 指 `server/seeds/`。检查版本、有效条数、中文覆盖和 SHA-256。确认 `.env.local` 指向开发验证库后，再同步并检查库内状态。
 

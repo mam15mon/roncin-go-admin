@@ -10,19 +10,19 @@
 - 「中文消息」列为定义处的静态消息；同一错误码多处定义时逐行列出全部消息。含 `%s` 的为动态模板（`fmt.Sprintf` 或字符串拼接），完全动态（变量传参）时记为「（动态消息）」。
 - 「关联 proto ErrorReason」列仅在错误码经 `reasonFromProto(...)` 关联 `server/api/**/error_reason.proto` 枚举时填写。
 - 分组按定义文件所属业务域（同一错误码出现在多个业务域时在各域分别列出），组内按错误码排序；「定义位置」为 `server/internal/biz/` 下的文件名。
-- 当前共 417 个唯一错误码，420 条目录记录。
+- 当前共 406 个唯一错误码，409 条目录记录。
 
 ## 汇总
 
 | 业务域 | 错误码数 |
 | --- | --- |
-| 订单 | 123 |
+| 订单 | 126 |
 | 单证 | 29 |
-| 财务 | 95 |
-| 提成 | 40 |
-| 往来单位 | 35 |
-| 权限 | 49 |
-| 平台 | 49 |
+| 财务 | 92 |
+| 提成 | 24 |
+| 往来单位 | 37 |
+| 权限 | 50 |
+| 平台 | 51 |
 
 ## 订单
 
@@ -34,9 +34,9 @@
 | FEE_CORRECTION_PENDING | 409 Conflict | 存在待审核补录或费用更正，请先处理 | order_fee_correction.go | — |
 | FEE_CORRECTION_PROTECTED | 409 Conflict | 更正费用及其来源必须保留，请通过费用更正处理 | order_fee_correction.go | — |
 | FEE_CORRECTION_SOURCE_INVALID | 409 Conflict | 原费用已被更正，请选择当前有效费用 | order_fee_correction.go | — |
-| FEE_REVIEW_CONFLICT | 409 Conflict | 费用或审核已被更新，请刷新后重试 | order_fee_review.go | — |
+| FEE_REVIEW_CONFLICT | 409 Conflict | 费用或订单锁定状态已变化，请刷新后重试 | order_fee_review.go | — |
 | FEE_REVIEW_FORBIDDEN | 403 Forbidden | 没有覆盖该订单组织的费用审核权限 | order_fee_review.go | — |
-| FEE_REVIEW_FROZEN | 409 Conflict | 费用审核中或已批准，不能直接修改；请撤回或按流程申请补录 | order_fee_review.go | — |
+| FEE_REVIEW_FROZEN | 409 Conflict | 当前费用不能随拆票转移，请检查订单锁定状态 | order_fee_review.go | — |
 | FEE_REVIEW_INVALID_ARGUMENT | 400 Bad Request | 费用审核参数不合法 | order_fee_review.go | — |
 | FEE_REVIEW_NOT_APPROVED | 409 Conflict | 整票费用尚未有效批准，不能建账 | order_fee_review.go | — |
 | FEE_REVIEW_NO_APPROVER | 409 Conflict | 没有具备该订单费用审核资格的成员，请先配置角色权限 | order_fee_review.go | — |
@@ -44,7 +44,7 @@
 | FEE_SUPPLEMENT_APPROVER_UNAVAILABLE | 409 Conflict | 当前没有具备费用审核权限且组织范围匹配的审批人，请先配置审批资格 | order_fee_supplement.go | — |
 | FEE_SUPPLEMENT_CANCEL_BLOCKED | 409 Conflict | 当前补录费用不满足专用撤销条件 | order_fee_supplement.go | — |
 | FEE_SUPPLEMENT_IDEMPOTENCY_CONFLICT | 409 Conflict | 同一幂等键的补录申请内容已变化，请刷新后重新发起 | order_fee_supplement.go | — |
-| FEE_SUPPLEMENT_NOT_APPLICABLE | 409 Conflict | 订单需先审核锁定，费用变更统一通过补审处理 | order_fee_supplement.go | — |
+| FEE_SUPPLEMENT_NOT_APPLICABLE | 409 Conflict | 订单需先锁定，费用变更统一通过补审处理 | order_fee_supplement.go | — |
 | FEE_SUPPLEMENT_REQUEST_INVALID | 400 Bad Request | 补录费用申请参数不合法 | order_fee_supplement.go | — |
 | FEE_SUPPLEMENT_REQUEST_NOT_FOUND | 404 Not Found | 补录费用申请不存在 | order_fee_supplement.go | — |
 | FEE_SUPPLEMENT_TRANSITION | 409 Conflict | 当前补录申请状态不允许该操作 | order_fee_supplement.go | — |
@@ -66,11 +66,11 @@
 | ORDER_ATTACHMENT_STORAGE_UNAVAILABLE | 503 Service Unavailable | 订单附件 OSS 未配置或暂不可用 | order_attachment.go | — |
 | ORDER_ATTACHMENT_UPLOAD_INVALID | 400 Bad Request | 附件上传授权已失效或文件校验未通过，请重新上传 | order_attachment.go | — |
 | ORDER_BUSINESS_LOCKED | 409 Conflict | 订单已锁定，如需修改请先申请解锁 | order_lock.go | — |
-| ORDER_BUSINESS_UNSUPPORTED | 400 Bad Request | 当前订单类型不支持此操作<br>陆运（LAND）或铁路（RAIL）订单尚未开放<br>订单业务类型与贸易方向不匹配<br>订单创建后不能修改业务类型 | order.go | — |
+| ORDER_BUSINESS_UNSUPPORTED | 400 Bad Request | 当前订单类型不支持此操作<br>订单业务类型与贸易方向不匹配，请为出口订单选择出口，为进口订单选择进口<br>订单创建后不能修改业务类型 | order.go | — |
 | ORDER_CARGO_ITEM_INVALID_ARGUMENT | 400 Bad Request | 订单货物明细参数不合法 | order_cargo_item.go | — |
 | ORDER_CARGO_ITEM_NOT_FOUND | 404 Not Found | 订单货物明细不存在 | order_cargo_item.go | — |
-| ORDER_CLOSURE_BLOCKED | 409 Conflict | 订单尚未满足结案条件 | order.go | — |
-| ORDER_CLOSURE_INVALID | 400 Bad Request | 订单结案状态流转不合法 | order.go | — |
+| ORDER_CLOSURE_BLOCKED | 409 Conflict | 订单尚未满足完结条件 | order.go | — |
+| ORDER_CLOSURE_INVALID | 400 Bad Request | 订单完结状态流转不合法 | order.go | — |
 | ORDER_COMMISSION_PERSONNEL_MISSING | 400 Bad Request | 订单缺少%s、%s人员，请在内部信息区补全后再开单 | order.go | — |
 | ORDER_CONTAINER_EXISTS | 409 Conflict | 该箱号已存在于当前订单 | order_container.go | — |
 | ORDER_CONTAINER_INVALID_ARGUMENT | 400 Bad Request | 仅整箱(FCL)业务允许维护集装箱<br>订单集装箱参数不合法 | order_container.go | — |
@@ -78,13 +78,17 @@
 | ORDER_CONTAINER_SPEC_INVALID | 400 Bad Request | 集装箱规格不存在或已被禁用 | order_container.go | — |
 | ORDER_CUSTOMER_INVALID | 400 Bad Request | 订单客户必须是启用的客户角色 | order.go | — |
 | ORDER_CUSTOMER_STAFF_MISSING | 400 Bad Request | 客户档案未配置业务/客服人员，请先维护客户档案后再开单 | order.go | — |
+| ORDER_DELETE_BLOCKED | 409 Conflict | 当前订单不能删除 | order_delete.go | — |
+| ORDER_DELETE_CONFLICT | 409 Conflict | 订单已被更新，请刷新后重试 | order_delete.go | — |
+| ORDER_DELETE_INVALID_ARGUMENT | 400 Bad Request | 请提供有效的订单、版本和删除原因（1 至 500 个字） | order_delete.go | — |
 | ORDER_ETA_MISSING | 400 Bad Request | 进口订单按 ETA 取汇率，请先填写订单 ETA | order_fee.go | — |
 | ORDER_ETD_MISSING | 400 Bad Request | 出口订单按 ETD 取汇率，请先填写订单 ETD | order_fee.go | — |
 | ORDER_FEE_BILLING_UNIT_INVALID | 400 Bad Request | 计费单位不存在、已停用或不属于当前组织 | order_fee.go | — |
 | ORDER_FEE_BILL_OCCUPIED | 409 Conflict | 费用已建立账单，请先逐步回退至账单未建立后再修改或删除 | order_fee.go | — |
 | ORDER_FEE_CURRENCY_INVALID | 400 Bad Request | 币种必须是启用的 ISO 币种 | order_fee.go | — |
-| ORDER_FEE_EXCHANGE_RATE_OVERRIDE_FORBIDDEN | 403 Forbidden | 无权手工覆盖费用汇率 | order_fee.go | — |
+| ORDER_FEE_EXCHANGE_RATE_OVERRIDE_FORBIDDEN | 403 Forbidden | 无权调整订单费用汇率 | order_fee.go | — |
 | ORDER_FEE_EXCHANGE_RATE_OVERRIDE_MISMATCH | 403 Forbidden | 订单应收与应付费用币种不一致或尚不完整，不能手工调整汇率 | order_fee.go | — |
+| ORDER_FEE_FINANCE_RATE_INCONSISTENT | 409 Conflict | 同一订单内同方向、同币种的费用汇率必须一致，请一并提交需要调整的费用 | order_fee_finance_terms.go | — |
 | ORDER_FEE_IDEMPOTENCY_CONFLICT | 409 Conflict | 费用请求幂等键已被使用 | order_fee.go | — |
 | ORDER_FEE_INVALID_ARGUMENT | 400 Bad Request | 订单费用字段不合法 | order_fee.go | — |
 | ORDER_FEE_NOT_FOUND | 404 Not Found | 订单费用不存在 | order_fee.go | — |
@@ -96,7 +100,7 @@
 | ORDER_FEE_TAX_RATE_FORBIDDEN | 403 Forbidden | 无权更改订单费用税率 | order_fee.go | — |
 | ORDER_FEE_VERSION_CONFLICT | 409 Conflict | 订单费用已被其他操作人修改，请刷新后重试 | order_fee.go | — |
 | ORDER_IDEMPOTENCY_CONFLICT | 409 Conflict | 订单请求幂等键已被其他请求使用 | order.go | — |
-| ORDER_INVALID_ARGUMENT | 400 Bad Request | 订单字段不合法<br>订单业务类型无效，请选择海运出口、海运进口、空运出口或空运进口<br>订单贸易方向无效，请选择出口或进口<br>港口不存在或已停用，请刷新后重新选择<br>机场不存在或已停用，请刷新后重新选择<br>请填写 ETD（预计离港时间）<br>请填写 ETA（预计到港时间）<br>ETD（预计离港时间）格式不合法<br>ETA（预计到港时间）格式不合法<br>ETA（预计到港时间）不能早于 ETD（预计离港时间） | order.go、order_usecase.go | — |
+| ORDER_INVALID_ARGUMENT | 400 Bad Request | 订单字段不合法<br>港口不存在或已停用，请刷新后重新选择<br>机场不存在或已停用，请刷新后重新选择<br>订单业务类型无效，请选择海运出口、海运进口、空运出口或空运进口<br>订单贸易方向无效，请选择出口或进口<br>请填写 ETD（预计离港时间）<br>请填写 ETA（预计到港时间）<br>ETD（预计离港时间）格式不合法<br>ETA（预计到港时间）格式不合法<br>ETA（预计到港时间）不能早于 ETD（预计离港时间） | order.go、order_usecase.go | — |
 | ORDER_LOCK_ROLE_REQUIRED | 403 Forbidden | 当前用户未分配对应业务类型的订单锁定角色或数据范围不满足要求 | order_lock.go | — |
 | ORDER_NOT_FOUND | 404 Not Found | 订单不存在<br>解锁请求记录不存在 | order.go、order_lock.go | — |
 | ORDER_NOT_LOCKED | 409 Conflict | 订单当前未锁定 | order_lock.go | — |
@@ -211,10 +215,11 @@
 | EXCHANGE_RATE_SYNC_ROWS_EMPTY | 400 Bad Request | 汇率同步数据为空 | exchange_rate.go | — |
 | EXCHANGE_RATE_SYNC_ROWS_INVALID | 400 Bad Request | 汇率同步数据不合法 | exchange_rate.go | — |
 | EXCHANGE_RATE_SYNC_TARGET_INVALID | 400 Bad Request | 汇率同步目标周不合法 | exchange_rate.go | — |
+| EXCHANGE_RATE_SYNC_WEEK_CHANGED | 409 Conflict | 汇率同步目标周已变更，请重新抓取牌价后发布 | exchange_rate.go | — |
 | FEE_CATALOG_INVALID_ARGUMENT | 400 Bad Request | 费用设置字段不合法 | fee_catalog.go | — |
 | FEE_CATALOG_REFERENCE_INVALID | 400 Bad Request | 费用设置引用的基础资料不存在、已停用或不属于当前组织 | fee_catalog.go | — |
 | FEE_EXCHANGE_RATE_CONFLICT | 409 Conflict | 汇率日期命中多条生效汇率 | exchange_rate.go | — |
-| FEE_EXCHANGE_RATE_MISSING | 400 Bad Request | 汇率日期未命中生效汇率，请先维护汇率<br>订单取汇率日期所在周未维护该币种汇率，请先维护汇率 | exchange_rate.go | ERROR_REASON_FEE_EXCHANGE_RATE_MISSING |
+| FEE_EXCHANGE_RATE_MISSING | 400 Bad Request | 汇率日期未命中生效汇率，请先维护汇率<br>订单取汇率日期所在周未维护该币种汇率，请先维护汇率<br>交易日期所在周未维护该币种汇率，请先维护汇率或手填实际汇率<br>提成折算日期所在周未维护人民币汇率，请先维护汇率 | exchange_rate.go | ERROR_REASON_FEE_EXCHANGE_RATE_MISSING |
 | FEE_SETTING_CODE_EXISTS | 409 Conflict | 费用代码已存在 | fee_catalog.go | — |
 | FEE_SETTING_NOT_FOUND | 404 Not Found | 费用设置不存在 | fee_catalog.go | — |
 | FINANCE_BILL_BATCH_CONFLICT | 409 Conflict | 批量建单幂等键已被其他请求使用 | finance_bill.go | — |
@@ -233,12 +238,11 @@
 | FINANCE_BILL_SETTLEMENT_ACCOUNT_INVALID | 400 Bad Request | 结算账户与账单结算单位、方向、币种或启用状态不匹配 | finance_bill.go | ERROR_REASON_FINANCE_BILL_SETTLEMENT_ACCOUNT_INVALID |
 | FINANCE_BILL_VERSION_CONFLICT | 409 Conflict | 账单已被其他操作人修改，请刷新后重试 | finance_bill.go | — |
 | FINANCE_CASHFLOW_CASUAL_SUPPLIER_ACCOUNT_REQUIRED | 400 Bad Request | 向散客供应商出款时，对方收款账户为必填项 | finance_cashflow.go | — |
+| FINANCE_CASHFLOW_DELETE_BLOCKED | 409 Conflict | 流水已被核销占用 | finance_cashflow.go | — |
 | FINANCE_CASHFLOW_IDEMPOTENCY_CONFLICT | 409 Conflict | 流水请求幂等键已被其他请求使用 | finance_cashflow.go | — |
 | FINANCE_CASHFLOW_INVALID_ARGUMENT | 400 Bad Request | 收付流水字段不合法 | finance_cashflow.go | — |
-| FINANCE_CASHFLOW_INVALID_TRANSITION | 409 Conflict | 当前流水状态不允许执行该操作 | finance_cashflow.go | — |
 | FINANCE_CASHFLOW_NOT_FOUND | 404 Not Found | 收付流水不存在 | finance_cashflow.go | — |
 | FINANCE_CASHFLOW_RATE_OVERRIDE_FORBIDDEN | 403 Forbidden | 无权手工覆盖资金流水汇率 | finance_cashflow.go | — |
-| FINANCE_CASHFLOW_DELETE_BLOCKED | 409 Conflict | 先删除引用该流水的核销 | finance_cashflow.go | — |
 | FINANCE_CASHFLOW_VERSION_CONFLICT | 409 Conflict | 收付流水已被其他操作人修改 | finance_cashflow.go | — |
 | FINANCE_CUSTOM_SETTING_CONFLICT | 409 Conflict | 财务自定义设置已被更新，请刷新后重试 | finance_custom_setting.go | — |
 | FINANCE_CUSTOM_SETTING_INVALID_ARGUMENT | 400 Bad Request | 财务自定义设置字段不合法 | finance_custom_setting.go | — |
@@ -252,30 +256,32 @@
 | FINANCE_INVOICE_INVALID_TRANSITION | 409 Conflict | 当前开票记录状态不允许执行该操作 | finance_invoice.go | — |
 | FINANCE_INVOICE_NOT_FOUND | 404 Not Found | 开票记录不存在 | finance_invoice.go | — |
 | FINANCE_INVOICE_PROFILE_REQUIRED | 409 Conflict | 请选择该结算单位下启用且完整的开票抬头 | finance_invoice.go | ERROR_REASON_FINANCE_INVOICE_PROFILE_REQUIRED |
+| FINANCE_INVOICE_RED_DATE_BEFORE | 400 Bad Request | 红字发票日期不能早于原发票开票日期 | finance_invoice.go | — |
 | FINANCE_INVOICE_RED_NO_EXISTS | 409 Conflict | 红字发票号码已被其他开票记录使用 | finance_invoice.go | — |
+| FINANCE_INVOICE_RED_NO_SAME | 400 Bad Request | 红字发票号码不能与原发票号码相同 | finance_invoice.go | — |
 | FINANCE_INVOICE_SETTLEMENT_DEPENDENCY | 409 Conflict | 关联账单已有有效核销或对冲，请先核对影响并按权限完成必要反向处理 | finance_invoice_registration.go | — |
 | FINANCE_INVOICE_TAX_NO_EXISTS | 409 Conflict | 税控发票号码已被其他开票记录使用 | finance_invoice.go | — |
 | FINANCE_INVOICE_VERSION_CONFLICT | 409 Conflict | 开票记录已被其他操作人修改，请刷新后重试 | finance_invoice.go | — |
 | FINANCE_LEDGER_INVALID_ARGUMENT | 400 Bad Request | 费用台账查询条件不合法 | settlement.go | — |
 | FINANCE_NETTING_BALANCE | 409 Conflict | 账单可用余额不足以完成本次对冲 | finance_netting.go | — |
+| FINANCE_NETTING_DELETE_BLOCKED | 409 Conflict | 存在更晚的结算，请先删除 | finance_netting.go | — |
 | FINANCE_NETTING_IDEMPOTENCY | 409 Conflict | 对冲请求幂等键已被其他请求使用 | finance_netting.go | — |
 | FINANCE_NETTING_INVALID | 400 Bad Request | 对冲参数不合法 | finance_netting.go | — |
 | FINANCE_NETTING_MISMATCH | 400 Bad Request | 对冲账单必须属于同一组织、同一结算单位并具有相同账单币种，或不在当前权限范围内 | finance_netting.go | — |
 | FINANCE_NETTING_NOT_FOUND | 404 Not Found | 对冲单不存在 | finance_netting.go | — |
 | FINANCE_NETTING_SINGLE_DIRECTION | 400 Bad Request | 对冲建账需在同一结算单位、同一账单币种下同时包含应收和应付费用，单方向费用请使用普通账单 | finance_netting.go | — |
 | FINANCE_NETTING_TRANSITION | 409 Conflict | 当前对冲状态不允许执行该操作 | finance_netting.go | — |
-| FINANCE_NETTING_DELETE_BLOCKED | 409 Conflict | 先删除账单上更晚的结算 | finance_netting.go | — |
 | FINANCE_NETTING_VERSION_CONFLICT | 409 Conflict | 对冲单已被其他操作人修改，请刷新后重试 | finance_netting.go | — |
 | FINANCE_REPORT_EXPORT_LIMIT | 400 Bad Request | 报表导出超过10000行，请缩小筛选范围 | finance_report.go | — |
 | FINANCE_REPORT_INVALID_ARGUMENT | 400 Bad Request | 报表筛选参数不合法 | finance_report.go | — |
 | FINANCE_SETTLEMENT_PROJECTION_INVALID | 409 Conflict | 结算分摊与账单行余额不一致，请先处理关联结算 | finance_settlement_projection.go | — |
 | FINANCE_VERIFICATION_BALANCE | 409 Conflict | 核销金额超过资金或账单未核销余额 | finance_verification.go | — |
+| FINANCE_VERIFICATION_DELETE_BLOCKED | 409 Conflict | 存在更晚的结算，请先删除 | finance_verification.go | — |
 | FINANCE_VERIFICATION_IDEMPOTENCY | 409 Conflict | 幂等键已用于不同的核销请求 | finance_verification.go | — |
 | FINANCE_VERIFICATION_INVALID | 400 Bad Request | 核销参数不合法 | finance_verification.go | — |
 | FINANCE_VERIFICATION_INVOICE_REQUIRED | 409 Conflict | 账单尚未开票，请先登记发票后核销 | finance_verification.go | — |
 | FINANCE_VERIFICATION_MISMATCH | 400 Bad Request | 核销双方方向、结算单位或币种不一致 | finance_verification.go | — |
 | FINANCE_VERIFICATION_NOT_FOUND | 404 Not Found | 核销记录不存在 | finance_verification.go | — |
-| FINANCE_VERIFICATION_DELETE_BLOCKED | 409 Conflict | 先删除账单上更晚的结算 | finance_verification.go | — |
 | FINANCE_VERIFICATION_VERSION_CONFLICT | 409 Conflict | 核销单已被更新，请刷新后重试 | finance_verification.go | — |
 | TAXABLE_SERVICE_NAME_EXISTS | 409 Conflict | 货物或应税劳务名称已存在 | fee_catalog.go | — |
 | TAXABLE_SERVICE_NOT_FOUND | 404 Not Found | 货物或应税劳务名称不存在 | fee_catalog.go | — |
@@ -290,9 +296,8 @@
 | FINANCE_COMMISSION_APPLICATION_CONFLICT | 409 Conflict | 该月申请已存在，请在申请详情中查看进度或重新提交 | finance_commission_application.go | — |
 | FINANCE_COMMISSION_APPLICATION_EMPLOYEE_INVALID | 409 Conflict | 当前用户不是当前组织的有效成员 | finance_commission_application.go | — |
 | FINANCE_COMMISSION_APPLICATION_EMPTY | 409 Conflict | 截至上一自然月末暂无可申请的合格提成 | finance_commission_application.go | — |
-| FINANCE_COMMISSION_APPLICATION_NEGATIVE | 409 Conflict | 本期应发为负，将在以后的申请中抵扣 | finance_commission_monthly.go | — |
-| FINANCE_COMMISSION_APPLICATION_EXPORT_LIMIT | 400 Bad Request | 提成申请导出超过10000行，请缩小筛选范围 | finance_commission_application.go | — |
 | FINANCE_COMMISSION_APPLICATION_INVALID | 400 Bad Request | 提成申请参数不合法 | finance_commission_application.go | — |
+| FINANCE_COMMISSION_APPLICATION_NEGATIVE | 409 Conflict | 本期应发为负，将在以后的申请中抵扣 | finance_commission_application.go | — |
 | FINANCE_COMMISSION_APPLICATION_NOT_FOUND | 404 Not Found | 提成申请不存在 | finance_commission_application.go | — |
 | FINANCE_COMMISSION_APPLICATION_STATUS_CONFLICT | 409 Conflict | 该申请已被处理，请刷新后重试 | finance_commission_application.go | — |
 | FINANCE_COMMISSION_INVALID | 400 Bad Request | 提成参数不合法 | finance_commission.go | — |
@@ -345,8 +350,10 @@
 | PARTNER_SETTLEMENT_RULE_EXISTS | 409 Conflict | 收款约定已存在 | partner_settlement_rule.go | — |
 | PARTNER_SETTLEMENT_RULE_INVALID_ARGUMENT | 400 Bad Request | 收款约定字段不合法 | partner_settlement_rule.go | — |
 | PARTNER_SETTLEMENT_RULE_NOT_FOUND | 404 Not Found | 收款约定不存在 | partner_settlement_rule.go | — |
+| PARTNER_SHIPPING_PRESET_DISABLED_DEFAULT | 400 Bad Request | 已停用的单证预设不能设为默认 | partner_shipping_preset.go | — |
 | PARTNER_SHIPPING_PRESET_INVALID_ARGUMENT | 400 Bad Request | 常用单证预设字段不合法 | partner_shipping_preset.go | — |
 | PARTNER_SHIPPING_PRESET_NOT_FOUND | 404 Not Found | 常用单证预设不存在 | partner_shipping_preset.go | — |
+| PARTNER_SHIPPING_PRESET_SHARED_EDIT | 403 Forbidden | 修改共用单证预设的内容或启停状态需要编辑资源备忘权限 | partner_shipping_preset.go | — |
 | PARTNER_SUPPLIER_ROLE_REQUIRED | 400 Bad Request | 往来单位没有供应商角色 | partner.go | — |
 | PARTNER_USCC_EXISTS | 409 Conflict | 统一社会信用代码已存在 | partner.go | — |
 
@@ -366,6 +373,7 @@
 | ADMIN_ORGANIZATION_NAME_EN_INVALID | 400 Bad Request | 仅公司可维护英文名称<br>公司英文名称不能超过200个字符，且不能包含换行或控制字符 | admin_organization.go | — |
 | ADMIN_ORGANIZATION_NOT_FOUND | 404 Not Found | 组织不存在 | admin_organization.go | — |
 | ADMIN_ORGANIZATION_PARENT_REQUIRED | 400 Bad Request | 新建组织必须指定上级组织 | admin_organization.go | — |
+| ADMIN_ORGANIZATION_SYSTEM_DISABLE_BLOCKED | 400 Bad Request | 系统管理工作台不能停用 | admin_organization.go | — |
 | ADMIN_PERMISSION_INVALID | 400 Bad Request | 权限不存在或不属于当前请求 | admin_role.go | — |
 | ADMIN_PRIVILEGE_ESCALATION_DENIED | 403 Forbidden | 不能分配超出自身权限范围的角色 | admin_role.go | — |
 | ADMIN_ROLE_ANCHOR_INVALID | 400 Bad Request | 角色只能在公司/系统管理维护 | admin_role.go | — |
@@ -409,7 +417,7 @@
 | 错误码 | 语义（HTTP 类别） | 中文消息 | 定义位置 | 关联 proto ErrorReason |
 | --- | --- | --- | --- | --- |
 | AIR_FLOW_DATA_MISSING | 400 Bad Request | （动态消息） | air_export.go | — |
-| AIR_WAYBILL_BLOCKED | 409 Conflict | 主单成员存在无权、锁定、终止或结案订单，不能修改共享资料 | air_export.go | — |
+| AIR_WAYBILL_BLOCKED | 409 Conflict | 主单成员存在无权、锁定、终止或完结订单，不能修改共享资料 | air_export.go | — |
 | AIR_WAYBILL_CONFLICT | 409 Conflict | 已被更新，请刷新后重试 | air_export.go | — |
 | AIR_WAYBILL_EXISTS | 409 Conflict | 主单号已存在，请明确选择已有主单；分单号同主单内不可重复 | air_export.go | — |
 | AIR_WAYBILL_INVALID | 400 Bad Request | 空运主分单资料不合法<br>主运单号必须为 3 位航司前缀加 8 位号码<br>主运单号校验位不正确<br>请填写有效分运单号（最多 64 位）<br>请选择航司、不同的起运机场和目的机场<br>空运时间须包含时区<br>请填写预计起飞和到达时间<br>普通保存不能更换共享主单<br>共享运输资料请在主单页面预览后修改 | air_export.go | — |
@@ -438,6 +446,8 @@
 | BACKGROUND_TASK_NOT_REQUEUEABLE | 409 Conflict | 后台任务当前状态不可回放 | background_task.go | — |
 | BACKGROUND_TASK_NO_TASK | 404 Not Found | 没有可执行的后台任务 | background_task.go | — |
 | CURRENCY_BASE_CANNOT_BE_DISABLED | 400 Bad Request | 本位币不可禁用 | reference_data.go | — |
+| CURRENCY_BASE_IN_USE | 400 Bad Request | 该币种已被启用中的公司设为本位币，不能全局停用 | reference_data.go | — |
+| CURRENCY_GLOBALLY_DISABLED | 400 Bad Request | 该币种已在全局货币主库中停用，无法在分公司启用 | reference_data.go | — |
 | CURRENCY_NOT_FOUND | 404 Not Found | 货币币种不存在 | reference_data.go | — |
 | DINGTALK_NOTIFICATION_SITE_INVALID | 400 Bad Request | 钉钉通知站点配置不合法，请检查回调地址配置 | notification.go | — |
 | ENTERPRISE_IMAGE_STORAGE_UNAVAILABLE | 503 Service Unavailable | 图片对象存储未配置 | enterprise_resource.go | — |
