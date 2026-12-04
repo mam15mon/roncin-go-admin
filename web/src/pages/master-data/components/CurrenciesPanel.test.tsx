@@ -70,7 +70,7 @@ describe('CurrenciesPanel Component', () => {
       ],
     });
 
-    const { container } = renderWithApp(<CurrenciesPanel />);
+    const { container } = renderWithApp(<CurrenciesPanel />, { motion: false });
 
     const baseCurrencyStat = screen
       .getByText('组织本位币')
@@ -105,6 +105,14 @@ describe('CurrenciesPanel Component', () => {
       }),
     ).toBeEnabled();
     expect(baseCurrencyStat).toHaveTextContent('组织本位币CNY');
+
+    const notice = '分公司按需启用业务结算币种，本位币默认锁定启用。';
+    expect(screen.queryByText(notice)).not.toBeInTheDocument();
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '维护范围说明' }));
+    const tooltip = await screen.findByRole('tooltip');
+    await waitFor(() =>
+      expect(within(tooltip).getByText(notice)).toBeVisible(),
+    );
   });
 
   it('系统工作台展示三张全局统计卡，启用和停用分别写入全局币种', async () => {
@@ -139,7 +147,16 @@ describe('CurrenciesPanel Component', () => {
 
     const { container } = renderWithApp(<CurrenciesPanel />, { motion: false });
     await screen.findByText('人民币');
-    expect(screen.getByText(/ISO 4217 全球货币主库/)).toBeVisible();
+    const notice =
+      '统一维护国际标准化组织 ISO 4217 全球货币主库，控制各分公司可选用的基础币种范围。';
+    expect(screen.queryByText(notice)).not.toBeInTheDocument();
+    const noticeIcon = screen.getByRole('img', { name: '维护范围说明' });
+    fireEvent.mouseEnter(noticeIcon);
+    const tooltip = await screen.findByRole('tooltip');
+    await waitFor(() =>
+      expect(within(tooltip).getByText(notice)).toBeVisible(),
+    );
+    fireEvent.mouseLeave(noticeIcon);
     const stats = container.querySelectorAll('.roncin-stat-card');
     expect(stats).toHaveLength(3);
     expect(stats[0]).toHaveTextContent('标准货币主库2');
