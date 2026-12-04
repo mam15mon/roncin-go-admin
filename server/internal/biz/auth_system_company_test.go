@@ -1,9 +1,10 @@
 package biz
 
 import (
+	"testing"
+
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/access"
-	"testing"
 )
 
 func TestWorkspaceSeparatesSystemManagementAndCompanyBusiness(t *testing.T) {
@@ -30,5 +31,25 @@ func TestWorkspaceSeparatesSystemManagementAndCompanyBusiness(t *testing.T) {
 				t.Fatalf("公司业务范围必须封闭: %s %#v %v", key, scope, err)
 			}
 		}
+	}
+}
+
+func TestCurrencyUpdateGrantWorksInBothWorkspaces(t *testing.T) {
+	for _, kind := range []OrganizationKind{OrganizationKindSystem, OrganizationKindCompany} {
+		t.Run(string(kind), func(t *testing.T) {
+			id := uuid.New()
+			p := &Principal{
+				Organization:      Organization{ID: id, Kind: kind},
+				OrganizationNodes: []OrganizationScopeNode{{ID: id, Kind: kind}},
+				RoleGrants:        []RoleGrant{roleGrant("finance", DataScopeOrganization, []string{access.FinanceFeeSettingUpdate})},
+			}
+			if p.HasPermissionInScope(access.MasterDataCurrencyUpdate, DataScopeOrganization) {
+				t.Fatal("费用设置权限不能用于启停币种")
+			}
+			p.RoleGrants = append(p.RoleGrants, roleGrant("currency", DataScopeOrganization, []string{access.MasterDataCurrencyUpdate}))
+			if !p.HasPermissionInScope(access.MasterDataCurrencyUpdate, DataScopeOrganization) {
+				t.Fatal("当前工作台明确授予的币种启停权限应生效")
+			}
+		})
 	}
 }

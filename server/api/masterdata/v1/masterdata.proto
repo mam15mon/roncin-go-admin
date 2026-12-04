@@ -126,7 +126,7 @@ service MasterDataService {
   }
 
   rpc SetCurrencyEnabled(SetCurrencyEnabledRequest) returns (SetCurrencyEnabledResponse) {
-    option (access.v1.rule) = {mode: ACCESS_MODE_AUTHENTICATED};
+    option (access.v1.rule) = {mode: ACCESS_MODE_PERMISSION permission: "system.master_data.currency.update" scope: DATA_SCOPE_ORGANIZATION};
     option (google.api.http) = {put: "/api/v1/reference/currencies/{code}/status" body: "*"};
   }
 

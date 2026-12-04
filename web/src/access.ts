@@ -327,10 +327,7 @@ export default function access(
     canReadPartnerAssignmentOptions:
       canOperateBusiness && has(permissions.partnerAssignmentOptionRead),
     canReadMasterDataCurrencies: has(permissions.masterDataCurrencyRead),
-    canUpdateMasterDataCurrencies:
-      has(permissions.masterDataCurrencyUpdate) ||
-      has(permissions.financeFeeSettingUpdate) ||
-      has(permissions.financeFeeSettingCreate),
+    canUpdateMasterDataCurrencies: has(permissions.masterDataCurrencyUpdate),
     canReadMasterDataAdministrativeRegions: has(
       permissions.masterDataAdministrativeRegionRead,
     ),

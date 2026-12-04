@@ -312,3 +312,13 @@ func TestNotificationPermissionsBelongToSystemWorkspace(t *testing.T) {
 		t.Fatal("相邻用户管理权限受到影响")
 	}
 }
+
+func TestCurrencyUpdatePermissionBelongsToBothWorkspaces(t *testing.T) {
+	if IsSystemManagementPermission(MasterDataCurrencyUpdate) || IsCompanyBusinessPermission(MasterDataCurrencyUpdate) ||
+		!PermissionAllowedInWorkspace(MasterDataCurrencyUpdate, true) || !PermissionAllowedInWorkspace(MasterDataCurrencyUpdate, false) {
+		t.Fatal("币种启停权限应能在系统和公司工作台分别授予")
+	}
+	if !IsSystemManagementPermission(MasterDataPortUpdate) || PermissionAllowedInWorkspace(MasterDataPortUpdate, false) {
+		t.Fatal("全球港口仍应由系统工作台维护")
+	}
+}

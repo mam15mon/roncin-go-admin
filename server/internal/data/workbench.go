@@ -51,12 +51,12 @@ func (r *workbenchRepo) GetOverview(ctx context.Context, scope biz.WorkbenchScop
 
 	organization, err := client.Organization.Query().
 		Where(organizationent.IDEQ(scope.OrganizationID)).
-		Select(organizationent.FieldID, organizationent.FieldBaseCurrency).
+		Select(organizationent.FieldID, organizationent.FieldKind, organizationent.FieldBaseCurrency).
 		Only(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if organization.BaseCurrency != nil {
+	if organization.Kind != organizationent.KindSystem && organization.BaseCurrency != nil {
 		overview.BaseCurrency = *organization.BaseCurrency
 	}
 

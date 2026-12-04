@@ -39,11 +39,7 @@ func (s *MasterDataService) ListCurrencies(ctx context.Context, request *v1.List
 	}
 	data := make([]*v1.Currency, 0, len(items))
 	for _, item := range items {
-		data = append(data, &v1.Currency{
-			Id: item.ID.String(), Code: item.Code, Name: item.Name, Symbol: item.Symbol,
-			MinorUnit: int32(item.MinorUnit), Enabled: proto.Bool(item.Enabled), IsBaseCurrency: proto.Bool(item.IsBaseCurrency),
-			CreatedAt: item.CreatedAt.UTC().Format(time.RFC3339Nano), UpdatedAt: item.UpdatedAt.UTC().Format(time.RFC3339Nano),
-		})
+		data = append(data, workspaceCurrencyToAPI(item))
 	}
 	return okList(ctx, &v1.ListCurrenciesResponse{Data: data, Total: int32(len(data)), Page: 1, PageSize: int32(biz.MaxListPageSize)}), nil
 }
@@ -57,13 +53,15 @@ func (s *MasterDataService) SetCurrencyEnabled(ctx context.Context, request *v1.
 	if err != nil {
 		return nil, err
 	}
-	return ok(ctx, &v1.SetCurrencyEnabledResponse{
-		Data: &v1.Currency{
-			Id: item.ID.String(), Code: item.Code, Name: item.Name, Symbol: item.Symbol,
-			MinorUnit: int32(item.MinorUnit), Enabled: proto.Bool(item.Enabled), IsBaseCurrency: proto.Bool(item.IsBaseCurrency),
-			CreatedAt: item.CreatedAt.UTC().Format(time.RFC3339Nano), UpdatedAt: item.UpdatedAt.UTC().Format(time.RFC3339Nano),
-		},
-	}), nil
+	return ok(ctx, &v1.SetCurrencyEnabledResponse{Data: workspaceCurrencyToAPI(item)}), nil
+}
+
+func workspaceCurrencyToAPI(item *biz.Currency) *v1.Currency {
+	return &v1.Currency{
+		Id: item.ID.String(), Code: item.Code, Name: item.Name, Symbol: item.Symbol,
+		MinorUnit: int32(item.MinorUnit), Enabled: proto.Bool(item.Enabled), IsBaseCurrency: proto.Bool(item.IsBaseCurrency),
+		CreatedAt: item.CreatedAt.UTC().Format(time.RFC3339Nano), UpdatedAt: item.UpdatedAt.UTC().Format(time.RFC3339Nano),
+	}
 }
 
 func (s *MasterDataService) SearchCurrencies(ctx context.Context, request *v1.SearchCurrenciesRequest) (*v1.SearchCurrenciesResponse, error) {

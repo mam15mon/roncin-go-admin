@@ -37,6 +37,8 @@ const (
 	ErrorReason_ERROR_REASON_NUMBER_SEQUENCE_EXHAUSTED        ErrorReason = 10
 	ErrorReason_ERROR_REASON_STATUS_TEMPLATE_DEFAULT_CONFLICT ErrorReason = 11
 	ErrorReason_ERROR_REASON_REFERENCE_DATA_INVALID_ARGUMENT  ErrorReason = 16
+	ErrorReason_ERROR_REASON_CURRENCY_BASE_IN_USE             ErrorReason = 17
+	ErrorReason_ERROR_REASON_CURRENCY_GLOBALLY_DISABLED       ErrorReason = 18
 )
 
 // Enum value maps for ErrorReason.
@@ -55,6 +57,8 @@ var (
 		10: "ERROR_REASON_NUMBER_SEQUENCE_EXHAUSTED",
 		11: "ERROR_REASON_STATUS_TEMPLATE_DEFAULT_CONFLICT",
 		16: "ERROR_REASON_REFERENCE_DATA_INVALID_ARGUMENT",
+		17: "ERROR_REASON_CURRENCY_BASE_IN_USE",
+		18: "ERROR_REASON_CURRENCY_GLOBALLY_DISABLED",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":                      0,
@@ -70,6 +74,8 @@ var (
 		"ERROR_REASON_NUMBER_SEQUENCE_EXHAUSTED":        10,
 		"ERROR_REASON_STATUS_TEMPLATE_DEFAULT_CONFLICT": 11,
 		"ERROR_REASON_REFERENCE_DATA_INVALID_ARGUMENT":  16,
+		"ERROR_REASON_CURRENCY_BASE_IN_USE":             17,
+		"ERROR_REASON_CURRENCY_GLOBALLY_DISABLED":       18,
 	}
 )
 
@@ -104,7 +110,7 @@ var File_masterdata_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_masterdata_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	" masterdata/v1/error_reason.proto\x12\rmasterdata.v1*\xe8\x05\n" +
+	" masterdata/v1/error_reason.proto\x12\rmasterdata.v1*\xbc\x06\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12-\n" +
 	")ERROR_REASON_MASTER_DATA_INVALID_ARGUMENT\x10\x01\x12&\n" +
@@ -119,7 +125,9 @@ const file_masterdata_v1_error_reason_proto_rawDesc = "" +
 	"&ERROR_REASON_NUMBER_SEQUENCE_EXHAUSTED\x10\n" +
 	"\x121\n" +
 	"-ERROR_REASON_STATUS_TEMPLATE_DEFAULT_CONFLICT\x10\v\x120\n" +
-	",ERROR_REASON_REFERENCE_DATA_INVALID_ARGUMENT\x10\x10\"\x04\b\f\x10\x0f*)ERROR_REASON_MILESTONE_TEMPLATE_NOT_FOUND*&ERROR_REASON_MILESTONE_TEMPLATE_EXISTS*'ERROR_REASON_MILESTONE_TEMPLATE_INVALID*0ERROR_REASON_MILESTONE_TEMPLATE_DEFAULT_CONFLICTB?Z=github.com/roncin/roncin-go-admin/server/api/masterdata/v1;v1b\x06proto3"
+	",ERROR_REASON_REFERENCE_DATA_INVALID_ARGUMENT\x10\x10\x12%\n" +
+	"!ERROR_REASON_CURRENCY_BASE_IN_USE\x10\x11\x12+\n" +
+	"'ERROR_REASON_CURRENCY_GLOBALLY_DISABLED\x10\x12\"\x04\b\f\x10\x0f*)ERROR_REASON_MILESTONE_TEMPLATE_NOT_FOUND*&ERROR_REASON_MILESTONE_TEMPLATE_EXISTS*'ERROR_REASON_MILESTONE_TEMPLATE_INVALID*0ERROR_REASON_MILESTONE_TEMPLATE_DEFAULT_CONFLICTB?Z=github.com/roncin/roncin-go-admin/server/api/masterdata/v1;v1b\x06proto3"
 
 var (
 	file_masterdata_v1_error_reason_proto_rawDescOnce sync.Once

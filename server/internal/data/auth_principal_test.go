@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 )
 
 func TestResolvePrincipalBuildsRoleGrantOnlyForEnabledRoles(t *testing.T) {
@@ -58,6 +59,16 @@ func TestResolvePrincipalOrganizationBaseCurrencyRetainsDisabledAncestorLookup(t
 	}
 	if actual != currency {
 		t.Fatalf("本币 = %q，期望 %q", actual, currency)
+	}
+}
+
+func TestResolvePrincipalSystemOrganizationHasNoBaseCurrency(t *testing.T) {
+	currency := "CNY"
+	for _, stored := range []*string{nil, &currency} {
+		system := &ent.Organization{ID: uuid.New(), Kind: organization.KindSystem, BaseCurrency: stored}
+		if actual, err := resolvePrincipalOrganizationBaseCurrency(system, nil); err != nil || actual != "" {
+			t.Fatalf("系统会话的本位币 = %q, %v", actual, err)
+		}
 	}
 }
 

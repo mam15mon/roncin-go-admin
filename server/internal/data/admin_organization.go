@@ -3,7 +3,6 @@ package data
 import (
 	"context"
 	"sort"
-	"strings"
 
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
@@ -55,6 +54,9 @@ func (r *adminRepo) GetOrganization(ctx context.Context, id uuid.UUID) (*biz.Adm
 }
 
 func (r *adminRepo) CreateOrganization(ctx context.Context, input *biz.AdminOrganization, audit *biz.AuditEvent) (*biz.AdminOrganization, error) {
+	if input.Kind == biz.OrganizationKindSystem {
+		return nil, biz.ErrAdminInvalidArgument
+	}
 	var created *ent.Organization
 	err := r.data.WithTx(ctx, func(tx *ent.Tx) error {
 		var initialAdministrator *ent.User
@@ -66,13 +68,11 @@ func (r *adminRepo) CreateOrganization(ctx context.Context, input *biz.AdminOrga
 			}
 		}
 		create := tx.Organization.Create().SetCode(input.Code).SetName(input.Name).SetKind(organization.Kind(input.Kind))
-		if input.Kind == biz.OrganizationKindCompany || input.Kind == biz.OrganizationKindSystem {
+		if input.Kind == biz.OrganizationKindCompany {
 			if currencyErr := validateOrganizationCurrency(ctx, tx.Currency, input.BaseCurrency); currencyErr != nil {
 				return currencyErr
 			}
 			create.SetBaseCurrency(input.BaseCurrency)
-		}
-		if input.Kind == biz.OrganizationKindCompany {
 			create.SetEnabledCurrencies(defaultCompanyEnabledCurrencies(input.BaseCurrency))
 			if input.NameEn != "" {
 				create.SetNameEn(input.NameEn)
@@ -86,10 +86,10 @@ func (r *adminRepo) CreateOrganization(ctx context.Context, input *biz.AdminOrga
 		if saveErr != nil {
 			return mapEntError(saveErr, nil, biz.ErrAdminOrganizationCodeExists)
 		}
-		if defaultErr := CreateDefaultNumberRules(ctx, tx, created.ID); defaultErr != nil {
-			return defaultErr
-		}
 		if input.Kind == biz.OrganizationKindCompany {
+			if err := CreateDefaultNumberRules(ctx, tx, created.ID); err != nil {
+				return err
+			}
 			if err := provisionAdministratorPlan(ctx, tx.Client(), initialAdministrator, &administratorWorkspacePlan{organization: created}, "admin.organization.create", audit.UserID, &AdministratorProvisioningSummary{}); err != nil {
 				return err
 			}
@@ -112,7 +112,7 @@ func (r *adminRepo) CreateOrganization(ctx context.Context, input *biz.AdminOrga
 		return nil, err
 	}
 	result := organizationToBiz(created)
-	if result.BaseCurrency == "" {
+	if result.Kind == biz.OrganizationKindDepartment || result.Kind == biz.OrganizationKindTeam {
 		result.BaseCurrency = input.BaseCurrency
 	}
 	return result, nil
@@ -125,36 +125,27 @@ func (r *adminRepo) UpdateOrganization(ctx context.Context, organizationID uuid.
 		if scopeErr != nil {
 			return scopeErr
 		}
-		update := tx.Organization.UpdateOneID(input.ID).Where(organization.IDIn(scope...)).SetName(input.Name).SetEnabled(input.Enabled)
-		if input.Kind == biz.OrganizationKindCompany {
+		current, err := tx.Organization.Query().Where(organization.IDEQ(input.ID), organization.IDIn(scope...)).ForUpdate().Only(ctx)
+		if err != nil {
+			return mapEntError(err, biz.ErrAdminOrganizationNotFound, nil)
+		}
+		if current.Kind == organization.KindSystem && !input.Enabled {
+			return biz.ErrAdminOrganizationSystemDisableBlocked
+		}
+		update := current.Update().SetName(input.Name).SetEnabled(input.Enabled)
+		if current.Kind == organization.KindCompany {
+			if current.BaseCurrency == nil || input.BaseCurrency != *current.BaseCurrency {
+				return biz.ErrAdminOrganizationBaseCurrencyImmutable
+			}
+			if input.Enabled {
+				if err := validateOrganizationCurrency(ctx, tx.Currency, input.BaseCurrency); err != nil {
+					return err
+				}
+			}
 			if input.NameEn == "" {
 				update.ClearNameEn()
 			} else {
 				update.SetNameEn(input.NameEn)
-			}
-		}
-		if input.Kind == biz.OrganizationKindSystem || input.Kind == biz.OrganizationKindCompany {
-			if currencyErr := validateOrganizationCurrency(ctx, tx.Currency, input.BaseCurrency); currencyErr != nil {
-				return currencyErr
-			}
-			update.SetBaseCurrency(input.BaseCurrency)
-			if input.Kind == biz.OrganizationKindCompany {
-				target, getErr := tx.Organization.Get(ctx, input.ID)
-				if getErr == nil && len(target.EnabledCurrencies) > 0 {
-					newBase := strings.ToUpper(strings.TrimSpace(input.BaseCurrency))
-					has := false
-					for _, c := range target.EnabledCurrencies {
-						if c == newBase {
-							has = true
-							break
-						}
-					}
-					if !has {
-						newCurrs := append(target.EnabledCurrencies, newBase)
-						sort.Strings(newCurrs)
-						update.SetEnabledCurrencies(newCurrs)
-					}
-				}
 			}
 		}
 		var saveErr error
@@ -175,7 +166,7 @@ func organizationToBiz(item *ent.Organization) *biz.AdminOrganization {
 	if item.NameEn != nil {
 		result.NameEn = *item.NameEn
 	}
-	if item.BaseCurrency != nil {
+	if item.Kind != organization.KindSystem && item.BaseCurrency != nil {
 		result.BaseCurrency = *item.BaseCurrency
 	}
 	return result
@@ -183,7 +174,7 @@ func organizationToBiz(item *ent.Organization) *biz.AdminOrganization {
 
 func organizationToBizWithCurrency(item *ent.Organization, items []*ent.Organization) (*biz.AdminOrganization, error) {
 	result := organizationToBiz(item)
-	if result.BaseCurrency != "" {
+	if result.Kind == biz.OrganizationKindSystem || result.BaseCurrency != "" {
 		return result, nil
 	}
 	byID := make(map[uuid.UUID]*ent.Organization, len(items))
@@ -207,6 +198,9 @@ func organizationToBizWithCurrency(item *ent.Organization, items []*ent.Organiza
 
 func (r *adminRepo) organizationToBiz(ctx context.Context, item *ent.Organization) (*biz.AdminOrganization, error) {
 	result := organizationToBiz(item)
+	if result.Kind == biz.OrganizationKindSystem || result.BaseCurrency != "" {
+		return result, nil
+	}
 	client, err := r.data.client(ctx)
 	if err != nil {
 		return nil, err
@@ -228,19 +222,10 @@ func (r *adminRepo) organizationToBiz(ctx context.Context, item *ent.Organizatio
 	return result, nil
 }
 
-type currencyQuery interface {
-	Query() *ent.CurrencyQuery
-}
-
-func validateOrganizationCurrency(ctx context.Context, client currencyQuery, code string) error {
-	exists, err := client.Query().Where(currencyent.CodeEQ(code), currencyent.EnabledEQ(true)).Exist(ctx)
-	if err != nil {
-		return err
-	}
-	if !exists {
-		return biz.ErrAdminOrganizationCurrency
-	}
-	return nil
+func validateOrganizationCurrency(ctx context.Context, client *ent.CurrencyClient, code string) error {
+	// 启用或创建公司与全局停用同一币种互斥。
+	_, err := client.Query().Where(currencyent.CodeEQ(code), currencyent.EnabledEQ(true)).ForShare().Only(ctx)
+	return mapEntError(err, biz.ErrAdminOrganizationCurrency, nil)
 }
 
 // adminOrganizationManagementScope 保留停用节点供管理员重新启用；经营和成员候选仍只用启用节点。

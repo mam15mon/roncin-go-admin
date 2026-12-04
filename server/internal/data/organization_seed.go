@@ -76,6 +76,9 @@ func createDefaultBranchCompanyRecords(ctx context.Context, tx *ent.Tx) ([]*ent.
 		if !ent.IsNotFound(err) {
 			return nil, fmt.Errorf("检查分公司种子 %s: %w", seed.Code, err)
 		}
+		if err := validateOrganizationCurrency(ctx, tx.Currency, "CNY"); err != nil {
+			return nil, err
+		}
 		create := tx.Organization.Create().SetCode(seed.Code).SetName(seed.Name).SetKind(organizationent.KindCompany).SetBaseCurrency("CNY").SetEnabledCurrencies(defaultCompanyEnabledCurrencies("CNY"))
 		if seed.NameEn != "" {
 			create.SetNameEn(seed.NameEn)

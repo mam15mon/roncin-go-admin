@@ -209,6 +209,7 @@ func BootstrapAdministrator(ctx context.Context, tx *ent.Tx, input BootstrapAdmi
 		if hasUsers {
 			return nil, biz.ErrAdminBootstrapSystemInactive
 		}
+		// 当前数据库约束要求系统组织保存一个币种占位值，业务投影始终为空。
 		system, err = client.Organization.Create().SetCode(input.OrganizationCode).SetName(input.OrganizationName).SetKind(organization.KindSystem).SetBaseCurrency("CNY").Save(ctx)
 		if err != nil {
 			return nil, mapEntError(err, nil, biz.ErrAdminOrganizationCodeExists)

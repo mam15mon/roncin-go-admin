@@ -2,6 +2,7 @@ package biz
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/google/uuid"
@@ -10,6 +11,10 @@ import (
 type referenceDataRepoStub struct {
 	query           AdministrativeRegionQuery
 	currencyOptions SelectorListOptions
+	setOrgID        uuid.UUID
+	setCode         string
+	setEnabled      bool
+	setErr          error
 }
 
 func (stub *referenceDataRepoStub) SearchCurrencies(_ context.Context, options SelectorListOptions) (*PagedList[*Currency], error) {
@@ -21,8 +26,9 @@ func (stub *referenceDataRepoStub) ListCurrencies(_ context.Context, _ uuid.UUID
 	return nil, nil
 }
 
-func (stub *referenceDataRepoStub) SetCurrencyEnabled(_ context.Context, _ uuid.UUID, _ string, _ bool) (*Currency, error) {
-	return nil, nil
+func (stub *referenceDataRepoStub) SetCurrencyEnabled(_ context.Context, orgID uuid.UUID, code string, enabled bool) (*Currency, error) {
+	stub.setOrgID, stub.setCode, stub.setEnabled = orgID, code, enabled
+	return nil, stub.setErr
 }
 
 func (stub *referenceDataRepoStub) ListAdministrativeRegions(_ context.Context, query AdministrativeRegionQuery) (*PagedList[*AdministrativeRegion], error) {
@@ -95,6 +101,22 @@ func TestReferenceDataSetCurrencyEnabledValidation(t *testing.T) {
 	usecase := NewReferenceDataUsecase(repo)
 	if _, err := usecase.SetCurrencyEnabled(context.Background(), uuid.New(), "   ", true); err != ErrReferenceDataInvalidArgument {
 		t.Fatalf("SetCurrencyEnabled() empty code error = %v, want ErrReferenceDataInvalidArgument", err)
+	}
+}
+
+func TestReferenceDataSetCurrencyEnabledKeepsWorkspaceAndDomainErrors(t *testing.T) {
+	for _, test := range []struct {
+		enabled bool
+		err     error
+	}{{false, ErrCurrencyBaseInUse}, {true, ErrCurrencyGloballyDisabled}} {
+		repo := &referenceDataRepoStub{setErr: test.err}
+		id := uuid.New()
+		if _, err := NewReferenceDataUsecase(repo).SetCurrencyEnabled(t.Context(), id, " usd ", test.enabled); !errors.Is(err, test.err) {
+			t.Fatalf("启停返回错误 = %v，期望 %v", err, test.err)
+		}
+		if repo.setOrgID != id || repo.setCode != "USD" || repo.setEnabled != test.enabled {
+			t.Fatalf("仓储收到错误的启停参数: %#v", repo)
+		}
 	}
 }
 

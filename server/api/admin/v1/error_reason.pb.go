@@ -24,21 +24,22 @@ const (
 type ErrorReason int32
 
 const (
-	ErrorReason_ERROR_REASON_ADMIN_UNSPECIFIED              ErrorReason = 0
-	ErrorReason_ERROR_REASON_ADMIN_ORGANIZATION_NOT_FOUND   ErrorReason = 1
-	ErrorReason_ERROR_REASON_ADMIN_ORGANIZATION_CODE_EXISTS ErrorReason = 2
-	ErrorReason_ERROR_REASON_ADMIN_USER_NOT_FOUND           ErrorReason = 3
-	ErrorReason_ERROR_REASON_ADMIN_USERNAME_EXISTS          ErrorReason = 4
-	ErrorReason_ERROR_REASON_ADMIN_ROLE_NOT_FOUND           ErrorReason = 5
-	ErrorReason_ERROR_REASON_ADMIN_ROLE_CODE_EXISTS         ErrorReason = 6
-	ErrorReason_ERROR_REASON_ADMIN_PERMISSION_INVALID       ErrorReason = 7
-	ErrorReason_ERROR_REASON_ADMIN_INVALID_ARGUMENT         ErrorReason = 8
-	ErrorReason_ERROR_REASON_ADMIN_USER_SELF_DELETE         ErrorReason = 9
-	ErrorReason_ERROR_REASON_DINGTALK_DIRECTORY_BUSY        ErrorReason = 10
-	ErrorReason_ERROR_REASON_DINGTALK_DIRECTORY_FAILED      ErrorReason = 11
-	ErrorReason_ERROR_REASON_DINGTALK_IDENTITY_CONFLICT     ErrorReason = 12
-	ErrorReason_ERROR_REASON_DINGTALK_ASSIGNMENT_CONFLICT   ErrorReason = 13
-	ErrorReason_ERROR_REASON_DINGTALK_PROFILE_READ_ONLY     ErrorReason = 14
+	ErrorReason_ERROR_REASON_ADMIN_UNSPECIFIED                         ErrorReason = 0
+	ErrorReason_ERROR_REASON_ADMIN_ORGANIZATION_NOT_FOUND              ErrorReason = 1
+	ErrorReason_ERROR_REASON_ADMIN_ORGANIZATION_CODE_EXISTS            ErrorReason = 2
+	ErrorReason_ERROR_REASON_ADMIN_USER_NOT_FOUND                      ErrorReason = 3
+	ErrorReason_ERROR_REASON_ADMIN_USERNAME_EXISTS                     ErrorReason = 4
+	ErrorReason_ERROR_REASON_ADMIN_ROLE_NOT_FOUND                      ErrorReason = 5
+	ErrorReason_ERROR_REASON_ADMIN_ROLE_CODE_EXISTS                    ErrorReason = 6
+	ErrorReason_ERROR_REASON_ADMIN_PERMISSION_INVALID                  ErrorReason = 7
+	ErrorReason_ERROR_REASON_ADMIN_INVALID_ARGUMENT                    ErrorReason = 8
+	ErrorReason_ERROR_REASON_ADMIN_USER_SELF_DELETE                    ErrorReason = 9
+	ErrorReason_ERROR_REASON_DINGTALK_DIRECTORY_BUSY                   ErrorReason = 10
+	ErrorReason_ERROR_REASON_DINGTALK_DIRECTORY_FAILED                 ErrorReason = 11
+	ErrorReason_ERROR_REASON_DINGTALK_IDENTITY_CONFLICT                ErrorReason = 12
+	ErrorReason_ERROR_REASON_DINGTALK_ASSIGNMENT_CONFLICT              ErrorReason = 13
+	ErrorReason_ERROR_REASON_DINGTALK_PROFILE_READ_ONLY                ErrorReason = 14
+	ErrorReason_ERROR_REASON_ADMIN_ORGANIZATION_SYSTEM_DISABLE_BLOCKED ErrorReason = 15
 )
 
 // Enum value maps for ErrorReason.
@@ -59,23 +60,25 @@ var (
 		12: "ERROR_REASON_DINGTALK_IDENTITY_CONFLICT",
 		13: "ERROR_REASON_DINGTALK_ASSIGNMENT_CONFLICT",
 		14: "ERROR_REASON_DINGTALK_PROFILE_READ_ONLY",
+		15: "ERROR_REASON_ADMIN_ORGANIZATION_SYSTEM_DISABLE_BLOCKED",
 	}
 	ErrorReason_value = map[string]int32{
-		"ERROR_REASON_ADMIN_UNSPECIFIED":              0,
-		"ERROR_REASON_ADMIN_ORGANIZATION_NOT_FOUND":   1,
-		"ERROR_REASON_ADMIN_ORGANIZATION_CODE_EXISTS": 2,
-		"ERROR_REASON_ADMIN_USER_NOT_FOUND":           3,
-		"ERROR_REASON_ADMIN_USERNAME_EXISTS":          4,
-		"ERROR_REASON_ADMIN_ROLE_NOT_FOUND":           5,
-		"ERROR_REASON_ADMIN_ROLE_CODE_EXISTS":         6,
-		"ERROR_REASON_ADMIN_PERMISSION_INVALID":       7,
-		"ERROR_REASON_ADMIN_INVALID_ARGUMENT":         8,
-		"ERROR_REASON_ADMIN_USER_SELF_DELETE":         9,
-		"ERROR_REASON_DINGTALK_DIRECTORY_BUSY":        10,
-		"ERROR_REASON_DINGTALK_DIRECTORY_FAILED":      11,
-		"ERROR_REASON_DINGTALK_IDENTITY_CONFLICT":     12,
-		"ERROR_REASON_DINGTALK_ASSIGNMENT_CONFLICT":   13,
-		"ERROR_REASON_DINGTALK_PROFILE_READ_ONLY":     14,
+		"ERROR_REASON_ADMIN_UNSPECIFIED":                         0,
+		"ERROR_REASON_ADMIN_ORGANIZATION_NOT_FOUND":              1,
+		"ERROR_REASON_ADMIN_ORGANIZATION_CODE_EXISTS":            2,
+		"ERROR_REASON_ADMIN_USER_NOT_FOUND":                      3,
+		"ERROR_REASON_ADMIN_USERNAME_EXISTS":                     4,
+		"ERROR_REASON_ADMIN_ROLE_NOT_FOUND":                      5,
+		"ERROR_REASON_ADMIN_ROLE_CODE_EXISTS":                    6,
+		"ERROR_REASON_ADMIN_PERMISSION_INVALID":                  7,
+		"ERROR_REASON_ADMIN_INVALID_ARGUMENT":                    8,
+		"ERROR_REASON_ADMIN_USER_SELF_DELETE":                    9,
+		"ERROR_REASON_DINGTALK_DIRECTORY_BUSY":                   10,
+		"ERROR_REASON_DINGTALK_DIRECTORY_FAILED":                 11,
+		"ERROR_REASON_DINGTALK_IDENTITY_CONFLICT":                12,
+		"ERROR_REASON_DINGTALK_ASSIGNMENT_CONFLICT":              13,
+		"ERROR_REASON_DINGTALK_PROFILE_READ_ONLY":                14,
+		"ERROR_REASON_ADMIN_ORGANIZATION_SYSTEM_DISABLE_BLOCKED": 15,
 	}
 )
 
@@ -110,7 +113,7 @@ var File_admin_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_admin_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	"\x1badmin/v1/error_reason.proto\x12\badmin.v1*\x8c\x05\n" +
+	"\x1badmin/v1/error_reason.proto\x12\badmin.v1*\xc8\x05\n" +
 	"\vErrorReason\x12\"\n" +
 	"\x1eERROR_REASON_ADMIN_UNSPECIFIED\x10\x00\x12-\n" +
 	")ERROR_REASON_ADMIN_ORGANIZATION_NOT_FOUND\x10\x01\x12/\n" +
@@ -127,7 +130,8 @@ const file_admin_v1_error_reason_proto_rawDesc = "" +
 	"&ERROR_REASON_DINGTALK_DIRECTORY_FAILED\x10\v\x12+\n" +
 	"'ERROR_REASON_DINGTALK_IDENTITY_CONFLICT\x10\f\x12-\n" +
 	")ERROR_REASON_DINGTALK_ASSIGNMENT_CONFLICT\x10\r\x12+\n" +
-	"'ERROR_REASON_DINGTALK_PROFILE_READ_ONLY\x10\x0eB:Z8github.com/roncin/roncin-go-admin/server/api/admin/v1;v1b\x06proto3"
+	"'ERROR_REASON_DINGTALK_PROFILE_READ_ONLY\x10\x0e\x12:\n" +
+	"6ERROR_REASON_ADMIN_ORGANIZATION_SYSTEM_DISABLE_BLOCKED\x10\x0fB:Z8github.com/roncin/roncin-go-admin/server/api/admin/v1;v1b\x06proto3"
 
 var (
 	file_admin_v1_error_reason_proto_rawDescOnce sync.Once

@@ -6584,7 +6584,7 @@ const file_masterdata_v1_masterdata_proto_rawDesc = "" +
 	"\x10BUSINESS_TYPE_AE\x10\x03\x12\x14\n" +
 	"\x10BUSINESS_TYPE_AI\x10\x04\x12\x16\n" +
 	"\x12BUSINESS_TYPE_LAND\x10\x05\x12\x16\n" +
-	"\x12BUSINESS_TYPE_RAIL\x10\x062\xf1!\n" +
+	"\x12BUSINESS_TYPE_RAIL\x10\x062\x97\"\n" +
 	"\x11MasterDataService\x12\x97\x01\n" +
 	"\tListItems\x12\x1f.masterdata.v1.ListItemsRequest\x1a .masterdata.v1.ListItemsResponse\"G\x82\xb5\x18\"\b\x03\x12\x1csystem.master_data.item.read \x02\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/v1/master-data/items\x12\xa4\x01\n" +
 	"\fListAllItems\x12\".masterdata.v1.ListAllItemsRequest\x1a#.masterdata.v1.ListAllItemsResponse\"K\x82\xb5\x18\"\b\x03\x12\x1csystem.master_data.item.read \x02\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/master-data/items/all\x12\x9f\x01\n" +
@@ -6610,8 +6610,8 @@ const file_masterdata_v1_masterdata_proto_rawDesc = "" +
 	"\x12CreateShippingLine\x12(.masterdata.v1.CreateShippingLineRequest\x1a).masterdata.v1.CreateShippingLineResponse\"^\x82\xb5\x18-\b\x03\x12'system.master_data.shipping_line.create \x02\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/master-data/shipping-lines\x12\xce\x01\n" +
 	"\x12UpdateShippingLine\x12(.masterdata.v1.UpdateShippingLineRequest\x1a).masterdata.v1.UpdateShippingLineResponse\"c\x82\xb5\x18-\b\x03\x12'system.master_data.shipping_line.update \x02\x82\xd3\xe4\x93\x02,:\x01*\x1a'/api/v1/master-data/shipping-lines/{id}\x12\x89\x01\n" +
 	"\x0eListCurrencies\x12$.masterdata.v1.ListCurrenciesRequest\x1a%.masterdata.v1.ListCurrenciesResponse\"*\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/v1/reference/currencies\x12\x96\x01\n" +
-	"\x10SearchCurrencies\x12&.masterdata.v1.SearchCurrenciesRequest\x1a'.masterdata.v1.SearchCurrenciesResponse\"1\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02%\x12#/api/v1/reference/currencies/search\x12\xa6\x01\n" +
-	"\x12SetCurrencyEnabled\x12(.masterdata.v1.SetCurrencyEnabledRequest\x1a).masterdata.v1.SetCurrencyEnabledResponse\";\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02/:\x01*\x1a*/api/v1/reference/currencies/{code}/status\x12\xb6\x01\n" +
+	"\x10SearchCurrencies\x12&.masterdata.v1.SearchCurrenciesRequest\x1a'.masterdata.v1.SearchCurrenciesResponse\"1\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02%\x12#/api/v1/reference/currencies/search\x12\xcc\x01\n" +
+	"\x12SetCurrencyEnabled\x12(.masterdata.v1.SetCurrencyEnabledRequest\x1a).masterdata.v1.SetCurrencyEnabledResponse\"a\x82\xb5\x18(\b\x03\x12\"system.master_data.currency.update \x02\x82\xd3\xe4\x93\x02/:\x01*\x1a*/api/v1/reference/currencies/{code}/status\x12\xb6\x01\n" +
 	"\x19ListAdministrativeRegions\x12/.masterdata.v1.ListAdministrativeRegionsRequest\x1a0.masterdata.v1.ListAdministrativeRegionsResponse\"6\x82\xb5\x18\x02\b\x02\x82\xd3\xe4\x93\x02*\x12(/api/v1/reference/administrative-regions\x12\xb7\x01\n" +
 	"\x0fListNumberRules\x12%.masterdata.v1.ListNumberRulesRequest\x1a&.masterdata.v1.ListNumberRulesResponse\"U\x82\xb5\x18)\b\x03\x12#system.master_data.number_rule.read \x02\x82\xd3\xe4\x93\x02\"\x12 /api/v1/master-data/number-rules\x12\xbf\x01\n" +
 	"\x10CreateNumberRule\x12&.masterdata.v1.CreateNumberRuleRequest\x1a'.masterdata.v1.CreateNumberRuleResponse\"Z\x82\xb5\x18+\b\x03\x12%system.master_data.number_rule.create \x02\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/master-data/number-rules\x12\xc4\x01\n" +

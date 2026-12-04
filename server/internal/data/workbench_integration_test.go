@@ -30,6 +30,23 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+func TestWorkbenchSystemHasNoBaseCurrencyPostgres(t *testing.T) {
+	data, cleanup := getIntegrationData(t)
+	defer cleanup()
+	systemID, companyID := newCrossCalcOrgTree(t, data)
+	scope := biz.WorkbenchScope{OrganizationID: systemID, UserID: uuid.New(), Today: "2026-12-04"}
+	repo := NewWorkbenchRepo(data)
+	systemOverview, err := repo.GetOverview(t.Context(), scope)
+	if err != nil || systemOverview.BaseCurrency != "" {
+		t.Fatalf("系统工作台概览 = %+v, %v", systemOverview, err)
+	}
+	scope.OrganizationID = companyID
+	companyOverview, err := repo.GetOverview(t.Context(), scope)
+	if err != nil || companyOverview.BaseCurrency != "CAD" {
+		t.Fatalf("公司工作台概览 = %+v, %v", companyOverview, err)
+	}
+}
+
 // 工作台集成夹具：单一 SE 订单（应收 1000 / 应付 400 费用）+ 一张
 // 应收账单（1000）+ 一张部分核销（400）的 ACTIVE 核销单，供门禁、预计机会、
 // 应收未结与财务摘要矩阵复用。

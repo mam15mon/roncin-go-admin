@@ -267,7 +267,7 @@ var manifest = append([]Permission{
 	{Key: PartnerAuditRead, Name: "查看单位操作记录", Group: "业务资料 · 往来单位 · 审计", Description: "查看往来单位操作记录"},
 	{Key: PartnerAssignmentOptionRead, Name: "查看责任人选项", Group: "业务资料 · 往来单位 · 责任人", Description: "查看往来单位责任人候选项"},
 	{Key: MasterDataCurrencyRead, Name: "查看币种", Group: "主数据 · 公共字典", Description: "查看币种字典"},
-	{Key: MasterDataCurrencyUpdate, Name: "管理币种启用状态", Group: "主数据 · 公共字典", Description: "配置组织适用的结算币种启用状态", Requires: []string{MasterDataCurrencyRead}},
+	{Key: MasterDataCurrencyUpdate, Name: "管理币种启用状态", Group: "主数据 · 公共字典", Description: "管理全球币种主库或当前公司的结算币种启用状态", Requires: []string{MasterDataCurrencyRead}},
 	{Key: MasterDataAdministrativeRegionRead, Name: "查看行政区划", Group: "主数据 · 公共字典", Description: "查看行政区划字典"},
 	{Key: MasterDataOptionRead, Name: "查看订单选项", Group: "主数据 · 公共字典", Description: "查看订单表单的聚合选项"},
 	{Key: MasterDataItemRead, Name: "查看目录项", Group: "主数据 · 基础目录", Description: "查看主数据基础目录项"},
@@ -507,6 +507,9 @@ func IsCompanyBusinessPermission(key string) bool {
 // IsSystemManagementPermission 系统专属治理权限与公共字典写权限仅由系统管理工作台持有。
 // 用户、角色及组织管理可用于公司内部管理，不因 system 前缀被归为系统专属。
 func IsSystemManagementPermission(key string) bool {
+	if key == MasterDataCurrencyUpdate {
+		return false
+	}
 	if key == UserResetPassword || key == UserTerminate || key == UserAuthorizeDingTalk || key == UserDingTalkDirectorySync || key == NotificationPreview || key == NotificationTestSend {
 		return true
 	}

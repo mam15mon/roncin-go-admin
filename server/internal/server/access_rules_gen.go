@@ -178,7 +178,7 @@ var operationAccessRules = map[string]accessRule{
 	"/masterdata.v1.MasterDataService/ListShippingLines":                                        {mode: accessModeAuthenticated},
 	"/masterdata.v1.MasterDataService/SearchCurrencies":                                         {mode: accessModeAuthenticated},
 	"/masterdata.v1.MasterDataService/SearchOptions":                                            {mode: accessModeAuthenticated},
-	"/masterdata.v1.MasterDataService/SetCurrencyEnabled":                                       {mode: accessModeAuthenticated},
+	"/masterdata.v1.MasterDataService/SetCurrencyEnabled":                                       {mode: accessModePermission, permission: "system.master_data.currency.update", scope: biz.DataScopeOrganization},
 	"/masterdata.v1.MasterDataService/UpdateAirline":                                            {mode: accessModePermission, permission: "system.master_data.airline.update", scope: biz.DataScopeOrganization},
 	"/masterdata.v1.MasterDataService/UpdateAirport":                                            {mode: accessModePermission, permission: "system.master_data.airport.update", scope: biz.DataScopeOrganization},
 	"/masterdata.v1.MasterDataService/UpdateItem":                                               {mode: accessModePermission, permission: "system.master_data.item.update", scope: biz.DataScopeOrganization},

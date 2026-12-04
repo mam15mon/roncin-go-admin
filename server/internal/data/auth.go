@@ -439,6 +439,9 @@ func (r *authRepo) ResolvePrincipal(ctx context.Context, userID, organizationID 
 }
 
 func resolvePrincipalOrganizationBaseCurrency(item *ent.Organization, organizationsByID map[uuid.UUID]*ent.Organization) (string, error) {
+	if item != nil && item.Kind == organization.KindSystem {
+		return "", nil
+	}
 	seen := make(map[uuid.UUID]struct{})
 	for current := item; current != nil; {
 		if _, visited := seen[current.ID]; visited {

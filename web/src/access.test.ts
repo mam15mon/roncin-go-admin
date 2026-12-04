@@ -85,6 +85,31 @@ describe('组织身份判定（auth/me kind 契约）', () => {
   });
 });
 
+describe('币种启停权限', () => {
+  it.each([
+    AuthOrganizationKind.ORGANIZATION_KIND_SYSTEM,
+    AuthOrganizationKind.ORGANIZATION_KIND_COMPANY,
+  ])('工作台 %s 仅凭币种启停权限可维护币种', (kind) => {
+    const capabilities = (permissions: string[]) =>
+      access(currentUserWithOrganizationKind(permissions, kind));
+
+    expect(
+      capabilities(['system.master_data.currency.update'])
+        .canUpdateMasterDataCurrencies,
+    ).toBe(true);
+    expect(
+      capabilities(['system.master_data.currency.read'])
+        .canUpdateMasterDataCurrencies,
+    ).toBe(false);
+    expect(
+      capabilities([
+        'system.finance.fee_setting.update',
+        'system.finance.fee_setting.create',
+      ]).canUpdateMasterDataCurrencies,
+    ).toBe(false);
+  });
+});
+
 describe('新建订单入口权限（canCreateAnyOrders）', () => {
   it('组织范围且拥有任一业务类型 create 权限时放行新建订单路由', () => {
     const result = access(currentUser(['business.order.se.create']));
@@ -111,7 +136,10 @@ describe('新建订单入口权限（canCreateAnyOrders）', () => {
 
 describe('删除草稿订单权限（canOrder）', () => {
   it('按当前公司和订单品类判断删除权限', () => {
-    const permissions = ['business.order.si.delete', 'business.order.ae.update'];
+    const permissions = [
+      'business.order.si.delete',
+      'business.order.ae.update',
+    ];
     const company = access(currentUser(permissions));
     expect(company.canOrder('SI', 'delete')).toBe(true);
     expect(company.canOrder('SE', 'delete')).toBe(false);

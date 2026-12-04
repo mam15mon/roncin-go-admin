@@ -893,22 +893,8 @@ func TestAdminUsecaseUpdateOrganizationBaseCurrencyImmutable(t *testing.T) {
 		t.Fatalf("updated org = %#v", updated)
 	}
 
-	// 3. 原本币为空时允许首次设定本币
-	uninitOrgID := uuid.New()
-	repo.organization = &AdminOrganization{
-		ID:           uninitOrgID,
-		Code:         "UNINIT_ORG",
-		Name:         "未设定本币组织",
-		Kind:         OrganizationKindCompany,
-		Enabled:      true,
-		BaseCurrency: "",
-	}
-	updated, err = usecase.UpdateOrganization(context.Background(), userID, uninitOrgID, uninitOrgID, "未设定本币组织", true, "USD", "")
-	if err != nil {
-		t.Fatalf("UpdateOrganization() setting initial currency error = %v", err)
-	}
-	if updated.BaseCurrency != "USD" {
-		t.Fatalf("updated org baseCurrency = %q, want USD", updated.BaseCurrency)
+	if _, err := usecase.UpdateOrganization(t.Context(), userID, orgID, orgID, "更新名称", true, "", ""); err != ErrAdminOrganizationCurrency {
+		t.Fatalf("更新公司时缺少本位币返回 %v，期望 %v", err, ErrAdminOrganizationCurrency)
 	}
 }
 

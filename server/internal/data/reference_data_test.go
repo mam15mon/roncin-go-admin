@@ -2,10 +2,17 @@ package data
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"testing"
+
+	"github.com/google/uuid"
 
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
+	"github.com/roncin/roncin-go-admin/server/internal/data/ent/auditlog"
+	currencyent "github.com/roncin/roncin-go-admin/server/internal/data/ent/currency"
+	organizationent "github.com/roncin/roncin-go-admin/server/internal/data/ent/organization"
 	"github.com/roncin/roncin-go-admin/server/internal/security/password"
 )
 
@@ -92,19 +99,19 @@ func TestReferenceDataOrganizationCurrencyEnablement(t *testing.T) {
 		t.Fatalf("reEnabled USD enabled = false, want true")
 	}
 
-	// 5. 总部视角读取全部币种均为启用
+	// 分公司停用及启用币种始终只修改本公司的配置。
 	hqCurrencies, err := repo.ListCurrencies(ctx, hqID, false)
 	if err != nil {
 		t.Fatalf("ListCurrencies(hqID, false) error = %v", err)
 	}
 	for _, c := range hqCurrencies {
-		if !c.Enabled {
-			t.Fatalf("HQ currency %s should be enabled", c.Code)
+		if c.Code == "USD" && !c.Enabled {
+			t.Fatal("公司启停不应修改全局 USD 状态")
 		}
 	}
 }
 
-func TestAdminCreateOrganizationInitializesEnabledCurrencies(t *testing.T) {
+func TestAdminOrganizationCreateInitializesEnabledCurrencies(t *testing.T) {
 	data, cleanup := getIntegrationData(t)
 	defer cleanup()
 
@@ -189,33 +196,133 @@ func TestAdminCreateOrganizationInitializesEnabledCurrencies(t *testing.T) {
 		t.Fatalf("expected CAD to be in enabled_currencies for CAD company")
 	}
 
-	// 3. 测试更新公司本币：将 newCompany 从 USD 改为 CAD，CAD 必须自动加入 enabled_currencies
-	updatedCompany, err := adminRepo.UpdateOrganization(ctx, hqID, &biz.AdminOrganization{
+	// 仓储直调同样不能改写公司本位币。
+	_, err = adminRepo.UpdateOrganization(ctx, hqID, &biz.AdminOrganization{
 		ID:           newCompany.ID,
 		Name:         "新设立分公司-已更名",
 		Kind:         biz.OrganizationKindCompany,
 		Enabled:      true,
 		BaseCurrency: "CAD",
-	}, &biz.AuditEvent{Action: "admin.organization.create", Result: "success", Details: map[string]string{}})
-	if err != nil {
-		t.Fatalf("UpdateOrganization error = %v", err)
+	}, &biz.AuditEvent{Action: "admin.organization.update", Result: "success", Details: map[string]string{}})
+	if !errors.Is(err, biz.ErrAdminOrganizationBaseCurrencyImmutable) {
+		t.Fatalf("变更公司本位币返回 %v，期望 %v", err, biz.ErrAdminOrganizationBaseCurrencyImmutable)
 	}
-	if updatedCompany.BaseCurrency != "CAD" {
-		t.Fatalf("updatedCompany baseCurrency = %s, want CAD", updatedCompany.BaseCurrency)
+	reloaded := data.db.Organization.GetX(ctx, newCompany.ID)
+	if reloaded.BaseCurrency == nil || *reloaded.BaseCurrency != "USD" || reloaded.Name != newCompany.Name {
+		t.Fatalf("拒绝修改后仍应保持原值: %+v", reloaded)
+	}
+}
+
+func TestReferenceDataSystemCurrencyCatalog(t *testing.T) {
+	data, cleanup := getIntegrationData(t)
+	defer cleanup()
+	ctx := context.Background()
+	hqID, branchID := newCrossCalcOrgTree(t, data)
+	repo := NewReferenceDataRepo(data)
+	actorID := uuid.New()
+	ctx = biz.WithPrincipal(ctx, &biz.Principal{UserID: actorID})
+	if _, err := repo.SetCurrencyEnabled(ctx, hqID, "CAD", false); !errors.Is(err, biz.ErrCurrencyBaseInUse) {
+		t.Fatalf("停用启用公司本位币返回 %v", err)
+	}
+	// 系统列中的 CNY 占位值不限制全局停用，停用公司的本位币亦不限制。
+	inactive := data.db.Organization.Create().SetCode("INACTIVE").SetName("停用公司").
+		SetKind(organizationent.KindCompany).SetBaseCurrency("CNY").SetEnabled(false).SaveX(ctx)
+	disabled, err := repo.SetCurrencyEnabled(ctx, hqID, "CNY", false)
+	if err != nil || disabled.Enabled || disabled.IsBaseCurrency {
+		t.Fatalf("总部停用全局 CNY = %+v, %v", disabled, err)
+	}
+	if _, err := repo.SetCurrencyEnabled(ctx, branchID, "CNY", true); !errors.Is(err, biz.ErrCurrencyGloballyDisabled) {
+		t.Fatalf("公司启用全局停用币种返回 %v", err)
+	}
+	adminRepo := NewAdminRepo(data)
+	_, err = adminRepo.UpdateOrganization(ctx, hqID, &biz.AdminOrganization{
+		ID: inactive.ID, Name: inactive.Name, Enabled: true, BaseCurrency: "CNY",
+	}, &biz.AuditEvent{Action: "admin.organization.update", Result: "success", Details: map[string]string{}})
+	if !errors.Is(err, biz.ErrAdminOrganizationCurrency) {
+		t.Fatalf("公司本位币全局停用时重新启用公司返回 %v", err)
 	}
 
-	reloaded, err := data.db.Organization.Get(ctx, newCompany.ID)
-	if err != nil {
-		t.Fatalf("Get reloaded organization error = %v", err)
-	}
-	hasUpdatedBase := false
-	for _, c := range reloaded.EnabledCurrencies {
-		if c == "CAD" {
-			hasUpdatedBase = true
-			break
+	for _, test := range []struct {
+		orgID       uuid.UUID
+		enabledOnly bool
+		wantCNY     bool
+	}{
+		{hqID, false, true}, {hqID, true, false},
+		{uuid.Nil, false, true}, {uuid.Nil, true, false},
+		{branchID, false, false}, {branchID, true, false},
+	} {
+		items, err := repo.ListCurrencies(ctx, test.orgID, test.enabledOnly)
+		if err != nil || len(items) == 0 {
+			t.Fatalf("组织 %s 读取币种失败: %v", test.orgID, err)
+		}
+		foundCNY := false
+		for i, item := range items {
+			wantBase := test.orgID == branchID && i == 0
+			if item.IsBaseCurrency != wantBase || (wantBase && (item.Code != "CAD" || !item.Enabled)) {
+				t.Fatalf("组织 %s 的本位币投影错误: %+v", test.orgID, item)
+			}
+			if item.Code == "CNY" {
+				foundCNY = true
+				if item.Enabled {
+					t.Fatal("总部应返回 CNY 的真实停用状态")
+				}
+			}
+		}
+		if foundCNY != test.wantCNY {
+			t.Fatalf("组织 %s 的列表包含 CNY = %v，enabledOnly = %v", test.orgID, foundCNY, test.enabledOnly)
 		}
 	}
-	if !hasUpdatedBase {
-		t.Fatalf("expected new base currency CAD to be added to enabled_currencies on update")
+	enabled, err := repo.SetCurrencyEnabled(ctx, hqID, "CNY", true)
+	if err != nil || !enabled.Enabled || enabled.IsBaseCurrency || !data.db.Currency.GetX(ctx, enabled.ID).Enabled {
+		t.Fatalf("总部重新启用全局 CNY = %+v, %v", enabled, err)
+	}
+	if _, err := repo.SetCurrencyEnabled(ctx, branchID, "CNY", false); err != nil {
+		t.Fatal(err)
+	}
+
+	logs := data.db.AuditLog.Query().Where(auditlog.ActionEQ("master_data.currency.set_enabled")).AllX(ctx)
+	if len(logs) != 3 {
+		t.Fatalf("三个成功操作应各写一条审计记录，实际 %d", len(logs))
+	}
+	got := map[[2]string]bool{}
+	for _, entry := range logs {
+		var details map[string]string
+		if err := json.Unmarshal(entry.Details, &details); err != nil {
+			t.Fatal(err)
+		}
+		if entry.UserID == nil || *entry.UserID != actorID || entry.OrganizationID == nil ||
+			entry.OrganizationID.String() != details["organization_id"] || details["code"] != "CNY" ||
+			(*entry.OrganizationID != hqID && *entry.OrganizationID != branchID) ||
+			(*entry.OrganizationID == hqID) != (details["workspace_scope"] == "system") {
+			t.Fatalf("币种启停审计记录错误: %+v, %+v", entry, details)
+		}
+		got[[2]string{details["workspace_scope"], details["enabled"]}] = true
+	}
+	for _, want := range [][2]string{{"system", "false"}, {"system", "true"}, {"company", "false"}} {
+		if !got[want] {
+			t.Fatalf("缺少审计范围和启停状态 %v", want)
+		}
+	}
+}
+
+func TestReferenceDataCurrencyUpdateRollsBackWhenAuditFails(t *testing.T) {
+	data, cleanup := getIntegrationData(t)
+	defer cleanup()
+	ctx := context.Background()
+	hqID, branchID := newCrossCalcOrgTree(t, data)
+	repo := NewReferenceDataRepo(data)
+	auditErr := errors.New("审计写入失败")
+	data.db.AuditLog.Use(func(ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(context.Context, ent.Mutation) (ent.Value, error) { return nil, auditErr })
+	})
+	for _, id := range []uuid.UUID{hqID, branchID} {
+		result, err := repo.SetCurrencyEnabled(ctx, id, "USD", false)
+		if !errors.Is(err, auditErr) || result != nil {
+			t.Fatalf("组织 %s 审计失败时返回 %+v, %v", id, result, err)
+		}
+	}
+	if !data.db.Currency.Query().Where(currencyent.CodeEQ("USD")).OnlyX(ctx).Enabled ||
+		len(data.db.Organization.GetX(ctx, branchID).EnabledCurrencies) != 0 {
+		t.Fatal("审计失败后应回滚全局币种及公司配置")
 	}
 }

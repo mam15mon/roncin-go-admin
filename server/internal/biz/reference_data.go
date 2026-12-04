@@ -13,6 +13,8 @@ import (
 var (
 	ErrReferenceDataInvalidArgument = errors.BadRequest("REFERENCE_DATA_INVALID_ARGUMENT", "基础字典查询参数不合法")
 	ErrCurrencyBaseCannotBeDisabled = errors.BadRequest("CURRENCY_BASE_CANNOT_BE_DISABLED", "本位币不可禁用")
+	ErrCurrencyBaseInUse            = errors.BadRequest("CURRENCY_BASE_IN_USE", "该币种已被启用中的公司设为本位币，不能全局停用")
+	ErrCurrencyGloballyDisabled     = errors.BadRequest("CURRENCY_GLOBALLY_DISABLED", "该币种已在全局货币主库中停用，无法在分公司启用")
 	ErrCurrencyNotFound             = errors.NotFound("CURRENCY_NOT_FOUND", "货币币种不存在")
 )
 

@@ -21,6 +21,7 @@ var (
 	ErrAdminOrganizationHierarchy             = errors.BadRequest("ADMIN_ORGANIZATION_HIERARCHY_INVALID", "组织层级不合法")
 	ErrAdminOrganizationCurrency              = errors.BadRequest("ADMIN_ORGANIZATION_CURRENCY_INVALID", "组织本币必须是启用的 ISO 币种")
 	ErrAdminOrganizationBaseCurrencyImmutable = errors.BadRequest("ADMIN_ORGANIZATION_BASE_CURRENCY_IMMUTABLE", "组织本币一旦设定不可变更")
+	ErrAdminOrganizationSystemDisableBlocked  = errors.BadRequest("ADMIN_ORGANIZATION_SYSTEM_DISABLE_BLOCKED", "系统管理工作台不能停用")
 )
 
 type OrganizationKind string
@@ -106,20 +107,23 @@ func (uc *AdminUsecase) UpdateOrganization(ctx context.Context, userID, organiza
 	if err != nil {
 		return nil, err
 	}
+	if current.Kind == OrganizationKindSystem && !enabled {
+		return nil, ErrAdminOrganizationSystemDisableBlocked
+	}
 	nameEn, err = normalizeCompanyNameEn(current.Kind, nameEn)
 	if err != nil {
 		return nil, err
 	}
-	baseCurrency = strings.ToUpper(strings.TrimSpace(baseCurrency))
-	if current.Kind == OrganizationKindSystem || current.Kind == OrganizationKindCompany {
+	if current.Kind == OrganizationKindCompany {
+		baseCurrency = strings.ToUpper(strings.TrimSpace(baseCurrency))
 		if !validOrganizationCurrency(baseCurrency) {
 			return nil, ErrAdminOrganizationCurrency
 		}
-		if current.BaseCurrency != "" && current.BaseCurrency != baseCurrency {
+		if current.BaseCurrency != baseCurrency {
 			return nil, ErrAdminOrganizationBaseCurrencyImmutable
 		}
-	} else if baseCurrency != "" {
-		return nil, ErrAdminOrganizationCurrency
+	} else {
+		baseCurrency = ""
 	}
 	return uc.repo.UpdateOrganization(ctx, organizationID, &AdminOrganization{ID: id, Name: name, NameEn: nameEn, Enabled: enabled, Kind: current.Kind, BaseCurrency: baseCurrency}, adminAuditEvent(ctx, userID, &id, "admin.organization.update", current.Code))
 }
