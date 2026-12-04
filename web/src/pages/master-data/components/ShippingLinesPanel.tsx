@@ -2,9 +2,8 @@ import {
   CheckCircleOutlined,
   CloseCircleOutlined,
   ClusterOutlined,
-  LinkOutlined,
 } from '@ant-design/icons';
-import { Button, Space, Tag, Tooltip } from 'antd';
+import { Space, Tag, Tooltip } from 'antd';
 import React from 'react';
 import { useAccess } from '@/app/access';
 import {
@@ -38,7 +37,6 @@ interface ShippingLineFormValues {
   nameEn: string;
   countryCode: string;
   alliance: string;
-  trackingUrl?: string;
   containerPrefixesText?: string;
 }
 
@@ -117,7 +115,6 @@ export default function ShippingLinesPanel() {
         nameZh: values.name.trim(),
         nameEn: values.nameEn.trim(),
         countryCode: values.countryCode.toUpperCase().trim(),
-        trackingUrl: values.trackingUrl?.trim() || undefined,
         alliance: values.alliance || undefined,
         containerPrefixes: parseContainerPrefixes(values.containerPrefixesText),
         source: 'manual',
@@ -131,7 +128,7 @@ export default function ShippingLinesPanel() {
           nameZh: values.name.trim(),
           nameEn: values.nameEn.trim(),
           countryCode: values.countryCode.toUpperCase().trim(),
-          trackingUrl: values.trackingUrl?.trim() || undefined,
+          trackingUrl: record.trackingUrl,
           alliance: values.alliance || undefined,
           containerPrefixes: parseContainerPrefixes(
             values.containerPrefixesText,
@@ -146,7 +143,7 @@ export default function ShippingLinesPanel() {
   return (
     <MasterDataTemplate<ShippingLineItem, ShippingLineFormValues>
       title="船公司管理"
-      subtitle="维护全球主要班轮船公司 SMDG / SCAC 代码、联盟分类与官方货柜轨迹追踪入口"
+      subtitle="维护全球主要班轮船公司 SMDG / SCAC 代码、BIC 箱主前缀与航运联盟"
       icon={<ClusterOutlined />}
       codeLabel="SMDG / SCAC 代码"
       items={data}
@@ -239,28 +236,6 @@ export default function ShippingLinesPanel() {
               <span style={{ color: '#8c8c8c' }}>-</span>
             ),
         },
-        {
-          title: '轨迹追踪',
-          dataIndex: 'trackingUrl',
-          key: 'trackingUrl',
-          width: 100,
-          render: (url: string) =>
-            url ? (
-              <Tooltip title={`打开官网跟踪: ${url}`}>
-                <Button
-                  type="link"
-                  size="small"
-                  icon={<LinkOutlined />}
-                  onClick={() => window.open(url, '_blank')}
-                  style={{ padding: 0 }}
-                >
-                  去查箱
-                </Button>
-              </Tooltip>
-            ) : (
-              <span style={{ color: '#bfbfbf' }}>-</span>
-            ),
-        },
       ]}
       formFields={[
         {
@@ -338,12 +313,6 @@ export default function ShippingLinesPanel() {
               message: '每个箱主前缀应为3位字母加 U/J/Z，并用逗号分隔',
             },
           ],
-        },
-        {
-          name: 'trackingUrl',
-          span: 24,
-          label: '官方追踪网址',
-          placeholder: '例如：https://www.maersk.com/tracking/',
         },
       ]}
       onCreate={canCreate ? handleCreate : undefined}

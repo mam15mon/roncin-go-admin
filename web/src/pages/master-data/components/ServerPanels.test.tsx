@@ -118,6 +118,22 @@ describe('服务端分页主数据面板', () => {
     }
   });
 
+  it('船司记录包含追踪网址时，表格仍不显示追踪入口', async () => {
+    listShippingLines.mockResolvedValue({
+      data: [{ ...shippingLine, trackingUrl: 'https://example.com/tracking' }],
+      total: 1,
+    });
+    renderWithApp(<ShippingLinesPanel />, { motion: false });
+
+    const row = await screen.findByRole('row', { name: /COSU/ });
+    expect(
+      screen.queryByRole('columnheader', { name: '轨迹追踪' }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(row).queryByRole('button', { name: /去查箱/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it('船司只在表格展示前三个 BIC 前缀，可通过提示查看全部', async () => {
     const containerPrefixes = ['CBHU', 'CCLU', 'CSLU', 'CXDU', 'CSNU'];
     listShippingLines.mockResolvedValue({
