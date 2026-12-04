@@ -151,6 +151,7 @@ type OrderAllowedAction string
 
 const (
 	OrderActionEdit                OrderAllowedAction = "EDIT"
+	OrderActionDelete              OrderAllowedAction = "DELETE"
 	OrderActionTransitionFlow      OrderAllowedAction = "TRANSITION_FLOW"
 	OrderActionStartTermination    OrderAllowedAction = "START_TERMINATION"
 	OrderActionCompleteTermination OrderAllowedAction = "COMPLETE_TERMINATION"

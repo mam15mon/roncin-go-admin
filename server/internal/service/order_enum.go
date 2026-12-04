@@ -102,6 +102,7 @@ func orderAllowedActionsToAPI(values []biz.OrderAllowedAction) []v1.OrderAllowed
 		biz.OrderActionStartTermination: v1.OrderAllowedAction_ORDER_ALLOWED_ACTION_START_TERMINATION, biz.OrderActionCompleteTermination: v1.OrderAllowedAction_ORDER_ALLOWED_ACTION_COMPLETE_TERMINATION,
 		biz.OrderActionCancelTermination: v1.OrderAllowedAction_ORDER_ALLOWED_ACTION_CANCEL_TERMINATION, biz.OrderActionClose: v1.OrderAllowedAction_ORDER_ALLOWED_ACTION_CLOSE,
 		biz.OrderActionReopen: v1.OrderAllowedAction_ORDER_ALLOWED_ACTION_REOPEN,
+		biz.OrderActionDelete: v1.OrderAllowedAction_ORDER_ALLOWED_ACTION_DELETE,
 	}
 	result := make([]v1.OrderAllowedAction, 0, len(values))
 	for _, value := range values {

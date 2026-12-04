@@ -426,6 +426,7 @@ export const OrderAllowedAction = {
   ORDER_ALLOWED_ACTION_CANCEL_TERMINATION: 5,
   ORDER_ALLOWED_ACTION_CLOSE: 6,
   ORDER_ALLOWED_ACTION_REOPEN: 7,
+  ORDER_ALLOWED_ACTION_DELETE: 8,
 } as const;
 
 export type OrderAllowedAction = (typeof OrderAllowedAction)[keyof typeof OrderAllowedAction];

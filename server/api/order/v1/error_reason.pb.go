@@ -142,6 +142,9 @@ const (
 	ErrorReason_ERROR_REASON_FEE_REVIEW_PENDING_SUPPLEMENT              ErrorReason = 115
 	ErrorReason_ERROR_REASON_FEE_REVIEW_NO_APPROVER                     ErrorReason = 116
 	ErrorReason_ERROR_REASON_FEE_REVIEW_COMPLETENESS_REQUIRED           ErrorReason = 117
+	ErrorReason_ERROR_REASON_ORDER_DELETE_INVALID_ARGUMENT              ErrorReason = 118
+	ErrorReason_ERROR_REASON_ORDER_DELETE_CONFLICT                      ErrorReason = 119
+	ErrorReason_ERROR_REASON_ORDER_DELETE_BLOCKED                       ErrorReason = 120
 )
 
 // Enum value maps for ErrorReason.
@@ -263,6 +266,9 @@ var (
 		115: "ERROR_REASON_FEE_REVIEW_PENDING_SUPPLEMENT",
 		116: "ERROR_REASON_FEE_REVIEW_NO_APPROVER",
 		117: "ERROR_REASON_FEE_REVIEW_COMPLETENESS_REQUIRED",
+		118: "ERROR_REASON_ORDER_DELETE_INVALID_ARGUMENT",
+		119: "ERROR_REASON_ORDER_DELETE_CONFLICT",
+		120: "ERROR_REASON_ORDER_DELETE_BLOCKED",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_ORDER_UNSPECIFIED":                                  0,
@@ -381,6 +387,9 @@ var (
 		"ERROR_REASON_FEE_REVIEW_PENDING_SUPPLEMENT":                      115,
 		"ERROR_REASON_FEE_REVIEW_NO_APPROVER":                             116,
 		"ERROR_REASON_FEE_REVIEW_COMPLETENESS_REQUIRED":                   117,
+		"ERROR_REASON_ORDER_DELETE_INVALID_ARGUMENT":                      118,
+		"ERROR_REASON_ORDER_DELETE_CONFLICT":                              119,
+		"ERROR_REASON_ORDER_DELETE_BLOCKED":                               120,
 	}
 )
 
@@ -415,7 +424,7 @@ var File_order_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_order_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	"\x1border/v1/error_reason.proto\x12\border.v1*\xb5-\n" +
+	"\x1border/v1/error_reason.proto\x12\border.v1*\xb4.\n" +
 	"\vErrorReason\x12\"\n" +
 	"\x1eERROR_REASON_ORDER_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cERROR_REASON_ORDER_NOT_FOUND\x10\x01\x12'\n" +
@@ -533,7 +542,10 @@ const file_order_v1_error_reason_proto_rawDesc = "" +
 	"$ERROR_REASON_FEE_REVIEW_NOT_APPROVED\x10r\x12.\n" +
 	"*ERROR_REASON_FEE_REVIEW_PENDING_SUPPLEMENT\x10s\x12'\n" +
 	"#ERROR_REASON_FEE_REVIEW_NO_APPROVER\x10t\x121\n" +
-	"-ERROR_REASON_FEE_REVIEW_COMPLETENESS_REQUIRED\x10u\"\x04\bZ\x10Z\"\x04\b[\x10[*+ERROR_REASON_SEA_HOUSE_BILL_SWITCH_CONFLICT*5ERROR_REASON_SEA_HOUSE_BILL_SWITCH_DOWNSTREAM_BLOCKEDB:Z8github.com/roncin/roncin-go-admin/server/api/order/v1;v1b\x06proto3"
+	"-ERROR_REASON_FEE_REVIEW_COMPLETENESS_REQUIRED\x10u\x12.\n" +
+	"*ERROR_REASON_ORDER_DELETE_INVALID_ARGUMENT\x10v\x12&\n" +
+	"\"ERROR_REASON_ORDER_DELETE_CONFLICT\x10w\x12%\n" +
+	"!ERROR_REASON_ORDER_DELETE_BLOCKED\x10x\"\x04\bZ\x10Z\"\x04\b[\x10[*+ERROR_REASON_SEA_HOUSE_BILL_SWITCH_CONFLICT*5ERROR_REASON_SEA_HOUSE_BILL_SWITCH_DOWNSTREAM_BLOCKEDB:Z8github.com/roncin/roncin-go-admin/server/api/order/v1;v1b\x06proto3"
 
 var (
 	file_order_v1_error_reason_proto_rawDescOnce sync.Once

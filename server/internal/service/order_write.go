@@ -33,7 +33,7 @@ func (s *OrderService) CreateOrder(ctx context.Context, request *v1.CreateOrderR
 	if err != nil {
 		return nil, err
 	}
-	return ok(ctx, &v1.CreateOrderResponse{Data: orderToAPI(created)}), nil
+	return ok(ctx, &v1.CreateOrderResponse{Data: orderToAPIForPrincipal(principal, created)}), nil
 }
 
 func (s *OrderService) UpdateOrder(ctx context.Context, request *v1.UpdateOrderRequest) (*v1.UpdateOrderResponse, error) {
@@ -59,7 +59,32 @@ func (s *OrderService) UpdateOrder(ctx context.Context, request *v1.UpdateOrderR
 	if err != nil {
 		return nil, err
 	}
-	return ok(ctx, &v1.UpdateOrderResponse{Data: orderToAPI(updated)}), nil
+	return ok(ctx, &v1.UpdateOrderResponse{Data: orderToAPIForPrincipal(principal, updated)}), nil
+}
+
+func (s *OrderService) DeleteOrder(ctx context.Context, request *v1.DeleteOrderRequest) (*v1.DeleteOrderResponse, error) {
+	principal, err := biz.RequirePrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := biz.RequireOperatingCompany(ctx); err != nil {
+		return nil, err
+	}
+	id, err := uuid.Parse(request.GetId())
+	if err != nil || id == uuid.Nil {
+		return nil, biz.ErrOrderDeleteInvalidArgument
+	}
+	order, err := s.usecase.Get(ctx, principal.Organization.ID, id)
+	if err != nil {
+		return nil, err
+	}
+	if !canOperateOrderInCurrentOrganization(principal, order.BusinessType, access.OrderDelete, true) {
+		return nil, biz.ErrPermissionDenied
+	}
+	if err := s.usecase.DeleteDraft(ctx, principal.Organization.ID, principal.UserID, id, request.GetExpectedVersion(), request.GetReason()); err != nil {
+		return nil, err
+	}
+	return ok(ctx, &v1.DeleteOrderResponse{}), nil
 }
 
 func (s *OrderService) TransitionOrderStatus(ctx context.Context, request *v1.TransitionOrderStatusRequest) (*v1.TransitionOrderStatusResponse, error) {
@@ -75,7 +100,7 @@ func (s *OrderService) TransitionOrderStatus(ctx context.Context, request *v1.Tr
 	if err != nil {
 		return nil, err
 	}
-	return ok(ctx, &v1.TransitionOrderStatusResponse{Data: orderToAPI(updated)}), nil
+	return ok(ctx, &v1.TransitionOrderStatusResponse{Data: orderToAPIForPrincipal(principal, updated)}), nil
 }
 
 func (s *OrderService) TransitionOrderTermination(ctx context.Context, request *v1.TransitionOrderTerminationRequest) (*v1.TransitionOrderTerminationResponse, error) {
@@ -92,7 +117,7 @@ func (s *OrderService) TransitionOrderTermination(ctx context.Context, request *
 	if err != nil {
 		return nil, err
 	}
-	return ok(ctx, &v1.TransitionOrderTerminationResponse{Data: orderToAPI(updated)}), nil
+	return ok(ctx, &v1.TransitionOrderTerminationResponse{Data: orderToAPIForPrincipal(principal, updated)}), nil
 }
 
 func (s *OrderService) TransitionOrderClosure(ctx context.Context, request *v1.TransitionOrderClosureRequest) (*v1.TransitionOrderClosureResponse, error) {
@@ -108,7 +133,7 @@ func (s *OrderService) TransitionOrderClosure(ctx context.Context, request *v1.T
 	if err != nil {
 		return nil, err
 	}
-	return ok(ctx, &v1.TransitionOrderClosureResponse{Data: orderToAPI(updated)}), nil
+	return ok(ctx, &v1.TransitionOrderClosureResponse{Data: orderToAPIForPrincipal(principal, updated)}), nil
 }
 
 func orderFromCreateRequest(request *v1.CreateOrderRequest) (*biz.Order, error) {

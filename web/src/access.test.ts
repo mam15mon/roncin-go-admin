@@ -109,6 +109,23 @@ describe('新建订单入口权限（canCreateAnyOrders）', () => {
   });
 });
 
+describe('删除草稿订单权限（canOrder）', () => {
+  it('按当前公司和订单品类判断删除权限', () => {
+    const permissions = ['business.order.si.delete', 'business.order.ae.update'];
+    const company = access(currentUser(permissions));
+    expect(company.canOrder('SI', 'delete')).toBe(true);
+    expect(company.canOrder('SE', 'delete')).toBe(false);
+    expect(company.canOrder('AE', 'delete')).toBe(false);
+    const system = access(
+      currentUserWithOrganizationKind(
+        permissions,
+        AuthOrganizationKind.ORGANIZATION_KIND_SYSTEM,
+      ),
+    );
+    expect(system.canOrder('SI', 'delete')).toBe(false);
+  });
+});
+
 describe('费用录入工作台权限（canAccessAnyOrderFees）', () => {
   it('持任一业务类型 fee.read 时放行费用录入路由', () => {
     const result = access(

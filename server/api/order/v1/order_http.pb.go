@@ -19,6 +19,7 @@ const _ = http.SupportPackageIsVersion3
 
 const OperationOrderServiceCheckOrderReference = "/order.v1.OrderService/CheckOrderReference"
 const OperationOrderServiceCreateOrder = "/order.v1.OrderService/CreateOrder"
+const OperationOrderServiceDeleteOrder = "/order.v1.OrderService/DeleteOrder"
 const OperationOrderServiceExportOrders = "/order.v1.OrderService/ExportOrders"
 const OperationOrderServiceGetImportHandling = "/order.v1.OrderService/GetImportHandling"
 const OperationOrderServiceGetOrder = "/order.v1.OrderService/GetOrder"
@@ -36,6 +37,7 @@ const OperationOrderServiceUpdateOrder = "/order.v1.OrderService/UpdateOrder"
 type OrderServiceHTTPServer interface {
 	CheckOrderReference(context.Context, *CheckOrderReferenceRequest) (*CheckOrderReferenceResponse, error)
 	CreateOrder(context.Context, *CreateOrderRequest) (*CreateOrderResponse, error)
+	DeleteOrder(context.Context, *DeleteOrderRequest) (*DeleteOrderResponse, error)
 	ExportOrders(context.Context, *ExportOrdersRequest) (*ExportOrdersResponse, error)
 	GetImportHandling(context.Context, *GetImportHandlingRequest) (*GetImportHandlingResponse, error)
 	GetOrder(context.Context, *GetOrderRequest) (*GetOrderResponse, error)
@@ -65,6 +67,7 @@ func RegisterOrderServiceHTTPServer(s *http.Server, srv OrderServiceHTTPServer) 
 	r.Handle("GET", "/api/v1/orders/{id}/same-batch", _OrderService_ListSameBatchOrders0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/orders", _OrderService_CreateOrder0_HTTP_Handler(srv))
 	r.Handle("PUT", "/api/v1/orders/{id}", _OrderService_UpdateOrder0_HTTP_Handler(srv))
+	r.Handle("POST", "/api/v1/orders/{id}/delete", _OrderService_DeleteOrder0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/orders/{id}/status", _OrderService_TransitionOrderStatus0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/orders/{id}/termination", _OrderService_TransitionOrderTermination0_HTTP_Handler(srv))
 	r.Handle("POST", "/api/v1/orders/{id}/closure", _OrderService_TransitionOrderClosure0_HTTP_Handler(srv))
@@ -316,6 +319,28 @@ func _OrderService_UpdateOrder0_HTTP_Handler(srv OrderServiceHTTPServer) func(ct
 	}
 }
 
+func _OrderService_DeleteOrder0_HTTP_Handler(srv OrderServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteOrderRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationOrderServiceDeleteOrder)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteOrder(ctx, req.(*DeleteOrderRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*DeleteOrderResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _OrderService_TransitionOrderStatus0_HTTP_Handler(srv OrderServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in TransitionOrderStatusRequest
@@ -385,6 +410,7 @@ func _OrderService_TransitionOrderClosure0_HTTP_Handler(srv OrderServiceHTTPServ
 type OrderServiceHTTPClient interface {
 	CheckOrderReference(ctx context.Context, req *CheckOrderReferenceRequest, opts ...http.CallOption) (rsp *CheckOrderReferenceResponse, err error)
 	CreateOrder(ctx context.Context, req *CreateOrderRequest, opts ...http.CallOption) (rsp *CreateOrderResponse, err error)
+	DeleteOrder(ctx context.Context, req *DeleteOrderRequest, opts ...http.CallOption) (rsp *DeleteOrderResponse, err error)
 	ExportOrders(ctx context.Context, req *ExportOrdersRequest, opts ...http.CallOption) (rsp *ExportOrdersResponse, err error)
 	GetImportHandling(ctx context.Context, req *GetImportHandlingRequest, opts ...http.CallOption) (rsp *GetImportHandlingResponse, err error)
 	GetOrder(ctx context.Context, req *GetOrderRequest, opts ...http.CallOption) (rsp *GetOrderResponse, err error)
@@ -432,6 +458,23 @@ func (c *OrderServiceHTTPClientImpl) CreateOrder(ctx context.Context, in *Create
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationOrderServiceCreateOrder),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *OrderServiceHTTPClientImpl) DeleteOrder(ctx context.Context, in *DeleteOrderRequest, opts ...http.CallOption) (*DeleteOrderResponse, error) {
+	var out DeleteOrderResponse
+	pattern := "/api/v1/orders/{id}/delete"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationOrderServiceDeleteOrder),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)

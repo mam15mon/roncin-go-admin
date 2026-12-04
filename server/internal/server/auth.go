@@ -68,6 +68,13 @@ func Authorization(usecase *biz.AuthUsecase, policy *biz.SessionPolicy, orderUse
 				}
 				if directOrderRequest && !isAirTarget {
 					if order == nil {
+						// 无法用无效主键定位品类时，只向当前公司具有删除权限的主体返回参数错误。
+						if deletion, ok := request.(*orderv1.DeleteOrderRequest); ok && rule.orderOperation == access.OrderDelete {
+							if id, err := uuid.Parse(deletion.GetId()); (err != nil || id == uuid.Nil) &&
+								hasAnyOrderPermissionInCurrentOrganization(principal, access.OrderDelete, true) {
+								return nil, biz.ErrOrderDeleteInvalidArgument
+							}
+						}
 						return nil, biz.ErrPermissionDenied
 					}
 					copy := *principal

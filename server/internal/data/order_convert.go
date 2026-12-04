@@ -190,6 +190,9 @@ func orderAllowedActions(order *biz.Order) []biz.OrderAllowedAction {
 		if order.ClosureStatus == biz.OrderClosureOpen && order.LockedAt == nil {
 			result = append(result, biz.OrderActionEdit)
 		}
+		if biz.ValidateOrderDraftDeletionState(order.BusinessType, order.FlowStatus, order.TerminationStatus, order.ClosureStatus, order.LockedAt != nil) == nil {
+			result = append(result, biz.OrderActionDelete)
+		}
 		if !order.BusinessType.IsImport() && order.FlowStatus != biz.OrderFlowDocumentReleased {
 			result = append(result, biz.OrderActionTransitionFlow)
 		}

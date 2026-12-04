@@ -212,6 +212,7 @@ func TestOrderPermissionRequires(t *testing.T) {
 	}{
 		{operation: OrderRead, required: nil},
 		{operation: OrderCreate, required: []string{OrderPermission(OrderBusinessSE, OrderRead)}},
+		{operation: OrderDelete, required: []string{OrderPermission(OrderBusinessSE, OrderRead)}},
 		{operation: OrderTransition, required: []string{OrderPermission(OrderBusinessSE, OrderRead)}},
 		{operation: OrderCargoItemCreate, required: []string{OrderPermission(OrderBusinessSE, OrderCargoItemRead), OrderPermission(OrderBusinessSE, OrderRead)}},
 		{operation: OrderFeeDelete, required: []string{OrderPermission(OrderBusinessSE, OrderFeeRead), OrderPermission(OrderBusinessSE, OrderRead)}},
@@ -219,6 +220,17 @@ func TestOrderPermissionRequires(t *testing.T) {
 	for _, item := range cases {
 		if got := orderPermissionRequires(OrderBusinessSE, item.operation); !slicesEqual(got, item.required) {
 			t.Fatalf("orderPermissionRequires(SE, %s) = %v, want %v", item.operation, got, item.required)
+		}
+	}
+}
+
+func TestOrderDeletePermissionRequiresSameBusinessRead(t *testing.T) {
+	for _, businessType := range []OrderBusinessType{OrderBusinessSE, OrderBusinessSI, OrderBusinessAE, OrderBusinessAI} {
+		key := "business.order." + strings.ToLower(string(businessType)) + ".delete"
+		definition, exists := manifestByKey[key]
+		if !exists || !strings.HasSuffix(definition.Name, "删除草稿订单") ||
+			!slicesEqual(definition.Requires, []string{OrderPermission(businessType, OrderRead)}) {
+			t.Errorf("草稿删除权限定义有误: %s = %+v", key, definition)
 		}
 	}
 }

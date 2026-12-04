@@ -150,6 +150,7 @@ const (
 	OrderRead                 OrderOperation = "read"
 	OrderCreate               OrderOperation = "create"
 	OrderUpdate               OrderOperation = "update"
+	OrderDelete               OrderOperation = "delete"
 	OrderTransition           OrderOperation = "transition"
 	OrderAttachmentRead       OrderOperation = "attachment.read"
 	OrderAttachmentRegister   OrderOperation = "attachment.register"
@@ -302,6 +303,7 @@ var orderPermissionDefinitions = []orderPermissionDefinition{
 	{operation: OrderRead, name: "查看订单", resource: "订单", description: "查看当前数据范围内的订单"},
 	{operation: OrderCreate, name: "新建订单", resource: "订单", description: "新建订单并检查业务编号"},
 	{operation: OrderUpdate, name: "编辑订单", resource: "订单", description: "修改订单基础与业务资料"},
+	{operation: OrderDelete, name: "删除草稿订单", resource: "订单", description: "删除尚未发生下游业务记录的草稿订单"},
 	{operation: OrderTransition, name: "流转订单状态", resource: "订单", description: "执行订单状态流转"},
 	{operation: OrderAttachmentRead, name: "查看附件", resource: "附件", description: "查看订单附件"}, {operation: OrderAttachmentRegister, name: "管理附件", resource: "附件", description: "登记订单附件元数据与解除引用"},
 	{operation: OrderPersonnelRead, name: "查看协作人员", resource: "协作人员", description: "查看订单协作人员"},

@@ -398,6 +398,7 @@ func TestOrderOperationWritesClassifiesEveryDeclaredOperation(t *testing.T) {
 		access.OrderRead:                 false,
 		access.OrderCreate:               true,
 		access.OrderUpdate:               true,
+		access.OrderDelete:               true,
 		access.OrderTransition:           true,
 		access.OrderAttachmentRead:       false,
 		access.OrderAttachmentRegister:   true,
@@ -573,6 +574,54 @@ func TestImportHandlingRequestsRequireMatchingOrderScope(t *testing.T) {
 						t.Fatalf("进口服务资源范围错误: direct=%v order=%+v", direct, order)
 					}
 				})
+			}
+		})
+	}
+}
+
+func TestAuthorizeOrderDraftDelete(t *testing.T) {
+	company, other, orderID := uuid.New(), uuid.New(), uuid.New()
+	rule := operationAccessRules[orderv1.OperationOrderServiceDeleteOrder]
+	if rule.mode != accessModeOrderPermission || rule.orderOperation != access.OrderDelete || rule.scope != biz.DataScopeOrganization {
+		t.Fatalf("删除必须由订单品类及公司范围授权: %+v", rule)
+	}
+	for _, tc := range []struct {
+		name      string
+		business  access.OrderBusinessType
+		operation access.OrderOperation
+		target    uuid.UUID
+		id        string
+		wantErr   error
+	}{
+		{"本公司本品类", access.OrderBusinessSI, access.OrderDelete, company, orderID.String(), nil},
+		{"异品类", access.OrderBusinessSE, access.OrderDelete, company, orderID.String(), biz.ErrPermissionDenied},
+		{"异公司", access.OrderBusinessSI, access.OrderDelete, other, orderID.String(), biz.ErrPermissionDenied},
+		{"仅编辑权", access.OrderBusinessSI, access.OrderUpdate, company, orderID.String(), biz.ErrPermissionDenied},
+		{"有权限但主键无效", access.OrderBusinessSI, access.OrderDelete, company, "bad-id", biz.ErrOrderDeleteInvalidArgument},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			principal := principalWithOrderPermission(tc.business, tc.operation)
+			principal.Organization.ID = company
+			principal.OrganizationNodes = serverOrganizationNodes(company, other)
+			policy := &biz.SessionPolicy{CookieName: "sid", TTL: time.Hour, SameSite: "lax"}
+			auth := biz.NewAuthUsecase(&middlewareAuthRepoStub{
+				session: &biz.Session{UserID: uuid.New(), OrganizationID: company, ExpiresAt: time.Now().Add(time.Hour)}, principal: principal,
+			}, policy, nil, nil)
+			orders := biz.NewOrderUsecase(&anchorAwareOrderRepoStub{order: &biz.Order{
+				ID: orderID, OrganizationID: tc.target, BusinessType: biz.OrderBusinessSI,
+			}}, nil, nil, nil, nil)
+			ctx := transport.NewServerContext(t.Context(), &middlewareTransport{operation: orderv1.OperationOrderServiceDeleteOrder, cookie: "sid=valid"})
+			called := false
+			_, err := Authorization(auth, policy, orders, nil, nil)(func(ctx context.Context, _ any) (any, error) {
+				called = true
+				effective, err := biz.RequirePrincipal(ctx)
+				if err != nil || effective.Organization.ID != company {
+					t.Fatalf("删除必须保留会话公司: %v, %v", effective, err)
+				}
+				return nil, nil
+			})(ctx, &orderv1.DeleteOrderRequest{Id: tc.id})
+			if err != tc.wantErr || called != (tc.wantErr == nil) {
+				t.Fatalf("删除授权错误: %v, called=%v", err, called)
 			}
 		})
 	}

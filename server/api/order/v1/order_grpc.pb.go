@@ -31,6 +31,7 @@ const (
 	OrderService_ListSameBatchOrders_FullMethodName         = "/order.v1.OrderService/ListSameBatchOrders"
 	OrderService_CreateOrder_FullMethodName                 = "/order.v1.OrderService/CreateOrder"
 	OrderService_UpdateOrder_FullMethodName                 = "/order.v1.OrderService/UpdateOrder"
+	OrderService_DeleteOrder_FullMethodName                 = "/order.v1.OrderService/DeleteOrder"
 	OrderService_TransitionOrderStatus_FullMethodName       = "/order.v1.OrderService/TransitionOrderStatus"
 	OrderService_TransitionOrderTermination_FullMethodName  = "/order.v1.OrderService/TransitionOrderTermination"
 	OrderService_TransitionOrderClosure_FullMethodName      = "/order.v1.OrderService/TransitionOrderClosure"
@@ -54,6 +55,7 @@ type OrderServiceClient interface {
 	ListSameBatchOrders(ctx context.Context, in *ListSameBatchOrdersRequest, opts ...grpc.CallOption) (*ListSameBatchOrdersResponse, error)
 	CreateOrder(ctx context.Context, in *CreateOrderRequest, opts ...grpc.CallOption) (*CreateOrderResponse, error)
 	UpdateOrder(ctx context.Context, in *UpdateOrderRequest, opts ...grpc.CallOption) (*UpdateOrderResponse, error)
+	DeleteOrder(ctx context.Context, in *DeleteOrderRequest, opts ...grpc.CallOption) (*DeleteOrderResponse, error)
 	TransitionOrderStatus(ctx context.Context, in *TransitionOrderStatusRequest, opts ...grpc.CallOption) (*TransitionOrderStatusResponse, error)
 	TransitionOrderTermination(ctx context.Context, in *TransitionOrderTerminationRequest, opts ...grpc.CallOption) (*TransitionOrderTerminationResponse, error)
 	TransitionOrderClosure(ctx context.Context, in *TransitionOrderClosureRequest, opts ...grpc.CallOption) (*TransitionOrderClosureResponse, error)
@@ -187,6 +189,16 @@ func (c *orderServiceClient) UpdateOrder(ctx context.Context, in *UpdateOrderReq
 	return out, nil
 }
 
+func (c *orderServiceClient) DeleteOrder(ctx context.Context, in *DeleteOrderRequest, opts ...grpc.CallOption) (*DeleteOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteOrderResponse)
+	err := c.cc.Invoke(ctx, OrderService_DeleteOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *orderServiceClient) TransitionOrderStatus(ctx context.Context, in *TransitionOrderStatusRequest, opts ...grpc.CallOption) (*TransitionOrderStatusResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TransitionOrderStatusResponse)
@@ -235,6 +247,7 @@ type OrderServiceServer interface {
 	ListSameBatchOrders(context.Context, *ListSameBatchOrdersRequest) (*ListSameBatchOrdersResponse, error)
 	CreateOrder(context.Context, *CreateOrderRequest) (*CreateOrderResponse, error)
 	UpdateOrder(context.Context, *UpdateOrderRequest) (*UpdateOrderResponse, error)
+	DeleteOrder(context.Context, *DeleteOrderRequest) (*DeleteOrderResponse, error)
 	TransitionOrderStatus(context.Context, *TransitionOrderStatusRequest) (*TransitionOrderStatusResponse, error)
 	TransitionOrderTermination(context.Context, *TransitionOrderTerminationRequest) (*TransitionOrderTerminationResponse, error)
 	TransitionOrderClosure(context.Context, *TransitionOrderClosureRequest) (*TransitionOrderClosureResponse, error)
@@ -283,6 +296,9 @@ func (UnimplementedOrderServiceServer) CreateOrder(context.Context, *CreateOrder
 }
 func (UnimplementedOrderServiceServer) UpdateOrder(context.Context, *UpdateOrderRequest) (*UpdateOrderResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateOrder not implemented")
+}
+func (UnimplementedOrderServiceServer) DeleteOrder(context.Context, *DeleteOrderRequest) (*DeleteOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteOrder not implemented")
 }
 func (UnimplementedOrderServiceServer) TransitionOrderStatus(context.Context, *TransitionOrderStatusRequest) (*TransitionOrderStatusResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method TransitionOrderStatus not implemented")
@@ -530,6 +546,24 @@ func _OrderService_UpdateOrder_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrderService_DeleteOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrderServiceServer).DeleteOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrderService_DeleteOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrderServiceServer).DeleteOrder(ctx, req.(*DeleteOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OrderService_TransitionOrderStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(TransitionOrderStatusRequest)
 	if err := dec(in); err != nil {
@@ -638,6 +672,10 @@ var OrderService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateOrder",
 			Handler:    _OrderService_UpdateOrder_Handler,
+		},
+		{
+			MethodName: "DeleteOrder",
+			Handler:    _OrderService_DeleteOrder_Handler,
 		},
 		{
 			MethodName: "TransitionOrderStatus",

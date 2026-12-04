@@ -78,6 +78,11 @@ service OrderService {
     };
   }
 
+  rpc DeleteOrder(DeleteOrderRequest) returns (DeleteOrderResponse) {
+    option (access.v1.rule) = {mode: ACCESS_MODE_ORDER_PERMISSION order_operation: "delete" scope: DATA_SCOPE_ORGANIZATION};
+    option (google.api.http) = {post: "/api/v1/orders/{id}/delete" body: "*"};
+  }
+
   rpc TransitionOrderStatus(TransitionOrderStatusRequest) returns (TransitionOrderStatusResponse) {
     option (access.v1.rule) = {mode: ACCESS_MODE_ORDER_PERMISSION order_operation: "transition" scope: DATA_SCOPE_ORGANIZATION};
     option (google.api.http) = {
@@ -243,6 +248,7 @@ enum OrderAllowedAction {
   ORDER_ALLOWED_ACTION_CANCEL_TERMINATION = 5;
   ORDER_ALLOWED_ACTION_CLOSE = 6;
   ORDER_ALLOWED_ACTION_REOPEN = 7;
+  ORDER_ALLOWED_ACTION_DELETE = 8;
 }
 
 // Order 订单核心信息。
@@ -742,6 +748,19 @@ message TransitionOrderStatusRequest {
   uint64 expected_version = 2 [(google.api.field_behavior) = REQUIRED];
   OrderFlowStatus target_flow_status = 3 [(google.api.field_behavior) = REQUIRED];
   optional string reason = 4;
+}
+
+message DeleteOrderRequest {
+  string id = 1 [(google.api.field_behavior) = REQUIRED];
+  uint64 expected_version = 2 [(google.api.field_behavior) = REQUIRED];
+  string reason = 3 [(google.api.field_behavior) = REQUIRED];
+}
+
+message DeleteOrderResponse {
+  bool success = 1;
+  int32 code = 2;
+  string message = 3;
+  string trace_id = 4;
 }
 
 message TransitionOrderTerminationRequest {

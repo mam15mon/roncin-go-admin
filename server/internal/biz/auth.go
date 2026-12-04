@@ -887,8 +887,11 @@ func (p *Principal) OrderActions(order *Order) []OrderAllowedAction {
 	actions := make([]OrderAllowedAction, 0, len(order.AllowedActions))
 	for _, action := range order.AllowedActions {
 		operation := access.OrderTransition
-		if action == OrderActionEdit {
+		switch action {
+		case OrderActionEdit:
 			operation = access.OrderUpdate
+		case OrderActionDelete:
+			operation = access.OrderDelete
 		}
 		permission := access.OrderPermission(access.OrderBusinessType(order.BusinessType), operation)
 		if p.CanAccessOrganizationForPermission(permission, order.OrganizationID, true) {

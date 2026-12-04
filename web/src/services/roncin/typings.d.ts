@@ -1920,6 +1920,19 @@ declare namespace API {
     traceId?: string;
   };
 
+  type DeleteOrderRequest = {
+    id: string;
+    expectedVersion: string;
+    reason: string;
+  };
+
+  type DeleteOrderResponse = {
+    success?: boolean;
+    code?: number;
+    message?: string;
+    traceId?: string;
+  };
+
   type DeletePasskeyResponse = {
     success?: boolean;
     code?: number;
@@ -5892,6 +5905,10 @@ declare namespace API {
     referenceNo?: string;
     customerId?: string;
     excludeOrderId?: string;
+  };
+
+  type OrderServiceDeleteOrderParams = {
+    id: string;
   };
 
   type OrderServiceExportOrdersParams = {
