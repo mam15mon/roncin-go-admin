@@ -19,15 +19,15 @@
 [港口中文对照](../server/seeds/ports.zh-CN.md)和[船公司对照](../server/seeds/shipping-lines.zh-CN.md)。
 这些资料由显式命令同步，不代表后台实时更新或已实现定时作业。
 
-在仓库根目录写入公共资料：
+在仓库根目录执行下列命令。已完成迁移且只同步个别数据集时，由环境提供 `DATABASE_SOURCE`。
 
 ```bash
-# 根目录同步脚本均已带 -apply，会写数据库
-pnpm run sync:airports
-pnpm run sync:unlocode
+# 单独写入机场或海港
+go -C server run ./cmd/roncin-ctl seed sync -only airports -apply
+go -C server run ./cmd/roncin-ctl seed sync -only ports -apply
 
-# 或一次同步船代、船公司、海港、航司、机场和行政区划
-pnpm run sync:all
+# 日常发版执行严格迁移并同步六类行业数据
+pnpm run ctl:release
 ```
 
 CLI 默认预览与校验内嵌快照，可传 `-seeds-dir` 使用外部目录。写入需提供 `DATABASE_SOURCE` 并追加 `-apply`。
@@ -40,7 +40,7 @@ go -C server run ./cmd/roncin-ctl seed sync -only airports,ports
 go -C server run ./cmd/roncin-ctl seed sync -only airports \
   -source /path/to/airports.csv -chinese-source /path/to/airports.zh-CN.csv -release 2026-11-16
 
-pnpm run sync:status
+pnpm run ctl:status
 ```
 
 ## 同步一致性
@@ -79,10 +79,10 @@ CLI 参数为 `-apply`、`-source`、`-chinese-source`、`-release`：
   名称类别和来源；任一缺失、重复或不匹配均失败。`source_hash` 包含 ZIP 与中文 CSV 的摘要。
 - 预览模式完整校验源文件，写入模式还会校验数据库冲突。
 
-换用其他版本的写入示例（参数直接附在脚本名后，不额外插入 `--`）：
+数据库迁移完成后，提供 `DATABASE_SOURCE`，执行以下命令写入其他版本：
 
 ```bash
-pnpm run sync:unlocode -source /path/to/release.zip \
+go -C server run ./cmd/roncin-ctl seed sync -only ports -apply -source /path/to/release.zip \
   -chinese-source /path/to/ports.zh-CN.csv -release 2025-2
 ```
 

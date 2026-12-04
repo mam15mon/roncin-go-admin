@@ -119,8 +119,8 @@ GOOS=linux GOARCH=arm64 make -C server build
 | --- | --- | --- |
 | 启动开发服务 | `pnpm dev` | 检查 PostgreSQL 并执行 `migrate:dev`，随后启动前后端。管理员、行业数据和演示数据由各自命令初始化。 |
 | 开发库迁移 | `pnpm run migrate:dev` | 读取 `server/migrations/` 并允许重录已应用迁移的校验和。 |
-| 同步六类行业数据 | `pnpm run sync:all` | 读取内嵌归档并写库，须先完成迁移。 |
-| 查看六类行业数据 | `pnpm run sync:status` | 只读检查行业主数据，等价于 `seed status`。 |
+| 开发库发版 | `pnpm run ctl:release` | 先执行严格迁移，再从内嵌归档同步六类行业数据。 |
+| 开发库体检 | `pnpm run ctl:status` | 只读检查迁移、管理入口及六类行业数据。 |
 | 注入演示数据 | `pnpm run sync:dev` | 先完成管理员初始化，再幂等写入开发样例。 |
 
 **严禁在生产环境执行 `pnpm run sync:dev`。**
@@ -149,8 +149,8 @@ GOOS=linux GOARCH=arm64 make -C server build
 
 ```bash
 go -C server run ./cmd/roncin-ctl seed sync -seeds-dir seeds -only ports,airports,airlines,shipping-lines,shipping-agents
-pnpm run sync:all
-pnpm run sync:status
+pnpm run ctl:release
+pnpm run ctl:status
 ```
 
 提交归档及相关源文件，再执行 `pnpm run build`。常规上线用新二进制运行 `./roncin-ctl release`。四类双文件数据集的内容哈希同时覆盖底表与中文 CSV，单独更新中文 CSV 也会触发比对。
@@ -165,7 +165,9 @@ go -C server run ./cmd/roncin-ctl seed sync -only regions -seeds-dir seeds
 git diff -- server/seeds/china-regions.json
 ```
 
-核对分级条数、变更内容和来源后，执行下列命令提交快照。需要先在开发库验证时，运行 `pnpm run sync:regions`。随后重新构建并随正常发版离线同步。 [快照格式](../server/seeds/china-regions.md)
+核对分级条数、变更内容和来源后，执行下列命令提交快照。需要先在已迁移的开发库验证时，
+由环境提供该库的 `DATABASE_SOURCE`，运行 `go -C server run ./cmd/roncin-ctl seed sync -only regions -apply`。
+随后重新构建并随正常发版离线同步。 [快照格式](../server/seeds/china-regions.md)
 
 ```bash
 git commit --only -m 'chore(seeds): 更新中国行政区划快照' -- server/seeds/china-regions.json

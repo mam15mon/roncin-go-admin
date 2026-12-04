@@ -81,8 +81,8 @@ OpenFlights 中既有历史航司、虚拟航司，也有铁路、分销服务�
 # 仓库根目录：读取固定归档，完整离线校验，不写库
 go -C server run ./cmd/roncin-ctl seed sync -only airlines
 
-# 配置 DATABASE_SOURCE 后显式写入，根脚本本身包含 -apply
-pnpm run sync:airlines
+# 配置 DATABASE_SOURCE 后显式写入
+go -C server run ./cmd/roncin-ctl seed sync -only airlines -apply
 
 # 自定义版本须同时提供其完整中文对照；先预览，再显式 -apply
 go -C server run ./cmd/roncin-ctl seed sync -only airlines -source /path/to/airlines.dat -chinese-source /path/to/airlines.zh-CN.csv

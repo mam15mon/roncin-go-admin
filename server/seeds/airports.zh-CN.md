@@ -111,8 +111,8 @@ OurAirports 2026-10-27 快照，原缓存文件名为
 # 仓库根目录：离线核对商业筛选结果与中文集合，不写库
 go -C server run ./cmd/roncin-ctl seed sync -only airports
 
-# 配置 DATABASE_SOURCE 后显式写入；根命令包含 -apply
-pnpm run sync:airports
+# 配置 DATABASE_SOURCE 后显式写入
+go -C server run ./cmd/roncin-ctl seed sync -only airports -apply
 
 # 自定义配套快照：先预览，确认后加 -apply
 go -C server run ./cmd/roncin-ctl seed sync -only airports -source /path/to/airports.csv -chinese-source /path/to/airports.zh-CN.csv -release 2026-11-16

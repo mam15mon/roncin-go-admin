@@ -98,8 +98,8 @@ pnpm run ctl:init
 初始管理员、用户名冲突或系统资格失效时拒绝。首次创建密码至少 12 位，重复补齐无需
 再次提供密码。具体规则见[管理员初始化](../.trellis/spec/server/backend/company-admin-provisioning.md)。
 
-仅执行迁移可用 `pnpm run migrate:server`。已完成迁移的本地库可用 `pnpm run sync:all`
-单独同步行业资料。开发演示数据在完成管理员初始化后通过 `pnpm run sync:dev` 导入。
+仅执行迁移可用 `pnpm run migrate:server`。日常发版可用 `pnpm run ctl:release` 执行严格迁移并同步行业资料。
+开发演示数据在完成管理员初始化后通过 `pnpm run sync:dev` 导入。
 
 ## 启动服务
 
@@ -126,22 +126,24 @@ curl http://127.0.0.1:8000/health/ready
 
 ## 行业主数据同步
 
-`roncin-ctl seed` 默认从内嵌快照同步船代、船公司、海港、航司、机场和行政区划到全局目录，
-系统工作台负责维护，各公司按权限消费。
+`roncin-ctl seed` 默认读取内嵌的船代、船公司、海港、航司、机场和行政区划快照。
+这些数据同步到全局目录，系统工作台负责维护，各公司按权限消费。
+已完成迁移且只需写入行业数据时，由环境提供 `DATABASE_SOURCE`，执行
+`go -C server run ./cmd/roncin-ctl seed sync -apply`。
 
 ```bash
 # 离线预览，完成六项底表及中文对照校验
 go -C server run ./cmd/roncin-ctl seed sync
 
-# 正式迁移完成后写库，然后查询同步状态
-pnpm run sync:all
-pnpm run sync:status
+# 执行严格迁移并同步六类行业数据，然后查看体检结果
+pnpm run ctl:release
+pnpm run ctl:status
 
-# 单独写入机场及配套中文表
-pnpm run sync:airports
+# 使用 .env.local 中的 DATABASE_SOURCE 单独写入机场及配套中文表
+node --env-file-if-exists=.env.local scripts/run-with-env.mjs go -C server run ./cmd/roncin-ctl seed sync -only airports -apply
 
 # 单独写入海港及配套中文表
-pnpm run sync:unlocode
+node --env-file-if-exists=.env.local scripts/run-with-env.mjs go -C server run ./cmd/roncin-ctl seed sync -only ports -apply
 ```
 
 写入在事务内校验同码来源，同来源本版缺失的目录记录停用，`dev-seed` 记录可被官方来源

@@ -87,8 +87,8 @@ UN/LOCODE 2025-1 提供 17,524 个有效海港身份，海港的功能字符串�
 # 仓库根目录：离线完整校验，不写库
 go -C server run ./cmd/roncin-ctl seed sync -only ports
 
-# 配置 DATABASE_SOURCE 后显式写入；根命令本身包含 -apply
-pnpm run sync:unlocode
+# 配置 DATABASE_SOURCE 后显式写入
+go -C server run ./cmd/roncin-ctl seed sync -only ports -apply
 
 # 自定义配套版本：先预览，确认后加 -apply
 go -C server run ./cmd/roncin-ctl seed sync -only ports -source /path/to/loc252csv.zip -chinese-source /path/to/ports.zh-CN.csv -release 2025-2

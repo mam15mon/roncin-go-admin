@@ -19,11 +19,12 @@
 
 ## 离线同步
 
-数据库迁移完成后运行以下任一命令，将内嵌快照同步到数据库。二进制可以在任意目录执行，`pnpm` 脚本从仓库根目录执行。
+数据库迁移完成后，由环境提供 `DATABASE_SOURCE`，运行以下任一命令同步内嵌快照。
+二进制可以在任意目录执行，`go run` 命令从仓库根目录执行。
 
 ```bash
 ./roncin-ctl seed sync -only regions -apply
-pnpm run sync:regions
+go -C server run ./cmd/roncin-ctl seed sync -only regions -apply
 ```
 
 ## 联网刷新

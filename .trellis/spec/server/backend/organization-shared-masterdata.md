@@ -42,7 +42,9 @@
 海运订单的 `shipping_agent_id` 引用全局 `master_data_items.kind='shipping_agent'`。系统管理工作台统一维护，各公司共享读取；订舱代理和国外代理仍是公司经营档案。
 
 ### 2. 命令、接口与存储签名
-- 先执行正式迁移，再运行 `pnpm run sync:shipping-agents`，或由 `pnpm run sync:all` 调用。命令读取 `server/seeds/shipping-agents.hgj.20261027.json`，使用环境变量 `DATABASE_SOURCE` 连接数据库。
+- 日常执行 `pnpm run ctl:release`，在正式迁移后同步船代等六类目录。已迁移的库可通过
+  `go -C server run ./cmd/roncin-ctl seed sync -only shipping-agents -apply` 单独补齐船代。
+  默认读取内嵌的 `server/seeds/shipping-agents.hgj.20261027.json` 快照，由环境提供 `DATABASE_SOURCE`。
 - `GET /api/v1/master-data/items/all`：必填 `kind=MASTER_DATA_KIND_SHIPPING_AGENT`，`enabled` 可选；返回完整目录，不接收分页参数，维护读取权限为 `system.master_data.item.read`。
 - `GET /api/v1/master-data/options/search`：以同一 kind 和 keyword 查询启用船代；`page >= 1` 且 `1 <= pageSize <= 200`。
 - 订单 API 沿用 `shipping_agent_id` UUID 与 `shipping_agent_name` 展示字段；正式迁移为 `master_data_items_kind_check` 增加 `shipping_agent`，Ent Schema 同步声明约束。
@@ -73,15 +75,15 @@
 ## 港口全量中文种子契约
 
 ### 1. 范围与触发
-`sync-unlocode` 装配官方海港身份与仓库中文对照，升级 ZIP、修改中文名或调整同步逻辑时同时遵守本节。中文译名不是 UNECE 官方字段，不得更改五字码或合并港区来迁就中文来源。
+`roncin-ctl seed sync -only ports` 装配官方海港身份与仓库中文对照，升级 ZIP、修改中文名或调整同步逻辑时同时遵守本节。中文译名不是 UNECE 官方字段，不得更改五字码或合并港区来迁就中文来源。
 
 ### 2. 命令与签名
-`go -C server run ./cmd/sync-unlocode [-source ZIP] [-release VERSION] [-chinese-source CSV] [-apply]`。
+`go -C server run ./cmd/roncin-ctl seed sync -only ports [-source ZIP] [-release VERSION] [-chinese-source CSV] [-apply]`。
 `data.PortSyncRecord.NameZH` 随英文名经 `IndustryReferenceSyncStore.ApplyPorts` 的统一事务写入；更新既有记录保留 ID，新增与更新都调用 Ent 的中文检索 Hook。
 
 ### 3. 输入、环境与输出
 中文表默认取 ZIP 同目录的 `ports.zh-CN.csv`，UTF-8 表头严格为 `un_locode,name_en,name_zh,name_kind,source_ref`。代码集合及 `name_en` 必须与当前解析海港逐字一致；`name_kind` 只能为 `existing` 或 `translated`，来源必填。中文必须包含汉字，非空、无首尾空格、最长 200 字且不是占位值。无通用名的编制译名显式标记为 `translated`。
-默认只预览；无 `DATABASE_SOURCE` 时可以完整离线验源，明确提示未检查数据库冲突；有连接时先做数据库冲突检查，`-apply` 必须提供连接。摘要打印中文覆盖、两类数量、ZIP 与中文表 SHA-256。持久化 `source_hash` 是 `SHA256("unlocode-zh-v1\n" + ZIP摘要 + "\n" + CSV摘要 + "\n")`，任一文件变化都改变指纹。
+默认离线预览并校验源文件。使用 `-apply` 时须提供 `DATABASE_SOURCE`，由存储层检查数据库冲突。摘要打印中文覆盖、两类数量、ZIP 与中文表 SHA-256。持久化 `source_hash` 是 `SHA256("unlocode-zh-v1\n" + ZIP摘要 + "\n" + CSV摘要 + "\n")`，任一文件变化都改变指纹。
 
 ### 4. 校验与错误矩阵
 缺行、多行、重复码、英文身份不符、非法类别、无效中文或来源为空均在打开数据库前失败；不得静默跳过或在线补译。其他来源占用同码时显式拒绝；写入失败整批回滚。基础英文和中文都应显式 Set，避免保留旧的非空检索键。
@@ -92,7 +94,7 @@
 失败：新增或改名后的官方地点没有配套中文行，立即报错并修订 CSV，再重新预览。
 
 ### 6. 必需验证
-`cmd/sync-unlocode` 测试包含真实配套文件全量覆盖、严格失败矩阵、双源指纹及无连接预览。`TestPortChineseSyncPostgres` 通过独立 PostgreSQL 与正式迁移验证首次新增、旧行补名、旧非空检索键刷新、代码/英文/中文/全拼/首字母查询、ID及订单引用稳定、幂等、来源冲突和中途失败回滚；不得把 SKIP 当作通过。
+`cmd/roncin-ctl/internal/seed` 的海港测试包含真实配套文件全量覆盖、严格失败矩阵、双源指纹及无连接预览。`TestPortChineseSyncPostgres` 通过独立 PostgreSQL 与正式迁移验证首次新增、旧行补名、旧非空检索键刷新、代码/英文/中文/全拼/首字母查询、ID及订单引用稳定、幂等、来源冲突和中途失败回滚；不得把 SKIP 当作通过。
 
 ### 7. 错误与正确做法
 错误：把英文复制到中文列、按旧行业码盲目套用名字，或在同步时调用翻译服务补缺行。
@@ -101,12 +103,14 @@
 ## 航空公司与机场全量中文种子
 
 ### 1. 范围与触发
-维护 `sync-airlines`、`sync-airports` 或其中文数据时适用。归档解析口径为 988 家航司、
+维护 `roncin-ctl seed sync` 的航司、机场数据集或其中文数据时适用。归档解析口径为 988 家航司、
 9,053 个有效 IATA 机场；此数量描述仓库快照，不表示全球实际运营实体的实时总数。
 
 ### 2. 入口与配套文件
-`pnpm run sync:airlines` 与 `pnpm run sync:airports` 默认读取 `server/seeds/` 中的
-英文底表及同名 `*.zh-CN.csv`。自定义底表时通过 `-source`、`-chinese-source` 配套升级。
+日常用 `pnpm run ctl:release` 同步航司与机场，单独同步使用
+`go -C server run ./cmd/roncin-ctl seed sync -only airlines -apply` 或
+`go -C server run ./cmd/roncin-ctl seed sync -only airports -apply`，由环境提供 `DATABASE_SOURCE`。
+默认读取内嵌的英文底表及同名 `*.zh-CN.csv`。自定义底表时通过 `-source`、`-chinese-source` 配套升级。
 `AirportSyncRecord.NameZH` 为静态对照装配后的机场中文名，`ApplyAirports` 的新建及
 同来源更新都显式写入它；航司沿用 `AirlineSyncRecord.NameZH` 写入。
 

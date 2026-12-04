@@ -300,9 +300,9 @@ pnpm run dev:web
 pnpm run dev:server
 pnpm run dev:permit
 pnpm run ctl:init
+pnpm run ctl:release
+pnpm run ctl:status
 pnpm run migrate:dev
-pnpm run sync:all
-pnpm run sync:shipping-agents
 pnpm run sync:dev
 pnpm run generate:web-client
 pnpm run generate:permission-keys
@@ -384,10 +384,11 @@ pnpm --dir web biome:lint
   同步 `permissions` 表，并为 `administrator` 角色补挂缺失权限。源码环境单独执行迁移可用
   `pnpm run migrate:server`。新增权限码随正常迁移落库，`pnpm run dev:permit` 仅供开发期手工同步。
 - 六类行业主数据（船代、船公司、海港、航司、机场、中国省市区行政区划）的快照归档于
-  `server/seeds/`。生产初始化和日常发版由 `roncin-ctl` 同步；本地开发完成迁移后，
-  可用 `pnpm run sync:all` 单独同步行业数据。
-- 本地可用 `pnpm run sync:shipping-agents` 单独同步船代。重复同步只补缺失项，
-  不覆盖管理员修改，不自动停用已有船代。
+  `server/seeds/`。首次初始化和日常发版由 `roncin-ctl` 同步，本地对应
+  `pnpm run ctl:init` 和 `pnpm run ctl:release`。已完成迁移且只需同步行业数据时，
+  由环境提供 `DATABASE_SOURCE`，执行 `go -C server run ./cmd/roncin-ctl seed sync -apply`。
+- 本地单独同步船代可执行 `go -C server run ./cmd/roncin-ctl seed sync -only shipping-agents -apply`。
+  重复同步只补缺失项，不覆盖管理员修改，不自动停用已有船代。
 - 本地开发业务测试数据（测试员工、客商档案及结算账户/联系人、海运出口全生命周期订单、
   费用明细、财务账单、收款核销流水、提成方案与规则等）执行 `pnpm run sync:dev`
   一键幂等注入，支持重复执行维护。

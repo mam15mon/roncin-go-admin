@@ -7,6 +7,7 @@
 - 映射：`name=value`、`name_en=enValue`、`sort_order=order`；英文原值为中文时忠实保留。
   `code=HGJ-<id>` 是内部导入标识，不是行业标准编码；本系统独立生成 UUID。
   `source=HGJ_SHIPPING_AGENTS_20261027`。源记录保留在此文件供溯源。
-- 使用：正式迁移后执行 `pnpm run sync:shipping-agents`，或通过 `pnpm run sync:all` 同步。
+- 使用：日常随 `pnpm run ctl:release` 同步。已完成正式迁移且只需补齐船代时，由环境提供
+  `DATABASE_SOURCE`，从仓库根目录运行 `go -C server run ./cmd/roncin-ctl seed sync -only shipping-agents -apply`。
   所有解析与写入均离线完成，无第三方登录、网络请求或定时抓取。
 - 幂等规则：按船代类型和固定导入码只补缺，已有 ID、名称、英文、排序、来源和启用状态均保留。

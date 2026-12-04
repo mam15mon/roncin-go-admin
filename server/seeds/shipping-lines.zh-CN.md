@@ -63,11 +63,11 @@ pnpm run migrate:server
 # 完整离线校验，不要求数据库连接
 go -C server run ./cmd/roncin-ctl seed sync -only shipping-lines
 
-# 新环境导入或已有同来源记录补中文，同时刷新全拼、首字母检索键
-pnpm run sync:shipping-lines
+# 配置 DATABASE_SOURCE 后单独导入船公司或补齐中文，同时刷新检索键
+go -C server run ./cmd/roncin-ctl seed sync -only shipping-lines -apply
 
-# 统一主数据同步已包含上面的船公司命令
-pnpm run sync:all
+# 日常发版执行严格迁移并同步六类行业数据
+pnpm run ctl:release
 
 # 自定义底表必须同时提供与之匹配的完整中文表；预览后加 -apply 写库
 go -C server run ./cmd/roncin-ctl seed sync -only shipping-lines -source /path/to/liners.xlsx -chinese-source /path/to/shipping-lines.zh-CN.csv
