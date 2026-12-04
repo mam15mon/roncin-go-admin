@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-const airportFixture = "iata_code,gps_code,name,municipality,iso_country,type\nPVG,ZSPD,Shanghai Pudong International Airport,Shanghai,CN,large_airport\n"
+const airportFixture = "iata_code,gps_code,name,municipality,iso_country,type,scheduled_service\nPVG,ZSPD,Shanghai Pudong International Airport,Shanghai,CN,large_airport,yes\n"
 
 func airportChineseFixture(t *testing.T, records ...[]string) []byte {
 	t.Helper()
@@ -27,7 +27,7 @@ func validChineseRecord() []string {
 	return []string{"PVG", "ZSPD", "CN", "Shanghai Pudong International Airport", "Shanghai", "上海浦东国际机场", "existing", "https://www.wikidata.org/wiki/Q36420"}
 }
 
-func TestAttachChineseNamesAndFingerprint(t *testing.T) {
+func TestAttachAirportChineseNamesAndFingerprint(t *testing.T) {
 	t.Parallel()
 	raw := []byte(airportFixture)
 	rows, summary, err := parseAirports(raw)
@@ -66,7 +66,7 @@ func TestAttachChineseNamesAndFingerprint(t *testing.T) {
 	}
 }
 
-func TestAttachChineseNamesRejectsMismatches(t *testing.T) {
+func TestAttachAirportChineseNamesRejectsMismatches(t *testing.T) {
 	t.Parallel()
 	for _, test := range []struct {
 		name string
@@ -152,11 +152,14 @@ func TestAirportSeedChineseCoverage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 9053 || summary.ChineseNames != len(rows) || summary.ExistingNames == 0 || summary.TranslatedNames == 0 {
-		t.Fatalf("机场中文必须覆盖归档全部 IATA 集合: %+v", summary)
+	if len(rows) != 3320 || summary.ValidRows != len(rows) || summary.SkippedNonCommercial != 5733 || summary.ChineseNames != len(rows) || summary.ExistingNames == 0 || summary.TranslatedNames == 0 {
+		t.Fatalf("机场中文必须覆盖归档商业机场集合: %+v", summary)
 	}
-	want := map[string]string{"PVG": "上海浦东国际机场", "PEK": "北京首都国际机场", "PKX": "北京大兴国际机场", "CAN": "广州白云国际机场", "LAX": "洛杉矶国际机场", "JFK": "约翰·肯尼迪国际机场", "LHR": "伦敦希思罗机场", "NRT": "成田国际机场", "HND": "东京羽田机场", "ICN": "仁川国际机场", "ZGN": "中山客运港"}
+	want := map[string]string{"PVG": "上海浦东国际机场", "PEK": "北京首都国际机场", "PKX": "北京大兴国际机场", "CAN": "广州白云国际机场", "LAX": "洛杉矶国际机场", "JFK": "约翰·肯尼迪国际机场", "LHR": "伦敦希思罗机场", "NRT": "成田国际机场", "HND": "东京羽田机场", "ICN": "仁川国际机场"}
 	for _, row := range rows {
+		if row.NameZH == "" || !row.Enabled || row.IATACode == "ZGN" {
+			t.Errorf("商业机场必须有中文名、保持启用且排除中山客运港: %+v", row)
+		}
 		if name, ok := want[row.IATACode]; ok {
 			if row.NameZH != name {
 				t.Errorf("%s 中文名称=%q，期望 %q", row.IATACode, row.NameZH, name)

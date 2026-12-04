@@ -11,7 +11,7 @@ var airportChineseColumns = []string{"iata_code", "icao_code", "country_code", "
 
 func attachAirportChineseNames(rows []data.AirportSyncRecord, raw, sourceRaw []byte, summary *airportParseSummary) ([]data.AirportSyncRecord, error) {
 	result, coverage, err := joinChineseNames(rows, raw, chineseRules[data.AirportSyncRecord]{
-		label: "机场中文 CSV", datasetName: "机场集合", missingPrefix: "机场 ", codeFormat: "IATA",
+		label: "机场中文 CSV", datasetName: "商业机场集合", missingPrefix: "机场 ", codeFormat: "IATA",
 		columns: airportChineseColumns, codePattern: airportIATAPattern,
 		code:      func(row data.AirportSyncRecord) string { return row.IATACode },
 		nameEN:    func(row data.AirportSyncRecord) string { return row.NameEN },

@@ -26,21 +26,22 @@ var (
 )
 
 type unlocodeParseSummary struct {
-	RawRows         int
-	ValidPorts      int
-	NonPorts        int
-	CountryHeaders  int
-	Aliases         int
-	Superseded      int
-	InvalidRows     int
-	Withdrawn       int
-	SourceHash      string
-	ZIPHash         string
-	ChineseHash     string
-	ChineseNames    int
-	ExistingNames   int
-	TranslatedNames int
-	FatalProblems   []string
+	RawRows               int
+	ValidPorts            int
+	FilteredNonCommercial int
+	NonPorts              int
+	CountryHeaders        int
+	Aliases               int
+	Superseded            int
+	InvalidRows           int
+	Withdrawn             int
+	SourceHash            string
+	ZIPHash               string
+	ChineseHash           string
+	ChineseNames          int
+	ExistingNames         int
+	TranslatedNames       int
+	FatalProblems         []string
 }
 
 func readCodeListFiles(raw []byte) (map[string][]byte, string, error) {
@@ -96,6 +97,7 @@ func readZipEntry(entry *zip.File) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(reader, 64<<20))
 }
 
+// parseUNLocode 完整解析官方海港身份，商业白名单在装配中文名时应用。
 func parseUNLocode(files map[string][]byte, zipRaw []byte) ([]data.PortSyncRecord, unlocodeParseSummary, error) {
 	summary := unlocodeParseSummary{ZIPHash: sourceFingerprint(zipRaw)}
 	type locationRow struct {

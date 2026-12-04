@@ -1,32 +1,93 @@
 package seed
 
 import (
+	"bytes"
+	"encoding/csv"
+	"errors"
+	"fmt"
+	"io"
+	"slices"
+	"sort"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/roncin/roncin-go-admin/server/internal/data"
 )
 
 var portChineseColumns = []string{"un_locode", "name_en", "name_zh", "name_kind", "source_ref"}
 
+// attachPortChineseNames 以中文 CSV 为商业港口白名单，并用 UN/LOCODE 底表校验身份。
 func attachPortChineseNames(rows []data.PortSyncRecord, raw, sourceRaw []byte, summary *unlocodeParseSummary) ([]data.PortSyncRecord, error) {
-	result, coverage, err := joinChineseNames(rows, raw, chineseRules[data.PortSyncRecord]{
-		label: "中文 CSV", datasetName: "海港集合", missingPrefix: "海港 ", codeFormat: "UN/LOCODE",
-		columns: portChineseColumns, codePattern: unlocodePattern,
-		code:      func(row data.PortSyncRecord) string { return row.UNLocode },
-		nameEN:    func(row data.PortSyncRecord) string { return row.NameEN },
-		validName: validChinesePortName,
-		matchIdentity: func(fields []string, row data.PortSyncRecord) error {
-			return compareEnglishName(fields[1], row.NameEN)
-		},
-		setName: func(row *data.PortSyncRecord, name string) { row.NameZH = name },
-	})
-	if err != nil {
-		return nil, err
+	if !utf8.Valid(raw) {
+		return nil, errors.New("商业港口白名单必须使用 UTF-8 编码")
 	}
+	reader := csv.NewReader(bytes.NewReader(raw))
+	reader.FieldsPerRecord = len(portChineseColumns)
+	header, err := reader.Read()
+	if err != nil {
+		return nil, fmt.Errorf("读取商业港口白名单表头: %w", err)
+	}
+	if !slices.Equal(header, portChineseColumns) {
+		return nil, fmt.Errorf("商业港口白名单表头必须为 %s", strings.Join(portChineseColumns, ","))
+	}
+	byCode := make(map[string]data.PortSyncRecord, len(rows))
+	for _, row := range rows {
+		byCode[row.UNLocode] = row
+	}
+	var result []data.PortSyncRecord
+	seen := make(map[string]bool)
+	var existing, translated int
+	for {
+		fields, err := reader.Read()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return nil, fmt.Errorf("读取商业港口白名单失败: %w", err)
+		}
+		line, _ := reader.FieldPos(0)
+		code, nameEN, nameZH, kind, source := fields[0], fields[1], fields[2], fields[3], fields[4]
+		if !unlocodePattern.MatchString(code) {
+			return nil, fmt.Errorf("商业港口白名单第 %d 行代码 %q 不符合 UN/LOCODE 格式", line, code)
+		}
+		row, found := byCode[code]
+		if !found {
+			return nil, fmt.Errorf("商业港口白名单第 %d 行代码 %s 不属于当前海港集合", line, code)
+		}
+		if seen[code] {
+			return nil, fmt.Errorf("商业港口白名单第 %d 行代码 %s 重复", line, code)
+		}
+		if err := compareEnglishName(nameEN, row.NameEN); err != nil {
+			return nil, fmt.Errorf("商业港口白名单第 %d 行代码 %s %w", line, code, err)
+		}
+		if !validChinesePortName(nameZH, code) {
+			return nil, fmt.Errorf("商业港口白名单第 %d 行代码 %s 中文名无效", line, code)
+		}
+		if strings.TrimSpace(source) == "" {
+			return nil, fmt.Errorf("商业港口白名单第 %d 行代码 %s 来源说明为空", line, code)
+		}
+		switch kind {
+		case "existing":
+			existing++
+		case "translated":
+			translated++
+		default:
+			return nil, fmt.Errorf("商业港口白名单第 %d 行代码 %s 名称类别 %q 非法，仅允许 existing/translated", line, code, kind)
+		}
+		seen[code] = true
+		row.NameZH = nameZH
+		result = append(result, row)
+	}
+	if len(result) == 0 {
+		return nil, errors.New("商业港口白名单没有港口记录")
+	}
+	sort.Slice(result, func(i, j int) bool { return result[i].UNLocode < result[j].UNLocode })
+	summary.FilteredNonCommercial = len(rows) - len(result)
+	summary.ValidPorts = len(result)
 	summary.ZIPHash = sourceFingerprint(sourceRaw)
 	summary.ChineseHash = sourceFingerprint(raw)
 	summary.SourceHash = combinedFingerprint("unlocode-zh-v1", summary.ZIPHash, summary.ChineseHash)
-	summary.ChineseNames, summary.ExistingNames, summary.TranslatedNames = coverage.total, coverage.existing, coverage.translated
+	summary.ChineseNames, summary.ExistingNames, summary.TranslatedNames = len(result), existing, translated
 	return result, nil
 }
 

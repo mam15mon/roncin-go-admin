@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestParseUNLocodeFiltersPorts(t *testing.T) {
+func TestParseUNLocodeKeepsAllOfficialPortsBeforeWhitelist(t *testing.T) {
 	t.Parallel()
 	files := map[string][]byte{
 		partNames[0]: []byte(strings.Join([]string{
@@ -24,11 +24,14 @@ func TestParseUNLocodeFiltersPorts(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parseUNLocode() error = %v", err)
 	}
-	if len(rows) != 3 || summary.NonPorts != 1 || summary.CountryHeaders != 1 || summary.Aliases != 1 || summary.Withdrawn != 1 {
+	if len(rows) != 3 || summary.ValidPorts != 3 || summary.FilteredNonCommercial != 0 || summary.NonPorts != 1 || summary.CountryHeaders != 1 || summary.Aliases != 1 || summary.Withdrawn != 1 {
 		t.Fatalf("unexpected summary: rows=%d summary=%+v", len(rows), summary)
 	}
 	if strings.Join(rows[0].TransportModes, ",") != "SEA,RAIL,ROAD" {
 		t.Fatalf("transport modes = %v", rows[0].TransportModes)
+	}
+	if rows[1].UNLocode != "GBOLD" || rows[1].Enabled || rows[2].UNLocode != "USLAX" || !rows[2].Enabled {
+		t.Fatalf("权威底表须保留单功能及已撤销的官方海港身份: %+v", rows)
 	}
 }
 
