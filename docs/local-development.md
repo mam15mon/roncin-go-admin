@@ -86,24 +86,20 @@ node --env-file-if-exists=.env.local scripts/run-with-env.mjs \
 
 ## 首次初始化
 
-先显式执行版本化数据库迁移，再初始化管理员：
+在仓库根目录用 `.env.local` 中的 `DATABASE_SOURCE` 初始化本地库。`ctl:init` 会执行正式
+迁移、初始化管理员并同步六类行业数据。需要一并补齐北京和成都默认分公司时，追加 `-with-branches`。
 
 ```bash
-pnpm run migrate:server
+pnpm run ctl:init
 ```
 
-```bash
-pnpm run bootstrap:admin
-```
-
-迁移命令使用 `.env.local` 中的 `DATABASE_SOURCE`。首次初始化要求账号表为空，
-创建唯一初始管理员；重复执行定位同一管理员，只补齐系统工作台及实际启用公司的成员和
-管理员绑定，不修改密码、不覆盖其他账号、不重新启用已停用资格。账号表非空但无唯一
+首次初始化要求账号表为空，创建唯一初始管理员。重复执行定位同一管理员，只补齐系统工作台及
+实际启用公司的成员和管理员绑定，不修改密码、不覆盖其他账号、不重新启用已停用资格。账号表非空但无唯一
 初始管理员、用户名冲突或系统资格失效时拒绝。首次创建密码至少 12 位，重复补齐无需
 再次提供密码。具体规则见[管理员初始化](../.trellis/spec/server/backend/company-admin-provisioning.md)。
 
-随后可执行 `pnpm run sync:all` 导入公共资料。开发演示数据仅在开发库执行
-`pnpm run sync:dev`，且须先完成管理员初始化。
+仅执行迁移可用 `pnpm run migrate:server`。已完成迁移的本地库可用 `pnpm run sync:all`
+单独同步行业资料。开发演示数据在完成管理员初始化后通过 `pnpm run sync:dev` 导入。
 
 ## 启动服务
 

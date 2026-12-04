@@ -30,7 +30,7 @@ DB: users.dingtalk_mobile_normalized、password_reset_challenges
 ### 运行环境与正式迁移
 
 - 使用本功能前，当前数据库必须已应用 `20261019100000_mobile_login_password_reset.sql`，包括 `users.dingtalk_mobile_normalized`、`password_reset_challenges` 及其索引/CHECK。隔离测试库迁移成功不能证明正在服务的开发库已迁移。
-- 长期运行的 `pnpm dev` 只在启动阶段执行迁移；`server/.air.toml` 即使监听 `.sql`，后续热更新也只重编译 Go。新增迁移落地后，在当前开发环境执行 `pnpm run migrate:dev`（或重启 `pnpm dev`）；生产使用独立的 `roncin-migrate` 严格迁移，禁止业务入口自动建表或缺表回退。
+- 长期运行的 `pnpm dev` 只在启动阶段执行迁移。`server/.air.toml` 即使监听 `.sql`，后续热更新也只重编译 Go。新增迁移落地后，在当前开发环境执行 `pnpm run migrate:dev` 或重启 `pnpm dev`。生产通过 `roncin-ctl init` 或 `release` 严格迁移，禁止业务入口自动建表或缺表回退。
 - 验收应只读核对当前库的 `schema_migrations.version`、目标表/列，并保留身份、密码和组织授权。未知号码接口烟测必须先确认该号码没有任何本地账号或手机号匹配，避免向真实员工发送验证码。
 
 ### 身份与资料

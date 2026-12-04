@@ -21,7 +21,7 @@
 - `pnpm run generate:permission-keys` 从清单生成
   `web/src/permissions.generated.ts`；`web/src/access.ts` 的权限键名与之
   编译期对齐，清单改名后不重新生成会直接 tsc 失败。
-- 权限目录（`permissions` 表）随 `cmd/migrate` 迁移流程幂等同步，并为
+- 权限目录（`permissions` 表）随 `roncin-ctl init`、`release` 和 `migrate` 的迁移流程幂等同步，并为
   `administrator` 角色补挂缺失权限；开发期脚本 `dev:permit` 仅作手工兜底。
 
 ## 理由

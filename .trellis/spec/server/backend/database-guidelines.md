@@ -3,7 +3,7 @@
 ## Schema 与迁移
 
 - PostgreSQL Schema 以 Ent Schema（`server/internal/data/ent/schema/`）为真相源。
-- 生产变更必须生成迁移并随代码提交。独立的 `roncin-migrate` 同时幂等同步权限目录。
+- 生产变更必须生成迁移并随代码提交。`roncin-ctl init`、`release` 和 `migrate` 默认严格执行内嵌的正式迁移，并在迁移后幂等同步权限目录。 [运维手册](../../../../docs/roncin-ctl-guide.md)
 - 禁止在业务代码散落手写 SQL；确有必要时集中封装在 `internal/data` 并说明原因。
 - 唯一性靠数据库唯一索引兜底，不用先查后插。
 
@@ -75,7 +75,7 @@
   `NO ACTION` 时，必须在实际拥有关系定义的 `edge.To(...).Annotations(entsql.OnDelete(entsql.NoAction))`
   一侧声明，并断言生成元数据中的 `ForeignKey.OnDelete`。只在对应 `edge.From(...).Ref(...)`
   一侧添加注解不能证明生成结果生效。
-- 生产迁移由独立的 `roncin-migrate` 执行；Ent 注解用于保持 Schema 真相源完整，
+- 生产迁移由 `roncin-ctl` 执行。Ent 注解用于保持 Schema 真相源完整，
   防止开发期 `Schema.Create` 或后续差异生成把正式约束识别为漂移。
 - 生成文件只能通过 `go -C server generate ./...` 更新，不得手改。
 

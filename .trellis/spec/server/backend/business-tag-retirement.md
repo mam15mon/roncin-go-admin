@@ -18,7 +18,7 @@
 - 新正式迁移先检查TAG没有异常非标签明细/人员/地址类型引用，冗余类型关联与真实资源一致；未知依赖或异常数据显式失败，不做静默纠错。
 - 正式退役迁移为 `server/migrations/20261109100000_retire_business_tags.sql`，历史迁移保留原样。
 - 按依赖顺序移除三张业务标签关联表；按TAG资源ID清理客商关联；移除enterprise_tags及enterprise_tag_groups；最后精确删除enterprise_resources中TAG行。不DROP共享表，不用无界CASCADE，不回写历史SQL，不重置数据库。
-- 只删除独立权限system.finance.fee.tag，保留其他订单/费用/账单/企业资源权限。复用cmd/migrate的SyncPermissionManifest删除旧权限和授权，不另造同步逻辑。
+- 只删除独立权限 `system.finance.fee.tag`，保留其他订单、费用、账单和企业资源权限。旧权限及授权由 `roncin-ctl` 的迁移后步骤通过 `SyncPermissionManifest` 清理。
 - 历史audit_logs不删不改；现有历史事件静态中文说明可保留以展示历史事实，不提供标签运行接口。历史迁移与Proto reserved也不是需要清零的功能残留。
 - 生成器按当前Proto/Ent/Manifest重新生成；没有源文件的旧专属生成文件精确清除，不手改生成内容，不整目录删除含Proto源的api路径。
 

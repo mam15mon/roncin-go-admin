@@ -49,7 +49,7 @@
 ```text
 server/                  Go 服务端（Kratos、Ent、PostgreSQL）
   api/                    Protobuf 契约与生成代码
-  cmd/                    server、bootstrap-admin 等入口
+  cmd/                    server、roncin-ctl 等入口
   configs/                非敏感运行配置
   internal/access/        权限 Manifest 与权限码
   internal/service/       传输层 DTO 转换、校验、用例调用
@@ -299,6 +299,7 @@ pnpm dev
 pnpm run dev:web
 pnpm run dev:server
 pnpm run dev:permit
+pnpm run ctl:init
 pnpm run migrate:dev
 pnpm run sync:all
 pnpm run sync:shipping-agents
@@ -379,26 +380,25 @@ pnpm --dir web biome:lint
   全局指针污染；禁止在集成测试中并发执行 `Schema.Create`（涉及 Schema 初始化的
   测试禁止 `t.Parallel()`）；生产与集成验证严格以有序的正式 SQL 迁移文件
   （`server/migrations/*.sql`）为唯一真相源，不得依赖 Ent 运行期自动建表。
-- 权限目录随 `cmd/migrate` 自动同步：生产执行独立的 `roncin-migrate`，
-  源码环境可用 `pnpm run migrate:server`。迁移完成后按 `internal/access` 的 Manifest 幂等
-  同步 `permissions` 表，并为 `administrator` 角色补挂缺失权限。新增权限码
-  不需要单独跑 `pnpm run dev:permit`，该脚本仅保留作开发期手工兜底。
-- 行业参考大数据（全球船公司、联合国海港、全球航司、全球机场、中国省市区行政区划）
-  源文件归档于 `server/seeds/`，新环境初始化或日常更新执行 `pnpm run sync:all`
-  一键幂等落库，不重复新增。
-- 船代公共字典快照归档于 `server/seeds/`；正式迁移后执行 `pnpm run sync:all`
-  会一并补齐，也可单独执行 `pnpm run sync:shipping-agents`。重复执行只补缺失项，
+- `roncin-ctl init`、`release` 和 `migrate` 在迁移后按 `internal/access` 的 Manifest 幂等
+  同步 `permissions` 表，并为 `administrator` 角色补挂缺失权限。源码环境单独执行迁移可用
+  `pnpm run migrate:server`。新增权限码随正常迁移落库，`pnpm run dev:permit` 仅供开发期手工同步。
+- 六类行业主数据（船代、船公司、海港、航司、机场、中国省市区行政区划）的快照归档于
+  `server/seeds/`。生产初始化和日常发版由 `roncin-ctl` 同步；本地开发完成迁移后，
+  可用 `pnpm run sync:all` 单独同步行业数据。
+- 本地可用 `pnpm run sync:shipping-agents` 单独同步船代。重复同步只补缺失项，
   不覆盖管理员修改，不自动停用已有船代。
 - 本地开发业务测试数据（测试员工、客商档案及结算账户/联系人、海运出口全生命周期订单、
   费用明细、财务账单、收款核销流水、提成方案与规则等）执行 `pnpm run sync:dev`
   一键幂等注入，支持重复执行维护。
-- 迁移校验和按环境区分：`pnpm dev` 与 `pnpm run migrate:dev` 允许把已应用迁移
-  的校验和重录为当前文件（开发期迁移文件在应用后继续修改属正常迭代）；
-  生产的 `roncin-migrate` 保持严格校验，禁止对生产库做任何自动修复。
-- 生产使用 `pnpm run build` 产出的静态 `roncin-server` 和 `roncin-migrate`，
-  与同提交的 `server/migrations/` 一起交付。systemd 托管 Go 服务，通过 HTTPS 反代
-  同域提供 `/api/*`、`/health/*` 和内嵌的 React 静态资源。修改静态资源打包或路由时，
-  同时验证开发期代理和生产同域路径。发布顺序见[生产构建与独立部署](README.md#-生产构建与独立部署)。
+- `pnpm dev` 与 `pnpm run migrate:dev` 允许把已应用迁移的校验和重录为当前文件。
+  `roncin-ctl init` 和 `release` 始终严格校验。生产单独执行 `migrate` 时同样保持严格校验，
+  禁止自动修复或重录校验和。
+- 生产交付 `pnpm run build` 在同一次构建中产出的静态 `roncin-server` 和 `roncin-ctl`。
+  `roncin-ctl` 内嵌正式 SQL 迁移和六类行业快照，首次部署运行 `./roncin-ctl init`，日常发版
+  运行 `./roncin-ctl release`，只读体检运行 `./roncin-ctl status`。完成初始化或升级后由
+  systemd 启动 Go 服务，通过 HTTPS 反代同域提供 `/api/*`、`/health/*` 和内嵌的 React 静态资源。
+  修改静态资源打包或路由时，同时验证开发期代理和生产同域路径。 [生产部署](README.md#-生产构建与独立部署)
 
 ## 变更检查清单
 

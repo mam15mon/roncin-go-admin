@@ -3,11 +3,11 @@
 本仓库的初始化数据按职责分为四层：
 
 1. `server/migrations/`：正式 SQL 迁移及随 Schema 交付的必要种子，按版本有序执行。
-2. `server/cmd/migrate/`：迁移完成后的同步钩子，负责权限目录等需要与当前代码同步的数据。
-3. `server/cmd/bootstrap-admin/`：初始化管理员与默认分公司，供新环境建立管理入口。
-4. `pnpm run sync:all` 同步船公司、港口、航司、机场、行政区划和船代等行业主数据；`sync-dev` 则创建开发演示所需的组织、订单、财务等业务数据。两者不能代替正式迁移。
+2. `roncin-ctl` 的 `init`、`release`、`migrate`：执行正式迁移，并在迁移后同步权限目录等需要与当前代码一致的数据。
+3. `roncin-ctl init` 引导初始管理员，传 `-with-branches` 时一并补齐默认分公司。开发库也可单独运行 `pnpm run bootstrap:admin` 初始化管理员和默认分公司。
+4. 开发库可在迁移后执行 `pnpm run sync:all` 同步六类行业主数据；完成管理员初始化后，执行 `pnpm run sync:dev` 幂等写入组织、订单、财务等演示数据。
 
-计费单位目录存在双源约束：`server/migrations/20261020100000_billing_unit_catalog.sql` 与 `server/internal/data/billing_unit_seed.go` 必须保持一致，由 `server/internal/data/billing_unit_catalog_integration_test.go` 验证。
+正式迁移与开发种子的默认计费单位目录必须一致，由集成测试验证。 [种子基线](../../migrations/20261203000001_seed_baseline.sql) · [开发种子](../../internal/data/billing_unit_seed.go) · [集成测试](../../internal/data/billing_unit_catalog_integration_test.go)
 
 ## 文件职责
 

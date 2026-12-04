@@ -2,14 +2,15 @@
 
 ## 1. 适用范围
 
-适用于手工创建公司、默认公司种子、bootstrap-admin 及 sync:dev 的必要公司初始化调用。仅补齐 `users.is_bootstrap_admin=true` 标识的唯一初始管理员，不授予后来创建的普通系统管理员公司资格。
+适用于手工创建公司、`roncin-ctl` 的管理员引导和默认公司种子，以及 `sync:dev` 的必要公司初始化调用。仅补齐 `users.is_bootstrap_admin=true` 标识的唯一初始管理员，不授予后来创建的普通系统管理员公司资格。
 
 ## 2. 签名
 
-```text
+```bash
+./roncin-ctl init                     # 初始化管理员，需要默认分公司时加 -with-branches
+./roncin-ctl bootstrap -seed-branches  # 为已初始化的库补齐默认分公司
 pnpm run bootstrap:admin
-go -C server run ./cmd/bootstrap-admin --seed-branches
-pnpm run sync:dev  # 先完成 bootstrap
+pnpm run sync:dev                     # 在开发库完成管理员初始化后执行
 ```
 
 ```go
@@ -24,7 +25,7 @@ BootstrapAdministratorInput.HashPassword func(string) (string, error) // 命令�
 
 - 非空用户表只能找到唯一启用且非待分配的初始管理员；不按用户名、administrator 角色或普通同名账号推断。
 - 密码工具由 cmd 入口注入首次 HashPassword 回调，data 不导入 security 包；仅空账号锁内首次创建分支调用，缺少回调明确失败，重复补齐不处理密码。
-- 首次账号、系统工作台、默认 BJ/CD 公司、成员、角色绑定和权限目录在同一事务建立；旧公司保留配置，所有实际存在的有效公司也纳入本次补齐。
+- 首次账号、系统工作台、成员、角色绑定和引导所需的权限目录在同一事务建立。`roncin-ctl init` 加 `-with-branches` 时在该事务内补齐默认 BJ/CD 公司，`pnpm run bootstrap:admin` 默认补齐。旧公司保留配置，所有实际存在的有效公司也纳入本次补齐。
 - 手工创建 company 在同一事务建立公司、公司管理员角色、初始管理员公司成员和绑定。缺少有效初始管理员时公司创建失败，不留下半套数据。
 - 手工公司创建要求初始管理员的系统成员、管理员角色及绑定已经完整且有效；缺失明确要求先运行 bootstrap 补齐，不在建公司时顺带修复系统资格。系统工作台必须唯一；已有身份时缺失或多个系统工作台均拒绝，sync:dev 不自动重建系统工作台。
 - 角色库归公司根工作台，部门和团队不重复创建管理员成员。新增公司管理员权限由 Manifest 过滤系统专属权限；系统权限不自动成为公司权限。

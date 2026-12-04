@@ -17,7 +17,7 @@
 - 多人编辑实体按根规范使用 `ForUpdate` 与 `expectedVersion`；主数据是否需要版本按实体用途判断，不给所有资源机械套用同一更新模板。
 - 常规分页复用 biz 公共校验，`page >= 1`、`1 <= pageSize <= 200`；选择器由服务端关键字过滤并覆盖拼音。具体字段与更新语义以该资源 `.proto` 为准，不强制引入仓库未采用的 AIP/fieldmask 协议。
 - 数据结构以 Ent Schema 声明、正式 SQL 迁移执行。集成验证使用有序正式迁移，禁止运行期自动建表与并发 `Schema.Create`。
-- 生产交付同一次构建的静态 `roncin-server`、`roncin-migrate` 和 SQL 迁移目录。先用独立迁移二进制严格迁移，再由 systemd 启动服务，操作见[生产部署](../README.md#-生产构建与独立部署)。
+- 生产交付同一次构建的静态 `roncin-server` 和 `roncin-ctl`，正式 SQL 迁移和行业快照内嵌于 `roncin-ctl`。首次运行 `./roncin-ctl init`，日常发版运行 `./roncin-ctl release`，成功后由 systemd 启动服务。 [生产部署](../README.md#-生产构建与独立部署)
 - 订单审核锁、逐费账单占用、费用补审和月度提成结算分别遵循对应专项规范；不得恢复独立费用预审、提成财务锁或业务标签。
 
 ## 生成与验证

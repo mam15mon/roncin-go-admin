@@ -28,9 +28,9 @@ Ent 的运行期 `client.Schema.Create` 自动建表在早期开发很方便，�
   执行真相源，按 revision + 校验和严格校验；不得依赖 Ent 运行期自动建表。
 - 集成测试禁止并发执行 `Schema.Create`，涉及 Schema 初始化的测试禁止
   `t.Parallel()`。
-- 迁移校验和按环境双轨：`pnpm dev` / `migrate:dev` 允许把已应用迁移的
-  校验和重录为当前文件（开发期迭代迁移属正常）；生产使用独立的 `roncin-migrate`
-  保持严格校验，禁止对生产库自动修复。
+- 开发环境的 `pnpm dev` 和 `pnpm run migrate:dev` 允许把已应用迁移的校验和重录为当前文件。
+  生产由 `roncin-ctl init` 或 `release` 严格校验内嵌迁移；单独执行 `roncin-ctl migrate` 时
+  禁止重录生产库的校验和。
 - 改 `field.Enum` 前先 `grep` 迁移链中该列是否已有 CHECK；命中则新迁移
   `DROP/ADD CONSTRAINT`、Ent 同名 `entsql.Checks`、元数据测试、冷启动
   实测四件事缺一不可。

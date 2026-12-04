@@ -22,7 +22,7 @@ Ent 不再定义 `OrderMilestone` / `Order.milestones`；正式迁移
 ## 3. 跨层契约
 
 - 删除 Proto 源、三层实现、ProviderSet、HTTP/gRPC/Wire 接线、前端抽屉、菜单/回调、开发种子及专属审计展示映射。不删除历史审计日志。
-- 权限清单不再注册六业务类型的 `milestone.read/set` 共12项权限。`cmd/migrate` 现有 `SyncPermissionManifest` 事务删除清单外权限，`role_permissions.permission_id` 的级联外键清理关联；不另造权限清理框架或手写重复同步 SQL。
+- 权限清单已移除六种业务类型的 `milestone.read/set` 共 12 项权限。`roncin-ctl` 的迁移后步骤通过 `SyncPermissionManifest` 在事务内删除清单外权限，`role_permissions.permission_id` 的级联外键清理关联。
 - 主单更正的下游事实校验仅移除里程碑谓词，保留审核锁、有效单证、POD、实际箱、账单和提成等事实门禁；订单操作进度不是里程碑替代门禁。
 - Ent 与 Web 客户端生成器按最新源清理旧实体/服务。Buf 不自动删除旧源对应生成文件，须精确移除 `milestone.pb.go` / `milestone_grpc.pb.go` / `milestone_http.pb.go`，再标准生成，禁止手改聚合生成内容。
 - 历史正式迁移和 Protobuf `reserved` 声明保留其历史/防字段复用含义，不能为全仓关键字清零而删除。

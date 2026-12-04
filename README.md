@@ -114,23 +114,20 @@ POSTGRES_PASSWORD=your_local_password
 DATABASE_SOURCE=postgresql://roncin:your_local_password@127.0.0.1:5432/roncin_go_admin?sslmode=disable
 ```
 
-### 4. 数据库初始化
+### 4. 本地数据库初始化
+
+在仓库根目录运行以下命令，执行迁移、创建初始管理员及北京和成都默认分公司，并同步六类行业资料。
+无需补齐默认分公司时，省略 `-with-branches`。
 
 ```bash
-# 1. 执行数据库结构迁移与基础规则种子导入
-pnpm run migrate:server
-
-# 2. 创建唯一初始管理员及独立公司，补齐系统管理与启用公司的管理员授权
-pnpm run bootstrap:admin
-
-# 3. 导入公共行业资料（含 29 条船代快照）
-pnpm run sync:all
+pnpm run ctl:init -with-branches
 ```
+
 > **初始管理员账号**：`admin`
 >
 > **初始管理员密码**：由 `.env.local` 中的 `BOOTSTRAP_ADMIN_PASSWORD` 指定（必须至少 12 位，命令不会使用任何默认密码）。
 
-`bootstrap:admin` 首次运行要求账号表为空，创建唯一标记的初始管理员；以后重复运行
+管理员引导首次运行要求账号表为空，创建唯一标记的初始管理员。以后重复运行会
 定位该管理员，补齐系统管理及所有实际启用公司的成员关系和 `administrator` 绑定，
 不修改密码/姓名、不替换普通同名账号、不删除已有其他角色。重复补齐不要求密码或姓名；
 提供的用户名必须匹配原管理员，系统工作台编码须与原配置一致。
@@ -141,14 +138,12 @@ pnpm run sync:all
 后台新建公司要求初始管理员完整有效的系统成员、管理员角色及绑定，缺失时先执行 bootstrap；
 公司与其管理员成员/绑定在同一事务建立。系统工作台必须唯一；角色数据范围字段已退役，正式迁移停用的旧 `self` 角色不会由初始化重新启用。公司资格停用时跳过，系统资格失效则整次拒绝。后来手工授予
 系统管理员角色的其他账号不会自动加入。部门/团队复用所属公司工作台，不重复加入。
-`bootstrap:admin` 会补齐北京（`BJ`）和成都（`CD`）两家默认分公司，自建启用公司也在补齐授权范围。
-一键初始化可用 `pnpm run ctl:init`，需要同时补齐默认分公司时加 `-with-branches`。
-已完成管理员引导后，可用 `pnpm run bootstrap:admin --seed-branches` 单独补齐默认分公司。
+已完成管理员引导后，可用 `pnpm run bootstrap:admin -seed-branches` 单独补齐北京（`BJ`）和成都（`CD`）默认分公司。
 
-公共港口、机场、船公司、船代等行业资料在迁移完成后通过 `pnpm run sync:all` 导入。系统管理员在
+本地库完成迁移后，可用 `pnpm run sync:all` 单独同步公共港口、机场、船公司、船代等行业资料。系统管理员在
 “系统管理”工作台维护公共资料及公司授权；初始管理员通过真实公司成员关系进入公司，使用该公司权限。
 
-开发演示数据在完成 `pnpm run bootstrap:admin` 后执行 `pnpm run sync:dev`，仅用于开发数据库。它写入北京公司的测试员工、
+完成管理员初始化后，可在开发库执行 `pnpm run sync:dev`。它写入北京公司的测试员工、
 客户、订单和财务数据；不应在生产库执行。系统费用模板用于新公司创建时初始化，
 后续修改模板不自动覆盖已有公司的费用配置。
 
