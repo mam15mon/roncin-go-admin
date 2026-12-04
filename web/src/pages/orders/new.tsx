@@ -34,6 +34,10 @@ import {
   searchShippingAgentOptions,
 } from './common';
 import OrderPageHeader from './components/OrderPageHeader';
+import {
+  loadOrderCopyContext,
+  resolveOrderCopyCreateRequest,
+} from './order-copy-context';
 import type { CreateOrderFormValues } from './order-kinds/form-values';
 import { getOrderKindDefinition } from './order-kinds/registry';
 import {
@@ -52,13 +56,22 @@ import { useSeaOrderCreate } from './use-sea-order-create';
 export default function NewOrderPage() {
   const params = useParams<{ kind: string }>();
   const { search } = useLocation();
+  const { initialState } = useInitialState();
   const kind = params.kind ?? '';
-  const sourceRequest = resolveSeaHouseOrderCreateRequest(kind, search);
+  const copyRequest = resolveOrderCopyCreateRequest(kind, search);
+  const sourceRequest =
+    copyRequest ?? resolveSeaHouseOrderCreateRequest(kind, search);
+  const draftScope = getFormDraftScope(
+    initialState?.currentUser?.id,
+    initialState?.currentUser?.currentOrganization?.id,
+  );
   return (
     <NewOrderContent
-      key={`${kind}:${sourceRequest.error ? 'invalid' : 'create'}:${sourceRequest.draftPathname}`}
+      key={`${kind}:${sourceRequest.error ? 'invalid' : 'create'}:${sourceRequest.draftPathname}:${copyRequest ? draftScope : ''}`}
       kind={kind}
       sourceRequest={sourceRequest}
+      initialState={initialState}
+      draftScope={draftScope}
     />
   );
 }
@@ -66,9 +79,19 @@ export default function NewOrderPage() {
 function NewOrderContent({
   kind,
   sourceRequest,
+  initialState,
+  draftScope,
 }: {
   kind: string;
-  sourceRequest: ReturnType<typeof resolveSeaHouseOrderCreateRequest>;
+  sourceRequest: {
+    draftPathname: string;
+    error?: string;
+    sourceOrderId?: string;
+    mode?: 'copy';
+    copyFromOrderId?: string;
+  };
+  initialState: ReturnType<typeof useInitialState>['initialState'];
+  draftScope: ReturnType<typeof getFormDraftScope>;
 }) {
   const formRef = useRef<ProFormInstance | undefined>(undefined);
   const actionsRef = useRef<
@@ -82,12 +105,8 @@ function NewOrderContent({
   const createIdempotencyKeyRef = useRef(generateUUID());
   const { message, modal } = App.useApp();
   const access = useAccess();
-  const { initialState } = useInitialState();
   const organizationId = initialState?.currentUser?.currentOrganization?.id;
-  const draftScope = getFormDraftScope(
-    initialState?.currentUser?.id,
-    initialState?.currentUser?.currentOrganization?.id,
-  );
+  const creatorUserId = initialState?.currentUser?.id;
   // 实例卸载即失效，覆盖 A→B→A 以及 StrictMode 的 setup/cleanup 往返。
   const instanceGenerationRef = useRef(0);
   useLayoutEffect(() => {
@@ -111,9 +130,9 @@ function NewOrderContent({
   // create 权限同时门控候选项请求（无权限不发请求）与页面 403 兜底。
   const canCreate = access.canOrder(definition?.businessType ?? '', 'create');
   const canReadSource = access.canOrder(definition?.businessType ?? '', 'read');
-  const { sourceOrderId } = sourceRequest;
+  const { sourceOrderId, copyFromOrderId, mode } = sourceRequest;
   const canUseSource = Boolean(
-    sourceOrderId &&
+    (sourceOrderId || copyFromOrderId) &&
       canCreate &&
       canReadSource &&
       organizationId &&
@@ -160,6 +179,54 @@ function NewOrderContent({
     sourceQuery.isSuccess,
   ]);
 
+  const canReadCopyPersonnel = Boolean(
+    copyFromOrderId &&
+      definition &&
+      access.canOrder(definition.businessType, 'personnel.read'),
+  );
+  const canUseCopy = canUseSource && Boolean(creatorUserId);
+  const copyQuery = useQuery({
+    queryKey: [
+      'orders',
+      'copy-create-source',
+      {
+        copyFromOrderId,
+        organizationId,
+        creatorUserId,
+        businessType: definition?.businessType,
+        canReadCopyPersonnel,
+      },
+    ],
+    enabled: Boolean(copyFromOrderId && canUseCopy),
+    refetchOnMount: 'always',
+    queryFn: ({ signal }) => {
+      if (
+        !definition ||
+        !copyFromOrderId ||
+        !organizationId ||
+        !creatorUserId
+      ) {
+        throw new Error('缺少复制来源订单或当前工作区身份。');
+      }
+      return loadOrderCopyContext({
+        definition,
+        copyFromOrderId,
+        organizationId,
+        creatorUserId,
+        canReadPersonnel: canReadCopyPersonnel,
+        signal,
+      });
+    },
+    meta: { silent: true },
+  });
+  const [copy, setCopy] =
+    useState<Awaited<ReturnType<typeof loadOrderCopyContext>>>();
+  useLayoutEffect(() => {
+    if (copyQuery.isFetchedAfterMount && copyQuery.isSuccess) {
+      setCopy((initialized) => initialized ?? copyQuery.data);
+    }
+  }, [copyQuery.data, copyQuery.isFetchedAfterMount, copyQuery.isSuccess]);
+
   const {
     loading,
     error,
@@ -172,7 +239,10 @@ function NewOrderContent({
     personnelOptions,
   } = useOrderCreateOptions(
     definition,
-    canCreate && !sourceRequest.error && (!sourceOrderId || canUseSource),
+    canCreate &&
+      !sourceRequest.error &&
+      (!sourceOrderId || canUseSource) &&
+      (!copyFromOrderId || canUseCopy),
   );
 
   const templateProps = useMemo<TemplateProps>(
@@ -251,6 +321,7 @@ function NewOrderContent({
               SeaDocumentStructure.SEA_DOCUMENT_STRUCTURE_HOUSE,
           }
         : {}),
+      ...copy?.values,
     }),
     [
       definition,
@@ -258,6 +329,7 @@ function NewOrderContent({
       templateProps.creator?.userId,
       templateProps.creator?.displayName,
       source,
+      copy,
     ],
   );
 
@@ -308,6 +380,28 @@ function NewOrderContent({
         ? '进入已创建订单'
         : '创建订单';
 
+  if (mode === 'copy' && sourceRequest.error) {
+    return (
+      <PageContainer>
+        <Result
+          status="warning"
+          title="无法复制订单新建"
+          subTitle={sourceRequest.error}
+          extra={
+            <Button
+              type="primary"
+              onClick={() =>
+                history.push(`/orders/${definition?.kind ?? 'sea-export'}`)
+              }
+            >
+              返回订单列表
+            </Button>
+          }
+        />
+      </PageContainer>
+    );
+  }
+
   if (!definition) {
     return (
       <PageContainer>
@@ -332,10 +426,21 @@ function NewOrderContent({
     return <Result status="403" title="无权新建此类订单" />;
   }
 
+  if (copyFromOrderId && !canUseCopy) {
+    return (
+      <PageContainer>
+        <Result status="403" title="无权在当前公司读取来源订单并复制新建" />
+      </PageContainer>
+    );
+  }
+
   if (
     isSea &&
     seaCreate.frozen &&
-    (loading || error || (sourceOrderId && !source))
+    (loading ||
+      error ||
+      (sourceOrderId && !source) ||
+      (copyFromOrderId && !copy))
   ) {
     return (
       <PageContainer>
@@ -402,6 +507,36 @@ function NewOrderContent({
     );
   }
 
+  if (copyFromOrderId && !copy) {
+    return (
+      <PageContainer>
+        <Result
+          status={copyQuery.isError ? 'warning' : 'info'}
+          title={
+            copyQuery.isError
+              ? '复制来源订单加载失败'
+              : '正在读取复制来源订单...'
+          }
+          subTitle={
+            copyQuery.isError
+              ? getErrorMessage(
+                  copyQuery.error,
+                  '无法读取复制来源订单，请重试。',
+                )
+              : undefined
+          }
+          extra={
+            copyQuery.isError ? (
+              <Button type="primary" onClick={() => void copyQuery.refetch()}>
+                重新加载来源订单
+              </Button>
+            ) : undefined
+          }
+        />
+      </PageContainer>
+    );
+  }
+
   if (error && !loading) {
     return (
       <PageContainer
@@ -447,7 +582,11 @@ function NewOrderContent({
     );
   }
 
-  const handleFinish = async (values: CreateOrderFormValues) => {
+  const handleFinish = async (submittedValues: CreateOrderFormValues) => {
+    // 复制正文可能在尚未打开的单证页签里。读取完整表单存储，保留预填值和用户修改。
+    const values = copy
+      ? (formRef.current?.getFieldsFormatValue?.(true) ?? submittedValues)
+      : submittedValues;
     const clearSubmittedDraft = prepareFormDraftClear(
       getFormDraftKey(
         resolveTabKey(`/orders/${kind}/new`),
@@ -479,6 +618,11 @@ function NewOrderContent({
       const response = await orderServiceCreateOrder(
         {
           ...definition.form.buildCreatePayload(values),
+          // 空运表单没有船代编辑项，从复制快照带入此公共字段。
+          ...(copy &&
+            values.shippingAgentId && {
+              shippingAgentId: values.shippingAgentId,
+            }),
           idempotencyKey: createIdempotencyKeyRef.current,
         },
         // 当前实例统一反馈写入错误，失效实例的迟到失败不触发全局通知。
@@ -543,8 +687,23 @@ function NewOrderContent({
       formRef={formRef}
       actionsRef={actionsRef}
       editingDisabled={isSea && seaCreate.frozen}
-      prependSections={
-        isSea &&
+      prependSections={[
+        ...(copy
+          ? [
+              {
+                key: 'copy-source',
+                title: '复制来源',
+                content: (
+                  <Alert
+                    showIcon
+                    type="info"
+                    title={`已从订单 ${copy.orderNo} 复制基础资料，请补充主单号、分单号（如适用）、船期/航班及业务编号后提交。`}
+                  />
+                ),
+              },
+            ]
+          : []),
+        ...(isSea &&
         (seaCreate.status === 'unknown' ||
           seaCreate.status === 'success' ||
           seaCreate.status === 'blocked')
@@ -567,8 +726,8 @@ function NewOrderContent({
                 ),
               },
             ]
-          : []
-      }
+          : []),
+      ]}
       header={
         <OrderPageHeader
           page="create"

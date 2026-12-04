@@ -1,6 +1,8 @@
-import { CopyOutlined, ReloadOutlined } from '@ant-design/icons';
+import { CopyOutlined, DiffOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
+import { history } from '@/router/history';
 import OrderDetailHeader from '../components/detail/OrderDetailHeader';
+import { buildOrderCopyCreatePath } from '../order-copy-context';
 import type {
   OrderDetailFeatureContribution,
   OrderDetailFeaturesContext,
@@ -54,6 +56,17 @@ export function OrderDetailHeaderActions({
 }: Props) {
   const moreMenuItems: MenuProps['items'] = [
     ...(features.moreMenuItems ?? []),
+    ...(orderId && canOrder('create')
+      ? [
+          {
+            key: 'copy-order-create',
+            icon: <DiffOutlined />,
+            label: '复制订单新建',
+            onClick: () =>
+              history.push(buildOrderCopyCreatePath(definition.kind, orderId)),
+          },
+        ]
+      : []),
     {
       key: 'copy-orderno',
       icon: <CopyOutlined />,
