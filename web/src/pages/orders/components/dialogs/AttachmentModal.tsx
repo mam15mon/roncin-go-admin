@@ -14,8 +14,8 @@ import {
 } from 'antd';
 import {
   forwardRef,
-  useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -48,7 +48,24 @@ import {
 export type AttachmentModalRef = SubEntityModalRef<API.Order>;
 type AttachmentModalProps = { canRegister: boolean };
 type UploadValues = { docType: string; files: UploadFile[] };
+type UploadedFile = { uploadToken: string; expiresAt: number };
+type UploadProgress = {
+  index: number;
+  total: number;
+  fileName: string;
+  stage: string;
+};
 type Preview = { url: string; name: string; type: 'image' | 'pdf' };
+
+const MAX_ATTACHMENT_COUNT = 10;
+
+function originalFile(item: UploadFile): File | undefined {
+  return item.originFileObj ?? (item instanceof File ? item : undefined);
+}
+
+function hasValidAttachmentSize(file: File): boolean {
+  return file.size > 0 && file.size <= MAX_ATTACHMENT_SIZE;
+}
 
 const AttachmentModal = forwardRef<AttachmentModalRef, AttachmentModalProps>(
   function AttachmentModal({ canRegister }, ref) {
@@ -96,28 +113,19 @@ function AttachmentModalContent({
   onClose: () => void;
 }) {
   const { message } = App.useApp();
+  const [uploadForm] = Form.useForm<UploadValues>();
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [uploadStage, setUploadStage] = useState('');
+  const [uploadProgress, setUploadProgress] = useState<UploadProgress>();
   const [uploadError, setUploadError] = useState('');
   const [preview, setPreview] = useState<Preview>();
   const [accessing, setAccessing] = useState<string>();
-  const alive = useRef(true);
   const requests = useRef(new Set<AbortController>());
+  const uploadController = useRef<AbortController | undefined>(undefined);
   const previewURL = useRef<string | undefined>(undefined);
-  const uploaded = useRef<
-    | {
-        file: File;
-        docType: string;
-        uploadToken: string;
-        expiresAt: number;
-      }
-    | undefined
-  >(undefined);
+  const uploaded = useRef(new Map<File, Map<string, UploadedFile>>());
 
-  useEffect(() => {
-    alive.current = true;
+  useLayoutEffect(() => {
     return () => {
-      alive.current = false;
       for (const controller of requests.current) controller.abort();
       requests.current.clear();
       if (previewURL.current) URL.revokeObjectURL(previewURL.current);
@@ -138,9 +146,9 @@ function AttachmentModalContent({
     try {
       const response = await orderAttachmentServiceGetAttachmentAccess(
         { orderId: order.id, id: record.id, download },
-        { signal: controller.signal },
+        { signal: controller.signal, skipErrorHandler: true },
       );
-      if (!alive.current || !response?.data?.url) return;
+      if (controller.signal.aborted || !response?.data?.url) return;
       if (download) {
         const link = document.createElement('a');
         link.href = response.data.url;
@@ -160,7 +168,7 @@ function AttachmentModalContent({
         });
         if (!file.ok) throw new Error('附件读取失败');
         const bytes = await file.arrayBuffer();
-        if (!alive.current) return;
+        if (controller.signal.aborted) return;
         closePreview();
         // 使用已登记的受控 MIME，不能信任下载响应提供的任意活动内容类型。
         const url = URL.createObjectURL(
@@ -170,11 +178,10 @@ function AttachmentModalContent({
         setPreview({ url, name: record.fileName ?? '附件预览', type });
       }
     } catch {
-      if (alive.current && !controller.signal.aborted)
-        message.error('附件读取失败，请重试。');
+      if (!controller.signal.aborted) message.error('附件读取失败，请重试。');
     } finally {
       requests.current.delete(controller);
-      if (alive.current) setAccessing(undefined);
+      if (!controller.signal.aborted) setAccessing(undefined);
     }
   };
 
@@ -235,17 +242,26 @@ function AttachmentModalContent({
               cancelText="取消"
               onConfirm={async () => {
                 if (!order.id || !record.id) return false;
-                const response =
-                  await orderAttachmentServiceRemoveAttachmentReference({
-                    orderId: order.id,
-                    id: record.id,
-                  });
-                if (!isWriteResponse(response)) return false;
-                if (alive.current) {
+                const controller = new AbortController();
+                requests.current.add(controller);
+                try {
+                  const response =
+                    await orderAttachmentServiceRemoveAttachmentReference(
+                      { orderId: order.id, id: record.id },
+                      { signal: controller.signal, skipErrorHandler: true },
+                    );
+                  if (controller.signal.aborted || !isWriteResponse(response))
+                    return false;
                   message.success('已解除附件引用');
                   actionRef.current?.reload();
+                  return true;
+                } catch {
+                  if (!controller.signal.aborted)
+                    message.error('解除附件引用失败，请重试。');
+                  return false;
+                } finally {
+                  requests.current.delete(controller);
                 }
-                return true;
               }}
             >
               <Button type="link" danger size="small">
@@ -264,84 +280,119 @@ function AttachmentModalContent({
   });
 
   const submitUpload = async (values: UploadValues): Promise<boolean> => {
-    const selected = values.files?.[0];
-    const file =
-      selected?.originFileObj ??
-      (selected instanceof File ? selected : undefined);
-    if (!file || !order.id || !canRegister) return false;
+    const orderId = order.id;
+    if (!orderId || !canRegister || uploadController.current) return false;
+    let remaining = uploadForm.getFieldsValue().files ?? [];
+    const queue = remaining.flatMap((item) => {
+      const file = originalFile(item);
+      return file ? [{ item, file }] : [];
+    });
+    if (!queue.length) return false;
+
     const controller = new AbortController();
+    const { signal } = controller;
+    const options = { signal, skipErrorHandler: true };
+    uploadController.current = controller;
     requests.current.add(controller);
     const docType = values.docType.trim();
-    setUploadError('');
-    try {
-      let prepared = uploaded.current;
-      if (
-        !prepared ||
-        prepared.file !== file ||
-        prepared.docType !== docType ||
-        prepared.expiresAt <= Date.now()
-      ) {
-        setUploadStage('正在校验文件');
+    const failed: string[] = [];
+
+    const registerFile = async (
+      file: File,
+      setStage: (stage: string) => void,
+    ) => {
+      const byType =
+        uploaded.current.get(file) ?? new Map<string, UploadedFile>();
+      let prepared = byType.get(docType);
+      if (!(prepared && prepared.expiresAt > Date.now())) {
+        byType.delete(docType);
+        setStage('正在校验文件');
         const checksum = await attachmentChecksum(file);
-        if (!alive.current || controller.signal.aborted) return false;
+        signal.throwIfAborted();
         const response = await orderAttachmentServicePrepareAttachmentUpload(
-          { orderId: order.id },
+          { orderId },
           {
-            orderId: order.id,
+            orderId,
             docType,
             fileName: file.name,
             mimeType: file.type || 'application/octet-stream',
             fileSize: String(file.size),
             checksum,
           },
-          { signal: controller.signal },
+          options,
         );
-        if (!alive.current) return false;
-        if (!response?.data?.uploadUrl || !response.data.uploadToken) {
-          setUploadError('无法准备上传，文件和填写内容已保留，请重试。');
-          return false;
-        }
-        setUploadStage('正在上传文件');
-        const result = await fetch(response.data.uploadUrl, {
+        signal.throwIfAborted();
+        const authorization = response?.data;
+        if (!authorization?.uploadUrl || !authorization.uploadToken)
+          throw new Error('无法准备上传');
+        setStage('正在上传文件');
+        const result = await fetch(authorization.uploadUrl, {
           method: 'PUT',
           body: file,
-          headers: response.data.headers,
+          headers: authorization.headers,
           credentials: 'omit',
-          signal: controller.signal,
+          signal,
           referrerPolicy: 'no-referrer',
         });
+        signal.throwIfAborted();
         if (!result.ok) throw new Error('文件上传失败');
-        if (!alive.current) return false;
         prepared = {
-          file,
-          docType,
-          uploadToken: response.data.uploadToken,
-          expiresAt: Date.parse(response.data.expiresAt ?? ''),
+          uploadToken: authorization.uploadToken,
+          expiresAt: Date.parse(authorization.expiresAt ?? ''),
         };
-        uploaded.current = prepared;
+        byType.set(docType, prepared);
+        uploaded.current.set(file, byType);
       }
-      setUploadStage('正在保存附件');
+      setStage('正在保存附件');
       const response = await orderAttachmentServiceRegisterAttachment(
-        { orderId: order.id },
-        { orderId: order.id, uploadToken: prepared.uploadToken },
-        { signal: controller.signal },
+        { orderId },
+        { orderId, uploadToken: prepared.uploadToken },
+        options,
       );
-      if (!alive.current) return false;
-      if (!isWriteResponse(response, true)) {
-        setUploadError('保存附件失败，文件和填写内容已保留，请重试。');
+      signal.throwIfAborted();
+      if (!isWriteResponse(response, true)) throw new Error('保存附件失败');
+    };
+
+    setUploadError('');
+    try {
+      for (const [index, { item, file }] of queue.entries()) {
+        try {
+          await registerFile(file, (stage) =>
+            setUploadProgress({
+              index,
+              total: queue.length,
+              fileName: file.name,
+              stage,
+            }),
+          );
+        } catch {
+          if (signal.aborted) return false;
+          failed.push(file.name);
+          continue;
+        }
+        if (signal.aborted) return false;
+        uploaded.current.delete(file);
+        remaining = remaining.filter((entry) => entry !== item);
+        uploadForm.setFieldValue('files', remaining);
+      }
+
+      const succeeded = queue.length - failed.length;
+      if (succeeded) actionRef.current?.reload();
+      if (failed.length) {
+        setUploadError(
+          `已成功上传 ${succeeded} 个附件，${failed.length} 个附件上传失败（${failed.join('、')}）。失败文件已保留，请重试。`,
+        );
         return false;
       }
-      uploaded.current = undefined;
-      message.success('附件上传成功');
-      actionRef.current?.reload();
+      uploaded.current.clear();
+      message.success(
+        succeeded === 1 ? '附件上传成功' : `已成功上传 ${succeeded} 个附件`,
+      );
       return true;
-    } catch {
-      if (alive.current && !controller.signal.aborted)
-        setUploadError('上传失败，文件和填写内容已保留，请重试。');
-      return false;
     } finally {
       requests.current.delete(controller);
-      if (alive.current) setUploadStage('');
+      uploadController.current = undefined;
+      if (!signal.aborted) setUploadProgress(undefined);
     }
   };
 
@@ -350,7 +401,9 @@ function AttachmentModalContent({
       <BusinessModal
         title={`订单附件 - ${order.orderNo || order.id}`}
         open
-        onClose={onClose}
+        onClose={() => {
+          if (!uploadController.current) onClose();
+        }}
         size="XL"
       >
         <ResponsiveProTable<API.OrderAttachment>
@@ -362,12 +415,22 @@ function AttachmentModalContent({
           pagination={false}
           options={{ reload: true, density: true, setting: false }}
           request={async () => {
-            const response = await orderAttachmentServiceListAttachments({
-              orderId: order.id as string,
-            });
-            return response
-              ? toTableRequest(response)
-              : { data: [], success: false };
+            const controller = new AbortController();
+            requests.current.add(controller);
+            try {
+              const response = await orderAttachmentServiceListAttachments(
+                { orderId: order.id as string },
+                { signal: controller.signal, skipErrorHandler: true },
+              );
+              if (!controller.signal.aborted && response)
+                return toTableRequest(response);
+            } catch {
+              if (!controller.signal.aborted)
+                message.error('附件列表加载失败，请重试。');
+            } finally {
+              requests.current.delete(controller);
+            }
+            return { data: [], success: false };
           }}
           toolBarRender={() => [
             columnSettings.entry,
@@ -376,8 +439,8 @@ function AttachmentModalContent({
                 key="upload"
                 type="primary"
                 icon={<UploadOutlined />}
+                disabled={uploadOpen}
                 onClick={() => {
-                  uploaded.current = undefined;
                   setUploadError('');
                   setUploadOpen(true);
                 }}
@@ -389,20 +452,25 @@ function AttachmentModalContent({
         />
       </BusinessModal>
       <GuardedModalForm<UploadValues>
+        form={uploadForm}
         guardIdentity={order.id}
         title="上传订单附件"
-        initialValues={{ docType: '其他' }}
+        initialValues={{ docType: '其他', files: [] }}
         open={uploadOpen}
-        onOpenChange={setUploadOpen}
+        onOpenChange={(open) => {
+          if (uploadController.current) return;
+          if (!open) uploaded.current.clear();
+          setUploadOpen(open);
+        }}
         modalProps={{
           destroyOnHidden: true,
           mask: { closable: false },
-          closable: !uploadStage,
-          keyboard: !uploadStage,
+          closable: !uploadProgress,
+          keyboard: !uploadProgress,
         }}
         submitter={{
           searchConfig: { submitText: '上传' },
-          resetButtonProps: { disabled: Boolean(uploadStage) },
+          resetButtonProps: { disabled: Boolean(uploadProgress) },
         }}
         onFinish={submitUpload}
       >
@@ -421,7 +489,7 @@ function AttachmentModalContent({
             '其他',
           ].map((type) => ({ label: type, value: type }))}
           rules={[{ required: true, message: '请选择文档类型' }]}
-          disabled={Boolean(uploadStage)}
+          disabled={Boolean(uploadProgress)}
         />
         <Form.Item
           name="files"
@@ -432,30 +500,60 @@ function AttachmentModalContent({
         >
           <Upload.Dragger
             name="attachment"
-            maxCount={1}
-            multiple={false}
-            disabled={Boolean(uploadStage)}
-            beforeUpload={(file) => {
-              if (file.size <= 0 || file.size > MAX_ATTACHMENT_SIZE) {
+            maxCount={MAX_ATTACHMENT_COUNT}
+            multiple={true}
+            disabled={Boolean(uploadProgress)}
+            beforeUpload={(file, batch) => {
+              if (uploadController.current) return Upload.LIST_IGNORE;
+              const available =
+                MAX_ATTACHMENT_COUNT -
+                (uploadForm.getFieldsValue().files?.length ?? 0);
+              const validFiles = batch.filter(hasValidAttachmentSize);
+              if (
+                file === batch[0] &&
+                (batch.length > MAX_ATTACHMENT_COUNT ||
+                  validFiles.length > available)
+              ) {
+                message.warning(
+                  `单次最多上传 ${MAX_ATTACHMENT_COUNT} 个附件，超出上限的文件未加入。`,
+                );
+              }
+              if (!hasValidAttachmentSize(file)) {
                 message.error(
-                  file.size <= 0 ? '不能上传空文件' : '单个附件不能超过100 MB',
+                  file.size <= 0 ? '不能上传空文件' : '单个附件不能超过 100 MB',
                 );
                 return Upload.LIST_IGNORE;
               }
-              return false;
+              return validFiles.indexOf(file) >= available
+                ? Upload.LIST_IGNORE
+                : false;
+            }}
+            onRemove={(item) => {
+              if (uploadController.current) return false;
+              const file = originalFile(item);
+              if (file) uploaded.current.delete(file);
+              return true;
             }}
           >
             <p>
               <UploadOutlined />
             </p>
-            <p>点击或拖拽文件到此处</p>
-            <p>单个附件最大100 MB</p>
+            <p>点击或拖拽文件到此处（单次最多 10 个，单个最大 100 MB）</p>
           </Upload.Dragger>
         </Form.Item>
-        {uploadStage && (
+        {uploadProgress && (
           <>
-            <Progress percent={undefined} status="active" showInfo={false} />
-            <p role="status">{uploadStage}</p>
+            <Progress
+              percent={Math.round(
+                (uploadProgress.index / uploadProgress.total) * 100,
+              )}
+              status="active"
+            />
+            <p role="status">
+              正在上传第 {uploadProgress.index + 1}/{uploadProgress.total}{' '}
+              个文件：
+              {uploadProgress.fileName}（{uploadProgress.stage}）
+            </p>
           </>
         )}
         {uploadError && <Alert type="error" showIcon title={uploadError} />}
