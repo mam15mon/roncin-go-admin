@@ -1,68 +1,68 @@
 smdg_code,name_en,name_zh,name_kind,source_ref
 AAA,AWATAC  Singapore  Pte  Ltd,阿瓦塔克船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-AAL,Austral Asia Line,澳亚航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-AAS,ANDAMAN ASIA SHIPPING LINE LIMITED,安达曼亚洲航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+AAL,Austral Asia Line,澳亚航运,existing,中国货代航线表中 AAL 对应澳亚航运 https://nblonghang.com/264
+AAS,ANDAMAN ASIA SHIPPING LINE LIMITED,曼海船务（亚洲）,existing,香港公司注册处双语登记 https://www.cr.gov.hk/docs/wrpt/RNC063_01.01.2024-07.01.2024.pdf
 ACL,Atlantic Container Line,大西洋集装箱航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
-ACS,Atlanticargo Service,大西洋货运服务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-ADM,Admiral Container Lines Inc. Ltd.,海军上将集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-ADV,Advance Container Lines,先进集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+ACS,Atlanticargo Service,大西洋货运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+ADM,Admiral Container Lines Inc. Ltd.,阿德米拉尔集运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+ADV,Advance Container Lines,Advance集运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 AEL,Africa Express Line,非洲快航,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 AGS,AGS Shipping,AGS航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 AGX,Agrexco,阿格雷斯科,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 AIC,African Independent Coastal Services,非洲独立沿海航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-AKN,AKKON Lines,阿肯航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-ALI,"Alianca Navegacao Ltd., Brasil",阿里安萨航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+AKN,AKKON Lines,艾柯恩航运,existing,大陆物博会参展方用名 https://www.huodaitianyan.com/expo/CILF/booth/4665
+ALI,"Alianca Navegacao Ltd., Brasil",亚利安莎航运,existing,中国货代披露的品牌用名 https://awstrans.com.cn/shippingcompany/ali.html
 AMP,AVISA Maritime Pte.Ltd.,阿维萨海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 AND,Andes Operador Multimodal,安第斯多式联运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-ANL,Australian National Line,澳国航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
+ANL,Australian National Line,澳大利亚国家航运,existing,达飞中国品牌介绍 https://www.cma-cgm.com/local/china-agencies
 AOL,Apollo Line,阿波罗航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 APL,American President Line,美国总统轮船,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 APS,Alpine Shipping Pte Ltd,阿尔派船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 ARC,ARC Line,ARC航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-ARK,Arkas Shipping,阿卡斯航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+ARK,Arkas Shipping,阿尔卡斯航运,existing,飞驼船司清单将 ARKAS 列为阿尔卡斯 https://doc.freightower.com/7112094m0
 ARL,Arctic Container Line AS,北极集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 ARP,ARPEZ,阿尔佩斯,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-ASL,A.A.SHIPPING LTD,亚海航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
+ASL,A.A.SHIPPING LTD,A.A.航运（以色列）,translated,BIC 核对以色列注册主体 https://www.bic-code.org/bic-codes/aaiu/，亚海航运为 ASEAN SEAS LINE https://www.line-asl.com/gyasl/index_13.aspx
 AWS,Andrew Weir Shipping,安德鲁威尔航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-BAA,Bulk Oil & Liquid Transport Pte Ltd,散装油品与液体运输,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+BAA,Bulk Oil & Liquid Transport Pte Ltd,BOLT罐箱运输,translated,品牌及罐箱业务见企业官网 https://www.bolt-tanks.com/
 BAC,Bacoliner,巴科班轮,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-BAL,BAL Container Line Co.Limited,博亚海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+BAL,BAL Container Line Co.Limited,博亚海运,existing,上市公司公告列中英文名称 https://static.cninfo.com.cn/finalpage/2021-03-31/1209495919.PDF#page=9
 BAX,BAY LINES,海湾航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 BBL,Barber Wilhelmsen,巴伯威尔森航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 BCN,Bermuda Container Line,百慕大集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 BDS,"Bien Dong Shipping Co, Ha Noi City",越南东海航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-BEN,Ben Line Containers,边行集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+BEN,Ben Line Containers,边行集运,translated,边行品牌参照香港海运港口发展局海事目录 https://www.hkmpdb.gov.hk/tc/company-detail.php?com=13
 BFE,Baja Ferries SAPI DE C.V.,巴哈渡轮,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-BGF,Bg Freight Line,BG货运航线,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+BGF,Bg Freight Line,BG航运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 BLP,BLPL Singapore,BLPL新加坡船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 BMC,BMC Line Shipping Egypt,BMC埃及航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 BMS,Bintang Mas Shipping,金星船务（印尼）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 BMY,BMY Shipping Lines (S) PTE LTD,BMY新加坡航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-BON,Bonyad Marine Services,博尼亚德海运服务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+BON,Bonyad Marine Services,博尼亚德海运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 BOR,Borchard,博查德航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 BOS,Baltic Orient Shipping,波罗的海东方航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 BRO,Brointermed Lines,布罗因特梅德航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 BSA,BSA Transportation,BSA运输,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 BSC,Bangladesh Shipping Corporation,孟加拉国航运公司,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-BSF,Bayswater Shipping and Forwarding,贝斯沃特航运货代,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-BSH,"BME Shipping II, S.A. de C.V",BME航运二公司,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+BSF,Bayswater Shipping and Forwarding,贝斯沃特船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+BSH,"BME Shipping II, S.A. de C.V",BME II航运,translated,墨西哥海运业商会会员名录保留 BME Shipping II 的法人顺序标识 https://cameintram.org/afiliados/blue-marine-cargo/
 BSL,Blue Star Line,蓝星航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-BSW,Batamindo Shipping & Warehousing,巴淡印多航运仓储,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-BTL,Bengal Tiger Line Singapore,孟加拉虎航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-BUL,Bulcon,保加利亚集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-BVC,Bon Voyage Container Trans Lines Pte Ltd,顺航集装箱运输,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+BSW,Batamindo Shipping & Warehousing,巴淡印多船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+BTL,Bengal Tiger Line Singapore,孟虎航运,existing,招商局港口列名新加坡孟虎航运 https://www.portshekou.com/hzzgg/
+BUL,Bulcon,保加利亚集运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+BVC,Bon Voyage Container Trans Lines Pte Ltd,顺航集运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 CAE,Caerus Shipping FZCO,凯罗斯航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-CAS,Caucedo Services Inc.,考塞多航运服务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-CAU,CSAV Austral SpA,南美邮船澳洲公司,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+CAS,Caucedo Services Inc.,考塞多船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+CAU,CSAV Austral SpA,南美邮船南方公司,translated,CSAV 年报列为智利子公司 https://www.csav.com/wp-content/uploads/2026/04/Memoria-CSAV-2025.pdf#page=119
 CAV,Compania Sud Americana De Vapores,智利南美邮船,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 CCL,Cordelia Shipping,科迪利亚航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 CCN,Compania Maritima Chilena,智利海运公司,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-CCS,Chief Container Services,奇夫集装箱服务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-CES,Crosseast Shipping,跨东航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+CCS,Chief Container Services,奇夫集运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+CES,Crosseast Shipping,Crosseast航运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 CEY,Ceylon Shipping Corporation,锡兰航运公司,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 CFS,"Caribbean Feeder Service Ltd., Kingston",加勒比支线航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 CHL,Consortium Hispania Lines SA,西班牙联合航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-CKL,CK LINE CO LTD,天敬海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+CKL,CK LINE CO LTD,天敬海运,existing,企业中文官网 https://www.ckline.com/cn/company/history.jsp
 CLH,Clarion Shipping,克拉里昂航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 CLN,"Cheng Lie Navigation Co., Ltd.",正利航业,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 CMA,CMA CGM,达飞轮船,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
@@ -71,293 +71,293 @@ CMC,"Crowley Maritime Corp., Jacksonville, Fl.",克劳利海运,translated,本�
 CMN,COMANAV,摩洛哥航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 CNA,Compagnie Nationale Algérienne de Navigation S.p.a,阿尔及利亚国家航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 CNC,DONGSUE Shipping Co.Ltd.,东穗航运,translated,按底表 DONGSUE Shipping 编译；不能套用 Cheng Lie（CLN）的正利航业
-CNP,Consorcio Naviero Peruano,秘鲁航运联合体,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+CNP,Consorcio Naviero Peruano,秘鲁联合航运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 COE,Diamond Line GmbH,钻石航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 CON,Contcharters,康特租船,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-COO,Cool Carriers,酷航冷藏运输,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+COO,Cool Carriers,Cool冷藏航运,translated,品牌及冷藏班轮业务见企业官网 https://www.cool.se/
 COS,COSCO SHIPPING Lines Co. Ltd,中远海运集运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 CPJ,Chipolbrok,中波轮船,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-CSE,New Golden Sea Shipping Pte Ltd,鑫金海航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
-CSF,Cathay Shipping & Freight Services,国泰航运货运服务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-CSH,Containerships – CMA CGM GmbH,达飞集装箱短海航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+CSE,New Golden Sea Shipping Pte Ltd,新鑫海航运,existing,中华航运网提单登记 https://www.chineseshipping.com.cn/BL/blshow.jsp?blid=5703&bltype=2
+CSF,Cathay Shipping & Freight Services,国泰船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+CSH,Containerships – CMA CGM GmbH,达飞短海,translated,Containerships 的项目短名，底表列为达飞旗下品牌 https://www.containerships.eu/
 CSI,"Cosiarma, Costa Rica",科西亚玛航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-CSL,"Canada States Africa Line, Montreal",加拿大非洲航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-CTL,Charter Link Pte Ltd,租船联运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+CSL,"Canada States Africa Line, Montreal",加美非班轮,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+CTL,Charter Link Pte Ltd,Charter Link船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 CUL,China United Lines,中联航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
-CWJ,PT Cumawis Jakarta,库马维斯雅加达航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-CXL,"Chenxin Comprehensive Shipping Co., Ltd.",辰信综合航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+CWJ,PT Cumawis Jakarta,库马维斯航运（雅加达）,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+CXL,"Chenxin Comprehensive Shipping Co., Ltd.",辰鑫综合航运,existing,香港公司注册处双语登记 https://www.cr.gov.hk/docs/wrpt/RNC063_2022.11.14-2022.11.20.pdf
 DAH,DahNAY Lines PTE LTD,达奈航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 DAL,Deutsche Afrika Line,德国非洲航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-DBD,Turkish Cargo Lines (Deniz Nakiyata A.S.),土耳其货运航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+DBD,Turkish Cargo Lines (Deniz Nakiyata A.S.),土耳其货运班轮,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 DJL,PT Jakarta Lloyd,雅加达劳埃德,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 DJS,"Dongjin Shipping Co, Pusan, Korea",东进商船,existing,https://en.portshekou.com/hzzgg/
 DLT,Delta Shipping Line,德尔塔航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 DPS,Delphis,德尔菲斯航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 DUE,"DONGBO Logistics Co.Ltd.,",东宝物流,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-ECG,Ellerman City Liner,埃勒曼城市航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+ECG,Ellerman City Liner,埃勒曼班轮,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 ECL,Euro Container Lines,欧洲集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-ECN,Econship Marine Pte Ltd,经济海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+ECN,Econship Marine Pte Ltd,Econship海运,translated,品牌见企业官网 https://www.econshipping.com/
 EGH,Evergreen Marine Hong Kong,长荣海运（香港）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 EGY,Egyptian Navigation Co.,埃及航运公司,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-EIM,Eimskip,冰岛怡之航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+EIM,Eimskip,怡之航,existing,驻冰岛使馆调研报道 https://is.mofcom.gov.cn/dwhd/art/2026/art_81b775b1a85d44d18afe01860e6316f9.html
 ELS,Eng Lee Shipping,英利船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 EMA,Evergreen Marine (Asia) Pte. Ltd.,长荣海运（亚洲）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 EMC,Evergreen Marine Corporation,长荣海运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 EME,"EMES Feedering, Monaco",埃梅斯支线航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 EMS,Evergreen Marine (Singapore) Pte Ltd,长荣海运（新加坡）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-EPC,EP Carriers,EP承运船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+EPC,EP Carriers,EP航运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 ESG,Eshipping Gateway,易航门户,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-ESL,Emirates Shipping Line,阿联酋航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
+ESL,Emirates Shipping Line,阿联酋航运,existing,企业中文官网 https://www.emiratesline.com/zh-hans/ 与中华航运网提单登记 https://www.chineseshipping.com.cn/BL/blshow.jsp?blid=4359&bltype=2
 ETL,Eastrans Lines (S) Pte Ltd,易运航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-EUC,Eucon,欧洲联合集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+EUC,Eucon,Eucon集运,translated,品牌见企业官网 https://www.eucon.ie/
 EYD,NCL Oslofjord AS,NCL奥斯陆峡湾航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-FCL,Federated Cargo Line Pte Ltd,联邦货运航线,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-FCS,Fred-Olsen  Canary Services (FOCS),弗雷德奥尔森加那利航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+FCL,Federated Cargo Line Pte Ltd,联邦货运（新加坡）,translated,品牌见企业官网 https://fedxline.com/
+FCS,Fred-Olsen  Canary Services (FOCS),弗雷德·奥尔森加那利航运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 FED,Fednav,加拿大联邦航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-FES,FESCO Lines Vladivostok Ltd,远东海洋轮船,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+FES,FESCO Lines Vladivostok Ltd,远东海洋轮船,existing,原有品牌译名，招商局港口亦用远东轮船 https://www.portshekou.com/hzzgg/
 FHF,Fjord Havn Feeders,峡湾港支线航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 FIN,Finnlines,芬兰航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 FLK,Folk Maritime,福克海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 FMT,FMT International Shipping PTE LTD,FMT国际航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-FRL,Feeder Logistic DMCC,支线物流,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-FSA,Far Shipping Agencies Pte Ltd,远航船务代理,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+FRL,Feeder Logistic DMCC,Feeder Logistic支线物流,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+FSA,Far Shipping Agencies Pte Ltd,远航船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 FSS,Foong Sun Shipping,丰顺船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-FTH,Feedertech,飞达船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+FTH,Feedertech,Feedertech支线航运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 G2O,G2 Ocean AS,古德航运,existing,https://www.wbx-sh.com/uploads/Show%20guide-%202024.pdf
 GEE,Geest Line,吉斯特航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 GEK,Geniki Lines Singapore,杰尼基航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 GEM,Golden Eagle Maritime,金鹰海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-GFS,Global Feeder Shipping,环球支线航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-GLO,GLO-SAIL MARINE LIMITED,环球帆船海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-GMD,Gemadept Singapore,吉马德船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-GNC,Grimaldi Lines,格里马尔迪航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-GSL,Gold Star Line,金星轮船,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+GFS,Global Feeder Shipping,环球支线航运,existing,中国货代船司用名 https://www.5688.cn/shipowner/gfs.html
+GLO,GLO-SAIL MARINE LIMITED,格洛航运,existing,香港公司注册处双语登记 https://www.cr.gov.hk/docs/wrpt/wk_new%26changednamecoys_20120206.pdf
+GMD,Gemadept Singapore,吉马德船务（新加坡）,translated,底表公司名指明新加坡主体，Gemadept 品牌见集团年报 https://www.gemadept.com.vn/wp-content/uploads/2026/04/GMD-AR-2025_EN.pdf
+GNC,Grimaldi Lines,格里马尔迪航运,existing,深圳市政府港口报道 https://www.sz.gov.cn/cn/xxgk/zfxxgj/bmdt/content/post_12481982.html
+GSL,Gold Star Line,金星轮船,existing,仁川港湾公社中文资讯 https://www.icpa.or.kr/chn/article/view.do?articleKey=23484&boardKey=270&currentPageNo=2&menuKey=693&searchSelect=title
 GSN,GS Lines,GS航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-GTL,GT SHIPPING AGENCY L.L.C.SP,GT船务代理,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+GTL,GT SHIPPING AGENCY L.L.C.SP,GT船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 GUA,Guaran Feeder,瓜拉尼支线航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 GWF,Great White Fleet / Chiquita Bananas,大白船队,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 HAD,HAFEZ DARYA ARYA SHIPPING COMPANY,哈菲兹达里亚阿里亚航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-HAO,Haio 56 Pte Ltd,海鸥五六船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+HAO,Haio 56 Pte Ltd,Haio 56船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 HDS,Hafiz Darya Shipping Co,哈菲兹达里亚航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-HEA,Heung-A Shipping,兴亚海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-HED,HEDE (Hongkong) International Shipping Limited,海德航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
-HIL,"Head International Logistics Co., LTD.",海德国际物流,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+HEA,Heung-A Shipping,兴亚海运,existing,广州海事法院并列兴亚海运与 Heung-A Shipping https://www.gzhsfy.gov.cn/web/content?gid=10359&lmdm=1100
+HED,HEDE (Hongkong) International Shipping Limited,合德航运（香港）,existing,中华航运网登记为合德（香港）国际航运 https://www.chineseshipping.com.cn/BL/blzcd02.jsp?blcompany=&bljnw=1&bltype=2&blzcd=%E4%B8%AD%E5%9B%BD&pageno=2
+HIL,"Head International Logistics Co., LTD.",Head国际物流,translated,底表给出的域名现展示另一名号，按 SMDG 英文主体保留 Head，未核实中文名
 HKS,OY Hacklin Seatrans Ltd.,哈克林海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 HLC,Hapag-Lloyd,赫伯罗特,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
-HLM,Hai Leck Marine Containers,海力海运集装箱,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+HLM,Hai Leck Marine Containers,海力集运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 HML,Hub Line,合航船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 HMM,HMM (Hyundai Merchant Marine),韩新海运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 HMS,Holland Maas Shipping,荷兰马斯航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 HRC,"HRC Shipping Limited, Dhaka",HRC孟加拉航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 HRL,HR Lines Limited,HR航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-HSD,Hamburg Sud,汉堡南美,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+HSD,Hamburg Sud,汉堡南美,existing,马士基中文市场公告 https://www.maersk.com/zh-cn/news/articles/2022/11/28/asia-pacific-market-update-november
 HST,Hugo Stinnes Line (Rostock),雨果斯廷内斯航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 HTM,Evergreen Marine (UK) Ltd. (Hatsu Marine),长荣海运（英国）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 HTN,Hastin Container Line Pte Ltd.,哈斯廷集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-HXP,Horizon Xpress Shipping Limited,海平线快运航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+HXP,Horizon Xpress Shipping Limited,Horizon Xpress快航,translated,香港公司注册处只列英文名，显示名保留英文品牌 https://www.cr.gov.hk/docs/wrpt/RNC063_2025.02.24-2025.03.02.pdf
 HXS,HUI XIN SHIPPING PTE LTD,汇鑫船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 HYS,Hae Yang Shipping Co.,海洋航运（韩国）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 IBE,i-Be Shipping International Pte Ltd,爱比国际船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 IDL,Indrati Lines,因德拉蒂航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 IML,Intermarine,因特玛琳海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-IMT,IMOTO Lines,井本商运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+IMT,IMOTO Lines,井本商运,existing,企业官网原名井本商運 https://www.imotoline.co.jp/company/outline.html
 INS,INDEPENDENCIA SHIPPING LINES S.A.,独立航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-IPS,INSPIRE SHIPS AND PROJECTS (S) PTE LTD,英斯派尔船舶与项目运输,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+IPS,INSPIRE SHIPS AND PROJECTS (S) PTE LTD,英斯派尔项目运输,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 IRC,I CARRY CONTAINERS PTE LTD,爱凯瑞集装箱,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-IRI,IRISL Korea Co.Ltd,伊朗国航韩国公司,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-ISC,ISCONT,以色列集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-ISL,Islamic Republic of Iran Shipping Lines,伊朗伊斯兰共和国航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+IRI,IRISL Korea Co.Ltd,伊朗国航（韩国）,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+ISC,ISCONT,Iscont集运,translated,保留 Iscont 品牌，班轮资料见 Allalouf 官网 https://www.allalouf.com/uploads/sites/17/files/IFPJuly14.pdf
+ISL,Islamic Republic of Iran Shipping Lines,伊朗国航,existing,货代船期对照列伊朗国航与 IRISL https://www.aps-freight.com/info.php?c1=5&id=157224
 ISW,ISWIFT SHIPPING PTE LTD,迅捷船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-ITS,Italia Maritima SPA,意大利海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+ITS,Italia Maritima SPA,意大利海运,existing,中华航运网提单登记 https://info.chineseshipping.com.cn/BL/blshow.jsp?blid=2560&bltype=2
 IVT,InviCont OU,因维康特航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-JFH,J.F.Hillebrand Singapore Pte Ltd,希勒布兰德新加坡物流,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-JHS,JOIN HANDS SHIPPING LINE COMPANY LIMITED,联手航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-JTK,P.T. Jasatama Kemasindo,贾萨塔马克马辛多航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-KJC,Kuk Jae Transportation Co.,国际运输（韩国）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+JFH,J.F.Hillebrand Singapore Pte Ltd,希勒布兰德物流（新加坡）,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+JHS,JOIN HANDS SHIPPING LINE COMPANY LIMITED,汇合航运,existing,香港公司注册处双语登记 https://www.cr.gov.hk/docs/wrpt/RNC063_2023.07.31-2023.08.06.pdf
+JTK,P.T. Jasatama Kemasindo,贾萨塔马集运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+KJC,Kuk Jae Transportation Co.,Kuk Jae运输（美国）,translated,SMDG 地址为美国加利福尼亚州，显示名保留原有品牌
 KLX,KARTEN INTERNATIONAL LOGISTICS PTE LTD,卡腾国际物流,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 KMA,Coastal Shipping,沿海航运（特立尼达）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 KMT,Korea Marine Transport,高丽海运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
-KOS,King Ocean Services,国王海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-KWL,"KAWA SHIPPING (HONGKONG) CO., LIMITED",卡瓦船务（香港）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-KWS,"Kyowa Shipping Co., Tokyo",协和海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+KOS,King Ocean Services,King Ocean航运,translated,品牌见企业官网 https://www.kingocean.com/
+KWL,"KAWA SHIPPING (HONGKONG) CO., LIMITED",嘉华航运（香港）,existing,企业中文官网 https://kawashipping.net/
+KWS,"Kyowa Shipping Co., Tokyo",协和海运,existing,企业官网并列协和海运与 Kyowa Shipping https://www.kyowa-line.co.jp/aboutus/profile/
 LBA,"Companhia Libra de Navegacao, Rio de Janeiro",利布拉航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-LGD,Legend Container Line,传奇集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-LMX,Logistics Map Express,物流地图快运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+LGD,Legend Container Line,Legend集运,translated,保留 Legend 品牌，所属公司见 SMDG 底表，与 Sea Legend Line 为不同主体
+LMX,Logistics Map Express,LMX快运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 LOG,Log-In Logistica Intermodal S.A.,洛金多式联运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-LQL,Liquid line,液体航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-LRA,Lüddeke Reedereiagentur GmbH,吕德克船务代理,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-LSS,"Lianyungang Sailing Supply Chain Management Co.,Ltd",连云港航行供应链,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+LQL,Liquid line,Liquid Line罐箱运输,translated,罐箱业务见企业官网 https://www.liquid-line.com/
+LRA,Lüddeke Reedereiagentur GmbH,吕德克船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+LSS,"Lianyungang Sailing Supply Chain Management Co.,Ltd",连云港启航供应链,existing,无船承运人服务平台双语备案 https://www.nvoccs.cn/list/462.html
 MAC,MACS Maritime Carrier Shipping GmbH & C,马克斯海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 MAR,Maruba Line,玛鲁巴航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 MAT,Matson Navigation,美森轮船,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 MBF,MBF Carpenter Shipping Kuala Lumpur,MBF卡彭特船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-MCC,"Sealand - A Maersk Company, Asia",马士基海陆（亚洲）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+MCC,"Sealand - A Maersk Company, Asia",海陆马士基（亚洲）,existing,马士基中文市场公告 https://www.maersk.com/zh-cn/news/articles/2022/11/28/asia-pacific-market-update-november
 MCL,MAG CONTAINER LINES (L.L.C),MAG集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 MCM,Marfret Compagnie Maritime,马弗雷特航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 MED,"MEDKON Lines, Turkey",梅德康航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-MEL,"Mariana Express Lines, Singapore",玛丽亚那快航,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+MEL,"Mariana Express Lines, Singapore",玛丽亚那班轮,existing,企业中文官网 https://www.mellship.com/cn/
 MES,"Messina Lines, Genoa",墨西拿航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-MFI,Med Feeder Italia,意大利地中海支线航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+MFI,Med Feeder Italia,意大利地中海支线,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 MFS,Myanmar Five Star Line,缅甸五星航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 MGL,Monter Global,蒙特环球运输,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 MGS,Megastar Shipping,大星船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 MGU,"Marguisa Shipping Lines, S.L.U",马尔吉萨航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-MIL,Milaha (Qatar Navigation QPSC),米拉哈卡塔尔航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+MIL,Milaha (Qatar Navigation QPSC),米拉哈航运（卡塔尔）,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 MIS,Malaysian International Shipping Company,马来西亚国际航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 MLF,MARVEL LOGISTICS PTE LTD,马维尔物流,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 MLL,"Maersk Line, Limited",马士基美国航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 MLM,"Mann Lines, UK",曼恩航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 MMC,"Melfi Marine Corporation, Cuba",梅尔菲海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 MON,Montemar,蒙特马尔航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-MRC,Mercosul,南方共同市场航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+MRC,Mercosul,Mercosul航运,translated,品牌及巴西航运业务见达飞集团公告 https://www.cma-cgm.com/news/1851/cma-cgm-group-completes-the-acquisition-of-mercosul-line-and-strengthens-its-service-offering-in-south-america
 MSC,Mediterranean Shipping Company,地中海航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 MSK,Maersk,马士基航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
-MSS,Maldives International  Shipping Singapore,马尔代夫国际航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+MSS,Maldives International  Shipping Singapore,马尔代夫国际航运（新加坡）,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 MTU,Maritime Tunisian Lines,突尼斯海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-MUO,Maritime United Operator (Madrid),联合海运运营,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+MUO,Maritime United Operator (Madrid),联合海运（西班牙）,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 MXN,Maxicon Shipping Agencies Pte Ltd,美佳集运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 MYS,Malaysia Shipping Corporation,马来西亚航运公司,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 NAV,Navio Shipping,纳维奥航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-NCL,North Sea Container Line,北海集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+NCL,North Sea Container Line,北海集装箱航运,existing,中华航运网船厂报道 https://www.chineseshipping.com.cn/cninfo/News/202306/t20230628_1378493.shtml
 NCO,Northern Coastal Transport LTDA,北方沿海运输,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-NDS,Nile Dutch Africa Lines,尼罗河荷兰非洲航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+NDS,Nile Dutch Africa Lines,尼罗河航运,existing,国内船期平台的承运人对照 https://portal.56cdoc.com/newportal/sailingschedule.html
 NER,Nerida Shipping PVT LTD,内里达航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 NGP,New Guinea Pacific Line,新几内亚太平洋航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 NIS,"Nisa Maritima, Valencia, Spain",尼萨海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 NLS,"Neptune Lines Shipping, Liberia",海王星航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 NOR,Norasia Container Lines,北欧亚航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-NPD,Neptune Pacific Direct Line,海王星太平洋直航,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-NSL,NAMSUNG Shipping Co.Ltd,南星海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-NSS,NSCSA The National Shipping Company of Saudi Arabia (Bahri),沙特阿拉伯国家航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-NZL,NEW ZEALAND SHIPPING,新西兰航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-OAC,Ocean Africa Container Lines (Durban),非洲海洋集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-OAS,OCEAN AXIS SHIPPING SERVICES LLC,海洋轴心航运服务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+NPD,Neptune Pacific Direct Line,海王星太平洋航运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+NSL,NAMSUNG Shipping Co.Ltd,南星海运,existing,招商局港口合作伙伴名单 https://www.portshekou.com/hzzgg/
+NSS,NSCSA The National Shipping Company of Saudi Arabia (Bahri),沙特国家航运,existing,沙特百科中文名称 https://saudipedia.com/ch/%E6%B2%99%E7%89%B9%E5%9B%BD%E5%AE%B6%E8%88%AA%E8%BF%90%E5%85%AC%E5%8F%B8
+NZL,NEW ZEALAND SHIPPING,新西兰航运（香港）,translated,SMDG 地址为香港，按表中原文品牌编译
+OAC,Ocean Africa Container Lines (Durban),非洲集运（德班）,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+OAS,OCEAN AXIS SHIPPING SERVICES LLC,Ocean Axis船务,translated,品牌及经营范围见企业官网 https://oceanaxis.com/about-us/
 OBL,Oceanblu Shipping (S) PTE LTD,蓝洋船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 OBS,Ocean Bridge Shipping,海桥航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 OKL,"SHANGHAI BISHENG LOGISTICS
-TECHNOLOGY CO., LTD",上海必胜物流科技,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+TECHNOLOGY CO., LTD",Bisheng物流科技（上海）,translated,美国联邦海事委员会索引可核对注册英文名，原文未确认对应汉字 https://www2.fmc.gov/FMC1Users/scripts/ExtReports.asp?inactive=yes&tariffClass=oti&yr=5
 OMC,Orix Maritime Corp,欧力士海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 ONE,Ocean Network Express Pte. Ltd.,海洋网联船务,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 OOL,Orient Overseas Container Line,东方海外货柜航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
-OSS,Orient Shipping Services,东方航运服务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+OSS,Orient Shipping Services,东方支线航运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 OVP,OVP Shipping,OVP航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 PAC,Pacifica Shipping,帕西菲卡航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-PAN,"Pan Continental Shipping Co., Ltd.",泛洲海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-PAR,"Paranave, Paraguay, Asuncion",巴拉航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+PAN,"Pan Continental Shipping Co., Ltd.",泛洲海运,existing,航运在线船东名录并列泛洲海运与 Pan Continental Shipping https://chartering.sol.com.cn/newsHangQing/14.html
+PAR,"Paranave, Paraguay, Asuncion",帕拉纳韦航运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 PAS,"Pasha Lines, Hawaii",帕夏航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-PCC,PACC Container Line,太平洋承运人集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+PCC,PACC Container Line,PACC集运,translated,保留 PACC Container Line 品牌，按底表英文名编译
 PDZ,Perkapalan Dai Zun,大准航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-PES,"SMC Peninsula Express Shipping (Hong Kong) Co., Limited",半岛快航（香港）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+PES,"SMC Peninsula Express Shipping (Hong Kong) Co., Limited",山东远洋半岛速航（香港）,existing,香港公司注册处双语登记 https://www.cr.gov.hk/docs/wrpt/RNC063_2025.12.22-2025.12.28.pdf#page=156
 PFL,Pacific Forum Line,太平洋论坛航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-PHL,PHL Containers Line,PHL集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-PIL,Pacific International Lines,太平船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+PHL,PHL Containers Line,PHL集装箱航运,translated,保留底表品牌，PHL Containers Line 有同名注册记录 https://www.sgpbusiness.com/company/Phl-Containers-Line，上海浦海的英文名为 Shanghai Puhai Shipping
+PIL,Pacific International Lines,太平船务,existing,招商局港口合作伙伴名单 https://www.portshekou.com/hzzgg/
 PKS,Perkins Shipping,珀金斯航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-PLL,PIL SOC Services,太平船务自备箱服务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+PLL,PIL SOC Services,太平船务（自备箱业务）,translated,SMDG 标明太平船务自备箱业务，PIL 对应母公司
 PLS,PNS Logistics,PNS物流,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 PLV,Penex Container Lines Pte Ltd,佩尼克斯集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 PNS,Pakistan National Shipping Co.,巴基斯坦国家航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 POR,Portlink,港联航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 PSL,"PSL Navegacao, S.A.",PSL航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-PWL,Peter W. Lampke GmbH & Co. KG,彼得兰普克船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+PWL,Peter W. Lampke GmbH & Co. KG,兰普克船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 QCL,Quest Container Line,奎斯特集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 QYL,Qingyun Line,青云航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 RAL,Royal Arctic Line A/S,皇家北极航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 RCL,Regional Container Line,宏海箱运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
-RHE,Rhenus Logistics,莱茵物流,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-RLS,Routes Logistics (S) Pte Ltd,睿途物流,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-RMA,Richfield Marine Agencies (S) PTE LTD,瑞富海运代理,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+RHE,Rhenus Logistics,雷诺斯物流,existing,企业中文官网 https://www.rhenus.group/cn/cn/transport/%E5%85%AC%E8%B7%AF%E8%B4%A7%E8%BF%90%E6%A6%82%E8%A7%88/
+RLS,Routes Logistics (S) Pte Ltd,Routes物流,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+RMA,Richfield Marine Agencies (S) PTE LTD,瑞富船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 RSL,RSL Shipping Pte Ltd,RSL船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 RTS,RTSB Line,RTSB航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 SAI,Saigon Shipping Company,西贡航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 SAL,SHAH AZIZ SHIPPING LINES L.L.C (Dubai),沙阿阿齐兹航运（迪拜）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 SAM,Samskip,萨姆斯基普航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SAS,Shahaziz Shipping (SASL) Private Limited,沙阿阿齐兹航运（巴基斯坦）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+SAS,Shahaziz Shipping (SASL) Private Limited,沙阿阿齐兹航运（新加坡）,translated,SMDG 地址及企业官网均指向新加坡，与 SAL 的迪拜主体区分 https://sasl.sg/services/container-trading/
 SCI,Shipping Corporation of India,印度航运公司,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SCS,Sea Consortium,海运联合体,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+SCS,Sea Consortium,新加坡海运,existing,招商局港口列名 Sea Consortium，X-Press Feeders 对应 XPF https://www.portshekou.com/hzzgg/
 SDS,Sindo Damai,新多达迈船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 SEA,"Sea Connect Klaipeda, Lithuania",海联航运（克莱佩达）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 SET,Setramar,塞特拉马尔航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SFS,SWIFT FLOW SHIPPING SERVICES LLC,迅流航运服务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SGB,Seatrade Group B.V.,海贸集团,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SGL,"Sealand - A Maersk Company, EUR & MED",马士基海陆（欧洲及地中海）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+SFS,SWIFT FLOW SHIPPING SERVICES LLC,迅流船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+SGB,Seatrade Group B.V.,海贸集团,existing,中交融资租赁报道并列中文名与 Seatrade Group https://www.cccclc.com/col17/192
+SGL,"Sealand - A Maersk Company, EUR & MED",海陆马士基（欧洲及地中海）,existing,按马士基公告中的海陆马士基品牌及底表地区 https://www.maersk.com/zh-cn/news/articles/2022/11/28/asia-pacific-market-update-november
 SHA,SHARVAA SHIPPING LINES PTE LTD,沙尔瓦航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 SHF,SIAN HENG FEEDER,祥兴支线航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 SHL,Seahawk Shipping,海鹰航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 SIL,Silmar-Shipping,西尔马航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SIM,Simatech Shipping Dubai,思马泰航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SIT,"SITC Container Lines Co., Ltd",海丰集运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
-SJJ,Shanghai Jinjiang Shipping,上港锦江,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
+SIM,Simatech Shipping Dubai,西马泰克航运,existing,万里汇承运人名称对照 https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_solution_zh/appendix
+SIT,"SITC Container Lines Co., Ltd",海丰集运,existing,海丰国际公告明确公司简称 https://www.sitc.com/show.asp?id=323
+SJJ,Shanghai Jinjiang Shipping,锦江航运,existing,企业官网明确公司简称 https://pa.jjshipping.cn/
 SJL,Sarjak Container Lines,萨哈克集装箱航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 SKS,Soon Kiat Shipping,顺杰船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 SKT,Sembawang Kimtrans,三巴旺金联,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SLA,SeaLead Shipping PTE LTD,海领船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SLC,"SM Line Corporation, Seoul",森罗商船,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SLD,"Sealand - A Maersk Company, America",马士基海陆（美洲）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SLG,Sea Legend Line Limited,海传奇航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+SLA,SeaLead Shipping PTE LTD,海领船务,existing,上市公司公告列明新加坡海领船务 https://static.cninfo.com.cn/finalpage/2024-05-11/1220036390.PDF#page=5
+SLC,"SM Line Corporation, Seoul",森罗商船,existing,招商局港口合作伙伴名单 https://www.portshekou.com/hzzgg/
+SLD,"Sealand - A Maersk Company, America",海陆马士基（美洲）,existing,按马士基公告中的海陆马士基品牌及底表地区 https://www.maersk.com/zh-cn/news/articles/2022/11/28/asia-pacific-market-update-november
+SLG,Sea Legend Line Limited,海杰航运,existing,福州外代客户名录列中英文及代码 https://www.penavicofz.com/e_commerceui/SystemManage/CompanyList.aspx?List=Init&subModule=Com
 SLM,"Salamis Lines, Cyprus",萨拉米斯航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 SLS,SILKargo Logistics (Singapore) Pte Ltd,丝路物流（新加坡）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SMC,SHANDONG MARINE CORPORATION,山东海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+SMC,SHANDONG MARINE CORPORATION,山东远洋海运,existing,青岛港年报双语列名山东远洋海运集团 https://www.hkexnews.hk/listedco/listconews/sehk/2025/0428/2025042800871.pdf#page=78
 SML,"Seaboard Marine Ltd,",海滨海运,translated,本次编译 Seaboard Marine；主体核对 https://www.seaboardmarine.com/about/，非 SM Line
-SMM,Sinokor Merchant Marine,长锦商船,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+SMM,Sinokor Merchant Marine,长锦商船,existing,企业中文官网 https://www.sinokor.co.kr/cn/History.html
 SMT,Summit Shipping PTE LTD,萨米特船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SNL,Sinotrans Container Lines Co Ltd,中国外运集运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+SNL,Sinotrans Container Lines Co Ltd,中国外运集运,existing,企业中文介绍列名中外运集装箱运输有限公司 https://m.sinolines.com.cn/m/iCompany.aspx
 SOL,Strait Orient Lines,海峡东方航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 SPS,South Pacific Shipping,南太平洋航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SSC,SSC Shipping Agencies Pte Ltd,SSC船务代理,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SSL,Samudera Shipping Line,萨姆达拉船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+SSC,SSC Shipping Agencies Pte Ltd,SSC船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+SSL,Samudera Shipping Line,萨姆达拉船务,existing,中国港口网船期 https://www.chinaports.com/chuanqibiao/1/null/null/SAMUD/query
 SST,Sea-Shore Transportation,海岸运输,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 STA,Star Shipping,星航船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 STP,S&T PACIFIC PTE. LTD.,S&T太平洋船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 STX,STX Pan Ocean,世腾泛洋海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 SWA,Swan Shipping,天鹅航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SWI,Swire Shipping,太古船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+SWI,Swire Shipping,太古轮船,existing,企业中文官网 https://www.swireshipping.com/information/zh-hans/termsofuse/
 SWY,Seaway Lines PTE. LTD.,海道航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 SYG,Shin Yang Shipping Malaysia,新洋航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-SYM,Shandong Yantai Marine Shipping,山东烟台海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+SYM,Shandong Yantai Marine Shipping,烟台海运,existing,中国港口网船期简称 https://www.chinaports.com/chuanqibiao/1/null/null/SYMS/query
 TAR,"Tarros, La Spezia",塔罗斯航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-TAS,Trans Asian Shipping Services PTE LTD.,跨亚航运服务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+TAS,Trans Asian Shipping Services PTE LTD.,跨亚航运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 TFP,Transporte Fluvial Paraguayo SACI,巴拉圭内河运输,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 TI2,Ti2 Container lines pte ltd,TI2集装箱航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 TIZ,Ti2 logistics pte ltd,TI2物流,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 TJS,Tong Joo Shipping Pte Ltd,东裕船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 TMI,"Transportes Maritimos Insulares, Lisbon",岛际海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-TNC,"Transmares, Chile",智利跨海航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+TNC,"Transmares, Chile",Transmares航运（智利）,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 TOL,Tasman Orient Line,塔斯曼东方航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 TRA,Transvoy Logistics Pte. Ltd.,特兰斯沃伊物流,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-TRK,Turkon Line,土耳其图尔肯航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
-TRW,"Transworld Feeders FZCO, Dubai",环球支线航运（迪拜）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-TSH,Tailwind Shipping Lines,顺风航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+TRK,Turkon Line,图尔肯航运,existing,原有行业译名去掉国别前缀，品牌见企业官网 https://turkon.com/en/
+TRW,"Transworld Feeders FZCO, Dubai",Transworld支线航运（迪拜）,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+TSH,Tailwind Shipping Lines,顺风航运,existing,货代承运人目录列中英文对照 https://gj.ailaworld.com/carrier/tailwind
 TSK,Tokyo Senpaku Kaisha,东京船舶,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 TSL,T. S. Lines,德翔海运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 TTQ,TANKTAINER SHIPPING (S) PTE LTD,罐箱船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-TTR,Tru-Trans Malaysia,诚运马来西亚,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-TYS,Tai Young Shipping,太荣商船,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+TTR,Tru-Trans Malaysia,Tru-Trans运输（马来西亚）,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+TYS,Tai Young Shipping,太荣商船,existing,企业中文官网 https://www.taiyoungship.co.kr/cn/index.do
 UAF,United Africa Feeder Line (Mauritius),非洲联合支线航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 UAS,United Arab Shipping,阿拉伯联合国家轮船,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
-UFE,Unifeeder Aarhus,联羽航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
-UFS,Unimed Feeder Services Limassol,地中海联合支线服务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+UFE,Unifeeder Aarhus,优尼菲尔德,existing,中国货代船司用名 https://www.5688.cn/shipowner/unifeeder.html
+UFS,Unimed Feeder Services Limassol,Unimed地中海支线,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 VAS,Vasco Maritime Line Singapore,瓦斯科海运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-VEL,Agencia Maritima Velmaren SA,维尔马伦船务代理,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-VEN,Venavega Venezuela,委内瑞拉航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-VML,VM Liner Felixstowe,VM费利克斯托航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+VEL,Agencia Maritima Velmaren SA,维尔马伦船务,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+VEN,Venavega Venezuela,Venavega航运（委内瑞拉）,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
+VML,VM Liner Felixstowe,VM班轮,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 VSL,Vistar Shipping,维斯塔航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 VSS,VASI Shipping Pte Ltd.,瓦西船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-WEC,WEC,韦克航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+WEC,WEC,韦克航运,translated,按 WEC Lines 品牌保留项目编译名，企业官网用于核对英文主体 https://weclines.com/
 WEL,Worldgate Express Lines,世门快航,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-WFL,Winfast Lines SDN. BHD,永发航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+WFL,Winfast Lines SDN. BHD,永发航运（马来西亚）,translated,SMDG 地址为马来西亚巴生，编译名按底表英文主体加地区
 WGL,Welgrow Line,威格罗航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 WHL,Wan Hai Lines,万海航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 WIN,WINWIN Lines Limited,双赢航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-WLS,"White Line Shipping, UAE",白线航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+WLS,"White Line Shipping, UAE",White Line航运,translated,按 SMDG 20260903 英文品牌及业务编译，未核实通行译名
 WRN,Warisan Shipping Line,瓦里桑航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 WSL,Wallenius Sol,瓦伦纽斯索尔航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 WSS,WINSPEC Shipping Pte Ltd,温斯佩克船务,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 WWL,Wallenius Wilhelmsen Lines AS,华轮威尔森航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
-XPF,X-Press Feeders,X-Press支线航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+XPF,X-Press Feeders,X-Press支线,translated,品牌及支线业务见企业官网 https://www.x-pressfeeders.com/
 YGL,Yemen Gulf Line,也门海湾航运,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 YLS,Yasuda Logistics SingaporeE Pte. Ltd.,安田物流（新加坡）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 YML,Yang Ming Marine Transport Corporation,阳明海运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
 YQN,"YQN LINK International Logistics (SG)
-Pte. Ltd.",运去哪国际物流（新加坡）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
+Pte. Ltd.",运去哪国际物流（新加坡）,existing,企业官网列明新加坡分公司 https://www.yqn.com/cn/intro/contact-us
 ZGL,ZHONG GU SHIPPING (SIN) PTE LTD,中谷海运（新加坡）,translated,本次编制：按 SMDG 20260903 原始公司名翻译或音译，未核实行业通用译名
 ZIM,ZIM Integrated Shipping Services Ltd.,以星综合航运,existing,仓库原有中文对照，按 SMDG 20260903 英文身份核对
