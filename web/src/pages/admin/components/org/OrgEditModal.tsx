@@ -3,6 +3,7 @@ import { ProFormSwitch, ProFormText } from '@ant-design/pro-components';
 import { App, Typography } from 'antd';
 import React, { useRef } from 'react';
 import { GuardedModalForm, ProFormSearchableSelect } from '@/components/ui';
+import { AdminOrganizationKind } from '@/enums.generated';
 import { getCurrencyOptions } from '@/features/master-data/currencies';
 import { adminServiceUpdateOrganization } from '@/services/roncin/adminService';
 import { isWriteResponse } from '@/utils/api';
@@ -26,6 +27,10 @@ export default function OrgEditModal({
 }: OrgEditModalProps) {
   const { message } = App.useApp();
   const formRef = useRef<ProFormInstance | undefined>(undefined);
+  const isSystemOrganization =
+    editingOrg?.kind === AdminOrganizationKind.ORGANIZATION_KIND_SYSTEM;
+  const isCompany =
+    editingOrg?.kind === AdminOrganizationKind.ORGANIZATION_KIND_COMPANY;
 
   return (
     <GuardedModalForm<EditFormValues>
@@ -36,8 +41,8 @@ export default function OrgEditModal({
       initialValues={{
         name: editingOrg?.name,
         nameEn: editingOrg?.nameEn,
-        enabled: editingOrg?.enabled ?? false,
-        baseCurrency: editingOrg?.baseCurrency,
+        enabled: isSystemOrganization || (editingOrg?.enabled ?? false),
+        ...(isCompany && { baseCurrency: editingOrg?.baseCurrency }),
       }}
       modalProps={{
         destroyOnHidden: true,
@@ -53,15 +58,11 @@ export default function OrgEditModal({
             {
               id: editingOrg.id,
               name: values.name?.trim() ?? '',
-              nameEn:
-                editingOrg.kind === 2
-                  ? (values.nameEn?.trim() ?? '')
-                  : undefined,
-              enabled: values.enabled ?? false,
-              baseCurrency:
-                editingOrg.kind === 1 || editingOrg.kind === 2
-                  ? values.baseCurrency?.trim().toUpperCase()
-                  : undefined,
+              nameEn: isCompany ? (values.nameEn?.trim() ?? '') : undefined,
+              enabled: isSystemOrganization || (values.enabled ?? false),
+              ...(isCompany && {
+                baseCurrency: values.baseCurrency?.trim().toUpperCase(),
+              }),
             },
           );
           if (!isWriteResponse(writeResponse1, true)) return false;
@@ -91,13 +92,18 @@ export default function OrgEditModal({
         label="组织名称"
         rules={[{ required: true, message: '请输入组织名称' }]}
       />
-      {editingOrg?.kind === 2 && <CompanyEnglishNameField />}
+      {isCompany && <CompanyEnglishNameField />}
       <ProFormSwitch
         name="enabled"
         label="启用状态"
-        extra="停用后该组织及其关联成员将无法进行业务操作"
+        disabled={isSystemOrganization}
+        extra={
+          isSystemOrganization
+            ? '系统管理工作台不可停用'
+            : '停用后该组织及其关联成员将无法进行业务操作'
+        }
       />
-      {(editingOrg?.kind === 1 || editingOrg?.kind === 2) && (
+      {isCompany && (
         <ProFormSearchableSelect
           name="baseCurrency"
           label="本币"

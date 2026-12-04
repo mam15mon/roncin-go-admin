@@ -19,6 +19,7 @@ import type { ColumnsType } from 'antd/es/table';
 import React from 'react';
 import { ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
+import { AdminOrganizationKind } from '@/enums.generated';
 import { getChildOrganizationKind, getOrganizationKindMeta } from './types';
 
 const { Text } = Typography;
@@ -290,14 +291,21 @@ export default function OrgInspectorPanel({
                   {selectedOrg.nameEn || '-'}
                 </Descriptions.Item>
               )}
-              <Descriptions.Item label="本位币种">
-                <Tag color="blue">{selectedOrg.baseCurrency || '-'}</Tag>
-                {(selectedOrg.kind === 3 || selectedOrg.kind === 4) && (
-                  <Text type="secondary" style={{ fontSize: 11 }}>
-                    （从所属公司继承）
-                  </Text>
-                )}
-              </Descriptions.Item>
+              {selectedOrg.kind !==
+                AdminOrganizationKind.ORGANIZATION_KIND_SYSTEM && (
+                <Descriptions.Item label="本位币种">
+                  {selectedOrg.baseCurrency ? (
+                    <Tag color="blue">{selectedOrg.baseCurrency}</Tag>
+                  ) : (
+                    '-'
+                  )}
+                  {(selectedOrg.kind === 3 || selectedOrg.kind === 4) && (
+                    <Text type="secondary" style={{ fontSize: 11 }}>
+                      （从所属公司继承）
+                    </Text>
+                  )}
+                </Descriptions.Item>
+              )}
               <Descriptions.Item label="所属上级">
                 {parentOrg ? (
                   <Button

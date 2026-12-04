@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { App } from 'antd';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -240,7 +246,7 @@ describe('OrgChartCanvas', () => {
     expect(screen.getByText('暂无组织架构数据')).toBeInTheDocument();
   });
 
-  it('画布内嵌浮动面板正常渲染选中组织详情，并支持收起与重新展开', () => {
+  it('画布内嵌浮动面板正常渲染选中组织详情，并支持收起与重新展开', async () => {
     render(
       <App>
         <OrgChartCanvas
@@ -255,7 +261,7 @@ describe('OrgChartCanvas', () => {
 
     // 浮动面板应处于展示状态，包含选中组织信息
     expect(screen.getByTestId('org-inspector-panel')).toBeInTheDocument();
-    expect(screen.getByText('本位币种')).toBeInTheDocument();
+    expect(screen.queryByText('本位币种')).not.toBeInTheDocument();
     expect(screen.getByText('直属下级组织 (2)')).toBeInTheDocument();
 
     // 点击收起面板
@@ -268,7 +274,9 @@ describe('OrgChartCanvas', () => {
     expect(expandToggleBtn).toBeInTheDocument();
 
     // 点击重新展开
-    fireEvent.click(expandToggleBtn);
+    await act(async () => {
+      fireEvent.click(expandToggleBtn);
+    });
     expect(screen.getByTestId('org-inspector-panel')).toBeInTheDocument();
   });
 

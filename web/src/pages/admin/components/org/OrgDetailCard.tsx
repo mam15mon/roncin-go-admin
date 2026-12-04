@@ -13,6 +13,7 @@ import type { ColumnsType } from 'antd/es/table';
 import React from 'react';
 import { ResponsiveTable as Table } from '@/components/ui';
 import { useColumnSettings } from '@/components/ui/column-settings';
+import { AdminOrganizationKind } from '@/enums.generated';
 import { getChildOrganizationKind, getOrganizationKindMeta } from './types';
 
 const { Text, Title } = Typography;
@@ -79,7 +80,8 @@ export default function OrgDetailCard({
     {
       title: '本币',
       dataIndex: 'baseCurrency',
-      render: (cur) => <Tag color="blue">{cur}</Tag>,
+      render: (currency: string | undefined) =>
+        currency ? <Tag color="blue">{currency}</Tag> : '-',
     },
     {
       title: '状态',
@@ -210,12 +212,19 @@ export default function OrgDetailCard({
                 {selectedOrg.nameEn || '-'}
               </Descriptions.Item>
             )}
-            <Descriptions.Item label="本币">
-              <Tag color="blue">{selectedOrg.baseCurrency}</Tag>
-              {selectedOrg.kind === 3 || selectedOrg.kind === 4 ? (
-                <Text type="secondary">从所属公司继承</Text>
-              ) : null}
-            </Descriptions.Item>
+            {selectedOrg.kind !==
+              AdminOrganizationKind.ORGANIZATION_KIND_SYSTEM && (
+              <Descriptions.Item label="本币">
+                {selectedOrg.baseCurrency ? (
+                  <Tag color="blue">{selectedOrg.baseCurrency}</Tag>
+                ) : (
+                  '-'
+                )}
+                {selectedOrg.kind === 3 || selectedOrg.kind === 4 ? (
+                  <Text type="secondary">从所属公司继承</Text>
+                ) : null}
+              </Descriptions.Item>
+            )}
             <Descriptions.Item label="上级组织">
               {parentOrgOfSelected ? (
                 <Button

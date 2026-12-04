@@ -2,6 +2,7 @@ import { renderWithApp } from '@root/tests/renderWithApp';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AdminOrganizationKind } from '@/enums.generated';
 import OrgEditModal from './OrgEditModal';
 
 const updateOrganization = vi.hoisted(() => vi.fn());
@@ -15,7 +16,7 @@ vi.mock('@/features/master-data/currencies', () => ({
 const company: API.AdminOrganization = {
   id: 'company-1',
   code: 'TEST',
-  kind: 2,
+  kind: AdminOrganizationKind.ORGANIZATION_KIND_COMPANY,
   name: '测试公司',
   nameEn: 'Test Company Co., Ltd',
   enabled: true,
@@ -47,6 +48,56 @@ async function submit() {
 beforeEach(() => {
   vi.clearAllMocks();
   updateOrganization.mockResolvedValue({ success: true, data: company });
+});
+
+describe('组织本币与启用状态', () => {
+  it('总部无本币字段，启用开关锁定并且提交始终保持启用', async () => {
+    const headquarters: API.AdminOrganization = {
+      id: 'system-1',
+      code: 'HQ',
+      kind: AdminOrganizationKind.ORGANIZATION_KIND_SYSTEM,
+      name: '总部',
+      baseCurrency: '',
+    };
+    await mount(headquarters);
+
+    await waitFor(() =>
+      expect(screen.getByText('系统管理工作台不可停用')).toBeVisible(),
+    );
+    expect(screen.queryByLabelText('本币')).not.toBeInTheDocument();
+    const enabledSwitch = screen.getByRole('switch');
+    expect(enabledSwitch).toBeDisabled();
+    expect(enabledSwitch).toBeChecked();
+    fireEvent.click(enabledSwitch);
+
+    await submit();
+    expect(updateOrganization).toHaveBeenCalledWith(
+      { id: headquarters.id },
+      expect.objectContaining({ name: '总部', enabled: true }),
+    );
+    expect(updateOrganization.mock.calls[0][1]).not.toHaveProperty(
+      'baseCurrency',
+    );
+  });
+
+  it('公司本币保持只读，启用状态可以切换并提交', async () => {
+    await mount();
+
+    expect(screen.getByRole('combobox', { name: '本币' })).toBeDisabled();
+    expect(screen.getByText('CNY')).toBeVisible();
+    expect(screen.getByText('组织本币已设定，锁定不可变更')).toBeVisible();
+    const enabledSwitch = screen.getByRole('switch');
+    expect(enabledSwitch).toBeEnabled();
+    expect(enabledSwitch).toBeChecked();
+    fireEvent.click(enabledSwitch);
+    expect(enabledSwitch).not.toBeChecked();
+
+    await submit();
+    expect(updateOrganization).toHaveBeenCalledWith(
+      { id: company.id },
+      expect.objectContaining({ baseCurrency: 'CNY', enabled: false }),
+    );
+  });
 });
 
 describe('公司英文名称维护', () => {
