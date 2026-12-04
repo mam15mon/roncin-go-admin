@@ -12,12 +12,8 @@ import (
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	auditent "github.com/roncin/roncin-go-admin/server/internal/data/ent/auditlog"
-	memberent "github.com/roncin/roncin-go-admin/server/internal/data/ent/membership"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
 	lifecycle "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderlifecycleevent"
-	permissionent "github.com/roncin/roncin-go-admin/server/internal/data/ent/permission"
-	roleent "github.com/roncin/roncin-go-admin/server/internal/data/ent/role"
-	assignmentent "github.com/roncin/roncin-go-admin/server/internal/data/ent/roleassignment"
 	houseent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seahousebill"
 	masterent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seamasterbill"
 	linkent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seamasterbillorderlink"
@@ -187,95 +183,6 @@ func TestSeaOrderRestoreConcurrentPostgres(t *testing.T) {
 	}
 	if count := f.data.db.SeaMasterBillOrderLink.Query().Where(linkent.OrderIDEQ(order.ID), linkent.StatusEQ(linkent.StatusACTIVE)).CountX(context.Background()); count != 1 {
 		t.Fatalf("活动关系%d条", count)
-	}
-}
-
-func grantRestoreRepair(t *testing.T, f *orderPostgresFixture) {
-	t.Helper()
-	ctx := context.Background()
-	role := f.data.db.Role.Create().SetOrganizationID(f.organizationID).SetCode("repair-" + f.suffix).SetName("显式补链测试授权").SaveX(ctx)
-	for _, key := range []string{"business.order.se.read", "business.order.se.transition"} {
-		p, err := f.data.db.Permission.Query().Where(permissionent.KeyEQ(key)).Only(ctx)
-		if ent.IsNotFound(err) {
-			p, err = f.data.db.Permission.Create().SetKey(key).SetName(key).SetGroup("order").Save(ctx)
-		}
-		if err != nil {
-			t.Fatal(err)
-		}
-		f.data.db.Role.UpdateOne(role).AddPermissions(p).SaveX(ctx)
-	}
-	m := f.data.db.Membership.Query().Where(memberent.UserIDEQ(f.actorID), memberent.OrganizationIDEQ(f.organizationID)).OnlyX(ctx)
-	f.data.db.RoleAssignment.Create().SetMembershipID(m.ID).SetRoleID(role.ID).SaveX(ctx)
-	t.Cleanup(func() {
-		f.data.db.RoleAssignment.Delete().Where(assignmentent.RoleIDEQ(role.ID)).ExecX(ctx)
-		f.data.db.Role.Delete().Where(roleent.IDEQ(role.ID)).ExecX(ctx)
-	})
-}
-
-func TestSeaOrderRestoreRepairPostgres(t *testing.T) {
-	f, order, source := restoreFixture(t, biz.SeaDocumentStructureHouse)
-	ctx := context.Background()
-	// 构造旧流程真实产生的状态：清退关状态但未创建活动关系，事件保留原始事实。
-	at := time.Now().UTC()
-	f.data.db.Order.UpdateOneID(order.ID).SetTerminationStatus(orderent.TerminationStatusACTIVE).ClearTerminationType().ClearTerminationReason().ClearTerminatedAt().ClearTerminatedBy().SetVersion(order.Version + 1).SaveX(ctx)
-	f.data.db.OrderLifecycleEvent.Create().SetOrderID(order.ID).SetDimension(lifecycle.DimensionTERMINATION).SetFromStatus("TERMINATED").SetToStatus("ACTIVE").SetAction("transition").SetOperatorID(f.actorID).SetChangedAt(at).SaveX(ctx)
-	input := SeaOrderRestoreRepairInput{OrganizationID: f.organizationID, OrderID: order.ID, ExpectedVersion: order.Version + 1, EndedLinkID: source.ID, ActorID: f.actorID, Reason: "修复已授权验收订单"}
-	if _, err := f.data.RepairSeaOrderRestoreLink(ctx, input, false); err == nil {
-		t.Fatal("无真实授权不得预检")
-	}
-	grantRestoreRepair(t, f)
-	grant := f.data.db.Role.Query().Where(roleent.OrganizationIDEQ(f.organizationID), roleent.CodeEQ("repair-"+f.suffix)).OnlyX(ctx)
-	grant.Update().SetEnabled(false).SaveX(ctx)
-	if _, err := f.data.RepairSeaOrderRestoreLink(ctx, input, false); err == nil {
-		t.Fatal("角色撤权后必须即时拒绝")
-	}
-	grant.Update().SetEnabled(true).SaveX(ctx)
-	duplicate := f.data.db.SeaMasterBillOrderLink.Create().SetOrganizationID(f.organizationID).SetOrderID(order.ID).SetMasterBillID(source.MasterBillID).SetTransportExecutionID(source.TransportExecutionID).SetDocumentStructure(source.DocumentStructure).SetStatus(linkent.StatusENDED).SetEndedReason(orderTerminationLinkEndedReason).SetEndedAt(*source.EndedAt).SaveX(ctx)
-	if _, err := f.data.RepairSeaOrderRestoreLink(ctx, input, false); err == nil {
-		t.Fatal("相同时间两条退关关系不得任选")
-	}
-	f.data.db.SeaMasterBillOrderLink.DeleteOne(duplicate).ExecX(ctx)
-	later := f.data.db.OrderLifecycleEvent.Create().SetOrderID(order.ID).SetDimension(lifecycle.DimensionTERMINATION).SetFromStatus("ACTIVE").SetToStatus("TERMINATING").SetAction("transition").SetChangedAt(at.Add(time.Second)).SaveX(ctx)
-	if _, err := f.data.RepairSeaOrderRestoreLink(ctx, input, false); err == nil {
-		t.Fatal("最新状态链已变化不得补链")
-	}
-	f.data.db.OrderLifecycleEvent.DeleteOne(later).ExecX(ctx)
-	beforeAudit := f.data.db.AuditLog.Query().Where(auditent.OrganizationIDEQ(f.organizationID)).CountX(ctx)
-	preview, err := f.data.RepairSeaOrderRestoreLink(ctx, input, false)
-	if err != nil || preview.Applied || preview.NewLinkID != nil {
-		t.Fatalf("预检失败: %+v %v", preview, err)
-	}
-	if f.data.db.Order.GetX(ctx, order.ID).Version != input.ExpectedVersion || f.data.db.AuditLog.Query().Where(auditent.OrganizationIDEQ(f.organizationID)).CountX(ctx) != beforeAudit || f.data.db.SeaMasterBillOrderLink.Query().Where(linkent.OrderIDEQ(order.ID)).CountX(ctx) != 1 {
-		t.Fatal("默认预检产生业务写入")
-	}
-	bad := input
-	bad.ExpectedVersion++
-	if _, err := f.data.RepairSeaOrderRestoreLink(ctx, bad, true); err == nil {
-		t.Fatal("期望版本不符必须拒绝")
-	}
-	source.Update().SetEndedAt(source.EndedAt.Add(-time.Second)).SaveX(ctx)
-	if _, err := f.data.RepairSeaOrderRestoreLink(ctx, input, true); err == nil {
-		t.Fatal("事件和关系不匹配必须拒绝")
-	}
-	source.Update().SetEndedAt(*source.EndedAt).SaveX(ctx)
-	applied, err := f.data.RepairSeaOrderRestoreLink(ctx, input, true)
-	if err != nil || !applied.Applied || applied.NewLinkID == nil {
-		t.Fatalf("补链失败: %+v %v", applied, err)
-	}
-	if f.data.db.Order.GetX(ctx, order.ID).Version != input.ExpectedVersion+1 {
-		t.Fatal("补链版本未递增")
-	}
-	if n := f.data.db.OrderLifecycleEvent.Query().Where(lifecycle.OrderIDEQ(order.ID), lifecycle.DimensionEQ(lifecycle.DimensionTERMINATION)).CountX(ctx); n != 3 {
-		t.Fatal("补链不得伪造状态转移")
-	}
-	if _, err := NewSeaDocumentRepo(f.data).GetSeaOrderDocuments(ctx, f.organizationID, order.ID); err != nil {
-		t.Fatal(err)
-	}
-	if n := f.data.db.AuditLog.Query().Where(auditent.ActionEQ("order.sea_restore_link.repair"), auditent.ResourceIDEQ(order.ID.String())).CountX(ctx); n != 1 {
-		t.Fatal("补链审计不完整")
-	}
-	if _, err := f.data.RepairSeaOrderRestoreLink(ctx, input, true); err == nil {
-		t.Fatal("补链不可重复创建")
 	}
 }
 

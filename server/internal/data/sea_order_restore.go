@@ -2,16 +2,13 @@ package data
 
 import (
 	"context"
-	"strings"
 	"time"
 
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/google/uuid"
-	"github.com/roncin/roncin-go-admin/server/internal/access"
 	"github.com/roncin/roncin-go-admin/server/internal/biz"
 	"github.com/roncin/roncin-go-admin/server/internal/data/ent"
 	orderent "github.com/roncin/roncin-go-admin/server/internal/data/ent/order"
-	lifecycle "github.com/roncin/roncin-go-admin/server/internal/data/ent/orderlifecycleevent"
 	houseent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seahousebill"
 	masterent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seamasterbill"
 	linkent "github.com/roncin/roncin-go-admin/server/internal/data/ent/seamasterbillorderlink"
@@ -136,101 +133,4 @@ func lockSeaOrderRestore(ctx context.Context, tx *ent.Tx, org, orderID uuid.UUID
 func createSeaOrderRestoreLink(ctx context.Context, tx *ent.Tx, source *ent.SeaMasterBillOrderLink, at time.Time) (*ent.SeaMasterBillOrderLink, error) {
 	link, err := tx.SeaMasterBillOrderLink.Create().SetOrganizationID(source.OrganizationID).SetOrderID(source.OrderID).SetMasterBillID(source.MasterBillID).SetTransportExecutionID(source.TransportExecutionID).SetDocumentStructure(source.DocumentStructure).SetStatus(linkent.StatusACTIVE).SetStartedAt(at).SetVersion(1).Save(ctx)
 	return link, mapEntError(err, nil, biz.ErrSeaDocumentStructureConflict)
-}
-
-// SeaOrderRestoreRepairInput 是一次性显式补链命令的目标与证据，不用于普通状态转移。
-type SeaOrderRestoreRepairInput struct {
-	OrganizationID  uuid.UUID
-	OrderID         uuid.UUID
-	ExpectedVersion uint64
-	EndedLinkID     uuid.UUID
-	ActorID         uuid.UUID
-	Reason          string
-}
-
-type SeaOrderRestoreRepairReport struct {
-	OrderID              uuid.UUID  `json:"orderId"`
-	OrderNo              string     `json:"orderNo"`
-	Version              uint64     `json:"version"`
-	EndedLinkID          uuid.UUID  `json:"endedLinkId"`
-	MasterBillID         uuid.UUID  `json:"masterBillId"`
-	TransportExecutionID uuid.UUID  `json:"transportExecutionId"`
-	TerminationEventID   uuid.UUID  `json:"terminationEventId"`
-	RestoreEventID       uuid.UUID  `json:"restoreEventId"`
-	NewLinkID            *uuid.UUID `json:"newLinkId,omitempty"`
-	Applied              bool       `json:"applied"`
-}
-
-// RepairSeaOrderRestoreLink 默认仅预检。Apply时锁内重查真实权限及证据，绝不伪造ACTIVE→ACTIVE事件。
-func (d *Data) RepairSeaOrderRestoreLink(ctx context.Context, in SeaOrderRestoreRepairInput, apply bool) (*SeaOrderRestoreRepairReport, error) {
-	if in.OrganizationID == uuid.Nil || in.OrderID == uuid.Nil || in.EndedLinkID == uuid.Nil || in.ActorID == uuid.Nil || in.ExpectedVersion == 0 || strings.TrimSpace(in.Reason) == "" || len([]rune(in.Reason)) > 500 {
-		return nil, biz.ErrOrderTerminationInvalid
-	}
-	var report *SeaOrderRestoreRepairReport
-	err := d.WithTx(ctx, func(tx *ent.Tx) error {
-		// 沿用权限父行→订单的锁序，与角色/成员维护并发时锁内复核真实授权。
-		for _, op := range []access.OrderOperation{access.OrderRead, access.OrderTransition} {
-			ok, err := hasRealtimeFeePermission(ctx, tx.Client(), in.OrganizationID, in.ActorID, access.OrderPermission(access.OrderBusinessSE, op), true)
-			if err != nil {
-				return err
-			}
-			if !ok {
-				return biz.ErrPermissionDenied
-			}
-		}
-		located, err := tx.SeaMasterBillOrderLink.Query().Where(linkent.IDEQ(in.EndedLinkID), linkent.OrganizationIDEQ(in.OrganizationID), linkent.OrderIDEQ(in.OrderID)).Only(ctx)
-		if err != nil {
-			return mapEntError(err, biz.ErrSeaDocumentNoActiveLink, nil)
-		}
-		order, source, err := lockSeaOrderRestore(ctx, tx, in.OrganizationID, in.OrderID, located)
-		if err != nil {
-			return err
-		}
-		if !biz.OrderBusinessType(order.BusinessType).IsSea() || order.TerminationStatus != orderent.TerminationStatusACTIVE || order.ClosureStatus != orderent.ClosureStatusOPEN || order.Version != in.ExpectedVersion {
-			return biz.ErrOrderStatusConflict
-		}
-		events, err := tx.OrderLifecycleEvent.Query().Where(lifecycle.OrderIDEQ(order.ID), lifecycle.DimensionEQ(lifecycle.DimensionTERMINATION)).Order(ent.Desc(lifecycle.FieldChangedAt), ent.Desc(lifecycle.FieldID)).Limit(3).All(ctx)
-		if err != nil {
-			return err
-		}
-		if len(events) < 2 || events[0].Action != "transition" || events[0].ReferenceID != nil || events[0].ReferenceType != nil || events[0].FromStatus == nil || *events[0].FromStatus != "TERMINATED" || events[0].ToStatus != "ACTIVE" || events[1].FromStatus == nil || *events[1].FromStatus != "TERMINATING" || events[1].ToStatus != "TERMINATED" || !events[0].ChangedAt.After(events[1].ChangedAt) || source.EndedAt == nil || !source.EndedAt.Equal(events[1].ChangedAt) {
-			return seaRestoreConflict("恢复事件与指定退关关联不能唯一配对，拒绝补链")
-		}
-		if len(events) > 2 && !events[1].ChangedAt.After(events[2].ChangedAt) {
-			return biz.ErrSeaDocumentStructureConflict
-		}
-		matched, err := tx.SeaMasterBillOrderLink.Query().Where(linkent.OrganizationIDEQ(in.OrganizationID), linkent.OrderIDEQ(order.ID), linkent.StatusEQ(linkent.StatusENDED), linkent.EndedReasonEQ(orderTerminationLinkEndedReason), linkent.EndedAtEQ(events[1].ChangedAt)).Count(ctx)
-		if err != nil {
-			return err
-		}
-		if matched != 1 {
-			return biz.ErrSeaDocumentStructureConflict
-		}
-		changed, err := tx.SeaMasterBillOrderLink.Query().Where(linkent.OrderIDEQ(order.ID), linkent.IDNEQ(source.ID), linkent.Or(linkent.CreatedAtGTE(events[0].ChangedAt), linkent.StartedAtGTE(events[0].ChangedAt), linkent.EndedAtGTE(events[0].ChangedAt))).Exist(ctx)
-		if err != nil {
-			return err
-		}
-		if changed {
-			return seaRestoreConflict("恢复后已有其他运输关联，拒绝补链")
-		}
-		report = &SeaOrderRestoreRepairReport{OrderID: order.ID, OrderNo: order.OrderNo, Version: order.Version, EndedLinkID: source.ID, MasterBillID: source.MasterBillID, TransportExecutionID: source.TransportExecutionID, TerminationEventID: events[1].ID, RestoreEventID: events[0].ID}
-		if !apply {
-			return nil
-		}
-		link, err := createSeaOrderRestoreLink(ctx, tx, source, time.Now().UTC())
-		if err != nil {
-			return err
-		}
-		if _, err = order.Update().SetVersion(order.Version + 1).Save(ctx); err != nil {
-			return err
-		}
-		if err = writeAudit(ctx, tx.AuditLog, &biz.AuditEvent{OrganizationID: &in.OrganizationID, UserID: &in.ActorID, Action: "order.sea_restore_link.repair", ResourceID: order.ID.String(), Result: "success", Details: map[string]string{"reason": strings.TrimSpace(in.Reason), "ended_link_id": source.ID.String(), "new_link_id": link.ID.String(), "termination_event_id": events[1].ID.String(), "restore_event_id": events[0].ID.String()}}); err != nil {
-			return err
-		}
-		report.Applied = true
-		report.NewLinkID = &link.ID
-		report.Version++
-		return nil
-	})
-	return report, err
 }
