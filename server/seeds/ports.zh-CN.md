@@ -1,6 +1,6 @@
 # 港口中文对照数据编制说明
 
-编制日期：2026-10-27。配套底表：`loc251csv.zip`（UN/LOCODE 2025-1）。
+初版编制于 2026-10-27，本版修订于 2026-12-04。配套底表为 `loc251csv.zip`（UN/LOCODE 2025-1）。
 
 ## 覆盖与字段
 
@@ -18,29 +18,53 @@ UN/LOCODE 2025-1 提供 17,524 个有效海港身份，海港的功能字符串�
    含空港功能 `4` 或含内陆多式联运场站功能 `6` 的海港。
 5. 越南吉莱 `VNCLI` 和越南盖梅 `VNCMT`。
 
-裁剪后保留原 CSV 中对应行的中英文名、名称类别和来源。
+商业港口身份沿用裁剪后的白名单。此次修订保留原表头、标准五字码、英文名和行序。
 
 | 字段 | 含义 |
 | --- | --- |
 | `un_locode` | 当前 ZIP 解析后的标准代码，一码一行 |
 | `name_en` | 与 ZIP 逐字一致的原始名称，用于防止错版或错配 |
-| `name_zh` | 已有中文地名或本次编制的中文翻译、音译 |
-| `name_kind` | `existing` 表示可追溯的已有名称；`translated` 表示本次编制或修订 |
+| `name_zh` | 大陆通行中文港名、规范地名或项目编制译名 |
+| `name_kind` | `existing` 表示有可追溯的同一地名或设施用名，`translated` 表示项目编制译名 |
 | `source_ref` | 实体链接、字典出处或译名编制依据 |
 
-本版有 **3,319** 条 `existing`、**927** 条 `translated`。`existing` 表示有可追溯的中文来源，`translated` 包含编制译名及尚未取得可引用中文来源的名称。
+本轮按原表行序分批复核全部 **4,246** 条，覆盖原有 **3,319** 条 `existing` 和 **927** 条 `translated`。共修订 **687** 条记录，含 **644** 条中文名修订及 **43** 条来源或类别修订。原 `existing` 中修订了 **305** 个中文名，原 `translated` 中修订了 **339** 个中文名。新快照有 **3,389** 条 `existing` 和 **857** 条 `translated`。
 
 ## 来源与编制方式
 
 | 来源 | 本版已有名称条数 | 使用方式与署名 |
 | --- | ---: | --- |
-| [Wikidata](https://www.wikidata.org/) | 1,376 | 按 P1937 UN/LOCODE 关联，核对英文名称；转写或别名差异结合国家、别名或坐标确认。逐行注明实体 URL。结构化数据采用 [CC0](https://www.wikidata.org/wiki/Wikidata:Licensing)。 |
-| [GeoNames](https://download.geonames.org/export/dump/) | 733 | 使用 cities500 及 CN/JP/KR/TW/HK/MO 地名，按同国家、英文名称、行政区及可用坐标消歧，选取汉字地名。逐行保留 GeoNames ID/URL；资料采用 [CC BY 4.0](https://www.geonames.org/export/)。中文繁体及日本汉字异体经整理，部分用字修订归入 `translated`。 |
-| [Forwarderkit 港口字典](https://forwarderkit.com/data/locodes.json) | 1,103 | 同码、同国家且英文身份一致时补充中文地名事实；来源元数据注明 bmcx 港口资料与其航线库。逐行保留出处。该站未标明统一开放许可证，本表不将其完整数据集或元数据打包，也不将这些名称描述为官方。 |
-| [横滨市国内港口代码表（2025-04）](https://www.city.yokohama.lg.jp/city-info/yokohamashi/yokohamako/kkihon/tokei/link.files/07_DomesticPortCodes2025-04.pdf) | 107 | 对现有日文汉字地名候选按同码、所属县及假名读音核对，纠正误汉字、湾名或行政地名代替港名；不覆盖跨县、合并港、更名与读音不符项。 |
-| 编制译名 | 927 | 结合原始名称、当地地名和港区信息翻译或音译；部分候选由 [Argos Translate en→zh 1.9](https://github.com/argosopentech/argospm-index) 离线模型生成，再按国家分批审阅与修订。对应 OPUS-MT 模型由 Jörg Tiedemann、Santhosh Thottingal 等提供，模型包署名 CC BY 4.0；参见 [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT)。模型、Python 依赖和采集缓存不属于同步运行依赖。 |
+| Wikidata | 1,261 | 按 P1937 UN/LOCODE 关联，结合英文、国家或地区及别名判断实体。简体中文标签也是译名候选。逐行保留实体链接。 [Wikidata CC0 说明](https://www.wikidata.org/wiki/Wikidata:Licensing) |
+| GeoNames | 712 | 结合城市表与 CN/JP/KR/TW/HK/MO 地名，按国家或地区、名称、行政区和可用坐标消歧。逐行保留 GeoNames ID 或链接。 [GeoNames 数据及许可](https://www.geonames.org/export/) |
+| Forwarderkit | 936 | 采用同码且国家或地区、英文身份相符的中文候选。来源元数据注明 bmcx 港口资料及站点航线库。 [Forwarderkit 港口字典](https://forwarderkit.com/data/locodes.json) |
+| 横滨市国内港口代码表 | 116 | 以代码、都道府县及假名读音核对日本港名，并使用大陆简体中文用字。 [横滨市国内港口代码表（2025-04）](https://www.city.yokohama.lg.jp/city-info/yokohamashi/yokohamako/kkihon/tokei/link.files/07_DomesticPortCodes2025-04.pdf) |
+| 《世界地名翻译大辞典》 | 331 | 周定国主编，中国对外翻译出版公司，2008 年。以电子转录检索原名、异名及国别，逐项判断辞典所指是居民点、岛屿、河流或港口。 [图书馆书目](https://opac.uibe.edu.cn/opac/book/4ec64c36075888fed81a4a4bafbbc4e5) · [电子转录](https://github.com/karedoea/Global-name-translation) |
+| 政府、国标编制资料和行业实例 | 33 | 优先核对口岸代码、现行专名和大陆海运使用场景，相关出处记录在对应行。 [GB/T 7407-2024 标准信息](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=7136A39402A3F20A4619D01EC206F540) · [亚太港口服务组织](https://cn.apecpsn.org/apsn/u/cms/www/202311/2310491841rt.pdf#page=8) |
 
-名称编制由模型辅助完成，未声称已由当地港务机构或业务专家逐条审定。审阅重点包括中国与日本汉字地名、常用港、普通词误译、跨国同名、港区/码头/岛屿/海湾等区分信息；不能将长尾译名都视为行业通行译法。后续业务修订直接维护本表并保留依据。
+其余 857 条为项目译名。初稿中部分候选来自 Argos Translate en→zh 1.9，使用 OPUS-MT 模型（CC BY 4.0）。本轮结合原名、地区、港区信息与可用来源复核这些条目。长尾名称在只有当地原名可查时按语言和地点编译，行业用名仍可凭当地港务资料或订舱单证继续确认。同步只依赖已归档数据。 [Argos Translate 模型索引](https://github.com/argosopentech/argospm-index) · [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT)
+
+## 2026-12-04 精审规则与代表性修订
+
+- 先锁定代码、英文身份、国家或地区。歧义条目结合底表行政区、坐标和港务资料核对。城市、港区、码头和同名岛屿按实体显示，商业白名单的历史代码继续原样保留。
+- 主干线优先采用大陆航运通行用名，普通地名参考《世界地名翻译大辞典》、大陆政府或新华社用名。按原语识别专名和通名。固定地名中的 Santo、San、New、Green、Rock、Point 等按当地用法核对，港、码头、湾及岛等通名按真实设施或地理语义处理。
+- 中文字段使用简体和全角括号。等价别名和冗余国家说明从主名省略，确有重名风险时保留州、岛或港区等定位信息。保留“赤湾港”“鲸湾港”等通行港名。
+- 中国港口按底表省份核对同音地名。日本和韩国有可查汉字名称的港口先核对当地写法。同名国家或都市词只在确认具体实体后采用对应译法。
+
+| UN/LOCODE | 原中文名 | 修订后 | 核对依据 |
+| --- | --- | --- | --- |
+| `AEDXB` | 杜拜 | 迪拜 | 大陆通行译名。 [上海市政府](https://www.shanghai.gov.cn/nw4411/20240817/6927f640ce024885969a8c9b63d5ab63.html) |
+| `AEJEA` | 杰布阿里 | 杰贝阿里港 | 大陆海运及经商机构用名。 [驻迪拜总领馆经商处](https://dubai.mofcom.gov.cn/jmxw/art/2026/art_4fab046a59f64137895e3a8e3081cc09.html) |
+| `AEKHL` | 哈利法港／阿布扎比 | 哈利法港 | 保留具体港名。 [商务部阿联酋投资指南](https://www.mofcom.gov.cn/dl/gbdqzn/upload/alianqiu.pdf#page=25) |
+| `SBNOR` | 诺鲁 | 诺罗 | 所罗门群岛新乔治亚岛 Noro 港，按当地原名音译。 [国际海道测量组织](https://iho.int/uploads/user/Capacity%20Building/Reports%20Assessments/2012/6-Solomon_Islands_Hydrographic_Review_Final.pdf#page=50) |
+| `CNSNH` | 深滤 | 深沪港 | 福建泉州港深沪湾港区专名。 [福建省港航事业发展中心](https://jtyst.fujian.gov.cn/fjgh/ghzxxxgk/ghzxywdt/202608/t20260821_7202212.html) |
+| `CNJGY` | 江阴 | 福州江阴港 | 对应福建江阴港区，与江苏江阴港分列。 [GB/T 7407 修订编制说明](https://std.samr.gov.cn/dcpspTools/gbPlan/download?path=%2Fzxd%2F2018104092%2F20_%E6%A0%87%E5%87%86%E8%B5%B7%E8%8D%89%2F20_DI_2018104092_%E4%B8%AD%E5%9B%BD%E5%8F%8A%E4%B8%96%E7%95%8C%E4%B8%BB%E8%A6%81%E6%B5%B7%E8%BF%90%E8%B4%B8%E6%98%93%E6%B8%AF%E5%8F%A3%E4%BB%A3%E7%A0%81.pdf) |
+| `CNYGK` | 仰口 | 羊口港 | 对应山东寿光羊口，与江苏洋口港分列。 [GB/T 7407 修订编制说明](https://std.samr.gov.cn/dcpspTools/gbPlan/download?path=%2Fzxd%2F2018104092%2F20_%E6%A0%87%E5%87%86%E8%B5%B7%E8%8D%89%2F20_DI_2018104092_%E4%B8%AD%E5%9B%BD%E5%8F%8A%E4%B8%96%E7%95%8C%E4%B8%BB%E8%A6%81%E6%B5%B7%E8%BF%90%E8%B4%B8%E6%98%93%E6%B8%AF%E5%8F%A3%E4%BB%A3%E7%A0%81.pdf) |
+| `DECGN` | 古龙 | 科隆 | 德国 Köln 大陆通行译名。 |
+| `FIPOR` | 比约尔内堡港(波里) | 波里 | 芬兰 Pori 的通行译名。同一地名的瑞典语名称见底表。 |
+| `GBFXT` | 弗利克斯托 | 菲利克斯托 | 海运实务用名。 [青岛海事法院](https://www.sdcourt.gov.cn/qdhsfy/394069/394031/4488840/index.html) |
+| `INMAA` | 钦奈 | 金奈 | 印度 Chennai 主港。 [四川省商务厅](https://swt.sc.gov.cn/sccom/swdt/2023/12/6/67216a4b2a934238a368125466218708/files/%E5%9B%9B%E5%B7%9D%E5%A4%96%E8%B4%B8%E4%B8%9A%E5%8A%A1%E5%AE%9E%E6%93%8D%E6%8C%87%E5%8D%97%EF%BC%882023%E5%B9%B411%E6%9C%88%EF%BC%89.pdf#page=63) |
+| `RUPRI` | 波罗奈斯克 | 普里莫尔斯克 | Primorsk 与萨哈林岛 Poronaisk 分列。 |
+| `VCCRP` | 坎波顿园区(圣文森特和格林纳丁斯) | 坎登帕克港 | Campden Park 集装箱港，中文按当地原名音译。 [达飞船期](https://www.cma-cgm.com/ebusiness/schedules/terminal/detail/VCCRP-CPC) |
 
 ## 清洗决策与异常记录
 
@@ -53,6 +77,7 @@ UN/LOCODE 2025-1 提供 17,524 个有效海港身份，海港的功能字符串�
 - 日本官方表复核将 `JPUCN` 从来源候选的“内海湾”纠正为港名“内海”，并校正御崎、轻野等汉字；`JPAOM` 的官方表青森与本底表 Omi/新潟身份不一致，`JPSCH` 的新版更名及部分合并港也不自动套用，保留本版英文身份对应译名。
 - `CNLIJ` 的 `Lijiang/SD` 存在地理与用字疑点，暂以编译名“利江”保留并在来源说明中标记。
   `CNJMU` 原英文 `Jimusi` 的拼写疑点保留，中文编译为“佳木斯”。
+- `CNCIV` 依底表的广东 Civet 专名编译为“西维特港”，标准汉字专名仍待当地资料确认。
 
 ## 同步与维护
 
@@ -75,6 +100,7 @@ go -C server run ./cmd/roncin-ctl seed sync -only ports -source /path/to/loc252c
 
 ## 本版验证
 
-- 配套文件测试完整解析 17,524 个海港身份，白名单保留 4,246 个，过滤 13,278 个，覆盖核心商业港口且没有致命问题。
-- 解析测试验证排序、非空白名单、重复或不存在的代码、英文身份不符、无效中文、非法类别及空来源。
-- 离线预览测试验证源文件校验早于数据库初始化，显式写入要求数据库配置。
+- `go -C server test -count=1 ./cmd/roncin-ctl/internal/seed -run 'Test.*Port'` 通过。白名单测试完整解析 17,524 个海港身份，保留 4,246 个，过滤 13,278 个，核心商业港覆盖和排除项断言全部通过。
+- `go -C server test -count=1 ./cmd/roncin-ctl/internal/seed/...` 和 `go -C server vet ./cmd/roncin-ctl/internal/seed/...` 通过。
+- `env -u DATABASE_SOURCE go -C server run ./cmd/roncin-ctl seed sync -only ports` 离线预览通过。UN/LOCODE 版本为 2025-1，中文覆盖 4,246/4,246，有效海港 4,246，无效原始行 0。
+- 按 CSV 语法逐行比对修订前后的表头、前两列字节和顺序，校验 4,246 个唯一码、有中文、合法类别和非空来源。独立脚本和 `git diff --check` 均通过。
