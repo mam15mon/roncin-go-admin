@@ -1,10 +1,13 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 import { type ComponentType, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useParams } from 'react-router';
 import { useAccess } from '@/app/access';
 import { resolveTabKey } from '@/components/layout/routeUtils';
 import { useModalOwnerSignal } from '@/components/layout/useModalOwnerSignal';
 import { OrderAllowedAction, TradeDirection } from '@/enums.generated';
+import { history } from '@/router/history';
 import type { AbnormalCasePanelRef } from './abnormal-case-panel';
 import { buildOrderRecordsSection } from './components/detail/OrderAuditTimelineSection';
 import {
@@ -12,6 +15,10 @@ import {
   buildOrderStatusSection,
 } from './components/detail/OrderStatusSection';
 import type { AttachmentModalRef } from './components/dialogs/AttachmentModal';
+import {
+  OrderDeleteDraftModal,
+  type OrderDeleteDraftSnapshot,
+} from './detail/OrderDeleteDraftModal';
 import { OrderDetailFormTemplate } from './detail/OrderDetailFormTemplate';
 import { OrderDetailHeaderActions } from './detail/OrderDetailHeaderActions';
 import { OrderDetailLoadState } from './detail/OrderDetailLoadState';
@@ -47,6 +54,7 @@ export default function OrderDetailPage() {
 
   const app = App.useApp();
   const { message } = app;
+  const queryClient = useQueryClient();
   const access = useAccess();
   const kind = params.kind;
   const orderId = params.id;
@@ -111,6 +119,22 @@ export default function OrderDetailPage() {
     refreshOrderAndLock,
   } = sync;
   const [synchronizingLockChange, setSynchronizingLockChange] = useState(false);
+  const [deleteDraft, setDeleteDraft] = useState<
+    OrderDeleteDraftSnapshot & { draftScope?: string }
+  >();
+  // 只有订单会话变化才作废弹窗快照。同一订单的新版本不替换提交基线。
+  if (
+    deleteDraft &&
+    (!canAccessPage ||
+      deleteDraft.id !== orderId ||
+      deleteDraft.id !== order?.id ||
+      deleteDraft.kind !== definition?.kind ||
+      deleteDraft.organizationId !== order?.organizationId ||
+      deleteDraft.draftScope !== draftScope ||
+      !access.canOperateOrganization(deleteDraft.organizationId))
+  ) {
+    setDeleteDraft(undefined);
+  }
 
   useEffect(() => {
     if (
@@ -228,6 +252,9 @@ export default function OrderDetailPage() {
   const hasAction = (action: number) =>
     access.canOperateOrganization(order.organizationId) &&
     order.allowedActions?.includes(action) === true;
+  const canDeleteDraft = hasAction(
+    OrderAllowedAction.ORDER_ALLOWED_ACTION_DELETE,
+  );
 
   // 类型详情扩展以同一订单身份重挂载：扩展持有自己的请求与本地状态，
   // 只通过 context 读取业务输入与通用刷新命令。
@@ -248,6 +275,42 @@ export default function OrderDetailPage() {
     ensureBusinessWriteAllowed,
   };
   const isSea = definition.transportMode === 'sea';
+  const headerSaving = saving || seaSave.status === 'saving' || refreshing;
+  const headerWritesDisabled =
+    businessWritesDisabled || refreshing || (isSea && seaSave.frozen);
+  const headerWriteBlockedReason =
+    isSea && seaSave.frozen
+      ? '请先等待保存完成或重试同步结果'
+      : (lockWritePolicy.reason ??
+        (refreshing
+          ? '正在刷新订单，请稍候'
+          : saving
+            ? '正在保存订单，请稍候'
+            : undefined));
+
+  const openDeleteDraft = () => {
+    if (
+      deleteDraft ||
+      !canDeleteDraft ||
+      headerWritesDisabled ||
+      headerSaving ||
+      !orderId ||
+      order.id !== orderId ||
+      !order.orderNo ||
+      !order.version ||
+      !order.organizationId
+    )
+      return;
+
+    setDeleteDraft({
+      id: orderId,
+      orderNo: order.orderNo,
+      version: order.version,
+      kind: definition.kind,
+      organizationId: order.organizationId,
+      draftScope,
+    });
+  };
 
   return (
     <DetailFeatures key={orderFormIdentity} context={detailFeaturesContext}>
@@ -304,21 +367,14 @@ export default function OrderDetailPage() {
                   canOrder={detailFeaturesContext.canOrder}
                   hasAction={hasAction}
                   ensureBusinessWriteAllowed={ensureBusinessWriteAllowed}
+                  onOpenDeleteDraft={openDeleteDraft}
                   onRefresh={onRefresh}
                   message={message}
-                  saving={saving || seaSave.status === 'saving' || refreshing}
+                  saving={headerSaving}
                   lock={lock}
                   lockStateLoading={lockStateLoading || synchronizingLockChange}
-                  businessWritesDisabled={
-                    businessWritesDisabled ||
-                    refreshing ||
-                    (isSea && seaSave.frozen)
-                  }
-                  businessWriteBlockedReason={
-                    isSea && seaSave.frozen
-                      ? '请先等待保存完成或重试同步结果'
-                      : lockWritePolicy.reason
-                  }
+                  businessWritesDisabled={headerWritesDisabled}
+                  businessWriteBlockedReason={headerWriteBlockedReason}
                   onSynchronizeLockChange={synchronizeLockChange}
                 />
               }
@@ -381,6 +437,28 @@ export default function OrderDetailPage() {
             />
 
             {features.overlays}
+
+            {deleteDraft && (
+              <OrderDeleteDraftModal
+                snapshot={deleteDraft}
+                submitDisabled={
+                  !canDeleteDraft || headerWritesDisabled || headerSaving
+                }
+                onClose={() => setDeleteDraft(undefined)}
+                onDeleted={() => {
+                  flushSync(() => {
+                    // 模板按当前页签、详情路径和工作区清草稿，并同步撤销未保存标记。
+                    templateActionsRef.current?.resetTo();
+                    setDeleteDraft(undefined);
+                  });
+                  queryClient.removeQueries({
+                    queryKey: ['order-detail', deleteDraft.id],
+                  });
+                  message.success('草稿订单已删除');
+                  void history.push(`/orders/${deleteDraft.kind}`);
+                }}
+              />
+            )}
 
             <OrderDetailModals
               panels={panels}

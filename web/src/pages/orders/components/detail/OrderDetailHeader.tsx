@@ -1,5 +1,6 @@
 import {
   AlertOutlined,
+  DeleteOutlined,
   DollarOutlined,
   DownOutlined,
   FileDoneOutlined,
@@ -35,6 +36,7 @@ type OrderDetailHeaderProps = {
   hasAction: (action: number) => boolean;
   onSave: () => void;
   onReset?: () => void;
+  onOpenDeleteDraft?: () => void;
   onOpenReleasePod: () => void;
   onOpenAttachments: () => void;
   onOpenAbnormalCase: () => void;
@@ -64,6 +66,7 @@ export default function OrderDetailHeader({
   hasAction,
   onSave,
   onReset,
+  onOpenDeleteDraft,
   onOpenReleasePod,
   onOpenAttachments,
   onOpenAbnormalCase,
@@ -122,8 +125,8 @@ export default function OrderDetailHeader({
         : []),
       ...(moreMenuItems ?? []),
     ];
-    const resetItems: MenuProps['items'] =
-      canEdit && onReset
+    const dangerItems: MenuProps['items'] = [
+      ...(canEdit && onReset
         ? [
             {
               key: 'reset',
@@ -134,8 +137,32 @@ export default function OrderDetailHeader({
               onClick: onReset,
             },
           ]
-        : [];
-    const groups = [businessItems, recordItems, resetItems].filter(
+        : []),
+      ...(hasAction(OrderAllowedAction.ORDER_ALLOWED_ACTION_DELETE) &&
+      onOpenDeleteDraft
+        ? [
+            {
+              key: 'delete-draft',
+              icon: <DeleteOutlined />,
+              label: (
+                <Tooltip
+                  title={
+                    businessWritesDisabled || saving
+                      ? businessWriteBlockedReason
+                      : undefined
+                  }
+                >
+                  <span>删除草稿订单</span>
+                </Tooltip>
+              ),
+              danger: true,
+              disabled: businessWritesDisabled || saving,
+              onClick: onOpenDeleteDraft,
+            },
+          ]
+        : []),
+    ];
+    const groups = [businessItems, recordItems, dangerItems].filter(
       (items) => items.length > 0,
     );
     const menuItems = groups.flatMap((items, index) => [

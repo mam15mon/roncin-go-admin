@@ -25,6 +25,7 @@ type Props = {
   canOrder: OrderDetailFeaturesContext['canOrder'];
   hasAction: (action: number) => boolean;
   ensureBusinessWriteAllowed: () => boolean;
+  onOpenDeleteDraft: () => void;
   onRefresh: () => void;
   message: OrderDetailApp['message'];
   saving: boolean;
@@ -45,6 +46,7 @@ export function OrderDetailHeaderActions({
   canOrder,
   hasAction,
   ensureBusinessWriteAllowed,
+  onOpenDeleteDraft,
   onRefresh,
   message,
   saving,
@@ -103,6 +105,7 @@ export function OrderDetailHeaderActions({
       hasAction={hasAction}
       onSave={() => formRef.current?.submit()}
       onReset={resetEditableForm}
+      onOpenDeleteDraft={onOpenDeleteDraft}
       onOpenReleasePod={() => {
         if (ensureBusinessWriteAllowed()) {
           releasePodPanelRef.current?.open(order);
